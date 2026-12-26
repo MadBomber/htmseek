@@ -21,12 +21,8 @@ class PubmedMeshTest < Minitest::Test
     </PubmedArticleSet>
   XML
 
-  # Only for these tests: WebMock stops every other connection too
-  def setup = WebMock.enable!
-
   def teardown
     WebMock.reset!
-    WebMock.disable!
   end
 
   def test_parse_gives_the_heading_identifiers_of_each_article
