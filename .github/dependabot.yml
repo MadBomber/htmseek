@@ -5,6 +5,15 @@ updates:
   schedule:
     interval: weekly
   open-pull-requests-limit: 10
+  ignore:
+    # Comes from HTM's branch develop, which Dependabot cannot update
+    - dependency-name: htm
+    # The tests use stub, which Minitest 6 does not have
+    - dependency-name: minitest
+      versions: [ ">= 6" ]
+    # See the Gemfile
+    - dependency-name: ruby_llm
+      versions: [ ">= 2.3" ]
 - package-ecosystem: github-actions
   directory: "/"
   schedule:
