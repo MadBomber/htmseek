@@ -72,7 +72,7 @@ group :development do
 end
 
 group :test do
-  gem "minitest", "~> 5.0" # Minitest 6 has no stub
+  gem "minitest", "~> 6.1" # Minitest 6 has no stub
   gem "webmock"
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
