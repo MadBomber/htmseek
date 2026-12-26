@@ -9,7 +9,7 @@ Reads PubMed searches (RSS feeds) into a memory, [HTM](https://github.com/MadBom
 | Memory | what HTM's caretakers would tidy up | with an account |
 | Feeds | the PubMed searches that fill the atlas | with an account |
 
-The user's manual is in `docs/`. Read it with `mkdocs serve` (needs [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/)).
+Read the [user's manual](https://madbomber.github.io/pubmed_atlas/). Its source is in `docs/`; `mkdocs serve` shows it locally (needs [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/)).
 
 ## Requirements
 

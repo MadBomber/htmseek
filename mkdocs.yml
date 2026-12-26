@@ -1,5 +1,8 @@
 site_name: PubMed Atlas
 site_description: User's manual for PubMed Atlas, a map of the articles that your PubMed searches find
+site_url: https://madbomber.github.io/pubmed_atlas/
+repo_url: https://github.com/MadBomber/pubmed_atlas
+repo_name: MadBomber/pubmed_atlas
 docs_dir: docs
 site_dir: site
 
