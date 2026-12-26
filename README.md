@@ -1,0 +1,91 @@
+# PubMed Atlas
+
+Reads PubMed searches (RSS feeds) into a memory, [HTM](https://github.com/MadBomber/htm), and draws what is in it: topics, a graph, a knowledge graph, charts, search, and a crew of robots that answers questions with sources.
+
+| Page | What it is for | Who |
+|---|---|---|
+| Overview, Graph, Knowledge, Charts, Search | looking around | everyone |
+| Ask | a question, answered from the articles | everyone; without an account 5 an hour |
+| Memory | what HTM's caretakers would tidy up | with an account |
+| Feeds | the PubMed searches that fill the atlas | with an account |
+
+## Requirements
+
+- The Ruby in `.ruby-version`
+- PostgreSQL with the `vector` and `pg_trgm` extensions
+- [LM Studio](https://lmstudio.ai) serving on port 1234, with the models named in `config/models.yml`. Everything runs locally; only PubMed is asked over the network.
+
+## Setup
+
+In the htm_project, `asgard dev` chooses `Gemfile.local`, which takes htm from `../htm`. Otherwise htm comes from GitHub (`develop`).
+
+```bash
+bundle install
+bin/rails db:prepare                          # accounts, feeds, jobs: SQLite
+bin/rails atlas:database                      # the memory: PostgreSQL, empty
+bin/rails atlas:account EMAIL=you@example.org # asks for a password
+bin/dev                                       # web server and jobs, http://localhost:3000
+```
+
+Sign in, open **Feeds**, and add one. On PubMed: search, choose "Create RSS" under the search box, set the number of items, copy the link.
+
+### Starting from a database that has articles
+
+Such as the one of HTM's demo 14. The copy is independent; the original is not changed. Nothing may be connected to the original while it is copied.
+
+```bash
+createdb -T htm_pubmed pubmed_atlas_development   # instead of atlas:database
+bin/rails atlas:adopt NAME="Down syndrome" URL="https://pubmed.ncbi.nlm.nih.gov/rss/search/…"
+```
+
+`atlas:adopt` lists the articles that are there already under that feed, so that they are not read again.
+
+### MeSH headings
+
+PubMed's subject headings are added as tags once MeSH is in the database. With `htm-cli`, and [desc2026.gz](https://nlmpubs.nlm.nih.gov/projects/mesh/MESH_FILES/xmlmesh/desc2026.gz) downloaded:
+
+```bash
+HTM_ENV=development HTM_SERVICE__NAME=pubmed_atlas \
+HTM_DATABASE__URL=postgresql://localhost/pubmed_atlas_development \
+  htm domains import mesh desc2026.gz --as vocabulary --name mesh
+```
+
+## How the import works
+
+1. Every minute `TickJob` looks which feeds are due. `CheckFeedJob` reads the feed and notes the articles that are new, up to the feed's limit. The rest come with the next reading.
+2. An article is known by its PubMed number. If it is here already, from any feed, it is only linked to this feed as well.
+3. `ImportNextArticleJob` gives one article at a time to the models: embedding, tags, propositions, entities. That takes about a minute.
+4. `TagWithMeshJob` then asks PubMed for the headings, and again every night, because PubMed adds them weeks after an article appears.
+
+What can go wrong:
+
+- **LM Studio does not answer:** the articles wait, the Feeds page says so, and it is tried again every five minutes.
+- **An article fails:** it is tried three times, then listed as failed with the reason and a button to try again.
+- **The jobs are stopped in the middle:** the article goes on where it was when they start again.
+
+A paused feed is not read, and its waiting articles are left alone. Removing a feed keeps its articles.
+
+## Settings
+
+| Variable | Meaning |
+|---|---|
+| `ATLAS_DATABASE_URL` | another PostgreSQL server or user. HTM insists on the database name `pubmed_atlas_<environment>` |
+| `HTM_PROVIDERS__LMS__URL` | LM Studio elsewhere, default `http://localhost:1234/v1` |
+| `ATLAS_MODEL`, `ATLAS_PARALLEL` | the crew's model, and how many robots may ask it at once (1 to 4) |
+
+The models that read the articles are in `config/models.yml`. Another embedding model needs all embeddings made anew.
+
+## Tests
+
+```bash
+RAILS_ENV=test bin/rails atlas:database   # once
+bin/rails test
+```
+
+Tests that need articles skip on an empty database; for those, copy one: `createdb -T htm_pubmed pubmed_atlas_test`. No test asks PubMed or a model.
+
+## Production
+
+HTM asks for an encrypted connection to PostgreSQL in production; for a server without SSL end `ATLAS_DATABASE_URL` with `?sslmode=prefer`. `SOLID_QUEUE_IN_PUMA=1` runs the jobs inside the web server. Run one web process only: the crew's work and the caretakers' proposals live in its memory. The Dockerfile and `config/deploy.yml` have not been tried.
+
+What was decided along the way, and what else was possible: [DECISIONS.md](DECISIONS.md).

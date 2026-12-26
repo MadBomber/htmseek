@@ -1,0 +1,44 @@
+/* The feeds. An article is a band, as on the Overview's chromosomes. */
+#bar .crumbs { display: flex; gap: var(--s2); min-width: 0; margin-right: auto; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#bar .who { color: var(--ink-3); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.notice { margin-bottom: var(--s4); padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--raised); }
+.notice.bad, .errors { border: 1px solid var(--bad); } .errors { padding: 10px 14px; border-radius: var(--radius); }
+.page > div > header { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s3); margin-bottom: var(--s5); }
+.page > div > header > div:first-child { flex: 1 1 320px; }
+.page > div > header p { color: var(--ink-2); max-width: 68ch; }
+.page > div > section { margin-bottom: var(--s4); } .panel > h2 { margin-bottom: var(--s3); }
+.row { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.bad { color: var(--bad); }
+code { font: 12px var(--mono); font-stretch: 80%; color: var(--ink); }
+
+.desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); gap: var(--s4); align-items: start; }
+.desk .feeds, .desk aside { display: grid; gap: var(--s4); }
+.feed > header, header.inline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s3); }
+.feed h2 a { color: var(--ink); text-decoration: none; } .feed h2 a:hover { text-decoration: underline; }
+.facts { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); margin-top: var(--s3); }
+.facts dt, .counts dt { color: var(--ink-3); font-size: 12px; } .facts dd { font-weight: 560; }
+.last { margin-top: var(--s3); color: var(--ink-2); } .last.bad { color: var(--bad); }
+
+.share { display: flex; gap: 2px; height: 10px; } .share i { min-width: 3px; border-radius: 2px; }
+.strip { display: flex; flex-wrap: wrap; gap: 2px; }
+.band { display: inline-block; flex: none; width: 6px; height: 26px; border-radius: 2px; }
+.imported.band, .share .imported { background: var(--article); }
+.waiting.band, .share .waiting { background: var(--line-strong); }
+.failed.band, .share .failed { background: var(--bad); }
+.importing.band, .share .importing { background: var(--ink); box-shadow: 0 0 10px var(--article); animation: glow-band 1.4s ease-in-out infinite alternate; }
+@keyframes glow-band { from { opacity: .45; } to { opacity: 1; } }
+.legend { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin-top: var(--s3); color: var(--ink-2); }
+.legend li { display: flex; align-items: center; gap: 6px; } .legend .band { height: 12px; }
+
+.queue p + p { margin-top: var(--s2); } .queue .at-work { font-weight: 560; } .queue .mesh { margin-top: var(--s3); font-size: 13px; }
+.counts { display: grid; grid-template-columns: repeat(4, auto); gap: var(--s3); margin-top: var(--s4); }
+.counts dd { font-size: 20px; font-weight: 620; }
+.latest li { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); } .latest li:last-child { border: 0; }
+.latest .band { height: auto; min-height: 18px; width: 4px; } .latest a { color: var(--ink); text-decoration: none; overflow-wrap: anywhere; } .latest a:hover { text-decoration: underline; }
+
+.form { display: grid; gap: var(--s4); max-width: 640px; } .form.narrow { max-width: 420px; margin: 8vh auto 0; }
+.form label { display: block; margin-bottom: 4px; font-weight: 560; } .form .field { width: 100%; }
+.form .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); } .form.remove { margin-top: var(--s4); gap: var(--s3); }
+
+@media (max-width: 960px) { .desk { grid-template-columns: minmax(0, 1fr); } .desk aside { display: contents; } .desk aside > * { order: 1; } .desk aside > :first-child { order: -1; } }
+@media (max-width: 700px) { #bar .who { display: none; } .form .pair { grid-template-columns: 1fr; } }

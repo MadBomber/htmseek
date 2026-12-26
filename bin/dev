@@ -1,0 +1,16 @@
+#!/usr/bin/env ruby
+# The web server and the jobs, together. Ctrl-C stops both.
+
+Dir.chdir File.expand_path("..", __dir__)
+pids = [ spawn("bin/rails", "server", *ARGV), spawn("bin/jobs") ]
+%w[INT TERM].each { |signal| trap(signal) { } } # Ctrl-C reaches the children by itself
+trap("TERM") { pids.each { |pid| Process.kill("TERM", pid) rescue nil } }
+
+# When one ends, so does the other
+begin
+  ended, = Process.wait2
+  (pids - [ ended ]).each { |pid| Process.kill("TERM", pid) }
+  Process.waitall
+rescue Errno::ECHILD, Errno::ESRCH
+  nil
+end

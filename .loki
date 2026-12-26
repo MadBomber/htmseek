@@ -1,0 +1,4 @@
+# frozen_string_literal: true
+# PubMed Atlas tasks. Run `asgard help`.
+
+import_up "repo_dev.loki"

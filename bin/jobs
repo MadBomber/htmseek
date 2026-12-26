@@ -1,0 +1,8 @@
+#!/usr/bin/env ruby
+
+require_relative "../config/environment"
+require "solid_queue/cli"
+
+# In one process: HTM's connections to PostgreSQL do not survive a fork
+ARGV.unshift("--mode=async") unless ARGV.any? { it.start_with?("--mode", "check", "help") }
+SolidQueue::Cli.start(ARGV)

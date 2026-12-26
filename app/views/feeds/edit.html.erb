@@ -1,0 +1,9 @@
+<% content_for :title, "Change #{@feed.name_was}" %>
+<% content_for :here, "feeds" %>
+<header><h1>Change <%= @feed.name_was %></h1></header>
+<%= render "form", feed: @feed %>
+<section class="panel form remove">
+  <h2>Remove this feed</h2>
+  <p class="quiet">Its articles stay in the atlas. Those that still wait, and that no other feed has, are given up.</p>
+  <%= button_to "Remove the feed", @feed, method: :delete, class: "btn", form: { data: { turbo_confirm: "Remove “#{@feed.name_was}”? Its articles stay in the atlas." } } %>
+</section>

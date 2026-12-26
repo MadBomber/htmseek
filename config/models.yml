@@ -1,0 +1,8 @@
+# Which model does what. All of them run in LM Studio (provider: lms).
+# The crew that answers questions uses ATLAS_MODEL, see lib/atlas/crew/model.rb.
+shared:
+  embedding:   { provider: lms, model: text-embedding-nomic-embed-text-v1.5 }
+  tag:         { provider: lms, model: qwen4-35b-a3b-mlx }
+  proposition: { provider: lms, model: qwen4-35b-a3b-mlx }
+  entity:      { provider: lms, model: qwen4-35b-a3b-mlx }
+  robots:      { provider: lms, model: openai/gpt-oss-20b }

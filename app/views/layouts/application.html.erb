@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title><%= [ content_for(:title), "PubMed Atlas" ].compact.join(" · ") %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+    <%= yield :head %>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/shell.css">
+    <link rel="stylesheet" href="/css/feeds.css">
+    <%= javascript_importmap_tags %>
+  </head>
+  <body>
+    <a class="skip" href="#stage">Skip to the page</a>
+    <%= render "shared/rail", here: content_for(:here)&.to_sym %>
+    <header id="bar">
+      <% if authenticated? %>
+        <nav class="crumbs" aria-label="Where you are"><%= link_to "Feeds", feeds_path %><%= yield :crumb %></nav>
+        <span class="who"><%= Current.user.email_address %></span>
+        <%= button_to "Sign out", session_path, method: :delete, class: "btn bare", data: { turbo: false } %>
+      <% end %>
+    </header>
+    <main id="stage" tabindex="-1">
+      <div class="page">
+        <% if notice || alert %>
+          <p class="notice <%= "bad" if alert %>" role="status"><%= alert || notice %></p>
+        <% end %>
+        <%= yield %>
+      </div>
+    </main>
+  </body>
+</html>

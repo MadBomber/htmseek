@@ -1,0 +1,22 @@
+# bin/jobs runs these in one process, as threads (--mode=async): the memory's
+# database connections do not survive a fork.
+default: &default
+  dispatchers:
+    - polling_interval: 1
+      batch_size: 500
+  workers:
+    - queues: import # one thread: the models work on one article at a time
+      threads: 1
+      polling_interval: 1
+    - queues: [ feeds, default ]
+      threads: 2
+      polling_interval: 1
+
+development:
+  <<: *default
+
+test:
+  <<: *default
+
+production:
+  <<: *default

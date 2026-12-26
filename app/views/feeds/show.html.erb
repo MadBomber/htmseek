@@ -1,0 +1,41 @@
+<% content_for :title, @feed.name %>
+<% content_for :here, "feeds" %>
+<% content_for :crumb do %> <span aria-hidden="true">/</span> <span><%= @feed.name %></span><% end %>
+<div data-controller="refresh" data-refresh-every-value="<%= @queue.busy? ? 4 : 30 %>">
+  <header>
+    <div>
+      <h1><%= @feed.name %></h1>
+      <p>Read <%= @feed.interval_name %>, at most <%= pluralize(@feed.article_limit, "new article") %> each time. <%= @feed.paused? ? "Paused." : safe_join([ "Next: ", ago(@feed.next_check_at), "." ]) %></p>
+    </div>
+    <%= render "actions", feed: @feed %>
+    <%= link_to "Change", edit_feed_path(@feed), class: "btn" %>
+  </header>
+
+  <section class="panel">
+    <h2><%= pluralize(@articles.size, "article") %>, the newest first</h2>
+    <% if @articles.any? %>
+      <div class="strip"><% @articles.each do |article| %><%= band(article) %><% end %></div>
+      <ul class="legend"><% FeedsHelper::STATES.each do |state, words| %><li><i class="band <%= state %>"></i><%= words %>: <span class="num"><%= @articles.count { it.state == state } %></span></li><% end %></ul>
+    <% else %>
+      <p class="quiet">Nothing yet. The articles appear here once the feed has been read.</p>
+    <% end %>
+  </section>
+
+  <% if @failed.any? %>
+    <section class="panel">
+      <header class="inline"><h2><%= pluralize(@failed.size, "article") %> failed</h2><%= button_to "Try them again", feed_retry_path(@feed), class: "btn" %></header>
+      <table class="data"><thead><tr><th>Article</th><th>What went wrong</th></tr></thead><tbody>
+        <% @failed.each do |article| %><tr><td><%= link_to article.title, pubmed_link(article), target: "_blank", rel: "noopener" %></td><td><%= article.error %></td></tr><% end %>
+      </tbody></table>
+    </section>
+  <% end %>
+
+  <section class="panel">
+    <h2>Readings</h2>
+    <% if @runs.empty? %><p class="quiet">This feed has not been read yet.</p><% else %>
+      <table class="data"><thead><tr><th>When</th><th>Started</th><th>Result</th></tr></thead><tbody>
+        <% @runs.each do |run| %><tr><td><%= ago(run.started_at || run.created_at) %></td><td><%= run.trigger == "manual" ? "by hand" : "on schedule" %></td><td class="<%= "bad" if run.failed? %>"><%= run_result(run) %></td></tr><% end %>
+      </tbody></table>
+    <% end %>
+  </section>
+</div>

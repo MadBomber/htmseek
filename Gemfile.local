@@ -1,0 +1,6 @@
+# frozen_string_literal: true
+
+# The same as Gemfile, but htm comes from its sibling checkout.
+# The project's .envrc selects it in dev mode (asgard dev).
+ENV["ATLAS_HTM_PATH"] = File.expand_path("../htm", __dir__)
+eval_gemfile "Gemfile"
