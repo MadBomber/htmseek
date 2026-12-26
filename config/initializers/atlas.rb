@@ -20,6 +20,7 @@ HTM.config.logger = ActiveSupport::TaggedLogging.logger(Rails.env.production? ? 
 ENV["ATLAS_STORAGE"] ||= Rails.root.join("storage", Rails.env.test? ? "atlas_test" : "atlas").to_s
 ENV["ATLAS_ENV"] = "test" if Rails.env.test?
 require Rails.root.join("lib/atlas").to_s
+HTM::SequelConfig.singleton_class.prepend(Atlas::ConnectOnce)
 RubyLLM.logger.level = Logger::WARN # it writes whole prompts otherwise
 
 Rails.application.config.after_initialize do
