@@ -91,3 +91,7 @@ Tests that need articles skip on an empty database; for those, copy one: `create
 HTM asks for an encrypted connection to PostgreSQL in production; for a server without SSL end `ATLAS_DATABASE_URL` with `?sslmode=prefer`. `SOLID_QUEUE_IN_PUMA=1` runs the jobs inside the web server. Run one web process only: the crew's work and the caretakers' proposals live in its memory. The Dockerfile and `config/deploy.yml` have not been tried.
 
 What was decided along the way, and what else was possible: [DECISIONS.md](DECISIONS.md).
+
+## License
+
+[MIT](LICENSE). The fonts in `public/fonts` are under the Open Font License, beside them.
