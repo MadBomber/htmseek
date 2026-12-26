@@ -1,0 +1,69 @@
+site_name: PubMed Atlas
+site_description: User's manual for PubMed Atlas, a map of the articles that your PubMed searches find
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  font: false # nothing is loaded from elsewhere
+  palette:
+    scheme: slate # dark only, as the application and its pictures are
+    primary: custom
+    accent: blue
+  features:
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+extra_css:
+  - stylesheets/atlas.css
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.keys
+
+validation:
+  links:
+    anchors: warn
+
+nav:
+  - Welcome: index.md
+  - A first tour: tour.md
+  - What is in the atlas: concepts.md
+  - Looking around:
+      - using/index.md
+      - Overview: using/overview.md
+      - Graph: using/graph.md
+      - Knowledge: using/knowledge.md
+      - Charts: using/charts.md
+      - Search: using/search.md
+      - Ask: using/ask.md
+  - Managing:
+      - Feeds: managing/feeds.md
+      - Memory: managing/memory.md
+      - Accounts: managing/accounts.md
+  - Running it:
+      - Installation: running/installation.md
+      - Settings and models: running/settings.md
+      - MeSH headings: running/mesh.md
+      - Backup and production: running/operations.md
+      - Troubleshooting: running/troubleshooting.md
+  - Reference:
+      - Keys and gestures: reference/keys.md
+      - Glossary: reference/glossary.md

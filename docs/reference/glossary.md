@@ -1,0 +1,58 @@
+# Glossary
+
+Article
+:   The title and abstract of one PubMed record.
+
+Caretaker
+:   One of six robot teams that propose how to tidy the memory. See [Memory](../managing/memory.md).
+
+Crew
+:   The six robots that answer questions. See [Ask](../using/ask.md).
+
+Drawer
+:   The panel on the right with the details of what you selected.
+
+Embedding
+:   Numbers that stand for the meaning of a text. Texts with similar numbers say similar things.
+
+Entity
+:   A named thing: a disease, chemical, gene, process, part of the body, cell type, variant or species.
+
+Feed
+:   A PubMed search that is read on a schedule.
+
+HTM
+:   The library that stores and searches the memory.
+
+Lead
+:   Two things no article names together, though each is named with the same third. An idea to look into.
+
+Lit
+:   Marked in every view. The label at the top says what is lit.
+
+Memory
+:   All that is stored; also a single stored text, an article or a proposition.
+
+MeSH
+:   *Medical Subject Headings*, the vocabulary PubMed files articles under.
+
+PMID
+:   An article's number in PubMed. The atlas knows an article by it.
+
+Probe
+:   A subject whose occurrences are marked in the [Overview](../using/overview.md).
+
+Proposition
+:   One fact from an article, as a sentence that stands by itself.
+
+Reading
+:   One look at a feed for new articles.
+
+Relation
+:   What ties two entities, such as *treats* or *causes*.
+
+Tag
+:   A subject label: a MeSH heading, or one made up by a model.
+
+Topic
+:   A group of articles that belong together, worked out by the atlas.

@@ -1,0 +1,36 @@
+# Accounts
+
+Looking around needs no account. An account is for people who look after the atlas.
+
+| | Without | With an account |
+|---|---|---|
+| Overview, Graph, Knowledge, Charts | yes | yes |
+| Search | 20 in five minutes | as often as you like |
+| Ask | 5 questions an hour | as often as you like |
+| Earlier answers | your own and those that were kept | all |
+| Keep or remove answers | no | yes |
+| Memory, Feeds | no | yes |
+
+All accounts may do the same; there are no roles.
+
+## Signing in
+
+**Sign in** is at the bottom of the rail on the left. **Sign out** is at the top right of the Feeds page.
+
+## Making an account
+
+Accounts are made on the computer that runs the atlas:
+
+```bash
+bin/rails atlas:account EMAIL=you@example.org
+```
+
+It asks for a password of at least ten characters.
+
+**A forgotten password** is replaced with the same command. The person is then signed out everywhere.
+
+**To remove an account:**
+
+```bash
+bin/rails runner 'User.find_by!(email_address: "you@example.org").destroy!'
+```

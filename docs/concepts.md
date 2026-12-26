@@ -1,0 +1,48 @@
+# What is in the atlas
+
+Five kinds of things make up the atlas.
+
+![An article gives propositions, entities and tags; topics group articles](images/concepts.svg)
+
+Article
+:   The title and abstract of a PubMed record, with its authors, journal and date. A blue dot.
+
+Proposition
+:   One fact, as a sentence that stands by itself: *"Hypoglossal stimulation has shown efficacy for obstructive sleep apnea."* A model takes about twenty from each abstract. A small grey dot. Every proposition leads back to its article.
+
+Entity
+:   A thing that is named: a disease, chemical, gene, biological process, part of the body, cell type, variant or species. An orange diamond in the graph. Other spellings and abbreviations are collected under one name, so *AD* and *Alzheimer's* are the same entity.
+
+Tag
+:   A subject label, such as *exercise therapy*. A green square. There are two sorts: **MeSH headings**, given by PubMed's indexers, and other tags, made up by the model.
+
+Topic
+:   A group of articles that belong together, because they name the same things, share tags and have similar text. Topics are worked out, not stored: when articles arrive, they are worked out again. A topic can then change its number, its name, or some of its articles.
+
+## How an article gets in
+
+![From a PubMed search to the atlas](images/import.svg)
+
+1. A **feed** is a PubMed search that is read on a schedule.
+2. Articles that are already there are skipped, whichever feed brought them.
+3. Models on your computer read each new article, one at a time. This takes about a minute.
+4. PubMed is asked for the MeSH headings. A new article often has none for some weeks, so the atlas asks again every night.
+
+## Lit and selected
+
+These two are easy to mix up:
+
+- **Lit** articles stand out in every view until you stop it. Use it to carry a group of articles from one view to another. The label at the top says what is lit.
+- **Selected** is the one thing that is open in the drawer.
+
+## How far to trust it
+
+| What | Where it comes from | How sure |
+|---|---|---|
+| Title, abstract, authors, date | PubMed | as published |
+| MeSH headings | PubMed's indexers | as published |
+| Propositions | a language model | good; now and then something is lost or misread |
+| Entities and other tags | a language model | good; some are doubled or missing |
+| Relations in [Knowledge](using/knowledge.md) | rules that read the sentences | 89 of 103 checked by hand were right; most of the others had the direction reversed |
+| Topics, closeness | calculated | a way to look, not a fact |
+| Answers in [Ask](using/ask.md) | a language model; a second robot checks them | read the sources |
