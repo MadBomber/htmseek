@@ -10,6 +10,14 @@ module Atlas
       FOLDER = File.join(STORAGE, "pages")
       ID     = /\A\d{8}-\d{6}-\h{6}\z/
 
+      # @param answer [Hash] see Answer#to_h
+      # @return [Hash] the same with no verdict on any claim
+      def self.unchecked(answer)
+        claims = answer[:blocks].flat_map { it[:claims] }.each { it.merge!(verdict: nil, was: nil, why: nil) }
+        stated = claims.size
+        answer.merge(counts: { stated:, supported: 0, corrected: 0, partly: 0, unchecked: stated, removed: answer[:removed].to_a.size })
+      end
+
       # @param folder [String]
       def initialize(folder = FOLDER) = @folder = folder
 
@@ -46,9 +54,7 @@ module Atlas
         answer = page[:answer]
         return page if answer.nil? || answer[:counts]
 
-        claims = answer[:blocks].flat_map { it[:claims] }.each { it.merge!(verdict: nil, was: nil, why: nil) }
-        answer[:counts] = { stated: claims.size, supported: 0, corrected: 0, partly: 0, unchecked: claims.size, removed: answer[:removed].to_a.size }
-        page.merge(markdown: nil)
+        page.merge(markdown: nil, answer: self.class.unchecked(answer))
       end
 
       def read(file)

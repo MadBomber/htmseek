@@ -51,24 +51,37 @@ module Atlas
       def runs(limit: 50, log: self.log, pages: [])
         by_run = pages.to_h { [ it[:run_id], it ] }
         log.network_runs(limit:).map do |run|
-          page = by_run[run[:run_id]]
-          robots, tools = log.events_for(run[:run_id]).partition { it[:event_type] == "robot_run" }
-          { run_id: run[:run_id], page: page&.dig(:id), question: parse(run[:input]), state: page&.dig(:state), error: run[:error_message],
-            started_at: run[:started_at], ms: run[:duration_ms]&.round, robots: robots.map { robot(it, page) }, tools: tools.map { tool(it) } }
+          id = run[:run_id]
+          entry(run, by_run[id], log.events_for(id))
         end
       end
 
+      # @param run [Hash] a row of the log
+      # @param page [Hash, nil] what became of it
+      # @param events [Array<Hash>] of its robots and tools
+      # @return [Hash] see .runs
+      def entry(run, page, events)
+        robots, tools = events.partition { it[:event_type] == "robot_run" }
+        { run_id: run[:run_id], page: page&.dig(:id), question: parse(run[:input]), state: page&.dig(:state), error: run[:error_message],
+          started_at: run[:started_at], ms: run[:duration_ms]&.round, robots: robots.map { robot(it, page) }, tools: tools.map { tool(it) } }
+      end
+
       def robot(event, page)
-        spent = page&.dig(:crew).to_a.find { it[:robot].to_s == event[:robot_name] } || {}
-        { name: event[:robot_name], ms: event[:duration_ms]&.round, tokens_in: spent[:tokens_in], tokens_out: spent[:tokens_out], error: event[:error_message] }
+        name  = event[:robot_name]
+        spent = page&.dig(:crew).to_a.find { it[:robot].to_s == name } || {}
+        { name:, ms: event[:duration_ms]&.round, tokens_in: spent[:tokens_in], tokens_out: spent[:tokens_out], error: event[:error_message] }
       end
 
       def tool(event)
-        result = parse(event[:output]).to_s
-        # A result that ended the turn is logged as the object it came in
-        result = result[/\A#<data RubyLLM::Tool::Halt content=(".*")>\z/m, 1]&.then { parse(it.gsub('\#', "#")) } || result
-        { robot: event[:robot_name], name: event[:tool_name], arguments: parse(event[:input]), result: Text.shorten(result.lines.first.to_s.strip, 200),
+        { robot: event[:robot_name], name: event[:tool_name], arguments: parse(event[:input]), result: Text.shorten(result(event[:output]).lines.first.to_s.strip, 200),
           ms: event[:duration_ms]&.round, error: event[:error_message] }
+      end
+
+      # @return [String] what a tool said. A result that ended the turn is logged as the object it came in.
+      def result(output)
+        said   = parse(output).to_s
+        halted = said[/\A#<data RubyLLM::Tool::Halt content=(".*")>\z/m, 1]
+        (halted && parse(halted.gsub('\#', "#"))) || said
       end
 
       # @return [Object] what the log wrote as JSON; what is not JSON as it is

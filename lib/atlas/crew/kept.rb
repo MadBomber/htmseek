@@ -27,16 +27,9 @@ module Atlas
       # @return [Integer] the id of the memory
       def keep(page)
         answer = page[:answer]
-        count  = answer[:counts]
         sound  = self.class.sound(answer)
-        adapter do |durable|
-          durable.htm.remember("#{page[:asked]}\n\n#{sound.map { plain(it[:text]) }.join("\n")}", status: :inferred, confidence: confidence(count),
-                               metadata: { "source" => "atlas_crew", "category" => "fact", "reasoning" => reasoning(answer, sound), "question" => page[:asked],
-                                           "page" => page[:id], "article_ids" => answer[:article_ids], "memory_ids" => sound.flat_map { it[:cites] }.uniq,
-                                           # Says that its tags are settled, so that a later tag run leaves it alone, too. Tags are
-                                           # shared by all namespaces, and a model's would stay when this memory is forgotten.
-                                           HTM::EnrichmentStamp::KEY => { HTM::EnrichmentStamp::TAGS.to_s => Time.now.utc.iso8601(6) } })
-        end
+        text   = "#{page[:asked]}\n\n#{sound.map { plain(it[:text]) }.join("\n")}"
+        adapter { it.htm.remember(text, status: :inferred, confidence: confidence(answer[:counts]), metadata: metadata(page, sound)) }
       end
 
       # @param answer [Hash] see Answer#to_h
@@ -76,18 +69,31 @@ module Atlas
         end
       end
 
+      # @param page [Hash]
+      # @param sound [Array<Hash>] its claims that held up
+      def metadata(page, sound)
+        id, question, answer = page.values_at(:id, :asked, :answer)
+        { "source" => "atlas_crew", "category" => "fact", "reasoning" => reasoning(answer, sound.size), "question" => question,
+          "page" => id, "article_ids" => answer[:article_ids], "memory_ids" => sound.flat_map { it[:cites] }.uniq,
+          # Says that its tags are settled, so that a later tag run leaves it alone, too. Tags are
+          # shared by all namespaces, and a model's would stay when this memory is forgotten.
+          HTM::EnrichmentStamp::KEY => { HTM::EnrichmentStamp::TAGS.to_s => Time.now.utc.iso8601(6) } }
+      end
+
       def connect
         RobotLab::Durable::Adapter.new(robot_name: ROBOT).tap do |durable|
-          Library.name_tags(durable.htm, nil)
-          durable.htm.extend(NoTags)
+          htm = durable.htm
+          Library.name_tags(htm, nil)
+          htm.extend(NoTags)
         end
       end
 
       # @param entry [RobotLab::Durable::Entry] it does not carry all of the metadata
       def earlier(entry)
-        question, text = entry.content.split("\n\n", 2)
-        about = HTM::Models::Node.with_ids([ entry.node_id ]).first&.metadata.to_h
-        Earlier.new(id: entry.node_id, question:, text: text || entry.content, page: about["page"], memory_ids: about["memory_ids"].to_a)
+        id, content    = entry.node_id, entry.content
+        question, text = content.split("\n\n", 2)
+        about          = HTM::Models::Node.with_ids([ id ]).first&.metadata.to_h
+        Earlier.new(id:, question:, text: text || content, page: about["page"], memory_ids: about["memory_ids"].to_a)
       end
 
       def plain(text) = text.gsub(Answer::CITATION, "").gsub("**", "").squeeze(" ").gsub(/ (?=[.,;])/, "").strip
@@ -95,10 +101,12 @@ module Atlas
       # The share of all the writer said that held up. Never quite sure.
       def confidence(count) = [ (count[:supported] + count[:corrected]).fdiv(count[:stated] + count[:removed]), 0.95 ].min.round(2)
 
-      def reasoning(answer, sound)
-        all  = answer[:counts][:stated] + answer[:counts][:removed]
-        "The crew wrote this from #{Text.plural(answer[:article_ids].size, 'article')}. These #{sound.size} of its #{all} statements were checked against their sources and supported" \
-          "#{'; the others are left out' if sound.size < all}."
+      # @param held [Integer] statements that held up
+      def reasoning(answer, held)
+        counts = answer[:counts]
+        all    = counts[:stated] + counts[:removed]
+        "The crew wrote this from #{Text.plural(answer[:article_ids].size, 'article')}. These #{held} of its #{all} statements were checked against their sources and supported" \
+          "#{'; the others are left out' if held < all}."
       end
     end
   end
