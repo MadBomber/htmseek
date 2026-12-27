@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-require_relative 'knowledge/rules'
-require_relative 'knowledge/extractor'
-require_relative 'knowledge/cooccurrence'
-require_relative 'knowledge/analysis'
+require_relative "knowledge/rules"
+require_relative "knowledge/extractor"
+require_relative "knowledge/cooccurrence"
+require_relative "knowledge/analysis"
 
 module Atlas
   # The knowledge graph: how the entities of the corpus relate, with evidence.
@@ -23,8 +23,8 @@ module Atlas
     STRONG_NPMI = 0.35
 
     # How the typed triples were made, shown in the view.
-    METHOD_NOTE = 'Typed relations are read from the wording by rules, no model. ' \
-                  'Each is kept only when the domain profile allows the two types to join.'
+    METHOD_NOTE = "Typed relations are read from the wording by rules, no model. " \
+                  "Each is kept only when the domain profile allows the two types to join."
 
     @cache = {}
     @guard = Mutex.new
@@ -53,11 +53,11 @@ module Atlas
 
       def initialize(dataset)
         @dataset    = dataset
-        @by_id      = dataset.entities.to_h { [it.id, it] }
+        @by_id      = dataset.entities.to_h { [ it.id, it ] }
         @articles_of = @by_id.transform_values { it.article_ids.to_set } # raw co-mention: the article itself and its propositions, merges followed
         @instances  = extract_triples
         @relations  = resolve_directions(group_relations(@instances))
-        @cooccurrence = Cooccurrence.edges(@by_id.transform_values(&:article_ids), [dataset.articles.size, 1].max)
+        @cooccurrence = Cooccurrence.edges(@by_id.transform_values(&:article_ids), [ dataset.articles.size, 1 ].max)
         @predicates = predicate_summary
         structure
         @leads = find_leads
@@ -93,11 +93,11 @@ module Atlas
         return nil unless id && @by_id.key?(id)
 
         typed = @relations.select { it[:subject] == id || it[:object] == id }
-        linked = typed.flat_map { [it[:subject], it[:object]] }.to_set
+        linked = typed.flat_map { [ it[:subject], it[:object] ] }.to_set
         quiet = raw_neighbours(id, cap).reject { linked.include?(it[:b]) }
-        ids = ([id] + linked.to_a + quiet.map { it[:b] }).uniq
+        ids = ([ id ] + linked.to_a + quiet.map { it[:b] }).uniq
         { center: node_payload(id), nodes: ids.map { node_payload(it) }, typed:, untyped: quiet,
-          empty_note: ids.size == 1 ? 'This entity is never named with another in the corpus.' : nil }
+          empty_note: ids.size == 1 ? "This entity is never named with another in the corpus." : nil }
       end
 
       # Every entity that shares at least one article with +id+ (raw co-mention),
@@ -113,7 +113,7 @@ module Atlas
           next if shared.empty?
 
           { a: id, b: other, evidence: shared.size, articles: shared.sort, sentence: sentence_mates(id).include?(other) }
-        end.sort_by { [it[:sentence] ? 0 : 1, -it[:evidence]] }.first(cap)
+        end.sort_by { [ it[:sentence] ? 0 : 1, -it[:evidence] ] }.first(cap)
       end
 
       # Entities named in the same proposition (sentence) as +id+.
@@ -204,7 +204,7 @@ module Atlas
       Instance = Data.define(:subject_id, :object_id, :predicate, :negated, :proposition_id, :article_id, :spans)
 
       def instance(triple, prop)
-        spans = prop_mentions(prop).to_h { [it.entity_id, { surface: it.surface, at: it.at }] }
+        spans = prop_mentions(prop).to_h { [ it.entity_id, { surface: it.surface, at: it.at } ] }
         Instance.new(subject_id: triple.subject_id, object_id: triple.object_id, predicate: triple.predicate,
                      negated: triple.negated, proposition_id: prop.id, article_id: prop.article_id,
                      spans: spans.values_at(triple.subject_id, triple.object_id))
@@ -212,7 +212,7 @@ module Atlas
 
       # Collapse repeated readings into one relation with its evidence count.
       def group_relations(instances)
-        instances.group_by { [it.subject_id, it.predicate, it.object_id] }.map do |(subject, predicate, object), group|
+        instances.group_by { [ it.subject_id, it.predicate, it.object_id ] }.map do |(subject, predicate, object), group|
           articles = group.map(&:article_id).uniq
           { subject:, predicate: predicate.to_s, object:, evidence: articles.size,
             propositions: group.map(&:proposition_id).uniq, articles:, negated: group.all?(&:negated) }
@@ -247,8 +247,8 @@ module Atlas
       # what stops pairs like "Down syndrome has phenotype partial DiGeorge" from
       # standing next to their own reverse.
       def resolve_directions(relations)
-        phenotype = relations.select { it[:predicate] == 'has_phenotype' }
-        by_pair = phenotype.group_by { [it[:subject], it[:object]].minmax }
+        phenotype = relations.select { it[:predicate] == "has_phenotype" }
+        by_pair = phenotype.group_by { [ it[:subject], it[:object] ].minmax }
         drop = by_pair.each_with_object(Set.new) do |(_pair, both), set|
           next if both.size < 2 # only one direction seen: nothing to resolve
 
@@ -277,7 +277,7 @@ module Atlas
             next if topics_of(a).intersect?(topics_of(c)) # one topic's own vocabulary connects nothing new
 
             via = bridge(a, b, c)
-            candidates[[a, c].minmax] << via if via
+            candidates[[ a, c ].minmax] << via if via
           end
         end
         rank_leads(candidates, limit)
@@ -285,7 +285,7 @@ module Atlas
 
       # @return [Set<Integer>] the topics of an entity's articles
       def topics_of(id)
-        @topic_of ||= @dataset.topics.flat_map { |topic| topic.article_ids.map { [it, topic.id] } }.to_h
+        @topic_of ||= @dataset.topics.flat_map { |topic| topic.article_ids.map { [ it, topic.id ] } }.to_h
         (@topics_of ||= {})[id] ||= @articles_of[id].filter_map { @topic_of[it] }.to_set
       end
 
@@ -316,7 +316,7 @@ module Atlas
         y = @by_id[b]&.name.to_s.downcase
         return false if x.empty? || y.empty?
 
-        long, short = x.length >= y.length ? [x, y] : [y, x]
+        long, short = x.length >= y.length ? [ x, y ] : [ y, x ]
         short.length >= 4 && long.include?(short)
       end
 
@@ -325,8 +325,8 @@ module Atlas
       def rank_leads(candidates, limit)
         candidates.map do |(a, c), vias|
           strength = vias.sum { 1.0 / Math.log(2 + (@articles_of[it[:b]]&.size || 1)) }
-          [a, c, vias, strength]
-        end.sort_by { [-it[3], -it[2].size] }.first(limit).map do |a, c, vias, strength|
+          [ a, c, vias, strength ]
+        end.sort_by { [ -it[3], -it[2].size ] }.first(limit).map do |a, c, vias, strength|
           { a: node_payload(a), c: node_payload(c), strength: strength.round(3),
             via: vias.sort_by { @articles_of[it[:b]]&.size || 0 }
                      .map { { entity: node_payload(it[:b]), ab: it[:ab], bc: it[:bc] } } }
@@ -343,7 +343,7 @@ module Atlas
 
       # The most important nodes touched by the kept edges, by article count.
       def important_nodes(typed, quiet, limit)
-        touched = (typed.flat_map { [it[:subject], it[:object]] } + quiet.flat_map { [it[:a], it[:b]] }).uniq
+        touched = (typed.flat_map { [ it[:subject], it[:object] ] } + quiet.flat_map { [ it[:a], it[:b] ] }).uniq
         touched.sort_by { |id| -(@by_id[id]&.article_ids&.size || 0) }.first(limit).to_set
       end
 
@@ -352,8 +352,8 @@ module Atlas
       def fillers_of_type(type, others, n)
         sets = others.map { @articles_of[it] }
         of_type(type)
-          .map { |id| [id, sets.sum { |set| (@articles_of[id] & set).size }] }
-          .reject { it[1].zero? }.sort_by { |id, sum| [-sum, id] }.first(n).map(&:first)
+          .map { |id| [ id, sets.sum { |set| (@articles_of[id] & set).size } ] }
+          .reject { it[1].zero? }.sort_by { |id, sum| [ -sum, id ] }.first(n).map(&:first)
       end
 
       def of_type(type) = @by_id.values.select { it.type == type.to_s }.map(&:id)
@@ -365,7 +365,7 @@ module Atlas
         rel = @relations.find { pair?(it[:subject], it[:object], row_id, col_id) }
         return nil if shared.empty? && rel.nil?
 
-        { row: row_id, col: col_id, value: [shared.size, rel ? rel[:evidence] : 0].max,
+        { row: row_id, col: col_id, value: [ shared.size, rel ? rel[:evidence] : 0 ].max,
           articles: shared.to_a.sort, predicate: rel && rel[:predicate], typed: !rel.nil? }
       end
 
@@ -373,12 +373,12 @@ module Atlas
       # next to its heaviest column and each column next to its heaviest row
       # (a cheap one-pass seriation, enough to read the structure).
       def seriate(row_ids, col_ids, cells)
-        weight = cells.to_h { [[it[:row], it[:col]], it[:value]] }
-        col_order = col_ids.each_index.to_h { [col_ids[it], it] }
-        rows = row_ids.sort_by { |r| heaviest(r, col_ids, col_order, weight) { |c| [r, c] } }
-        row_order = rows.each_index.to_h { [rows[it], it] }
-        cols = col_ids.sort_by { |c| heaviest(c, rows, row_order, weight) { |r| [r, c] } }
-        [rows, cols]
+        weight = cells.to_h { [ [ it[:row], it[:col] ], it[:value] ] }
+        col_order = col_ids.each_index.to_h { [ col_ids[it], it ] }
+        rows = row_ids.sort_by { |r| heaviest(r, col_ids, col_order, weight) { |c| [ r, c ] } }
+        row_order = rows.each_index.to_h { [ rows[it], it ] }
+        cols = col_ids.sort_by { |c| heaviest(c, rows, row_order, weight) { |r| [ r, c ] } }
+        [ rows, cols ]
       end
 
       def heaviest(_id, others, order, weight)
@@ -392,7 +392,7 @@ module Atlas
 
       def node_payload(id)
         entity = @by_id[id]
-        return { id:, name: "entity #{id}", type: 'other', articles: 0 } unless entity
+        return { id:, name: "entity #{id}", type: "other", articles: 0 } unless entity
 
         { id:, name: entity.name, type: entity.type, articles: entity.article_ids.size, article_ids: entity.article_ids,
           degree: @degree[id] || 0, community: @community[id], betweenness: (@betweenness[id] || 0).round(2) }

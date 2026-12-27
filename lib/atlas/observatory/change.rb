@@ -13,8 +13,8 @@ module Atlas
       # @param articles [Array<#date, #id>]
       # @return [Array<Array>] the older and the newer half, by date
       def halves(articles)
-        dated = articles.select(&:date).sort_by { [it.date, it.id] }
-        [dated.first(dated.size / 2), dated.drop(dated.size / 2)]
+        dated = articles.select(&:date).sort_by { [ it.date, it.id ] }
+        [ dated.first(dated.size / 2), dated.drop(dated.size / 2) ]
       end
 
       # @param terms [Array<Hash>] id:, name:, articles: [ids]
@@ -31,7 +31,7 @@ module Atlas
           chance = chance(early, older.size, late, newer.size)
           { **term, early:, late:, change: late - early, chance: chance.round(4), unlikely: chance < UNLIKELY }
         end
-        ranked = all.reject { it[:change].zero? }.sort_by { [-it[:change].abs, it[:chance], it[:name]] }
+        ranked = all.reject { it[:change].zero? }.sort_by { [ -it[:change].abs, it[:chance], it[:name] ] }
         shown  = ranked.partition { it[:change].positive? }.map { it.first(rows) }
         { compared: all.size, unlikely: all.count { it[:unlikely] }, rows: shown.first + shown.last.reverse }
       end
@@ -44,10 +44,10 @@ module Atlas
         with   = early + late
         ways   = ->(count) { Math.exp(log_choose(older, count) + log_choose(newer, with - count) - log_choose(older + newer, with)) }
         actual = ways.(early)
-        ([0, with - newer].max..[with, older].min).sum { |count| ways.(count).then { it <= actual * (1 + 1e-9) ? it : 0.0 } }.clamp(0.0, 1.0)
+        ([ 0, with - newer ].max..[ with, older ].min).sum { |count| ways.(count).then { it <= actual * (1 + 1e-9) ? it : 0.0 } }.clamp(0.0, 1.0)
       end
 
-      def log_choose(all, some) = [all, some, all - some].map { Math.lgamma(it + 1).first }.then { |n, k, rest| n - k - rest }
+      def log_choose(all, some) = [ all, some, all - some ].map { Math.lgamma(it + 1).first }.then { |n, k, rest| n - k - rest }
 
       # Spearman's: 1 when one always grows with the other, 0 when they have nothing to do with each other
       #
@@ -55,9 +55,9 @@ module Atlas
       def rank_correlation(ones, others)
         return if ones.size < 3
 
-        one, other = [ones, others].map { ranks(it) }
+        one, other = [ ones, others ].map { ranks(it) }
         middle = (ones.size + 1) / 2.0
-        spread = [one, other].map { |list| list.sum { (it - middle)**2 } }
+        spread = [ one, other ].map { |list| list.sum { (it - middle)**2 } }
         return if spread.any?(&:zero?)
 
         one.zip(other).sum { |a, b| (a - middle) * (b - middle) } / Math.sqrt(spread.reduce(:*))

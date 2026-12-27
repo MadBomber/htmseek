@@ -21,7 +21,7 @@ module Atlas
         def cosine(one, other) = cosines[place(one)][place(other)]
 
         # @return [Integer, nil] the article closest in meaning
-        def nearest(id, among:) = among.reject { it == id || !spots.key?(it) }.max_by { [cosine(id, it), -it] }
+        def nearest(id, among:) = among.reject { it == id || !spots.key?(it) }.max_by { [ cosine(id, it), -it ] }
 
         # @return [Float] mean cosine of an article of one and another article of the other
         def mean(ones, others)
@@ -36,15 +36,15 @@ module Atlas
       # @return [Hash{Integer => Array<Float>}] embedding of each that has one
       def vectors(db, ids)
         db[:nodes].where(id: ids).exclude(embedding: nil).select(:id, Sequel.cast(:embedding, :text).as(:embedding))
-                  .to_h { [it[:id], parse(it[:embedding])] }
+                  .to_h { [ it[:id], parse(it[:embedding]) ] }
       end
 
       # @param text [String] a sparsevec: "{1:0.5,3:-0.25}/4", counted from 1
       # @return [Array<Float>]
       def parse(text)
-        body, size = text.delete_prefix('{').split('}/')
+        body, size = text.delete_prefix("{").split("}/")
         vector = Array.new(size.to_i, 0.0)
-        body.split(',').each { |pair| pair.split(':').then { |at, value| vector[at.to_i - 1] = value.to_f } }
+        body.split(",").each { |pair| pair.split(":").then { |at, value| vector[at.to_i - 1] = value.to_f } }
         vector.first(vector.rindex { !it.zero? }.to_i + 1)
       end
 
@@ -88,7 +88,7 @@ module Atlas
         centred = centre(cosines)
         first,  one = power(centred)
         second, two = power(centred, without: first)
-        first.zip(second).map { |x, y| [x * Math.sqrt([one, 0.0].max), y * Math.sqrt([two, 0.0].max)] }
+        first.zip(second).map { |x, y| [ x * Math.sqrt([ one, 0.0 ].max), y * Math.sqrt([ two, 0.0 ].max) ] }
       end
 
       # @return [Array<Array<Float>>] products of the vectors once their mean is taken off
@@ -111,11 +111,11 @@ module Atlas
           along  = without ? dot(vector, without) : 0.0
           vector = vector.zip(without).map { |own, other| own - (along * other) } if without
           value  = Math.sqrt(dot(vector, vector))
-          return [vector.map { 0.0 }, 0.0] if value < 1e-12
+          return [ vector.map { 0.0 }, 0.0 ] if value < 1e-12
 
           vector = vector.map { it / value }
         end
-        [vector, value]
+        [ vector, value ]
       end
 
       # t-SNE. Far fewer than a thousand points, so every pair is looked at.
@@ -149,8 +149,8 @@ module Atlas
       # shared out over about PERPLEXITY neighbours
       def attraction(cosines)
         size = cosines.size
-        rows = cosines.each_with_index.map { |row, i| shares(row.map { 2 * (1 - it) }, i, Math.log([PERPLEXITY, (size - 1) / 3.0].min)) }
-        Array.new(size) { |i| Array.new(size) { |j| [(rows[i][j] + rows[j][i]) / (2 * size), 1e-12].max } }
+        rows = cosines.each_with_index.map { |row, i| shares(row.map { 2 * (1 - it) }, i, Math.log([ PERPLEXITY, (size - 1) / 3.0 ].min)) }
+        Array.new(size) { |i| Array.new(size) { |j| [ (rows[i][j] + rows[j][i]) / (2 * size), 1e-12 ].max } }
       end
 
       # @param distances [Array<Float>] from point +own+, squared
@@ -202,12 +202,12 @@ module Atlas
             j += 1
           end
         end
-        [fxs, fys]
+        [ fxs, fys ]
       end
 
       # @return [Array<Array<Float>>] the same picture between 0 and 1, the longer side across
       def spread(points)
-        return points.map { [0.5, 0.5] } if points.size < 2
+        return points.map { [ 0.5, 0.5 ] } if points.size < 2
 
         axes = points.transpose
         axes = axes.reverse if (axes[1].max - axes[1].min) > (axes[0].max - axes[0].min)
@@ -218,7 +218,7 @@ module Atlas
       #   also among its closest NEAR on the map
       def faithful(cosines, points, near: NEAR)
         size = points.size
-        near = [near, size - 1].min
+        near = [ near, size - 1 ].min
         return 1.0 if near < 1
 
         kept = size.times.sum do |i|
@@ -236,10 +236,10 @@ module Atlas
       # @yieldparam pair [Object] two items; the block says how alike they are
       # @return [Array]
       def seriate(items)
-        chains = items.map { [it] }
+        chains = items.map { [ it ] }
         while chains.size > 1
           one, other = chains.combination(2).max_by { |a, b| a.product(b).sum { |x, y| yield(x, y) }.fdiv(a.size * b.size) }
-          ways = [[one, other], [one, other.reverse], [one.reverse, other], [one.reverse, other.reverse]]
+          ways = [ [ one, other ], [ one, other.reverse ], [ one.reverse, other ], [ one.reverse, other.reverse ] ]
           best = ways.max_by { |a, b| yield(a.last, b.first) }.flatten(1)
           chains = chains.reject { it.equal?(one) || it.equal?(other) } << best
         end

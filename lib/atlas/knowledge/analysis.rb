@@ -23,7 +23,7 @@ module Atlas
       # @param rounds [Integer] passes before giving up on a stable labelling
       # @return [Hash{Object => Integer}] node => community label (a member id)
       def communities(adjacency, rounds: 20)
-        label = adjacency.keys.to_h { [it, it] }
+        label = adjacency.keys.to_h { [ it, it ] }
         order = adjacency.keys.sort
         rounds.times do
           changed = false
@@ -56,7 +56,7 @@ module Atlas
       # @return [Hash{Object => Float}] node => score (undirected, so halved)
       def betweenness(adjacency)
         nodes = adjacency.keys
-        score = nodes.to_h { [it, 0.0] }
+        score = nodes.to_h { [ it, 0.0 ] }
         nodes.each { |source| accumulate(source, adjacency, score) }
         score.transform_values { it / 2.0 }
       end
@@ -67,7 +67,7 @@ module Atlas
         preds = Hash.new { |hash, key| hash[key] = [] }
         paths[source] = 1
         dist[source] = 0
-        queue = [source]
+        queue = [ source ]
         until queue.empty?
           node = queue.shift
           stack << node

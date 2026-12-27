@@ -47,7 +47,7 @@ module Atlas
       def pair_counts(by_article)
         counts = Hash.new { |hash, key| hash[key] = [] }
         by_article.each do |article, entities|
-          entities.uniq.sort.combination(2) { |a, b| counts[[a, b]] << article }
+          entities.uniq.sort.combination(2) { |a, b| counts[[ a, b ]] << article }
         end
         counts
       end

@@ -5,7 +5,7 @@ module Atlas
     # The tree of MeSH headings. An article with two headings of a branch counts
     # once in the branch, so what is below a heading may add up to more than it.
     module Headings
-      ROOT = 'all'
+      ROOT = "all"
 
       module_function
 
@@ -27,7 +27,7 @@ module Atlas
 
       def place(path, nodes, below, from, to)
         node     = nodes[path]
-        children = below.fetch(path, []).sort_by { |child| [-nodes[child][:articles].size, child.last] }
+        children = below.fetch(path, []).sort_by { |child| [ -nodes[child][:articles].size, child.last ] }
         whole    = children.sum { nodes[it][:articles].size }
         start    = from
         placed   = children.flat_map do |child|
@@ -36,12 +36,12 @@ module Atlas
           start  = stop
           branch
         end
-        [{ id: path.empty? ? ROOT : path.join(':'), up: path.empty? ? nil : path[0...-1].join(':').then { it.empty? ? ROOT : it },
-           name: path.empty? ? 'All headings' : words(path.last), depth: path.size, tag: node[:tag], articles: node[:articles],
-           children: children.size, from: from.round(6), to: to.round(6) }] + placed
+        [ { id: path.empty? ? ROOT : path.join(":"), up: path.empty? ? nil : path[0...-1].join(":").then { it.empty? ? ROOT : it },
+           name: path.empty? ? "All headings" : words(path.last), depth: path.size, tag: node[:tag], articles: node[:articles],
+           children: children.size, from: from.round(6), to: to.round(6) } ] + placed
       end
 
-      def words(level) = level.tr('-', ' ').sub(/\A[[:lower:]]/, &:upcase)
+      def words(level) = level.tr("-", " ").sub(/\A[[:lower:]]/, &:upcase)
     end
   end
 end

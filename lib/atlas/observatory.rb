@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-require_relative 'observatory/change'
-require_relative 'observatory/headings'
-require_relative 'observatory/layout'
-require_relative 'observatory/people'
+require_relative "observatory/change"
+require_relative "observatory/headings"
+require_relative "observatory/layout"
+require_relative "observatory/people"
 
 module Atlas
   # The numbers behind the charts of the Observatory view. All of them are about
@@ -17,7 +17,7 @@ module Atlas
     CHANGE_ROWS  = 8   # terms shown for each direction of change
     JOURNAL_ROWS = 12
     TEAM_SIZE    = 3   # articles that make a team worth a row
-    BANDS        = { '1 article' => 1..1, '2 articles' => 2..2, '3 or more' => 3.. }.freeze
+    BANDS        = { "1 article" => 1..1, "2 articles" => 2..2, "3 or more" => 3.. }.freeze
 
     # What the embeddings say, worked out once for each reading of the database
     #
@@ -60,7 +60,7 @@ module Atlas
     def slice
       years = @dataset.articles.filter_map(&:year)
       { articles: articles.size, of: @dataset.articles.size, years: years.minmax,
-        types: @dataset.entities.map(&:type).tally.sort_by { |type, count| [-count, type] }.map(&:first) }
+        types: @dataset.entities.map(&:type).tally.sort_by { |type, count| [ -count, type ] }.map(&:first) }
     end
 
     # @return [Array<Hash>] the topics that have an article here
@@ -79,8 +79,8 @@ module Atlas
       first, last = dated.map(&:year).minmax
       {
         years: first ? (first..last).map { |year| { year:, articles: ids(dated.select { it.year == year }) } } : [],
-        topics: means.sort_by { |topic, mean| [mean, topic] }.map { |topic, mean| { topic:, mean: mean.round(1) } },
-        cells: dated.group_by { [it.topic, it.year] }.map { |(topic, year), own| { topic:, year:, articles: ids(own) } }
+        topics: means.sort_by { |topic, mean| [ mean, topic ] }.map { |topic, mean| { topic:, mean: mean.round(1) } },
+        cells: dated.group_by { [ it.topic, it.year ] }.map { |(topic, year), own| { topic:, year:, articles: ids(own) } }
       }
     end
 
@@ -89,13 +89,13 @@ module Atlas
     # @return [Hash] rows: the entities in order; cells: one for each entity and topic
     def entities(limit: ENTITY_ROWS)
       order = topics.map { it[:id] }
-      rows  = named.max_by(limit) { |entity, own| [own.size, -entity.id] }.map do |entity, own|
+      rows  = named.max_by(limit) { |entity, own| [ own.size, -entity.id ] }.map do |entity, own|
         by_topic = own.group_by(&:topic).transform_values { ids(it) }
-        home     = by_topic.max_by { |topic, found| [found.size, -topic] }
+        home     = by_topic.max_by { |topic, found| [ found.size, -topic ] }
         { id: entity.id, name: entity.name, type: entity.type, articles: ids(own), home: home.first, spread: by_topic.size, by_topic: }
       end
       # One without a home, in many topics and most often in none of them, leads
-      rows = rows.sort_by { |row| [homeless?(row) ? -1 : order.index(row[:home]), -row[:articles].size, row[:name]] }
+      rows = rows.sort_by { |row| [ homeless?(row) ? -1 : order.index(row[:home]), -row[:articles].size, row[:name] ] }
       { rows: rows.map { it.except(:by_topic) },
         cells: rows.flat_map { |row| row[:by_topic].map { |topic, found| { entity: row[:id], topic:, articles: found } } } }
     end
@@ -111,10 +111,10 @@ module Atlas
         { a: one.id, b: other.id, articles: ids(both) } if both.size >= shared
       end
       tied  = pairs.flat_map { it.values_at(:a, :b) }.tally
-      nodes = chosen.select { |entity, _own| tied[entity.id] }.max_by(limit) { |entity, own| [own.size, tied[entity.id], -entity.id] }
+      nodes = chosen.select { |entity, _own| tied[entity.id] }.max_by(limit) { |entity, own| [ own.size, tied[entity.id], -entity.id ] }
       kept  = nodes.map { |entity, _own| entity.id }
       { nodes: nodes.map { |entity, own| { id: entity.id, name: entity.name, type: entity.type, articles: ids(own) } }
-                    .sort_by { [it[:type], -it[:articles].size, it[:name]] },
+                    .sort_by { [ it[:type], -it[:articles].size, it[:name] ] },
         links: pairs.select { kept.include?(it[:a]) && kept.include?(it[:b]) },
         everywhere: everywhere.map { |entity, own| { id: entity.id, name: entity.name, count: own.size } } }
     end
@@ -125,15 +125,15 @@ module Atlas
       return { halves: nil } if older.size < Change::SMALLEST_HALF
 
       compare = ->(terms, least) { Change.terms(terms, ids(older), ids(newer), least:, rows: CHANGE_ROWS) }
-      { halves: [older, newer].map { { size: it.size, from: it.first.date.iso8601, to: it.last.date.iso8601 } },
-        headings_each: [older, newer].map { |half| half.sum { |article| article.tag_ids.count { mesh?(it) } }.fdiv(half.size).round(1) },
+      { halves: [ older, newer ].map { { size: it.size, from: it.first.date.iso8601, to: it.last.date.iso8601 } },
+        headings_each: [ older, newer ].map { |half| half.sum { |article| article.tag_ids.count { mesh?(it) } }.fdiv(half.size).round(1) },
         mesh: compare.(labels, 5), entities: compare.(named.map { |entity, own| { id: entity.id, name: entity.name, articles: ids(own) } }, 4) }
     end
 
     # @return [Hash] rows: those with most articles; count: all of them; once: with one article
     def journals(limit: JOURNAL_ROWS)
-      all = articles.group_by { it.journal || 'No journal given' }.map { |name, own| { name: name.split(' : ').first, full: name, articles: ids(own) } }
-      { rows: all.sort_by { [-it[:articles].size, it[:name].downcase] }.first(limit), count: all.size, once: all.count { it[:articles].one? } }
+      all = articles.group_by { it.journal || "No journal given" }.map { |name, own| { name: name.split(" : ").first, full: name, articles: ids(own) } }
+      { rows: all.sort_by { [ -it[:articles].size, it[:name].downcase ] }.first(limit), count: all.size, once: all.count { it[:articles].one? } }
     end
 
     # @return [Hash] rows: the teams with several articles; alone: articles that
@@ -169,8 +169,8 @@ module Atlas
         spot = field.spots[article.id] or next
         { article: article.id, title: article.title, year: article.year, journal: article.journal, topic: article.topic, x: spot[0], y: spot[1] }
       end
-      topic_of = @dataset.articles.to_h { [it.id, it.topic] }
-      pairs    = points.filter_map { |point| field.nearest(point[:article], among: topic_of.keys)&.then { [topic_of[point[:article]], topic_of[it]] } }
+      topic_of = @dataset.articles.to_h { [ it.id, it.topic ] }
+      pairs    = points.filter_map { |point| field.nearest(point[:article], among: topic_of.keys)&.then { [ topic_of[point[:article]], topic_of[it] ] } }
       { points:, without: articles.size - points.size, faithful: field.faithful.round(2),
         agree: pairs.empty? ? nil : pairs.count { |own, near| own == near }.fdiv(pairs.size).round(2) }
     end
@@ -178,10 +178,10 @@ module Atlas
     # @return [Hash] topics: ids, alike ones side by side; cells: mean cosine of
     #   an article of one topic and an article of the other
     def likeness(field)
-      groups = topics.to_h { |topic| [topic[:id], topic[:articles].select { field.spots.key?(it) }] }.reject { |_id, own| own.empty? }
-      cells  = groups.keys.combination(2).to_h { |one, other| [[one, other], field.mean(groups[one], groups[other])] }
-      within = groups.filter_map { |id, own| [[id, id], field.mean(own, own)] if own.size > 1 }.to_h
-      { topics: Layout.seriate(groups.keys) { |one, other| cells[[one, other].minmax] },
+      groups = topics.to_h { |topic| [ topic[:id], topic[:articles].select { field.spots.key?(it) } ] }.reject { |_id, own| own.empty? }
+      cells  = groups.keys.combination(2).to_h { |one, other| [ [ one, other ], field.mean(groups[one], groups[other]) ] }
+      within = groups.filter_map { |id, own| [ [ id, id ], field.mean(own, own) ] if own.size > 1 }.to_h
+      { topics: Layout.seriate(groups.keys) { |one, other| cells[[ one, other ].minmax] },
         cells: cells.merge(within).map { |(a, b), value| { a:, b:, value: value.round(3), shared: a == b ? [] : in_both(a, b) } } }
     end
 
@@ -197,7 +197,7 @@ module Atlas
     # @return [Array<Array>] each entity named here, with its articles
     def named
       @named ||= articles.each_with_object({}) { |article, found| article.entity_ids.each { (found[it] ||= []) << article } }
-                         .map { |id, own| [@dataset.entity(id), own] }.select { |entity, _own| entity && (@type.nil? || entity.type == @type) }
+                         .map { |id, own| [ @dataset.entity(id), own ] }.select { |entity, _own| entity && (@type.nil? || entity.type == @type) }
     end
 
     def mesh?(tag_id) = @dataset.tag(tag_id)&.mesh
@@ -215,12 +215,12 @@ module Atlas
     def homeless?(row) = row[:spread] > 4 && row[:articles].size > 10
 
     # @return [String] the first term of a topic's name
-    def short(name) = name.split(', ').first.sub(/\A[[:lower:]]/, &:upcase)
+    def short(name) = name.split(", ").first.sub(/\A[[:lower:]]/, &:upcase)
 
     # @return [Array<String>] entities that both topics name and that are not everywhere
     def in_both(one, other, limit: 4)
-      named.select { |_entity, own| own.size <= EVERYWHERE * articles.size && [one, other].all? { |topic| own.any? { it.topic == topic } } }
-           .max_by(limit) { |entity, own| [own.size, -entity.id] }.map { |entity, _own| entity.name }
+      named.select { |_entity, own| own.size <= EVERYWHERE * articles.size && [ one, other ].all? { |topic| own.any? { it.topic == topic } } }
+           .max_by(limit) { |entity, own| [ own.size, -entity.id ] }.map { |entity, _own| entity.name }
     end
   end
 end

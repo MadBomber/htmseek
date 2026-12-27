@@ -123,7 +123,7 @@ module Atlas
       #   cohort test); the last ~48 characters are enough
       # @return [Array<Match>] one per cue found, in priority order; empty when
       #   the wording supports nothing
-      def read(between, before = '')
+      def read(between, before = "")
         gap = between.to_s
         low = gap.downcase
         negated = NEGATION.match?(low)

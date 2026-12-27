@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative 'rules'
+require_relative "rules"
 
 module Atlas
   module Knowledge
@@ -86,7 +86,7 @@ module Atlas
         return nil if word_count(between) > MAX_GAP_WORDS # too far apart to read a cue
 
         Rules.read(between).each do |match|
-          subject, object = match.subject == :first ? [first, second] : [second, first]
+          subject, object = match.subject == :first ? [ first, second ] : [ second, first ]
           next if SKIP_SUBJECT.match?(subject.surface)
           next unless @allows.call(subject.type, match.predicate, object.type)
 
@@ -103,7 +103,7 @@ module Atlas
       #
       # @return [Mention, nil]
       def cohort_subject(text, first, second)
-        return nil unless first.type == 'disease' && second.type == 'disease'
+        return nil unless first.type == "disease" && second.type == "disease"
 
         first_after  = after_cohort?(text, first)
         second_after = after_cohort?(text, second)
@@ -134,7 +134,7 @@ module Atlas
       # the sentence is comparing groups, so the pair is left untyped.
       def comparison?(text, first, second)
         low = text.downcase
-        [first, second].any? do |mention|
+        [ first, second ].any? do |mention|
           name = Regexp.escape(mention.surface.downcase)
           low.match?(/\bwith\s+#{name}\b/) && low.match?(/\bwithout\s+#{name}\b/)
         end
@@ -156,7 +156,7 @@ module Atlas
         y = b.downcase.strip
         return false if x == y || x.length < 4 || y.length < 4
 
-        long, short = x.length >= y.length ? [x, y] : [y, x]
+        long, short = x.length >= y.length ? [ x, y ] : [ y, x ]
         long.include?(short) && long.split.size != short.split.size
       end
     end
