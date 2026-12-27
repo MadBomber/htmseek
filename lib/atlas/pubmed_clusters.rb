@@ -26,11 +26,11 @@ module PubmedClusters
     points, layers = graph.values_at(:points, :layers)
     owners   = owners(points, layers[:derived])
     terms    = terms(owners, layers[:mentions] + layers[:tagged])
-    articles = points.each_index.select { points[it][:kind] == 'article' }
+    articles = points.each_index.select { points[it][:kind] == "article" }
     ties     = nearest(ties(terms, similarity(owners, layers[:similar], graph[:weights]), articles.size), keep:)
     wordings = wordings(terms, points)
-    groups   = communities(articles, ties, resolution:).sort_by { [-it.size, it.min] }
-    cluster  = groups.each_with_index.flat_map { |group, position| group.map { |article| [article, position] } }.to_h
+    groups   = communities(articles, ties, resolution:).sort_by { [ -it.size, it.min ] }
+    cluster  = groups.each_with_index.flat_map { |group, position| group.map { |article| [ article, position ] } }.to_h
 
     {
       clusters: groups.map { |group| { name: name(group, wordings, articles.size) || points[group.first][:label], articles: group.size } },
@@ -42,8 +42,8 @@ module PubmedClusters
 
   # @return [Hash{Integer => Integer}] article of each article and proposition
   def owners(points, derived)
-    own = points.each_index.select { points[it][:kind] == 'article' }.to_h { [it, it] }
-    derived.each_slice(2) { |proposition, article| own[proposition] ||= article if points[article][:kind] == 'article' }
+    own = points.each_index.select { points[it][:kind] == "article" }.to_h { [ it, it ] }
+    derived.each_slice(2) { |proposition, article| own[proposition] ||= article if points[article][:kind] == "article" }
     own
   end
 
@@ -67,7 +67,7 @@ module PubmedClusters
       sums[pair.minmax] += weight
       pair.each { totals[it] += weight }
     end
-    sums.to_h { |pair, sum| [pair, sum / Math.sqrt(totals[pair[0]] * totals[pair[1]])] }
+    sums.to_h { |pair, sum| [ pair, sum / Math.sqrt(totals[pair[0]] * totals[pair[1]]) ] }
   end
 
   # @param count [Integer] all articles
@@ -82,7 +82,7 @@ module PubmedClusters
       articles.sort.combination(2) { |pair| dots[pair] += rarity }
     end
     close = dots.select { |_pair, dot| dot.positive? }
-                .to_h { |pair, dot| [pair, dot / Math.sqrt(squares[pair[0]] * squares[pair[1]])] }
+                .to_h { |pair, dot| [ pair, dot / Math.sqrt(squares[pair[0]] * squares[pair[1]]) ] }
     close.merge(similarity) { |_pair, by_terms, by_text| by_terms + by_text }
   end
 
@@ -90,8 +90,8 @@ module PubmedClusters
   #   one of their articles
   def nearest(ties, keep: NEIGHBOURS)
     by_article = Hash.new { |hash, key| hash[key] = [] }
-    ties.each { |pair, weight| pair.each { |article| by_article[article] << [pair, weight] } }
-    by_article.values.flat_map { |own| own.max_by(keep) { |pair, weight| [weight, pair] } }.to_h
+    ties.each { |pair, weight| pair.each { |article| by_article[article] << [ pair, weight ] } }
+    by_article.values.flat_map { |own| own.max_by(keep) { |pair, weight| [ weight, pair ] } }.to_h
   end
 
   # The Louvain method: move members to the neighbouring group that raises
@@ -101,8 +101,8 @@ module PubmedClusters
   # @param ties [Hash{Array => Float}] weight of each pair
   # @return [Array<Array>] members of each group
   def communities(members, ties, resolution: RESOLUTION)
-    groups = members.map { [it] }
-    edges  = ties.map { |pair, weight| [*pair.map { members.index(it) }, weight] }
+    groups = members.map { [ it ] }
+    edges  = ties.map { |pair, weight| [ *pair.map { members.index(it) }, weight ] }
     loop do
       assigned = settle(groups.size, edges, resolution)
       labels   = assigned.uniq
@@ -112,9 +112,9 @@ module PubmedClusters
       merged = labels.map { [] }
       groups.each_with_index { |group, position| merged[place[assigned[position]]].concat(group) }
       sums = Hash.new(0.0)
-      edges.each { |from, to, weight| sums[[place[assigned[from]], place[assigned[to]]].minmax] += weight }
+      edges.each { |from, to, weight| sums[[ place[assigned[from]], place[assigned[to]] ].minmax] += weight }
       groups = merged
-      edges  = sums.map { |pair, weight| [*pair, weight] }
+      edges  = sums.map { |pair, weight| [ *pair, weight ] }
     end
   end
 
@@ -168,7 +168,7 @@ module PubmedClusters
   # @return [Hash{String => Array<Integer>}] articles of each wording
   def wordings(terms, points)
     terms.group_by { |term, _articles| plain(points[term][:label]).downcase }
-         .to_h { |_key, same| [plain(points[same.first.first][:label]), same.flat_map(&:last).uniq] }
+         .to_h { |_key, same| [ plain(points[same.first.first][:label]), same.flat_map(&:last).uniq ] }
   end
 
   # @param group [Array<Integer>] its articles
@@ -178,20 +178,20 @@ module PubmedClusters
   def name(group, wordings, count)
     ranked = wordings.filter_map do |wording, articles|
       found = (articles & group).size
-      next if found < [SHARED_BY, group.size].min || (articles.size > COMMON * count && found * 2 <= articles.size)
+      next if found < [ SHARED_BY, group.size ].min || (articles.size > COMMON * count && found * 2 <= articles.size)
 
-      [-found * Math.log(count.to_f * found / (articles.size * group.size)), wording]
+      [ -found * Math.log(count.to_f * found / (articles.size * group.size)), wording ]
     end
     chosen = ranked.sort.each_with_object([]) { |(_score, wording), kept| kept << wording unless kept.any? { alike?(it, wording) } }
-    chosen.first(NAME_TERMS).join(', ') unless chosen.empty?
+    chosen.first(NAME_TERMS).join(", ") unless chosen.empty?
   end
 
   # @return [String] an entity's name, or the last part of a tag, in words
-  def plain(label) = label.split(':').last.tr('-', ' ')
+  def plain(label) = label.split(":").last.tr("-", " ")
 
   # @return [Boolean] whether two terms say the same in a name
   def alike?(one, other)
-    one, other = [one, other].map { it.downcase.scan(/[[:alnum:]]+/).map { |word| word.delete_suffix('s') } }
+    one, other = [ one, other ].map { it.downcase.scan(/[[:alnum:]]+/).map { |word| word.delete_suffix("s") } }
     (one & other).any?
   end
 end

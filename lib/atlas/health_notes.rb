@@ -15,7 +15,7 @@ module Atlas
       def all(dataset, db = HTM.db)
         rows  = db[:nodes].where(namespace: NAMESPACE).reverse(:created_at).limit(200)
                           .select(:id, :content, :metadata, :epistemic_status, :confidence, :created_at, :deleted_at).all
-        links = db[:node_links].where(from_node_id: rows.map { it[:id] }, kind: 'derived_from').select_map(%i[from_node_id to_node_id])
+        links = db[:node_links].where(from_node_id: rows.map { it[:id] }, kind: "derived_from").select_map(%i[from_node_id to_node_id])
                                .group_by(&:first).transform_values { |pairs| pairs.map(&:last) }
         rows.map { note(it, links.fetch(it[:id], []), dataset) }
       end
@@ -26,7 +26,7 @@ module Atlas
       def note(row, linked, dataset)
         meta     = row[:metadata].to_h
         evidence = (linked + named(meta)).uniq.filter_map { Life.memory(dataset, it) }.uniq { it[:id] }
-        { id: row[:id], text: row[:content].delete_prefix(meta['question'].to_s).strip, question: meta['question'], why: meta['reasoning'], page: meta['page'], status: HTM::Epistemics::WORDS.fetch(row[:epistemic_status]), confidence: row[:confidence]&.round(2),
+        { id: row[:id], text: row[:content].delete_prefix(meta["question"].to_s).strip, question: meta["question"], why: meta["reasoning"], page: meta["page"], status: HTM::Epistemics::WORDS.fetch(row[:epistemic_status]), confidence: row[:confidence]&.round(2),
           at: row[:created_at].iso8601, forgotten: !row[:deleted_at].nil?, evidence: }
       end
 

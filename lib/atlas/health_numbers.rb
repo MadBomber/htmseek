@@ -24,7 +24,7 @@ module Atlas
       def identifiers
         entities = HTM::Models::Entity.canonical.select_map(%i[id name entity_type])
         known    = @db[:entity_identifiers].distinct.where(entity_id: entities.map(&:first)).select_map(:entity_id).to_set
-        could    = entities.count { |id, name, type| !known.include?(id) && HTM::AuthorityMatch.new([name], type:).any? }
+        could    = entities.count { |id, name, type| !known.include?(id) && HTM::AuthorityMatch.new([ name ], type:).any? }
         { entities: entities.size, known: known.size, could:, records: @db[:authority_records].count }
       end
 
@@ -33,7 +33,7 @@ module Atlas
         tags = @db[:tags].where(deleted_at: nil, namespace: HTM.config.namespace)
         own  = tags.where(vocabulary_term_id: nil).select_map(:name)
         names = @db.fetch("SELECT DISTINCT lower(name) AS name FROM vocabulary_terms, unnest(names || label) AS name").select_map(:name).to_set
-        { own: own.size, same: own.count { names.include?(it.split(':').last.tr('-', ' ')) }, terms: @db[:vocabulary_terms].count,
+        { own: own.size, same: own.count { names.include?(it.split(":").last.tr("-", " ")) }, terms: @db[:vocabulary_terms].count,
           mesh: tags.exclude(vocabulary_term_id: nil).count }
       end
 
@@ -52,11 +52,11 @@ module Atlas
           GROUP BY 1
         SQL
         COVERED.map do |id, name|
-          { id: id.to_s, name:, **%i[articles propositions].to_h { |kind| [kind, rows[kind.to_s]&.then { { have: it[id], of: it[:every] } } || { have: 0, of: 0 }] } }
+          { id: id.to_s, name:, **%i[articles propositions].to_h { |kind| [ kind, rows[kind.to_s]&.then { { have: it[id], of: it[:every] } } || { have: 0, of: 0 } ] } }
         end
       end
 
-      COVERED = { embedding: 'A vector', related: 'Links to memories like it', tags: 'Tags', mesh: 'MeSH terms', entities: 'Entities' }.freeze
+      COVERED = { embedding: "A vector", related: "Links to memories like it", tags: "Tags", mesh: "MeSH terms", entities: "Entities" }.freeze
 
       def embeddings
         profiles = @db.fetch(<<~SQL, HTM.config.namespace).all
@@ -80,17 +80,17 @@ module Atlas
         rows = @db.fetch(<<~SQL).all
           SELECT relname AS name, pg_total_relation_size(relid) AS bytes, pg_indexes_size(relid) AS indexes FROM pg_stat_user_tables ORDER BY 2 DESC
         SQL
-        rows.group_by { |row| TABLES.find { |_, names| names.include?(row[:name]) }&.first || 'Everything else' }
+        rows.group_by { |row| TABLES.find { |_, names| names.include?(row[:name]) }&.first || "Everything else" }
             .map { |name, list| { name:, bytes: list.sum { it[:bytes] }, indexes: list.sum { it[:indexes] } } }.sort_by { -it[:bytes] }
       end
 
-      TABLES = { 'Memories and their vectors' => %w[nodes], 'Links between memories' => %w[node_relationships node_links], 'MeSH terms' => %w[vocabulary_terms],
-                 'Lists of genes, diseases and more' => %w[authority_records entity_identifiers], 'Tags' => %w[tags node_tags],
-                 'Entities' => %w[entities entity_aliases node_entities profile_entries], 'Recalls' => %w[recall_logs robot_nodes robots] }.freeze
+      TABLES = { "Memories and their vectors" => %w[nodes], "Links between memories" => %w[node_relationships node_links], "MeSH terms" => %w[vocabulary_terms],
+                 "Lists of genes, diseases and more" => %w[authority_records entity_identifiers], "Tags" => %w[tags node_tags],
+                 "Entities" => %w[entities entity_aliases node_entities profile_entries], "Recalls" => %w[recall_logs robot_nodes robots] }.freeze
 
       # @return [Array<Hash>] { name:, memories:, forgotten: }
       def namespaces
-        @db[:nodes].select_group(:namespace).select_append { [count(:id).as(:all), count(:deleted_at).as(:forgotten)] }.order(Sequel.desc(:all)).all
+        @db[:nodes].select_group(:namespace).select_append { [ count(:id).as(:all), count(:deleted_at).as(:forgotten) ] }.order(Sequel.desc(:all)).all
                    .map { { name: it[:namespace], memories: it[:all] - it[:forgotten], forgotten: it[:forgotten] } }
       end
 

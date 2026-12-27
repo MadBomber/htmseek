@@ -4,7 +4,7 @@ module Atlas
   # The HTM instances the application uses. An instance has working memory,
   # which is not made for several threads, so each is used under a lock.
   module Memory
-    READER = 'Atlas Reader'
+    READER = "Atlas Reader"
 
     @instances = {}
     @locks     = Hash.new { |hash, name| hash[name] = Monitor.new }
@@ -20,7 +20,7 @@ module Atlas
     # @example
     #   Atlas::Memory.with { |htm| htm.recall('leukemia', strategy: :hybrid, raw: true) }
     def with(robot_name = READER, namespace: nil)
-      key  = [robot_name, namespace]
+      key  = [ robot_name, namespace ]
       lock = @guard.synchronize { @locks[key] }
       lock.synchronize { yield(@instances[key] ||= HTM.new(robot_name:, namespace:)) }
     end

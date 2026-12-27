@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'did_you_mean'
-require_relative 'observatory/people'
+require "did_you_mean"
+require_relative "observatory/people"
 
 module Atlas
   # Finds articles by who wrote them or where the authors work, and says what
@@ -23,14 +23,14 @@ module Atlas
 
     # @param text [String]
     # @return [Array<String>] its words in small letters, without accents and marks
-    def self.words(text) = text.unicode_normalize(:nfd).gsub(/\p{Mn}|(?<=\p{L})['’](?=\p{L})/, '').downcase.scan(/[[:alnum:]]+/)
+    def self.words(text) = text.unicode_normalize(:nfd).gsub(/\p{Mn}|(?<=\p{L})['’](?=\p{L})/, "").downcase.scan(/[[:alnum:]]+/)
 
     # @param data [Dataset]
     def initialize(data)
       @data   = data
       @people = people
-      @names  = @people.to_h { [it, it.spellings.map { |name| name_words(name) }] }
-      @texts  = @people.flat_map { it.places.values.flatten }.uniq.to_h { [it, self.class.words(it)] }
+      @names  = @people.to_h { [ it, it.spellings.map { |name| name_words(name) } ] }
+      @texts  = @people.flat_map { it.places.values.flatten }.uniq.to_h { [ it, self.class.words(it) ] }
     end
 
     # @param query [String]
@@ -53,10 +53,10 @@ module Atlas
     # @return [Hash]
     def answer(query, name: nil)
       found  = find(query)
-      listed = found.people.sort_by { [-it.article_ids.size, it.name] }
+      listed = found.people.sort_by { [ -it.article_ids.size, it.name ] }
       chosen = name ? @people.find { it.spellings.include?(name) } : (listed.first if found.places.empty?)
       {
-        query:, words: found.words.join(' '), corrected: found.corrected,
+        query:, words: found.words.join(" "), corrected: found.corrected,
         institution: (institution_brief(found) if found.places.any?), authors: listed.first(LISTED).map { brief(it) }, authors_found: listed.size,
         shown: if chosen then person(chosen) elsif found.places.any? then institution(found) end
       }
@@ -90,8 +90,8 @@ module Atlas
       @data.articles.each do |article|
         article.authors.uniq.each do |name|
           one = found[person[name]]
-          one[:spellings] |= [name]
-          one[:article_ids] |= [article.id]
+          one[:spellings] |= [ name ]
+          one[:article_ids] |= [ article.id ]
           places = Array(article.affiliations[name])
           one[:places][article.id] = one[:places].fetch(article.id, []) | places if places.any?
         end
@@ -102,7 +102,7 @@ module Atlas
     # "Joaquin M Espinosa" is also found by "Espinosa JM"
     def name_words(name)
       words = self.class.words(name)
-      words + [words[0...-1].map { it[0] }.join]
+      words + [ words[0...-1].map { it[0] }.join ]
     end
 
     def match(words, corrected: false)
@@ -114,7 +114,7 @@ module Atlas
       fits  = ->(text) { words.all? { |word| text.any? { it.public_send(how, word) } } }
       texts = @texts.select { |_, text| fits.call(text) }.keys.to_set
       Found.new(words:, corrected:, people: @people.select { @names[it].any?(&fits) },
-                places: texts.empty? ? [] : @people.flat_map { |one| one.places.flat_map { |id, places| places.select { texts.include?(it) }.map { [one, id, it] } } })
+                places: texts.empty? ? [] : @people.flat_map { |one| one.places.flat_map { |id, places| places.select { texts.include?(it) }.map { [ one, id, it ] } } })
     end
 
     def found_articles(found) = found.people.flat_map(&:article_ids) | found.places.map { it[1] }
@@ -123,9 +123,9 @@ module Atlas
     def guesses(words)
       known   = (@names.values.flatten + @texts.values.flatten).uniq
       checker = DidYouMean::SpellChecker.new(dictionary: known)
-      choices = words.first(8).map { |word| known.include?(word) ? [word] : checker.correct(word).first(GUESSES).then { it.empty? ? [word] : it } }
+      choices = words.first(8).map { |word| known.include?(word) ? [ word ] : checker.correct(word).first(GUESSES).then { it.empty? ? [ word ] : it } }
       first, *rest = choices
-      first.product(*rest).first(200) - [words]
+      first.product(*rest).first(200) - [ words ]
     end
 
     def brief(person) = { name: person.name, articles: person.article_ids.size, place: latest(person) }
@@ -136,7 +136,7 @@ module Atlas
     def places_of(person) = person.places.sort_by { |id, _| dated(id) }.reverse.flat_map(&:last).uniq
 
     def person(one)
-      { kind: 'author', name: one.name, spellings: one.spellings - [one.name], places: places_of(one), **about(one.article_ids) }
+      { kind: "author", name: one.name, spellings: one.spellings - [ one.name ], places: places_of(one), **about(one.article_ids) }
     end
 
     def institution_brief(found) = { articles: found.places.map { it[1] }.uniq.size, authors: found.places.map(&:first).uniq.size }
@@ -144,8 +144,8 @@ module Atlas
     def institution(found)
       staff = found.places.group_by(&:first).map { |one, rows| { name: one.name, articles: rows.map { it[1] }.uniq.size } }
       {
-        kind: 'institution', name: found.words.join(' '), places: found.places.map(&:last).tally.sort_by { |text, count| [-count, text] }.map(&:first),
-        authors: staff.sort_by { [-it[:articles], it[:name]] }, **about(found.places.map { it[1] }.uniq)
+        kind: "institution", name: found.words.join(" "), places: found.places.map(&:last).tally.sort_by { |text, count| [ -count, text ] }.map(&:first),
+        authors: staff.sort_by { [ -it[:articles], it[:name] ] }, **about(found.places.map { it[1] }.uniq)
       }
     end
 
@@ -154,7 +154,7 @@ module Atlas
       { articles: articles.map { { id: it.id, name: it.title, year: it.year, journal: it.journal } }, interests: interests(ids) }
     end
 
-    def dated(id) = [@data.article(id).date.to_s, id]
+    def dated(id) = [ @data.article(id).date.to_s, id ]
 
     # @return [Hash{Integer => Integer}] entity => sentences of the articles that name it
     def sentences(articles) = articles.flat_map(&:proposition_ids).flat_map { @data.proposition(it).entity_ids }.tally
@@ -166,9 +166,9 @@ module Atlas
     def telling(ids, extra, limit)
       weighed = ids.tally.map do |id, count|
         thing = yield(id)
-        [thing, count, (count + (0.2 * Math.log(1 + extra.fetch(id, 0)))) * Math.log(@data.articles.size.fdiv(thing.article_ids.size))]
+        [ thing, count, (count + (0.2 * Math.log(1 + extra.fetch(id, 0)))) * Math.log(@data.articles.size.fdiv(thing.article_ids.size)) ]
       end
-      weighed.select { |_, _, weight| weight.positive? }.sort_by { |thing, _, weight| [-weight, thing.id] }.first(limit).map { it.first(2) }
+      weighed.select { |_, _, weight| weight.positive? }.sort_by { |thing, _, weight| [ -weight, thing.id ] }.first(limit).map { it.first(2) }
     end
   end
 end

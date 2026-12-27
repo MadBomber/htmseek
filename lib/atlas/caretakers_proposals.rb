@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'securerandom'
+require "securerandom"
 
 module Atlas
   module Caretakers
@@ -40,7 +40,7 @@ module Atlas
       def list(state) = @guard.synchronize { @all.values.select { it.state == state }.reverse.map(&:to_h) }
 
       # @return [Hash{String => String}] key of a case => id of its open proposal
-      def open_ids = @guard.synchronize { @all.values.select { it.state == 'open' }.to_h { [it.key, it.id] } }
+      def open_ids = @guard.synchronize { @all.values.select { it.state == "open" }.to_h { [ it.key, it.id ] } }
 
       # Asks the team's robot. Changes nothing (see Rehearsal).
       #
@@ -51,13 +51,13 @@ module Atlas
       # @return [Hash, nil] the proposal; nil when the robot decided nothing
       # @raise [Busy, Gone]
       def ask(slug, key, &tell)
-        raise Busy, 'A robot is already thinking about a case. Wait until it has decided.' unless @asking.try_lock
+        raise Busy, "A robot is already thinking about a case. Wait until it has decided." unless @asking.try_lock
 
         begin
           kase, sides, seen = fresh(slug, key)
           tell.call(:case, { key: })
           started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-          said    = +''
+          said    = +""
           team    = watched_team(slug, said, tell)
           decided = team.rehearse(kase) or return
           words   = Words.describe(decided, sides)
@@ -76,19 +76,19 @@ module Atlas
       def apply(id)
         @guard.synchronize do
           proposal = open!(id)
-          raise Gone, 'Something in this case has changed since the robot looked at it. Ask again.' unless Bounds.stored(proposal.team, proposal.case) == proposal.seen
+          raise Gone, "Something in this case has changed since the robot looked at it. Ask again." unless Bounds.stored(proposal.team, proposal.case) == proposal.seen
 
           before = valid_until(proposal.decision)
           result = team(proposal.team, Rehearsal::Doing).carry_out(proposal.case, proposal.decision).merge(before)
           @queue.close(proposal.team, proposal.case)
           @queue.retire(*retired(proposal, result))
-          @all[id] = proposal.with(state: 'applied', result:, at: Time.now)
+          @all[id] = proposal.with(state: "applied", result:, at: Time.now)
           @all[id].to_h
         end
       end
 
       # Drops a proposal. The case stays on the list.
-      def dismiss(id) = @guard.synchronize { (@all[id] = open!(id).with(state: 'dismissed')).to_h }
+      def dismiss(id) = @guard.synchronize { (@all[id] = open!(id).with(state: "dismissed")).to_h }
 
       # Takes back what was applied, where HTM can (Words: back)
       #
@@ -97,23 +97,23 @@ module Atlas
       def undo(id)
         @guard.synchronize do
           proposal = @all[id]
-          raise Gone, 'There is nothing to undo.' unless proposal&.state == 'applied' && proposal.words[:back]
+          raise Gone, "There is nothing to undo." unless proposal&.state == "applied" && proposal.words[:back]
 
           take_back(proposal)
-          (@all[id] = proposal.with(state: 'undone')).to_h
+          (@all[id] = proposal.with(state: "undone")).to_h
         end
       end
 
       private
 
-      def open!(id) = @all[id]&.then { it if it.state == 'open' } || raise(Gone, 'This proposal is not open any more.')
+      def open!(id) = @all[id]&.then { it if it.state == "open" } || raise(Gone, "This proposal is not open any more.")
 
       # The case and what it is about, as it is now
       def fresh(slug, key)
-        kase = @queue.case(slug, key) or raise Gone, 'This case is not on the list any more. Look again.'
+        kase = @queue.case(slug, key) or raise Gone, "This case is not on the list any more. Look again."
         seen  = Bounds.stored(slug, kase)
-        shown = Cases.new(@dataset.call).show(slug, [[key, kase]]).first or raise Gone, 'One of the two is gone. Look again.'
-        [kase, shown[:sides], seen]
+        shown = Cases.new(@dataset.call).show(slug, [ [ key, kase ] ]).first or raise Gone, "One of the two is gone. Look again."
+        [ kase, shown[:sides], seen ]
       end
 
       # Retiring a memory ends its validity. What it was before goes back with .take_back
@@ -135,9 +135,9 @@ module Atlas
 
       def keep(slug, key, kase, sides, decision, seen:, words:, said:, asked:, seconds:)
         proposal = Proposal.new(id: SecureRandom.hex(6), team: slug, key:, case: kase, seen:, sides:, decision:, words:,
-                                said:, model: (@settings[:model] if asked), seconds:, state: 'open', result: nil, at: Time.now)
+                                said:, model: (@settings[:model] if asked), seconds:, state: "open", result: nil, at: Time.now)
         @guard.synchronize do
-          @all.reject! { |_id, old| old.key == key && old.state == 'open' }
+          @all.reject! { |_id, old| old.key == key && old.state == "open" }
           @all[proposal.id] = proposal
         end
         proposal.to_h
@@ -146,12 +146,12 @@ module Atlas
       # What is gone after a change, and the teams that may have it on their list
       def retired(proposal, result)
         case proposal.decision.action
-        when :merge_tags     then [['tag_curator'], [proposal.decision.arguments[:from]]]
-        when :merge_entities then [['entity_curator'], [result[:merged]]]
-        when :merge_nodes    then [MEMORY_TEAMS, result[:dropped]]
-        when :supersede_node then [MEMORY_TEAMS, [result[:superseded]]]
-        when :archive_nodes  then [MEMORY_TEAMS, result[:archived]]
-        else [[], []]
+        when :merge_tags     then [ [ "tag_curator" ], [ proposal.decision.arguments[:from] ] ]
+        when :merge_entities then [ [ "entity_curator" ], [ result[:merged] ] ]
+        when :merge_nodes    then [ MEMORY_TEAMS, result[:dropped] ]
+        when :supersede_node then [ MEMORY_TEAMS, [ result[:superseded] ] ]
+        when :archive_nodes  then [ MEMORY_TEAMS, result[:archived] ]
+        else [ [], [] ]
         end
       end
 

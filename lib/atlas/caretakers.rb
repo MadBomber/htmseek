@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-require_relative 'caretakers_words'
-require_relative 'caretakers_bounds'
-require_relative 'caretakers_rehearsal'
-require_relative 'caretakers_queue'
-require_relative 'caretakers_cases'
-require_relative 'caretakers_proposals'
+require_relative "caretakers_words"
+require_relative "caretakers_bounds"
+require_relative "caretakers_rehearsal"
+require_relative "caretakers_queue"
+require_relative "caretakers_cases"
+require_relative "caretakers_proposals"
 
 module Atlas
   # HTM's six robot teams, which look after the memory, seen one case at a
@@ -13,13 +13,13 @@ module Atlas
   # with a proposal (Rehearsal); a person applies it or not (Proposals).
   module Caretakers
     # Said to the robot on top of its team's instructions: someone reads along
-    EXPLAIN = 'Before you call the tool, write one or two plain sentences for the person who reads along: what you decide, and why. ' \
-              'Name the things themselves, not their ids.'
+    EXPLAIN = "Before you call the tool, write one or two plain sentences for the person who reads along: what you decide, and why. " \
+              "Name the things themselves, not their ids."
 
     class << self
       # @return [Hash] as the teams have it, with the model the Atlas uses
       def settings
-        @settings ||= HTM::Robots.settings.merge(provider: :lms, model: ENV['ATLAS_MODEL'] || 'qwen4-35b-a3b-mlx')
+        @settings ||= HTM::Robots.settings.merge(provider: :lms, model: ENV["ATLAS_MODEL"] || "qwen4-35b-a3b-mlx")
       end
 
       def queue = @queue ||= Queue.new(HTM::Robots.team_classes.transform_values { it.new(settings:) })
@@ -40,7 +40,7 @@ module Atlas
       end
 
       # The team's own tools, which only rehearse
-      def tools(team) = [*team.tool_classes, HTM::Robots::Tools::Pass].map { it.new(team).extend(Rehearsal::Tool) }
+      def tools(team) = [ *team.tool_classes, HTM::Robots::Tools::Pass ].map { it.new(team).extend(Rehearsal::Tool) }
 
       # Forgets all that was found and proposed; for tests
       def reset! = @queue = @proposals = @settings = nil

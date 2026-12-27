@@ -2,8 +2,8 @@
 
 # Characterization tests of code that is about to be moved or refactored.
 # They pin what it does today, odd cases included.
-require_relative '../test_helper'
-require 'securerandom'
+require_relative "../test_helper"
+require "securerandom"
 
 # Small hand-made datasets and graphs
 module PinWorld
@@ -12,7 +12,7 @@ module PinWorld
   # @param mentions [Hash{Integer => Array<Integer>}] memory => its entities
   # @param taggings [Hash{Integer => Array<Integer>}] memory => its tags
   # @param links [Hash{Integer => Integer}] proposition => its article
-  def dataset(articles: [1, 2], propositions: [], entities: [], tags: [], mentions: {}, taggings: {}, links: {}, aliases: [])
+  def dataset(articles: [ 1, 2 ], propositions: [], entities: [], tags: [], mentions: {}, taggings: {}, links: {}, aliases: [])
     Atlas::Dataset.new(
       memories: articles.map { it.is_a?(Hash) ? it : AtlasTestRows.article(it, "Article #{it}", occurred_at: Time.new(2020, 1, 1)) } +
                 propositions.map { AtlasTestRows.proposition(it, "Fact #{it}.") },
@@ -23,7 +23,7 @@ module PinWorld
     )
   end
 
-  def entity(id, name, type = 'disease', into: nil) = { id:, name:, entity_type: type, merged_into_id: into }
+  def entity(id, name, type = "disease", into: nil) = { id:, name:, entity_type: type, merged_into_id: into }
   def tag(id, name, mesh: true) = { id:, name:, vocabulary_term_id: (id if mesh) }
 end
 

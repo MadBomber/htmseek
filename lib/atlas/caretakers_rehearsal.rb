@@ -138,7 +138,7 @@ module Atlas
         private
 
         def tool(action)
-          made = [*tool_classes, HTM::Robots::Tools::Pass].find { it.name.split('::').last.gsub(/(?<!\A)[A-Z]/) { "_#{it}" }.downcase == action.to_s }
+          made = [ *tool_classes, HTM::Robots::Tools::Pass ].find { it.name.split("::").last.gsub(/(?<!\A)[A-Z]/) { "_#{it}" }.downcase == action.to_s }
           made&.new(self) || raise(ArgumentError, "#{slug} has no tool for #{action}")
         end
       end

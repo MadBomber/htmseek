@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'digest'
-require 'json'
+require "digest"
+require "json"
 
 module Atlas
   module Caretakers
@@ -23,7 +23,7 @@ module Atlas
       # What is known of one team's cases. state: waiting, looking, ready or failed.
       # cases: key => what Team#pending returned. ticked: how many need no robot and no change.
       Found = Data.define(:state, :cases, :ticked, :seconds, :error) do
-        def self.none(state = 'waiting') = new(state:, cases: {}, ticked: 0, seconds: nil, error: nil)
+        def self.none(state = "waiting") = new(state:, cases: {}, ticked: 0, seconds: nil, error: nil)
         def to_h = { state:, waiting: cases.size, ticked:, seconds:, error: }
       end
 
@@ -99,8 +99,8 @@ module Atlas
       # @return [Array<Hash>]
       def self.without_sources(slug, rows, sources)
         case slug
-        when 'consolidator' then rows.reject { |row| row[:other_id] && row.values_at(:node_id, :other_id).all? { sources.include?(it) } }
-        when 'archivist'    then rows.map { |row| row.merge(node_ids: row[:node_ids].reject { sources.include?(it) }) }.reject { it[:node_ids].empty? }
+        when "consolidator" then rows.reject { |row| row[:other_id] && row.values_at(:node_id, :other_id).all? { sources.include?(it) } }
+        when "archivist"    then rows.map { |row| row.merge(node_ids: row[:node_ids].reject { sources.include?(it) }) }.reject { it[:node_ids].empty? }
         else rows
         end
       end
@@ -112,36 +112,36 @@ module Atlas
       # @return [Array(Hash{String => Hash}, Integer)]
       def self.sort(team, rows)
         # The entity curator changes something even where it asks no robot
-        open = team.slug == 'entity_curator' ? rows : rows.select { team.needs_robot?(it) }
-        [open.to_h { [key(team.slug, it), it] }, rows.size - open.size]
+        open = team.slug == "entity_curator" ? rows : rows.select { team.needs_robot?(it) }
+        [ open.to_h { [ key(team.slug, it), it ] }, rows.size - open.size ]
       end
 
       # @return [String] the same for the same case
-      def self.key(slug, kase) = Digest::SHA256.hexdigest(JSON.generate([slug, kase.except(:distance, :similarity)]))[0, 12]
+      def self.key(slug, kase) = Digest::SHA256.hexdigest(JSON.generate([ slug, kase.except(:distance, :similarity) ]))[0, 12]
 
       private
 
       def look_for(slug)
-        put(slug, Found.none('looking'))
+        put(slug, Found.none("looking"))
         started = now
         rows    = @teams.fetch(slug).pending(ALL)
-        @distances = rows.filter_map { it[:distance]&.to_f } if slug == 'consolidator'
+        @distances = rows.filter_map { it[:distance]&.to_f } if slug == "consolidator"
         best  = best_first(slug, rows)
         open  = self.class.without_sources(slug, best, sources_among(slug, best))
         cases, ticked = self.class.sort(@teams.fetch(slug), open)
-        put(slug, Found.new(state: 'ready', cases:, ticked:, seconds: (now - started).round(1), error: nil))
+        put(slug, Found.new(state: "ready", cases:, ticked:, seconds: (now - started).round(1), error: nil))
       rescue StandardError => e
         HTM.logger.error "Atlas: #{slug}: #{e.class}: #{e.message}"
-        put(slug, Found.none('failed').with(error: e.message))
+        put(slug, Found.none("failed").with(error: e.message))
       end
 
       def sources_among(slug, rows)
-        ids = { 'consolidator' => %i[node_id other_id], 'archivist' => %i[node_ids] }[slug] or return Set.new
+        ids = { "consolidator" => %i[node_id other_id], "archivist" => %i[node_ids] }[slug] or return Set.new
         @sources.call(rows.flat_map { it.values_at(*ids) }.flatten.compact.uniq)
       end
 
       # The most alike first. HTM lists the newest memory first.
-      def best_first(slug, rows) = slug == 'consolidator' ? once(rows).sort_by { it[:distance].to_f } : rows
+      def best_first(slug, rows) = slug == "consolidator" ? once(rows).sort_by { it[:distance].to_f } : rows
 
       # Two memories that are nearest to each other are one case, not two
       def once(rows) = rows.uniq { it.values_at(:node_id, :other_id).compact.sort }

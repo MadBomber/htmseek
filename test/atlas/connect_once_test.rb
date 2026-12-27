@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative 'test_helper'
+require_relative "test_helper"
 
 class AtlasConnectOnceTest < Minitest::Test
   # Opens slowly and without a lock, as HTM does
@@ -21,7 +21,7 @@ class AtlasConnectOnceTest < Minitest::Test
   def test_threads_that_come_together_get_the_same_connection
     opener = Opener.new.tap { it.singleton_class.prepend(Atlas::ConnectOnce) }
     got    = Array.new(4) { Thread.new { opener.establish_connection!(load_models: true) } }.map(&:value)
-    assert_equal [1, 1], [opener.opened, got.uniq.size]
+    assert_equal [ 1, 1 ], [ opener.opened, got.uniq.size ]
   end
 
   def test_htm_has_it

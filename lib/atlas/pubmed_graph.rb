@@ -1,15 +1,15 @@
 # frozen_string_literal: true
 
-require 'json'
-require_relative 'pubmed_clusters'
+require "json"
+require_relative "pubmed_clusters"
 
 # Turns the rows of an HTM database into a graph, and the graph into a page
 module PubmedGraph
-  TEMPLATE    = File.join(__dir__, 'pubmed_graph_template.html')
-  PLACEHOLDER = '__GRAPH_DATA__'
+  TEMPLATE    = File.join(__dir__, "pubmed_graph_template.html")
+  PLACEHOLDER = "__GRAPH_DATA__"
 
   # Layer of a node_relationships row, by its origin
-  RELATIONSHIP_LAYERS = { 'embedding_similarity' => :similar, 'entity_cooccurrence' => :shared }.freeze
+  RELATIONSHIP_LAYERS = { "embedding_similarity" => :similar, "entity_cooccurrence" => :shared }.freeze
 
   ARTICLE_FIELDS = %w[url doi pmid pmcid journal authors].freeze
 
@@ -26,7 +26,7 @@ module PubmedGraph
       entities: db[:entities].where(named).order(:id).select(:id, :name, :entity_type, :merged_into_id).all,
       aliases: db[:entity_aliases].order(:id).select(:entity_id, :alias).all,
       tags: db[:tags].where(named).order(:id).select(:id, :name, :vocabulary_term_id).all,
-      robots: db[:robots].exclude(Sequel.like(:name, 'Atlas%', 'htm-robots:%')).order(:id).select(:id, :name).all,
+      robots: db[:robots].exclude(Sequel.like(:name, "Atlas%", "htm-robots:%")).order(:id).select(:id, :name).all,
       links: db[:node_links].order(:id).select(:from_node_id, :to_node_id).all,
       mentions: db[:node_entities].distinct.select(:node_id, :entity_id).order(:node_id, :entity_id).all,
       taggings: db[:node_tags].where(kept).order(:id).select(:node_id, :tag_id).all,
@@ -42,19 +42,19 @@ module PubmedGraph
   def build(rows)
     merged  = merges(rows[:entities])
     points  = points(rows)
-    index   = points.each_with_index.to_h { |point, position| [point[:key], position] }
+    index   = points.each_with_index.to_h { |point, position| [ point[:key], position ] }
     related = rows[:relationships].group_by { RELATIONSHIP_LAYERS[it[:origin]] }
     similar = strongest(related[:similar], index)
 
     {
       points: points.map { { id: it[:key].last, **it.except(:key) } },
       layers: {
-        derived: lines(rows[:links].map { [[:memory, it[:from_node_id]], [:memory, it[:to_node_id]]] }, index),
-        mentions: lines(rows[:mentions].map { [[:memory, it[:node_id]], [:entity, survivor(it[:entity_id], merged)]] }, index),
-        tagged: lines(rows[:taggings].map { [[:memory, it[:node_id]], [:tag, it[:tag_id]]] }, index),
+        derived: lines(rows[:links].map { [ [ :memory, it[:from_node_id] ], [ :memory, it[:to_node_id] ] ] }, index),
+        mentions: lines(rows[:mentions].map { [ [ :memory, it[:node_id] ], [ :entity, survivor(it[:entity_id], merged) ] ] }, index),
+        tagged: lines(rows[:taggings].map { [ [ :memory, it[:node_id] ], [ :tag, it[:tag_id] ] ] }, index),
         shared: strongest(related[:shared], index).flat_map(&:first),
         similar: similar.flat_map(&:first),
-        robot: lines(rows[:robot_nodes].map { [[:robot, it[:robot_id]], [:memory, it[:node_id]]] }, index)
+        robot: lines(rows[:robot_nodes].map { [ [ :robot, it[:robot_id] ], [ :memory, it[:node_id] ] ] }, index)
       },
       weights: similar.map { |_pair, weight| weight.floor(3) } # floor: 0.8996 is not "at least 0.9"
     }
@@ -64,36 +64,36 @@ module PubmedGraph
   #
   # @return [Array<Hash>] key:, kind:, label: and what the kind has besides
   def points(rows)
-    articles, propositions = rows[:memories].partition { it[:metadata].to_h['source'] == 'pubmed' }
+    articles, propositions = rows[:memories].partition { it[:metadata].to_h["source"] == "pubmed" }
     aliases = rows[:aliases].group_by { it[:entity_id] }
 
     [
-      *propositions.map { { key: [:memory, it[:id]], kind: 'proposition', label: it[:content] } },
-      *rows[:tags].map { { key: [:tag, it[:id]], kind: 'tag', label: it[:name], mesh: !it[:vocabulary_term_id].nil? } },
+      *propositions.map { { key: [ :memory, it[:id] ], kind: "proposition", label: it[:content] } },
+      *rows[:tags].map { { key: [ :tag, it[:id] ], kind: "tag", label: it[:name], mesh: !it[:vocabulary_term_id].nil? } },
       *rows[:entities].reject { it[:merged_into_id] }.map { entity_point(it, aliases.fetch(it[:id], [])) },
       *articles.map { article_point(it) },
-      *rows[:robots].map { { key: [:robot, it[:id]], kind: 'robot', label: it[:name].to_s } }
+      *rows[:robots].map { { key: [ :robot, it[:id] ], kind: "robot", label: it[:name].to_s } }
     ]
   end
 
   def article_point(row)
     metadata = row[:metadata].to_h
     {
-      key: [:memory, row[:id]], kind: 'article',
-      label: metadata['title'] || row[:content].lines.first.to_s.strip,
-      text: row[:content].sub(metadata['title'].to_s, '').strip,
-      date: row[:occurred_at]&.strftime('%Y-%m-%d'),
+      key: [ :memory, row[:id] ], kind: "article",
+      label: metadata["title"] || row[:content].lines.first.to_s.strip,
+      text: row[:content].sub(metadata["title"].to_s, "").strip,
+      date: row[:occurred_at]&.strftime("%Y-%m-%d"),
       **metadata.slice(*ARTICLE_FIELDS).transform_keys(&:to_sym)
     }
   end
 
   def entity_point(row, aliases)
-    { key: [:entity, row[:id]], kind: 'entity', label: row[:name], type: row[:entity_type], aliases: aliases.map { it[:alias] } }
+    { key: [ :entity, row[:id] ], kind: "entity", label: row[:name], type: row[:entity_type], aliases: aliases.map { it[:alias] } }
   end
 
   # @return [Hash{Integer => Integer}] merged entity's id => the id it went into
   def merges(entities)
-    entities.select { it[:merged_into_id] }.to_h { [it[:id], it[:merged_into_id]] }
+    entities.select { it[:merged_into_id] }.to_h { [ it[:id], it[:merged_into_id] ] }
   end
 
   # @return [Integer] the entity that +id+ is part of now
@@ -120,10 +120,10 @@ module PubmedGraph
   # @return [Array<Array>] [[position, position], weight], strongest first
   def strongest(relationships, index)
     relationships.to_a
-                 .group_by { [it[:source_id], it[:target_id]].minmax }
-                 .map { |ids, group| [index.values_at(*ids.map { |id| [:memory, id] }), group.map { it[:weight] }.max] }
+                 .group_by { [ it[:source_id], it[:target_id] ].minmax }
+                 .map { |ids, group| [ index.values_at(*ids.map { |id| [ :memory, id ] }), group.map { it[:weight] }.max ] }
                  .select { |pair, _weight| pair.all? }
-                 .sort_by { |pair, weight| [-weight, pair] }
+                 .sort_by { |pair, weight| [ -weight, pair ] }
   end
 
   # @param graph [Hash] see .build
@@ -131,7 +131,7 @@ module PubmedGraph
   # @return [String] the page. No "<" of the data is left as such, so that a
   #   title cannot end the script element.
   def page(graph, template)
-    json = JSON.generate(graph).gsub('<', '\u003c')
+    json = JSON.generate(graph).gsub("<", '\u003c')
     template.sub(PLACEHOLDER) { json }
   end
 end
