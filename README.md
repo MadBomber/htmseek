@@ -15,7 +15,7 @@ Read the [user's manual](https://madbomber.github.io/pubmed_atlas/). Its source 
 
 ## Requirements
 
-- The Ruby in `.ruby-version`
+- Ruby 4.1
 - PostgreSQL with the `vector` and `pg_trgm` extensions
 - [LM Studio](https://lmstudio.ai) serving on port 1234, with the models named in `config/models.yml`. Everything runs locally; only PubMed is asked over the network.
 
@@ -73,7 +73,8 @@ A paused feed is not read, and its waiting articles are left alone. Removing a f
 
 | Variable | Meaning |
 |---|---|
-| `ATLAS_DATABASE_URL` | another PostgreSQL server or user. HTM insists on the database name `pubmed_atlas_<environment>` |
+| `ATLAS_DATABASE_URL` | another PostgreSQL server or user. HTM insists on the database name `<service>_<environment>` |
+| `ATLAS_SERVICE_NAME` | the memory's service name, and so the start of its database's name; default `pubmed_atlas` |
 | `HTM_PROVIDERS__LMS__URL` | LM Studio elsewhere, default `http://localhost:1234/v1` |
 | `ATLAS_MODEL`, `ATLAS_PARALLEL` | the crew's model, and how many robots may ask it at once (1 to 4) |
 
@@ -86,7 +87,19 @@ RAILS_ENV=test bin/rails atlas:database   # once
 bin/rails test
 ```
 
-Tests that need articles skip on an empty database; for those, copy one: `createdb -T htm_pubmed pubmed_atlas_test`. No test asks PubMed or a model.
+Tests that need articles skip on an empty database; for those, copy a filled one before `atlas:database`, which then only brings it up to date: `createdb -T htm_pubmed pubmed_atlas_test`. No test asks PubMed or a model. `bundle exec minitest`, which the quality gate runs, is the same suite.
+
+### A database of your own
+
+Two checkouts that test at the same time each need their own. `ATLAS_SERVICE_NAME` names it: with `htmseek3` it is `htmseek3_test` (and `htmseek3_development`). The SQLite files are in the checkout already.
+
+```bash
+createdb -T htm_pubmed htmseek3_test                              # optional: with articles
+ATLAS_SERVICE_NAME=htmseek3 RAILS_ENV=test bin/rails atlas:database
+ATLAS_SERVICE_NAME=htmseek3 bin/rails test
+```
+
+`ATLAS_DATABASE_URL`, when set, wins, and its database name has to fit the service name.
 
 ## Production
 

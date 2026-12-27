@@ -51,7 +51,7 @@
 ## On the command line
 
 **A database name "does not match expected"**
-:   HTM wants `pubmed_atlas_<environment>`. Name it so in `ATLAS_DATABASE_URL`.
+:   HTM wants `<service>_<environment>`, the service being `pubmed_atlas` unless `ATLAS_SERVICE_NAME` names another. Name it so in `ATLAS_DATABASE_URL`.
 
 **"server does not support SSL, but SSL was required"**
 :   Add `?sslmode=prefer` to `ATLAS_DATABASE_URL`.

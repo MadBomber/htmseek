@@ -39,6 +39,15 @@ class AtlasCaretakersTest < Minitest::Test
     HTM.db.transaction(rollback: :always) { HTM.with_namespace(NAMESPACE) { yield } }
   rescue Sequel::DatabaseConnectionError => e
     skip "no database: #{e.message}"
+  ensure
+    forget_what_was_read
+  end
+
+  # What is read in here is of this namespace and of rows that are rolled back:
+  # no later test may be given it
+  def forget_what_was_read
+    Atlas::Dataset.settle
+    Atlas::Dataset.instance_variable_set(:@current, nil)
   end
 
   def with_world = around { make_world; yield }

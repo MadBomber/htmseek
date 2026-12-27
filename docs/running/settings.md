@@ -4,7 +4,8 @@
 
 | Variable | Meaning | If not set |
 |---|---|---|
-| `ATLAS_DATABASE_URL` | PostgreSQL on another server, or another user. HTM insists on the database name `pubmed_atlas_<environment>` | this computer |
+| `ATLAS_DATABASE_URL` | PostgreSQL on another server, or another user. HTM insists on the database name `<service>_<environment>` | this computer |
+| `ATLAS_SERVICE_NAME` | the memory's service name, and so the start of its database's name | `pubmed_atlas` |
 | `HTM_PROVIDERS__LMS__URL` | where LM Studio is | `http://localhost:1234/v1` |
 | `ATLAS_MODEL` | the model of the crew in *Ask* and of the caretakers | `qwen4-35b-a3b-mlx` |
 | `ATLAS_PARALLEL` | how many robots may ask the model at once, 1 to 4 | 1 |
