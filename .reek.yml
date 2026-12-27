@@ -1,0 +1,46 @@
+---
+# Reek configuration for PubMed Atlas:
+# https://github.com/troessner/reek/blob/master/docs/Basic-Smell-Options.md
+#
+# These settings match the project's conventions, the same as HTM's. Anything
+# Reek still reports is a real warning to fix, not to baseline. An exception
+# names one method or class under its detector's exclude: and gives the reason.
+detectors:
+  # Keyword arguments name themselves.
+  LongParameterList:
+    max_params: 5
+
+  # Short methods, but not five-statement methods.
+  TooManyStatements:
+    max_statements: 10
+
+  # Calling the logger or an exception's message more than once is not
+  # duplication.
+  DuplicateMethodCall:
+    allow_calls:
+      - HTM.logger
+      - Rails.logger
+      - e.message
+      - e.class
+
+  # Conventional short names: e for a rescued exception, k/v for hash pairs,
+  # i for an index.
+  UncommunicativeVariableName:
+    accept:
+      - e
+      - k
+      - v
+      - i
+      - _
+
+  # Safe navigation (&.) and nil? are idiomatic Ruby.
+  NilCheck:
+    enabled: false
+
+  # A bang marks a method that raises or writes, without a non-bang twin.
+  MissingSafeMethod:
+    enabled: false
+
+  # A private helper may be a plain function of its arguments.
+  UtilityFunction:
+    public_methods_only: true
