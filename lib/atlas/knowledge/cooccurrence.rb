@@ -11,7 +11,13 @@ module Atlas
     #
     # Pure arithmetic over id-to-article-set maps; tested without a database.
     module Cooccurrence
-      Edge = Data.define(:a, :b, :npmi, :articles) # a, b: entity ids; articles: shared ids
+      # Two entities that are named together. a, b: their ids; articles: shared ids
+      Edge = Data.define(:a, :b, :npmi, :articles) do
+        def ends = [ a, b ]
+
+        # @return [Hash] as the view draws it
+        def row = { a:, b:, npmi:, evidence: articles.size, articles: }
+      end
 
       module_function
 
@@ -22,18 +28,19 @@ module Atlas
       def edges(article_ids, total, min_shared: 2)
         return [] if total < 2
 
-        sets = article_ids.transform_values { it.to_a.uniq }
-        by_article = invert(sets)
-        counts = pair_counts(by_article)
+        sets  = article_ids.transform_values { it.to_a.uniq }
+        pairs = pair_counts(invert(sets)).select { |_ends, shared| shared.size >= min_shared }
+        found = pairs.filter_map { |ends, shared| edge(ends, shared, sets.values_at(*ends).map(&:size), total) }
+        found.sort_by { -it.npmi }
+      end
 
-        counts.filter_map do |(a, b), shared|
-          next if shared.size < min_shared
-
-          score = npmi(sets[a].size, sets[b].size, shared.size, total)
-          next if score <= 0 # keep only better-than-chance togetherness
-
-          Edge.new(a:, b:, npmi: score.round(4), articles: shared.sort)
-        end.sort_by { -it.npmi }
+      # @param ends [Array(Integer, Integer)] entity ids
+      # @param sizes [Array(Integer, Integer)] in how many articles each is
+      # @return [Edge, nil] nil unless they are together more often than by chance
+      def edge(ends, shared, sizes, total)
+        one, other = ends
+        score = npmi(*sizes, shared.size, total)
+        Edge.new(a: one, b: other, npmi: score.round(4), articles: shared.sort) if score.positive?
       end
 
       # @return [Hash{Integer => Array<Integer>}] article id => entities in it
@@ -45,11 +52,8 @@ module Atlas
 
       # @return [Hash{Array(Integer,Integer) => Array<Integer>}] ordered id pair => shared articles
       def pair_counts(by_article)
-        counts = Hash.new { |hash, key| hash[key] = [] }
-        by_article.each do |article, entities|
-          entities.uniq.sort.combination(2) { |a, b| counts[[ a, b ]] << article }
-        end
-        counts
+        pairs = by_article.flat_map { |article, entities| entities.uniq.sort.combination(2).to_a.product([ article ]) }
+        pairs.group_by(&:first).transform_values { it.map(&:last) }
       end
 
       # nPMI over articles. p(x)=df(x)/N; p(x,y)=df(x,y)/N.
