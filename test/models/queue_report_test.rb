@@ -4,10 +4,12 @@ require "test_helper"
 class QueueReportTest < ActiveSupport::TestCase
   setup { @feed = make_feed }
 
-  def report = QueueReport.new
+  def report
+    QueueReport.new
+  end
 
   def article(pmid, state: "waiting", feed: @feed, **attributes)
-    Article.create!(pmid: pmid.to_s, title: "Article #{pmid}", content: "About #{pmid}.", state:, **attributes).tap do |one|
+    Article.create!(pmid: pmid.to_s, title: "Article #{pmid}", content: "About #{pmid}.", state: state, **attributes).tap do |one|
       feed&.feed_articles&.create!(article: one)
     end
   end

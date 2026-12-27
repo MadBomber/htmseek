@@ -6,7 +6,9 @@ class CheckAndImportJobsTest < ActiveSupport::TestCase
 
   setup { @feed = make_feed }
 
-  def waiting(pmid) = Article.create!(pmid: pmid.to_s, title: "T", content: "C").tap { @feed.feed_articles.create!(article: it) }
+  def waiting(pmid)
+    Article.create!(pmid: pmid.to_s, title: "T", content: "C").tap { @feed.feed_articles.create!(article: it) }
+  end
 
   def import_raising(error)
     PubmedImport.stub(:check_models!, nil) do

@@ -31,7 +31,7 @@ end
 # namespace of its own, so that nothing else in the database matters
 module PinDatabase
   def in_memory
-    HTM::SequelConfig.establish_connection! unless HTM::SequelConfig.db
+    HTM::Jobs::Runner.connect!
     @namespace = "pins-#{SecureRandom.hex(4)}"
     HTM.db.transaction(rollback: :always, savepoint: true) { yield }
   end

@@ -4,7 +4,9 @@ require "test_helper"
 class ArticleStatesTest < ActiveSupport::TestCase
   setup { @feed = make_feed }
 
-  def article(pmid, feed: @feed, **) = Article.create!(pmid: pmid.to_s, title: "T", content: "C", **).tap { feed&.feed_articles&.create!(article: it) }
+  def article(pmid, feed: @feed, **attributes)
+    Article.create!(pmid: pmid.to_s, title: "T", content: "C", **attributes).tap { feed&.feed_articles&.create!(article: it) }
+  end
 
   test "claim takes the oldest importable article and notes when it began" do
     article 1, feed: nil
@@ -55,15 +57,25 @@ class ArticleStatesTest < ActiveSupport::TestCase
 
   # Stands in for the Sequel dataset of the memories: any filter gives the same rows
   Memories = Struct.new(:rows) do
-    def [](_table) = self
-    def where(*) = self
-    def select(*) = self
-    def order(*) = self
-    def all = rows
+    def [](_table)
+      self
+    end
+    def where(*)
+      self
+    end
+    def select(*)
+      self
+    end
+    def order(*)
+      self
+    end
+    def all
+      rows
+    end
   end
 
   def row(id, pmid, **metadata)
-    { id:, content: "Memory #{id}", occurred_at: Time.new(2024, 3, 1), created_at: Time.new(2025, 1, id),
+    { id: id, content: "Memory #{id}", occurred_at: Time.new(2024, 3, 1), created_at: Time.new(2025, 1, id),
       metadata: { "source" => "pubmed", "pmid" => pmid, "title" => "Title #{id}", **metadata.transform_keys(&:to_s) } }
   end
 

@@ -18,7 +18,7 @@ class RunHeardPinTest < Minitest::Test
   def says(tool, **args) = heard(:tool_call, { args: args.transform_keys(&:to_s) }, tool:).dig(0, 1, :says)
 
   def test_a_delta_is_passed_on
-    assert_equal [[:delta, { robot: :librarian, text: 'Hel' }]], heard(:delta, 'Hel')
+    assert_equal [[:delta, { robot: :librarian, text: 'Hello' }]], heard(:delta, 'Hello')
   end
 
   def test_a_tool_call

@@ -2,7 +2,9 @@ require "test_helper"
 
 # The parts of PubmedImport on their own
 class PubmedImportPartsTest < ActiveSupport::TestCase
-  def config = HTM.config
+  def config
+    HTM.config
+  end
 
   test "prepare! sets HTM to do every step at once" do
     was = [ config.job.backend, config.entity.enabled, config.proposition.enabled, config.proposition.tag_mode ]
@@ -39,7 +41,7 @@ class PubmedImportPartsTest < ActiveSupport::TestCase
       HTM::EnrichmentStamp.mark(id, :tags)
       assert_equal %i[embedding propositions entities], PubmedImport.new(nil).missing(id)
 
-      HTM.db[:nodes].where(id:).update(deleted_at: Time.now)
+      HTM.db[:nodes].where(id: id).update(deleted_at: Time.now)
       assert_empty PubmedImport.new(nil).missing(id)
     end
   end
@@ -48,12 +50,12 @@ class PubmedImportPartsTest < ActiveSupport::TestCase
     in_memory do
       pmid     = "parts-#{SecureRandom.hex(4)}"
       metadata = Sequel.pg_jsonb({ "source" => "pubmed", "pmid" => pmid })
-      stored   = -> { PubmedImport.new(Article.new(pmid:)).send(:stored) }
+      stored   = -> { PubmedImport.new(Article.new(pmid: pmid)).send(:stored) }
 
-      node(metadata:, deleted_at: Time.now)
-      node(metadata:, namespace: "elsewhere")
+      node(metadata: metadata, deleted_at: Time.now)
+      node(metadata: metadata, namespace: "elsewhere")
       assert_nil stored.call
-      id = node(metadata:)
+      id = node(metadata: metadata)
       assert_equal id, stored.call
     end
   end
