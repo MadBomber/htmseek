@@ -8,6 +8,9 @@ inherit_gem: { rubocop-rails-omakase: rubocop.yml }
 #   Enabled: false
 
 AllCops:
+  # As in the Dockerfile and ci.yml. Without it RuboCop reads the code as Ruby 2.7,
+  # and calls every endless method a syntax error
+  TargetRubyVersion: 4.0
   Exclude:
     # The Atlas itself came from HTM's demo 15 and keeps that style
     - lib/atlas/**/*
