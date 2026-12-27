@@ -3,7 +3,7 @@
 
 # The crew with robots that follow a script, so there is no model and no database
 module CrewFakes
-  PLAN   = { plan: [{ question: 'What treats leukemia?', searches: ['treats leukemia', 'exercise strength'], names: ['leukemia'], chart: false }] }.freeze
+  PLAN   = { plan: [ { question: "What treats leukemia?", searches: [ "treats leukemia", "exercise strength" ], names: [ "leukemia" ], chart: false } ] }.freeze
   Tokens = Data.define(:input, :output)
   Said   = Data.define(:reply)
   Chunk  = Data.define(:content)
@@ -36,7 +36,7 @@ module CrewFakes
       text.split(/(?<= )/).each { yield Chunk.new(content: it) }
       (sleep 0.01 until chat.cancelled) if part[:wait]
       sleep if part[:silent]
-      raise RubyLLM::CancelledError, 'cancelled' if chat.cancelled
+      raise RubyLLM::CancelledError, "cancelled" if chat.cancelled
 
       Said.new(reply: text)
     end
@@ -46,7 +46,7 @@ module CrewFakes
     def call(name, network, **arguments)
       tool = @tools.find { it.name == name.to_s } or raise "#{@name} has no tool #{name}"
       tool.robot ||= self
-      RobotLab.with_hook_scope([RobotLab.hooks, network.hooks], nil) { tool.call(**arguments) }
+      RobotLab.with_hook_scope([ RobotLab.hooks, network.hooks ], nil) { tool.call(**arguments) }
     end
   end
 
@@ -60,7 +60,7 @@ module CrewFakes
       @asked   = Hash.new { |hash, key| hash[key] = [] }
     end
 
-    def name   = 'fake'
+    def name   = "fake"
     def turn   = yield
     def check! = (raise Atlas::Crew::Model::Unreachable, @gone if @gone)
 
@@ -75,7 +75,7 @@ module CrewFakes
     def initialize(data) = super(data, kept: nil)
 
     def search(query, limit: 10)
-      ids = @data.articles.map(&:id) + [11, 12, 21]
+      ids = @data.articles.map(&:id) + [ 11, 12, 21 ]
       ids.filter_map { Atlas::Crew::Evidence.of(it, @data) }.select { Atlas::Crew::Text.shared(it.text, query).positive? }.first(limit)
     end
 

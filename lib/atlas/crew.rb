@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-require_relative 'crew/library'
-require_relative 'crew/kept'
-require_relative 'crew/model'
-require_relative 'crew/run'
-require_relative 'crew/run_log'
-require_relative 'crew/pages'
+require_relative "crew/library"
+require_relative "crew/kept"
+require_relative "crew/model"
+require_relative "crew/run"
+require_relative "crew/run_log"
+require_relative "crew/pages"
 
 module Atlas
   # A network of six robots (robot_lab) that answers a question from the
@@ -43,7 +43,7 @@ module Atlas
       # @raise [Refused, Busy]
       def ask(question, data:, after: nil)
         question = question.to_s.squeeze(" \n\t").strip
-        raise Refused, 'Type a question first.' if question.empty?
+        raise Refused, "Type a question first." if question.empty?
         raise Refused, "That is too long for one question. Shorten it to #{LONGEST} characters." if question.size > LONGEST
 
         @guard.synchronize do
@@ -61,8 +61,8 @@ module Atlas
       # @return [Hash] the page, with kept: the id of the memory or nil
       def keep(page, keep: true)
         if keep
-          raise Refused, 'There is no answer to keep on this page.' unless page[:state] == 'answered'
-          raise Refused, 'Nothing on this page was checked and supported, so there is nothing to keep.' if Kept.sound(page[:answer]).empty?
+          raise Refused, "There is no answer to keep on this page." unless page[:state] == "answered"
+          raise Refused, "Nothing on this page was checked and supported, so there is nothing to keep." if Kept.sound(page[:answer]).empty?
 
           page[:kept] ||= kept.keep(page)
         elsif page[:kept]
