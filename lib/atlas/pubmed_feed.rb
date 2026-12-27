@@ -49,10 +49,10 @@ module PubmedFeed
   # @param item [REXML::Element]
   # @return [Article, nil] nil for an item without a PMID
   def article(item)
-    ids = identifiers(texts(item, "dc:identifier"))
-    return unless ids["pmid"]
+    ids  = identifiers(texts(item, "dc:identifier"))
+    pmid = ids["pmid"] or return
 
-    Article.new(pmid: ids["pmid"], doi: ids["doi"], pmcid: ids["pmc"],
+    Article.new(pmid:, doi: ids["doi"], pmcid: ids["pmc"],
                 title: plain(texts(item, "title").first), abstract: abstract(texts(item, "content:encoded").first),
                 journal: texts(item, "dc:source").first, date: texts(item, "dc:date").first,
                 authors: texts(item, "dc:creator"))

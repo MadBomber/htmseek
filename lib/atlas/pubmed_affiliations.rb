@@ -30,13 +30,16 @@ module PubmedAffiliations
   def of_authors(authors)
     authors.each_with_object({}) do |author, found|
       places = author.get_elements("AffiliationInfo/Affiliation").filter_map { clean(it.text) }
-      found[name(author)] = found.fetch(name(author), []) | places if places.any?
+      name   = name(author)
+      found[name] = found.fetch(name, []) | places if places.any?
     end
   end
 
   # @return [String] "Lauren T Ptomey", or the name of a group
   def name(author)
-    %w[ForeName LastName].filter_map { author.elements[it]&.text }.join(" ").then { it.empty? ? author.elements["CollectiveName"]&.text.to_s.strip : it }
+    parts    = author.elements
+    personal = %w[ForeName LastName].filter_map { parts[it]&.text }.join(" ")
+    personal.empty? ? parts["CollectiveName"]&.text.to_s.strip : personal
   end
 
   # @param text [String, nil]
@@ -60,12 +63,16 @@ module PubmedAffiliations
   # @return [Integer] articles that were written to
   # @raise [*PubmedMesh::ERRORS] the batches before keep what they got
   def add(rows, db = HTM.db, reader: PubmedMesh.method(:fetch))
-    rows.each_slice(PubmedMesh::BATCH).sum do |batch|
-      found = parse(reader.call(batch.map { it[:pmid] }))
-      known = batch.select { found.key?(it[:pmid]) }
-      db.transaction { known.each { store(it[:id], found[it[:pmid]], db) } }
-      known.size
-    end
+    rows.each_slice(PubmedMesh::BATCH).sum { add_batch(it, db, reader) }
+  end
+
+  # @return [Integer] articles of the batch that PubMed has a record of
+  def add_batch(rows, db, reader)
+    asked = rows.map { it.values_at(:id, :pmid) }
+    found = parse(reader.call(asked.map(&:last)))
+    known = asked.select { |_id, pmid| found.key?(pmid) }
+    db.transaction { known.each { |id, pmid| store(id, found[pmid], db) } }
+    known.size
   end
 
   def store(id, places, db)

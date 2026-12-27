@@ -86,9 +86,13 @@ module PubmedMesh
   # @return [Array<Integer>] the number of tags of each article that got any
   # @raise [*ERRORS] the batches before keep their tags
   def tag_all(nodes, vocabulary = VOCABULARY, reader: method(:fetch))
-    nodes.each_slice(BATCH).flat_map do |batch|
-      headings = parse(reader.call(batch.map { it.metadata["pmid"] }))
-      HTM.db.transaction { batch.map { tag(it, headings.fetch(it.metadata["pmid"], []), vocabulary) } }
-    end.select(&:positive?)
+    nodes.each_slice(BATCH).flat_map { tag_batch(it, vocabulary, reader) }.select(&:positive?)
+  end
+
+  # @return [Array<Integer>] the number of tags each article got
+  def tag_batch(nodes, vocabulary, reader)
+    pmids    = nodes.map { it.metadata["pmid"] }
+    headings = parse(reader.call(pmids))
+    HTM.db.transaction { nodes.zip(pmids).map { |node, pmid| tag(node, headings.fetch(pmid, []), vocabulary) } }
   end
 end

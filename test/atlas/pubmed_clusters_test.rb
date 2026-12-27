@@ -57,6 +57,47 @@ class PubmedClustersTest < Minitest::Test
     assert_equal [ [ 0, 1, 2 ], [ 3, 4, 5 ] ], PubmedClusters.communities((0..5).to_a, ties, resolution: 1.0).map(&:sort).sort
   end
 
+  def test_labels_are_numbered_in_the_order_they_come
+    assert_equal [ 0, 1, 0, 2 ], PubmedClusters.consecutive([ 5, 2, 5, 0 ])
+    assert_empty PubmedClusters.consecutive([])
+  end
+
+  def test_the_edges_of_joined_members_are_added_up
+    assert_equal [ [ 0, 0, 1.0 ], [ 0, 1, 1.0 ] ], PubmedClusters.joined([ [ 0, 1, 1.0 ], [ 1, 2, 0.75 ], [ 2, 0, 0.25 ] ], [ 0, 0, 1 ])
+  end
+
+  def test_a_round_joins_the_members_of_a_group
+    groups, edges = PubmedClusters.merged([ [ 7 ], [ 8 ], [ 9 ] ], [ [ 0, 1, 1.0 ] ], 1.0)
+
+    assert_equal [ [ 7, 8 ], [ 9 ] ], groups
+    assert_equal [ [ 0, 0, 1.0 ] ], edges
+  end
+
+  def test_products_weigh_a_rare_term_more
+    dots, squares = PubmedClusters.products([ [ 0, 1 ], [ 1, 0, 2 ] ], 4)
+    rare, common  = [ 2.0, 4 / 3.0 ].map { Math.log(it)**2 }
+
+    assert_in_delta rare + common, dots[[ 0, 1 ]]
+    assert_in_delta common, dots[[ 1, 2 ]]
+    assert_in_delta common, squares[2]
+  end
+
+  def test_scaled_divides_by_the_totals_of_both
+    assert_equal({ [ 0, 1 ] => 0.5 }, PubmedClusters.scaled({ [ 0, 1 ] => 3.0 }, { 0 => 4.0, 1 => 9.0 }))
+  end
+
+  def test_a_wording_tells_about_a_group_when_two_articles_have_it_and_it_is_not_common
+    assert_operator PubmedClusters.telling([ 0, 1, 2 ], [ 0, 1 ], 20), :>, 0
+    assert_nil PubmedClusters.telling([ 0, 1, 2 ], [ 0, 9 ], 20), "one article of the group"
+    assert_nil PubmedClusters.telling([ 0, 1 ], (0..9).to_a, 20), "half of all have it"
+  end
+
+  def test_a_point_is_in_the_cluster_of_its_article_or_of_most_of_its_articles
+    points = Array.new(3) { { kind: "article" } }
+
+    assert_equal [ 1, 0, -1 ], PubmedClusters.membership(points, { 0 => 0 }, { 1 => [ 5, 6, 0 ] }, [ [ 5, 6 ], [ 0 ] ])
+  end
+
   def test_home_needs_more_than_half_of_the_articles
     cluster = { 0 => 0, 1 => 0, 2 => 1 }
 

@@ -78,6 +78,19 @@ class PubmedGraphTest < Minitest::Test
     assert_includes [ 1, 2 ], PubmedGraph.survivor(1, { 1 => 2, 2 => 1 })
   end
 
+  def test_keys_name_the_points_a_row_joins
+    assert_equal [ [ [ :memory, 1 ], [ :tag, 2 ] ] ], PubmedGraph.keys([ { node_id: 1, tag_id: 2 } ], %i[memory node_id], %i[tag tag_id])
+  end
+
+  def test_a_point_without_a_name_is_labelled_with_nothing
+    assert_equal({ key: [ :robot, 1 ], kind: "robot", label: "" }, PubmedGraph.robot_point({ id: 1, name: nil }))
+  end
+
+  def test_a_tag_says_whether_it_is_a_mesh_heading
+    assert PubmedGraph.tag_point({ id: 1, name: "a", vocabulary_term_id: 4 })[:mesh]
+    refute PubmedGraph.tag_point({ id: 1, name: "a", vocabulary_term_id: nil })[:mesh]
+  end
+
   def test_data_cannot_end_the_script_element
     page = PubmedGraph.page({ label: '</script>\\0' }, "<script>#{PubmedGraph::PLACEHOLDER}</script>")
 

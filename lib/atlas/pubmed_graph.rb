@@ -2,6 +2,7 @@
 
 require "json"
 require_relative "pubmed_clusters"
+require_relative "pubmed_rows"
 
 # Turns the rows of an HTM database into a graph, and the graph into a page
 module PubmedGraph
@@ -15,73 +16,85 @@ module PubmedGraph
 
   module_function
 
-  # @param db [Sequel::Database]
-  # @param namespace [String] the Atlas keeps its own notes in another one
-  # @return [Hash{Symbol => Array<Hash>}] the rows a graph is built from
-  def rows(db, namespace: HTM::Namespace.home)
-    kept  = { deleted_at: nil }
-    named = { deleted_at: nil, namespace: }
-    {
-      memories: db[:nodes].where(named).order(:id).select(:id, :content, :metadata, :occurred_at).all,
-      entities: db[:entities].where(named).order(:id).select(:id, :name, :entity_type, :merged_into_id).all,
-      aliases: db[:entity_aliases].order(:id).select(:entity_id, :alias).all,
-      tags: db[:tags].where(named).order(:id).select(:id, :name, :vocabulary_term_id).all,
-      robots: db[:robots].exclude(Sequel.like(:name, "Atlas%", "htm-robots:%")).order(:id).select(:id, :name).all,
-      links: db[:node_links].order(:id).select(:from_node_id, :to_node_id).all,
-      mentions: db[:node_entities].distinct.select(:node_id, :entity_id).order(:node_id, :entity_id).all,
-      taggings: db[:node_tags].where(kept).order(:id).select(:node_id, :tag_id).all,
-      relationships: db[:node_relationships].order(:id).select(:source_id, :target_id, :origin, :weight).all,
-      robot_nodes: db[:robot_nodes].where(kept).order(:id).select(:robot_id, :node_id).all
-    }
-  end
+  # @return [Hash{Symbol => Array<Hash>}] see PubmedRows.read
+  def rows(...) = PubmedRows.read(...)
 
   # @param rows [Hash{Symbol => Array<Hash>}] see .rows
   # @return [Hash] points: an array of hashes; layers: name => flat array of
   #   point positions, two for each line; weights: of the similar layer's
   #   lines, which are in descending order of weight
   def build(rows)
-    merged  = merges(rows[:entities])
     points  = points(rows)
     index   = points.each_with_index.to_h { |point, position| [ point[:key], position ] }
-    related = rows[:relationships].group_by { RELATIONSHIP_LAYERS[it[:origin]] }
-    similar = strongest(related[:similar], index)
+    similar = related(rows, :similar, index)
 
     {
       points: points.map { { id: it[:key].last, **it.except(:key) } },
-      layers: {
-        derived: lines(rows[:links].map { [ [ :memory, it[:from_node_id] ], [ :memory, it[:to_node_id] ] ] }, index),
-        mentions: lines(rows[:mentions].map { [ [ :memory, it[:node_id] ], [ :entity, survivor(it[:entity_id], merged) ] ] }, index),
-        tagged: lines(rows[:taggings].map { [ [ :memory, it[:node_id] ], [ :tag, it[:tag_id] ] ] }, index),
-        shared: strongest(related[:shared], index).flat_map(&:first),
-        similar: similar.flat_map(&:first),
-        robot: lines(rows[:robot_nodes].map { [ [ :robot, it[:robot_id] ], [ :memory, it[:node_id] ] ] }, index)
-      },
+      layers: layers(rows, index, similar),
       weights: similar.map { |_pair, weight| weight.floor(3) } # floor: 0.8996 is not "at least 0.9"
     }
+  end
+
+  # @param index [Hash] point key => position
+  # @param similar [Array<Array>] see .strongest
+  # @return [Hash{Symbol => Array<Integer>}] positions, two a line
+  def layers(rows, index, similar)
+    {
+      derived: lines(keys(rows[:links], %i[memory from_node_id], %i[memory to_node_id]), index),
+      mentions: lines(keys(mentions(rows), %i[memory node_id], %i[entity entity_id]), index),
+      tagged: lines(keys(rows[:taggings], %i[memory node_id], %i[tag tag_id]), index),
+      shared: related(rows, :shared, index).flat_map(&:first),
+      similar: similar.flat_map(&:first),
+      robot: lines(keys(rows[:robot_nodes], %i[robot robot_id], %i[memory node_id]), index)
+    }
+  end
+
+  # @param ends [Array<Array(Symbol, Symbol)>] kind of point and the column with its id
+  # @return [Array<Array>] the point keys each row joins
+  def keys(rows, *ends) = rows.map { ends_of(it, ends) }
+  def ends_of(row, ends) = ends.map { |kind, column| [ kind, row[column] ] }
+
+  # @return [Array<Hash>] the mentions, of the entities as they are now
+  def mentions(rows)
+    merged = merges(rows[:entities])
+    rows[:mentions].map { it.merge(entity_id: survivor(it[:entity_id], merged)) }
+  end
+
+  # @param layer [Symbol] one of RELATIONSHIP_LAYERS
+  # @return [Array<Array>] see .strongest
+  def related(rows, layer, index)
+    strongest(rows[:relationships].select { RELATIONSHIP_LAYERS[it[:origin]] == layer }, index)
   end
 
   # The page draws points in this order, so articles are on top of propositions
   #
   # @return [Array<Hash>] key:, kind:, label: and what the kind has besides
   def points(rows)
-    articles, propositions = rows[:memories].partition { it[:metadata].to_h["source"] == "pubmed" }
-    aliases = rows[:aliases].group_by { it[:entity_id] }
+    articles, others = rows[:memories].partition { it[:metadata].to_h["source"] == "pubmed" }
 
     [
-      *propositions.map { { key: [ :memory, it[:id] ], kind: "proposition", label: it[:content] } },
-      *rows[:tags].map { { key: [ :tag, it[:id] ], kind: "tag", label: it[:name], mesh: !it[:vocabulary_term_id].nil? } },
-      *rows[:entities].reject { it[:merged_into_id] }.map { entity_point(it, aliases.fetch(it[:id], [])) },
-      *articles.map { article_point(it) },
-      *rows[:robots].map { { key: [ :robot, it[:id] ], kind: "robot", label: it[:name].to_s } }
+      *others.map { proposition_point(it) }, *rows[:tags].map { tag_point(it) }, *entity_points(rows),
+      *articles.map { article_point(it) }, *rows[:robots].map { robot_point(it) }
     ]
   end
 
+  # One for each entity that was not merged into another
+  def entity_points(rows)
+    aliases = rows[:aliases].group_by { it[:entity_id] }
+    rows[:entities].reject { it[:merged_into_id] }.map { entity_point(it, aliases.fetch(it[:id], [])) }
+  end
+
+  def proposition_point(row) = { key: [ :memory, row[:id] ], kind: "proposition", label: row[:content] }
+  def robot_point(row)       = { key: [ :robot, row[:id] ], kind: "robot", label: row[:name].to_s }
+  def tag_point(row)         = { key: [ :tag, row[:id] ], kind: "tag", label: row[:name], mesh: !row[:vocabulary_term_id].nil? }
+
   def article_point(row)
+    content  = row[:content]
     metadata = row[:metadata].to_h
+    title    = metadata["title"]
     {
       key: [ :memory, row[:id] ], kind: "article",
-      label: metadata["title"] || row[:content].lines.first.to_s.strip,
-      text: row[:content].sub(metadata["title"].to_s, "").strip,
+      label: title || content.lines.first.to_s.strip, text: content.sub(title.to_s, "").strip,
       date: row[:occurred_at]&.strftime("%Y-%m-%d"),
       **metadata.slice(*ARTICLE_FIELDS).transform_keys(&:to_sym)
     }
@@ -93,7 +106,7 @@ module PubmedGraph
 
   # @return [Hash{Integer => Integer}] merged entity's id => the id it went into
   def merges(entities)
-    entities.select { it[:merged_into_id] }.to_h { [ it[:id], it[:merged_into_id] ] }
+    entities.map { it.values_at(:id, :merged_into_id) }.select(&:last).to_h
   end
 
   # @return [Integer] the entity that +id+ is part of now
@@ -116,12 +129,11 @@ module PubmedGraph
 
   # A relationship is stored once in each direction; it is one line here
   #
-  # @param relationships [Array<Hash>, nil]
+  # @param relationships [Array<Hash>]
   # @return [Array<Array>] [[position, position], weight], strongest first
   def strongest(relationships, index)
-    relationships.to_a
-                 .group_by { [ it[:source_id], it[:target_id] ].minmax }
-                 .map { |ids, group| [ index.values_at(*ids.map { |id| [ :memory, id ] }), group.map { it[:weight] }.max ] }
+    relationships.group_by { it.values_at(:source_id, :target_id).minmax }
+                 .map { |ids, group| [ index.values_at(*[ :memory ].product(ids)), group.map { it[:weight] }.max ] }
                  .select { |pair, _weight| pair.all? }
                  .sort_by { |pair, weight| [ -weight, pair ] }
   end

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "pubmed_settling"
+
 # Finds topics in the graph that PubmedGraph.build made. It calls no model.
 #
 # 1. Two articles are close when they, or their propositions, name the same
@@ -26,23 +28,38 @@ module PubmedClusters
     points, layers = graph.values_at(:points, :layers)
     owners   = owners(points, layers[:derived])
     terms    = terms(owners, layers[:mentions] + layers[:tagged])
-    articles = points.each_index.select { points[it][:kind] == "article" }
+    articles = articles(points)
     ties     = nearest(ties(terms, similarity(owners, layers[:similar], graph[:weights]), articles.size), keep:)
-    wordings = wordings(terms, points)
     groups   = communities(articles, ties, resolution:).sort_by { [ -it.size, it.min ] }
-    cluster  = groups.each_with_index.flat_map { |group, position| group.map { |article| [ article, position ] } }.to_h
 
-    {
-      clusters: groups.map { |group| { name: name(group, wordings, articles.size) || points[group.first][:label], articles: group.size } },
-      membership: points.each_index.map do |point|
-        owners.key?(point) ? cluster.fetch(owners[point], -1) : home(terms[point], cluster)
-      end
-    }
+    { clusters: clusters(groups, wordings(terms, points), points), membership: membership(points, owners, terms, groups) }
   end
+
+  # @return [Array<Integer>] positions of the articles
+  def articles(points) = points.each_index.select { points[it][:kind] == "article" }
+
+  # @param groups [Array<Array<Integer>>] articles, all of them
+  # @return [Array<Hash>] { name:, articles: } of each group
+  def clusters(groups, wordings, points)
+    count = groups.sum(&:size)
+    groups.map { |group| { name: name(group, wordings, count) || points[group.first][:label], articles: group.size } }
+  end
+
+  # @return [Array<Integer>] cluster of each point, or -1
+  def membership(points, owners, terms, groups)
+    cluster = numbered(groups)
+    points.each_index.map do |point|
+      article = owners[point]
+      article ? cluster.fetch(article, -1) : home(terms[point], cluster)
+    end
+  end
+
+  # @return [Hash{Object => Integer}] the group of each member
+  def numbered(groups) = groups.each_with_index.flat_map { |group, position| group.product([ position ]) }.to_h
 
   # @return [Hash{Integer => Integer}] article of each article and proposition
   def owners(points, derived)
-    own = points.each_index.select { points[it][:kind] == "article" }.to_h { [ it, it ] }
+    own = articles(points).to_h { [ it, it ] }
     derived.each_slice(2) { |proposition, article| own[proposition] ||= article if points[article][:kind] == "article" }
     own
   end
@@ -67,32 +84,46 @@ module PubmedClusters
       sums[pair.minmax] += weight
       pair.each { totals[it] += weight }
     end
-    sums.to_h { |pair, sum| [ pair, sum / Math.sqrt(totals[pair[0]] * totals[pair[1]]) ] }
+    scaled(sums, totals)
   end
+
+  # @param sums [Hash{Array => Float}] of two articles
+  # @param totals [Hash{Integer => Float}] of each article
+  # @return [Hash{Array => Float}] the sums, less for articles with large totals
+  def scaled(sums, totals) = sums.to_h { |pair, sum| [ pair, sum / Math.sqrt(totals.values_at(*pair).reduce(:*)) ] }
 
   # @param count [Integer] all articles
   # @return [Hash{Array => Float}] how close two articles are: the cosine of
   #   their terms, each weighted by how rare it is, plus their similarity
   def ties(terms, similarity, count)
+    dots, squares = products(terms.values, count)
+    close = scaled(dots.select { |_pair, dot| dot.positive? }, squares)
+    close.merge(similarity) { |_pair, by_terms, by_text| by_terms + by_text }
+  end
+
+  # @param holders [Array<Array<Integer>>] articles of each term
+  # @return [Array(Hash{Array => Float}, Hash{Integer => Float})] weight of the
+  #   terms two articles share, and of all terms of each article
+  def products(holders, count)
     dots    = Hash.new(0.0)
     squares = Hash.new(0.0)
-    terms.each_value do |articles|
+    holders.each do |articles|
       rarity = Math.log(count.to_f / articles.size)**2
       articles.each { squares[it] += rarity }
-      articles.sort.combination(2) { |pair| dots[pair] += rarity }
+      articles.sort.combination(2) { dots[it] += rarity }
     end
-    close = dots.select { |_pair, dot| dot.positive? }
-                .to_h { |pair, dot| [ pair, dot / Math.sqrt(squares[pair[0]] * squares[pair[1]]) ] }
-    close.merge(similarity) { |_pair, by_terms, by_text| by_terms + by_text }
+    [ dots, squares ]
   end
 
   # @return [Hash{Array => Float}] the ties that are among the strongest of
   #   one of their articles
   def nearest(ties, keep: NEIGHBOURS)
-    by_article = Hash.new { |hash, key| hash[key] = [] }
-    ties.each { |pair, weight| pair.each { |article| by_article[article] << [ pair, weight ] } }
-    by_article.values.flat_map { |own| own.max_by(keep) { |pair, weight| [ weight, pair ] } }.to_h
+    by_article = ties.flat_map { |tie| tie.first.product([ tie ]) }.group_by(&:first)
+    by_article.values.flat_map { strongest(it.map(&:last), keep) }.to_h
   end
+
+  # @param ties [Array<Array>] pair and weight
+  def strongest(ties, keep) = ties.max_by(keep) { |pair, weight| [ weight, pair ] }
 
   # The Louvain method: move members to the neighbouring group that raises
   # modularity most, then do the same with the groups as members
@@ -101,59 +132,37 @@ module PubmedClusters
   # @param ties [Hash{Array => Float}] weight of each pair
   # @return [Array<Array>] members of each group
   def communities(members, ties, resolution: RESOLUTION)
+    place  = members.each_with_index.to_h
     groups = members.map { [ it ] }
-    edges  = ties.map { |pair, weight| [ *pair.map { members.index(it) }, weight ] }
+    edges  = ties.map { |pair, weight| [ *place.values_at(*pair), weight ] }
     loop do
-      assigned = settle(groups.size, edges, resolution)
-      labels   = assigned.uniq
-      return groups if labels.size == groups.size
+      merged, edges = merged(groups, edges, resolution)
+      return groups if merged.size == groups.size
 
-      place  = labels.each_with_index.to_h
-      merged = labels.map { [] }
-      groups.each_with_index { |group, position| merged[place[assigned[position]]].concat(group) }
-      sums = Hash.new(0.0)
-      edges.each { |from, to, weight| sums[[ place[assigned[from]], place[assigned[to]] ].minmax] += weight }
       groups = merged
-      edges  = sums.map { |pair, weight| [ *pair, weight ] }
     end
   end
 
+  # One round: members move, and those in one group become one member
+  #
+  # @return [Array(Array<Array>, Array<Array>)] the groups and the edges between them
+  def merged(groups, edges, resolution)
+    assigned = consecutive(settle(groups.size, edges, resolution))
+    [ groups.zip(assigned).group_by(&:last).values.map { it.flat_map(&:first) }, joined(edges, assigned) ]
+  end
+
   # @return [Array<Integer>] group of each of +size+ members, once no move helps
-  def settle(size, edges, resolution)
-    group  = (0...size).to_a
-    degree = Array.new(size, 0.0)
-    beside = Array.new(size) { Hash.new(0.0) }
-    edges.each do |from, to, weight|
-      degree[from] += weight
-      degree[to]   += weight
-      next if from == to
+  def settle(size, edges, resolution) = PubmedSettling.new(PubmedSettling::Network.of(size, edges), resolution).call
 
-      beside[from][to] += weight
-      beside[to][from] += weight
-    end
-    double = degree.sum
-    return group if double.zero?
+  # @return [Array<Integer>] the labels numbered from 0 in the order they come: [5, 2, 5] is [0, 1, 0]
+  def consecutive(labels) = labels.map(&labels.uniq.each_with_index.to_h)
 
-    total = degree.dup
-    moved = true
-    while moved
-      moved = false
-      size.times do |member|
-        here = group[member]
-        total[here] -= degree[member]
-        pull = Hash.new(0.0)
-        beside[member].each { |other, weight| pull[group[other]] += weight }
-        gain = ->(target) { pull.fetch(target, 0.0) - (resolution * total[target] * degree[member] / double) }
-        best = pull.keys.max_by(&gain)
-        best = here if best.nil? || gain.(best) <= gain.(here) + 1e-9
-        total[best] += degree[member]
-        next if best == here
-
-        group[member] = best
-        moved = true
-      end
-    end
-    group
+  # @param assigned [Array<Integer>] group of each member
+  # @return [Array<Array>] the edges between the groups, and of a group to itself
+  def joined(edges, assigned)
+    sums = Hash.new(0.0)
+    edges.each { |from, to, weight| sums[assigned.values_at(from, to).minmax] += weight }
+    sums.map { |pair, weight| [ *pair, weight ] }
   end
 
   # @param articles [Array<Integer>, nil] articles of an entity or tag
@@ -177,13 +186,28 @@ module PubmedClusters
   #   elsewhere, or nil when its articles share none
   def name(group, wordings, count)
     ranked = wordings.filter_map do |wording, articles|
-      found = (articles & group).size
-      next if found < [ SHARED_BY, group.size ].min || (articles.size > COMMON * count && found * 2 <= articles.size)
-
-      [ -found * Math.log(count.to_f * found / (articles.size * group.size)), wording ]
+      weight = telling(group, articles, count)
+      [ -weight, wording ] if weight
     end
-    chosen = ranked.sort.each_with_object([]) { |(_score, wording), kept| kept << wording unless kept.any? { alike?(it, wording) } }
+    chosen = distinct(ranked.sort.map(&:last))
     chosen.first(NAME_TERMS).join(", ") unless chosen.empty?
+  end
+
+  # @param articles [Array<Integer>] those with a wording
+  # @return [Float, nil] how much the wording says about the group; nil when it
+  #   cannot name it
+  def telling(group, articles, count)
+    inside = (articles & group).size
+    size   = group.size
+    all    = articles.size
+    return if inside < [ SHARED_BY, size ].min || (all > COMMON * count && inside * 2 <= all)
+
+    inside * Math.log(count.to_f * inside / (all * size))
+  end
+
+  # @return [Array<String>] without those that say the same as one before
+  def distinct(wordings)
+    wordings.each_with_object([]) { |wording, kept| kept << wording unless kept.any? { alike?(it, wording) } }
   end
 
   # @return [String] an entity's name, or the last part of a tag, in words
