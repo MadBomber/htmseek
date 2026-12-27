@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
-require 'robot_lab'
+require "robot_lab"
 # Only the events of robot_lab-web: the rest of it is a web application on Falcon
-require 'robot_lab/web/event'
-require 'robot_lab/web/event_sink'
-require 'robot_lab/web/stream_hook'
-require_relative 'tools'
-require_relative 'check'
+require "robot_lab/web/event"
+require "robot_lab/web/event_sink"
+require "robot_lab/web/stream_hook"
+require_relative "tools"
+require_relative "check"
 
 module Atlas
   module Crew
@@ -34,16 +34,16 @@ module Atlas
       # @param result [SimpleFlow::Result]
       # @return [SimpleFlow::Result] one that ends the run when it was stopped or the model is gone
       def call(result)
-        return result.halt(Reply.new(reply: '')) if @run.over?
+        return result.halt(Reply.new(reply: "")) if @run.over?
 
-        @tokens = [0, 0]
+        @tokens = [ 0, 0 ]
         started = clock
         note    = work
-        report(note == :skipped ? 'skipped' : 'done', started)
-        result.continue(Reply.new(reply: @run.answer&.claims.to_a.map(&:text).join(' ')))
+        report(note == :skipped ? "skipped" : "done", started)
+        result.continue(Reply.new(reply: @run.answer&.claims.to_a.map(&:text).join(" ")))
       rescue StandardError => e
         gave_up(e, started)
-        result.halt(Reply.new(reply: ''))
+        result.halt(Reply.new(reply: ""))
       end
 
       def inspect = "#<#{self.class} #{name}>"
@@ -54,10 +54,10 @@ module Atlas
 
       # An error on the way out of a stopped run is a consequence of stopping
       def gave_up(error, started)
-        return report('stopped', started) if @run.stopped?
+        return report("stopped", started) if @run.stopped?
 
         HTM.logger.error "Atlas crew: #{name}: #{error.class}: #{error.message}\n#{error.backtrace.first(5).join("\n")}"
-        report('failed', started, note: Text.shorten(error.message, 300))
+        report("failed", started, note: Text.shorten(error.message, 300))
         @run.trouble!(error)
       end
 
@@ -75,7 +75,7 @@ module Atlas
         @model.turn do
           raise Stopped if @run.stopped?
 
-          @run.emit(:robot, robot: name, state: 'working')
+          @run.emit(:robot, robot: name, state: "working")
           robot  = @model.robot(name: name.to_s, prompt:, tools:, **)
           result = @run.during(robot) { listen { robot.run(message, network: @run.network, network_memory: @run.network&.memory, tools: :inherit) { tell(it, streams) } } }
           count(robot)
@@ -84,7 +84,7 @@ module Atlas
           result.reply.to_s
         end
       rescue RobotLab::ToolLoopError, RubyLLM::ToolCallTruncatedError
-        '' # it went on calling tools, or in one call without end; what they found is kept
+        "" # it went on calling tools, or in one call without end; what they found is kept
       end
 
       # Uses a tool without asking the model, and shows and logs it as if the robot had
@@ -92,7 +92,7 @@ module Atlas
         raise Stopped if @run.stopped?
 
         tool.robot ||= Caller.new(name.to_s)
-        listen { RobotLab.with_hook_scope([RobotLab.hooks, @run.network&.hooks], nil) { tool.call(**arguments) } }
+        listen { RobotLab.with_hook_scope([ RobotLab.hooks, @run.network&.hooks ], nil) { tool.call(**arguments) } }
       end
 
       # What the hooks need to know of a robot that is not there
@@ -112,7 +112,7 @@ module Atlas
       # robot_lab counts the last reply only; the chat has all of them
       def count(robot)
         used = robot.tokens or return
-        @tokens = [@tokens[0] + used.input.to_i, @tokens[1] + used.output.to_i]
+        @tokens = [ @tokens[0] + used.input.to_i, @tokens[1] + used.output.to_i ]
       end
 
       def clock = Process.clock_gettime(Process::CLOCK_MONOTONIC)
@@ -132,8 +132,8 @@ module Atlas
       private
 
       def work
-        ask(format(PROMPT, **@run.about), [@run.earlier, "Question: #{@run.question}"].compact.join("\n\n"), tools: [Tools::Plan.new(@run)], rounds: 2, max_tokens: 500)
-        @run.plan!(searches: [@run.question], names: [], chart: false) unless @run.plan
+        ask(format(PROMPT, **@run.about), [ @run.earlier, "Question: #{@run.question}" ].compact.join("\n\n"), tools: [ Tools::Plan.new(@run) ], rounds: 2, max_tokens: 500)
+        @run.plan!(searches: [ @run.question ], names: [], chart: false) unless @run.plan
       end
     end
 
@@ -151,7 +151,7 @@ module Atlas
       private
 
       def work
-        @run.emit(:robot, robot: name, state: 'working')
+        @run.emit(:robot, robot: name, state: "working")
         use(Tools::KeptAnswers.new(@run), query: @run.asked)
         search = Tools::SearchMemory.new(@run)
         @run.plan[:searches].each { |query| use(search, query:) }
@@ -159,7 +159,7 @@ module Atlas
         return if found.empty?
 
         ask(PROMPT, "Question: #{@run.asked}\n\nFound:\n#{found.map { Text.shorten(it.line(@run.asked, 1), 260) }.join("\n")}",
-            tools: [Tools::Shelve.new(@run)], rounds: 2, max_tokens: 400)
+            tools: [ Tools::Shelve.new(@run) ], rounds: 2, max_tokens: 400)
         again = @run.look_again.to_s
         use(search, query: again) unless again.empty?
       end
@@ -179,7 +179,7 @@ module Atlas
       def work
         names = @run.plan[:names]
         ask(PROMPT, "Question: #{@run.asked}#{"\nNames in it: #{names.join(', ')}" if names.any?}",
-            tools: [Tools::ListEntities.new(@run), Tools::LookUp.new(@run), Tools::Enough.new(@run)], rounds: 4, max_tokens: 250)
+            tools: [ Tools::ListEntities.new(@run), Tools::LookUp.new(@run), Tools::Enough.new(@run) ], rounds: 4, max_tokens: 250)
       end
     end
 
@@ -196,7 +196,7 @@ module Atlas
       def work
         return :skipped unless @run.plan[:chart]
 
-        ask(PROMPT, "Question: #{@run.asked}", tools: [Tools::DrawChart.new(@run)], rounds: 2, max_tokens: 200)
+        ask(PROMPT, "Question: #{@run.asked}", tools: [ Tools::DrawChart.new(@run) ], rounds: 2, max_tokens: 200)
       end
     end
 
@@ -235,7 +235,7 @@ module Atlas
 
       def work
         if @run.pool.empty? && @run.charts.empty?
-          @run.emit(:robot, robot: name, state: 'working')
+          @run.emit(:robot, robot: name, state: "working")
           return @run.answer!("#{Answer::UNKNOWN} None of the searches found anything that has to do with it.")
         end
 
@@ -249,7 +249,7 @@ module Atlas
       # makes it a second time with the nearest articles whole. If it is so, the first
       # draft stands: whole articles tempt it to tell what nobody asked.
       def read_whole(draft)
-        nearest = @run.pool.best(SHELF).uniq { it.article_id || it.id }.first(ARTICLES).map { it.kind == 'article' ? it : Evidence.of(it.article_id, @run.data) }
+        nearest = @run.pool.best(SHELF).uniq { it.article_id || it.id }.first(ARTICLES).map { it.kind == "article" ? it : Evidence.of(it.article_id, @run.data) }
         return if nearest.empty?
 
         @run.pool.add(nearest, weight: 0.1)
@@ -339,9 +339,9 @@ module Atlas
         sources = sources_of(claim)
         astray  = @run.answer.astray(claim)
         checked = sources.empty? ? nil : (copied(claim, sources) unless opening || astray) || examine(claim, sources, opening:)
-        return verdict!(claim, 'unsupported', why: 'It has no source.') if sources.empty?
+        return verdict!(claim, "unsupported", why: "It has no source.") if sources.empty?
         return if checked.nil? # no verdict came: it stays unchecked
-        checked = checked.with(verdict: 'partly', why: "“#{astray}” would be the study of the statement before, and it is another one.") if astray && checked.supported?
+        checked = checked.with(verdict: "partly", why: "“#{astray}” would be the study of the statement before, and it is another one.") if astray && checked.supported?
         checked = review(claim, checked, sources) if opening && checked.supported? && checked.answers
         return settle(claim, checked, sources) if checked.supported? && checked.answers
 
@@ -349,28 +349,28 @@ module Atlas
         return if better
 
         away = opening && !checked.answers
-        verdict!(claim, away || !claim.cited? ? 'unsupported' : checked.verdict, why: away && checked.supported? ? 'It is true, but it does not answer the question.' : checked.why)
+        verdict!(claim, away || !claim.cited? ? "unsupported" : checked.verdict, why: away && checked.supported? ? "It is true, but it does not answer the question." : checked.why)
       end
 
       # A sentence of the source, word for word, needs no model
       def copied(claim, sources)
         said = Text.plain(claim.plain)
         id   = sources.keys.find { |key| Text.sentences(sources[key]).any? { Text.plain(it) == said } } or return
-        Check.new(verdict: 'supported', why: nil, fixed: nil, quotes: { id => said }, answers: true, loose: false)
+        Check.new(verdict: "supported", why: nil, fixed: nil, quotes: { id => said }, answers: true, loose: false)
       end
 
       # An uncited claim that turns out to have sources gets them
       def settle(claim, checked, sources)
-        return verdict!(claim, 'supported', quotes: checked.quotes) if claim.cited?
+        return verdict!(claim, "supported", quotes: checked.quotes) if claim.cited?
         # A quotation can be found for anything, also for "Format: first sentence, then bullets"
-        return verdict!(claim, 'unsupported', why: 'It has no source.') unless Text.akin?(claim.plain, checked.quotes.values.join(' '))
+        return verdict!(claim, "unsupported", why: "It has no source.") unless Text.akin?(claim.plain, checked.quotes.values.join(" "))
 
-        verdict!(claim, 'corrected', why: 'It had no source. The skeptic found it.', quotes: checked.quotes, text: cited(claim.plain, checked, sources))
+        verdict!(claim, "corrected", why: "It had no source. The skeptic found it.", quotes: checked.quotes, text: cited(claim.plain, checked, sources))
       end
 
       # @return [Boolean] whether the correction held up
       def put_right(claim, checked, sources, opening:)
-        words = checked.fixed.to_s.gsub(Answer::CITATION, '').strip
+        words = checked.fixed.to_s.gsub(Answer::CITATION, "").strip
         return false if !claim.cited? && !opening
         return false if words.split.size < 4 || Text.plain(words) == Text.plain(claim.plain)
 
@@ -378,7 +378,7 @@ module Atlas
         again = examine(@run.answer.claim(cited(words, nil, sources), claim.number), sources, opening:, thinks: opening) # it thought when it wrote this
         return false unless again&.supported? && again.answers
 
-        verdict!(claim, 'corrected', why: checked.why, quotes: again.quotes, text: cited(words, again, sources))
+        verdict!(claim, "corrected", why: checked.why, quotes: again.quotes, text: cited(words, again, sources))
         true
       end
 
@@ -386,7 +386,7 @@ module Atlas
       def review(claim, checked, sources)
         said  = ask(STRICT, "#{texts(sources)}\n\nSentence: #{claim.plain}", temperature: 0, thinks: true, max_tokens: 4000)
         fault = Check.fault(said) or return checked
-        checked.with(verdict: 'partly', why: fault[:why], fixed: fault[:fixed])
+        checked.with(verdict: "partly", why: fault[:why], fixed: fault[:fixed])
       end
 
       def texts(sources) = sources.map { |id, text| "Source #{id}: #{text}" }.join("\n\n")
@@ -399,8 +399,8 @@ module Atlas
         return (@run.unanswered! unless @run.answer.unknown?) if checked == :none
         return unless checked&.supported? && checked.answers
 
-        why = @run.answer.unknown? ? 'The writer saw no answer. The statements below give one.' : @run.verdicts.dig(opening.number, :why)
-        verdict!(opening, 'corrected', why:, quotes: checked.quotes, text:)
+        why = @run.answer.unknown? ? "The writer saw no answer. The statements below give one." : @run.verdicts.dig(opening.number, :why)
+        verdict!(opening, "corrected", why:, quotes: checked.quotes, text:)
       end
 
       # @return [Array<String>] the statements that held up, as they will be shown
@@ -408,14 +408,14 @@ module Atlas
 
       # @return [Array(Check, String), Array(Symbol)] :none when they do not answer the question
       def opening_from(statements)
-        said = statements.empty? ? 'NONE' : ask(OPENING, "Question: #{@run.asked}\n\nStatements:\n#{statements.join("\n")}", max_tokens: 150, temperature: 0).strip
-        return [:none] if said.match?(/\A\W*none\b/i)
+        said = statements.empty? ? "NONE" : ask(OPENING, "Question: #{@run.asked}\n\nStatements:\n#{statements.join("\n")}", max_tokens: 150, temperature: 0).strip
+        return [ :none ] if said.match?(/\A\W*none\b/i)
 
         made = @run.answer.claim(said.lines.first.strip, 0)
-        return [nil] if !made.cited? || made.lack?
+        return [ nil ] if !made.cited? || made.lack?
 
         checked = examine(made, sources_of(made), opening: true)
-        checked && !checked.answers ? [:none] : [checked, made.text]
+        checked && !checked.answers ? [ :none ] : [ checked, made.text ]
       end
 
       # @return [Check, nil] nil when it gave no verdict, twice
@@ -425,7 +425,7 @@ module Atlas
 
         # It says yes but did not copy exactly, or forgot its lines. Once more; a no is not asked again.
         again = check(claim, sources, opening:, thinks:, temperature: 0.4) || first
-        again if again && !(again.loose && again.verdict == 'unsupported') # it agreed, twice, and showed nothing: not checked
+        again if again && !(again.loose && again.verdict == "unsupported") # it agreed, twice, and showed nothing: not checked
       end
 
       def check(claim, sources, opening:, thinks:, temperature: 0)
@@ -441,10 +441,10 @@ module Atlas
       #
       # @return [Hash{Integer, String => String}]
       def sources_of(claim)
-        from   = claim.cited? ? [claim] : @run.answer.claims
+        from   = claim.cited? ? [ claim ] : @run.answer.claims
         cites  = from.flat_map(&:cites).uniq.uniq { @run.pool[it].article_id || it }.first(6)
         charts = from.flat_map(&:charts).uniq
-        cites.to_h { [it, @run.pool[it].whole] }.merge(charts.to_h { ["chart #{it}", @run.chart_facts[it]] })
+        cites.to_h { [ it, @run.pool[it].whole ] }.merge(charts.to_h { [ "chart #{it}", @run.chart_facts[it] ] })
       end
 
       # @return [String] the words with their sources: those that were quoted, or all

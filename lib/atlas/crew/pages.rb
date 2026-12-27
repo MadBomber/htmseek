@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
-require 'fileutils'
+require "fileutils"
 
 module Atlas
   module Crew
     # The pages the crew wrote, one JSON file each. They are not memories: an
     # answer goes to HTM only when someone keeps it.
     class Pages
-      FOLDER = File.join(STORAGE, 'pages')
+      FOLDER = File.join(STORAGE, "pages")
       ID     = /\A\d{8}-\d{6}-\h{6}\z/
 
       # @param folder [String]
@@ -28,7 +28,7 @@ module Atlas
 
       # @return [Array<Hash>] id:, question:, asked:, parent:, at:, state:, seconds:, kept:, run_id:, crew:, articles: of each, the newest first
       def list(limit: 60)
-        Dir[File.join(@folder, '*.json')].max(limit).filter_map { read(it) }.map do |page|
+        Dir[File.join(@folder, "*.json")].max(limit).filter_map { read(it) }.map do |page|
           page.slice(:id, :question, :asked, :parent, :at, :state, :seconds, :kept, :run_id, :crew).merge(articles: page.dig(:answer, :article_ids).to_a.size)
         end
       end

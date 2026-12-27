@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative 'mentions'
+require_relative "mentions"
 
 module Atlas
   module Crew
@@ -13,8 +13,8 @@ module Atlas
     Chart = Data.define(:number, :by, :shows, :title, :caption, :facts, :spec, :article_ids) do
       # What can be counted => what the analyst is told about it
       def self.menu
-        { 'articles_by_year' => 'how many articles appeared each year', 'entities' => 'which entities of one type are in the most articles',
-          'headings' => 'the most common MeSH headings', 'journals' => 'which journals published them', 'topics' => 'which topics of the memory they belong to' }
+        { "articles_by_year" => "how many articles appeared each year", "entities" => "which entities of one type are in the most articles",
+          "headings" => "the most common MeSH headings", "journals" => "which journals published them", "topics" => "which topics of the memory they belong to" }
       end
 
       # @param shows [String] a key of .menu
@@ -22,7 +22,7 @@ module Atlas
       # @param type [String, nil] of the entities: a key of Mentions::TYPES
       # @return [Chart, nil] nil when there is nothing to count
       # @raise [ArgumentError] for anything not on the menu
-      def self.build(data, shows:, about: nil, type: nil, number: 1, by: 'analyst')
+      def self.build(data, shows:, about: nil, type: nil, number: 1, by: "analyst")
         raise ArgumentError, "There is no chart #{shows.inspect}. Choose one of: #{menu.keys.join(', ')}." unless menu.key?(shows)
         raise ArgumentError, "There is no entity type #{type.inspect}. Choose one of: #{Mentions::TYPES.keys.join(', ')}." if type && !Mentions::TYPES.key?(type)
 
@@ -31,8 +31,8 @@ module Atlas
 
       # "The most common diseases" are counted in all articles, not in those with the word "disease"
       def self.subject(about)
-        words = Text.words(about.to_s.tr('_', ' '))
-        (words - ALL).empty? ? '' : about.to_s.strip
+        words = Text.words(about.to_s.tr("_", " "))
+        (words - ALL).empty? ? "" : about.to_s.strip
       end
       private_class_method :subject
 
@@ -42,10 +42,10 @@ module Atlas
 
     # Counts, and writes Vega-Lite. See Chart.build.
     class Charting
-      BLUE = '#338ced'
+      BLUE = "#338ced"
       # As ENTITY_TYPES in ui.js
-      COLORS = { 'disease' => '#338ced', 'chemical' => '#e76624', 'gene' => '#00a888', 'biological_process' => '#d28e05',
-                 'anatomy' => '#e24d8b', 'cell_type' => '#0aac23', 'variant' => '#9887ef', 'species' => '#eb6263' }.freeze
+      COLORS = { "disease" => "#338ced", "chemical" => "#e76624", "gene" => "#00a888", "biological_process" => "#d28e05",
+                 "anatomy" => "#e24d8b", "cell_type" => "#0aac23", "variant" => "#9887ef", "species" => "#eb6263" }.freeze
       SERIES = %w[#338ced #e76624 #00a888].freeze
       ROWS   = 12
 
@@ -63,39 +63,39 @@ module Atlas
       def articles_by_year
         years   = @data.articles.filter_map(&:year).tally
         subject = @about.split(/\s+(?:vs\.?|versus|and)\s+|\s*[,;]\s*/i).reject(&:empty?).uniq.first(3)
-        subject = [''] if subject.empty?
-        groups  = subject.to_h { [it, @mentions.articles(it)] }.reject { |_, found| found.empty? }
+        subject = [ "" ] if subject.empty?
+        groups  = subject.to_h { [ it, @mentions.articles(it) ] }.reject { |_, found| found.empty? }
         return if groups.empty? || years.empty?
 
         rows = groups.flat_map { |name, found| yearly(name, found, years) }
-        chart('articles_by_year', "Articles#{" about #{groups.keys.join(' and ')}" unless groups.keys == ['']} by year", groups.values.flatten.map(&:id).uniq,
+        chart("articles_by_year", "Articles#{" about #{groups.keys.join(' and ')}" unless groups.keys == [ '' ]} by year", groups.values.flatten.map(&:id).uniq,
               facts: groups.map { |name, found| year_facts(name, found, rows) }.join("\n"), spec: groups.one? ? year_bars(rows) : year_lines(rows, groups.keys))
       end
 
       def entities
         counted = @mentions.entities(@about, type: @type)
-        rows    = counted.map { { name: it[:entity].name, type: it[:entity].type.tr('_', ' '), articles: it[:article_ids].size, ids: it[:article_ids] } }
-        bars('entities', Mentions::TYPES.fetch(@type, 'entities').capitalize, rows, color: COLORS.fetch(@type, '#e76624'))
+        rows    = counted.map { { name: it[:entity].name, type: it[:entity].type.tr("_", " "), articles: it[:article_ids].size, ids: it[:article_ids] } }
+        bars("entities", Mentions::TYPES.fetch(@type, "entities").capitalize, rows, color: COLORS.fetch(@type, "#e76624"))
       end
 
-      def headings = bars('headings', 'MeSH headings', tally(:heading), color: '#00a888')
-      def journals = bars('journals', 'Journals', tally(:journal))
-      def topics   = bars('topics', 'Topics', tally(:topic))
+      def headings = bars("headings", "MeSH headings", tally(:heading), color: "#00a888")
+      def journals = bars("journals", "Journals", tally(:journal))
+      def topics   = bars("topics", "Topics", tally(:topic))
 
       private
 
       def found  = @found ||= @mentions.articles(@about)
-      def scope  = @about.empty? ? 'in the memory' : "about #{@about}"
+      def scope  = @about.empty? ? "in the memory" : "about #{@about}"
 
       def tally(what)
-        groups = found.each_with_object(Hash.new { |hash, key| hash[key] = [] }) { |article, all| names(article, what).each { all[it] |= [article.id] } }
-        groups.sort_by { |name, ids| [-ids.size, name] }.map { |name, ids| { name:, articles: ids.size, ids: } }
+        groups = found.each_with_object(Hash.new { |hash, key| hash[key] = [] }) { |article, all| names(article, what).each { all[it] |= [ article.id ] } }
+        groups.sort_by { |name, ids| [ -ids.size, name ] }.map { |name, ids| { name:, articles: ids.size, ids: } }
       end
 
       def names(article, what)
         case what
-        when :journal then [article.journal].compact
-        when :topic   then [@data.topic(article.topic)&.name&.split(', ')&.first].compact
+        when :journal then [ article.journal ].compact
+        when :topic   then [ @data.topic(article.topic)&.name&.split(", ")&.first ].compact
         else article.tag_ids.filter_map { @data.tag(it) }.select { it.mesh && Text.words(it.label) != Text.words(@about) }.map(&:label).uniq
         end
       end
@@ -112,8 +112,8 @@ module Atlas
       # What can be said about the years is said here, so that no model has to judge a trend
       def year_facts(name, articles, rows)
         mine = rows.select { it[:about] == name }
-        ["#{articles.size} of #{@data.articles.size} articles#{" (#{share(articles.size, @data.articles.size)}%) are about #{name}" unless name.empty?}.",
-         trend(mine, name), extremes(mine), "All years: #{mine.map { "#{it[:year]}: #{it[:articles]}" }.join(', ')}."].compact.join(' ')
+        [ "#{articles.size} of #{@data.articles.size} articles#{" (#{share(articles.size, @data.articles.size)}%) are about #{name}" unless name.empty?}.",
+         trend(mine, name), extremes(mine), "All years: #{mine.map { "#{it[:year]}: #{it[:articles]}" }.join(', ')}." ].compact.join(" ")
       end
 
       def share(count, all) = all.zero? ? 0 : (100.0 * count / all).round
@@ -125,9 +125,9 @@ module Atlas
         early, late = rows.each_slice((rows.size / 2.0).ceil).map { |half| { years: "#{half.first[:year]} to #{half.last[:year]}", number: half.sum { it[:articles] }, of: half.sum { it[:of] } } }
         return "#{early[:years]}: #{early[:number]} articles. #{late[:years]}: #{late[:number]} articles." if name.empty?
 
-        from, to = [early, late].map { share(it[:number], it[:of]) }
+        from, to = [ early, late ].map { share(it[:number], it[:of]) }
         change = to - from
-        word   = change.abs < 3 ? 'stayed about the same' : (change.positive? ? 'rose' : 'fell')
+        word   = change.abs < 3 ? "stayed about the same" : (change.positive? ? "rose" : "fell")
         "Change: the share of articles about #{name} #{word}, from #{from}% (#{early[:number]} of the #{early[:of]} articles of #{early[:years]}) " \
           "to #{to}% (#{late[:number]} of the #{late[:of]} of #{late[:years]})."
       end
@@ -158,38 +158,38 @@ module Atlas
 
       def chart(shows, title, article_ids, facts:, spec:, shown: nil)
         Chart.new(number: @number, by: @by, shows:, title:, facts:, spec:, article_ids:,
-                  caption: [shown, "Counted in this memory: #{article_ids.size} of its #{@data.articles.size} articles#{', by title, abstract, entities and tags' unless @about.empty?}."].compact.join(' '))
+                  caption: [ shown, "Counted in this memory: #{article_ids.size} of its #{@data.articles.size} articles#{', by title, abstract, entities and tags' unless @about.empty?}." ].compact.join(" "))
       end
 
       def bar_spec(rows, color)
-        y = { field: 'name', type: 'nominal', sort: nil, title: nil, axis: { labelLimit: 220 } }
-        x = { field: 'articles', type: 'quantitative', title: 'Articles', axis: nil }
-        { width: 'container', height: { step: 26 }, data: { values: rows }, encoding: { y:, x:, tooltip: tooltip(rows) },
-          layer: [{ mark: { type: 'bar', color:, height: 14, cursor: 'pointer' } },
-                  { mark: { type: 'text', align: 'left', dx: 6, color: '#a3b1c6' }, encoding: { text: { field: 'articles' } } }] }
+        y = { field: "name", type: "nominal", sort: nil, title: nil, axis: { labelLimit: 220 } }
+        x = { field: "articles", type: "quantitative", title: "Articles", axis: nil }
+        { width: "container", height: { step: 26 }, data: { values: rows }, encoding: { y:, x:, tooltip: tooltip(rows) },
+          layer: [ { mark: { type: "bar", color:, height: 14, cursor: "pointer" } },
+                  { mark: { type: "text", align: "left", dx: 6, color: "#a3b1c6" }, encoding: { text: { field: "articles" } } } ] }
       end
 
       def tooltip(rows)
-        [{ field: 'name', title: 'Name' }, *([{ field: 'type', title: 'Type' }] if rows.first.key?(:type)), { field: 'articles', title: 'Articles' }]
+        [ { field: "name", title: "Name" }, *([ { field: "type", title: "Type" } ] if rows.first.key?(:type)), { field: "articles", title: "Articles" } ]
       end
 
       def year_bars(rows)
-        { width: 'container', height: 200, data: { values: rows },
+        { width: "container", height: 200, data: { values: rows },
           encoding: { x: year_axis, y: count_axis, tooltip: year_tooltip },
-          layer: [{ mark: { type: 'bar', color: BLUE, width: { band: 0.6 }, cursor: 'pointer' } },
-                  { mark: { type: 'text', baseline: 'bottom', dy: -5, color: '#a3b1c6' }, encoding: { text: { field: 'articles' } } }] }
+          layer: [ { mark: { type: "bar", color: BLUE, width: { band: 0.6 }, cursor: "pointer" } },
+                  { mark: { type: "text", baseline: "bottom", dy: -5, color: "#a3b1c6" }, encoding: { text: { field: "articles" } } } ] }
       end
 
       def year_lines(rows, names)
-        { width: 'container', height: 220, data: { values: rows },
-          encoding: { x: year_axis, y: count_axis, tooltip: [{ field: 'about', title: 'About' }, *year_tooltip],
-                      color: { field: 'about', type: 'nominal', title: nil, scale: { domain: names, range: SERIES.first(names.size) }, legend: { orient: 'top' } } },
-          layer: [{ mark: { type: 'line' } }, { mark: { type: 'point', cursor: 'pointer' } }] }
+        { width: "container", height: 220, data: { values: rows },
+          encoding: { x: year_axis, y: count_axis, tooltip: [ { field: "about", title: "About" }, *year_tooltip ],
+                      color: { field: "about", type: "nominal", title: nil, scale: { domain: names, range: SERIES.first(names.size) }, legend: { orient: "top" } } },
+          layer: [ { mark: { type: "line" } }, { mark: { type: "point", cursor: "pointer" } } ] }
       end
 
-      def year_axis    = { field: 'year', type: 'ordinal', title: nil, axis: { labelAngle: 0, labelOverlap: true } }
-      def count_axis   = { field: 'articles', type: 'quantitative', title: 'Articles', axis: { tickMinStep: 1, tickCount: 4 } }
-      def year_tooltip = [{ field: 'year', title: 'Year' }, { field: 'articles', title: 'Articles' }, { field: 'of', title: 'Of all that year' }]
+      def year_axis    = { field: "year", type: "ordinal", title: nil, axis: { labelAngle: 0, labelOverlap: true } }
+      def count_axis   = { field: "articles", type: "quantitative", title: "Articles", axis: { tickMinStep: 1, tickCount: 4 } }
+      def year_tooltip = [ { field: "year", title: "Year" }, { field: "articles", title: "Articles" }, { field: "of", title: "Of all that year" } ]
     end
   end
 end

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative 'text'
+require_relative "text"
 
 module Atlas
   module Crew
@@ -11,8 +11,8 @@ module Atlas
     # when one of its entities or tags does ("exercise therapy").
     class Mentions
       # The kinds of entity a question can ask for, and what they are called
-      TYPES = { 'disease' => 'diseases', 'chemical' => 'drugs and chemicals', 'gene' => 'genes and proteins', 'biological_process' => 'processes and procedures',
-                'anatomy' => 'parts of the body', 'cell_type' => 'cell types', 'variant' => 'variants', 'species' => 'species' }.freeze
+      TYPES = { "disease" => "diseases", "chemical" => "drugs and chemicals", "gene" => "genes and proteins", "biological_process" => "processes and procedures",
+                "anatomy" => "parts of the body", "cell_type" => "cell types", "variant" => "variants", "species" => "species" }.freeze
 
       def initialize(data) = @data = data
 
@@ -21,7 +21,7 @@ module Atlas
       def articles(about = nil)
         words = Text.words(about)
         found = words.empty? ? @data.articles : @data.articles.select { |article| words.all? { haystack(article).include?(it) } }
-        found.sort_by { [it.date.to_s, it.id] }
+        found.sort_by { [ it.date.to_s, it.id ] }
       end
 
       # The entities in the articles about something, those in the most articles first
@@ -39,7 +39,7 @@ module Atlas
 
           both = entity.article_ids & ids
           { entity:, article_ids: both, share: both.size.fdiv(entity.article_ids.size) } if both.any?
-        end.sort_by { [-it[:article_ids].size, -it[:share], it[:entity].name] }
+        end.sort_by { [ -it[:article_ids].size, -it[:share], it[:entity].name ] }
         limit ? all.first(limit) : all
       end
 
@@ -48,7 +48,7 @@ module Atlas
       # @return [Dataset::Proposition, nil]
       def fact(entity, about, article_ids)
         facts = entity.proposition_ids.map { @data.proposition(it) }.select { article_ids.include?(it.article_id) }
-        facts.max_by { [Text.shared(it.text, about), it.text.size, -it.id] }
+        facts.max_by { [ Text.shared(it.text, about), it.text.size, -it.id ] }
       end
 
       # The entity a name stands for; of several, the one in the most articles.
@@ -59,7 +59,7 @@ module Atlas
         wanted = Text.words(name)
         return if wanted.empty?
 
-        named = @data.entities.to_h { |entity| [entity, [entity.name, *entity.aliases].map { Text.words(it) }] }
+        named = @data.entities.to_h { |entity| [ entity, [ entity.name, *entity.aliases ].map { Text.words(it) } ] }
         found = named.select { |_, names| names.include?(wanted) }
         found = named.select { |_, names| names.any? { (wanted - it).empty? } } if found.empty?
         found.keys.max_by { it.article_ids.size }
@@ -69,8 +69,8 @@ module Atlas
 
       def haystack(article)
         (@haystacks ||= {})[article.id] ||=
-          Text.words([article.title, article.abstract, *article.entity_ids.filter_map { @data.entity(it)&.name },
-                      *article.tag_ids.filter_map { @data.tag(it)&.label }].join(' ')).to_h { [it, true] }
+          Text.words([ article.title, article.abstract, *article.entity_ids.filter_map { @data.entity(it)&.name },
+                      *article.tag_ids.filter_map { @data.tag(it)&.label } ].join(" ")).to_h { [ it, true ] }
       end
     end
   end

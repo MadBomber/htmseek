@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require 'securerandom'
-require_relative 'citations'
-require_relative 'members'
+require "securerandom"
+require_relative "citations"
+require_relative "members"
 
 module Atlas
   module Crew
@@ -15,15 +15,15 @@ module Atlas
 
       # What each tool call is called in plain words
       CALLS = {
-        'plan' => ->(_) { 'Makes a plan' },
-        'search_memory' => ->(a) { "Searches for “#{a[:query]}”" },
-        'kept_answers' => ->(_) { 'Looks through the answers you kept' },
-        'shelve' => ->(_) { 'Chooses what the writer reads' },
-        'enough' => ->(_) { 'Looks no further' },
-        'look_up' => ->(a) { "Looks up #{a[:name]}" },
-        'list_entities' => ->(a) { "Lists #{Mentions::TYPES.fetch(a[:type].to_s, a[:type])} in articles about #{a[:about]}" },
-        'draw_chart' => ->(a) { "Counts #{a[:shows].to_s.tr('_', ' ')}#{" for #{a[:about]}" unless a[:about].to_s.strip.empty?}" },
-        'verdict' => ->(a) { "Checks “#{a[:claim]}”" }
+        "plan" => ->(_) { "Makes a plan" },
+        "search_memory" => ->(a) { "Searches for “#{a[:query]}”" },
+        "kept_answers" => ->(_) { "Looks through the answers you kept" },
+        "shelve" => ->(_) { "Chooses what the writer reads" },
+        "enough" => ->(_) { "Looks no further" },
+        "look_up" => ->(a) { "Looks up #{a[:name]}" },
+        "list_entities" => ->(a) { "Lists #{Mentions::TYPES.fetch(a[:type].to_s, a[:type])} in articles about #{a[:about]}" },
+        "draw_chart" => ->(a) { "Counts #{a[:shows].to_s.tr('_', ' ')}#{" for #{a[:about]}" unless a[:about].to_s.strip.empty?}" },
+        "verdict" => ->(a) { "Checks “#{a[:claim]}”" }
       }.freeze
 
       # Words the librarian wants searched for as well
@@ -34,7 +34,7 @@ module Atlas
       # @param parent [Hash, nil] the page this follows up on
       # @param model [Model]
       # @param finished [#call] gets the page at the end, before the last event
-      def initialize(question, data:, library:, model:, parent: nil, finished: ->(_page) {})
+      def initialize(question, data:, library:, model:, parent: nil, finished: ->(_page) { })
         @id       = "#{Time.now.strftime('%Y%m%d-%H%M%S')}-#{SecureRandom.hex(3)}"
         @question = question
         @parent   = parent
@@ -50,7 +50,7 @@ module Atlas
         @events   = []
         @steps    = []
         @crew     = []
-        @state    = 'working'
+        @state    = "working"
         @lock     = Monitor.new
         @news     = @lock.new_cond
         @started  = Process.clock_gettime(Process::CLOCK_MONOTONIC)
@@ -73,8 +73,8 @@ module Atlas
         Thread.handle_interrupt(Stopped => :never) do
           @lock.synchronize do
             note_robot(payload) if name == :robot
-            @steps << [name, payload] if %i[tool tool_result].include?(name)
-            @events << [name, { at: elapsed, **payload }]
+            @steps << [ name, payload ] if %i[tool tool_result].include?(name)
+            @events << [ name, { at: elapsed, **payload } ]
             @news.broadcast
           end
         end
@@ -91,7 +91,7 @@ module Atlas
         loop do
           fresh, closed = @lock.synchronize do
             @news.wait(beat) if position >= @events.size && !@closed
-            [@events[position..], @closed]
+            [ @events[position..], @closed ]
           end
           return if fresh.empty? && closed
 
@@ -136,15 +136,15 @@ module Atlas
 
       # @return [Hash] what the planner has to know about the memory
       def about
-        years = data.articles.filter_map(&:year).minmax.uniq.join(' to ')
-        { count: data.articles.size, years:, topics: data.topics.map { it.name.split(', ').first }.join(', ') }
+        years = data.articles.filter_map(&:year).minmax.uniq.join(" to ")
+        { count: data.articles.size, years:, topics: data.topics.map { it.name.split(", ").first }.join(", ") }
       end
 
       # @return [String, nil] the question before this one, and what the answer was
       def earlier
         return unless parent
 
-        said = Kept.sound(parent[:answer]).map { it[:text].gsub(Answer::CITATION, '') }.join(' ')
+        said = Kept.sound(parent[:answer]).map { it[:text].gsub(Answer::CITATION, "") }.join(" ")
         "Earlier question: #{parent[:asked] || parent[:question]}\nIts answer: #{Text.shorten(said, 700)}"
       end
 
@@ -153,7 +153,7 @@ module Atlas
         question = question.to_s.strip
         asked    = parent && !question.empty? ? question : self.question
         asked, searches = complete(searches, names) if parent && Text.plain(asked) == Text.plain(self.question)
-        @plan = { question: asked, searches: searches.empty? ? [asked] : searches, names: names.map { it.to_s.strip }.reject(&:empty?).uniq(&:downcase).first(3), chart: }
+        @plan = { question: asked, searches: searches.empty? ? [ asked ] : searches, names: names.map { it.to_s.strip }.reject(&:empty?).uniq(&:downcase).first(3), chart: }
         network&.memory&.set(:plan, @plan)
         emit(:plan, @plan)
         @plan
@@ -194,7 +194,7 @@ module Atlas
       end
 
       # @return [Hash{Integer => String}] what each chart says, by its number
-      def chart_facts = charts.to_h { [it.number, "#{it.title}. #{it.facts}"] }
+      def chart_facts = charts.to_h { [ it.number, "#{it.title}. #{it.facts}" ] }
 
       # @param text [String] as the writer wrote it
       # @param only [Integer, nil] see Answer#initialize
@@ -257,7 +257,7 @@ module Atlas
       # at all, so the earlier question goes with it
       def complete(searches, names)
         before = parent[:asked] || parent[:question]
-        ["#{question.sub(/[?.!\s]*\z/, '')}? (After: #{before})", searches.map { |search| "#{search} #{names.first(2).join(' ')}".strip }]
+        [ "#{question.sub(/[?.!\s]*\z/, '')}? (After: #{before})", searches.map { |search| "#{search} #{names.first(2).join(' ')}".strip } ]
       end
 
       def work
@@ -275,32 +275,32 @@ module Atlas
       def elapsed = (Process.clock_gettime(Process::CLOCK_MONOTONIC) - @started).round(1)
 
       def assemble
-        crew  = MEMBERS.to_h { |name, kind| [name, kind.new(name, self, @model)] }
+        crew  = MEMBERS.to_h { |name, kind| [ name, kind.new(name, self, @model) ] }
         first = %i[librarian cataloguer analyst]
         # In threads, not fibers: a database connection belongs to a thread
-        network = RobotLab::Network.new(name: 'atlas_crew', concurrency: :threads, memory: RobotLab::Memory.new(network_name: 'atlas_crew', backend: :hash)) do
+        network = RobotLab::Network.new(name: "atlas_crew", concurrency: :threads, memory: RobotLab::Memory.new(network_name: "atlas_crew", backend: :hash)) do
           task :planner, crew[:planner], depends_on: :none
-          first.each { task it, crew[it], depends_on: [:planner] }
+          first.each { task it, crew[it], depends_on: [ :planner ] }
           task :writer, crew[:writer], depends_on: first
-          task :skeptic, crew[:skeptic], depends_on: [:writer]
+          task :skeptic, crew[:skeptic], depends_on: [ :writer ]
         end
         RunLog.listen(network)
         network
       end
 
       def conclude
-        return finish('stopped', 'You stopped the crew. This is what it had by then.') if stopped?
+        return finish("stopped", "You stopped the crew. This is what it had by then.") if stopped?
         return offline(explain(@trouble)) if @trouble && answer.nil?
 
         emit(:answer, answer_card.merge(final: true))
-        finish(answer.unknown? || answer.empty? ? 'unknown' : 'answered', (unchecked(@trouble) if @trouble))
+        finish(answer.unknown? || answer.empty? ? "unknown" : "answered", (unchecked(@trouble) if @trouble))
       end
 
       def unchecked(error) = "The skeptic could not finish. What it did not check is marked. #{explain(error)}"
 
       def explain(error)
         case error
-        when RubyLLM::ContextLengthExceededError then 'The question needs more text than the model can read at once. Load the model with a longer context, or ask something narrower.'
+        when RubyLLM::ContextLengthExceededError then "The question needs more text than the model can read at once. Load the model with a longer context, or ask something narrower."
         when RubyLLM::Error, Faraday::Error, SystemCallError then "The model stopped answering: #{error.message}"
         else "The crew came to a halt: #{error.message}"
         end
@@ -313,7 +313,7 @@ module Atlas
         rescue StandardError => e
           HTM.logger.error "Atlas crew: #{e.class}: #{e.message}"
         end
-        finish('offline', message)
+        finish("offline", message)
       end
 
       def finish(state, message = nil)
@@ -335,7 +335,7 @@ module Atlas
       # The analyst's, and those of the cataloguer that the answer uses
       def shown_charts
         used = answer&.claims.to_a.flat_map(&:charts)
-        charts.select { it.by == 'analyst' || used.include?(it.number) }
+        charts.select { it.by == "analyst" || used.include?(it.number) }
       end
 
       # An answer that cites charts only rests on the articles they count
@@ -348,7 +348,7 @@ module Atlas
       end
 
       def note_robot(payload)
-        return if payload[:state] == 'working'
+        return if payload[:state] == "working"
 
         @crew.reject! { it[:robot] == payload[:robot] }
         @crew << payload

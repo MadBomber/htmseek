@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require_relative 'evidence'
-require_relative 'mentions'
+require_relative "evidence"
+require_relative "mentions"
 
 module Atlas
   module Crew
@@ -9,7 +9,7 @@ module Atlas
     # counts of the dataset, and the answers that were kept. Everything comes
     # back as Evidence.
     class Library
-      ROBOT = 'Atlas Librarian'
+      ROBOT = "Atlas Librarian"
       # nomic-embed-text gives unrelated text about 0.56 and related text 0.68
       # and more. Below this, only a good match of the words counts.
       CLOSE = 0.62
@@ -54,7 +54,7 @@ module Atlas
       # @return [Hash, nil] entity:, aliases:, articles:, related: names, evidence:; nil for a name nobody mentions
       def entity(name, about:, limit: 5)
         entity  = @mentions.entity(name) or return
-        facts   = entity.proposition_ids.map { @data.proposition(it) }.max_by(limit) { [Text.shared(it.text, about), it.id] }
+        facts   = entity.proposition_ids.map { @data.proposition(it) }.max_by(limit) { [ Text.shared(it.text, about), it.id ] }
         related = Memory.with(ROBOT) { |htm| htm.related_entities(entity.id, limit: 8) }.map { it[:name] }
         { entity:, aliases: entity.aliases, articles: entity.article_ids.size, related:, evidence: facts.filter_map { Evidence.of(it.id, @data) } }
       end
@@ -92,11 +92,11 @@ module Atlas
       def self.name_tags(htm, data)
         store = htm.long_term_memory
         store.extend(NamedTags) unless store.is_a?(NamedTags)
-        store.tag_names = data ? data.tags.map { [it.name, Text.words(it.label)] } : []
+        store.tag_names = data ? data.tags.map { [ it.name, Text.words(it.label) ] } : []
       end
 
-      def related?(row) = row['similarity'].to_f >= CLOSE || row['text_rank'].to_f >= WORDS
-      def evidence(rows) = rows.filter_map { Evidence.of(it['id'], @data, status: it['epistemic_status']) }
+      def related?(row) = row["similarity"].to_f >= CLOSE || row["text_rank"].to_f >= WORDS
+      def evidence(rows) = rows.filter_map { Evidence.of(it["id"], @data, status: it["epistemic_status"]) }
     end
   end
 end

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'robot_lab/durable'
-require_relative 'text'
+require "robot_lab/durable"
+require_relative "text"
 
 module Atlas
   module Crew
@@ -19,7 +19,7 @@ module Atlas
     # HTM links no memory to one in another namespace, so an answer names the
     # memories and articles it rests on in its metadata, and not as evidence.
     class Kept
-      ROBOT = 'Atlas Crew'
+      ROBOT = "Atlas Crew"
 
       # Keeps the statements that held up, and only those
       #
@@ -31,8 +31,8 @@ module Atlas
         sound  = self.class.sound(answer)
         adapter do |durable|
           durable.htm.remember("#{page[:asked]}\n\n#{sound.map { plain(it[:text]) }.join("\n")}", status: :inferred, confidence: confidence(count),
-                               metadata: { 'source' => 'atlas_crew', 'category' => 'fact', 'reasoning' => reasoning(answer, sound), 'question' => page[:asked],
-                                           'page' => page[:id], 'article_ids' => answer[:article_ids], 'memory_ids' => sound.flat_map { it[:cites] }.uniq,
+                               metadata: { "source" => "atlas_crew", "category" => "fact", "reasoning" => reasoning(answer, sound), "question" => page[:asked],
+                                           "page" => page[:id], "article_ids" => answer[:article_ids], "memory_ids" => sound.flat_map { it[:cites] }.uniq,
                                            # Says that its tags are settled, so that a later tag run leaves it alone, too. Tags are
                                            # shared by all namespaces, and a model's would stay when this memory is forgotten.
                                            HTM::EnrichmentStamp::KEY => { HTM::EnrichmentStamp::TAGS.to_s => Time.now.utc.iso8601(6) } })
@@ -86,14 +86,14 @@ module Atlas
       # @param entry [RobotLab::Durable::Entry] it does not carry all of the metadata
       def earlier(entry)
         question, text = entry.content.split("\n\n", 2)
-        about = HTM::Models::Node.with_ids([entry.node_id]).first&.metadata.to_h
-        Earlier.new(id: entry.node_id, question:, text: text || entry.content, page: about['page'], memory_ids: about['memory_ids'].to_a)
+        about = HTM::Models::Node.with_ids([ entry.node_id ]).first&.metadata.to_h
+        Earlier.new(id: entry.node_id, question:, text: text || entry.content, page: about["page"], memory_ids: about["memory_ids"].to_a)
       end
 
-      def plain(text) = text.gsub(Answer::CITATION, '').gsub('**', '').squeeze(' ').gsub(/ (?=[.,;])/, '').strip
+      def plain(text) = text.gsub(Answer::CITATION, "").gsub("**", "").squeeze(" ").gsub(/ (?=[.,;])/, "").strip
 
       # The share of all the writer said that held up. Never quite sure.
-      def confidence(count) = [(count[:supported] + count[:corrected]).fdiv(count[:stated] + count[:removed]), 0.95].min.round(2)
+      def confidence(count) = [ (count[:supported] + count[:corrected]).fdiv(count[:stated] + count[:removed]), 0.95 ].min.round(2)
 
       def reasoning(answer, sound)
         all  = answer[:counts][:stated] + answer[:counts][:removed]

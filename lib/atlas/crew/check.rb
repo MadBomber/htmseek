@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative 'text'
+require_relative "text"
 
 module Atlas
   module Crew
@@ -24,10 +24,10 @@ module Atlas
       def self.fault(reply)
         return unless reply.match?(/^\W*verdict\W+wrong\b/i)
 
-        %w[problem fixed].to_h { |label| [label == 'problem' ? :why : :fixed, reply[/^\W*#{label}\b\W*?[:|]\s*(.+)/i, 1]&.strip] }
+        %w[problem fixed].to_h { |label| [ label == "problem" ? :why : :fixed, reply[/^\W*#{label}\b\W*?[:|]\s*(.+)/i, 1]&.strip ] }
       end
 
-      def supported? = verdict == 'supported'
+      def supported? = verdict == "supported"
     end
 
     # See Check.read
@@ -52,13 +52,13 @@ module Atlas
       end
 
       def check
-        said = @labels['verdict'].to_s[/supported|partly|unsupported/i]&.downcase
-        said = 'unsupported' if @labels['verdict'].to_s.match?(/unsupported|not supported/i)
+        said = @labels["verdict"].to_s[/supported|partly|unsupported/i]&.downcase
+        said = "unsupported" if @labels["verdict"].to_s.match?(/unsupported|not supported/i)
         return if said.nil?
 
         verdict = weigh(said)
-        Check.new(verdict:, why: (why unless verdict == 'supported'), fixed: label('fixed'), quotes:, answers: !@labels['answers'].to_s.match?(/\A\W*no\b/i),
-                  loose: (said == 'supported' && verdict != 'supported' && @parts.all?(&:yes)) || @labels['problem'].to_s.match?(BLIND))
+        Check.new(verdict:, why: (why unless verdict == "supported"), fixed: label("fixed"), quotes:, answers: !@labels["answers"].to_s.match?(/\A\W*no\b/i),
+                  loose: (said == "supported" && verdict != "supported" && @parts.all?(&:yes)) || @labels["problem"].to_s.match?(BLIND))
       end
 
       private
@@ -66,22 +66,22 @@ module Atlas
       def read(line)
         return @labels[Regexp.last_match(1).downcase] ||= Regexp.last_match(2).strip if line.match(LABEL)
 
-        cells = line.split('|').map(&:strip).reject(&:empty?)
+        cells = line.split("|").map(&:strip).reject(&:empty?)
         return if cells.size < 3 || cells.last.match?(TITLE) || !cells.last.match?(/\A\W*(?:yes|no)\b/i)
 
         # The line about the question, put among the parts
-        return @labels['answers'] ||= cells.last if cells.first.match?(/\A\W*(?:it |claim )?answers?\b.*\b(?:question|asked)|\A\W*answers\W*\z/i)
+        return @labels["answers"] ||= cells.last if cells.first.match?(/\A\W*(?:it |claim )?answers?\b.*\b(?:question|asked)|\A\W*answers\W*\z/i)
 
         yes   = cells.last.match?(/\A\W*yes/i)
         at    = cells[..-2].index { it.match?(NAMED) } || 1
-        words = fragments(cells[(at + 1)..-2].join(' '))
-        @parts << Part.new(text: cells[0...at].join(' ').gsub(/["“”*]/, '').strip, yes:, words:, source: (home(cells[at], words) if yes))
+        words = fragments(cells[(at + 1)..-2].join(" "))
+        @parts << Part.new(text: cells[0...at].join(" ").gsub(/["“”*]/, "").strip, yes:, words:, source: (home(cells[at], words) if yes))
       end
 
       # The passages it copied: what is between quotation marks, in pieces where it left something out
       def fragments(cell)
         quoted = cell.scan(/["“]([^"“”]+)["”]/).flatten
-        (quoted.empty? ? [cell] : quoted).flat_map { it.split(/…|\.{3}|\[[^\]]*\]/) }.map { plain(it) }.reject(&:empty?)
+        (quoted.empty? ? [ cell ] : quoted).flat_map { it.split(/…|\.{3}|\[[^\]]*\]/) }.map { plain(it) }.reject(&:empty?)
       end
 
       # @return [Object, nil] the source that has all of the words: the one it names, or else another
@@ -96,17 +96,17 @@ module Atlas
       end
 
       def weigh(said)
-        return 'supported' if said == 'supported' && @parts.any? && @parts.all?(&:proven?)
-        return 'unsupported' if said == 'unsupported' || @parts.none?(&:proven?)
+        return "supported" if said == "supported" && @parts.any? && @parts.all?(&:proven?)
+        return "unsupported" if said == "unsupported" || @parts.none?(&:proven?)
 
-        'partly'
+        "partly"
       end
 
       def why
-        label('problem') || @parts.reject(&:proven?).map(&:text).find { !it.empty? }&.then { "Its sources do not say this: #{it.delete_suffix('.')}." } || 'Its sources do not say all of this.'
+        label("problem") || @parts.reject(&:proven?).map(&:text).find { !it.empty? }&.then { "Its sources do not say this: #{it.delete_suffix('.')}." } || "Its sources do not say all of this."
       end
 
-      def label(name) = @labels[name].to_s.match?(EMPTY) ? nil : @labels[name].gsub(/\A[*\s]+|[*\s]+\z/, '')
+      def label(name) = @labels[name].to_s.match?(EMPTY) ? nil : @labels[name].gsub(/\A[*\s]+|[*\s]+\z/, "")
 
       def quotes = @parts.select(&:proven?).group_by(&:source).transform_values { |parts| parts.map { it.words.max_by(&:size) }.max_by(&:size) }
 
