@@ -88,13 +88,14 @@ module Atlas
 
     # What will be asked, before it is
     #
-    # @return [Hash] searched: the question without its time phrase; from:, to: the time HTM read
+    # @return [Hash] searched: the question without its time phrase; from:, to: the time HTM read;
+    #   by_name: articles by an author, or from an institution, of that name
     def plan
       timeframe, searched = build(:fulltext).search_scope
       spans = [timeframe].flatten.compact
       {
         query: @request.query, searched:, from: spans.map(&:begin).compact.min&.iso8601, to: spans.map(&:end).compact.max&.iso8601,
-        limit: @request.limit, relevance: @request.preferring?, narrowed: @request.narrow?, unknown_entity:, call: call_text
+        limit: @request.limit, relevance: @request.preferring?, narrowed: @request.narrow?, unknown_entity:, by_name: @data.authors.count(@request.query), call: call_text
       }
     end
 

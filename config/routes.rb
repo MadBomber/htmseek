@@ -34,6 +34,7 @@ Rails.application.routes.draw do
       get "graph" => "knowledge#graph_view"
     end
 
+    get  "authors"        => "authors#index"
     get  "search/choices" => "searches#choices"
     post "search"         => "searches#create"
 

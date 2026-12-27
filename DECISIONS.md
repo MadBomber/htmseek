@@ -56,6 +56,10 @@ Each says what, why, and what else was possible. The first part is about this ap
 - **Two robots search ("Atlas Search", "Atlas Hybrid Search")**, so that a slow hybrid search does not hold up the next question.
 - **Similar articles** combine close text and rare shared entities; an entity in more than a quarter of the articles does not count.
 
+- **Authors are not entities.** They are looked up in the names and affiliations kept with each article, so they do not crowd the graph. Alternative: entities of a type "person" in HTM.
+- **An institution is whatever has the words you typed**, as PubMed has no list of institutions. Alternative: matching the affiliations with ROR, the registry of research organizations.
+- **Mail addresses are taken out of the affiliations** before they are stored.
+
 ## Charts
 
 - **MeSH is an icicle, not a sunburst**, because its labels stay readable. A heading's height is its share among its neighbours; the number and the brightness carry the true count.

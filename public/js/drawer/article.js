@@ -1,13 +1,15 @@
 import { day, h, mark, plural, thing, typeName, ENTITY_TYPES } from '../ui.js';
 import { select } from '../bus.js';
+import { whoAddress } from '../search/people.js';
 import { entityThing, go, lightUp, list, marked, memoryPart, name, paragraphs, section, typeColor, typesOf, upper } from './parts.js';
 
 const out = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
 
+const comma = names => names.map((name, i) => [i > 0 && ', ', h('a', { href: whoAddress(name), title: `Articles and interests of ${name}` }, name)]);
 function people(authors) {
-  if (authors.length <= 4) return h('p.people', authors.join(', '));
-  const line = h('p.people', `${authors.slice(0, 3).join(', ')} and `,
-    h('button.link', { type: 'button', onclick: () => { line.textContent = authors.join(', '); } }, `${authors.length - 3} others`));
+  if (authors.length <= 4) return h('p.people', comma(authors));
+  const line = h('p.people', comma(authors.slice(0, 3)), ' and ',
+    h('button.link', { type: 'button', onclick: () => line.replaceChildren(...comma(authors).flat().filter(Boolean)) }, `${authors.length - 3} others`));
   return line;
 }
 

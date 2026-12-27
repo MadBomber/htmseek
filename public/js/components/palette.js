@@ -2,6 +2,7 @@
 import { get } from '../api.js';
 import { select, focus } from '../bus.js';
 import { h, mark, capital, KINDS } from '../ui.js';
+import { whoAddress } from '../search/people.js';
 
 let dialog;
 export async function openPalette() {
@@ -11,13 +12,14 @@ export async function openPalette() {
   let found = [], at = 0;
   const open = item => {
     dialog.close();
+    if (item.who) { location.hash = whoAddress(item.who); return; }
     if (item.search) { location.hash = `#/search?q=${encodeURIComponent(item.search)}`; return; }
     select(item.kind, item.id);
     if (item.kind === 'topic') focus(item.articles, capital(item.name));
   };
   const paint = () => {
     list.replaceChildren(...found.map((item, i) => h('li', { id: `palette-${i}`, role: 'option', 'aria-selected': String(i === at), onclick: () => open(item), onmousemove: () => { if (at !== i) { at = i; paint(); } } },
-      item.search ? mark('robot') : mark(item.kind), h('span', item.kind === 'topic' ? capital(item.name) : item.name), h('small', item.search ? 'Search' : item.note || KINDS[item.kind].one))));
+      item.search || item.who ? mark('robot') : mark(item.kind), h('span', item.kind === 'topic' ? capital(item.name) : item.name), h('small', item.search || item.who ? 'Search' : item.note || KINDS[item.kind].one))));
     input.setAttribute('aria-activedescendant', found.length ? `palette-${at}` : '');
     list.children[at]?.scrollIntoView({ block: 'nearest' });
   };
@@ -31,7 +33,7 @@ export async function openPalette() {
     at = 0;
     found = words.length ? all.filter(item => words.every(word => item.low.includes(word)))
       .sort((a, b) => (called(b) - called(a)) || (b.low.startsWith(words[0]) - a.low.startsWith(words[0])) || b.weight - a.weight).slice(0, 12) : all.filter(item => item.kind === 'topic');
-    if (words.length) found.push({ search: input.value.trim(), name: `Search memory for “${input.value.trim()}”` });
+    if (words.length) found.push({ search: input.value.trim(), name: `Search memory for “${input.value.trim()}”` }, { who: input.value.trim(), name: `Authors and institutions called “${input.value.trim()}”` });
     paint();
   };
   input.addEventListener('input', filter);

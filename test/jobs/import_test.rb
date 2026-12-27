@@ -21,6 +21,7 @@ class ImportTest < ActiveSupport::TestCase
     assert_difference("ImportQueue.revision", 1) { import_next { 42 } }
     assert_equal [ "imported", 42 ], [ @article.state, @article.node_id ]
     assert_enqueued_with(job: TagWithMeshJob)
+    assert_enqueued_with(job: AddAffiliationsJob)
   end
 
   test "while articles wait, the next is asked for" do

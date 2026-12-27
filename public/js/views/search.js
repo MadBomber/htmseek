@@ -4,6 +4,7 @@
 import { get, events } from '../api.js';
 import { focus, select, state } from '../bus.js';
 import { h, s, mark, count, day, plural, typeName } from '../ui.js';
+import { mount as mountPeople, switcher, whoAddress } from '../search/people.js';
 
 export const title = 'Search';
 
@@ -37,11 +38,12 @@ const written = (name, value) => name === 'timeframe' && value === 'auto' ? FROM
 let last = null; // the last answer, so that coming back to it does not ask HTM again
 
 export async function mount(root, ctx) {
+  if (ctx.params.has('who')) return mountPeople(root, ctx);
   const asked = Object.fromEntries([...ctx.params].filter(([, value]) => value));
   const board = h('div.board'), plan = h('div.plan', { 'aria-live': 'polite' });
   const form = searchForm(asked, ask);
   let stop = null, wires = null;
-  root.append(h('div.page', h('header', h('h1', 'Search'), h('p', 'One question to the memory (HTM), looked up by words, by meaning, and by both together.')), form.element, plan, board));
+  root.append(h('div.page', h('header', h('h1', 'Search'), h('p', 'One question to the memory (HTM), looked up by words, by meaning, and by both together.')), switcher('what', () => form.input.value.trim()), form.element, plan, board));
   ctx.after(() => { stop?.abort(); wires?.stop(); });
   ctx.on('selection', () => markSelected(board));
   get('/api/search/choices', { keep: true }).then(form.offer, () => {});
@@ -158,7 +160,7 @@ function showPlan(el, { plan, columns: got }) {
   const span = plan.from && `${day(plan.from)} to ${day(plan.to)}`;
   const label = `search “${plan.query}”`;
   el.replaceChildren(
-    h('p', span && [plan.searched !== plan.query ? ['HTM searched for ', h('strong', plan.searched), ' from '] : 'From ', h('strong', span), '. '],
+    h('p', plan.by_name > 0 && [h('a', { href: whoAddress(plan.query) }, `${plural(plan.by_name, 'article')} by an author or institution called “${plan.query}”`), '. '], span && [plan.searched !== plan.query ? ['HTM searched for ', h('strong', plan.searched), ' from '] : 'From ', h('strong', span), '. '],
       plan.unknown_entity && [h('strong', `No entity here is called “${plan.unknown_entity}”`), ', so nothing can match. '],
       both != null && all.length > 0 && (both ? `Words and meaning share ${plural(both, 'memory', 'memories')} of their first ${plan.limit}. ` : `Words and meaning have none of their first ${plan.limit} in common. `),
       plan.narrowed && 'HTM has no filter for tags, so the first 100 are read and those outside the branch are left out. ',

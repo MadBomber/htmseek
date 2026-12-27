@@ -6,7 +6,7 @@ Six views show the same articles in different ways. What you light up in one is 
 
 ## The bar at the top
 
-Press the field **Find an article, entity, tag or topic**, or ++cmd+k++ (++ctrl+k++) or ++slash++, and type a few letters. Choose with the arrow keys and ++enter++. The last line passes your words on to [Search](search.md).
+Press the field **Find an article, entity, tag or topic**, or ++cmd+k++ (++ctrl+k++) or ++slash++, and type a few letters. Choose with the arrow keys and ++enter++. The last two lines pass your words on to [Search](search.md), for what articles say or for authors and institutions.
 
 ![Finding Alzheimer's disease by name](../images/palette.webp)
 

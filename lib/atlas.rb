@@ -13,5 +13,5 @@ module Atlas
   NAMESPACE = "atlas"
 end
 
-%w[connect_once pubmed_graph pubmed_feed pubmed_mesh dataset memory export knowledge caretakers health health_life
+%w[connect_once pubmed_graph pubmed_feed pubmed_mesh pubmed_affiliations authors dataset memory export knowledge caretakers health health_life
    health_notes observatory overview reader search crew].each { require_relative "atlas/#{it}" }

@@ -14,12 +14,15 @@ class ImportNextArticleJob < ApplicationJob
     article = Article.claim or return
     ImportQueue.clear # the models answer
     import(article)
-    Article.importable.exists? ? self.class.perform_later : TagWithMeshJob.perform_later
+    Article.importable.exists? ? self.class.perform_later : ask_pubmed_for_more
   rescue Atlas::Crew::Model::Unreachable => e
     ImportQueue.hold(e.message)
   end
 
   private
+    # What the feed does not have
+    def ask_pubmed_for_more = [ AddAffiliationsJob, TagWithMeshJob ].each(&:perform_later)
+
     def import(article)
       article.increment!(:attempts)
       article.imported!(PubmedImport.new(article).call)

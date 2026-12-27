@@ -34,6 +34,22 @@ MeSH branch
 
 A changed filter searches again at once.
 
+## By author or institution
+
+Press **Author or institution** above the search field and type a name or a place of work: `Ptomey`, `Espinosa JM`, `Crnic`, `University of Kansas`. Capital letters and accents don't matter.
+
+You get the **articles**, and the **interests**: the topics, named things and MeSH headings those articles have and others seldom do. For an institution you also see its authors. When several authors fit, choose one in the list on the left.
+
+An author's name in the drawer of an article is a link to the same page.
+
+Good to know:
+
+- An institution is every affiliation with all of your words, as the authors wrote them. *Crnic* finds more than a full official name.
+- If nothing has your spelling, the closest one is used, and the page says so.
+- Spellings of a name count as one person when they fit together and share a co-author. Two people with the same name cannot be told apart.
+- Interests come only from the articles in the atlas, not from all that someone has written.
+- PubMed is asked for affiliations when an import ends, and every night. A few articles have none.
+
 ## When nothing useful comes
 
 - Few results by words: use fewer words, or read the column *By meaning*.

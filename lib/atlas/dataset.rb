@@ -6,8 +6,9 @@ module Atlas
   #
   # Ids are database ids throughout, except a topic's, which is its position.
   class Dataset
+    # affiliations: { author's name => where they work }
     Article     = Data.define(:id, :pmid, :title, :abstract, :date, :journal, :authors, :doi, :pmcid, :url,
-                              :topic, :entity_ids, :tag_ids, :proposition_ids) do
+                              :topic, :entity_ids, :tag_ids, :proposition_ids, :affiliations) do
       def year = date&.year
     end
     Proposition = Data.define(:id, :text, :article_id, :entity_ids)
@@ -87,6 +88,9 @@ module Atlas
     def tags         = @tags.values
     def topics       = @topics
 
+    # @return [Authors] made on first use
+    def authors = @authors ||= Authors.new(self)
+
     # @return [Article, nil]; the same goes for the others
     def article(id)     = @articles[id.to_i]
     def proposition(id) = @propositions[id.to_i]
@@ -144,7 +148,8 @@ module Atlas
                          abstract: row[:content].delete_prefix(meta['title'].to_s).strip, authors: Array(meta['authors']),
                          **meta.slice('pmid', 'doi', 'pmcid', 'url').transform_keys(&:to_sym).then { { pmid: nil, doi: nil, pmcid: nil, url: nil }.merge(it) },
                          topic: topic_of.fetch(['article', id], -1), entity_ids: entities.fetch(id, []),
-                         tag_ids: tags.fetch(id, []), proposition_ids: facts.fetch(id, []).map(&:id))]
+                         tag_ids: tags.fetch(id, []), proposition_ids: facts.fetch(id, []).map(&:id),
+                         affiliations: meta['affiliations'].to_h)]
       end
     end
 
