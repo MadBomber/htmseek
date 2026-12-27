@@ -26,6 +26,15 @@ class MemoryFixture
     # @param numbers [Array<Integer>] from -127 to 127
     def pack(numbers) = [ numbers.pack("c*") ].pack("m0")
 
+    # Loads it for the rake task, which ends when it is refused
+    #
+    # @return [String] what to tell
+    def task(replace: false)
+      "Loaded the fixture: #{new.load!(replace:).rows(:nodes).size} memories."
+    rescue Refused => e
+      abort e.message
+    end
+
     # @param text [String] see .pack
     # @return [String] a sparsevec, whose cosines are what they were
     def unpack(text)
