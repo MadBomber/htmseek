@@ -1,0 +1,6 @@
+{
+  "request": {"method":"POST","path":"/api/search","sent":{"q":"sleep","status":"guessed"}},
+  "status": 400,
+  "type": "application/json",
+  "body": {"error":"HTM cannot read this: status must be one of: asserted, extracted, inferred, hypothesis (got \"guessed\")"}
+}

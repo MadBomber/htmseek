@@ -1,0 +1,27 @@
+{
+  "request": {"method":"GET","path":"/api/status"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "database": "<database>",
+    "read_at": "2027-01-01T12:00:00+00:00",
+    "articles": 43,
+    "propositions": 252,
+    "entities": 192,
+    "tags": 338,
+    "mesh_tags": 213,
+    "topics": [
+      {
+        "id": 0,
+        "name": "myeloid leukemia of Down syndrome, cytarabine, antineoplastic combined chemotherapy protocols",
+        "article_ids": [552,3488,3901,3924,4716,4906,4978,5603,6757]
+      },
+      {"id":1,"name":"resistance training, body composition, intellectual disability","article_ids":[2130,2344,4608,4661,4888,5202,5237,5453,10074]},
+      {"id":2,"name":"pregnancy, prenatal diagnosis, aneuploidy","article_ids":[3390,3653,4775,5310,5347,5626,5876,5978,7854]},
+      {"id":3,"name":"exercise, physical activity, Alzheimer's disease","article_ids":[203,460,684,1568,3558]},
+      {"id":4,"name":"obstructive sleep apnea, polysomnography, treatment outcome","article_ids":[1424,7325,9049,9319,9570]},
+      {"id":5,"name":"patellofemoral pain syndrome, hip, muscle strength","article_ids":[392,598,1535,3512]},
+      {"id":6,"name":"childhood leukemia","article_ids":[4275,4542]}
+    ]
+  }
+}

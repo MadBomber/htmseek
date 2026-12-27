@@ -1,0 +1,195 @@
+{
+  "request": {"method":"GET","path":"/api/memory/cases/entity_curator?offset=0&limit=6"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "cases": [
+      {
+        "key": "e2e93be88d39",
+        "why": "One name is part of the other",
+        "alike": 1.0,
+        "sides": [
+          {
+            "kind": "entity",
+            "id": 127,
+            "name": "myeloid leukemia of Down syndrome",
+            "type": "disease",
+            "text": "myeloid leukemia of Down syndrome",
+            "also": ["Down syndrome-associated myeloid leukemia","ML-DS","ML-DS 2018 trial"],
+            "article_ids": [552,3901,3924,4716,4906,6757],
+            "facts": ["Disease","in 6 articles"],
+            "examples": ["The Phase 3 Clinical Trial for CPX-351 in ML-DS 2018 aimed to maintain the excellent event-free survival achieved in the previous ML-DS 2006 trial.","The Phase 3 Clinical Trial for CPX-351 in ML-DS 2018 aimed to reduce treatment intensity compared with the ML-DS 2006 trial."]
+          },
+          {
+            "kind": "entity",
+            "id": 480,
+            "name": "Myeloid leukemia in children with Down syndrome",
+            "type": "disease",
+            "text": "Myeloid leukemia in children with Down syndrome",
+            "also": ["ML-DS","ML-DS protocol"],
+            "article_ids": [3488],
+            "facts": ["Disease","in 1 article"],
+            "examples": ["Approximately 20% to 30% of children with transient myeloproliferative disorder progress to myeloid leukemia (ML-DS) within their first 4 years of life.","The aim of the TMD Prevention 2007 trial was to evaluate the impact of low-dose cytarabine treatment on survival and prevention of ML-DS in patients with transient myeloproliferative disorder."]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "f7df462ccaa8",
+        "why": "One name is part of the other",
+        "alike": 1.0,
+        "sides": [
+          {
+            "kind": "entity",
+            "id": 128,
+            "name": "cytarabine",
+            "type": "chemical",
+            "text": "cytarabine",
+            "also": ["AraC","HD-AraC","Arabinofuranosylcytosine","Arabinosylcytosine","Aracytidine","Cytosine Arabinoside"],
+            "article_ids": [552,3488,3924,4906],
+            "facts": ["Chemical","in 4 articles"],
+            "examples": ["The ML-DS 2018 trial replaced induction and reinduction therapy with cytarabine and idarubicin with or without etoposide with CPX-351.","In the ML-DS 2018 trial, high-risk patients received high-dose cytarabine at 3 g/m2 per 12 hour in consolidation."]
+          },
+          {
+            "kind": "entity",
+            "id": 876,
+            "name": "high-dose cytarabine",
+            "type": "chemical",
+            "text": "high-dose cytarabine",
+            "also": ["HD-araC"],
+            "article_ids": [3924],
+            "facts": ["Chemical","in 1 article"],
+            "examples": ["The AAML0431 trial used high-dose araC (HD-araC) in the second induction cycle instead of the intensification cycle."]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "31dd514a8f1a",
+        "why": "One name is part of the other",
+        "alike": 1.0,
+        "sides": [
+          {
+            "kind": "entity",
+            "id": 483,
+            "name": "leukemic blast",
+            "type": "cell_type",
+            "text": "leukemic blast",
+            "also": ["leukemic blasts","blast cells"],
+            "article_ids": [3924,6757],
+            "facts": ["Cell type","in 2 articles"],
+            "examples": ["ML-DS blast cells ex vivo have increased sensitivity to cytarabine (araC) and daunorubicin.","In ML-DS, the intrinsic chemosensitivity of leukemic blasts coexists with marked host vulnerability to treatment-related toxicity."]
+          },
+          {
+            "kind": "entity",
+            "id": 1117,
+            "name": "blast cell",
+            "type": "cell_type",
+            "text": "blast cell",
+            "also": ["blast cells","peripheral blasts"],
+            "article_ids": [5603],
+            "facts": ["Cell type","in 1 article"],
+            "examples": ["Blast cells associated with transient leukemia in infants with Down syndrome exhibited FAB M7 morphology and phenotype.","74% of the infants with Down syndrome and transient leukemia had trisomy 21 (or mosaicism) as the only cytogenetic abnormality in the blast cells."]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "a319a20c8674",
+        "why": "One name is part of the other",
+        "alike": 1.0,
+        "sides": [
+          {
+            "kind": "entity",
+            "id": 846,
+            "name": "aneuploidy",
+            "type": "variant",
+            "text": "aneuploidy",
+            "also": ["fetal aneuploidy","fetal aneuploidies","discordant sex chromosomal aneuploidies","fetal chromosomal aneuploidies","aneuploidy screening","aneuploidies"],
+            "article_ids": [3653,4775,5310,5347],
+            "facts": ["Variant","in 4 articles"],
+            "examples": ["The ultrasound plus cfDNA screening approach obviates the need for maternal serum free β-human chorionic gonadotropin in screening for fetal aneuploidy.","The ultrasound plus cfDNA screening approach obviates the need for pregnancy-associated plasma protein-A in screening for fetal aneuploidy."]
+          },
+          {
+            "kind": "entity",
+            "id": 1091,
+            "name": "fetal chromosomal aneuploidy",
+            "type": "variant",
+            "text": "fetal chromosomal aneuploidy",
+            "also": ["fetal aneuploidies","fetal chromosomal results"],
+            "article_ids": [5347],
+            "facts": ["Variant","in 1 article"],
+            "examples": ["Microfluidic digital PCR allows detection of fetal chromosomal aneuploidy using uncultured amniocytes and chorionic villus tissue.","Microfluidic digital PCR allows detection of fetal chromosomal aneuploidy in less than 6 hours."]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "6b14643d03d5",
+        "why": "One name is part of the other",
+        "alike": 1.0,
+        "sides": [
+          {
+            "kind": "entity",
+            "id": 1118,
+            "name": "Chorionic Gonadotropin, beta Subunit, Human",
+            "type": "chemical",
+            "text": "Chorionic Gonadotropin, beta Subunit, Human",
+            "also": ["human chorionic gonadotropin beta subunit","free beta subunit of human chorionic gonadotropin","Chorionic Gonadotropin, beta Chain, Human","Chorionic Gonadotropin, beta Polypeptide, Human","HCG, beta Subunit","HCG-beta"],
+            "article_ids": [5626],
+            "facts": ["Chemical","in 1 article"],
+            "examples": ["First-trimester combined screening includes measurement of nuchal translucency, pregnancy-associated plasma protein A (PAPP-A), and the free beta subunit of human chorionic gonadotropin."]
+          },
+          {
+            "kind": "entity",
+            "id": 1172,
+            "name": "free beta-human chorionic gonadotropin",
+            "type": "chemical",
+            "text": "free beta-human chorionic gonadotropin",
+            "also": ["maternal serum free beta-human chorionic gonadotropin","beta-hCG","free beta subunit of hCG"],
+            "article_ids": [5876,5978],
+            "facts": ["Chemical","in 2 articles"],
+            "examples": ["The described screening program for trisomy 21 is conducted at 10-14 weeks of gestation using fetal nuchal translucency, maternal serum free beta-human chorionic gonadotropin and pregnancy-associated plasma protein-A.","The study objective was to examine the potential impact of combining maternal age with fetal nuchal translucency thickness and maternal serum free beta-hCG and PAPP-A in screening for trisomy 21 at 10-14 weeks of gestation."]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "2208c7f5046c",
+        "why": "One name is part of the other",
+        "alike": 0.9354839,
+        "sides": [
+          {
+            "kind": "entity",
+            "id": 281,
+            "name": "human chorionic gonadotropin",
+            "type": "chemical",
+            "text": "human chorionic gonadotropin",
+            "also": ["hCG","Chorionic Gonadotropin","Gonadotropin, Chorionic","Choriogonadotropin","Choriogonin","Chorulon"],
+            "article_ids": [5626,5978],
+            "facts": ["Chemical","in 2 articles"],
+            "examples": ["First-trimester combined screening includes measurement of nuchal translucency, pregnancy-associated plasma protein A (PAPP-A), and the free beta subunit of human chorionic gonadotropin.","Second-trimester quadruple screening includes measurement of alpha-fetoprotein, total human chorionic gonadotropin, unconjugated estriol, and inhibin A."]
+          },
+          {
+            "kind": "entity",
+            "id": 848,
+            "name": "β-human chorionic gonadotropin",
+            "type": "chemical",
+            "text": "β-human chorionic gonadotropin",
+            "also": ["maternal serum free β-human chorionic gonadotropin"],
+            "article_ids": [3653],
+            "facts": ["Chemical","in 1 article"],
+            "examples": ["The ultrasound plus cfDNA screening approach obviates the need for maternal serum free β-human chorionic gonadotropin in screening for fetal aneuploidy."]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      }
+    ]
+  }
+}

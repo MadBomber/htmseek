@@ -1,0 +1,57 @@
+{
+  "request": {"method":"GET","path":"/api/knowledge/leads"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "leads": [
+      {
+        "a": {"id":148,"name":"acute myeloid leukemia","type":"disease","articles":4,"article_ids":[4275,4716,4906,6757],"degree":2,"community":26,"betweenness":95.0},
+        "c": {"id":810,"name":"cell-free DNA","type":"chemical","articles":2,"article_ids":[3390,3653],"degree":1,"community":148,"betweenness":0.0},
+        "strength": 0.455,
+        "via": [
+          {
+            "entity": {"id":95,"name":"trisomy 21","type":"variant","articles":7,"article_ids":[3390,3653,4716,5347,5603,6757,7854],"degree":5,"community":148,"betweenness":85.0},
+            "ab": [3390,3653],
+            "bc": [4716,6757]
+          }
+        ]
+      },
+      {
+        "a": {"id":148,"name":"acute myeloid leukemia","type":"disease","articles":4,"article_ids":[4275,4716,4906,6757],"degree":2,"community":26,"betweenness":95.0},
+        "c": {"id":913,"name":"trisomy 18","type":"variant","articles":2,"article_ids":[5347,7854],"degree":2,"community":148,"betweenness":0.0},
+        "strength": 0.455,
+        "via": [
+          {
+            "entity": {"id":95,"name":"trisomy 21","type":"variant","articles":7,"article_ids":[3390,3653,4716,5347,5603,6757,7854],"degree":5,"community":148,"betweenness":85.0},
+            "ab": [5347,7854],
+            "bc": [4716,6757]
+          }
+        ]
+      },
+      {
+        "a": {"id":148,"name":"acute myeloid leukemia","type":"disease","articles":4,"article_ids":[4275,4716,4906,6757],"degree":2,"community":26,"betweenness":95.0},
+        "c": {"id":930,"name":"trisomy 13","type":"variant","articles":2,"article_ids":[5347,7854],"degree":2,"community":148,"betweenness":0.0},
+        "strength": 0.455,
+        "via": [
+          {
+            "entity": {"id":95,"name":"trisomy 21","type":"variant","articles":7,"article_ids":[3390,3653,4716,5347,5603,6757,7854],"degree":5,"community":148,"betweenness":85.0},
+            "ab": [5347,7854],
+            "bc": [4716,6757]
+          }
+        ]
+      },
+      {
+        "a": {"id":148,"name":"acute myeloid leukemia","type":"disease","articles":4,"article_ids":[4275,4716,4906,6757],"degree":2,"community":26,"betweenness":95.0},
+        "c": {"id":846,"name":"aneuploidy","type":"variant","articles":4,"article_ids":[3653,4775,5310,5347],"degree":1,"community":148,"betweenness":0.0},
+        "strength": 0.455,
+        "via": [
+          {
+            "entity": {"id":95,"name":"trisomy 21","type":"variant","articles":7,"article_ids":[3390,3653,4716,5347,5603,6757,7854],"degree":5,"community":148,"betweenness":85.0},
+            "ab": [4716,6757],
+            "bc": [3653,5347]
+          }
+        ]
+      }
+    ]
+  }
+}

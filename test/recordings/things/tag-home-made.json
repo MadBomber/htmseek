@@ -1,0 +1,74 @@
+{
+  "request": {"method":"GET","path":"/api/tags/4"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "kind": "tag",
+    "id": 4,
+    "name": "down syndrome",
+    "mesh": false,
+    "path": [
+      {"label":"health","id":null,"articles":39},
+      {"label":"disease","id":null,"articles":13},
+      {"label":"syndrome","id":null,"articles":5},
+      {"label":"down syndrome","id":4,"articles":3}
+    ],
+    "children": [],
+    "siblings": [{"id":67,"name":"patellofemoral pain syndrome","via":[],"articles":2}],
+    "term": null,
+    "articles": [
+      {
+        "id": 203,
+        "name": "The impact of a 12-month randomized exercise intervention on cognitive function and brain volume in adults with down syndrome",
+        "year": 2026,
+        "journal": "Disability and health journal",
+        "topic": 3
+      },
+      {
+        "id": 1424,
+        "name": "The combination of atomoxetine and oxybutynin for the treatment of obstructive sleep apnea in children with Down syndrome",
+        "year": 2023,
+        "journal": "Journal of clinical sleep medicine : JCSM : official publication of the American Academy of Sleep Medicine",
+        "topic": 4
+      },
+      {
+        "id": 2344,
+        "name": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+        "year": 2021,
+        "journal": "Oxidative medicine and cellular longevity",
+        "topic": 1
+      }
+    ],
+    "years": [
+      [1998,0],
+      [1999,0],
+      [2000,0],
+      [2001,0],
+      [2002,0],
+      [2003,0],
+      [2004,0],
+      [2005,0],
+      [2006,0],
+      [2007,0],
+      [2008,0],
+      [2009,0],
+      [2010,0],
+      [2011,0],
+      [2012,0],
+      [2013,0],
+      [2014,0],
+      [2015,0],
+      [2016,0],
+      [2017,0],
+      [2018,0],
+      [2019,0],
+      [2020,0],
+      [2021,1],
+      [2022,0],
+      [2023,1],
+      [2024,0],
+      [2025,0],
+      [2026,1]
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+{"request":{"method":"POST","path":"/api/ask/stop","sent":{}},"status":200,"type":"application/json","body":{"stopped":true}}

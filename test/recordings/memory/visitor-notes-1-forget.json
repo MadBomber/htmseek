@@ -1,0 +1,1 @@
+{"request":{"method":"POST","path":"/api/memory/notes/1/forget"},"status":401,"type":"application/json","body":{"error":"Sign in to do this."}}

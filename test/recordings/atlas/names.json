@@ -1,0 +1,2666 @@
+{
+  "request": {"method":"GET","path":"/api/names"},
+  "status": 200,
+  "type": "application/json",
+  "body": [
+    {
+      "kind": "topic",
+      "id": 0,
+      "name": "myeloid leukemia of Down syndrome, cytarabine, antineoplastic combined chemotherapy protocols",
+      "weight": 9,
+      "articles": [552,3488,3901,3924,4716,4906,4978,5603,6757],
+      "note": "topic of 9"
+    },
+    {
+      "kind": "topic",
+      "id": 1,
+      "name": "resistance training, body composition, intellectual disability",
+      "weight": 9,
+      "articles": [2130,2344,4608,4661,4888,5202,5237,5453,10074],
+      "note": "topic of 9"
+    },
+    {
+      "kind": "topic",
+      "id": 2,
+      "name": "pregnancy, prenatal diagnosis, aneuploidy",
+      "weight": 9,
+      "articles": [3390,3653,4775,5310,5347,5626,5876,5978,7854],
+      "note": "topic of 9"
+    },
+    {"kind":"topic","id":3,"name":"exercise, physical activity, Alzheimer's disease","weight":5,"articles":[203,460,684,1568,3558],"note":"topic of 5"},
+    {
+      "kind": "topic",
+      "id": 4,
+      "name": "obstructive sleep apnea, polysomnography, treatment outcome",
+      "weight": 5,
+      "articles": [1424,7325,9049,9319,9570],
+      "note": "topic of 5"
+    },
+    {"kind":"topic","id":5,"name":"patellofemoral pain syndrome, hip, muscle strength","weight":4,"articles":[392,598,1535,3512],"note":"topic of 4"},
+    {"kind":"topic","id":6,"name":"childhood leukemia","weight":2,"articles":[4275,4542],"note":"topic of 2"},
+    {
+      "kind": "article",
+      "id": 203,
+      "name": "The impact of a 12-month randomized exercise intervention on cognitive function and brain volume in adults with down syndrome",
+      "weight": 1,
+      "note": "2026, Disability and health journal",
+      "also": ["42532804","Lauren T Ptomey","Andrew J Aschenbrenner","Brian Helsel","Amy Bodde","Julianne G Clina","Jessica C Danon","Rebecca Lepping","Laura E Martin","Morgan Brucks","Joseph R Sherman","Daniel E Forsha","Richard A Washburn","Joseph E Donnelly"]
+    },
+    {
+      "kind": "article",
+      "id": 392,
+      "name": "Effects of foot core training combined with hip and knee strengthening on patients with patellofemoral pain: a randomized controlled trial",
+      "weight": 1,
+      "note": "2026, BMC musculoskeletal disorders",
+      "also": ["42063015","Yonghuan Xiao","Zheyu Xiong"]
+    },
+    {
+      "kind": "article",
+      "id": 460,
+      "name": "Outcomes of an Exercise Intervention in Adults With Down Syndrome and Congenital Heart Disease: A Secondary Analysis",
+      "weight": 1,
+      "note": "2026, Journal of intellectual disability research : JIDR",
+      "also": ["41633577","Julianne G Clina","Brian C Helsel","David A White","Joseph R Sherman","Anna M Rice","Daniel E Forsha","Jessica C Danon","Amy E Bodde","Joseph E Donnelly","Richard A Washburn","Lauren T Ptomey"]
+    },
+    {
+      "kind": "article",
+      "id": 552,
+      "name": "CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial",
+      "weight": 1,
+      "note": "2025, Blood",
+      "also": ["41118594","Stephanie Laszig","Antonia Diederichs","Emilia Salzmann-Manrique","Konstantin Schuschel","José Gonçalves-Dias","Hasan Issa","Milica Miladinovic","Eva Rettinger","Sibylle Wehner","Hermann Kreyenberg","Melanie Bremm","Sabine Hünecke","Helena Kerp","Katharina Waack-Buchholz","Felicitas Thol","Bianca F Goemans","Barbara De Moerloose","Heidrun Boztug","Nastassja Scheidegger","Katarzyna Pawińska-Wąsikowska","Dirk Reinhardt","Jan-Henning Klusmann"]
+    },
+    {
+      "kind": "article",
+      "id": 598,
+      "name": "Efficacy of adding manual therapy to hip and knee exercises in patients with patellofemoral pain syndrome: a double-blinded randomized controlled clinical trial",
+      "weight": 1,
+      "note": "2025, Scientific reports",
+      "also": ["40987761","Nadia Abdo","Enas Fawzy Youssef","Mona Mohamed Ibrahim"]
+    },
+    {
+      "kind": "article",
+      "id": 684,
+      "name": "Blunted exercise hyperemic response to lower limb exercise in individuals with Down syndrome",
+      "weight": 1,
+      "note": "2025, American journal of physiology. Heart and circulatory physiology",
+      "also": ["40588365","Sara R Sherman","Ronald E Jackson","Brooks A Hibner","Natalia Salvatierra Lima","Ryan M Cloud","Bo Fernhall","Tracy Baynard"]
+    },
+    {
+      "kind": "article",
+      "id": 1424,
+      "name": "The combination of atomoxetine and oxybutynin for the treatment of obstructive sleep apnea in children with Down syndrome",
+      "weight": 1,
+      "note": "2023, Journal of clinical sleep medicine : JCSM : official publication of the American Academy of Sleep Medicine",
+      "also": ["37555595","Daniel Combs","Jamie Edgin","Chiu-Hsieh Hsu","Kenneth Bottrill","Hailey Van Vorce","Blake Gerken","Daniel Matloff","Sicily La Rue","Sairam Parthasarathy"]
+    },
+    {
+      "kind": "article",
+      "id": 1535,
+      "name": "Electromyostimulation With Blood Flow Restriction for Patellofemoral Pain Syndrome in Active Duty Military Personnel: A Randomized Controlled Trial",
+      "weight": 1,
+      "note": "2023, Military medicine",
+      "also": ["36807977","Laura A Talbot","Lee Webb","Christopher Morrell","Kayla Enochs","Jesse Hillner","Mathias Fagan","E Jeffrey Metter"]
+    },
+    {
+      "kind": "article",
+      "id": 1568,
+      "name": "The effect of a telehealth exercise intervention on balance in adults with Down syndrome",
+      "weight": 1,
+      "note": "2022, Journal of applied research in intellectual disabilities : JARID",
+      "also": ["36585748","Kristina Guerrero","Alexandria Umagat","Mark Barton","Andrew Martinez","Kai-Yu Ho","Sarah Mann","Thessa Hilgenkamp"]
+    },
+    {
+      "kind": "article",
+      "id": 2130,
+      "name": "Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome",
+      "weight": 1,
+      "note": "2021, International journal of environmental research and public health",
+      "also": ["34501582","Antonio J Diaz","Ignacio Rosety","Francisco J Ordonez","Francisco Brenes","Natalia Garcia-Gomez","Cristina Castejon-Riber","Manuel Rosety-Rodriguez","Marco Bernardi","Jose Ramon Alvero-Cruz","Miguel A Rosety"]
+    },
+    {
+      "kind": "article",
+      "id": 2344,
+      "name": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+      "weight": 1,
+      "note": "2021, Oxidative medicine and cellular longevity",
+      "also": ["33532037","M Rosety-Rodriguez","M Bernardi","S Elosegui","I Rosety","A J Diaz","M A Rosety","F Brenes","A Oliva-Pascual-Vaca","J R Alvero-Cruz","F J Ordonez"]
+    },
+    {
+      "kind": "article",
+      "id": 3390,
+      "name": "Effect of Cell-Free DNA Screening vs Direct Invasive Diagnosis on Miscarriage Rates in Women With Pregnancies at High Risk of Trisomy 21: A Randomized Clinical Trial",
+      "weight": 1,
+      "note": "2018, JAMA",
+      "also": ["30120476","Valérie Malan","Laurence Bussières","Norbert Winer","Jean-Philippe Jais","Amandine Baptiste","Marc Le Lorc'h","Caroline Elie","Neil O'Gorman","Nicolas Fries","Véronique Houfflin-Debarge","Loic Sentilhes","Michel Vekemans","Yves Ville","Laurent J Salomon","SAFE 21 Study Group"]
+    },
+    {
+      "kind": "article",
+      "id": 3488,
+      "name": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
+      "weight": 1,
+      "note": "2018, Blood advances",
+      "also": ["29959152","Marius Flasinski","Kira Scheibke","Martin Zimmermann","Ursula Creutzig","Katarina Reinhardt","Femke Verwer","Valerie de Haas","Vincent H J van der Velden","Christine von Neuhoff","C Michel Zwaan","Dirk Reinhardt","Jan-Henning Klusmann"]
+    },
+    {
+      "kind": "article",
+      "id": 3512,
+      "name": "Is hip strengthening the best treatment option for females with patellofemoral pain? A randomized controlled trial of three different types of exercises",
+      "weight": 1,
+      "note": "2018, Brazilian journal of physical therapy",
+      "also": ["29661570","Marcelo Camargo Saad","Rodrigo Antunes de Vasconcelos","Letícia Villani de Oliveira Mancinelli","Matheus Soares de Barros Munno","Rogério Ferreira Liporaci","Débora Bevilaqua Grossi"]
+    },
+    {
+      "kind": "article",
+      "id": 3558,
+      "name": "Changes in cognitive function after a 12-week exercise intervention in adults with Down syndrome",
+      "weight": 1,
+      "note": "2018, Disability and health journal",
+      "also": ["29501470","Lauren T Ptomey","Amanda N Szabo","Erik A Willis","Anna M Gorczyca","J Leon Greene","Jessica C Danon","Joseph E Donnelly"]
+    },
+    {
+      "kind": "article",
+      "id": 3653,
+      "name": "First-trimester risk assessment based on ultrasound and cell-free DNA vs combined screening: a randomized controlled trial",
+      "weight": 1,
+      "note": "2017, Ultrasound in obstetrics & gynecology : the official journal of the International Society of Ultrasound in Obstetrics and Gynecology",
+      "also": ["28925570","K O Kagan","F Sroka","J Sonek","H Abele","K Lüthgens","M Schmid","P Wagner","S Brucker","D Wallwiener","M Hoopmann"]
+    },
+    {
+      "kind": "article",
+      "id": 3901,
+      "name": "Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial",
+      "weight": 1,
+      "note": "2017, Blood",
+      "also": ["28400376","Madita Uffmann","Mareike Rasche","Martin Zimmermann","Christine von Neuhoff","Ursula Creutzig","Michael Dworzak","Lenie Scheffers","Henrik Hasle","C Michel Zwaan","Dirk Reinhardt","Jan-Henning Klusmann"]
+    },
+    {
+      "kind": "article",
+      "id": 3924,
+      "name": "Improved outcomes for myeloid leukemia of Down syndrome: a report from the Children's Oncology Group AAML0431 trial",
+      "weight": 1,
+      "note": "2017, Blood",
+      "also": ["28389462","Jeffrey W Taub","Jason N Berman","Johann K Hitzler","April D Sorrell","Norman J Lacayo","Kelley Mast","David Head","Susana Raimondi","Betsy Hirsch","Yubin Ge","Robert B Gerbing","Yi-Cheng Wang","Todd A Alonzo","Dario Campana","Elaine Coustan-Smith","Prasad Mathew","Alan S Gamis"]
+    },
+    {
+      "kind": "article",
+      "id": 4275,
+      "name": "Infectious complications in children with acute myeloid leukemia: decreased mortality in multicenter trial AML-BFM 2004",
+      "weight": 1,
+      "note": "2016, Blood cancer journal",
+      "also": ["26771808","K Bochennek","A Hassler","C Perner","J Gilfert","S Schöning","T Klingebiel","D Reinhardt","U Creutzig","T Lehrnbecher"]
+    },
+    {
+      "kind": "article",
+      "id": 4542,
+      "name": "Infection-related mortality in children with acute lymphoblastic leukemia: an analysis of infectious deaths on UKALL2003",
+      "weight": 1,
+      "note": "2014, Blood",
+      "also": ["24904116","David O'Connor","Jessica Bate","Rachel Wade","Rachel Clack","Sunita Dhir","Rachael Hough","Ajay Vora","Nick Goulden","Sujith Samarasinghe"]
+    },
+    {
+      "kind": "article",
+      "id": 4608,
+      "name": "Salivary testosterone and immunoglobulin A were increased by resistance training in adults with Down syndrome",
+      "weight": 1,
+      "note": "2014, Brazilian journal of medical and biological research = Revista brasileira de pesquisas medicas e biologicas",
+      "also": ["24714816","G Fornieles","M A Rosety","S Elosegui","J M Rosety","J R Alvero-Cruz","N Garcia","M Rosety","T Rodriguez-Pareja","R Toro","M Rosety-Rodriguez","F J Ordonez","I Rosety"]
+    },
+    {
+      "kind": "article",
+      "id": 4661,
+      "name": "Resistance circuit training reduced inflammatory cytokines in a cohort of male adults with Down syndrome",
+      "weight": 1,
+      "note": "2013, Medical science monitor : international medical journal of experimental and clinical research",
+      "also": ["24196521","Manuel Rosety-Rodriguez","Alejandra Camacho","Ignacio Rosety","Gabriel Fornieles","Miguel A Rosety","Antonio J Diaz","Manuel Rosety","Francisco J Ordonez"]
+    },
+    {
+      "kind": "article",
+      "id": 4716,
+      "name": "Normal karyotype is a poor prognostic factor in myeloid leukemia of Down syndrome: a retrospective, international study",
+      "weight": 1,
+      "note": "2013, Haematologica",
+      "also": ["23935021","Marjolein Blink","Martin Zimmermann","Christine von Neuhoff","Dirk Reinhardt","Valerie de Haas","Henrik Hasle","Maureen M O'Brien","Batia Stark","Julie Tandonnet","Andrea Pession","Katerina Tousovska","Daniel K L Cheuk","Kazuko Kudo","Takashi Taga","Jeffrey E Rubnitz","Iren Haltrich","Walentyna Balwierz","Rob Pieters","Erik Forestier","Bertil Johansson","Marry M van den Heuvel-Eibrink","C Michel Zwaan"]
+    },
+    {
+      "kind": "article",
+      "id": 4775,
+      "name": "Chromosomal microarray versus karyotyping for prenatal diagnosis",
+      "weight": 1,
+      "note": "2012, The New England journal of medicine",
+      "also": ["23215555","Ronald J Wapner","Christa Lese Martin","Brynn Levy","Blake C Ballif","Christine M Eng","Julia M Zachary","Melissa Savage","Lawrence D Platt","Daniel Saltzman","William A Grobman","Susan Klugman","Thomas Scholl","Joe Leigh Simpson","Kimberly McCall","Vimla S Aggarwal","Brian Bunke","Odelia Nahum","Ankita Patel","Allen N Lamb","Elizabeth A Thom","Arthur L Beaudet","David H Ledbetter","Lisa G Shaffer","Laird Jackson"]
+    },
+    {
+      "kind": "article",
+      "id": 4888,
+      "name": "A 21-week bone deposition promoting exercise programme increases bone mass in young people with Down syndrome",
+      "weight": 1,
+      "note": "2012, Developmental medicine and child neurology",
+      "also": ["22409634","Alejandro González-Agüero","Germán Vicente-Rodríguez","Alba Gómez-Cabello","Ignacio Ara","Luis A Moreno","José A Casajús"]
+    },
+    {
+      "kind": "article",
+      "id": 4906,
+      "name": "Favorable survival maintained in children who have myeloid leukemia associated with Down syndrome using reduced-dose chemotherapy on Children's Oncology Group trial A2971: a report from the Children's Oncology Group",
+      "weight": 1,
+      "note": "2012, Cancer",
+      "also": ["22392565","April D Sorrell","Todd A Alonzo","Joanne M Hilden","Robert B Gerbing","Thomas W Loew","Lois Hathaway","Dorothy Barnard","Jeffrey W Taub","Yaddanapudi Ravindranath","Franklin O Smith","Robert J Arceci","William G Woods","Alan S Gamis"]
+    },
+    {
+      "kind": "article",
+      "id": 4978,
+      "name": "Myelosuppression and infectious complications in children with Down syndrome and acute lymphoblastic leukemia",
+      "weight": 1,
+      "note": "2011, Pediatric blood & cancer",
+      "also": ["22106003","Karen R Rabin","Justin Smith","Claudia A Kozinetz"]
+    },
+    {
+      "kind": "article",
+      "id": 5202,
+      "name": "A student-led progressive resistance training program increases lower limb muscle strength in adolescents with Down syndrome: a randomised controlled trial",
+      "weight": 1,
+      "note": "2010, Journal of physiotherapy",
+      "also": ["20795925","Nora Shields","Nicholas F Taylor"]
+    },
+    {
+      "kind": "article",
+      "id": 5237,
+      "name": "A study protocol of a randomised controlled trial to investigate if a community based strength training programme improves work task performance in young adults with Down syndrome",
+      "weight": 1,
+      "note": "2010, BMC pediatrics",
+      "also": ["20334692","Nora Shields","Nicholas F Taylor","Bo Fernhall"]
+    },
+    {
+      "kind": "article",
+      "id": 5310,
+      "name": "Role of second-trimester genetic sonography after Down syndrome screening",
+      "weight": 1,
+      "note": "2009, Obstetrics and gynecology",
+      "also": ["19935018","Kjersti M Aagaard-Tillery","Fergal D Malone","David A Nyberg","T Flint Porter","Howard S Cuckle","Karin Fuchs","Lisa Sullivan","Christine H Comstock","George R Saade","Keith Eddleman","Susan Gross","Lorraine Dugoff","Sabrina D Craigo","Ilan E Timor-Tritsch","Stephen R Carr","Honor M Wolfe","Diana W Bianchi","Mary E D'Alton","First and Second Trimester Evaluation of Risk (FASTER) Research Consortium"]
+    },
+    {
+      "kind": "article",
+      "id": 5347,
+      "name": "Microfluidic digital PCR enables rapid prenatal diagnosis of fetal aneuploidy",
+      "weight": 1,
+      "note": "2009, American journal of obstetrics and gynecology",
+      "also": ["19375573","H Christina Fan","Yair J Blumenfeld","Yasser Y El-Sayed","Jane Chueh","Stephen R Quake"]
+    },
+    {
+      "kind": "article",
+      "id": 5453,
+      "name": "Oxidative stress and metabolism at rest and during exercise in persons with Down syndrome",
+      "weight": 1,
+      "note": "2008, European journal of cardiovascular prevention and rehabilitation : official journal of the European Society of Cardiology, Working Groups on Epidemiology & Prevention and Cardiac Rehabilitation and Exercise Physiology",
+      "also": ["18277183","Patrice Flore","Véronique-A Bricout","Debbie van Biesen","Michel Guinot","François Laporte","Jean-Louis Pépin","Yves Eberhard","Anne Favre-Juvin","Bernard Wuyam","Peter van de Vliet","Patrice Faure"]
+    },
+    {
+      "kind": "article",
+      "id": 5603,
+      "name": "A prospective study of the natural history of transient leukemia (TL) in neonates with Down syndrome (DS): Children's Oncology Group (COG) study POG-9481",
+      "weight": 1,
+      "note": "2006, Blood",
+      "also": ["16469874","Gita V Massey","Alvin Zipursky","Myron N Chang","John J Doyle","Suhail Nasim","Jeffrey W Taub","Yaddanapudi Ravindranath","Gary Dahl","Howard J Weinstein","Children's Oncology Group (COG)"]
+    },
+    {
+      "kind": "article",
+      "id": 5626,
+      "name": "First-trimester or second-trimester screening, or both, for Down's syndrome",
+      "weight": 1,
+      "note": "2005, The New England journal of medicine",
+      "also": ["16282175","Fergal D Malone","Jacob A Canick","Robert H Ball","David A Nyberg","Christine H Comstock","Radek Bukowski","Richard L Berkowitz","Susan J Gross","Lorraine Dugoff","Sabrina D Craigo","Ilan E Timor-Tritsch","Stephen R Carr","Honor M Wolfe","Kimberly Dukes","Diana W Bianchi","Alicja R Rudnicka","Allan K Hackshaw","Geralyn Lambert-Messerlian","Nicholas J Wald","Mary E D'Alton","First- and Second-Trimester Evaluation of Risk (FASTER) Research Consortium"]
+    },
+    {
+      "kind": "article",
+      "id": 5876,
+      "name": "A screening program for trisomy 21 at 10-14 weeks using fetal nuchal translucency, maternal serum free beta-human chorionic gonadotropin and pregnancy-associated plasma protein-A",
+      "weight": 1,
+      "note": "1999, Ultrasound in obstetrics & gynecology : the official journal of the International Society of Ultrasound in Obstetrics and Gynecology",
+      "also": ["10341399","K Spencer","V Souter","N Tul","R Snijders","K H Nicolaides"]
+    },
+    {
+      "kind": "article",
+      "id": 5978,
+      "name": "Screening of maternal serum for fetal Down's syndrome in the first trimester",
+      "weight": 1,
+      "note": "1998, The New England journal of medicine",
+      "also": ["9521983","J E Haddow","G E Palomaki","G J Knight","J Williams","W A Miller","A Johnson"]
+    },
+    {
+      "kind": "article",
+      "id": 6757,
+      "name": "Developmental origins and clinical translation in myeloid leukemia of Down syndrome: a framework for prioritizing therapeutic vulnerabilities",
+      "weight": 1,
+      "note": "2026, Blood research",
+      "also": ["43184848","Ashraf Abdullah Saad"]
+    },
+    {
+      "kind": "article",
+      "id": 7325,
+      "name": "Correction: Long-term benefits of early obstructive sleep apnea treatment in infants with Down syndrome",
+      "weight": 1,
+      "note": "2026, Journal of clinical sleep medicine : JCSM : official publication of the American Academy of Sleep Medicine",
+      "also": ["43130875","Clotilde Mircher","Ségolène Falquero","Silvia Sacco","Vincent Couloigner","Alessandro Amaddeo","Aimé Ravel","Dorothée Montagutelli","Emmanuelle Prioux","Jeanne Toulas","Isabelle Marey","Romain Luscan","Manon Clert","Diane Martet","Marie-Anne Caillaud","Livio De Sanctis","Sonia Khirani","Hervé Walti","Brigitte Fauroux"]
+    },
+    {
+      "kind": "article",
+      "id": 7854,
+      "name": "Noninvasive prenatal testing as first-tier trisomy screening in a general pregnant population in Southwest Finland",
+      "weight": 1,
+      "note": "2026, Acta obstetricia et gynecologica Scandinavica",
+      "also": ["43102118","Satu Graber","Sara Heino","Miina Nurmi","Pia Leino","Tanja Savukoski","Pia Pohjola","Kristiina Tertti","Eeva Ekholm","Marja Hietala","Johanna Schleutker","Kaarin Mäkikallio"]
+    },
+    {
+      "kind": "article",
+      "id": 9049,
+      "name": "Parents' experiences of supporting their child with down syndrome and obstructive sleep apnea syndrome undergoing non-invasive ventilation",
+      "weight": 1,
+      "note": "2026, Sleep medicine",
+      "also": ["43019882","Ruth Monaghan","Anne-Marie Casey","Roy Gavin Stone","Sheila Javadpour","Elizabeth Nixon"]
+    },
+    {
+      "kind": "article",
+      "id": 9319,
+      "name": "Positional Obstructive Sleep Apnea in Children With Down Syndrome: Prevalence, Clinical Characteristics, and Polysomnographic Features",
+      "weight": 1,
+      "note": "2026, Cureus",
+      "also": ["43005816","Badar Al Dhouyani","Mutasim Abu-Hasan","Haneen M Toma","Mohammed Abushahin","Amal R Al-Naimi"]
+    },
+    {
+      "kind": "article",
+      "id": 9570,
+      "name": "Long-term benefits of early obstructive sleep apnea treatment in infants with Down syndrome",
+      "weight": 1,
+      "note": "2026, Journal of clinical sleep medicine : JCSM : official publication of the American Academy of Sleep Medicine",
+      "also": ["42986502","Clotilde Mircher","Ségolène Falquero","Silvia Sacco","Vincent Couloigner","Alessandro Amaddeo","Aimé Ravel","Dorothée Montagutelli","Emmanuelle Prioux","Jeanne Toulas","Isabelle Marey","Romain Luscan","Manon Clert","Diane Martet","Marie-Anne Caillaud","Livio De Sanctis","Sonia Khirani","Hervé Walti","Brigitte Fauroux"]
+    },
+    {"kind":"article","id":10074,"name":"Fragile X Syndrome","weight":1,"note":"2026, StatPearls","also":["29083768","Manan Shah","Elsa S. Vadakekut"]},
+    {
+      "kind": "entity",
+      "id": 12,
+      "name": "Down syndrome",
+      "weight": 35,
+      "note": "disease",
+      "also": ["DS","Down syndrome (DS)","non-DS populations","Down's syndrome","Down","non-Down syndrome"]
+    },
+    {
+      "kind": "entity",
+      "id": 26,
+      "name": "Alzheimer's disease",
+      "weight": 2,
+      "note": "disease",
+      "also": ["AD","Alzheimer's","AD dementia","Alzheimer's pathology","Alzheimers disease","Down Syndrome Alzheimer's disease"]
+    },
+    {"kind":"entity","id":35,"name":"brain","weight":1,"note":"anatomy","also":["brain tissue","brain circuitry","Encephalon"]},
+    {"kind":"entity","id":53,"name":"fatigue","weight":1,"note":"disease","also":[]},
+    {"kind":"entity","id":61,"name":"grey matter","weight":1,"note":"anatomy","also":[]},
+    {
+      "kind": "entity",
+      "id": 62,
+      "name": "hippocampus",
+      "weight": 1,
+      "note": "anatomy",
+      "also": ["hippocampal","Ammon's Horn","Ammons Horn","Horn, Ammon's","Cornu Ammonis","Ammon Horn"]
+    },
+    {
+      "kind": "entity",
+      "id": 94,
+      "name": "intellectual disability",
+      "weight": 3,
+      "note": "disease",
+      "also": ["intellectual disabilities","ID","non-DS-related IDD","intellectual or developmental disability","IDD","DD/ID"]
+    },
+    {
+      "kind": "entity",
+      "id": 95,
+      "name": "trisomy 21",
+      "weight": 7,
+      "note": "variant",
+      "also": ["full trisomy 21","T21","Tri21","trisomies 21, 18 and 13","trisomy of chromosome 21","constitutional trisomy 21"]
+    },
+    {"kind":"entity","id":99,"name":"foot core training","weight":1,"note":"biological process","also":["foot-core training"]},
+    {"kind":"entity","id":100,"name":"hip-knee strengthening","weight":1,"note":"biological process","also":["hip and knee strengthening"]},
+    {"kind":"entity","id":101,"name":"patellofemoral joint","weight":1,"note":"anatomy","also":["patellofemoral"]},
+    {"kind":"entity","id":102,"name":"lower limb","weight":2,"note":"anatomy","also":["lower-limb","lower extremity","lower limb muscle","lower limbs"]},
+    {"kind":"entity","id":103,"name":"ankle","weight":1,"note":"anatomy","also":[]},
+    {"kind":"entity","id":104,"name":"hip","weight":4,"note":"anatomy","also":["Hips","Coxa","Coxas"]},
+    {"kind":"entity","id":105,"name":"knee","weight":2,"note":"anatomy","also":[]},
+    {"kind":"entity","id":106,"name":"quadriceps","weight":1,"note":"anatomy","also":[]},
+    {"kind":"entity","id":107,"name":"hamstrings","weight":2,"note":"anatomy","also":["hamstring"]},
+    {"kind":"entity","id":108,"name":"hip abductor muscles","weight":2,"note":"anatomy","also":["hip abductor","hip abductors"]},
+    {"kind":"entity","id":109,"name":"hip extensor muscles","weight":1,"note":"anatomy","also":["hip extensors"]},
+    {
+      "kind": "entity",
+      "id": 117,
+      "name": "congenital heart disease",
+      "weight": 1,
+      "note": "disease",
+      "also": ["CHD","Heart Defects, Congenital","Defect, Congenital Heart","Abnormality, Heart","Heart Abnormality","Congenital Heart Defects"]
+    },
+    {"kind":"entity","id":120,"name":"iliotibial band","weight":1,"note":"anatomy","also":["iliotibial band (ITB)","ITB"]},
+    {"kind":"entity","id":126,"name":"CPX-351","weight":2,"note":"chemical","also":[]},
+    {
+      "kind": "entity",
+      "id": 127,
+      "name": "myeloid leukemia of Down syndrome",
+      "weight": 6,
+      "note": "disease",
+      "also": ["Down syndrome-associated myeloid leukemia","ML-DS","ML-DS 2018 trial"]
+    },
+    {
+      "kind": "entity",
+      "id": 128,
+      "name": "cytarabine",
+      "weight": 4,
+      "note": "chemical",
+      "also": ["AraC","HD-AraC","Arabinofuranosylcytosine","Arabinosylcytosine","Aracytidine","Cytosine Arabinoside"]
+    },
+    {"kind":"entity","id":129,"name":"idarubicin","weight":1,"note":"chemical","also":[]},
+    {
+      "kind": "entity",
+      "id": 130,
+      "name": "etoposide",
+      "weight": 3,
+      "note": "chemical",
+      "also": ["Demethyl Epipodophyllotoxin Ethylidine Glucoside","Eposide","Vepesid","Etoposide, alpha-D-Glucopyranosyl Isomer","alpha-D-Glucopyranosyl Isomer Etoposide","Etoposide, alpha D Glucopyranosyl Isomer"]
+    },
+    {"kind":"entity","id":131,"name":"GATA1","weight":2,"note":"gene","also":["ERYF1","NFE1","GATA-1"]},
+    {"kind":"entity","id":132,"name":"trisomy 8","weight":2,"note":"variant","also":[]},
+    {"kind":"entity","id":137,"name":"patellofemoral pain syndrome","weight":4,"note":"disease","also":["PFP","patellofemoral pain (PFP)","PFPS"]},
+    {"kind":"entity","id":138,"name":"hip external rotators","weight":1,"note":"anatomy","also":[]},
+    {"kind":"entity","id":139,"name":"knee extensor","weight":3,"note":"anatomy","also":["knee extensors"]},
+    {"kind":"entity","id":140,"name":"calf","weight":1,"note":"anatomy","also":[]},
+    {"kind":"entity","id":141,"name":"lateral retinacula","weight":1,"note":"anatomy","also":[]},
+    {
+      "kind": "entity",
+      "id": 148,
+      "name": "acute myeloid leukemia",
+      "weight": 4,
+      "note": "disease",
+      "also": ["AML","AML/MDS","de novo acute myeloid leukemia","pediatric relapsed/refractory AML","relapsed/refractory pediatric acute myeloid leukemia","R/R AML"]
+    },
+    {"kind":"entity","id":161,"name":"autonomic dysfunction","weight":1,"note":"disease","also":[]},
+    {"kind":"entity","id":162,"name":"lower limb dynamic exercise","weight":1,"note":"biological process","also":[]},
+    {"kind":"entity","id":163,"name":"lower limb exercise","weight":1,"note":"biological process","also":[]},
+    {"kind":"entity","id":164,"name":"femoral artery","weight":1,"note":"anatomy","also":[]},
+    {"kind":"entity","id":165,"name":"femoral blood flow","weight":1,"note":"anatomy","also":[]},
+    {"kind":"entity","id":166,"name":"vasomotor control","weight":1,"note":"biological process","also":[]},
+    {"kind":"entity","id":167,"name":"autonomic regulation of blood flow","weight":1,"note":"biological process","also":[]},
+    {
+      "kind": "entity",
+      "id": 181,
+      "name": "muscle weakness",
+      "weight": 1,
+      "note": "disease",
+      "also": ["Muscle Weaknesses","Weaknesses, Muscle","Weakness, Muscle","Muscular Weakness","Muscular Weaknesses","Weaknesses, Muscular"]
+    },
+    {
+      "kind": "entity",
+      "id": 208,
+      "name": "C reactive protein",
+      "weight": 1,
+      "note": "chemical",
+      "also": ["CRP","high-sensitivity (hs)-C-reactive protein (CRP)","hs-CRP","High Sensitivity C-Reactive Protein","High Sensitivity C Reactive Protein","hsCRP"]
+    },
+    {"kind":"entity","id":262,"name":"knee joint","weight":1,"note":"anatomy","also":[]},
+    {
+      "kind": "entity",
+      "id": 281,
+      "name": "human chorionic gonadotropin",
+      "weight": 2,
+      "note": "chemical",
+      "also": ["hCG","Chorionic Gonadotropin","Gonadotropin, Chorionic","Choriogonadotropin","Choriogonin","Chorulon"]
+    },
+    {
+      "kind": "entity",
+      "id": 284,
+      "name": "miscarriage",
+      "weight": 1,
+      "note": "disease",
+      "also": ["miscarriages","Abortion, Spontaneous","Abortions, Spontaneous","Spontaneous Abortions","Spontaneous Abortion","Abortion, Tubal"]
+    },
+    {"kind":"entity","id":324,"name":"obesity","weight":1,"note":"disease","also":["Maternal obesity","adolescent obesity","severe obesity"]},
+    {"kind":"entity","id":337,"name":"atomoxetine","weight":1,"note":"chemical","also":[]},
+    {"kind":"entity","id":338,"name":"oxybutynin","weight":1,"note":"chemical","also":[]},
+    {"kind":"entity","id":339,"name":"atomoxetine-oxybutynin (ato-oxy)","weight":1,"note":"chemical","also":["ato-oxy"]},
+    {
+      "kind": "entity",
+      "id": 340,
+      "name": "obstructive sleep apnea",
+      "weight": 5,
+      "note": "disease",
+      "also": ["OSA","Sleep Apnea, Obstructive","Apneas, Obstructive Sleep","Obstructive Sleep Apneas","Sleep Apneas, Obstructive","Apnea, Obstructive Sleep"]
+    },
+    {"kind":"entity","id":341,"name":"sleep architecture","weight":1,"note":"biological process","also":[]},
+    {"kind":"entity","id":342,"name":"irritability","weight":1,"note":"disease","also":[]},
+    {
+      "kind": "entity",
+      "id": 344,
+      "name": "metabolic syndrome",
+      "weight": 1,
+      "note": "disease",
+      "also": ["MS","MetS","Metabolic Syndromes","Syndrome, Metabolic","Syndromes, Metabolic","Dysmetabolic Syndrome X"]
+    },
+    {"kind":"entity","id":364,"name":"knee pain","weight":1,"note":"disease","also":[]},
+    {"kind":"entity","id":365,"name":"pain","weight":1,"note":"disease","also":[]},
+    {"kind":"entity","id":366,"name":"blood flow restriction","weight":1,"note":"biological process","also":["blood flow restriction (BFR)"]},
+    {
+      "kind": "entity",
+      "id": 367,
+      "name": "neuromuscular electrical stimulation",
+      "weight": 1,
+      "note": "biological process",
+      "also": ["Neuromuscular electrical stimulation (NMES)"]
+    },
+    {"kind":"entity","id":368,"name":"hip posterolateral stabilizers","weight":1,"note":"anatomy","also":[]},
+    {"kind":"entity","id":370,"name":"hip muscle","weight":1,"note":"anatomy","also":[]},
+    {
+      "kind": "entity",
+      "id": 384,
+      "name": "bone marrow",
+      "weight": 1,
+      "note": "anatomy",
+      "also": ["Marrow, Bone","Red Marrow","Marrow, Red","Yellow Marrow","Marrow, Yellow","Marrow"]
+    },
+    {"kind":"entity","id":396,"name":"minimal residual disease","weight":1,"note":"disease","also":["residual disease","MRD"]},
+    {
+      "kind": "entity",
+      "id": 428,
+      "name": "leukemia",
+      "weight": 2,
+      "note": "disease",
+      "also": ["Leukemias","Leucocythaemia","Leucocythaemias","Leucocythemia","Leucocythemias"]
+    },
+    {"kind":"entity","id":440,"name":"systemic inflammation","weight":1,"note":"biological process","also":["low-grade systemic inflammation"]},
+    {"kind":"entity","id":474,"name":"resistance training","weight":2,"note":"biological process","also":["RT"]},
+    {
+      "kind": "entity",
+      "id": 475,
+      "name": "circuit resistance training",
+      "weight": 2,
+      "note": "biological process",
+      "also": ["circuit RT","Resistance Training Circuit","circuit RT program"]
+    },
+    {"kind":"entity","id":476,"name":"creatine kinase","weight":1,"note":"chemical","also":[]},
+    {"kind":"entity","id":477,"name":"myoglobin","weight":1,"note":"chemical","also":[]},
+    {"kind":"entity","id":478,"name":"lactate dehydrogenase","weight":1,"note":"chemical","also":[]},
+    {"kind":"entity","id":479,"name":"muscle damage","weight":1,"note":"biological process","also":[]},
+    {"kind":"entity","id":480,"name":"Myeloid leukemia in children with Down syndrome","weight":1,"note":"disease","also":["ML-DS","ML-DS protocol"]},
+    {"kind":"entity","id":483,"name":"leukemic blast","weight":2,"note":"cell type","also":["leukemic blasts","blast cells"]},
+    {"kind":"entity","id":517,"name":"mucositis","weight":1,"note":"disease","also":["Mucositides"]},
+    {"kind":"entity","id":519,"name":"aerobic training","weight":1,"note":"biological process","also":[]},
+    {"kind":"entity","id":520,"name":"redox imbalance","weight":1,"note":"biological process","also":[]},
+    {"kind":"entity","id":521,"name":"oxidative damage","weight":1,"note":"biological process","also":[]},
+    {"kind":"entity","id":522,"name":"antioxidant defence system","weight":1,"note":"biological process","also":[]},
+    {"kind":"entity","id":523,"name":"reduced glutathione","weight":1,"note":"chemical","also":["GHS"]},
+    {"kind":"entity","id":524,"name":"ascorbate","weight":1,"note":"chemical","also":[]},
+    {"kind":"entity","id":525,"name":"α-tocopherol","weight":1,"note":"chemical","also":[]},
+    {"kind":"entity","id":526,"name":"glutathione reductase","weight":1,"note":"gene","also":["GR"]},
+    {"kind":"entity","id":527,"name":"malondialdehyde","weight":1,"note":"chemical","also":["MDA"]},
+    {"kind":"entity","id":528,"name":"carbonyl groups","weight":1,"note":"chemical","also":["CG"]},
+    {"kind":"entity","id":529,"name":"erythrocyte","weight":1,"note":"cell type","also":[]},
+    {
+      "kind": "entity",
+      "id": 530,
+      "name": "Cardiovascular disease",
+      "weight": 1,
+      "note": "disease",
+      "also": ["Cardiovascular Diseases","Disease, Cardiovascular","Cardiac Events","Cardiac Event","Event, Cardiac","Adverse Cardiac Event"]
+    },
+    {
+      "kind": "entity",
+      "id": 572,
+      "name": "acute lymphocytic leukemia",
+      "weight": 1,
+      "note": "disease",
+      "also": ["ALL","Precursor Cell Lymphoblastic Leukemia-Lymphoma","Precursor Cell Lymphoblastic Leukemia Lymphoma","Leukemia, Lymphoid, Acute","Lymphoblastic Leukemia","Lymphoblastic Leukemia, Acute"]
+    },
+    {"kind":"entity","id":610,"name":"chronic inflammation","weight":1,"note":"biological process","also":[]},
+    {"kind":"entity","id":624,"name":"developmental delay","weight":1,"note":"disease","also":["mixed-aetiology developmental delays","developmental delays"]},
+    {
+      "kind": "entity",
+      "id": 652,
+      "name": "fragile X syndrome",
+      "weight": 1,
+      "note": "disease",
+      "also": ["FXS","Fragile X Syndromes","Syndrome, Fragile X","Syndromes, Fragile X","Marker X Syndrome","Marker X Syndromes"]
+    },
+    {
+      "kind": "entity",
+      "id": 695,
+      "name": "dexamethasone",
+      "weight": 1,
+      "note": "chemical",
+      "also": ["Hexadecadrol","Methylfluorprednisolone","Oradexon","Millicorten","Hexadrol","Dexasone"]
+    },
+    {
+      "kind": "entity",
+      "id": 703,
+      "name": "muscular hypotonia",
+      "weight": 1,
+      "note": "disease",
+      "also": ["generalized muscular hypotonia","hypotonia","Hypotonia, Muscle","Hypotonia, Muscular","Hypomyotonia","Hypotony, Muscle","Muscle Hypotony"]
+    },
+    {
+      "kind": "entity",
+      "id": 708,
+      "name": "cortisol",
+      "weight": 1,
+      "note": "chemical",
+      "also": ["Hydrocortisone","Pregn-4-ene-3,20-dione, 11,17,21-trihydroxy-, (11beta)-","Cortifair","Cortril","Hydrocortisone, (9 beta,10 alpha,11 alpha)-Isomer","Hydrocortisone, (11 alpha)-Isomer"]
+    },
+    {"kind":"entity","id":803,"name":"FMR1","weight":1,"note":"gene","also":["fragile X messenger ribonucleoprotein 1","FMRP","MGC87458","POF1"]},
+    {
+      "kind": "entity",
+      "id": 807,
+      "name": "tremor",
+      "weight": 1,
+      "note": "disease",
+      "also": ["tremors","Action Tremor","Action Tremors","Tremor, Action","Resting Tremor","Resting Tremors"]
+    },
+    {
+      "kind": "entity",
+      "id": 808,
+      "name": "ataxia",
+      "weight": 1,
+      "note": "disease",
+      "also": ["Ataxias","Dyssynergia","Ataxy","Coordination Impairment","Coordination Impairments","Impairment, Coordination"]
+    },
+    {"kind":"entity","id":809,"name":"oxidative stress","weight":1,"note":"biological process","also":[]},
+    {
+      "kind": "entity",
+      "id": 810,
+      "name": "cell-free DNA",
+      "weight": 2,
+      "note": "chemical",
+      "also": ["cfDNA","fetal cell-free DNA (cfDNA)","Cell-Free Nucleic Acids","Cell Free Nucleic Acids","Nucleic Acids, Cell-Free","Circulating Nucleic Acid"]
+    },
+    {
+      "kind": "entity",
+      "id": 820,
+      "name": "myeloid leukemia",
+      "weight": 2,
+      "note": "disease",
+      "also": ["Leukemia, Myeloid","Leukemia, Granulocytic","Leukemias, Myeloid","Myeloid Leukemias","Leukemia, Myelocytic","Leukemias, Myelocytic"]
+    },
+    {"kind":"entity","id":821,"name":"transient myeloproliferative disorder","weight":1,"note":"disease","also":["TMD","TMD-related symptoms"]},
+    {"kind":"entity","id":822,"name":"ascites","weight":1,"note":"disease","also":[]},
+    {"kind":"entity","id":823,"name":"liver dysfunction","weight":1,"note":"disease","also":[]},
+    {"kind":"entity","id":824,"name":"hydrops fetalis","weight":1,"note":"disease","also":[]},
+    {"kind":"entity","id":825,"name":"high white blood cell count","weight":1,"note":"disease","also":[]},
+    {
+      "kind": "entity",
+      "id": 827,
+      "name": "myelodysplastic syndrome",
+      "weight": 1,
+      "note": "disease",
+      "also": ["high-risk myelodysplastic syndrome","myelodysplastic syndromes","MDS","Syndrome, Myelodysplastic","Syndromes, Myelodysplastic","Dysmyelopoietic Syndromes"]
+    },
+    {
+      "kind": "entity",
+      "id": 846,
+      "name": "aneuploidy",
+      "weight": 4,
+      "note": "variant",
+      "also": ["fetal aneuploidy","fetal aneuploidies","discordant sex chromosomal aneuploidies","fetal chromosomal aneuploidies","aneuploidy screening","aneuploidies"]
+    },
+    {
+      "kind": "entity",
+      "id": 847,
+      "name": "fetal nuchal translucency",
+      "weight": 2,
+      "note": "anatomy",
+      "also": ["nuchal translucency","NT","Nuchal translucency (NT)","nuchal translucency thickness"]
+    },
+    {"kind":"entity","id":848,"name":"β-human chorionic gonadotropin","weight":1,"note":"chemical","also":["maternal serum free β-human chorionic gonadotropin"]},
+    {
+      "kind": "entity",
+      "id": 849,
+      "name": "pregnancy-associated plasma protein-A",
+      "weight": 3,
+      "note": "chemical",
+      "also": ["Pregnancy Associated Plasma Protein A","IGFBP-4 Protease","IGFBP 4 Protease","Protease, IGFBP-4","IGFBP-4-Specific Proteinase","Insulin-Like Growth Factor-Dependent IGF Binding Protein-4 Protease"]
+    },
+    {
+      "kind": "entity",
+      "id": 874,
+      "name": "central nervous system",
+      "weight": 1,
+      "note": "anatomy",
+      "also": ["Central Nervous Systems","Nervous System, Central","Nervous Systems, Central","Systems, Central Nervous","Cerebrospinal Axis","Axi, Cerebrospinal"]
+    },
+    {"kind":"entity","id":875,"name":"gain of chromosome 8","weight":1,"note":"variant","also":[]},
+    {"kind":"entity","id":876,"name":"high-dose cytarabine","weight":1,"note":"chemical","also":["HD-araC"]},
+    {
+      "kind": "entity",
+      "id": 877,
+      "name": "daunorubicin",
+      "weight": 2,
+      "note": "chemical",
+      "also": ["rubidomycin","Dauno-Rubidomycine","Dauno Rubidomycine","Daunomycin","Rubomycin","Cerubidine"]
+    },
+    {
+      "kind": "entity",
+      "id": 902,
+      "name": "alpha-fetoprotein",
+      "weight": 2,
+      "note": "chemical",
+      "also": ["alpha-Fetoproteins","alpha Fetoproteins","alpha Fetoprotein","serum alpha-fetoprotein"]
+    },
+    {"kind":"entity","id":913,"name":"trisomy 18","weight":2,"note":"variant","also":["trisomies 18","T18","Tri18","trisomies 18 and 13","trisomy 13, 18 and 21"]},
+    {"kind":"entity","id":930,"name":"trisomy 13","weight":2,"note":"variant","also":["T13","triosmy 13"]},
+    {"kind":"entity","id":942,"name":"Neutropenia","weight":1,"note":"disease","also":["Neutropenias","Severe neutropenia"]},
+    {"kind":"entity","id":946,"name":"viridans group streptococci","weight":1,"note":"species","also":[]},
+    {"kind":"entity","id":947,"name":"Gram-negative bacteremia","weight":1,"note":"disease","also":[]},
+    {"kind":"entity","id":948,"name":"invasive aspergillosis","weight":1,"note":"disease","also":[]},
+    {
+      "kind": "entity",
+      "id": 949,
+      "name": "Invasive Fungal Infections",
+      "weight": 1,
+      "note": "disease",
+      "also": ["invasive fungal infection","Fungal Infection, Invasive","Infection, Invasive Fungal","Invasive Mycoses","Mycoses, Invasive","Disseminated Fungal Infection"]
+    },
+    {
+      "kind": "entity",
+      "id": 967,
+      "name": "childhood acute lymphoblastic leukemia",
+      "weight": 1,
+      "note": "disease",
+      "also": ["relapsed childhood acute lymphoblastic leukemia"]
+    },
+    {
+      "kind": "entity",
+      "id": 970,
+      "name": "Leukemia, Megakaryoblastic, Acute",
+      "weight": 1,
+      "note": "disease",
+      "also": ["acute megakaryoblastic leukemia","Leukemia, Megakaryocytic, Acute","Megakaryoblastic Leukemia, Acute","Acute Megakaryoblastic Leukemias","Leukemia, Acute Megakaryoblastic","Leukemias, Acute Megakaryoblastic"]
+    },
+    {"kind":"entity","id":974,"name":"trisomy","weight":1,"note":"variant","also":["fetal trisomy","trisomy conditions"]},
+    {
+      "kind": "entity",
+      "id": 994,
+      "name": "Bacterial Infections",
+      "weight": 1,
+      "note": "disease",
+      "also": ["bacterial infection","Bacterial Disease","Bacterial Diseases","Infection, Bacterial","Infections, Bacterial"]
+    },
+    {
+      "kind": "entity",
+      "id": 995,
+      "name": "Mycoses",
+      "weight": 1,
+      "note": "disease",
+      "also": ["fungal infection","Fungal Infections","Infection, Fungal","Infections, Fungal","Fungal Diseases","Disease, Fungal"]
+    },
+    {"kind":"entity","id":996,"name":"Gram-Negative Bacteria","weight":1,"note":"species","also":["Gram-negative","Gram Negative Bacteria"]},
+    {
+      "kind": "entity",
+      "id": 1013,
+      "name": "Testosterone",
+      "weight": 1,
+      "note": "chemical",
+      "also": ["17-beta-Hydroxy-4-Androsten-3-one","17 beta Hydroxy 4 Androsten 3 one","Testosterone Sulfate","Sustanon","8-Isotestosterone","8 Isotestosterone"]
+    },
+    {"kind":"entity","id":1014,"name":"Immunoglobulin A","weight":1,"note":"chemical","also":["IgA Antibody","Antibody, IgA","IgA","IgA1","IgA2"]},
+    {"kind":"entity","id":1015,"name":"mucosal immunity","weight":1,"note":"biological process","also":[]},
+    {"kind":"entity","id":1016,"name":"crown-rump length","weight":1,"note":"anatomy","also":["fetal crown-rump length"]},
+    {
+      "kind": "entity",
+      "id": 1017,
+      "name": "Leptin",
+      "weight": 1,
+      "note": "chemical",
+      "also": ["Ob Gene Product","Gene Product, Ob","Ob Protein","Obese Gene Product","Gene Product, Obese","Obese Protein"]
+    },
+    {
+      "kind": "entity",
+      "id": 1018,
+      "name": "Adiponectin",
+      "weight": 1,
+      "note": "chemical",
+      "also": ["ACRP30 Protein","Adipocyte Complement-Related Protein 30-kDa","Adipocyte Complement Related Protein 30 kDa","Adipocyte, C1q and Collagen Domain Containing Protein","Adipose Most Abundant Gene Transcript 1","apM-1 Protein"]
+    },
+    {"kind":"entity","id":1019,"name":"TNF-a","weight":1,"note":"chemical","also":[]},
+    {
+      "kind": "entity",
+      "id": 1020,
+      "name": "Interleukin-6",
+      "weight": 1,
+      "note": "chemical",
+      "also": ["IL-6","Interleukin 6","B Cell Stimulatory Factor-2","B Cell Stimulatory Factor 2","B-Cell Differentiation Factor","B Cell Differentiation Factor"]
+    },
+    {"kind":"entity","id":1021,"name":"inflammatory cytokine","weight":1,"note":"chemical","also":["inflammatory cytokines"]},
+    {"kind":"entity","id":1027,"name":"unbalanced rearrangement","weight":1,"note":"variant","also":["unbalanced rearrangements"]},
+    {"kind":"entity","id":1028,"name":"balanced translocation","weight":1,"note":"variant","also":["balanced translocations"]},
+    {"kind":"entity","id":1029,"name":"triploidy","weight":1,"note":"variant","also":["fetal triploidy","triploidies"]},
+    {"kind":"entity","id":1030,"name":"deletion","weight":1,"note":"variant","also":["deletions","interstitial deletion"]},
+    {"kind":"entity","id":1031,"name":"duplication","weight":1,"note":"variant","also":["duplications"]},
+    {"kind":"entity","id":1035,"name":"bone deposition","weight":1,"note":"biological process","also":[]},
+    {"kind":"entity","id":1036,"name":"bone mass","weight":1,"note":"anatomy","also":[]},
+    {"kind":"entity","id":1037,"name":"lumbar spine","weight":1,"note":"anatomy","also":["lumbar spine [L1-L4]"]},
+    {"kind":"entity","id":1038,"name":"lean mass","weight":1,"note":"anatomy","also":[]},
+    {
+      "kind": "entity",
+      "id": 1039,
+      "name": "Thioguanine",
+      "weight": 1,
+      "note": "chemical",
+      "also": ["6-thioguanine","6 Thioguanine","Tioguanine","2-Amino-6-Purinethiol","2 Amino 6 Purinethiol","Thioguanine Hemihydrate"]
+    },
+    {"kind":"entity","id":1042,"name":"maternal blood","weight":1,"note":"anatomy","also":[]},
+    {"kind":"entity","id":1043,"name":"Myelosuppression","weight":1,"note":"disease","also":[]},
+    {
+      "kind": "entity",
+      "id": 1044,
+      "name": "Neutrophils",
+      "weight": 1,
+      "note": "cell type",
+      "also": ["neutrophil","Polymorphonuclear Neutrophils","Neutrophil, Polymorphonuclear","Polymorphonuclear Neutrophil","Leukocytes, Polymorphonuclear","Leukocyte, Polymorphonuclear"]
+    },
+    {"kind":"entity","id":1045,"name":"Monocytes","weight":1,"note":"cell type","also":["monocyte"]},
+    {"kind":"entity","id":1046,"name":"Cellulitis","weight":1,"note":"disease","also":["Phlegmon"]},
+    {"kind":"entity","id":1047,"name":"monocytopenia","weight":1,"note":"disease","also":[]},
+    {"kind":"entity","id":1048,"name":"cutaneous infections","weight":1,"note":"disease","also":[]},
+    {"kind":"entity","id":1091,"name":"fetal chromosomal aneuploidy","weight":1,"note":"variant","also":["fetal aneuploidies","fetal chromosomal results"]},
+    {"kind":"entity","id":1092,"name":"amniocentesis","weight":2,"note":"biological process","also":["an amniocentesis","early amniocentesis"]},
+    {
+      "kind": "entity",
+      "id": 1093,
+      "name": "Chorionic Villi",
+      "weight": 1,
+      "note": "anatomy",
+      "also": ["chorionic villus","chorionic villus samples","Villi, Chorionic","Villus, Chorionic","Placental Villi","Placental Villus"]
+    },
+    {
+      "kind": "entity",
+      "id": 1094,
+      "name": "amniocyte",
+      "weight": 1,
+      "note": "cell type",
+      "also": ["uncultured amniocytes","amniocytes","euploid normal amniocytes","trisomy 21 DS-derived amniocytes","fetal DS amniocytes"]
+    },
+    {"kind":"entity","id":1098,"name":"lipid oxidation","weight":1,"note":"biological process","also":["lipidic oxidation","fat-oxidation"]},
+    {"kind":"entity","id":1107,"name":"insulin resistance","weight":1,"note":"biological process","also":["insulin-resistance"]},
+    {"kind":"entity","id":1108,"name":"chemotherapy","weight":1,"note":"chemical","also":["intensive consolidation chemotherapy","intensive chemotherapy"]},
+    {"kind":"entity","id":1116,"name":"transient leukemia","weight":1,"note":"disease","also":["TL"]},
+    {"kind":"entity","id":1117,"name":"blast cell","weight":1,"note":"cell type","also":["blast cells","peripheral blasts"]},
+    {
+      "kind": "entity",
+      "id": 1118,
+      "name": "Chorionic Gonadotropin, beta Subunit, Human",
+      "weight": 1,
+      "note": "chemical",
+      "also": ["human chorionic gonadotropin beta subunit","free beta subunit of human chorionic gonadotropin","Chorionic Gonadotropin, beta Chain, Human","Chorionic Gonadotropin, beta Polypeptide, Human","HCG, beta Subunit","HCG-beta"]
+    },
+    {"kind":"entity","id":1119,"name":"unconjugated estriol","weight":2,"note":"chemical","also":[]},
+    {"kind":"entity","id":1120,"name":"inhibin A","weight":1,"note":"chemical","also":[]},
+    {"kind":"entity","id":1147,"name":"fetal chromosome analysis","weight":1,"note":"biological process","also":["Fetal chromosomal analysis"]},
+    {
+      "kind": "entity",
+      "id": 1172,
+      "name": "free beta-human chorionic gonadotropin",
+      "weight": 2,
+      "note": "chemical",
+      "also": ["maternal serum free beta-human chorionic gonadotropin","beta-hCG","free beta subunit of hCG"]
+    },
+    {
+      "kind": "entity",
+      "id": 1173,
+      "name": "ultrasound",
+      "weight": 1,
+      "note": "biological process",
+      "also": ["ultrasonography","second trimester ultrasonography","morphological ultrasonography"]
+    },
+    {"kind":"entity","id":1174,"name":"maternal serum","weight":2,"note":"anatomy","also":[]},
+    {
+      "kind": "entity",
+      "id": 1192,
+      "name": "nuchal translucency measurement",
+      "weight": 1,
+      "note": "biological process",
+      "also": ["Ultrasound measurements of fetal nuchal translucency","nuchal translucency"]
+    },
+    {
+      "kind": "entity",
+      "id": 1193,
+      "name": "invasive prenatal testing",
+      "weight": 1,
+      "note": "biological process",
+      "also": ["chorionic-villus sampling","invasive prenatal diagnosis"]
+    },
+    {"kind":"entity","id":1194,"name":"prenatal diagnosis","weight":1,"note":"biological process","also":["Prenatal screening"]},
+    {"kind":"entity","id":1195,"name":"pregnancy-associated protein A","weight":1,"note":"chemical","also":["PAPP-A","PAPP-A < 0.5 multiples of the median"]},
+    {
+      "kind": "entity",
+      "id": 1292,
+      "name": "Seizures",
+      "weight": 1,
+      "note": "disease",
+      "also": ["Seizure","Jacksonian Seizure","Seizure, Jacksonian","Single Seizure","Seizure, Single","Single Seizures"]
+    },
+    {
+      "kind": "entity",
+      "id": 1331,
+      "name": "Autism Spectrum Disorder",
+      "weight": 1,
+      "note": "disease",
+      "also": ["Autistic Spectrum Disorder","Autistic Spectrum Disorders","Disorder, Autistic Spectrum","Autism Spectrum Disorders","ASD","non-verbal autism spectrum disorder"]
+    },
+    {"kind":"entity","id":1379,"name":"truncating GATA1 mutation","weight":1,"note":"variant","also":["truncating GATA1 mutations"]},
+    {"kind":"entity","id":1380,"name":"GATA1s","weight":1,"note":"gene","also":["GATA1s isoform"]},
+    {"kind":"entity","id":1381,"name":"GATA1s-DLK1 axis","weight":1,"note":"biological process","also":[]},
+    {"kind":"entity","id":1382,"name":"DLK1","weight":1,"note":"gene","also":["FA1","pG2","Pref-1","ZOG","Delta1"]},
+    {"kind":"entity","id":1383,"name":"fetal liver hematopoiesis","weight":1,"note":"biological process","also":[]},
+    {"kind":"entity","id":1384,"name":"fetal liver","weight":1,"note":"anatomy","also":[]},
+    {"kind":"entity","id":1385,"name":"lineage skewing","weight":1,"note":"biological process","also":[]},
+    {
+      "kind": "entity",
+      "id": 1386,
+      "name": "Fenretinide",
+      "weight": 1,
+      "note": "chemical",
+      "also": ["4-HPR","4-Hydroxyphenylretinamide","4 Hydroxyphenylretinamide","Fenretinimide","N-(4-Hydroxyphenyl)retinamide","N-(4-Hydroxyphenyl)-trans-Retinamide"]
+    },
+    {"kind":"entity","id":1912,"name":"non-invasive ventilation","weight":1,"note":"biological process","also":["NIV"]},
+    {"kind":"entity","id":1948,"name":"Positional Obstructive Sleep Apnea","weight":1,"note":"disease","also":["POSA"]},
+    {"kind":"entity","id":1949,"name":"Non-positional Obstructive Sleep Apnea","weight":1,"note":"disease","also":["non-POSA"]},
+    {"kind":"entity","id":1950,"name":"Snoring","weight":1,"note":"disease","also":["Snorings"]},
+    {"kind":"entity","id":1951,"name":"Apnea","weight":1,"note":"disease","also":["Apneas"]},
+    {"kind":"entity","id":2120,"name":"trinucleotide repeat disorder","weight":1,"note":"disease","also":["non-Mendelian trinucleotide repeat disorder"]},
+    {
+      "kind": "entity",
+      "id": 2121,
+      "name": "X-Linked Intellectual Disability",
+      "weight": 1,
+      "note": "disease",
+      "also": ["Disabilities, X-Linked Intellectual","Disability, X-Linked Intellectual","Intellectual Disabilities, X-Linked","Intellectual Disability, X-Linked","X-Linked Intellectual Disabilities","X Linked Intellectual Disability"]
+    },
+    {"kind":"entity","id":2122,"name":"Hyperactivity","weight":1,"note":"disease","also":[]},
+    {"kind":"entity","id":2123,"name":"premature ovarian insufficiency","weight":1,"note":"disease","also":[]},
+    {"kind":"entity","id":2124,"name":"CGG repeat expansion","weight":1,"note":"variant","also":["CGG"]},
+    {"kind":"tag","id":4,"name":"down syndrome","weight":3,"note":"tag","also":["health:disease:syndrome:down-syndrome"]},
+    {"kind":"tag","id":13,"name":"clinical trial","weight":1,"note":"tag","also":["health:medicine:clinical-trial"]},
+    {"kind":"tag","id":20,"name":"physical activity","weight":3,"note":"tag","also":["health:fitness:physical-activity"]},
+    {"kind":"tag","id":25,"name":"randomized controlled trial","weight":1,"note":"tag","also":["health:clinical-trial:randomized-controlled-trial"]},
+    {"kind":"tag","id":32,"name":"patellofemoral pain","weight":2,"note":"tag","also":["health:medicine:musculoskeletal:patellofemoral-pain"]},
+    {"kind":"tag","id":42,"name":"down syndrome","weight":3,"note":"tag","also":["health:disease:down-syndrome"]},
+    {"kind":"tag","id":46,"name":"hip knee strengthening","weight":1,"note":"tag","also":["health:medicine:physical-therapy:hip-knee-strengthening"]},
+    {"kind":"tag","id":47,"name":"foot core training","weight":1,"note":"tag","also":["health:medicine:physical-therapy:foot-core-training"]},
+    {"kind":"tag","id":48,"name":"gait kinematics","weight":1,"note":"tag","also":["health:medicine:biomechanics:gait-kinematics"]},
+    {"kind":"tag","id":52,"name":"congenital heart disease","weight":1,"note":"tag","also":["health:medicine:cardiology:congenital-heart-disease"]},
+    {"kind":"tag","id":53,"name":"secondary analysis","weight":1,"note":"tag","also":["health:medicine:clinical-study:secondary-analysis"]},
+    {"kind":"tag","id":59,"name":"myeloid leukemia","weight":1,"note":"tag","also":["health:oncology:leukemia:myeloid-leukemia"]},
+    {
+      "kind": "tag",
+      "id": 60,
+      "name": "liposomal anthracycline combination",
+      "weight": 1,
+      "note": "tag",
+      "also": ["health:medicine:chemotherapy:liposomal-anthracycline-combination"]
+    },
+    {"kind":"tag","id":65,"name":"manual therapy","weight":1,"note":"tag","also":["health:medicine:physical-therapy:manual-therapy"]},
+    {"kind":"tag","id":66,"name":"exercise therapy","weight":2,"note":"tag","also":["health:medicine:rehabilitation:exercise-therapy"]},
+    {"kind":"tag","id":67,"name":"patellofemoral pain syndrome","weight":2,"note":"tag","also":["health:disease:syndrome:patellofemoral-pain-syndrome"]},
+    {"kind":"tag","id":70,"name":"autonomic dysfunction","weight":1,"note":"tag","also":["health:disease:down-syndrome:autonomic-dysfunction"]},
+    {"kind":"tag","id":71,"name":"vascular perfusion","weight":1,"note":"tag","also":["health:medicine:cardiology:vascular-perfusion"]},
+    {"kind":"tag","id":94,"name":"strength training","weight":1,"note":"tag","also":["health:medicine:physical-therapy:strength-training"]},
+    {"kind":"tag","id":144,"name":"remote delivery of care","weight":1,"note":"tag","also":["health:medicine:telhealth:remote-delivery-of-care"]},
+    {"kind":"tag","id":149,"name":"prenatal screening","weight":1,"note":"tag","also":["health:medicine:obstetrics:prenatal-screening"]},
+    {"kind":"tag","id":152,"name":"obstructive sleep apnea","weight":1,"note":"tag","also":["health:medicine:sleep-medicine:obstructive-sleep-apnea"]},
+    {"kind":"tag","id":153,"name":"oxybutynin","weight":1,"note":"tag","also":["health:pharmacology:antimuscarinic-agent:oxybutynin"]},
+    {"kind":"tag","id":154,"name":"atomoxetine","weight":1,"note":"tag","also":["health:pharmacology:norepinephrine-reuptake-inhibitor:atomoxetine"]},
+    {
+      "kind": "tag",
+      "id": 166,
+      "name": "neuromuscular electrical stimulation",
+      "weight": 1,
+      "note": "tag",
+      "also": ["health:medicine:rehabilitation:neuromuscular-electrical-stimulation"]
+    },
+    {
+      "kind": "tag",
+      "id": 167,
+      "name": "blood flow restriction training",
+      "weight": 1,
+      "note": "tag",
+      "also": ["health:medicine:rehabilitation:blood-flow-restriction-training"]
+    },
+    {"kind":"tag","id":170,"name":"balance training","weight":1,"note":"tag","also":["health:medicine:exercise-physiology:balance-training"]},
+    {"kind":"tag","id":171,"name":"motor deficit","weight":1,"note":"tag","also":["health:disease:down-syndrome:motor-deficit"]},
+    {
+      "kind": "tag",
+      "id": 200,
+      "name": "adaptive physical activity",
+      "weight": 1,
+      "note": "tag",
+      "also": ["health:medicine:developmental-disability:adaptive-physical-activity"]
+    },
+    {"kind":"tag","id":213,"name":"down syndrome","weight":1,"note":"tag","also":["health:pediatrics:developmental-disability:down-syndrome"]},
+    {"kind":"tag","id":233,"name":"resistance training","weight":1,"note":"tag","also":["health:medicine:physical-therapy:resistance-training"]},
+    {"kind":"tag","id":234,"name":"muscle damage marker","weight":1,"note":"tag","also":["health:medicine:exercise-physiology:muscle-damage-marker"]},
+    {"kind":"tag","id":257,"name":"resistance training","weight":1,"note":"tag","also":["health:medicine:exercise-physiology:resistance-training"]},
+    {"kind":"tag","id":394,"name":"cell free dna testing","weight":1,"note":"tag","also":["health:medicine:genetics:cell-free-dna-testing"]},
+    {
+      "kind": "tag",
+      "id": 395,
+      "name": "non invasive prenatal testing",
+      "weight": 1,
+      "note": "tag",
+      "also": ["health:clinical-trial:randomized-controlled-trial:non-invasive-prenatal-testing"]
+    },
+    {
+      "kind": "tag",
+      "id": 402,
+      "name": "transient myeloproliferative disorder",
+      "weight": 1,
+      "note": "tag",
+      "also": ["health:disease:down-syndrome:transient-myeloproliferative-disorder"]
+    },
+    {"kind":"tag","id":403,"name":"myeloid leukemia","weight":1,"note":"tag","also":["health:medicine:oncology:myeloid-leukemia"]},
+    {"kind":"tag","id":404,"name":"cytarabine","weight":2,"note":"tag","also":["health:pharmacology:chemotherapeutic-agent:cytarabine"]},
+    {"kind":"tag","id":405,"name":"hip strengthening","weight":1,"note":"tag","also":["health:medicine:physical-therapy:hip-strengthening"]},
+    {"kind":"tag","id":406,"name":"exercise intervention","weight":2,"note":"tag","also":["health:medicine:rehabilitation:exercise-intervention"]},
+    {"kind":"tag","id":407,"name":"patellofemoral pain","weight":1,"note":"tag","also":["health:clinical-trial:randomized-controlled-trial:patellofemoral-pain"]},
+    {"kind":"tag","id":411,"name":"cognitive decline","weight":1,"note":"tag","also":["health:disease:down-syndrome:cognitive-decline"]},
+    {"kind":"tag","id":421,"name":"prenatal screening","weight":1,"note":"tag","also":["health:medicine:maternal-fetal-medicine:prenatal-screening"]},
+    {"kind":"tag","id":422,"name":"cell free dna testing","weight":1,"note":"tag","also":["health:medicine:medical-genetics:cell-free-dna-testing"]},
+    {"kind":"tag","id":423,"name":"ultrasound","weight":1,"note":"tag","also":["health:medicine:diagnostic-imaging:ultrasound"]},
+    {"kind":"tag","id":424,"name":"aneuploidy screening","weight":1,"note":"tag","also":["health:medicine:medical-genetics:aneuploidy-screening"]},
+    {"kind":"tag","id":447,"name":"acute myeloid leukemia","weight":2,"note":"tag","also":["health:disease:acute-myeloid-leukemia"]},
+    {"kind":"tag","id":448,"name":"etoposide","weight":1,"note":"tag","also":["health:medicine:drug-therapy:etoposide"]},
+    {"kind":"tag","id":449,"name":"myeloid leukemia","weight":1,"note":"tag","also":["health:clinical-trial:open-label-trial:myeloid-leukemia"]},
+    {"kind":"tag","id":450,"name":"daunorubicin","weight":1,"note":"tag","also":["health:pharmacology:chemotherapeutic-agent:daunorubicin"]},
+    {"kind":"tag","id":451,"name":"minimal residual disease","weight":1,"note":"tag","also":["health:medicine:diagnostics:minimal-residual-disease"]},
+    {
+      "kind": "tag",
+      "id": 468,
+      "name": "treatment outcome",
+      "weight": 7,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:prognosis:treatment-outcome"]
+    },
+    {
+      "kind": "tag",
+      "id": 471,
+      "name": "drug administration schedule",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:drug-therapy:drug-administration-schedule"]
+    },
+    {"kind":"tag","id":472,"name":"child preschool","weight":10,"note":"MeSH","also":["named-groups:persons:age-groups:child:child-preschool"]},
+    {"kind":"tag","id":485,"name":"exercise","weight":6,"note":"MeSH","also":["anthropology-education-sociology-and-social-phenomena:human-activities:exercise"]},
+    {
+      "kind": "tag",
+      "id": 488,
+      "name": "resistance training",
+      "weight": 8,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:physical-therapy-modalities:exercise-therapy:resistance-training"]
+    },
+    {
+      "kind": "tag",
+      "id": 495,
+      "name": "down syndrome",
+      "weight": 33,
+      "note": "MeSH",
+      "also": ["diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"]
+    },
+    {"kind":"tag","id":497,"name":"young adult","weight":13,"note":"MeSH","also":["named-groups:persons:age-groups:adult:young-adult"]},
+    {
+      "kind": "tag",
+      "id": 498,
+      "name": "double blind method",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-research-design:double-blind-method"]
+    },
+    {
+      "kind": "tag",
+      "id": 504,
+      "name": "child development",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["psychiatry-and-psychology:behavior-and-behavior-mechanisms:human-development:child-development"]
+    },
+    {
+      "kind": "tag",
+      "id": 507,
+      "name": "feasibility studies",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:evaluation-studies-as-topic:feasibility-studies"]
+    },
+    {"kind":"tag","id":508,"name":"cognition","weight":2,"note":"MeSH","also":["psychiatry-and-psychology:psychological-phenomena:mental-processes:cognition"]},
+    {"kind":"tag","id":509,"name":"brain","weight":1,"note":"MeSH","also":["anatomy:nervous-system:central-nervous-system:brain"]},
+    {
+      "kind": "tag",
+      "id": 510,
+      "name": "magnetic resonance imaging",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-techniques-and-procedures:diagnostic-imaging:tomography:magnetic-resonance-imaging"]
+    },
+    {
+      "kind": "tag",
+      "id": 511,
+      "name": "neuropsychological tests",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["psychiatry-and-psychology:behavioral-disciplines-and-activities:psychological-tests:neuropsychological-tests"]
+    },
+    {
+      "kind": "tag",
+      "id": 512,
+      "name": "exercise therapy",
+      "weight": 6,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:physical-therapy-modalities:exercise-therapy"]
+    },
+    {
+      "kind": "tag",
+      "id": 513,
+      "name": "executive function",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["psychiatry-and-psychology:psychological-phenomena:mental-processes:executive-function"]
+    },
+    {
+      "kind": "tag",
+      "id": 514,
+      "name": "processing speed",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["psychiatry-and-psychology:psychological-phenomena:psychomotor-performance:processing-speed"]
+    },
+    {
+      "kind": "tag",
+      "id": 515,
+      "name": "organ size",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:anthropometry:body-weights-and-measures:organ-size"]
+    },
+    {
+      "kind": "tag",
+      "id": 526,
+      "name": "patellofemoral pain syndrome",
+      "weight": 4,
+      "note": "MeSH",
+      "also": ["diseases:musculoskeletal-diseases:joint-diseases:patellofemoral-pain-syndrome"]
+    },
+    {
+      "kind": "tag",
+      "id": 527,
+      "name": "quality of life",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["anthropology-education-sociology-and-social-phenomena:social-sciences:quality-of-life"]
+    },
+    {
+      "kind": "tag",
+      "id": 529,
+      "name": "pain measurement",
+      "weight": 3,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-techniques-and-procedures:physical-examination:neurologic-examination:pain-measurement"]
+    },
+    {
+      "kind": "tag",
+      "id": 535,
+      "name": "muscle strength",
+      "weight": 7,
+      "note": "MeSH",
+      "also": ["phenomena-and-processes:musculoskeletal-and-neural-physiological-phenomena:musculoskeletal-physiological-phenomena:muscle-strength"]
+    },
+    {
+      "kind": "tag",
+      "id": 536,
+      "name": "biomechanical phenomena",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["phenomena-and-processes:physical-phenomena:biophysical-phenomena:biomechanical-phenomena"]
+    },
+    {"kind":"tag","id":537,"name":"hip joint","weight":1,"note":"MeSH","also":["anatomy:musculoskeletal-system:skeleton:joints:hip-joint"]},
+    {"kind":"tag","id":538,"name":"foot","weight":1,"note":"MeSH","also":["anatomy:body-regions:extremities:lower-extremity:foot"]},
+    {"kind":"tag","id":539,"name":"knee joint","weight":2,"note":"MeSH","also":["anatomy:musculoskeletal-system:skeleton:joints:knee-joint"]},
+    {
+      "kind": "tag",
+      "id": 540,
+      "name": "range of motion articular",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["phenomena-and-processes:musculoskeletal-and-neural-physiological-phenomena:musculoskeletal-physiological-phenomena:range-of-motion-articular"]
+    },
+    {"kind":"tag","id":545,"name":"saliva","weight":1,"note":"MeSH","also":["anatomy:fluids-and-secretions:bodily-secretions:saliva"]},
+    {
+      "kind": "tag",
+      "id": 546,
+      "name": "single blind method",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-research-design:single-blind-method"]
+    },
+    {
+      "kind": "tag",
+      "id": 566,
+      "name": "prospective studies",
+      "weight": 6,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:cohort-studies:prospective-studies"]
+    },
+    {
+      "kind": "tag",
+      "id": 571,
+      "name": "postural balance",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["phenomena-and-processes:musculoskeletal-and-neural-physiological-phenomena:musculoskeletal-physiological-phenomena:postural-balance"]
+    },
+    {
+      "kind": "tag",
+      "id": 573,
+      "name": "running",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["anthropology-education-sociology-and-social-phenomena:human-activities:exercise:running"]
+    },
+    {
+      "kind": "tag",
+      "id": 575,
+      "name": "pain management",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:pain-management"]
+    },
+    {"kind":"tag","id":578,"name":"memory","weight":1,"note":"MeSH","also":["psychiatry-and-psychology:psychological-phenomena:mental-processes:learning:memory"]},
+    {
+      "kind": "tag",
+      "id": 579,
+      "name": "heart defects congenital",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["diseases:cardiovascular-diseases:cardiovascular-abnormalities:heart-defects-congenital"]
+    },
+    {
+      "kind": "tag",
+      "id": 580,
+      "name": "outcome assessment health care",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["health-care:health-services-administration:quality-of-health-care:outcome-and-process-assessment-health-care:outcome-assessment-health-care"]
+    },
+    {
+      "kind": "tag",
+      "id": 581,
+      "name": "physical fitness",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["phenomena-and-processes:musculoskeletal-and-neural-physiological-phenomena:musculoskeletal-physiological-phenomena:physical-fitness"]
+    },
+    {
+      "kind": "tag",
+      "id": 588,
+      "name": "musculoskeletal manipulations",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:complementary-therapies:musculoskeletal-manipulations"]
+    },
+    {"kind":"tag","id":589,"name":"hip","weight":2,"note":"MeSH","also":["anatomy:body-regions:extremities:lower-extremity:hip"]},
+    {"kind":"tag","id":590,"name":"knee","weight":1,"note":"MeSH","also":["anatomy:body-regions:extremities:lower-extremity:knee"]},
+    {
+      "kind": "tag",
+      "id": 594,
+      "name": "gestational age",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["phenomena-and-processes:reproductive-and-urinary-physiological-phenomena:reproductive-physiological-phenomena:gestational-age"]
+    },
+    {
+      "kind": "tag",
+      "id": 595,
+      "name": "cytarabine",
+      "weight": 5,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:nucleic-acids-nucleotides-and-nucleosides:nucleosides:arabinonucleosides:cytarabine"]
+    },
+    {
+      "kind": "tag",
+      "id": 596,
+      "name": "prognosis",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:prognosis"]
+    },
+    {
+      "kind": "tag",
+      "id": 597,
+      "name": "antineoplastic combined chemotherapy protocols",
+      "weight": 6,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:clinical-protocols:antineoplastic-protocols:antineoplastic-combined-chemotherapy-protocols"]
+    },
+    {"kind":"tag","id":598,"name":"etoposide","weight":3,"note":"MeSH","also":["chemicals-and-drugs:carbohydrates:glycosides:glucosides:etoposide"]},
+    {
+      "kind": "tag",
+      "id": 599,
+      "name": "idarubicin",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:polycyclic-compounds:polycyclic-aromatic-hydrocarbons:naphthacenes:anthracyclines:daunorubicin:idarubicin"]
+    },
+    {"kind":"tag","id":600,"name":"leukemia myeloid","weight":5,"note":"MeSH","also":["diseases:neoplasms:neoplasms-by-histologic-type:leukemia:leukemia-myeloid"]},
+    {
+      "kind": "tag",
+      "id": 613,
+      "name": "arterial pressure",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["phenomena-and-processes:circulatory-and-respiratory-physiological-phenomena:cardiovascular-physiological-phenomena:hemodynamics:blood-pressure:arterial-pressure"]
+    },
+    {
+      "kind": "tag",
+      "id": 614,
+      "name": "autonomic nervous system",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["anatomy:nervous-system:peripheral-nervous-system:autonomic-nervous-system"]
+    },
+    {
+      "kind": "tag",
+      "id": 615,
+      "name": "case control studies",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:case-control-studies"]
+    },
+    {"kind":"tag","id":616,"name":"femoral artery","weight":1,"note":"MeSH","also":["anatomy:cardiovascular-system:blood-vessels:arteries:femoral-artery"]},
+    {"kind":"tag","id":617,"name":"hyperemia","weight":1,"note":"MeSH","also":["diseases:cardiovascular-diseases:vascular-diseases:hyperemia"]},
+    {"kind":"tag","id":618,"name":"lower extremity","weight":2,"note":"MeSH","also":["anatomy:body-regions:extremities:lower-extremity"]},
+    {"kind":"tag","id":619,"name":"muscle skeletal","weight":3,"note":"MeSH","also":["anatomy:musculoskeletal-system:muscles:muscle-skeletal"]},
+    {
+      "kind": "tag",
+      "id": 620,
+      "name": "regional blood flow",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["phenomena-and-processes:circulatory-and-respiratory-physiological-phenomena:cardiovascular-physiological-phenomena:blood-circulation:regional-blood-flow"]
+    },
+    {
+      "kind": "tag",
+      "id": 621,
+      "name": "ultrasonography doppler",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-techniques-and-procedures:diagnostic-imaging:ultrasonography:ultrasonography-doppler"]
+    },
+    {
+      "kind": "tag",
+      "id": 622,
+      "name": "leukemia myeloid acute",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["diseases:neoplasms:neoplasms-by-histologic-type:leukemia:leukemia-myeloid:leukemia-myeloid-acute"]
+    },
+    {
+      "kind": "tag",
+      "id": 623,
+      "name": "myelodysplastic syndromes",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["diseases:hemic-and-lymphatic-diseases:hematologic-diseases:bone-marrow-diseases:myelodysplastic-syndromes"]
+    },
+    {
+      "kind": "tag",
+      "id": 633,
+      "name": "intellectual disability",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["psychiatry-and-psychology:behavior-and-behavior-mechanisms:neurobehavioral-manifestations:intellectual-disability"]
+    },
+    {"kind":"tag","id":646,"name":"muscle weakness","weight":1,"note":"MeSH","also":["diseases:musculoskeletal-diseases:muscular-diseases:muscle-weakness"]},
+    {
+      "kind": "tag",
+      "id": 647,
+      "name": "risk factors",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["health-care:health-care-quality-access-and-evaluation:quality-of-health-care:epidemiologic-factors:causality:risk-factors"]
+    },
+    {"kind":"tag","id":666,"name":"persons with disabilities","weight":1,"note":"MeSH","also":["named-groups:persons:persons-with-disabilities"]},
+    {"kind":"tag","id":673,"name":"biomarkers","weight":1,"note":"MeSH","also":["chemicals-and-drugs:biological-factors:biomarkers"]},
+    {
+      "kind": "tag",
+      "id": 686,
+      "name": "hand strength",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["phenomena-and-processes:musculoskeletal-and-neural-physiological-phenomena:musculoskeletal-physiological-phenomena:muscle-strength:hand-strength"]
+    },
+    {
+      "kind": "tag",
+      "id": 692,
+      "name": "follow up studies",
+      "weight": 5,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:cohort-studies:follow-up-studies"]
+    },
+    {
+      "kind": "tag",
+      "id": 720,
+      "name": "attention",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["psychiatry-and-psychology:psychological-phenomena:psychophysiology:arousal:attention"]
+    },
+    {
+      "kind": "tag",
+      "id": 731,
+      "name": "disease free survival",
+      "weight": 4,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:prognosis:treatment-outcome:disease-free-survival"]
+    },
+    {
+      "kind": "tag",
+      "id": 737,
+      "name": "live birth",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["phenomena-and-processes:reproductive-and-urinary-physiological-phenomena:reproductive-physiological-phenomena:reproduction:pregnancy:pregnancy-outcome:live-birth"]
+    },
+    {
+      "kind": "tag",
+      "id": 740,
+      "name": "chorionic gonadotropin",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:amino-acids-peptides-and-proteins:proteins:pregnancy-proteins:chorionic-gonadotropin"]
+    },
+    {
+      "kind": "tag",
+      "id": 741,
+      "name": "pregnancy outcome",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:prognosis:pregnancy-outcome"]
+    },
+    {"kind":"tag","id":745,"name":"parents","weight":1,"note":"MeSH","also":["named-groups:persons:parents"]},
+    {
+      "kind": "tag",
+      "id": 747,
+      "name": "leukemoid reaction",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["diseases:hemic-and-lymphatic-diseases:hematologic-diseases:bone-marrow-diseases:myeloproliferative-disorders:leukemoid-reaction"]
+    },
+    {"kind":"tag","id":748,"name":"infant newborn","weight":3,"note":"MeSH","also":["named-groups:persons:age-groups:infant:infant-newborn"]},
+    {
+      "kind": "tag",
+      "id": 764,
+      "name": "pregnancy",
+      "weight": 8,
+      "note": "MeSH",
+      "also": ["phenomena-and-processes:reproductive-and-urinary-physiological-phenomena:reproductive-physiological-phenomena:reproduction:pregnancy"]
+    },
+    {
+      "kind": "tag",
+      "id": 765,
+      "name": "pregnancy trimester first",
+      "weight": 5,
+      "note": "MeSH",
+      "also": ["phenomena-and-processes:reproductive-and-urinary-physiological-phenomena:reproductive-physiological-phenomena:pregnancy-trimesters:pregnancy-trimester-first"]
+    },
+    {"kind":"tag","id":768,"name":"military personnel","weight":1,"note":"MeSH","also":["named-groups:persons:occupational-groups:military-personnel"]},
+    {
+      "kind": "tag",
+      "id": 769,
+      "name": "electric stimulation therapy",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:electric-stimulation-therapy"]
+    },
+    {
+      "kind": "tag",
+      "id": 770,
+      "name": "blood flow restriction therapy",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:physical-therapy-modalities:exercise-therapy:blood-flow-restriction-therapy"]
+    },
+    {
+      "kind": "tag",
+      "id": 771,
+      "name": "atomoxetine hydrochloride",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:organic-chemicals:amines:propylamines:atomoxetine-hydrochloride"]
+    },
+    {
+      "kind": "tag",
+      "id": 772,
+      "name": "sleep apnea obstructive",
+      "weight": 3,
+      "note": "MeSH",
+      "also": ["diseases:respiratory-tract-diseases:respiration-disorders:apnea:sleep-apnea-syndromes:sleep-apnea-obstructive"]
+    },
+    {
+      "kind": "tag",
+      "id": 773,
+      "name": "mandelic acids",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:organic-chemicals:carboxylic-acids:acids-carbocyclic:mandelic-acids"]
+    },
+    {
+      "kind": "tag",
+      "id": 774,
+      "name": "body mass index",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:anthropometry:body-weights-and-measures:body-mass-index"]
+    },
+    {"kind":"tag","id":793,"name":"body composition","weight":3,"note":"MeSH","also":["phenomena-and-processes:metabolism:body-composition"]},
+    {"kind":"tag","id":796,"name":"time factors","weight":1,"note":"MeSH","also":["phenomena-and-processes:physical-phenomena:time:time-factors"]},
+    {"kind":"tag","id":798,"name":"telemedicine","weight":1,"note":"MeSH","also":["disciplines-and-occupations:health-occupations:medicine:telemedicine"]},
+    {
+      "kind": "tag",
+      "id": 812,
+      "name": "precursor cell lymphoblastic leukemia lymphoma",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["diseases:neoplasms:neoplasms-by-histologic-type:leukemia:leukemia-lymphoid:precursor-cell-lymphoblastic-leukemia-lymphoma"]
+    },
+    {"kind":"tag","id":818,"name":"neoplasm residual","weight":2,"note":"MeSH","also":["diseases:neoplasms:neoplastic-processes:neoplasm-residual"]},
+    {
+      "kind": "tag",
+      "id": 819,
+      "name": "risk assessment",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["health-care:health-services-administration:organization-and-administration:risk-management:risk-assessment"]
+    },
+    {
+      "kind": "tag",
+      "id": 826,
+      "name": "retrospective studies",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:case-control-studies:retrospective-studies"]
+    },
+    {
+      "kind": "tag",
+      "id": 858,
+      "name": "antimetabolites antineoplastic",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:chemical-actions-and-uses:pharmacologic-actions:molecular-mechanisms-of-pharmacological-action:antimetabolites:antimetabolites-antineoplastic"]
+    },
+    {
+      "kind": "tag",
+      "id": 861,
+      "name": "antineoplastic agents",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:chemical-actions-and-uses:pharmacologic-actions:therapeutic-uses:antineoplastic-agents"]
+    },
+    {
+      "kind": "tag",
+      "id": 867,
+      "name": "recurrence",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["diseases:pathological-conditions-signs-and-symptoms:pathologic-processes:disease-attributes:recurrence"]
+    },
+    {"kind":"tag","id":877,"name":"antioxidants","weight":1,"note":"MeSH","also":["chemicals-and-drugs:biological-factors:antioxidants"]},
+    {
+      "kind": "tag",
+      "id": 878,
+      "name": "catalase",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:enzymes-and-coenzymes:enzymes:oxidoreductases:peroxidases:catalase"]
+    },
+    {
+      "kind": "tag",
+      "id": 879,
+      "name": "glutathione",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:amino-acids-peptides-and-proteins:peptides:oligopeptides:glutathione"]
+    },
+    {"kind":"tag","id":880,"name":"oxidation reduction","weight":1,"note":"MeSH","also":["phenomena-and-processes:chemical-phenomena:oxidation-reduction"]},
+    {
+      "kind": "tag",
+      "id": 881,
+      "name": "protein carbonylation",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["phenomena-and-processes:metabolism:oxidative-stress:protein-carbonylation"]
+    },
+    {
+      "kind": "tag",
+      "id": 882,
+      "name": "sedentary behavior",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["psychiatry-and-psychology:behavior-and-behavior-mechanisms:behavior:sedentary-behavior"]
+    },
+    {"kind":"tag","id":883,"name":"spain","weight":1,"note":"MeSH","also":["geographicals:geographic-locations:europe:spain"]},
+    {
+      "kind": "tag",
+      "id": 884,
+      "name": "superoxide dismutase",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:enzymes-and-coenzymes:enzymes:oxidoreductases:superoxide-dismutase"]
+    },
+    {
+      "kind": "tag",
+      "id": 885,
+      "name": "thiobarbituric acid reactive substances",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:organic-chemicals:aldehydes:malondialdehyde:thiobarbituric-acid-reactive-substances"]
+    },
+    {
+      "kind": "tag",
+      "id": 890,
+      "name": "oligonucleotide array sequence analysis",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:molecular-probe-techniques:oligonucleotide-array-sequence-analysis"]
+    },
+    {
+      "kind": "tag",
+      "id": 892,
+      "name": "prenatal diagnosis",
+      "weight": 5,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-techniques-and-procedures:diagnostic-techniques-obstetrical-and-gynecological:prenatal-diagnosis"]
+    },
+    {
+      "kind": "tag",
+      "id": 902,
+      "name": "chromosomes human pair 21",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["anatomy:cells:cellular-structures:chromosomes:chromosomes-mammalian:chromosomes-human:chromosomes-human-21-22-and-y:chromosomes-human-pair-21"]
+    },
+    {
+      "kind": "tag",
+      "id": 925,
+      "name": "statistics nonparametric",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:statistics-as-topic:statistics-nonparametric"]
+    },
+    {
+      "kind": "tag",
+      "id": 931,
+      "name": "age factors",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["health-care:health-care-quality-access-and-evaluation:quality-of-health-care:epidemiologic-factors:age-factors"]
+    },
+    {
+      "kind": "tag",
+      "id": 949,
+      "name": "computers",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["information-science:information-science:computing-methodologies:computer-systems:computers"]
+    },
+    {"kind":"tag","id":968,"name":"motivation","weight":1,"note":"MeSH","also":["psychiatry-and-psychology:behavior-and-behavior-mechanisms:motivation"]},
+    {
+      "kind": "tag",
+      "id": 975,
+      "name": "disease progression",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["diseases:pathological-conditions-signs-and-symptoms:pathologic-processes:disease-attributes:disease-progression"]
+    },
+    {
+      "kind": "tag",
+      "id": 977,
+      "name": "survival rate",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["health-care:population-characteristics:demography:vital-statistics:mortality:survival-rate"]
+    },
+    {
+      "kind": "tag",
+      "id": 983,
+      "name": "dexamethasone",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:polycyclic-compounds:fused-ring-compounds:steroids:steroids-fluorinated:dexamethasone"]
+    },
+    {
+      "kind": "tag",
+      "id": 994,
+      "name": "inflammation",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["diseases:pathological-conditions-signs-and-symptoms:pathologic-processes:inflammation"]
+    },
+    {"kind":"tag","id":1012,"name":"oxidative stress","weight":1,"note":"MeSH","also":["phenomena-and-processes:metabolism:oxidative-stress"]},
+    {"kind":"tag","id":1031,"name":"recovery of function","weight":1,"note":"MeSH","also":["phenomena-and-processes:biological-phenomena:recovery-of-function"]},
+    {
+      "kind": "tag",
+      "id": 1036,
+      "name": "chromosomes human pair 8",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["anatomy:cells:cellular-structures:chromosomes:chromosomes-mammalian:chromosomes-human:chromosomes-human-6-12-and-x:chromosomes-human-pair-8"]
+    },
+    {
+      "kind": "tag",
+      "id": 1037,
+      "name": "cytogenetic analysis",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:cytological-techniques:cytogenetic-analysis"]
+    },
+    {"kind":"tag","id":1038,"name":"trisomy","weight":4,"note":"MeSH","also":["phenomena-and-processes:genetic-phenomena:ploidies:aneuploidy:trisomy"]},
+    {
+      "kind": "tag",
+      "id": 1039,
+      "name": "hydrocortisone",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:hormones-hormone-substitutes-and-hormone-antagonists:hormones:adrenal-cortex-hormones:hydroxycorticosteroids:11-hydroxycorticosteroids:hydrocortisone"]
+    },
+    {"kind":"tag","id":1071,"name":"dementia","weight":1,"note":"MeSH","also":["psychiatry-and-psychology:mental-disorders:neurocognitive-disorders:dementia"]},
+    {"kind":"tag","id":1075,"name":"amniotic fluid","weight":1,"note":"MeSH","also":["anatomy:fluids-and-secretions:amniotic-fluid"]},
+    {
+      "kind": "tag",
+      "id": 1080,
+      "name": "abortion spontaneous",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["diseases:urogenital-diseases:female-urogenital-diseases-and-pregnancy-complications:pregnancy-complications:abortion-spontaneous"]
+    },
+    {
+      "kind": "tag",
+      "id": 1081,
+      "name": "amniocentesis",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:surgical-procedures-operative:punctures:paracentesis:amniocentesis"]
+    },
+    {
+      "kind": "tag",
+      "id": 1082,
+      "name": "cell free nucleic acids",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:nucleic-acids-nucleotides-and-nucleosides:nucleic-acids:cell-free-nucleic-acids"]
+    },
+    {
+      "kind": "tag",
+      "id": 1083,
+      "name": "chorionic villi sampling",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:surgical-procedures-operative:biopsy:chorionic-villi-sampling"]
+    },
+    {
+      "kind": "tag",
+      "id": 1084,
+      "name": "chromosome disorders",
+      "weight": 3,
+      "note": "MeSH",
+      "also": ["diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:chromosome-disorders"]
+    },
+    {
+      "kind": "tag",
+      "id": 1085,
+      "name": "fetal death",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["diseases:urogenital-diseases:female-urogenital-diseases-and-pregnancy-complications:pregnancy-complications:fetal-death"]
+    },
+    {
+      "kind": "tag",
+      "id": 1086,
+      "name": "genetic testing",
+      "weight": 4,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:clinical-laboratory-techniques:genetic-testing"]
+    },
+    {
+      "kind": "tag",
+      "id": 1087,
+      "name": "pregnancy trimester second",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["phenomena-and-processes:reproductive-and-urinary-physiological-phenomena:reproductive-physiological-phenomena:pregnancy-trimesters:pregnancy-trimester-second"]
+    },
+    {
+      "kind": "tag",
+      "id": 1088,
+      "name": "sensitivity and specificity",
+      "weight": 3,
+      "note": "MeSH",
+      "also": ["phenomena-and-processes:mathematical-concepts:sensitivity-and-specificity"]
+    },
+    {
+      "kind": "tag",
+      "id": 1104,
+      "name": "reproducibility of results",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:evaluation-studies-as-topic:reproducibility-of-results"]
+    },
+    {
+      "kind": "tag",
+      "id": 1108,
+      "name": "finland",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["geographicals:geographic-locations:europe:scandinavian-and-nordic-countries:finland"]
+    },
+    {
+      "kind": "tag",
+      "id": 1115,
+      "name": "continuous positive airway pressure",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:airway-management:respiration-artificial:positive-pressure-respiration:continuous-positive-airway-pressure"]
+    },
+    {
+      "kind": "tag",
+      "id": 1120,
+      "name": "crown rump length",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["phenomena-and-processes:physiological-phenomena:body-constitution:body-weights-and-measures:crown-rump-length"]
+    },
+    {
+      "kind": "tag",
+      "id": 1121,
+      "name": "maternal serum screening tests",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-techniques-and-procedures:diagnostic-techniques-obstetrical-and-gynecological:prenatal-diagnosis:maternal-serum-screening-tests"]
+    },
+    {
+      "kind": "tag",
+      "id": 1122,
+      "name": "nuchal translucency measurement",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-techniques-and-procedures:diagnostic-imaging:ultrasonography:ultrasonography-prenatal:nuchal-translucency-measurement"]
+    },
+    {
+      "kind": "tag",
+      "id": 1123,
+      "name": "antibiotics antineoplastic",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:chemical-actions-and-uses:pharmacologic-actions:therapeutic-uses:antineoplastic-agents:antibiotics-antineoplastic"]
+    },
+    {
+      "kind": "tag",
+      "id": 1124,
+      "name": "daunorubicin",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:polycyclic-compounds:polycyclic-aromatic-hydrocarbons:naphthacenes:anthracyclines:daunorubicin"]
+    },
+    {
+      "kind": "tag",
+      "id": 1128,
+      "name": "survival analysis",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:statistics-as-topic:survival-analysis"]
+    },
+    {
+      "kind": "tag",
+      "id": 1133,
+      "name": "historically controlled study",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:historically-controlled-study"]
+    },
+    {
+      "kind": "tag",
+      "id": 1137,
+      "name": "kaplan meier estimate",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:statistics-as-topic:survival-analysis:kaplan-meier-estimate"]
+    },
+    {
+      "kind": "tag",
+      "id": 1146,
+      "name": "predictive value of tests",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-research-design:sensitivity-and-specificity:predictive-value-of-tests"]
+    },
+    {"kind":"tag","id":1152,"name":"music","weight":1,"note":"MeSH","also":["humanities:humanities:music"]},
+    {
+      "kind": "tag",
+      "id": 1153,
+      "name": "reaction time",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:psychological-techniques:reaction-time"]
+    },
+    {
+      "kind": "tag",
+      "id": 1154,
+      "name": "walking",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["anthropology-education-sociology-and-social-phenomena:human-activities:exercise:walking"]
+    },
+    {
+      "kind": "tag",
+      "id": 1155,
+      "name": "analysis of variance",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:statistics-as-topic:analysis-of-variance"]
+    },
+    {
+      "kind": "tag",
+      "id": 1184,
+      "name": "ultrasonography",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-techniques-and-procedures:diagnostic-imaging:ultrasonography"]
+    },
+    {"kind":"tag","id":1201,"name":"united kingdom","weight":1,"note":"MeSH","also":["geographicals:geographic-locations:europe:united-kingdom"]},
+    {
+      "kind": "tag",
+      "id": 1206,
+      "name": "task performance and analysis",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["psychiatry-and-psychology:psychological-phenomena:psychomotor-performance:task-performance-and-analysis"]
+    },
+    {
+      "kind": "tag",
+      "id": 1208,
+      "name": "chorionic gonadotropin beta subunit human",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:biological-factors:biomarkers:chorionic-gonadotropin-beta-subunit-human"]
+    },
+    {
+      "kind": "tag",
+      "id": 1210,
+      "name": "karyotyping",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:cytological-techniques:cytogenetic-analysis:karyotyping"]
+    },
+    {
+      "kind": "tag",
+      "id": 1211,
+      "name": "alpha fetoproteins",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:biological-factors:biomarkers:biomarkers-tumor:alpha-fetoproteins"]
+    },
+    {"kind":"tag","id":1227,"name":"trisomy 21","weight":1,"note":"tag","also":["diseases:genetic-disorders:chromosomal-abnormalities:trisomy-21"]},
+    {
+      "kind": "tag",
+      "id": 1231,
+      "name": "chromosomes human",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["anatomy:cells:cellular-structures:chromosomes:chromosomes-mammalian:chromosomes-human"]
+    },
+    {
+      "kind": "tag",
+      "id": 1233,
+      "name": "mosaicism",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["phenomena-and-processes:genetic-phenomena:genetic-variation:mutation:chromosome-aberrations:mosaicism"]
+    },
+    {"kind":"tag","id":1255,"name":"acute myeloid leukemia","weight":1,"note":"tag","also":["diseases:neoplastic-diseases:leukemia:acute-myeloid-leukemia"]},
+    {"kind":"tag","id":1256,"name":"neutropenia","weight":1,"note":"tag","also":["diseases:hematologic-system-diseases:neutropenia"]},
+    {
+      "kind": "tag",
+      "id": 1257,
+      "name": "chemotherapy",
+      "weight": 1,
+      "note": "tag",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:drug-therapy:chemotherapy"]
+    },
+    {"kind":"tag","id":1259,"name":"bacterial infection","weight":1,"note":"tag","also":["diseases:infectious-diseases:bacterial-infection"]},
+    {"kind":"tag","id":1262,"name":"down syndrome","weight":1,"note":"tag","also":["diseases:genetic-diseases:chromosomal-abnormalities:down-syndrome"]},
+    {"kind":"tag","id":1266,"name":"gram negative bacteremia","weight":1,"note":"tag","also":["diseases:infectious-diseases:bacteremia:gram-negative-bacteremia"]},
+    {"kind":"tag","id":1267,"name":"invasive aspergillosis","weight":1,"note":"tag","also":["diseases:infectious-diseases:fungal-infection:invasive-aspergillosis"]},
+    {
+      "kind": "tag",
+      "id": 1268,
+      "name": "childhood leukemia",
+      "weight": 2,
+      "note": "tag",
+      "also": ["diseases:hematologic-diseases:pediatric-hematologic-disorders:childhood-leukemia"]
+    },
+    {
+      "kind": "tag",
+      "id": 1269,
+      "name": "prophylaxis",
+      "weight": 1,
+      "note": "tag",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:anti-infective-therapy:prophylaxis"]
+    },
+    {"kind":"tag","id":1282,"name":"down syndrome","weight":1,"note":"tag","also":["health:developmental-disorders:down-syndrome"]},
+    {"kind":"tag","id":1288,"name":"acute myeloid leukemia","weight":1,"note":"tag","also":["diseases:hematologic-system-diseases:leukemia:acute-myeloid-leukemia"]},
+    {"kind":"tag","id":1295,"name":"trisomy 21","weight":2,"note":"tag","also":["health:genetics-and-genomics:chromosomal-abnormalities:trisomy-21"]},
+    {
+      "kind": "tag",
+      "id": 1301,
+      "name": "gram negative bacterial infection",
+      "weight": 1,
+      "note": "tag",
+      "also": ["diseases:infectious-diseases:bacterial-infection:gram-negative-bacterial-infection"]
+    },
+    {"kind":"tag","id":1305,"name":"trisomy 21","weight":3,"note":"tag","also":["diseases:chromosomal-disorders:down-syndrome:trisomy-21"]},
+    {"kind":"tag","id":1307,"name":"resistance training","weight":1,"note":"tag","also":["health:exercise-physiology:resistance-training"]},
+    {"kind":"tag","id":1308,"name":"mucosal immunity","weight":1,"note":"tag","also":["health:immunology:immune-response:mucosal-immunity"]},
+    {"kind":"tag","id":1309,"name":"testosterone","weight":1,"note":"tag","also":["health:endocrinology:androgens:testosterone"]},
+    {"kind":"tag","id":1310,"name":"down syndrome","weight":1,"note":"tag","also":["health:diseases:chromosomal-disorders:down-syndrome"]},
+    {
+      "kind": "tag",
+      "id": 1314,
+      "name": "prenatal screening",
+      "weight": 1,
+      "note": "tag",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnostic-techniques:prenatal-screening"]
+    },
+    {"kind":"tag","id":1316,"name":"trisomy conditions","weight":2,"note":"tag","also":["diseases:genetic-diseases:chromosomal-abnormalities:trisomy-conditions"]},
+    {"kind":"tag","id":1317,"name":"resistance training","weight":1,"note":"tag","also":["health:therapy:resistance-training"]},
+    {"kind":"tag","id":1318,"name":"cytokines","weight":1,"note":"tag","also":["health:immunology:inflammation:cytokines"]},
+    {"kind":"tag","id":1322,"name":"physical activity","weight":3,"note":"tag","also":["health:exercise-physiology:physical-activity"]},
+    {
+      "kind": "tag",
+      "id": 1323,
+      "name": "karyotype analysis",
+      "weight": 1,
+      "note": "tag",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnostic-techniques:cytogenetics:karyotype-analysis"]
+    },
+    {
+      "kind": "tag",
+      "id": 1326,
+      "name": "noninvasive prenatal testing",
+      "weight": 2,
+      "note": "tag",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnostic-techniques-and-procedures:noninvasive-prenatal-testing"]
+    },
+    {
+      "kind": "tag",
+      "id": 1327,
+      "name": "chromosomal microarray analysis",
+      "weight": 1,
+      "note": "tag",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnostic-techniques:chromosomal-microarray-analysis"]
+    },
+    {
+      "kind": "tag",
+      "id": 1328,
+      "name": "karyotyping",
+      "weight": 1,
+      "note": "tag",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnostic-techniques:karyotyping"]
+    },
+    {
+      "kind": "tag",
+      "id": 1329,
+      "name": "prenatal diagnosis",
+      "weight": 2,
+      "note": "tag",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnostic-techniques-and-procedures:prenatal-diagnosis"]
+    },
+    {"kind":"tag","id":1330,"name":"aneuploidy","weight":1,"note":"tag","also":["diseases:genetic-diseases:chromosomal-abnormalities:aneuploidy"]},
+    {"kind":"tag","id":1340,"name":"mineral content","weight":1,"note":"tag","also":["anatomy:skeletal-system:bone:mineral-content"]},
+    {"kind":"tag","id":1341,"name":"myelodysplastic syndrome","weight":1,"note":"tag","also":["diseases:hematologic-system-diseases:myelodysplastic-syndrome"]},
+    {"kind":"tag","id":1342,"name":"chemotherapy","weight":1,"note":"tag","also":["health:therapy:chemotherapy"]},
+    {"kind":"tag","id":1343,"name":"down syndrome","weight":1,"note":"tag","also":["diseases:chromosomal-disorders:down-syndrome"]},
+    {"kind":"tag","id":1344,"name":"trisomy 18","weight":1,"note":"tag","also":["diseases:chromosomal-disorders:trisomy-18"]},
+    {"kind":"tag","id":1345,"name":"trisomy 13","weight":1,"note":"tag","also":["diseases:chromosomal-disorders:trisomy-13"]},
+    {
+      "kind": "tag",
+      "id": 1346,
+      "name": "acute lymphoblastic leukemia",
+      "weight": 1,
+      "note": "tag",
+      "also": ["diseases:hematologic-system-diseases:acute-lymphoblastic-leukemia"]
+    },
+    {
+      "kind": "tag",
+      "id": 1351,
+      "name": "transient myeloproliferative disorder",
+      "weight": 1,
+      "note": "tag",
+      "also": ["diseases:neoplasms:myeloproliferative-disorders:transient-myeloproliferative-disorder"]
+    },
+    {"kind":"tag","id":1362,"name":"intellectual disability","weight":2,"note":"tag","also":["health:diseases-and-disorders:intellectual-disability"]},
+    {"kind":"tag","id":1364,"name":"resistance training","weight":1,"note":"tag","also":["health:exercise-physiology:strength-training:resistance-training"]},
+    {"kind":"tag","id":1366,"name":"strength training","weight":1,"note":"tag","also":["health:fitness:strength-training"]},
+    {"kind":"tag","id":1377,"name":"down syndrome","weight":2,"note":"tag","also":["health:diseases-and-disorders:chromosomal-disorders:down-syndrome"]},
+    {
+      "kind": "tag",
+      "id": 1379,
+      "name": "peak aerobic capacity",
+      "weight": 1,
+      "note": "tag",
+      "also": ["health:exercise-physiology:cardiorespiratory-fitness:peak-aerobic-capacity"]
+    },
+    {"kind":"tag","id":1387,"name":"fat oxidation","weight":1,"note":"tag","also":["health:exercise-physiology:energy-metabolism:fat-oxidation"]},
+    {"kind":"tag","id":1388,"name":"oxidative stress","weight":1,"note":"tag","also":["health:exercise-physiology:oxidative-stress"]},
+    {"kind":"tag","id":1389,"name":"insulin sensitivity","weight":1,"note":"tag","also":["health:metabolism:insulin-sensitivity"]},
+    {
+      "kind": "tag",
+      "id": 1400,
+      "name": "probabilistic information interpretation",
+      "weight": 1,
+      "note": "tag",
+      "also": ["health:screening:antenatal-screening:probabilistic-information-interpretation"]
+    },
+    {
+      "kind": "tag",
+      "id": 1401,
+      "name": "acute megakaryoblastic leukemia",
+      "weight": 1,
+      "note": "tag",
+      "also": ["diseases:neoplasms:myeloproliferative-disorders:acute-megakaryoblastic-leukemia"]
+    },
+    {"kind":"tag","id":1406,"name":"risk assessment","weight":1,"note":"tag","also":["health:pregnancy:maternal-age:risk-assessment"]},
+    {"kind":"tag","id":1420,"name":"downs syndrome","weight":1,"note":"tag","also":["health:developmental-disorders:downs-syndrome"]},
+    {"kind":"tag","id":1425,"name":"maternal serum screening","weight":1,"note":"tag","also":["health:screening:antenatal-screening:maternal-serum-screening"]},
+    {
+      "kind": "tag",
+      "id": 1429,
+      "name": "chromosome aberrations",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["diseases:pathological-conditions-signs-and-symptoms:pathologic-processes:chromosome-aberrations"]
+    },
+    {
+      "kind": "tag",
+      "id": 1441,
+      "name": "neutropenia",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["diseases:hemic-and-lymphatic-diseases:hematologic-diseases:cytopenia:leukopenia:agranulocytosis:neutropenia"]
+    },
+    {
+      "kind": "tag",
+      "id": 1450,
+      "name": "cause of death",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["health-care:population-characteristics:demography:vital-statistics:mortality:cause-of-death"]
+    },
+    {
+      "kind": "tag",
+      "id": 1451,
+      "name": "incidence",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["health-care:population-characteristics:demography:vital-statistics:morbidity:incidence"]
+    },
+    {"kind":"tag","id":1452,"name":"sepsis","weight":1,"note":"MeSH","also":["diseases:infections:sepsis"]},
+    {
+      "kind": "tag",
+      "id": 1465,
+      "name": "maternal age",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["phenomena-and-processes:reproductive-and-urinary-physiological-phenomena:reproductive-physiological-phenomena:maternal-age"]
+    },
+    {
+      "kind": "tag",
+      "id": 1469,
+      "name": "leukemia megakaryoblastic acute",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["diseases:neoplasms:neoplasms-by-histologic-type:leukemia:leukemia-myeloid:leukemia-myeloid-acute:leukemia-megakaryoblastic-acute"]
+    },
+    {
+      "kind": "tag",
+      "id": 1472,
+      "name": "false positive reactions",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-errors:false-positive-reactions"]
+    },
+    {"kind":"tag","id":1481,"name":"risk","weight":1,"note":"MeSH","also":["phenomena-and-processes:mathematical-concepts:probability:risk"]},
+    {
+      "kind": "tag",
+      "id": 1492,
+      "name": "reference values",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:weights-and-measures:reference-values"]
+    },
+    {
+      "kind": "tag",
+      "id": 1493,
+      "name": "ultrasonography prenatal",
+      "weight": 3,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-techniques-and-procedures:diagnostic-imaging:ultrasonography:ultrasonography-prenatal"]
+    },
+    {
+      "kind": "tag",
+      "id": 1494,
+      "name": "anti infective agents",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:chemical-actions-and-uses:pharmacologic-actions:therapeutic-uses:anti-infective-agents"]
+    },
+    {
+      "kind": "tag",
+      "id": 1495,
+      "name": "bacterial infections",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["diseases:infections:bacterial-infections-and-mycoses:bacterial-infections"]
+    },
+    {
+      "kind": "tag",
+      "id": 1496,
+      "name": "multivariate analysis",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:statistics-as-topic:analysis-of-variance:multivariate-analysis"]
+    },
+    {"kind":"tag","id":1497,"name":"mycoses","weight":1,"note":"MeSH","also":["diseases:infections:bacterial-infections-and-mycoses:mycoses"]},
+    {
+      "kind": "tag",
+      "id": 1501,
+      "name": "qualitative research",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["disciplines-and-occupations:natural-science-disciplines:science:research:empirical-research:qualitative-research"]
+    },
+    {
+      "kind": "tag",
+      "id": 1506,
+      "name": "polymerase chain reaction",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:genetic-techniques:nucleic-acid-amplification-techniques:polymerase-chain-reaction"]
+    },
+    {
+      "kind": "tag",
+      "id": 1508,
+      "name": "circuit based exercise",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["anthropology-education-sociology-and-social-phenomena:human-activities:exercise:physical-conditioning-human:circuit-based-exercise"]
+    },
+    {
+      "kind": "tag",
+      "id": 1509,
+      "name": "enzyme linked immunosorbent assay",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:immunologic-techniques:immunoassay:immunoenzyme-techniques:enzyme-linked-immunosorbent-assay"]
+    },
+    {
+      "kind": "tag",
+      "id": 1510,
+      "name": "immunoglobulin a secretory",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:amino-acids-peptides-and-proteins:proteins:blood-proteins:immunoproteins:immunoglobulins:antibodies:immunoglobulin-isotypes:immunoglobulin-a:immunoglobulin-a-secretory"]
+    },
+    {
+      "kind": "tag",
+      "id": 1511,
+      "name": "stanford binet test",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["psychiatry-and-psychology:behavioral-disciplines-and-activities:psychological-tests:aptitude-tests:intelligence-tests:stanford-binet-test"]
+    },
+    {
+      "kind": "tag",
+      "id": 1512,
+      "name": "testosterone",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:hormones-hormone-substitutes-and-hormone-antagonists:hormones:gonadal-hormones:gonadal-steroid-hormones:testosterone-congeners:testosterone"]
+    },
+    {
+      "kind": "tag",
+      "id": 1516,
+      "name": "linear models",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:models-theoretical:models-statistical:linear-models"]
+    },
+    {
+      "kind": "tag",
+      "id": 1521,
+      "name": "adiponectin",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:biological-factors:intercellular-signaling-peptides-and-proteins:adipokines:adiponectin"]
+    },
+    {
+      "kind": "tag",
+      "id": 1522,
+      "name": "leptin",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:biological-factors:intercellular-signaling-peptides-and-proteins:adipokines:leptin"]
+    },
+    {
+      "kind": "tag",
+      "id": 1523,
+      "name": "nephelometry and turbidimetry",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:chemistry-techniques-analytical:photometry:nephelometry-and-turbidimetry"]
+    },
+    {
+      "kind": "tag",
+      "id": 1524,
+      "name": "tumor necrosis factor alpha",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:carbohydrates:glycoconjugates:glycoproteins:tumor-necrosis-factor-alpha"]
+    },
+    {
+      "kind": "tag",
+      "id": 1539,
+      "name": "abnormal karyotype",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["diseases:pathological-conditions-signs-and-symptoms:pathologic-processes:chromosome-aberrations:abnormal-karyotype"]
+    },
+    {
+      "kind": "tag",
+      "id": 1544,
+      "name": "pregnancy associated plasma protein a",
+      "weight": 3,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:amino-acids-peptides-and-proteins:proteins:pregnancy-proteins:pregnancy-associated-plasma-protein-a"]
+    },
+    {
+      "kind": "tag",
+      "id": 1545,
+      "name": "fetal diseases",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:fetal-diseases"]
+    },
+    {
+      "kind": "tag",
+      "id": 1546,
+      "name": "karyotype",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["phenomena-and-processes:genetic-phenomena:genetic-structures:chromosomes:karyotype"]
+    },
+    {
+      "kind": "tag",
+      "id": 1559,
+      "name": "bone density",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["phenomena-and-processes:musculoskeletal-and-neural-physiological-phenomena:musculoskeletal-physiological-phenomena:bone-density"]
+    },
+    {
+      "kind": "tag",
+      "id": 1560,
+      "name": "patient compliance",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["psychiatry-and-psychology:behavior-and-behavior-mechanisms:attitude:attitude-to-health:treatment-adherence-and-compliance:patient-acceptance-of-health-care:patient-compliance"]
+    },
+    {
+      "kind": "tag",
+      "id": 1561,
+      "name": "bone marrow transplantation",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:surgical-procedures-operative:transplantation:tissue-transplantation:bone-marrow-transplantation"]
+    },
+    {
+      "kind": "tag",
+      "id": 1562,
+      "name": "thioguanine",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:heterocyclic-compounds:heterocyclic-compounds-fused-ring:heterocyclic-compounds-2-ring:purines:thioguanine"]
+    },
+    {"kind":"tag","id":1565,"name":"cellulitis","weight":1,"note":"MeSH","also":["diseases:infections:skin-diseases-infectious:cellulitis"]},
+    {
+      "kind": "tag",
+      "id": 1566,
+      "name": "leukocyte count",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["phenomena-and-processes:cell-physiological-phenomena:cell-count:blood-cell-count:leukocyte-count"]
+    },
+    {
+      "kind": "tag",
+      "id": 1595,
+      "name": "muscle fatigue",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["phenomena-and-processes:musculoskeletal-and-neural-physiological-phenomena:musculoskeletal-physiological-phenomena:muscle-fatigue"]
+    },
+    {
+      "kind": "tag",
+      "id": 1596,
+      "name": "estriol",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:polycyclic-compounds:fused-ring-compounds:steroids:estranes:estrenes:estriol"]
+    },
+    {"kind":"tag","id":1601,"name":"australia","weight":1,"note":"MeSH","also":["geographicals:geographic-locations:islands:australia"]},
+    {
+      "kind": "tag",
+      "id": 1602,
+      "name": "community mental health services",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["psychiatry-and-psychology:behavioral-disciplines-and-activities:mental-health-services:community-mental-health-services"]
+    },
+    {
+      "kind": "tag",
+      "id": 1603,
+      "name": "motor activity",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["psychiatry-and-psychology:behavior-and-behavior-mechanisms:behavior:motor-activity"]
+    },
+    {
+      "kind": "tag",
+      "id": 1604,
+      "name": "muscle stretching exercises",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["anthropology-education-sociology-and-social-phenomena:human-activities:exercise:muscle-stretching-exercises"]
+    },
+    {
+      "kind": "tag",
+      "id": 1605,
+      "name": "physical therapy specialty",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["disciplines-and-occupations:health-occupations:allied-health-occupations:physical-therapy-specialty"]
+    },
+    {
+      "kind": "tag",
+      "id": 1622,
+      "name": "rest",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["anthropology-education-sociology-and-social-phenomena:human-activities:leisure-activities:relaxation:rest"]
+    },
+    {
+      "kind": "tag",
+      "id": 1631,
+      "name": "blood pressure determination",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-techniques-and-procedures:diagnostic-techniques-cardiovascular:blood-pressure-determination"]
+    },
+    {
+      "kind": "tag",
+      "id": 1632,
+      "name": "exercise test",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:ergometry:exercise-test"]
+    },
+    {
+      "kind": "tag",
+      "id": 1633,
+      "name": "insulin resistance",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["diseases:nutritional-and-metabolic-diseases:metabolic-diseases:glucose-metabolism-disorders:hyperinsulinism:insulin-resistance"]
+    },
+    {
+      "kind": "tag",
+      "id": 1634,
+      "name": "polysomnography",
+      "weight": 2,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-techniques-and-procedures:monitoring-physiologic:polysomnography"]
+    },
+    {
+      "kind": "tag",
+      "id": 1636,
+      "name": "mass screening",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-techniques-and-procedures:mass-screening"]
+    },
+    {
+      "kind": "tag",
+      "id": 1651,
+      "name": "bilirubin",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:biological-factors:pigments-biological:bile-pigments:bilirubin"]
+    },
+    {
+      "kind": "tag",
+      "id": 1652,
+      "name": "blast crisis",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["diseases:neoplasms:neoplastic-processes:carcinogenesis:cell-transformation-neoplastic:blast-crisis"]
+    },
+    {"kind":"tag","id":1653,"name":"enzymes","weight":1,"note":"MeSH","also":["chemicals-and-drugs:enzymes-and-coenzymes:enzymes"]},
+    {
+      "kind": "tag",
+      "id": 1654,
+      "name": "inhibins",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["chemicals-and-drugs:hormones-hormone-substitutes-and-hormone-antagonists:hormones:gonadal-hormones:inhibins"]
+    },
+    {
+      "kind": "tag",
+      "id": 1655,
+      "name": "lymphangioma cystic",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["diseases:neoplasms:neoplasms-by-histologic-type:neoplasm-lymphatic-tissue:lymphangioma:lymphangioma-cystic"]
+    },
+    {"kind":"tag","id":1673,"name":"neck","weight":1,"note":"MeSH","also":["anatomy:body-regions:neck"]},
+    {"kind":"tag","id":1776,"name":"childhood cancer","weight":1,"note":"tag","also":["health:diseases:pediatric-disease:childhood-cancer"]},
+    {"kind":"tag","id":1791,"name":"obstructive sleep apnea","weight":1,"note":"tag","also":["health:diseases:sleep-disorders:obstructive-sleep-apnea"]},
+    {"kind":"tag","id":1799,"name":"acute myeloid leukemia","weight":1,"note":"tag","also":["health:diseases:leukemia:acute-myeloid-leukemia"]},
+    {"kind":"tag","id":1800,"name":"down syndrome","weight":1,"note":"tag","also":["health:diseases:genetic-disorder:down-syndrome"]},
+    {
+      "kind": "tag",
+      "id": 1801,
+      "name": "lineage skewing",
+      "weight": 1,
+      "note": "tag",
+      "also": ["phenomena-and-processes:cell-physiological-phenomena:cell-differentiation:lineage-skewing"]
+    },
+    {
+      "kind": "tag",
+      "id": 1802,
+      "name": "liposomal drug formulation",
+      "weight": 1,
+      "note": "tag",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutic-techniques:chemotherapy:liposomal-drug-formulation"]
+    },
+    {"kind":"tag","id":1880,"name":"down syndrome","weight":1,"note":"tag","also":["health:diseases:congenital-disorders:down-syndrome"]},
+    {"kind":"tag","id":1950,"name":"obstructive sleep apnea","weight":1,"note":"tag","also":["health:diseases:sleep-disorder:obstructive-sleep-apnea"]},
+    {"kind":"tag","id":1955,"name":"aneuploidy screening","weight":1,"note":"tag","also":["health:medical-genetics:aneuploidy-screening"]},
+    {
+      "kind": "tag",
+      "id": 1956,
+      "name": "noninvasive prenatal testing",
+      "weight": 1,
+      "note": "tag",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnostic-techniques:noninvasive-prenatal-testing"]
+    },
+    {"kind":"tag","id":1957,"name":"cell free dna","weight":1,"note":"tag","also":["health:genomics:cell-free-dna"]},
+    {"kind":"tag","id":1958,"name":"trisomy 21","weight":1,"note":"tag","also":["health:diseases:genetic-disorder:trisomy-21"]},
+    {"kind":"tag","id":2026,"name":"down syndrome","weight":1,"note":"tag","also":["health:genetics:chromosomal-abnormalities:down-syndrome"]},
+    {"kind":"tag","id":2036,"name":"language intervention","weight":1,"note":"tag","also":["health:pediatrics:child-development:language-intervention"]},
+    {"kind":"tag","id":2066,"name":"trisomy 21","weight":1,"note":"tag","also":["health:diseases:neurodevelopmental-disorder:trisomy-21"]},
+    {"kind":"tag","id":2079,"name":"non invasive ventilation","weight":1,"note":"tag","also":["health:therapies:mechanical-ventilation:non-invasive-ventilation"]},
+    {"kind":"tag","id":2080,"name":"obstructive sleep apnea","weight":2,"note":"tag","also":["health:diseases:respiratory-disorder:obstructive-sleep-apnea"]},
+    {"kind":"tag","id":2081,"name":"child chronic illness management","weight":1,"note":"tag","also":["health:family:parenting:child-chronic-illness-management"]},
+    {"kind":"tag","id":2109,"name":"polysomnography","weight":1,"note":"tag","also":["health:medicine:diagnostic-procedure:polysomnography"]},
+    {"kind":"tag","id":2123,"name":"trisomy 21","weight":1,"note":"tag","also":["health:genetics:gene-variation:trisomy-21"]},
+    {"kind":"tag","id":2197,"name":"fragile x syndrome","weight":1,"note":"tag","also":["health:diseases:genetic-disorder:fragile-x-syndrome"]},
+    {
+      "kind": "tag",
+      "id": 2198,
+      "name": "trinucleotide repeat expansion",
+      "weight": 1,
+      "note": "tag",
+      "also": ["health:diseases:genetic-disorder:trinucleotide-repeat-expansion"]
+    },
+    {"kind":"tag","id":2199,"name":"molecular genetic assay","weight":1,"note":"tag","also":["health:diagnostics:genetic-testing:molecular-genetic-assay"]},
+    {
+      "kind": "tag",
+      "id": 2217,
+      "name": "clinical trials as topic",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:clinical-studies-as-topic:clinical-trials-as-topic"]
+    },
+    {
+      "kind": "tag",
+      "id": 2283,
+      "name": "noninvasive prenatal testing",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:genetic-techniques:genetic-testing:noninvasive-prenatal-testing"]
+    },
+    {
+      "kind": "tag",
+      "id": 2322,
+      "name": "noninvasive ventilation",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:airway-management:respiration-artificial:noninvasive-ventilation"]
+    },
+    {
+      "kind": "tag",
+      "id": 2323,
+      "name": "interviews as topic",
+      "weight": 1,
+      "note": "MeSH",
+      "also": ["analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:data-collection:interviews-as-topic"]
+    }
+  ]
+}

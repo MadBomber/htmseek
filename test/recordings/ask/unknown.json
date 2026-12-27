@@ -1,0 +1,434 @@
+{
+  "request": {"method":"POST","path":"/api/ask","sent":{"question":"Who won the cup?"}},
+  "status": 200,
+  "type": "text/event-stream",
+  "body": {
+    "analyst": [{"event":"robot","data":{"at":"<varies>","robot":"analyst","state":"skipped","seconds":"<varies>","tokens_in":0,"tokens_out":0}}],
+    "cataloguer": [
+      {"event":"robot","data":{"at":"<varies>","robot":"cataloguer","state":"working"}},
+      {"event":"robot","data":{"at":"<varies>","robot":"cataloguer","state":"done","seconds":"<varies>","tokens_in":100,"tokens_out":10}}
+    ],
+    "everybody": [
+      {
+        "event": "start",
+        "data": {
+          "at": "<varies>",
+          "id": "<page>",
+          "question": "Who won the cup?",
+          "parent": null,
+          "model": "fake",
+          "members": ["planner","librarian","cataloguer","analyst","writer","skeptic"]
+        }
+      },
+      {"event":"plan","data":{"at":"<varies>","question":"Who won the cup?","searches":["cup"],"names":[],"chart":false}},
+      {
+        "event": "evidence",
+        "data": {
+          "at": "<varies>",
+          "items": [
+            {
+              "id": 203,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 203,
+              "title": "The impact of a 12-month randomized exercise intervention on cognitive function and brain volume in adults with down syndrome",
+              "year": 2026,
+              "journal": "Disability and health journal",
+              "pmid": "42532804",
+              "sentence": "BACKGROUND: Adults with Down syndrome (DS) have a high risk for Alzheimer's disease (AD)."
+            },
+            {
+              "id": 3558,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 3558,
+              "title": "Changes in cognitive function after a 12-week exercise intervention in adults with Down syndrome",
+              "year": 2018,
+              "journal": "Disability and health journal",
+              "pmid": "29501470",
+              "sentence": "BACKGROUND: Between 250,000 and 400,000 individuals in the United States are diagnosed with Down syndrome (DS)."
+            },
+            {
+              "id": 1568,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 1568,
+              "title": "The effect of a telehealth exercise intervention on balance in adults with Down syndrome",
+              "year": 2022,
+              "journal": "Journal of applied research in intellectual disabilities : JARID",
+              "pmid": "36585748",
+              "sentence": "BACKGROUND: People with Down syndrome often present with balance deficits, which compromise safety during daily activity."
+            },
+            {
+              "id": 5237,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 5237,
+              "title": "A study protocol of a randomised controlled trial to investigate if a community based strength training programme improves work task performance in young adults with Down syndrome",
+              "year": 2010,
+              "journal": "BMC pediatrics",
+              "pmid": "20334692",
+              "sentence": "BACKGROUND: Muscle strength is important for young people with Down syndrome as they make the transition to adulthood, because their workplace activities typically emphasise physical rather than cognitive skills."
+            },
+            {
+              "id": 460,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 460,
+              "title": "Outcomes of an Exercise Intervention in Adults With Down Syndrome and Congenital Heart Disease: A Secondary Analysis",
+              "year": 2026,
+              "journal": "Journal of intellectual disability research : JIDR",
+              "pmid": "41633577",
+              "sentence": "BACKGROUND: Adults with Down syndrome (DS) are less physically active than those without DS."
+            },
+            {
+              "id": 4661,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 4661,
+              "title": "Resistance circuit training reduced inflammatory cytokines in a cohort of male adults with Down syndrome",
+              "year": 2013,
+              "journal": "Medical science monitor : international medical journal of experimental and clinical research",
+              "pmid": "24196521",
+              "sentence": "BACKGROUND: It is widely accepted that muscle strength plays a key role on functional tasks of daily living and employability in individuals with Down syndrome (DS)."
+            },
+            {
+              "id": 2344,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 2344,
+              "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+              "year": 2021,
+              "journal": "Oxidative medicine and cellular longevity",
+              "pmid": "33532037",
+              "sentence": "Previous studies have found aerobic training improved oxidative damage in people with Down syndrome (DS)."
+            },
+            {
+              "id": 5202,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 5202,
+              "title": "A student-led progressive resistance training program increases lower limb muscle strength in adolescents with Down syndrome: a randomised controlled trial",
+              "year": 2010,
+              "journal": "Journal of physiotherapy",
+              "pmid": "20795925",
+              "sentence": "QUESTION: Does progressive resistance training improve muscle strength and physical function in adolescents with Down syndrome?"
+            },
+            {
+              "id": 4888,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 4888,
+              "title": "A 21-week bone deposition promoting exercise programme increases bone mass in young people with Down syndrome",
+              "year": 2012,
+              "journal": "Developmental medicine and child neurology",
+              "pmid": "22409634",
+              "sentence": "AIM: To determine whether the bone mass of young people with Down syndrome may increase, following a 21-week conditioning training programme including plyometric jumps."
+            },
+            {
+              "id": 2130,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 2130,
+              "title": "Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome",
+              "year": 2021,
+              "journal": "International journal of environmental research and public health",
+              "pmid": "34501582",
+              "sentence": "Recent studies have emphasized that regular exercise should be encouraged as a key part of care and support for people with Down syndrome (DS)."
+            }
+          ]
+        }
+      },
+      {
+        "event": "answer",
+        "data": {
+          "at": "<varies>",
+          "blocks": [
+            {
+              "type": "p",
+              "claims": [{"number":0,"text":"The memory does not answer this.","cites":[],"charts":[],"verdict":null,"why":null,"status":"inferred","was":null,"quotes":{}}]
+            }
+          ],
+          "removed": [],
+          "dropped": [],
+          "sources": [],
+          "numbers": {},
+          "article_ids": [],
+          "counts": {"stated":0,"supported":0,"corrected":0,"partly":0,"unchecked":0,"removed":0},
+          "unknown": true,
+          "final": false
+        }
+      },
+      {
+        "event": "answer",
+        "data": {
+          "at": "<varies>",
+          "blocks": [
+            {
+              "type": "p",
+              "claims": [{"number":0,"text":"The memory does not answer this.","cites":[],"charts":[],"verdict":null,"why":null,"status":"inferred","was":null,"quotes":{}}]
+            }
+          ],
+          "removed": [],
+          "dropped": [],
+          "sources": [],
+          "numbers": {},
+          "article_ids": [],
+          "counts": {"stated":0,"supported":0,"corrected":0,"partly":0,"unchecked":0,"removed":0},
+          "unknown": true,
+          "final": false
+        }
+      },
+      {
+        "event": "answer",
+        "data": {
+          "at": "<varies>",
+          "blocks": [
+            {
+              "type": "p",
+              "claims": [{"number":0,"text":"The memory does not answer this.","cites":[],"charts":[],"verdict":null,"why":null,"status":"inferred","was":null,"quotes":{}}]
+            }
+          ],
+          "removed": [],
+          "dropped": [],
+          "sources": [],
+          "numbers": {},
+          "article_ids": [],
+          "counts": {"stated":0,"supported":0,"corrected":0,"partly":0,"unchecked":0,"removed":0},
+          "unknown": true,
+          "final": false
+        }
+      },
+      {
+        "event": "answer",
+        "data": {
+          "at": "<varies>",
+          "blocks": [
+            {
+              "type": "p",
+              "claims": [{"number":0,"text":"The memory does not answer this.","cites":[],"charts":[],"verdict":null,"why":null,"status":"inferred","was":null,"quotes":{}}]
+            }
+          ],
+          "removed": [],
+          "dropped": [],
+          "sources": [],
+          "numbers": {},
+          "article_ids": [],
+          "counts": {"stated":0,"supported":0,"corrected":0,"partly":0,"unchecked":0,"removed":0},
+          "unknown": true,
+          "final": true
+        }
+      },
+      {
+        "event": "page",
+        "data": {
+          "at": "2027-01-01T12:00:00+00:00",
+          "id": "<page>",
+          "question": "Who won the cup?",
+          "asked": "Who won the cup?",
+          "parent": null,
+          "seconds": "<varies>",
+          "state": "unknown",
+          "message": null,
+          "model": "fake",
+          "plan": {"question":"Who won the cup?","searches":["cup"],"names":[],"chart":false},
+          "charts": [],
+          "answer": {
+            "blocks": [
+              {
+                "type": "p",
+                "claims": [{"number":0,"text":"The memory does not answer this.","cites":[],"charts":[],"verdict":null,"why":null,"status":"inferred","was":null,"quotes":{}}]
+              }
+            ],
+            "removed": [],
+            "dropped": [],
+            "sources": [],
+            "numbers": {},
+            "article_ids": [],
+            "counts": {"stated":0,"supported":0,"corrected":0,"partly":0,"unchecked":0,"removed":0},
+            "unknown": true
+          },
+          "markdown": "# Who won the cup?\n\nThe memory does not answer this.",
+          "evidence": [
+            {
+              "id": 203,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 203,
+              "title": "The impact of a 12-month randomized exercise intervention on cognitive function and brain volume in adults with down syndrome",
+              "year": 2026,
+              "journal": "Disability and health journal",
+              "pmid": "42532804",
+              "sentence": "BACKGROUND: Adults with Down syndrome (DS) have a high risk for Alzheimer's disease (AD).",
+              "cited": false
+            },
+            {
+              "id": 3558,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 3558,
+              "title": "Changes in cognitive function after a 12-week exercise intervention in adults with Down syndrome",
+              "year": 2018,
+              "journal": "Disability and health journal",
+              "pmid": "29501470",
+              "sentence": "BACKGROUND: Between 250,000 and 400,000 individuals in the United States are diagnosed with Down syndrome (DS).",
+              "cited": false
+            },
+            {
+              "id": 1568,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 1568,
+              "title": "The effect of a telehealth exercise intervention on balance in adults with Down syndrome",
+              "year": 2022,
+              "journal": "Journal of applied research in intellectual disabilities : JARID",
+              "pmid": "36585748",
+              "sentence": "BACKGROUND: People with Down syndrome often present with balance deficits, which compromise safety during daily activity.",
+              "cited": false
+            },
+            {
+              "id": 5237,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 5237,
+              "title": "A study protocol of a randomised controlled trial to investigate if a community based strength training programme improves work task performance in young adults with Down syndrome",
+              "year": 2010,
+              "journal": "BMC pediatrics",
+              "pmid": "20334692",
+              "sentence": "BACKGROUND: Muscle strength is important for young people with Down syndrome as they make the transition to adulthood, because their workplace activities typically emphasise physical rather than cognitive skills.",
+              "cited": false
+            },
+            {
+              "id": 460,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 460,
+              "title": "Outcomes of an Exercise Intervention in Adults With Down Syndrome and Congenital Heart Disease: A Secondary Analysis",
+              "year": 2026,
+              "journal": "Journal of intellectual disability research : JIDR",
+              "pmid": "41633577",
+              "sentence": "BACKGROUND: Adults with Down syndrome (DS) are less physically active than those without DS.",
+              "cited": false
+            },
+            {
+              "id": 4661,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 4661,
+              "title": "Resistance circuit training reduced inflammatory cytokines in a cohort of male adults with Down syndrome",
+              "year": 2013,
+              "journal": "Medical science monitor : international medical journal of experimental and clinical research",
+              "pmid": "24196521",
+              "sentence": "BACKGROUND: It is widely accepted that muscle strength plays a key role on functional tasks of daily living and employability in individuals with Down syndrome (DS).",
+              "cited": false
+            },
+            {
+              "id": 2344,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 2344,
+              "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+              "year": 2021,
+              "journal": "Oxidative medicine and cellular longevity",
+              "pmid": "33532037",
+              "sentence": "Previous studies have found aerobic training improved oxidative damage in people with Down syndrome (DS).",
+              "cited": false
+            },
+            {
+              "id": 5202,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 5202,
+              "title": "A student-led progressive resistance training program increases lower limb muscle strength in adolescents with Down syndrome: a randomised controlled trial",
+              "year": 2010,
+              "journal": "Journal of physiotherapy",
+              "pmid": "20795925",
+              "sentence": "QUESTION: Does progressive resistance training improve muscle strength and physical function in adolescents with Down syndrome?",
+              "cited": false
+            },
+            {
+              "id": 4888,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 4888,
+              "title": "A 21-week bone deposition promoting exercise programme increases bone mass in young people with Down syndrome",
+              "year": 2012,
+              "journal": "Developmental medicine and child neurology",
+              "pmid": "22409634",
+              "sentence": "AIM: To determine whether the bone mass of young people with Down syndrome may increase, following a 21-week conditioning training programme including plyometric jumps.",
+              "cited": false
+            },
+            {
+              "id": 2130,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 2130,
+              "title": "Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome",
+              "year": 2021,
+              "journal": "International journal of environmental research and public health",
+              "pmid": "34501582",
+              "sentence": "Recent studies have emphasized that regular exercise should be encouraged as a key part of care and support for people with Down syndrome (DS).",
+              "cited": false
+            }
+          ],
+          "earlier": [],
+          "crew": [
+            {"robot":"planner","state":"done","seconds":"<varies>","tokens_in":100,"tokens_out":10},
+            {"robot":"analyst","state":"skipped","seconds":"<varies>","tokens_in":0,"tokens_out":0},
+            {"robot":"librarian","state":"done","seconds":"<varies>","tokens_in":100,"tokens_out":10},
+            {"robot":"cataloguer","state":"done","seconds":"<varies>","tokens_in":100,"tokens_out":10},
+            {"robot":"writer","state":"done","seconds":"<varies>","tokens_in":200,"tokens_out":20},
+            {"robot":"skeptic","state":"skipped","seconds":"<varies>","tokens_in":0,"tokens_out":0}
+          ],
+          "steps": [
+            ["tool",{"robot":"planner","tool":"plan","says":"Makes a plan"}],
+            ["tool_result",{"robot":"planner","tool":"plan","ok":true,"says":"1 search, no chart needed."}],
+            ["tool",{"robot":"librarian","tool":"kept_answers","says":"Looks through the answers you kept"}],
+            ["tool_result",{"robot":"librarian","tool":"kept_answers","ok":true,"says":"No answer that was kept is about this."}],
+            ["tool",{"robot":"librarian","tool":"search_memory","says":"Searches for “cup”"}],
+            ["tool_result",{"robot":"librarian","tool":"search_memory","ok":true,"says":"Found 10 memories, all new."}],
+            ["tool",{"robot":"librarian","tool":"shelve","says":"Chooses what the writer reads"}],
+            ["tool_result",{"robot":"librarian","tool":"shelve","ok":true,"says":"Put 3 memories on the writer’s desk."}]
+          ],
+          "run_id": null
+        }
+      },
+      {"event":"done","data":{}}
+    ],
+    "librarian": [
+      {"event":"robot","data":{"at":"<varies>","robot":"librarian","state":"working"}},
+      {"event":"tool","data":{"at":"<varies>","robot":"librarian","tool":"kept_answers","says":"Looks through the answers you kept"}},
+      {"event":"tool_result","data":{"at":"<varies>","robot":"librarian","tool":"kept_answers","ok":true,"says":"No answer that was kept is about this."}},
+      {"event":"tool","data":{"at":"<varies>","robot":"librarian","tool":"search_memory","says":"Searches for “cup”"}},
+      {"event":"tool_result","data":{"at":"<varies>","robot":"librarian","tool":"search_memory","ok":true,"says":"Found 10 memories, all new."}},
+      {"event":"robot","data":{"at":"<varies>","robot":"librarian","state":"working"}},
+      {"event":"tool","data":{"at":"<varies>","robot":"librarian","tool":"shelve","says":"Chooses what the writer reads"}},
+      {"event":"tool_result","data":{"at":"<varies>","robot":"librarian","tool":"shelve","ok":true,"says":"Put 3 memories on the writer’s desk."}},
+      {"event":"robot","data":{"at":"<varies>","robot":"librarian","state":"done","seconds":"<varies>","tokens_in":100,"tokens_out":10}}
+    ],
+    "planner": [
+      {"event":"robot","data":{"at":"<varies>","robot":"planner","state":"working"}},
+      {"event":"tool","data":{"at":"<varies>","robot":"planner","tool":"plan","says":"Makes a plan"}},
+      {"event":"tool_result","data":{"at":"<varies>","robot":"planner","tool":"plan","ok":true,"says":"1 search, no chart needed."}},
+      {"event":"robot","data":{"at":"<varies>","robot":"planner","state":"done","seconds":"<varies>","tokens_in":100,"tokens_out":10}}
+    ],
+    "skeptic": [{"event":"robot","data":{"at":"<varies>","robot":"skeptic","state":"skipped","seconds":"<varies>","tokens_in":0,"tokens_out":0}}],
+    "writer": [
+      {"event":"robot","data":{"at":"<varies>","robot":"writer","state":"working"}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"The "}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"memory "}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"does "}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"not "}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"answer "}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"this."}},
+      {"event":"robot","data":{"at":"<varies>","robot":"writer","state":"working"}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"The "}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"memory "}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"does "}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"not "}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"answer "}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"this."}},
+      {"event":"robot","data":{"at":"<varies>","robot":"writer","state":"done","seconds":"<varies>","tokens_in":200,"tokens_out":20}}
+    ]
+  }
+}

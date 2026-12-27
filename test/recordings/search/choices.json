@@ -1,0 +1,85 @@
+{
+  "request": {"method":"GET","path":"/api/search/choices"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "entity_types": [["disease",58],["chemical",40],["anatomy",33],["biological_process",33],["variant",15],["cell_type",6],["gene",5],["species",2]],
+    "branches": [
+      {
+        "path": "analytical-diagnostic-and-therapeutic-techniques-and-equipment",
+        "label": "Analytical diagnostic and therapeutic techniques and equipment",
+        "level": 1,
+        "articles": 39
+      },
+      {"path":"analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis","label":"Diagnosis","level":2,"articles":24},
+      {"path":"analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques","label":"Investigative Techniques","level":2,"articles":29},
+      {
+        "path": "analytical-diagnostic-and-therapeutic-techniques-and-equipment:surgical-procedures-operative",
+        "label": "Surgical Procedures, Operative",
+        "level": 2,
+        "articles": 3
+      },
+      {"path":"analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics","label":"Therapeutics","level":2,"articles":23},
+      {"path":"anatomy","label":"Anatomy","level":1,"articles":14},
+      {"path":"anatomy:body-regions","label":"Body Regions","level":2,"articles":6},
+      {"path":"anatomy:cells","label":"Cells","level":2,"articles":4},
+      {"path":"anatomy:musculoskeletal-system","label":"Musculoskeletal System","level":2,"articles":5},
+      {"path":"anthropology-education-sociology-and-social-phenomena","label":"Anthropology education sociology and social phenomena","level":1,"articles":10},
+      {"path":"anthropology-education-sociology-and-social-phenomena:human-activities","label":"Human Activities","level":2,"articles":9},
+      {"path":"chemicals-and-drugs","label":"Chemicals and drugs","level":1,"articles":17},
+      {"path":"chemicals-and-drugs:amino-acids-peptides-and-proteins","label":"Amino Acids, Peptides, and Proteins","level":2,"articles":5},
+      {"path":"chemicals-and-drugs:biological-factors","label":"Biological Factors","level":2,"articles":7},
+      {"path":"chemicals-and-drugs:carbohydrates","label":"Carbohydrates","level":2,"articles":4},
+      {"path":"chemicals-and-drugs:chemical-actions-and-uses","label":"Chemical Actions and Uses","level":2,"articles":3},
+      {"path":"chemicals-and-drugs:nucleic-acids-nucleotides-and-nucleosides","label":"Nucleic Acids, Nucleotides, and Nucleosides","level":2,"articles":7},
+      {"path":"chemicals-and-drugs:polycyclic-compounds","label":"Polycyclic Compounds","level":2,"articles":6},
+      {"path":"disciplines-and-occupations","label":"Disciplines and occupations","level":1,"articles":3},
+      {"path":"diseases","label":"Diseases","level":1,"articles":39},
+      {
+        "path": "diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities",
+        "label": "Congenital, Hereditary, and Neonatal Diseases and Abnormalities",
+        "level": 2,
+        "articles": 34
+      },
+      {"path":"diseases:hemic-and-lymphatic-diseases","label":"Hemic and Lymphatic Diseases","level":2,"articles":3},
+      {"path":"diseases:infections","label":"Infections","level":2,"articles":3},
+      {"path":"diseases:musculoskeletal-diseases","label":"Musculoskeletal Diseases","level":2,"articles":5},
+      {"path":"diseases:neoplasms","label":"Neoplasms","level":2,"articles":11},
+      {"path":"diseases:pathological-conditions-signs-and-symptoms","label":"Pathological Conditions, Signs and Symptoms","level":2,"articles":5},
+      {"path":"diseases:respiratory-tract-diseases","label":"Respiratory Tract Diseases","level":2,"articles":3},
+      {"path":"geographicals","label":"Geographicals","level":1,"articles":4},
+      {"path":"geographicals:geographic-locations","label":"Geographic Locations","level":2,"articles":4},
+      {"path":"health-care","label":"Health care","level":1,"articles":9},
+      {"path":"health-care:health-care-quality-access-and-evaluation","label":"Health Care Quality, Access, and Evaluation","level":2,"articles":3},
+      {"path":"health-care:health-services-administration","label":"Health Services Administration","level":2,"articles":4},
+      {"path":"health-care:population-characteristics","label":"Population Characteristics","level":2,"articles":3},
+      {"path":"named-groups","label":"Named groups","level":1,"articles":25},
+      {"path":"named-groups:persons","label":"Persons","level":2,"articles":25},
+      {"path":"phenomena-and-processes","label":"Phenomena and processes","level":1,"articles":26},
+      {"path":"phenomena-and-processes:genetic-phenomena","label":"Genetic Phenomena","level":2,"articles":5},
+      {"path":"phenomena-and-processes:mathematical-concepts","label":"Mathematical Concepts","level":2,"articles":4},
+      {"path":"phenomena-and-processes:metabolism","label":"Metabolism","level":2,"articles":5},
+      {
+        "path": "phenomena-and-processes:musculoskeletal-and-neural-physiological-phenomena",
+        "label": "Musculoskeletal and Neural Physiological Phenomena",
+        "level": 2,
+        "articles": 11
+      },
+      {"path":"phenomena-and-processes:physical-phenomena","label":"Physical Phenomena","level":2,"articles":3},
+      {
+        "path": "phenomena-and-processes:reproductive-and-urinary-physiological-phenomena",
+        "label": "Reproductive and Urinary Physiological Phenomena",
+        "level": 2,
+        "articles": 9
+      },
+      {"path":"psychiatry-and-psychology","label":"Psychiatry and psychology","level":1,"articles":10},
+      {"path":"psychiatry-and-psychology:behavior-and-behavior-mechanisms","label":"Behavior and Behavior Mechanisms","level":2,"articles":8},
+      {"path":"psychiatry-and-psychology:behavioral-disciplines-and-activities","label":"Behavioral Disciplines and Activities","level":2,"articles":4},
+      {"path":"psychiatry-and-psychology:psychological-phenomena","label":"Psychological Phenomena","level":2,"articles":4}
+    ],
+    "entities": ["Down syndrome","trisomy 21","myeloid leukemia of Down syndrome","obstructive sleep apnea","acute myeloid leukemia","aneuploidy","cytarabine","hip","patellofemoral pain syndrome","etoposide","intellectual disability","knee extensor","pregnancy-associated plasma protein-A","Alzheimer's disease","CPX-351","GATA1","alpha-fetoprotein","amniocentesis","cell-free DNA","circuit resistance training","daunorubicin","fetal nuchal translucency","free beta-human chorionic gonadotropin","hamstrings","hip abductor muscles","human chorionic gonadotropin","knee","leukemia","leukemic blast","lower limb","maternal serum","myeloid leukemia","resistance training","trisomy 13","trisomy 18","trisomy 8","unconjugated estriol","Adiponectin","Apnea","Autism Spectrum Disorder","Bacterial Infections","C reactive protein","CGG repeat expansion","Cardiovascular disease","Cellulitis","Chorionic Gonadotropin, beta Subunit, Human","Chorionic Villi","DLK1","FMR1","Fenretinide","GATA1s","GATA1s-DLK1 axis","Gram-Negative Bacteria","Gram-negative bacteremia","Hyperactivity","Immunoglobulin A","Interleukin-6","Invasive Fungal Infections","Leptin","Leukemia, Megakaryoblastic, Acute","Monocytes","Mycoses","Myeloid leukemia in children with Down syndrome","Myelosuppression","Neutropenia","Neutrophils","Non-positional Obstructive Sleep Apnea","Positional Obstructive Sleep Apnea","Seizures","Snoring","TNF-a","Testosterone","Thioguanine","X-Linked Intellectual Disability","acute lymphocytic leukemia","aerobic training","amniocyte","ankle","antioxidant defence system","ascites","ascorbate","ataxia","atomoxetine","atomoxetine-oxybutynin (ato-oxy)","autonomic dysfunction","autonomic regulation of blood flow","balanced translocation","blast cell","blood flow restriction","bone deposition","bone marrow","bone mass","brain","calf","carbonyl groups","central nervous system","chemotherapy","childhood acute lymphoblastic leukemia","chronic inflammation","congenital heart disease","cortisol","creatine kinase","crown-rump length","cutaneous infections","deletion","developmental delay","dexamethasone","duplication","erythrocyte","fatigue","femoral artery","femoral blood flow","fetal chromosomal aneuploidy","fetal chromosome analysis","fetal liver","fetal liver hematopoiesis","foot core training","fragile X syndrome","gain of chromosome 8","glutathione reductase","grey matter","high white blood cell count","high-dose cytarabine","hip extensor muscles","hip external rotators","hip muscle","hip posterolateral stabilizers","hip-knee strengthening","hippocampus","hydrops fetalis","idarubicin","iliotibial band","inflammatory cytokine","inhibin A","insulin resistance","invasive aspergillosis","invasive prenatal testing","irritability","knee joint","knee pain","lactate dehydrogenase","lateral retinacula","lean mass","lineage skewing","lipid oxidation","liver dysfunction","lower limb dynamic exercise","lower limb exercise","lumbar spine","malondialdehyde","maternal blood","metabolic syndrome","minimal residual disease","miscarriage","monocytopenia","mucosal immunity","mucositis","muscle damage","muscle weakness","muscular hypotonia","myelodysplastic syndrome","myoglobin","neuromuscular electrical stimulation","non-invasive ventilation","nuchal translucency measurement","obesity","oxidative damage","oxidative stress","oxybutynin","pain","patellofemoral joint","pregnancy-associated protein A","premature ovarian insufficiency","prenatal diagnosis","quadriceps","redox imbalance","reduced glutathione","sleep architecture","systemic inflammation","transient leukemia","transient myeloproliferative disorder","tremor","trinucleotide repeat disorder","triploidy","trisomy","truncating GATA1 mutation","ultrasound","unbalanced rearrangement","vasomotor control","viridans group streptococci","α-tocopherol","β-human chorionic gonadotropin"],
+    "rerank": {"on":true,"scorer":false,"bound":0.1},
+    "embedding": "text-embedding-nomic-embed-text-v1.5",
+    "tag_model": "qwen4-35b-a3b-mlx"
+  }
+}

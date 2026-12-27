@@ -1,0 +1,87 @@
+{
+  "request": {"method":"GET","path":"/api/knowledge/edge?object=340&predicate=has_phenotype&subject=12"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "subject": {
+      "id": 12,
+      "name": "Down syndrome",
+      "type": "disease",
+      "articles": 35,
+      "article_ids": [203,460,552,684,1424,1568,2130,2344,3488,3558,3901,3924,4275,4542,4608,4661,4716,4775,4888,4906,4978,5202,5237,5310,5453,5603,5626,5876,5978,6757,7325,9049,9319,9570,10074],
+      "degree": 11,
+      "community": 26,
+      "betweenness": 166.83
+    },
+    "object": {"id":340,"name":"obstructive sleep apnea","type":"disease","articles":5,"article_ids":[1424,7325,9049,9319,9570],"degree":1,"community":26,"betweenness":0.0},
+    "predicate": "has_phenotype",
+    "negated": false,
+    "articles": [1424,9049,9319,9570],
+    "sentences": [
+      {
+        "proposition": 1425,
+        "article": 1424,
+        "text": "The combination of atomoxetine and oxybutynin was evaluated as a treatment for obstructive sleep apnea in children with Down syndrome.",
+        "subject": {"surface":"Down syndrome","at":120},
+        "object": {"surface":"obstructive sleep apnea","at":79},
+        "negated": false
+      },
+      {
+        "proposition": 9051,
+        "article": 9049,
+        "text": "Non-invasive ventilation (NIV) is described as the standard of care treatment for Obstructive Sleep Apnea Syndrome (OSAS) in children with Down Syndrome (DS).",
+        "subject": {"surface":"Down Syndrome (DS)","at":139},
+        "object": {"surface":"Obstructive Sleep Apnea Syndrome (OSAS)","at":82},
+        "negated": false
+      },
+      {
+        "proposition": 9054,
+        "article": 9049,
+        "text": "Semi-structured interviews were completed with 18 parents of children with Down syndrome and obstructive sleep apnea syndrome treated with non-invasive ventilation.",
+        "subject": {"surface":"Down syndrome","at":75},
+        "object": {"surface":"obstructive sleep apnea syndrome","at":93},
+        "negated": false
+      },
+      {
+        "proposition": 9322,
+        "article": 9319,
+        "text": "Children with Down syndrome are at increased risk of having obstructive sleep apnea in general.",
+        "subject": {"surface":"Down syndrome","at":14},
+        "object": {"surface":"obstructive sleep apnea","at":60},
+        "negated": false
+      },
+      {
+        "proposition": 9323,
+        "article": 9319,
+        "text": "Children with Down syndrome are at increased risk of positional obstructive sleep apnea in particular.",
+        "subject": {"surface":"Down syndrome","at":14},
+        "object": {"surface":"obstructive sleep apnea","at":64},
+        "negated": false
+      },
+      {
+        "proposition": 9325,
+        "article": 9319,
+        "text": "The study aimed to determine the prevalence of POSA in children with Down syndrome who have OSA.",
+        "subject": {"surface":"Down syndrome","at":69},
+        "object": {"surface":"OSA","at":92},
+        "negated": false
+      },
+      {
+        "proposition": 9571,
+        "article": 9570,
+        "text": "The Respire-21 study examined the long-term benefits of early obstructive sleep apnea treatment in infants with Down syndrome.",
+        "subject": {"surface":"Down syndrome","at":112},
+        "object": {"surface":"obstructive sleep apnea","at":62},
+        "negated": false
+      },
+      {
+        "proposition": 9595,
+        "article": 9570,
+        "text": "Early diagnosis and treatment of OSA in infants with Down syndrome is associated with significant improvement of neurocognitive outcomes and behavior at 36 months of age compared with no systematic evaluation of OSA.",
+        "subject": {"surface":"Down syndrome","at":53},
+        "object": {"surface":"OSA","at":33},
+        "negated": false
+      }
+    ]
+  }
+}

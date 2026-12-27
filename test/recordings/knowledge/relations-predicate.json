@@ -1,0 +1,49 @@
+{
+  "request": {"method":"GET","path":"/api/knowledge/relations?predicate=treats&limit=2000"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "relations": [
+      {
+        "subject": 128,
+        "predicate": "treats",
+        "object": 127,
+        "evidence": 1,
+        "propositions": [557,560,561],
+        "articles": [552],
+        "negated": false,
+        "subject_name": "cytarabine",
+        "subject_type": "chemical",
+        "object_name": "myeloid leukemia of Down syndrome",
+        "object_type": "disease"
+      },
+      {
+        "subject": 128,
+        "predicate": "treats",
+        "object": 12,
+        "evidence": 1,
+        "propositions": [560,561],
+        "articles": [552],
+        "negated": false,
+        "subject_name": "cytarabine",
+        "subject_type": "chemical",
+        "object_name": "Down syndrome",
+        "object_type": "disease"
+      },
+      {
+        "subject": 128,
+        "predicate": "treats",
+        "object": 480,
+        "evidence": 1,
+        "propositions": [3493],
+        "articles": [3488],
+        "negated": false,
+        "subject_name": "cytarabine",
+        "subject_type": "chemical",
+        "object_name": "Myeloid leukemia in children with Down syndrome",
+        "object_type": "disease"
+      }
+    ],
+    "total": 3
+  }
+}

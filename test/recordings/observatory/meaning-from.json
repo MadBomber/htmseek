@@ -1,0 +1,272 @@
+{
+  "request": {"method":"GET","path":"/api/observatory/meaning?from=2015"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "map": {
+      "points": [
+        {
+          "article": 203,
+          "title": "The impact of a 12-month randomized exercise intervention on cognitive function and brain volume in adults with down syndrome",
+          "year": 2026,
+          "journal": "Disability and health journal",
+          "topic": 3,
+          "x": "<varies>",
+          "y": "<varies>"
+        },
+        {
+          "article": 392,
+          "title": "Effects of foot core training combined with hip and knee strengthening on patients with patellofemoral pain: a randomized controlled trial",
+          "year": 2026,
+          "journal": "BMC musculoskeletal disorders",
+          "topic": 5,
+          "x": "<varies>",
+          "y": "<varies>"
+        },
+        {
+          "article": 460,
+          "title": "Outcomes of an Exercise Intervention in Adults With Down Syndrome and Congenital Heart Disease: A Secondary Analysis",
+          "year": 2026,
+          "journal": "Journal of intellectual disability research : JIDR",
+          "topic": 3,
+          "x": "<varies>",
+          "y": "<varies>"
+        },
+        {
+          "article": 552,
+          "title": "CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial",
+          "year": 2025,
+          "journal": "Blood",
+          "topic": 0,
+          "x": "<varies>",
+          "y": "<varies>"
+        },
+        {
+          "article": 598,
+          "title": "Efficacy of adding manual therapy to hip and knee exercises in patients with patellofemoral pain syndrome: a double-blinded randomized controlled clinical trial",
+          "year": 2025,
+          "journal": "Scientific reports",
+          "topic": 5,
+          "x": "<varies>",
+          "y": "<varies>"
+        },
+        {
+          "article": 684,
+          "title": "Blunted exercise hyperemic response to lower limb exercise in individuals with Down syndrome",
+          "year": 2025,
+          "journal": "American journal of physiology. Heart and circulatory physiology",
+          "topic": 3,
+          "x": "<varies>",
+          "y": "<varies>"
+        },
+        {
+          "article": 1424,
+          "title": "The combination of atomoxetine and oxybutynin for the treatment of obstructive sleep apnea in children with Down syndrome",
+          "year": 2023,
+          "journal": "Journal of clinical sleep medicine : JCSM : official publication of the American Academy of Sleep Medicine",
+          "topic": 4,
+          "x": "<varies>",
+          "y": "<varies>"
+        },
+        {
+          "article": 1535,
+          "title": "Electromyostimulation With Blood Flow Restriction for Patellofemoral Pain Syndrome in Active Duty Military Personnel: A Randomized Controlled Trial",
+          "year": 2023,
+          "journal": "Military medicine",
+          "topic": 5,
+          "x": "<varies>",
+          "y": "<varies>"
+        },
+        {
+          "article": 1568,
+          "title": "The effect of a telehealth exercise intervention on balance in adults with Down syndrome",
+          "year": 2022,
+          "journal": "Journal of applied research in intellectual disabilities : JARID",
+          "topic": 3,
+          "x": "<varies>",
+          "y": "<varies>"
+        },
+        {
+          "article": 2130,
+          "title": "Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome",
+          "year": 2021,
+          "journal": "International journal of environmental research and public health",
+          "topic": 1,
+          "x": "<varies>",
+          "y": "<varies>"
+        },
+        {
+          "article": 2344,
+          "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+          "year": 2021,
+          "journal": "Oxidative medicine and cellular longevity",
+          "topic": 1,
+          "x": "<varies>",
+          "y": "<varies>"
+        },
+        {
+          "article": 3390,
+          "title": "Effect of Cell-Free DNA Screening vs Direct Invasive Diagnosis on Miscarriage Rates in Women With Pregnancies at High Risk of Trisomy 21: A Randomized Clinical Trial",
+          "year": 2018,
+          "journal": "JAMA",
+          "topic": 2,
+          "x": "<varies>",
+          "y": "<varies>"
+        },
+        {
+          "article": 3488,
+          "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
+          "year": 2018,
+          "journal": "Blood advances",
+          "topic": 0,
+          "x": "<varies>",
+          "y": "<varies>"
+        },
+        {
+          "article": 3512,
+          "title": "Is hip strengthening the best treatment option for females with patellofemoral pain? A randomized controlled trial of three different types of exercises",
+          "year": 2018,
+          "journal": "Brazilian journal of physical therapy",
+          "topic": 5,
+          "x": "<varies>",
+          "y": "<varies>"
+        },
+        {
+          "article": 3558,
+          "title": "Changes in cognitive function after a 12-week exercise intervention in adults with Down syndrome",
+          "year": 2018,
+          "journal": "Disability and health journal",
+          "topic": 3,
+          "x": "<varies>",
+          "y": "<varies>"
+        },
+        {
+          "article": 3653,
+          "title": "First-trimester risk assessment based on ultrasound and cell-free DNA vs combined screening: a randomized controlled trial",
+          "year": 2017,
+          "journal": "Ultrasound in obstetrics & gynecology : the official journal of the International Society of Ultrasound in Obstetrics and Gynecology",
+          "topic": 2,
+          "x": "<varies>",
+          "y": "<varies>"
+        },
+        {
+          "article": 3901,
+          "title": "Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial",
+          "year": 2017,
+          "journal": "Blood",
+          "topic": 0,
+          "x": "<varies>",
+          "y": "<varies>"
+        },
+        {
+          "article": 3924,
+          "title": "Improved outcomes for myeloid leukemia of Down syndrome: a report from the Children's Oncology Group AAML0431 trial",
+          "year": 2017,
+          "journal": "Blood",
+          "topic": 0,
+          "x": "<varies>",
+          "y": "<varies>"
+        },
+        {
+          "article": 4275,
+          "title": "Infectious complications in children with acute myeloid leukemia: decreased mortality in multicenter trial AML-BFM 2004",
+          "year": 2016,
+          "journal": "Blood cancer journal",
+          "topic": 6,
+          "x": "<varies>",
+          "y": "<varies>"
+        },
+        {
+          "article": 6757,
+          "title": "Developmental origins and clinical translation in myeloid leukemia of Down syndrome: a framework for prioritizing therapeutic vulnerabilities",
+          "year": 2026,
+          "journal": "Blood research",
+          "topic": 0,
+          "x": "<varies>",
+          "y": "<varies>"
+        },
+        {
+          "article": 7325,
+          "title": "Correction: Long-term benefits of early obstructive sleep apnea treatment in infants with Down syndrome",
+          "year": 2026,
+          "journal": "Journal of clinical sleep medicine : JCSM : official publication of the American Academy of Sleep Medicine",
+          "topic": 4,
+          "x": "<varies>",
+          "y": "<varies>"
+        },
+        {
+          "article": 7854,
+          "title": "Noninvasive prenatal testing as first-tier trisomy screening in a general pregnant population in Southwest Finland",
+          "year": 2026,
+          "journal": "Acta obstetricia et gynecologica Scandinavica",
+          "topic": 2,
+          "x": "<varies>",
+          "y": "<varies>"
+        },
+        {
+          "article": 9049,
+          "title": "Parents' experiences of supporting their child with down syndrome and obstructive sleep apnea syndrome undergoing non-invasive ventilation",
+          "year": 2026,
+          "journal": "Sleep medicine",
+          "topic": 4,
+          "x": "<varies>",
+          "y": "<varies>"
+        },
+        {
+          "article": 9319,
+          "title": "Positional Obstructive Sleep Apnea in Children With Down Syndrome: Prevalence, Clinical Characteristics, and Polysomnographic Features",
+          "year": 2026,
+          "journal": "Cureus",
+          "topic": 4,
+          "x": "<varies>",
+          "y": "<varies>"
+        },
+        {
+          "article": 9570,
+          "title": "Long-term benefits of early obstructive sleep apnea treatment in infants with Down syndrome",
+          "year": 2026,
+          "journal": "Journal of clinical sleep medicine : JCSM : official publication of the American Academy of Sleep Medicine",
+          "topic": 4,
+          "x": "<varies>",
+          "y": "<varies>"
+        },
+        {"article":10074,"title":"Fragile X Syndrome","year":2026,"journal":"StatPearls","topic":1,"x":"<varies>","y":"<varies>"}
+      ],
+      "without": 0,
+      "faithful": "<varies>",
+      "agree": 0.88
+    },
+    "likeness": {
+      "topics": [5,6,0,1,3,4,2],
+      "cells": [
+        {"a":0,"b":1,"value":0.757,"shared":[]},
+        {"a":0,"b":2,"value":0.711,"shared":["trisomy 21"]},
+        {"a":0,"b":3,"value":0.727,"shared":[]},
+        {"a":0,"b":4,"value":0.721,"shared":[]},
+        {"a":0,"b":5,"value":0.612,"shared":[]},
+        {"a":0,"b":6,"value":0.813,"shared":["acute myeloid leukemia"]},
+        {"a":1,"b":2,"value":0.685,"shared":[]},
+        {"a":1,"b":3,"value":0.793,"shared":[]},
+        {"a":1,"b":4,"value":0.725,"shared":[]},
+        {"a":1,"b":5,"value":0.686,"shared":["knee extensor"]},
+        {"a":1,"b":6,"value":0.704,"shared":[]},
+        {"a":2,"b":3,"value":0.657,"shared":[]},
+        {"a":2,"b":4,"value":0.668,"shared":[]},
+        {"a":2,"b":5,"value":0.588,"shared":[]},
+        {"a":2,"b":6,"value":0.659,"shared":[]},
+        {"a":3,"b":4,"value":0.726,"shared":[]},
+        {"a":3,"b":5,"value":0.703,"shared":["lower limb"]},
+        {"a":3,"b":6,"value":0.656,"shared":[]},
+        {"a":4,"b":5,"value":0.586,"shared":[]},
+        {"a":4,"b":6,"value":0.679,"shared":[]},
+        {"a":5,"b":6,"value":0.596,"shared":[]},
+        {"a":0,"b":0,"value":0.886,"shared":[]},
+        {"a":1,"b":1,"value":0.794,"shared":[]},
+        {"a":2,"b":2,"value":0.865,"shared":[]},
+        {"a":3,"b":3,"value":0.836,"shared":[]},
+        {"a":4,"b":4,"value":0.827,"shared":[]},
+        {"a":5,"b":5,"value":0.869,"shared":[]}
+      ]
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "request": {"method":"POST","path":"/api/memory/proposals/nothing/undo","sent":{}},
+  "status": 409,
+  "type": "application/json",
+  "body": {"error":"There is nothing to undo."}
+}

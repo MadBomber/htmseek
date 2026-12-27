@@ -1,0 +1,21 @@
+{
+  "request": {"method":"GET","path":"/api/ask/pages/20261230-120001-bbbbbb"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "id": "20261230-120001-bbbbbb",
+    "question": "Does it help?",
+    "asked": "Does it help?",
+    "state": "answered",
+    "at": "2026-12-30T12:00:00Z",
+    "seconds": "<varies>",
+    "run_id": "run-20261230-120001-bbbbbb",
+    "crew": [{"robot":"writer","state":"done","tokens_in":7,"tokens_out":3}],
+    "answer": {
+      "blocks": [{"type":"p","claims":[{"text":"It helps [3901].","verdict":"supported","cites":[3901]}]}],
+      "article_ids": [3901],
+      "counts": {"stated":1,"supported":1,"corrected":0,"partly":0,"unchecked":0,"removed":0}
+    },
+    "kept": 7
+  }
+}

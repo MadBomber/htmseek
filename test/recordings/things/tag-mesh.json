@@ -1,0 +1,71 @@
+{
+  "request": {"method":"GET","path":"/api/tags/66"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "kind": "tag",
+    "id": 66,
+    "name": "exercise therapy",
+    "mesh": false,
+    "path": [
+      {"label":"health","id":null,"articles":39},
+      {"label":"medicine","id":null,"articles":19},
+      {"label":"rehabilitation","id":null,"articles":4},
+      {"label":"exercise therapy","id":66,"articles":2}
+    ],
+    "children": [],
+    "siblings": [
+      {"id":406,"name":"exercise intervention","via":[],"articles":2},
+      {"id":167,"name":"blood flow restriction training","via":[],"articles":1},
+      {"id":166,"name":"neuromuscular electrical stimulation","via":[],"articles":1}
+    ],
+    "term": null,
+    "articles": [
+      {
+        "id": 598,
+        "name": "Efficacy of adding manual therapy to hip and knee exercises in patients with patellofemoral pain syndrome: a double-blinded randomized controlled clinical trial",
+        "year": 2025,
+        "journal": "Scientific reports",
+        "topic": 5
+      },
+      {
+        "id": 1535,
+        "name": "Electromyostimulation With Blood Flow Restriction for Patellofemoral Pain Syndrome in Active Duty Military Personnel: A Randomized Controlled Trial",
+        "year": 2023,
+        "journal": "Military medicine",
+        "topic": 5
+      }
+    ],
+    "years": [
+      [1998,0],
+      [1999,0],
+      [2000,0],
+      [2001,0],
+      [2002,0],
+      [2003,0],
+      [2004,0],
+      [2005,0],
+      [2006,0],
+      [2007,0],
+      [2008,0],
+      [2009,0],
+      [2010,0],
+      [2011,0],
+      [2012,0],
+      [2013,0],
+      [2014,0],
+      [2015,0],
+      [2016,0],
+      [2017,0],
+      [2018,0],
+      [2019,0],
+      [2020,0],
+      [2021,0],
+      [2022,0],
+      [2023,1],
+      [2024,0],
+      [2025,1],
+      [2026,0]
+    ]
+  }
+}

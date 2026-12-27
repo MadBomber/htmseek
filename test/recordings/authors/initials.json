@@ -1,0 +1,70 @@
+{
+  "request": {"method":"GET","path":"/api/authors?q=Donnelly+JE"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "query": "Donnelly JE",
+    "words": "donnelly je",
+    "corrected": false,
+    "institution": null,
+    "authors": [
+      {
+        "name": "Joseph E Donnelly",
+        "articles": 3,
+        "place": "Department of Internal Medicine, The University of Kansas Medical Center, 3901 Rainbow Boulevard, Kansas City, KS, 66160, USA"
+      }
+    ],
+    "authors_found": 1,
+    "shown": {
+      "kind": "author",
+      "name": "Joseph E Donnelly",
+      "spellings": [],
+      "places": ["Department of Internal Medicine, The University of Kansas Medical Center, 3901 Rainbow Boulevard, Kansas City, KS, 66160, USA","Department of Internal Medicine, University of Kansas Medical Center, Kansas City, Kansas, USA","Cardiovascular Research Institute, Division of Internal Medicine, The University of Kansas Medical Center, Kansas City, KS, 66160, USA"],
+      "articles": [
+        {
+          "id": 203,
+          "name": "The impact of a 12-month randomized exercise intervention on cognitive function and brain volume in adults with down syndrome",
+          "year": 2026,
+          "journal": "Disability and health journal"
+        },
+        {
+          "id": 460,
+          "name": "Outcomes of an Exercise Intervention in Adults With Down Syndrome and Congenital Heart Disease: A Secondary Analysis",
+          "year": 2026,
+          "journal": "Journal of intellectual disability research : JIDR"
+        },
+        {
+          "id": 3558,
+          "name": "Changes in cognitive function after a 12-week exercise intervention in adults with Down syndrome",
+          "year": 2018,
+          "journal": "Disability and health journal"
+        }
+      ],
+      "interests": {
+        "topics": [{"id":3,"name":"exercise, physical activity, Alzheimer's disease","articles":3}],
+        "entities": [
+          {"id":26,"name":"Alzheimer's disease","type":"disease","articles":2},
+          {"id":117,"name":"congenital heart disease","type":"disease","articles":1},
+          {"id":35,"name":"brain","type":"anatomy","articles":1},
+          {"id":61,"name":"grey matter","type":"anatomy","articles":1},
+          {"id":62,"name":"hippocampus","type":"anatomy","articles":1},
+          {"id":12,"name":"Down syndrome","type":"disease","articles":3}
+        ],
+        "tags": [
+          {"id":508,"name":"cognition","articles":2},
+          {"id":485,"name":"exercise","articles":2},
+          {"id":512,"name":"exercise therapy","articles":2},
+          {"id":509,"name":"brain","articles":1},
+          {"id":510,"name":"magnetic resonance imaging","articles":1},
+          {"id":513,"name":"executive function","articles":1},
+          {"id":514,"name":"processing speed","articles":1},
+          {"id":515,"name":"organ size","articles":1},
+          {"id":573,"name":"running","articles":1},
+          {"id":578,"name":"memory","articles":1},
+          {"id":579,"name":"heart defects congenital","articles":1},
+          {"id":581,"name":"physical fitness","articles":1}
+        ]
+      }
+    }
+  }
+}
