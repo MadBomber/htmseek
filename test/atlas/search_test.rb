@@ -36,7 +36,7 @@ class AtlasSearchTest < Minitest::Test
 
   def test_what_htm_cannot_read_is_refused_before_anything_is_asked
     { timeframe: 'flurb', status: 'sure', min_confidence: 'high', now: 'soonish' }.each do |name, value|
-      assert_raises(Atlas::Search::Refused, name) { search(name => value) }
+      assert_raises(Atlas::Search::Refused, name.to_s) { search(name => value) }
     end
     assert_empty @htm.asked
   end

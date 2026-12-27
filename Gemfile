@@ -72,7 +72,8 @@ group :development do
 end
 
 group :test do
-  gem "minitest", "~> 5.0" # Minitest 6 has no stub
+  gem "minitest", "~> 6.0" # its own `minitest` command is what the quality gate runs
+  gem "minitest-mock" # stub, which left minitest in 6
   gem "webmock"
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
