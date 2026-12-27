@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# For the tests of lib/atlas and its endpoints. They need no model. The database is
-# pubmed_atlas_test, a copy of a filled one; README.md says how to make it.
+# For the tests of lib/atlas and its endpoints. They need no model. The database
+# is filled with the fixture, see test/fixtures/memory/README.md.
 require_relative '../test_helper'
 require 'rack/test'
 

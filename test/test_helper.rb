@@ -1,10 +1,26 @@
 ENV["RAILS_ENV"] ||= "test"
+# The same answers on every machine: no settings of the shell's own, one time
+# zone, and searches that look at every vector instead of asking an index that
+# is built with chance (HNSW). Which database it is, config/htm.rb decides.
+require_relative "../config/htm"
+ENV.delete_if { |name, _| (name.start_with?("HTM_") && !MemoryNames.for(ENV).key?(name)) || %w[ATLAS_MODEL ATLAS_PROVIDER ATLAS_PARALLEL].include?(name) }
+ENV["TZ"]        = "UTC"
+ENV["PGOPTIONS"] = "-c timezone=UTC -c enable_indexscan=off"
 require_relative "../config/environment"
 require "rails/test_help"
 require "minitest/mock"
 require "webmock/minitest"
+require_relative "support/memory_fixture"
 
 WebMock.disable_net_connect! # no test asks PubMed or a model
+
+# Every run starts with the filled memory. One that holds something else is
+# left as it is; the recordings then fail and say what to do.
+begin
+  MemoryFixture.new.load!
+rescue MemoryFixture::Refused, Sequel::Error => e
+  warn "The tests' memory was not loaded: #{e.message}"
+end
 
 module ActiveSupport
   class TestCase
