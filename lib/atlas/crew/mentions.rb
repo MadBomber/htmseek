@@ -4,6 +4,24 @@ require_relative "text"
 
 module Atlas
   module Crew
+    # An entity in the articles about something: which of them have it
+    Mentioned = Data.define(:entity, :article_ids) do
+      # @param entity [Dataset::Entity]
+      # @param among [Array<Integer>] ids of the articles that count
+      # @return [Mentioned, nil] nil when none of them has it
+      def self.of(entity, among)
+        both = entity.article_ids & among
+        new(entity:, article_ids: both) if both.any?
+      end
+
+      def name  = entity.name
+      def count = article_ids.size
+      # How much of all that is written about it is about this
+      def share = count.fdiv(entity.article_ids.size)
+      # Those in the most articles first
+      def rank  = [ -count, -share, name ]
+    end
+
     # Which articles are about something, counted without a search: a word
     # search finds the best few memories, this finds all of them.
     #
@@ -20,7 +38,8 @@ module Atlas
       # @return [Array<Dataset::Article>] in the order of their dates
       def articles(about = nil)
         words = Text.words(about)
-        found = words.empty? ? @data.articles : @data.articles.select { |article| words.all? { haystack(article).include?(it) } }
+        found = @data.articles
+        found = found.select { |article| words.all? { haystack(article).include?(it) } } if words.any?
         found.sort_by { [ it.date.to_s, it.id ] }
       end
 
@@ -28,19 +47,10 @@ module Atlas
       #
       # @param about [String, nil]
       # @param type [String, nil] one of TYPES
-      # @param limit [Integer, nil] nil: all
-      # @return [Array<Hash>] entity:, article_ids:, share: of its own articles that are about it
-      def entities(about = nil, type: nil, limit: nil)
-        ids   = articles(about).map(&:id)
-        words = Text.words(about)
-        all   = @data.entities.filter_map do |entity|
-          next if type && entity.type != type
-          next if words.any? && (words - Text.words(entity.name)).empty?
-
-          both = entity.article_ids & ids
-          { entity:, article_ids: both, share: both.size.fdiv(entity.article_ids.size) } if both.any?
-        end.sort_by { [ -it[:article_ids].size, -it[:share], it[:entity].name ] }
-        limit ? all.first(limit) : all
+      # @return [Array<Mentioned>]
+      def entities(about = nil, type: nil)
+        ids = articles(about).map(&:id)
+        candidates(Text.words(about), type).filter_map { Mentioned.of(it, ids) }.sort_by(&:rank)
       end
 
       # The proposition of an entity that says most about something
@@ -48,7 +58,10 @@ module Atlas
       # @return [Dataset::Proposition, nil]
       def fact(entity, about, article_ids)
         facts = entity.proposition_ids.map { @data.proposition(it) }.select { article_ids.include?(it.article_id) }
-        facts.max_by { [ Text.shared(it.text, about), it.text.size, -it.id ] }
+        facts.max_by do |fact|
+          text = fact.text
+          [ Text.shared(text, about), text.size, -fact.id ]
+        end
       end
 
       # The entity a name stands for; of several, the one in the most articles.
@@ -59,18 +72,33 @@ module Atlas
         wanted = Text.words(name)
         return if wanted.empty?
 
-        named = @data.entities.to_h { |entity| [ entity, [ entity.name, *entity.aliases ].map { Text.words(it) } ] }
-        found = named.select { |_, names| names.include?(wanted) }
-        found = named.select { |_, names| names.any? { (wanted - it).empty? } } if found.empty?
-        found.keys.max_by { it.article_ids.size }
+        found = named { it == wanted }
+        found = named { Text.within?(wanted, it) } if found.empty?
+        found.max_by { it.article_ids.size }
       end
 
       private
 
-      def haystack(article)
-        (@haystacks ||= {})[article.id] ||=
-          Text.words([ article.title, article.abstract, *article.entity_ids.filter_map { @data.entity(it)&.name },
-                      *article.tag_ids.filter_map { @data.tag(it)&.label } ].join(" ")).to_h { [ it, true ] }
+      # The entities of a type, without the subject itself
+      #
+      # @param words [Array<String>] of the subject
+      def candidates(words, type)
+        found = @data.entities
+        found = found.select { it.type == type } if type
+        found.reject { Text.within?(words, Text.words(it.name)) }
+      end
+
+      # @yieldparam words [Array<String>] of one name that an entity goes by
+      # @return [Array<Dataset::Entity>] those with a name the block accepts
+      def named(&) = @data.entities.select { |entity| [ entity.name, *entity.aliases ].map { Text.words(it) }.any?(&) }
+
+      # @return [Hash{String => true}] the words an article is found by
+      def haystack(article) = (@haystacks ||= {})[article.id] ||= Text.words(all_said_of(article)).to_h { [ it, true ] }
+
+      def all_said_of(article)
+        entities = article.entity_ids.filter_map { @data.entity(it)&.name }
+        tags     = article.tag_ids.filter_map { @data.tag(it)&.label }
+        [ article.title, article.abstract, *entities, *tags ].join(" ")
       end
     end
   end

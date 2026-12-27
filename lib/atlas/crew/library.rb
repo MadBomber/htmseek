@@ -19,12 +19,12 @@ module Atlas
       # four to seven seconds here. The tags whose names are in the question do
       # as well, at once. Goes on one HTM instance's long-term memory.
       module NamedTags
-        attr_accessor :tag_names
+        # @param words [Array<Array(String, Array<String>)>] each tag's name, and the words of its label
+        def name_tags(words) = @named_tags = words
 
         def query_tag_matches(query)
           words = Text.words(query)
-          names = tag_names.to_a.select { |_, label| label.any? && (label - words).empty? }.map(&:first)
-          { extracted: [], matched: names }
+          { extracted: [], matched: @named_tags.to_a.filter_map { |name, label| name if Text.within?(label, words) } }
         end
       end
 
@@ -54,9 +54,7 @@ module Atlas
       # @return [Hash, nil] entity:, aliases:, articles:, related: names, evidence:; nil for a name nobody mentions
       def entity(name, about:, limit: 5)
         entity  = @mentions.entity(name) or return
-        facts   = entity.proposition_ids.map { @data.proposition(it) }.max_by(limit) { [ Text.shared(it.text, about), it.id ] }
-        related = Memory.with(ROBOT) { |htm| htm.related_entities(entity.id, limit: 8) }.map { it[:name] }
-        { entity:, aliases: entity.aliases, articles: entity.article_ids.size, related:, evidence: facts.filter_map { Evidence.of(it.id, @data) } }
+        { entity:, aliases: entity.aliases, articles: entity.article_ids.size, related: related(entity.id), evidence: facts(entity, about, limit).filter_map { Evidence.of(it.id, @data) } }
       end
 
       # The entities of one type in the articles about something, each with the memory that says most about it
@@ -65,8 +63,7 @@ module Atlas
       # @return [Array<Hash>] all of them: entity:, articles: Integer, evidence: Evidence or nil
       def entities(about:, type:, limit: 12)
         @mentions.entities(about, type:).each_with_index.map do |found, rank|
-          fact = @mentions.fact(found[:entity], about, found[:article_ids]) if rank < limit
-          { entity: found[:entity], articles: found[:article_ids].size, evidence: (Evidence.of(fact&.id || found[:article_ids].first, @data) if rank < limit) }
+          { entity: found.entity, articles: found.count, evidence: (memory_of(found, about) if rank < limit) }
         end
       end
 
@@ -81,6 +78,22 @@ module Atlas
 
       private
 
+      # @param found [Mentioned]
+      # @return [Evidence, nil] what says most about it: one of its propositions, else its first article
+      def memory_of(found, about)
+        article_ids = found.article_ids
+        fact        = @mentions.fact(found.entity, about, article_ids)
+        Evidence.of(fact&.id || article_ids.first, @data)
+      end
+
+      # @return [Array<String>] names of the entities it occurs with
+      def related(entity_id) = Memory.with(ROBOT) { |htm| htm.related_entities(entity_id, limit: 8) }.map { it[:name] }
+
+      # @return [Array<Dataset::Proposition>] the entity's, those closest to the question first
+      def facts(entity, about, count)
+        entity.proposition_ids.map { @data.proposition(it) }.max_by(count) { |fact| [ Text.shared(fact.text, about), fact.id ] }
+      end
+
       def recall(query, **)
         Memory.with(ROBOT) do |htm|
           Library.name_tags(htm, @data)
@@ -92,7 +105,7 @@ module Atlas
       def self.name_tags(htm, data)
         store = htm.long_term_memory
         store.extend(NamedTags) unless store.is_a?(NamedTags)
-        store.tag_names = data ? data.tags.map { [ it.name, Text.words(it.label) ] } : []
+        store.name_tags(data ? data.tags.map { [ it.name, Text.words(it.label) ] } : [])
       end
 
       def related?(row) = row["similarity"].to_f >= CLOSE || row["text_rank"].to_f >= WORDS

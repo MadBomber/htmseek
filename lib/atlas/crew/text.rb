@@ -83,6 +83,10 @@ module Atlas
         keys.empty? ? 0.0 : (words(text) & keys).size.fdiv(keys.size)
       end
 
+      # @param some [Array<String>] words, as from #words
+      # @return [Boolean] whether there are some, and all of them are among +words+
+      def within?(some, words) = some.any? && (some - words).empty?
+
       def shorten(text, max) = text.length > max ? "#{text[0, max - 1].rstrip}…" : text
       def list(items) = items.size < 2 ? items.join : "#{items[..-2].join(', ')} and #{items.last}"
       def plural(number, one, many = "#{one}s") = "#{number} #{number == 1 ? one : many}"

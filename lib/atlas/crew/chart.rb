@@ -74,7 +74,7 @@ module Atlas
 
       def entities
         counted = @mentions.entities(@about, type: @type)
-        rows    = counted.map { { name: it[:entity].name, type: it[:entity].type.tr("_", " "), articles: it[:article_ids].size, ids: it[:article_ids] } }
+        rows    = counted.map { |found| { name: found.name, type: found.entity.type.tr("_", " "), articles: found.count, ids: found.article_ids } }
         bars("entities", Mentions::TYPES.fetch(@type, "entities").capitalize, rows, color: COLORS.fetch(@type, "#e76624"))
       end
 
