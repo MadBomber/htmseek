@@ -30,6 +30,74 @@ module Atlas
       def supported? = verdict == "supported"
     end
 
+    # One row of the skeptic's table: a part of the claim, its source, the words copied, yes or no
+    Row = Data.define(:cells) do
+      # @param line [String]
+      def self.of(line) = new(cells: line.split("|").map(&:strip).reject(&:empty?))
+
+      def said = cells.last
+      def yes? = said.match?(/\A\W*yes/i)
+      # Whether it is one, and not the heading of the table or a remark
+      def part? = cells.size > 2 && !said.match?(Reading::TITLE) && said.match?(/\A\W*(?:yes|no)\b/i)
+      # The line about the question, put among the parts
+      def about_question? = cells.first.match?(/\A\W*(?:it |claim )?answers?\b.*\b(?:question|asked)|\A\W*answers\W*\z/i)
+
+      # Where the source is named: the second cell when no cell is a name
+      def place  = cells[..-2].index { it.match?(Reading::NAMED) } || 1
+      def source = cells[place]
+      def text   = cells[0...place].join(" ").gsub(/["“”*]/, "").strip
+
+      # @return [Array<String>] the passages it copied, see Text.plain: what is between quotation marks,
+      #   in pieces where it left something out
+      def words
+        copied = cells[(place + 1)..-2].join(" ")
+        quoted = copied.scan(/["“]([^"“”]+)["”]/).flatten
+        quoted = [ copied ] if quoted.empty?
+        quoted.flat_map { it.split(/…|\.{3}|\[[^\]]*\]/) }.map { Text.plain(it) }.reject(&:empty?)
+      end
+    end
+
+    # The texts that a claim is held against
+    class Passages
+      # @param sources [Hash{Integer, String => String}] see Check.read
+      def initialize(sources) = @texts = sources.transform_values { " #{Text.plain(it)} " }
+
+      # @param name [String] the cell that names a source
+      # @param words [Array<String>] passages, see Row#words
+      # @return [Object, nil] the source that has all of the words: the one it names, or else another
+      def home(name, words)
+        return if words.empty?
+
+        # A comparison may take a number from each of two charts
+        one_home(name, words) || (place_of(words.max_by(&:size)) if words.all? { place_of(it) })
+      end
+
+      # @return [Object, nil] the source that has all of the words, one that is named before the others
+      def one_home(name, words)
+        named, others = @texts.keys.partition { name.include?(it.to_s) }
+        [ *named, *others ].find { |id| words.all? { has?(id, it) } }
+      end
+
+      # @return [Object, nil] the first source that has a passage
+      def place_of(passage) = @texts.keys.find { has?(it, passage) }
+
+      def has?(id, passage) = @texts[id].include?(" #{passage} ")
+    end
+
+    # A part of a claim as the skeptic judged it. source: the one that has its words, or nil
+    Part = Data.define(:text, :yes, :source, :words) do
+      # @param row [Row]
+      # @param passages [Passages]
+      def self.of(row, passages)
+        yes   = row.yes?
+        words = row.words
+        new(text: row.text, yes:, words:, source: (passages.home(row.source, words) if yes))
+      end
+
+      def proven? = yes && !source.nil?
+      def longest = words.max_by(&:size)
+    end
+
     # See Check.read
     class Reading
       LABEL = /\A\W*(verdict|problem|fixed|answers)\b\W*?\s*[:|]\s*(.+)/i
@@ -40,77 +108,63 @@ module Atlas
       NAMED = /\A\W*(?:source\s*)?(?:chart\s*)?\d+\W*\z/i
       # The heading of a table is no part
       TITLE = %r{yes\W*(?:/|or)\W*no}i
-      Part  = Data.define(:text, :yes, :source, :words) do
-        def proven? = yes && !source.nil?
-      end
 
       def initialize(reply, sources)
-        @sources = sources.transform_values { plain(it) }
-        @labels  = {}
-        @parts   = []
+        @passages = Passages.new(sources)
+        @labels   = {}
+        @parts    = []
         reply.to_s.each_line(chomp: true) { read(it) }
       end
 
+      # @return [String, nil] supported, partly or unsupported
+      def self.verdict_in(text) = text.match?(/unsupported|not supported/i) ? "unsupported" : text[/supported|partly/i]&.downcase
+
+      # @return [Check, nil]
       def check
-        said = @labels["verdict"].to_s[/supported|partly|unsupported/i]&.downcase
-        said = "unsupported" if @labels["verdict"].to_s.match?(/unsupported|not supported/i)
         return if said.nil?
 
-        verdict = weigh(said)
-        Check.new(verdict:, why: (why unless verdict == "supported"), fixed: label("fixed"), quotes:, answers: !@labels["answers"].to_s.match?(/\A\W*no\b/i),
-                  loose: (said == "supported" && verdict != "supported" && @parts.all?(&:yes)) || @labels["problem"].to_s.match?(BLIND))
+        Check.new(verdict:, why: (why unless verdict == "supported"), fixed: label("fixed"), quotes:, answers: !raw("answers").match?(/\A\W*no\b/i), loose: loose?)
       end
 
       private
 
       def read(line)
-        return @labels[Regexp.last_match(1).downcase] ||= Regexp.last_match(2).strip if line.match(LABEL)
+        name, value = line.match(LABEL)&.captures
+        return note(name.downcase, value.strip) if name
 
-        cells = line.split("|").map(&:strip).reject(&:empty?)
-        return if cells.size < 3 || cells.last.match?(TITLE) || !cells.last.match?(/\A\W*(?:yes|no)\b/i)
+        row = Row.of(line)
+        return unless row.part?
 
-        # The line about the question, put among the parts
-        return @labels["answers"] ||= cells.last if cells.first.match?(/\A\W*(?:it |claim )?answers?\b.*\b(?:question|asked)|\A\W*answers\W*\z/i)
-
-        yes   = cells.last.match?(/\A\W*yes/i)
-        at    = cells[..-2].index { it.match?(NAMED) } || 1
-        words = fragments(cells[(at + 1)..-2].join(" "))
-        @parts << Part.new(text: cells[0...at].join(" ").gsub(/["“”*]/, "").strip, yes:, words:, source: (home(cells[at], words) if yes))
+        row.about_question? ? note("answers", row.said) : @parts << Part.of(row, @passages)
       end
 
-      # The passages it copied: what is between quotation marks, in pieces where it left something out
-      def fragments(cell)
-        quoted = cell.scan(/["“]([^"“”]+)["”]/).flatten
-        (quoted.empty? ? [ cell ] : quoted).flat_map { it.split(/…|\.{3}|\[[^\]]*\]/) }.map { plain(it) }.reject(&:empty?)
+      # The first of a label counts
+      def note(name, value) = @labels[name] ||= value
+
+      def raw(name)   = @labels[name].to_s
+      def label(name) = raw(name).then { it.gsub(/\A[*\s]+|[*\s]+\z/, "") unless it.match?(EMPTY) }
+
+      # @return [String, nil] the verdict it wrote
+      def said = self.class.verdict_in(raw("verdict"))
+
+      # @return [String] the verdict that its parts bear out
+      def verdict
+        proven = @parts.count(&:proven?)
+        return "unsupported" if said == "unsupported" || proven.zero?
+
+        said == "supported" && proven == @parts.size ? "supported" : "partly"
       end
 
-      # @return [Object, nil] the source that has all of the words: the one it names, or else another
-      def home(cell, words)
-        return if words.empty?
+      # It agrees with all, and only the copying went wrong; or it says it saw no source
+      def loose? = (said == "supported" && verdict != "supported" && @parts.all?(&:yes)) || raw("problem").match?(BLIND)
 
-        named = @sources.keys.select { cell.include?(it.to_s) }
-        there = ->(id, passage) { " #{@sources[id]} ".include?(" #{passage} ") }
-        whole = (named + @sources.keys).find { |id| words.all? { there[id, it] } }
-        # A comparison may take a number from each of two charts
-        whole || @sources.keys.find { there[it, words.max_by(&:size)] }.then { |id| id if words.all? { |passage| @sources.keys.any? { there[it, passage] } } }
-      end
+      def why = label("problem") || unproven&.then { "Its sources do not say this: #{it.delete_suffix('.')}." } || "Its sources do not say all of this."
 
-      def weigh(said)
-        return "supported" if said == "supported" && @parts.any? && @parts.all?(&:proven?)
-        return "unsupported" if said == "unsupported" || @parts.none?(&:proven?)
+      # @return [String, nil] the first part that no source has
+      def unproven = @parts.reject(&:proven?).map(&:text).find { !it.empty? }
 
-        "partly"
-      end
-
-      def why
-        label("problem") || @parts.reject(&:proven?).map(&:text).find { !it.empty? }&.then { "Its sources do not say this: #{it.delete_suffix('.')}." } || "Its sources do not say all of this."
-      end
-
-      def label(name) = @labels[name].to_s.match?(EMPTY) ? nil : @labels[name].gsub(/\A[*\s]+|[*\s]+\z/, "")
-
-      def quotes = @parts.select(&:proven?).group_by(&:source).transform_values { |parts| parts.map { it.words.max_by(&:size) }.max_by(&:size) }
-
-      def plain(text) = Text.plain(text)
+      # @return [Hash] source => the longest of the words copied from it
+      def quotes = @parts.select(&:proven?).group_by(&:source).transform_values { |parts| parts.map(&:longest).max_by(&:size) }
     end
   end
 end
