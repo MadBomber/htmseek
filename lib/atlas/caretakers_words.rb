@@ -22,7 +22,8 @@ module Atlas
 
       module_function
 
-      def plural(number, one, many = "#{one}s") = "#{number.to_s.gsub(/(?<=\d)(?=(\d{3})+\z)/, ',')} #{number == 1 ? one : many}"
+      def commas(number) = number.to_s.gsub(/(?<=\d)(?=(\d{3})+\z)/, ",")
+      def plural(number, one, many = "#{one}s") = "#{commas(number)} #{number == 1 ? one : many}"
       def shorten(text, max = 90) = text.length > max ? "#{text[0, max - 1].rstrip}…" : text
 
       # What a decision would do, for the proposal and for the question before it is applied

@@ -35,7 +35,7 @@ class Api::MemoryController < Api::BaseController
   def dismiss   = json(Atlas::Caretakers.proposals.dismiss(params[:id]))
   def undo      = json(reread(Atlas::Caretakers.proposals.undo(params[:id])))
 
-  def health = json(Atlas::Health.report(again: params[:again] == "1"))
+  def health = json(params[:again] == "1" ? Atlas::Health.fresh_report : Atlas::Health.report)
   def life   = json(timeline: Atlas::Health::Life.timeline, heat: Atlas::Health::Life.heat(data), **Atlas::Health::Life.recalls(data))
   def notes  = json(notes: Atlas::Health::Notes.all(data))
 

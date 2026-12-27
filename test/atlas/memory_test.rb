@@ -509,7 +509,7 @@ class AtlasShareTest < Minitest::Test
   end
 
   def test_the_findings_do_not_round_up_to_all_either
-    assert_equal [ "99%", "100%", "50%" ], [ [ 3923, 3924 ], [ 3924, 3924 ], [ 1, 2 ] ].map { Atlas::Health.send(:share, *it) }
+    assert_equal [ "99%", "100%", "50%" ], [ [ 3923, 3924 ], [ 3924, 3924 ], [ 1, 2 ] ].map { Atlas::Health::Findings.share(*it) }
   end
 end
 

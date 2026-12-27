@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+require_relative "health_coverage"
+require_relative "health_storage"
+
 module Atlas
   module Health
     # The numbers behind the findings, all about the namespace the articles
@@ -15,18 +18,21 @@ module Atlas
       end
 
       def hygiene
-        audit = HTM::Hygiene.audit
-        secrets, noise = audit[:candidates].partition { it[:action] == :review }
-        { scanned: audit[:scanned], noise: noise.size, secrets: secrets.size }
+        scanned, candidates = HTM::Hygiene.audit.values_at(:scanned, :candidates)
+        secrets, noise = candidates.partition { it[:action] == :review }
+        { scanned:, noise: noise.size, secrets: secrets.size }
       end
 
       # could: entities without an identifier whose name an authority knows for one thing
       def identifiers
         entities = HTM::Models::Entity.canonical.select_map(%i[id name entity_type])
-        known    = @db[:entity_identifiers].distinct.where(entity_id: entities.map(&:first)).select_map(:entity_id).to_set
-        could    = entities.count { |id, name, type| !known.include?(id) && HTM::AuthorityMatch.new([ name ], type:).any? }
-        { entities: entities.size, known: known.size, could:, records: @db[:authority_records].count }
+        known    = identified(entities.map(&:first))
+        { entities: entities.size, known: known.size, could: matching(entities, known), records: @db[:authority_records].count }
       end
+
+      # @param ids [Array<Integer>] entities
+      # @return [Set<Integer>] those with an identifier
+      def identified(ids) = @db[:entity_identifiers].distinct.where(entity_id: ids).select_map(:entity_id).to_set
 
       # same: tags the model made whose last word is a MeSH term's name
       def vocabulary
@@ -37,26 +43,7 @@ module Atlas
           mesh: tags.exclude(vocabulary_term_id: nil).count }
       end
 
-      # @return [Array<Hash>] what articles and propositions have: { id:, name:, articles: { have:, of: }, propositions: { have:, of: } }
-      def coverage
-        rows = @db.fetch(<<~SQL, HTM.config.namespace).to_hash(:kind)
-          SELECT CASE epistemic_status WHEN 'extracted' THEN 'propositions' ELSE 'articles' END AS kind, count(*) AS every,
-                 count(embedding) AS embedding,
-                 count(*) FILTER (WHERE EXISTS (SELECT 1 FROM node_tags t WHERE t.node_id = n.id AND t.deleted_at IS NULL)) AS tags,
-                 count(*) FILTER (WHERE EXISTS (SELECT 1 FROM node_tags t JOIN tags g ON g.id = t.tag_id AND g.vocabulary_term_id IS NOT NULL
-                                                WHERE t.node_id = n.id AND t.deleted_at IS NULL)) AS mesh,
-                 count(*) FILTER (WHERE EXISTS (SELECT 1 FROM node_entities e WHERE e.node_id = n.id)) AS entities,
-                 count(*) FILTER (WHERE EXISTS (SELECT 1 FROM node_relationships r WHERE r.source_id = n.id)) AS related
-          FROM nodes n
-          WHERE n.deleted_at IS NULL AND n.namespace = ? AND n.epistemic_status IN ('asserted', 'extracted')
-          GROUP BY 1
-        SQL
-        COVERED.map do |id, name|
-          { id: id.to_s, name:, **%i[articles propositions].to_h { |kind| [ kind, rows[kind.to_s]&.then { { have: it[id], of: it[:every] } } || { have: 0, of: 0 } ] } }
-        end
-      end
-
-      COVERED = { embedding: "A vector", related: "Links to memories like it", tags: "Tags", mesh: "MeSH terms", entities: "Entities" }.freeze
+      def coverage = Coverage.read(@db)
 
       def embeddings
         profiles = @db.fetch(<<~SQL, HTM.config.namespace).all
@@ -75,26 +62,22 @@ module Atlas
         SQL
       end
 
-      # @return [Array<Hash>] the tables and what they weigh, heaviest first
-      def storage
-        rows = @db.fetch(<<~SQL).all
-          SELECT relname AS name, pg_total_relation_size(relid) AS bytes, pg_indexes_size(relid) AS indexes FROM pg_stat_user_tables ORDER BY 2 DESC
-        SQL
-        rows.group_by { |row| TABLES.find { |_, names| names.include?(row[:name]) }&.first || "Everything else" }
-            .map { |name, list| { name:, bytes: list.sum { it[:bytes] }, indexes: list.sum { it[:indexes] } } }.sort_by { -it[:bytes] }
-      end
-
-      TABLES = { "Memories and their vectors" => %w[nodes], "Links between memories" => %w[node_relationships node_links], "MeSH terms" => %w[vocabulary_terms],
-                 "Lists of genes, diseases and more" => %w[authority_records entity_identifiers], "Tags" => %w[tags node_tags],
-                 "Entities" => %w[entities entity_aliases node_entities profile_entries], "Recalls" => %w[recall_logs robot_nodes robots] }.freeze
+      def storage = Storage.read(@db)
 
       # @return [Array<Hash>] { name:, memories:, forgotten: }
       def namespaces
-        @db[:nodes].select_group(:namespace).select_append { [ count(:id).as(:all), count(:deleted_at).as(:forgotten) ] }.order(Sequel.desc(:all)).all
-                   .map { { name: it[:namespace], memories: it[:all] - it[:forgotten], forgotten: it[:forgotten] } }
+        rows = @db[:nodes].select_group(:namespace).select_append { [ count(:id).as(:all), count(:deleted_at).as(:forgotten) ] }.order(Sequel.desc(:all))
+        rows.map { it.values_at(:namespace, :all, :forgotten) }.map { |name, all, forgotten| { name:, memories: all - forgotten, forgotten: } }
       end
 
       private
+
+      # @param entities [Array<Array(Integer, String, String)>] id, name and type
+      # @param known [Set<Integer>] ids to leave out
+      # @return [Integer] entities whose name an authority knows for one thing
+      def matching(entities, known)
+        entities.count { |id, name, type| !known.include?(id) && HTM::AuthorityMatch.new([ name ], type:).any? }
+      end
 
       def count_by(column)
         @db[:nodes].where(deleted_at: nil, namespace: HTM.config.namespace).group_and_count(column).to_hash(column, :count)
