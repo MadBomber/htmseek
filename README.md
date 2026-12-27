@@ -15,7 +15,7 @@ Read the [user's manual](https://madbomber.github.io/pubmed_atlas/). Its source 
 
 ## Requirements
 
-- The Ruby in `.ruby-version`
+- Ruby 4.1
 - PostgreSQL with the `vector` and `pg_trgm` extensions
 - [LM Studio](https://lmstudio.ai) serving on port 1234, with the models named in `config/models.yml`. Everything runs locally; only PubMed is asked over the network.
 
