@@ -1,5 +1,7 @@
 # PubMed Atlas
 
+<img src="docs/images/logo.svg" alt="Atlas, his body a chromosome, carries a globe of linked knowledge" width="260" align="right">
+
 Reads PubMed searches (RSS feeds) into a memory, [HTM](https://github.com/MadBomber/htm), and draws what is in it: topics, a graph, a knowledge graph, charts, search, and a crew of robots that answers questions with sources.
 
 | Page | What it is for | Who |

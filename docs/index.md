@@ -1,5 +1,7 @@
 # PubMed Atlas
 
+![Atlas, his body a chromosome, carries a globe of linked knowledge](images/logo.svg){ width="200" align=right }
+
 PubMed Atlas reads the articles that your PubMed searches find and draws a map of them. You give it one or more searches. It fetches the new articles by itself, works out what each one says and names, and shows how they hang together.
 
 ![The Overview: each pair of chromosomes is a topic](images/overview.webp)

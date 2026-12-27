@@ -8,6 +8,8 @@ site_dir: site
 
 theme:
   name: material
+  logo: images/logo.svg
+  favicon: images/icon.svg
   font: false # nothing is loaded from elsewhere
   palette:
     scheme: slate # dark only, as the application and its pictures are
