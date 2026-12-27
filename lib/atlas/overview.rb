@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "overview/question"
+
 module Atlas
   # What the landing view says and draws, worked out from a Dataset.
   #
@@ -14,9 +16,6 @@ module Atlas
     PER_TYPE     = 4
     QUESTIONS    = 6
     NEIGHBOURS   = 2   # lines kept for each article in the small graph
-    TOLD_OF      = 2   # articles that must have both subjects of a question
-    TREATMENT    = /(?:therapy|training|exercise|rehabilitation|vaccination)\z/i
-    NOT_A_REMEDY = /\Aplacebo\z/i
 
     module_function
 
@@ -28,12 +27,14 @@ module Atlas
       {
         split:, probes: probes(data), growing: growing(data, split),
         articles: articles.sort_by { [ it.date.to_s, it.id ] }.map { article(it) },
-        topics: data.topics.map { { id: it.id, name: it.name } },
+        topics: data.topics.map { it.to_h.slice(:id, :name) },
         newest: newest(articles).map(&:id), entities: entities(data.entities), questions: questions(data),
-        lines: lines(data.graph),
-        counts: { articles: articles.size, propositions: data.propositions.size, entities: data.entities.size, tags: data.tags.size }
+        lines: lines(data.graph), counts: counts(data)
       }
     end
+
+    # @return [Hash{Symbol => Integer}] how much there is of everything
+    def counts(data) = %i[articles propositions entities tags].to_h { [ it, data.public_send(it).size ] }
 
     # @param one [Atlas::Dataset::Article]
     def article(one)
@@ -54,13 +55,16 @@ module Atlas
     # @return [Array<Hash>] name:, entity: (its id), found: ids of the articles
     #   that name the entity, mesh: ids of those indexed under the heading
     def probes(data, limit: PROBES)
-      headings = data.tags.select(&:mesh).group_by { plain(it.label) }
       # A heading is at several places in the MeSH tree, each a tag of its own
-      pairs = data.entities.filter_map do |entity|
-        tags = headings[plain(entity.name)] or next
-        { name: entity.name, entity: entity.id, found: entity.article_ids, mesh: tags.flat_map(&:article_ids).uniq }
-      end
+      headings = data.tags.select(&:mesh).group_by { plain(it.label) }
+      pairs    = data.entities.filter_map { |entity| probe(entity, headings[plain(entity.name)]) }
       pairs.sort_by { [ -(it[:found] | it[:mesh]).size, it[:name] ] }.first(limit)
+    end
+
+    # @param tags [Array<Atlas::Dataset::Tag>, nil] the places of the heading that has the entity's name
+    # @return [Hash, nil]
+    def probe(entity, tags)
+      { name: entity.name, entity: entity.id, found: entity.article_ids, mesh: tags.flat_map(&:article_ids).uniq } if tags
     end
 
     # The topic with the largest share of its articles since +split+
@@ -70,10 +74,22 @@ module Atlas
     def growing(data, split, least: 6)
       return unless split
 
-      data.topics.select { it.article_ids.size >= least }.map do |topic|
-        { id: topic.id, name: topic.name, of: topic.article_ids.size,
-          since: topic.article_ids.count { |id| data.article(id).year.to_i >= split } }
-      end.max_by { [ it[:since].fdiv(it[:of]), it[:of] ] }
+      recent = data.articles.select { it.year.to_i >= split }.map(&:id)
+      trends = data.topics.map { trend(it, recent) }.select { it[:of] >= least }
+      trends.max_by { rise(it) }
+    end
+
+    # @param recent [Array<Integer>] ids of articles
+    # @return [Hash] how many articles of a topic are among the recent
+    def trend(topic, recent)
+      ids = topic.article_ids
+      { id: topic.id, name: topic.name, of: ids.size, since: (ids & recent).size }
+    end
+
+    # @return [Array(Float, Integer)] by which trends are compared: the share since the split, then the size
+    def rise(trend)
+      since, all = trend.values_at(:since, :of)
+      [ since.fdiv(all), all ]
     end
 
     # @return [Array<Atlas::Dataset::Article>]
@@ -83,10 +99,14 @@ module Atlas
     #
     # @return [Array<Hash>] type:, of: (how many it has), top: [{ id:, name:, articles: }]
     def entities(all, limit: PER_TYPE)
-      all.group_by(&:type).sort_by { |type, list| [ -list.size, type.to_s ] }.map do |type, list|
-        top = list.sort_by { [ -it.article_ids.size, it.name.downcase ] }.first(limit)
-        { type:, of: list.size, top: top.map { { id: it.id, name: it.name, articles: it.article_ids.size } } }
-      end
+      groups = all.group_by(&:type).map { |type, list| { type:, of: list.size, top: most_named(list, limit) } }
+      groups.sort_by { [ -it[:of], it[:type].to_s ] }
+    end
+
+    # @return [Array<Hash>] id:, name:, articles: how many name it
+    def most_named(entities, limit)
+      rows = entities.map { { id: it.id, name: it.name, articles: it.article_ids.size } }
+      rows.sort_by { [ -it[:articles], it[:name].downcase ] }.first(limit)
     end
 
     # One question for each topic that has something to ask about, the best
@@ -98,54 +118,32 @@ module Atlas
       asked.uniq { it[:about] }.max_by(limit) { it[:articles] }.map { it.except(:about) }
     end
 
-    # Asks about a treatment, else a substance, else the topic's first term,
-    # together with the disease that is most often in the same articles
-    #
-    # @return [Hash, nil]
-    def question(topic, data)
-      articles = topic.article_ids.map { data.article(it) }
-      ids      = articles.flat_map(&:entity_ids).tally
-      diseases = subjects(ids.keys.map { data.entity(it) }.select { it.type == "disease" }, topic)
-      tried    = subjects(articles.flat_map(&:tag_ids).uniq.map { data.tag(it) }.select { it.mesh && it.label.match?(TREATMENT) }, topic, &:label)
-      given    = subjects(ids.keys.map { data.entity(it) }.select { it.type == "chemical" && !it.name.match?(NOT_A_REMEDY) }, topic)
-
-      if (pair = best_pair(tried, diseases))
-        asked(topic, pair, "Does #{pair[0]} help people with #{pair[1]}?")
-      elsif (pair = best_pair(given, diseases))
-        asked(topic, pair, "What do the trials report about #{pair[0]} in #{pair[1]}?")
-      elsif (disease, found = diseases.max_by { |_name, list| list.size }) && found.size >= TOLD_OF
-        about = topic.name.split(", ").find { plain(it) != plain(disease) } or return
-        asked(topic, [ about, disease, found.size ], "What do the articles say about #{about} and #{disease}?")
-      end
-    end
-
-    # @return [Hash{String => Array<Integer>}] each one's articles in the topic, by name
-    def subjects(things, topic, &name) = things.to_h { [ (name || :name.to_proc).call(it), it.article_ids & topic.article_ids ] }
-
-    # @return [Array(String, String, Integer), nil] the two that share most articles, and how many
-    def best_pair(ones, others)
-      pairs = ones.flat_map { |one, mine| others.map { |other, theirs| [ one, other, (mine & theirs).size ] } }
-      pairs.reject { |one, other, _| plain(one) == plain(other) }.select { it.last >= TOLD_OF }.max_by(&:last)
-    end
-
-    def asked(topic, pair, text) = { text:, topic: topic.id, articles: pair.last, about: plain(pair.first) }
+    # @return [Hash, nil] see Question
+    def question(topic, data) = Question.new(topic, data).ask
 
     # For the small graph: the closest texts of each article
     #
     # @param graph [Hash] see PubmedGraph.build; its similar lines are in descending order of weight
     # @return [Array<Array(Integer, Integer)>] ids of two articles
     def lines(graph, each: NEIGHBOURS)
-      points = graph[:points]
-      drawn  = Hash.new(0)
-      graph[:layers][:similar].each_slice(2).filter_map do |pair|
-        ends = pair.map { points[it] }
-        next unless ends.all? { it[:kind].to_s == "article" }
+      drawn = Hash.new(0)
+      article_pairs(graph).select { draw?(it, drawn, each) }
+    end
 
-        ids = ends.map { it[:id] }
-        next if ids.all? { drawn[it] >= each }
+    # @return [Array<Array(Integer, Integer)>] ids of the articles at the ends of each similar line
+    def article_pairs(graph)
+      points = graph[:points].map { it[:id] if it[:kind].to_s == "article" }
+      graph[:layers][:similar].each_slice(2).map { points.values_at(*it) }.select(&:all?)
+    end
 
-        ids.each { drawn[it] += 1 } # each returns the ids
-      end
+    # Counts the line at both articles, unless each of them has enough
+    #
+    # @param drawn [Hash{Integer => Integer}] lines of each article so far
+    def draw?(ids, drawn, most)
+      return false if drawn.values_at(*ids).min >= most
+
+      ids.each { drawn[it] += 1 }
+      true
     end
 
     # @return [String] a name without what two spellings of it differ in
