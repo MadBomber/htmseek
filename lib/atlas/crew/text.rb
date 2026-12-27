@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "numbers"
+
 module Atlas
   module Crew
     # Reading text without a model: its sentences, the words that carry the
@@ -12,20 +14,13 @@ module Atlas
       # A period after one of these does not end a sentence
       SHORT     = /\b(?:e\.g|i\.e|vs|al|cf|approx|Dr|Fig|No|St|spp?)\.\z/i
       SENTENCE  = /.+?[.!?]["”)*]*(?:\s*\[[^\[\]]+\])*(?=\s+[A-Z0-9“"(*]|\s*\z)|.+\z/m
-      NUMBER    = /(?<![\w.])\d+(?:[.,]\d+)*(?!\w)/
-      # The numbers of these are names
-      NAMED     = /\b(?:trisomy|chromosomes?|hsa|type|phase|grade|covid)[- ]\d+\b/i
-      UNITS     = %w[zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen].freeze
-      TENS      = %w[twenty thirty forty fifty sixty seventy eighty ninety].freeze
-      SPELLED   = /\b(?:(#{TENS.join('|')})(?:[- ](#{UNITS[1..9].join('|')}))?|(#{UNITS.join('|')}))\b/i
 
       module_function
 
       # @return [Array<String>] citations after a full stop belong to the sentence before them
       def sentences(text)
-        text.to_s.scan(SENTENCE).map(&:strip).each_with_object([]) do |part, whole|
-          whole.any? && whole.last.match?(SHORT) ? whole[-1] = "#{whole.last} #{part}" : whole << part
-        end.reject(&:empty?)
+        parts = text.to_s.scan(SENTENCE).map(&:strip)
+        parts.chunk_while { |before, _| before.match?(SHORT) }.map { it.join(" ") }.reject(&:empty?)
       end
 
       # @return [Array<String>] the words that matter, without their endings, each once
@@ -37,35 +32,34 @@ module Atlas
       def stem(word) = word.delete_suffix("'s").sub(/ies\z/, "y").sub(/(?<=[^su])s\z/, "")
 
       # @return [Array<String>] numbers as digits, "1,093" as "1093" and "75.0" as "75"
-      def numbers(text) = text.to_s.gsub(NAMED, " ").scan(NUMBER).map { it.gsub(/,(?=\d{3}(?!\d))/, "").sub(/(\.\d*?)0+\z/, '\1').delete_suffix(".") }.uniq
+      def numbers(text) = Numbers.digits(text)
 
       # "Twenty-seven participants" has 27 in it. Abstracts write numbers out where a sentence begins.
       #
       # @return [Array<String>]
-      def spelled(text)
-        text.to_s.scan(SPELLED).map do |ten, unit, small|
-          (small ? UNITS.index(small.downcase) : ((TENS.index(ten.downcase) + 2) * 10) + UNITS.index(unit.to_s.downcase).to_i).to_s
-        end.uniq
-      end
+      def spelled(text) = Numbers.spelled(text)
 
       # @return [String] letters and numbers only, to compare what was copied with where it is from
       def plain(text) = text.to_s.downcase.gsub(/[^\p{L}\p{N}]+/, " ").strip
 
       # @return [Boolean] whether half of the longer words of +claim+ are in +passage+, whatever their endings
       def akin?(claim, passage)
-        stems = ->(text) { plain(text).scan(/\p{L}{5,}/).map { it[0, 5] }.uniq }
-        words = stems[claim]
-        words.any? && (words & stems[passage]).size * 2 >= words.size
+        said = beginnings(claim)
+        said.any? && (said & beginnings(passage)).size * 2 >= said.size
       end
+
+      # @return [Array<String>] the first five letters of each longer word
+      def beginnings(text) = plain(text).scan(/\p{L}{5,}/).map { it[0, 5] }.uniq
 
       # What a robot calls the subject, in no more words than the question has: asked about
       # leukemia, it would count only "acute myeloid leukemia", and nobody would know.
       #
       # @return [String] +subject+ as it is when the question has none of its words
       def as_asked(subject, question)
-        known = words(question)
-        kept  = subject.to_s.split.select { |word| words(word).intersect?(known) }
-        kept.empty? ? subject.to_s : kept.join(" ")
+        known   = words(question)
+        subject = subject.to_s
+        kept    = subject.split.select { |word| words(word).intersect?(known) }
+        kept.empty? ? subject : kept.join(" ")
       end
 
       # The sentences of a text that share most with some words, in the order of the text
@@ -73,10 +67,14 @@ module Atlas
       # @param wanted [String] a question, a search or a claim
       # @return [Array<String>]
       def closest(text, wanted, count = 1)
-        keys  = words(wanted)
         parts = sentences(text)
-        best  = parts.each_index.max_by(count) { [ (words(parts[it]) & keys).size + (2 * (numbers(parts[it]) & numbers(wanted)).size), -it ] }
-        best.sort.map { parts[it] }
+        best  = parts.each_index.max_by(count) { |place| [ nearness(parts[place], wanted), -place ] }
+        parts.values_at(*best.sort)
+      end
+
+      # @return [Integer] words that a sentence shares with +wanted+; a number counts twice
+      def nearness(sentence, wanted)
+        (words(sentence) & words(wanted)).size + (2 * (numbers(sentence) & numbers(wanted)).size)
       end
 
       # @return [Float] share of +wanted+'s words that are in +text+
