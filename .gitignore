@@ -40,3 +40,6 @@
 
 # The manual, built
 /site/
+
+# What the quality gates write (asgard quality)
+/*_output.txt
