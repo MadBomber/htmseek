@@ -1,0 +1,26 @@
+{
+  "request": {"method":"POST","path":"/api/search","sent":{"q":"leukemia"}},
+  "status": 200,
+  "type": "text/event-stream",
+  "body": [
+    {
+      "event": "plan",
+      "data": {
+        "query": "leukemia",
+        "searched": "leukemia",
+        "from": null,
+        "to": null,
+        "limit": 10,
+        "relevance": false,
+        "narrowed": false,
+        "unknown_entity": null,
+        "by_name": 0,
+        "call": "htm.recall(\"leukemia\", strategy: :hybrid, limit: 10, explain: true)"
+      }
+    },
+    {"event":"column","data":{"strategy":"fulltext","ms":"<varies>","found":[]}},
+    {"event":"column","data":{"strategy":"vector","ms":"<varies>","found":[]}},
+    {"event":"column","data":{"strategy":"hybrid","ms":"<varies>","found":[]}},
+    {"event":"done","data":{}}
+  ]
+}

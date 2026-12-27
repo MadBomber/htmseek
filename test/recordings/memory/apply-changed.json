@@ -1,0 +1,6 @@
+{
+  "request": {"method":"POST","path":"/api/memory/proposals/<proposal>/apply","sent":{}},
+  "status": 409,
+  "type": "application/json",
+  "body": {"error":"Something in this case has changed since the robot looked at it. Ask again."}
+}

@@ -1,0 +1,18 @@
+{
+  "request": {"method":"GET","path":"/api/observatory/charts?from=x&to=&topic=99&type=nothing"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "slice": {"articles":0,"of":43,"years":[1998,2026],"types":["disease","chemical","anatomy","biological_process","variant","cell_type","gene","species"]},
+    "topics": [],
+    "time": {"years":[],"topics":[],"cells":[]},
+    "entities": {"rows":[],"cells":[]},
+    "ring": {"nodes":[],"links":[],"everywhere":[]},
+    "mesh": [{"id":"all","up":null,"name":"All headings","depth":0,"tag":null,"articles":[],"children":0,"from":0.0,"to":1.0}],
+    "change": {"halves":null},
+    "journals": {"rows":[],"count":0,"once":0},
+    "teams": {"rows":[],"alone":0,"dated":0,"authors":0},
+    "facts": {"rows":[],"correlation":null},
+    "names": []
+  }
+}

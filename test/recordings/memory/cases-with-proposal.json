@@ -1,0 +1,171 @@
+{
+  "request": {"method":"GET","path":"/api/memory/cases/tag_curator?offset=0&limit=6"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "cases": [
+      {
+        "key": "3eed7f5f9a25",
+        "why": "Spelled almost the same",
+        "alike": 1.0,
+        "sides": [
+          {
+            "kind": "tag",
+            "id": 4,
+            "name": "health:disease:syndrome:down-syndrome",
+            "text": "health:disease:syndrome:down-syndrome",
+            "article_ids": [203,1424,2344],
+            "facts": ["On 21 memories of 3 articles"],
+            "examples": ["The impact of a 12-month randomized exercise intervention on cognitive function and brain volume in adults with down syndrome","The combination of atomoxetine and oxybutynin for the treatment of obstructive sleep apnea in children with Down syndrome"]
+          },
+          {
+            "kind": "tag",
+            "id": 42,
+            "name": "health:disease:down-syndrome",
+            "text": "health:disease:down-syndrome",
+            "article_ids": [460,552,3901],
+            "facts": ["On 21 memories of 3 articles"],
+            "examples": ["Outcomes of an Exercise Intervention in Adults With Down Syndrome and Congenital Heart Disease: A Secondary Analysis","CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial"]
+          }
+        ],
+        "sure": false,
+        "proposal": "<proposal>"
+      },
+      {
+        "key": "b23aa2efadec",
+        "why": "Spelled 94% alike",
+        "alike": 0.94,
+        "sides": [
+          {
+            "kind": "tag",
+            "id": 394,
+            "name": "health:medicine:genetics:cell-free-dna-testing",
+            "text": "health:medicine:genetics:cell-free-dna-testing",
+            "article_ids": [3390],
+            "facts": ["On 7 memories of 1 article"],
+            "examples": ["Effect of Cell-Free DNA Screening vs Direct Invasive Diagnosis on Miscarriage Rates in Women With Pregnancies at High Risk of Trisomy 21: A Randomized Clinical Trial"]
+          },
+          {
+            "kind": "tag",
+            "id": 422,
+            "name": "health:medicine:medical-genetics:cell-free-dna-testing",
+            "text": "health:medicine:medical-genetics:cell-free-dna-testing",
+            "article_ids": [3653],
+            "facts": ["On 7 memories of 1 article"],
+            "examples": ["First-trimester risk assessment based on ultrasound and cell-free DNA vs combined screening: a randomized controlled trial"]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "f4e1c8b94d39",
+        "why": "Spelled 93% alike",
+        "alike": 0.9375,
+        "sides": [
+          {
+            "kind": "tag",
+            "id": 1791,
+            "name": "health:diseases:sleep-disorders:obstructive-sleep-apnea",
+            "text": "health:diseases:sleep-disorders:obstructive-sleep-apnea",
+            "article_ids": [7325],
+            "facts": ["On 1 memory of 1 article"],
+            "examples": ["Correction: Long-term benefits of early obstructive sleep apnea treatment in infants with Down syndrome"]
+          },
+          {
+            "kind": "tag",
+            "id": 1950,
+            "name": "health:diseases:sleep-disorder:obstructive-sleep-apnea",
+            "text": "health:diseases:sleep-disorder:obstructive-sleep-apnea",
+            "article_ids": [9319],
+            "facts": ["On 7 memories of 1 article"],
+            "examples": ["Positional Obstructive Sleep Apnea in Children With Down Syndrome: Prevalence, Clinical Characteristics, and Polysomnographic Features"]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "178590cfa69a",
+        "why": "Spelled 93% alike",
+        "alike": 0.93333334,
+        "sides": [
+          {
+            "kind": "tag",
+            "id": 1282,
+            "name": "health:developmental-disorders:down-syndrome",
+            "text": "health:developmental-disorders:down-syndrome",
+            "article_ids": [4608],
+            "facts": ["On 7 memories of 1 article"],
+            "examples": ["Salivary testosterone and immunoglobulin A were increased by resistance training in adults with Down syndrome"]
+          },
+          {
+            "kind": "tag",
+            "id": 1420,
+            "name": "health:developmental-disorders:downs-syndrome",
+            "text": "health:developmental-disorders:downs-syndrome",
+            "article_ids": [5978],
+            "facts": ["On 7 memories of 1 article"],
+            "examples": ["Screening of maternal serum for fetal Down's syndrome in the first trimester"]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "39978d62d074",
+        "why": "Spelled 92% alike",
+        "alike": 0.925,
+        "sides": [
+          {
+            "kind": "tag",
+            "id": 447,
+            "name": "health:disease:acute-myeloid-leukemia",
+            "text": "health:disease:acute-myeloid-leukemia",
+            "article_ids": [3901,3924],
+            "facts": ["On 14 memories of 2 articles"],
+            "examples": ["Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial","Improved outcomes for myeloid leukemia of Down syndrome: a report from the Children's Oncology Group AAML0431 trial"]
+          },
+          {
+            "kind": "tag",
+            "id": 1799,
+            "name": "health:diseases:leukemia:acute-myeloid-leukemia",
+            "text": "health:diseases:leukemia:acute-myeloid-leukemia",
+            "article_ids": [6757],
+            "facts": ["On 7 memories of 1 article"],
+            "examples": ["Developmental origins and clinical translation in myeloid leukemia of Down syndrome: a framework for prioritizing therapeutic vulnerabilities"]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "3819b7422d3d",
+        "why": "Spelled 92% alike",
+        "alike": 0.92156863,
+        "sides": [
+          {
+            "kind": "tag",
+            "id": 1310,
+            "name": "health:diseases:chromosomal-disorders:down-syndrome",
+            "text": "health:diseases:chromosomal-disorders:down-syndrome",
+            "article_ids": [4716],
+            "facts": ["On 7 memories of 1 article"],
+            "examples": ["Normal karyotype is a poor prognostic factor in myeloid leukemia of Down syndrome: a retrospective, international study"]
+          },
+          {
+            "kind": "tag",
+            "id": 1377,
+            "name": "health:diseases-and-disorders:chromosomal-disorders:down-syndrome",
+            "text": "health:diseases-and-disorders:chromosomal-disorders:down-syndrome",
+            "article_ids": [5603,5626],
+            "facts": ["On 14 memories of 2 articles"],
+            "examples": ["A prospective study of the natural history of transient leukemia (TL) in neonates with Down syndrome (DS): Children's Oncology Group (COG) study POG-9481","First-trimester or second-trimester screening, or both, for Down's syndrome"]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      }
+    ]
+  }
+}

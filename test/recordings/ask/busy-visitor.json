@@ -1,0 +1,6 @@
+{
+  "request": {"method":"POST","path":"/api/ask","sent":{"question":"Does resistance training make people with Down syndrome stronger?"}},
+  "status": 409,
+  "type": "application/json",
+  "body": {"error":"The robots are answering someone else’s question. Try again in a minute or two."}
+}

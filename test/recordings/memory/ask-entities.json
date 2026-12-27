@@ -1,0 +1,57 @@
+{
+  "request": {"method":"POST","path":"/api/memory/ask","sent":{"team":"entity_curator","case":"e2e93be88d39"}},
+  "status": 200,
+  "type": "text/event-stream",
+  "body": [
+    {"event":"case","data":{"key":"e2e93be88d39"}},
+    {"event":"text","data":{"text":"This is what I would do."}},
+    {"event":"tool","data":{"name":"merge_entities","arguments":{"from_id":127,"into_id":480}}},
+    {
+      "event": "proposal",
+      "data": {
+        "id": "<proposal>",
+        "team": "entity_curator",
+        "key": "e2e93be88d39",
+        "sides": [
+          {
+            "kind": "entity",
+            "id": 127,
+            "name": "myeloid leukemia of Down syndrome",
+            "type": "disease",
+            "text": "myeloid leukemia of Down syndrome",
+            "also": ["Down syndrome-associated myeloid leukemia","ML-DS","ML-DS 2018 trial"],
+            "article_ids": [552,3901,3924,4716,4906,6757],
+            "facts": ["Disease","in 6 articles"],
+            "examples": ["The Phase 3 Clinical Trial for CPX-351 in ML-DS 2018 aimed to maintain the excellent event-free survival achieved in the previous ML-DS 2006 trial.","The Phase 3 Clinical Trial for CPX-351 in ML-DS 2018 aimed to reduce treatment intensity compared with the ML-DS 2006 trial."]
+          },
+          {
+            "kind": "entity",
+            "id": 480,
+            "name": "Myeloid leukemia in children with Down syndrome",
+            "type": "disease",
+            "text": "Myeloid leukemia in children with Down syndrome",
+            "also": ["ML-DS","ML-DS protocol"],
+            "article_ids": [3488],
+            "facts": ["Disease","in 1 article"],
+            "examples": ["Approximately 20% to 30% of children with transient myeloproliferative disorder progress to myeloid leukemia (ML-DS) within their first 4 years of life.","The aim of the TMD Prevention 2007 trial was to evaluate the impact of low-dose cytarabine treatment on survival and prevention of ML-DS in patients with transient myeloproliferative disorder."]
+          }
+        ],
+        "said": "This is what I would do.",
+        "model": "qwen4-35b-a3b-mlx",
+        "seconds": "<varies>",
+        "state": "open",
+        "at": "2027-01-01T12:00:00+00:00",
+        "action": "merge_entities",
+        "arguments": {"from_id":127,"into_id":480},
+        "verdict": "change",
+        "title": "Let Myeloid leukemia in children with Down syndrome stand for myeloid leukemia of Down syndrome",
+        "marks": {"480":"keep","127":"go"},
+        "reason": null,
+        "changes": ["myeloid leukemia of Down syndrome, in 6 articles, counts as Myeloid leukemia in children with Down syndrome from now on.","Its name still finds it."],
+        "undo": "Can be undone. Both records are kept, so they can be taken apart again.",
+        "back": true
+      }
+    },
+    {"event":"done","data":{}}
+  ]
+}

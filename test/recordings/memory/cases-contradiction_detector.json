@@ -1,0 +1,327 @@
+{
+  "request": {"method":"GET","path":"/api/memory/cases/contradiction_detector?offset=0&limit=6"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "cases": [
+      {
+        "key": "ba8216a9eca7",
+        "why": "4 memories close in meaning, but not the same statement",
+        "alike": null,
+        "sides": [
+          {
+            "kind": "proposition",
+            "id": 10080,
+            "name": "Fragile X Syndrome, 2026",
+            "article_ids": [10074],
+            "text": "Fragile X syndrome is the most common genetic cause of intellectual disability after trisomy 21.",
+            "facts": ["Extracted","Dec 2026"]
+          },
+          {
+            "kind": "proposition",
+            "id": 5613,
+            "name": "A prospective study of the natural history of transient leukemia (TL) in neonates with Down syndrome (DS): Children's Oncology Group (COG) study POG-9481, 2006",
+            "article_ids": [5603],
+            "text": "74% of the infants with Down syndrome and transient leukemia had trisomy 21 (or mosaicism) as the only cytogenetic abnormality in the blast cells.",
+            "facts": ["Extracted","Feb 2006"]
+          },
+          {
+            "kind": "proposition",
+            "id": 6762,
+            "name": "Developmental origins and clinical translation in myeloid leukemia of Down syndrome: a framework for prioritizing therapeutic vulnerabilities, 2026",
+            "article_ids": [6757],
+            "text": "In ML-DS, trisomy 21-driven lineage skewing cooperates with somatically acquired truncating GATA1 mutations.",
+            "facts": ["Extracted","Dec 2026"]
+          },
+          {
+            "kind": "proposition",
+            "id": 5623,
+            "name": "A prospective study of the natural history of transient leukemia (TL) in neonates with Down syndrome (DS): Children's Oncology Group (COG) study POG-9481, 2006",
+            "article_ids": [5603],
+            "text": "Development of leukemia in infants with Down syndrome and transient leukemia was significantly correlated with karyotypic abnormalities in addition to trisomy 21 (P = .037).",
+            "facts": ["Extracted","Feb 2006"]
+          },
+          {
+            "kind": "proposition",
+            "id": 5605,
+            "name": "A prospective study of the natural history of transient leukemia (TL) in neonates with Down syndrome (DS): Children's Oncology Group (COG) study POG-9481, 2006",
+            "article_ids": [5603],
+            "text": "A unique transient leukemia has been described in newborns with Down syndrome, including trisomy 21 mosaics.",
+            "facts": ["Extracted","Feb 2006"]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "6d444d6d281b",
+        "why": "4 memories close in meaning, but not the same statement",
+        "alike": null,
+        "sides": [
+          {
+            "kind": "article",
+            "id": 10074,
+            "name": "Fragile X Syndrome, 2026",
+            "article_ids": [10074],
+            "text": "Fragile X Syndrome\n\nFragile X syndrome (FXS), formerly known as Martin-Bell syndrome, is a non-Mendelian trinucleotide repeat disorder. FXS is the most prevalent inherited cause of mild-to-severe intellectual disability and the most common monogenic cause of autism spectrum disorder. FXS accounts for about one-half of cases of X-linked intellectual disability and is the most common genetic cause of intellectual disability after trisomy 21. Physical features include a long, narrow face with a prominent jaw and forehead, hyperflexible fingers, and large ears. After puberty, enlarged testicles may be present in males. About one-third of these children have features of autism and delayed speech that are present from an early age. Hyperactivity and seizures are common.\n\nClinicians should consider FXS testing in the differential diagnosis of any individual with intellectual disabilities, impaired development, or autism of unknown etiology. In addition, all individuals older than 50 years with ataxia and tremors and all females with premature ovarian insufficiency should be tested for a premutation in the fragile X messenger ribonucleoprotein 1 (FMR1) gene. Molecular genetic tests, rather than cytogenetics, are now used to diagnose FXS. The number of cytosine-guanine-guanine (CGG) repeats can be measured using polymerase chain reaction (PCR); methylation status is detected by Southern blot analysis or methylation-sensitive PCR.\n\nNo cure exists for the disease, but early diagnosis and intervention can improve patients’ and families’ prognosis and quality of life and aid them in their future reproductive decisions. Unfortunately, clinicians frequently miss this diagnosis because of several factors, including clinical features similar to those of other syndromes, various presenting phenotypes, and the frequent absence of clinical features at birth. Therefore, FXS remains underdiagnosed, leading to suboptimal management and patient outcomes.",
+            "facts": ["Stated","Dec 2026"]
+          },
+          {
+            "kind": "article",
+            "id": 6757,
+            "name": "Developmental origins and clinical translation in myeloid leukemia of Down syndrome: a framework for prioritizing therapeutic vulnerabilities, 2026",
+            "article_ids": [6757],
+            "text": "Developmental origins and clinical translation in myeloid leukemia of Down syndrome: a framework for prioritizing therapeutic vulnerabilities\n\nMyeloid leukemia of Down syndrome (ML-DS) is a developmental malignancy in which the intrinsic chemosensitivity of leukemic blasts coexists with marked host vulnerability to treatment-related toxicity. This clinical duality has its origins in fetal liver hematopoiesis, where trisomy 21-driven lineage skewing cooperates with somatically acquired truncating GATA1 mutations that generate the shortened GATA1s isoform. Although attenuated treatment regimens achieve high initial remission rates, survival after relapse remains poor, underscoring the need for biology-driven, context-specific therapeutic strategies. In this Review, we propose a clinical-translational framework that explicitly links the developmental biology of ML-DS to therapeutic prioritization. Recognizing that mechanistic plausibility alone is insufficient and that therapeutic strategies require disease-specific validation, our framework introduces a Therapeutic Prioritization Matrix that categorizes therapies by their therapeutic potential and the maturity of ML-DS-specific evidence. It highlights the risks of extrapolating therapeutic activity from non-DS acute myeloid leukemia (AML) and distinguishes approaches by the strength of the available evidence. Emerging developmental dependencies in ML-DS, such as the GATA1s-DLK1 axis, illustrate how disease biology may reveal actionable therapeutic vulnerabilities. Clinical experience with CPX-351, a liposomal chemotherapy formulation, illustrates the importance of disease-specific validation and reducing treatment-related toxicity without compromising efficacy. In contrast, fenretinide is included as a translational case study to illustrate the distinction between mechanistic plausibility and disease-specific therapeutic validation, particularly when therapeutic activity is extrapolated from non-DS AML models. We argue that grounding therapeutic development on the unique developmental and molecular context of ML-DS is essential for improving care in this vulnerable population and may provide a broader framework for therapeutic development in other biologically distinct malignancies.",
+            "facts": ["Stated","Dec 2026"]
+          },
+          {
+            "kind": "article",
+            "id": 5603,
+            "name": "A prospective study of the natural history of transient leukemia (TL) in neonates with Down syndrome (DS): Children's Oncology Group (COG) study POG-9481, 2006",
+            "article_ids": [5603],
+            "text": "A prospective study of the natural history of transient leukemia (TL) in neonates with Down syndrome (DS): Children's Oncology Group (COG) study POG-9481\n\nA unique transient leukemia (TL) has been described in newborns with Down syndrome (DS; or trisomy 21 mosaics). This leukemia has a high incidence of spontaneous remission; however, early death and subsequent development of acute megakaryoblastic leukemia (AMKL) have been reported. We prospectively evaluated 48 infants with DS and TL to determine the natural history and biologic characteristics of this disease, identify the clinical characteristics associated with early death or subsequent leukemia, and assess the incidence of subsequent leukemia. Blast cells associated with TL in DS infants exhibited FAB M(7) morphology and phenotype. Most infants (74%) had trisomy 21 (or mosaicism) as the only cytogenetic abnormality in the blast cells. Most children were able to spontaneously clear peripheral blasts (89%), normalize blood counts (74%), and maintain a complete remission (64%). Early death occurred in 17% of infants and was significantly correlated with higher white blood cell count at diagnosis (P < .001), increased bilirubin and liver enzymes (P < .005), and a failure to normalize the blood count (P = .001). Recurrence of leukemia occurred in 19% of infants at a mean of 20 months. Development of leukemia was significantly correlated with karyotypic abnormalities in addition to trisomy 21 (P = .037). Ongoing collaborative clinical studies are needed to determine the optimal role of chemotherapy for infants at risk for increased mortality or disease recurrence and to further the knowledge of the unique biologic features of this TL.",
+            "facts": ["Stated","Feb 2006"]
+          },
+          {
+            "kind": "article",
+            "id": 3901,
+            "name": "Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial, 2017",
+            "article_ids": [3901],
+            "text": "Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial\n\nChildren with myeloid leukemia associated with Down syndrome (ML-DS) have superior outcome compared with non-DS patients, but suffer from higher constitutional cytotoxic drug susceptibility. We analyzed the outcome of 170 pediatric patients with ML-DS enrolled in the prospective, multicenter, open-label, nonrandomized ML-DS 2006 trial by Nordic Society for Pediatric Hematology and Oncology (NOPHO), Dutch Childhood Oncology Group (DCOG), and Acute Myeloid Leukemia-Berlin-Frankfurt-Münster (AML-BFM) study group. Compared with the historical control arm (reduced-intensity protocol for ML-DS patients from the AML-BFM 98 trial), treatment intensity was reduced by lowering the cumulative dose of etoposide (950 to 450 mg/m2) and intrathecal central nervous system prophylaxis while omitting maintenance therapy. Still, 5-year overall survival (89% ± 3% vs 90% ± 4%; Plog-rank = .64), event-free survival (EFS; 87% ± 3% vs 89% ± 4%; Plog-rank = .71), and cumulative incidence of relapse/nonresponse (CIR/NR; 6% ± 3% vs 6% ± 2%; PGray = .03) did not significantly differ between the ML-DS 2006 trial and the historical control arm. Poor early treatment response (5-year EFS, 58% ± 16% vs 88% ± 3%; Plog rank = .0008) and gain of chromosome 8 (CIR/NR, 16% ± 7% vs 3% ± 2%, PGray = .02; 5-year EFS, 73% ± 8% vs 91% ± 4%, Plog rank = .018) were identified as independent prognostic factors predicting a worse EFS. Five of 7 relapsed patients (71%) with cytogenetic data had trisomy 8. Our study reveals prognostic markers for children with ML-DS and illustrates that reducing therapy did not impair excellent outcome. The trial was registered at EudraCT as #2007-006219-2.",
+            "facts": ["Stated","Apr 2017"]
+          },
+          {
+            "kind": "proposition",
+            "id": 5613,
+            "name": "A prospective study of the natural history of transient leukemia (TL) in neonates with Down syndrome (DS): Children's Oncology Group (COG) study POG-9481, 2006",
+            "article_ids": [5603],
+            "text": "74% of the infants with Down syndrome and transient leukemia had trisomy 21 (or mosaicism) as the only cytogenetic abnormality in the blast cells.",
+            "facts": ["Extracted","Feb 2006"]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "46ed11f300cd",
+        "why": "5 memories close in meaning, but not the same statement",
+        "alike": null,
+        "sides": [
+          {
+            "kind": "proposition",
+            "id": 9595,
+            "name": "Long-term benefits of early obstructive sleep apnea treatment in infants with Down syndrome, 2026",
+            "article_ids": [9570],
+            "text": "Early diagnosis and treatment of OSA in infants with Down syndrome is associated with significant improvement of neurocognitive outcomes and behavior at 36 months of age compared with no systematic evaluation of OSA.",
+            "facts": ["Extracted","Nov 2026"]
+          },
+          {
+            "kind": "article",
+            "id": 7325,
+            "name": "Correction: Long-term benefits of early obstructive sleep apnea treatment in infants with Down syndrome, 2026",
+            "article_ids": [7325],
+            "text": "Correction: Long-term benefits of early obstructive sleep apnea treatment in infants with Down syndrome\n\nNO ABSTRACT",
+            "facts": ["Stated","Dec 2026"]
+          },
+          {
+            "kind": "proposition",
+            "id": 3560,
+            "name": "Changes in cognitive function after a 12-week exercise intervention in adults with Down syndrome, 2018",
+            "article_ids": [3558],
+            "text": "Nearly all adults with Down syndrome develop Alzheimer's disease pathology starting in their thirties.",
+            "facts": ["Extracted","Mar 2018"]
+          },
+          {
+            "kind": "proposition",
+            "id": 9323,
+            "name": "Positional Obstructive Sleep Apnea in Children With Down Syndrome: Prevalence, Clinical Characteristics, and Polysomnographic Features, 2026",
+            "article_ids": [9319],
+            "text": "Children with Down syndrome are at increased risk of positional obstructive sleep apnea in particular.",
+            "facts": ["Extracted","Nov 2026"]
+          },
+          {
+            "kind": "proposition",
+            "id": 9325,
+            "name": "Positional Obstructive Sleep Apnea in Children With Down Syndrome: Prevalence, Clinical Characteristics, and Polysomnographic Features, 2026",
+            "article_ids": [9319],
+            "text": "The study aimed to determine the prevalence of POSA in children with Down syndrome who have OSA.",
+            "facts": ["Extracted","Nov 2026"]
+          },
+          {
+            "kind": "proposition",
+            "id": 4905,
+            "name": "A 21-week bone deposition promoting exercise programme increases bone mass in young people with Down syndrome, 2012",
+            "article_ids": [4888],
+            "text": "Twenty-one weeks of training has a positive effect on the acquisition of bone mass in young people with Down syndrome.",
+            "facts": ["Extracted","Mar 2012"]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "dc954311ffdc",
+        "why": "4 memories close in meaning, but not the same statement",
+        "alike": null,
+        "sides": [
+          {
+            "kind": "proposition",
+            "id": 9594,
+            "name": "Long-term benefits of early obstructive sleep apnea treatment in infants with Down syndrome, 2026",
+            "article_ids": [9570],
+            "text": "Obstructive sleep apnea (OSA) is very frequent in infants with Down syndrome.",
+            "facts": ["Extracted","Nov 2026"]
+          },
+          {
+            "kind": "proposition",
+            "id": 9323,
+            "name": "Positional Obstructive Sleep Apnea in Children With Down Syndrome: Prevalence, Clinical Characteristics, and Polysomnographic Features, 2026",
+            "article_ids": [9319],
+            "text": "Children with Down syndrome are at increased risk of positional obstructive sleep apnea in particular.",
+            "facts": ["Extracted","Nov 2026"]
+          },
+          {
+            "kind": "article",
+            "id": 9319,
+            "name": "Positional Obstructive Sleep Apnea in Children With Down Syndrome: Prevalence, Clinical Characteristics, and Polysomnographic Features, 2026",
+            "article_ids": [9319],
+            "text": "Positional Obstructive Sleep Apnea in Children With Down Syndrome: Prevalence, Clinical Characteristics, and Polysomnographic Features\n\nBACKGROUND: Positional obstructive sleep apnea (POSA), defined as obstructive events that occur predominantly in the supine position, is considered a phenotype of obstructive sleep apnea (OSA) that requires a special diagnostic and therapeutic approach. Children with Down syndrome (DS) are at increased risk of having OSA in general and POSA in particular. However, the clinical and sleep determinants of POSA in DS are not well characterized.\n\nOBJECTIVE: To determine the prevalence of POSA in children with DS with OSA, compare the clinical and polysomnographic characteristics between POSA and non-POSA phenotypes, and identify predictors of POSA.\n\nMETHODS: The study is a retrospective evaluation of the entire cohort of children with genetically confirmed DS who completed a diagnostic polysomnography study at the only pediatric sleep lab in Qatar between September 2019 and May 2026. Patients' demographic, clinical, and polysomnographic data were collected from the medical records. Only patients with OSA were included in the analysis. OSA was defined as an obstructive apnea-hypopnea index (AHI) ≥ 1.5 events/hour. OSA was considered positional (POSA) if the ratio of supine to non-supine AHI was ≥2, with at least 20 minutes of sleep recorded in both the supine and non-supine positions. Non-positional (non-POSA) if the ratio was < 2. Comparisons between POSA and non-POSA groups were made using Student's t-test for continuous variables and a chi-square test for categorical variables. Multivariable logistic regression was performed in the study population to identify potential independent predictors of POSA.\n\nRESULTS: A total of 151 children with DS were identified. Only 132 (87%) of the children had OSA. POSA was identified in 61 (46.2%) children and non-POSA in 71 (53.8%) children. There was no significant difference between the two groups in age, gender, weight, height, BMI, or history of snoring or witnessed apnea. There was also no significant difference between the two groups in sleep efficiency, sleep architecture, AHI, OAHI, or OSA severity. Regression analysis showed no significant clinical or PSG predictors of POSA in the study population.\n\nCONCLUSIONS: POSA is prevalent in children with DS. However, there are no significant clinical or polysomnographic differences between POSA and non-POSA, suggesting that POSA is not a unique OSA phenotype. Further prospective and interventional studies are needed to confirm the clinical impact of POSA in DS and its treatment.",
+            "facts": ["Stated","Nov 2026"]
+          },
+          {
+            "kind": "article",
+            "id": 7325,
+            "name": "Correction: Long-term benefits of early obstructive sleep apnea treatment in infants with Down syndrome, 2026",
+            "article_ids": [7325],
+            "text": "Correction: Long-term benefits of early obstructive sleep apnea treatment in infants with Down syndrome\n\nNO ABSTRACT",
+            "facts": ["Stated","Dec 2026"]
+          },
+          {
+            "kind": "proposition",
+            "id": 9325,
+            "name": "Positional Obstructive Sleep Apnea in Children With Down Syndrome: Prevalence, Clinical Characteristics, and Polysomnographic Features, 2026",
+            "article_ids": [9319],
+            "text": "The study aimed to determine the prevalence of POSA in children with Down syndrome who have OSA.",
+            "facts": ["Extracted","Nov 2026"]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "a275031d4513",
+        "why": "5 memories close in meaning, but not the same statement",
+        "alike": null,
+        "sides": [
+          {
+            "kind": "proposition",
+            "id": 9590,
+            "name": "Long-term benefits of early obstructive sleep apnea treatment in infants with Down syndrome, 2026",
+            "article_ids": [9570],
+            "text": "The follow-up Respire-21 study concluded that long-term neurocognitive benefits of early OSA screening and treatment were observed in infants with Down syndrome at 60 months of age.",
+            "facts": ["Extracted","Nov 2026"]
+          },
+          {
+            "kind": "article",
+            "id": 7325,
+            "name": "Correction: Long-term benefits of early obstructive sleep apnea treatment in infants with Down syndrome, 2026",
+            "article_ids": [7325],
+            "text": "Correction: Long-term benefits of early obstructive sleep apnea treatment in infants with Down syndrome\n\nNO ABSTRACT",
+            "facts": ["Stated","Dec 2026"]
+          },
+          {
+            "kind": "proposition",
+            "id": 4905,
+            "name": "A 21-week bone deposition promoting exercise programme increases bone mass in young people with Down syndrome, 2012",
+            "article_ids": [4888],
+            "text": "Twenty-one weeks of training has a positive effect on the acquisition of bone mass in young people with Down syndrome.",
+            "facts": ["Extracted","Mar 2012"]
+          },
+          {
+            "kind": "proposition",
+            "id": 223,
+            "name": "The impact of a 12-month randomized exercise intervention on cognitive function and brain volume in adults with down syndrome, 2026",
+            "article_ids": [203],
+            "text": "Improvements in reaction time, right hippocampal volume, and grey matter preservation in the 12-month randomized exercise study suggest that structured exercise may influence cognition and brain health in adults with Down syndrome.",
+            "facts": ["Extracted","Jul 2026"]
+          },
+          {
+            "kind": "proposition",
+            "id": 207,
+            "name": "The impact of a 12-month randomized exercise intervention on cognitive function and brain volume in adults with down syndrome, 2026",
+            "article_ids": [203],
+            "text": "The study examined the impact of a 12-month remotely delivered exercise program on cognitive function and brain volume in adults with Down syndrome.",
+            "facts": ["Extracted","Jul 2026","recalled 1 time"]
+          },
+          {
+            "kind": "proposition",
+            "id": 206,
+            "name": "The impact of a 12-month randomized exercise intervention on cognitive function and brain volume in adults with down syndrome, 2026",
+            "article_ids": [203],
+            "text": "Few long-term studies have evaluated the effects of exercise on cognition and brain health in adults with Down syndrome.",
+            "facts": ["Extracted","Jul 2026","recalled 1 time"]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "bc1422780eeb",
+        "why": "5 memories close in meaning, but not the same statement",
+        "alike": null,
+        "sides": [
+          {
+            "kind": "proposition",
+            "id": 9573,
+            "name": "Long-term benefits of early obstructive sleep apnea treatment in infants with Down syndrome, 2026",
+            "article_ids": [9570],
+            "text": "The initial Respire-21 study followed infants with Down syndrome from 6 to 36 months of age.",
+            "facts": ["Extracted","Nov 2026"]
+          },
+          {
+            "kind": "proposition",
+            "id": 5244,
+            "name": "A study protocol of a randomised controlled trial to investigate if a community based strength training programme improves work task performance in young adults with Down syndrome, 2010",
+            "article_ids": [5237],
+            "text": "Seventy adolescents and young adults with Down syndrome aged 14-22 years and with mild to moderate intellectual disability will be recruited for the trial.",
+            "facts": ["Extracted","Mar 2010"]
+          },
+          {
+            "kind": "proposition",
+            "id": 5205,
+            "name": "A student-led progressive resistance training program increases lower limb muscle strength in adolescents with Down syndrome: a randomised controlled trial, 2010",
+            "article_ids": [5202],
+            "text": "The trial enrolled 23 adolescents with Down syndrome, comprising 17 boys and 6 girls with a mean age of 15.6 +/- 1.6 years.",
+            "facts": ["Extracted","Aug 2010"]
+          },
+          {
+            "kind": "proposition",
+            "id": 5639,
+            "name": "First-trimester or second-trimester screening, or both, for Down's syndrome, 2005",
+            "article_ids": [5626],
+            "text": "At a 5 percent false positive rate, first-trimester combined screening detected 87 percent of Down's syndrome cases when performed at 11 weeks.",
+            "facts": ["Extracted","Nov 2005"]
+          },
+          {
+            "kind": "proposition",
+            "id": 3563,
+            "name": "Changes in cognitive function after a 12-week exercise intervention in adults with Down syndrome, 2018",
+            "article_ids": [3558],
+            "text": "Study participants with Down syndrome were randomized to attend 30-minute group exercise sessions 1 or 2 times a week for 12 weeks.",
+            "facts": ["Extracted","Mar 2018"]
+          },
+          {
+            "kind": "proposition",
+            "id": 3560,
+            "name": "Changes in cognitive function after a 12-week exercise intervention in adults with Down syndrome, 2018",
+            "article_ids": [3558],
+            "text": "Nearly all adults with Down syndrome develop Alzheimer's disease pathology starting in their thirties.",
+            "facts": ["Extracted","Mar 2018"]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      }
+    ]
+  }
+}

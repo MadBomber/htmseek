@@ -1,0 +1,1 @@
+{"request":{"method":"GET","path":"/api/topics/0"},"status":404,"type":"application/json","body":{"error":"There is no topic 0 in this memory."}}

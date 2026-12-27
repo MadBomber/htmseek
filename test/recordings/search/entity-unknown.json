@@ -1,0 +1,26 @@
+{
+  "request": {"method":"POST","path":"/api/search","sent":{"q":"survival","entity":"unobtainium"}},
+  "status": 200,
+  "type": "text/event-stream",
+  "body": [
+    {
+      "event": "plan",
+      "data": {
+        "query": "survival",
+        "searched": "survival",
+        "from": null,
+        "to": null,
+        "limit": 10,
+        "relevance": false,
+        "narrowed": false,
+        "unknown_entity": "unobtainium",
+        "by_name": 0,
+        "call": "htm.recall(\"survival\", strategy: :hybrid, limit: 10, entity: \"unobtainium\", explain: true)"
+      }
+    },
+    {"event":"column","data":{"strategy":"fulltext","ms":"<varies>","found":[]}},
+    {"event":"column","data":{"strategy":"vector","ms":"<varies>","found":[]}},
+    {"event":"column","data":{"strategy":"hybrid","ms":"<varies>","found":[]}},
+    {"event":"done","data":{}}
+  ]
+}

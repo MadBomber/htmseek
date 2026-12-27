@@ -1,0 +1,826 @@
+{
+  "request": {"method":"POST","path":"/api/ask","sent":{"question":"And what about balance?","after":"<first page>"}},
+  "status": 200,
+  "type": "text/event-stream",
+  "body": {
+    "analyst": [{"event":"robot","data":{"at":"<varies>","robot":"analyst","state":"skipped","seconds":"<varies>","tokens_in":0,"tokens_out":0}}],
+    "cataloguer": [
+      {"event":"robot","data":{"at":"<varies>","robot":"cataloguer","state":"working"}},
+      {"event":"tool","data":{"at":"<varies>","robot":"cataloguer","tool":"list_entities","says":"Lists diseases in articles about resistance training"}},
+      {
+        "event": "tool_result",
+        "data": {
+          "at": "<varies>",
+          "robot": "cataloguer",
+          "tool": "list_entities",
+          "ok": true,
+          "says": "Found 8 diseases in articles about resistance training: Down syndrome, intellectual disability, patellofemoral pain syndrome, knee pain, muscle weakness and 3 more."
+        }
+      },
+      {"event":"robot","data":{"at":"<varies>","robot":"cataloguer","state":"done","seconds":"<varies>","tokens_in":100,"tokens_out":10}}
+    ],
+    "everybody": [
+      {
+        "event": "start",
+        "data": {
+          "at": "<varies>",
+          "id": "<page>",
+          "question": "And what about balance?",
+          "parent": {"id":"<first page>","question":"Does resistance training make people with Down syndrome stronger?"},
+          "model": "fake",
+          "members": ["planner","librarian","cataloguer","analyst","writer","skeptic"]
+        }
+      },
+      {
+        "event": "plan",
+        "data": {"at":"<varies>","question":"Does resistance training make people with Down syndrome stronger?","searches":["resistance training"],"names":[],"chart":false}
+      },
+      {
+        "event": "earlier",
+        "data": {
+          "at": "<varies>",
+          "items": [
+            {
+              "id": 10088,
+              "question": "Does resistance training make people with Down syndrome stronger?",
+              "page": "20261226-120010-abcdef",
+              "sentence": "Trials report more strength in the lower limbs."
+            }
+          ]
+        }
+      },
+      {
+        "event": "evidence",
+        "data": {
+          "at": "<varies>",
+          "items": [
+            {
+              "id": 204,
+              "kind": "proposition",
+              "status": "extracted",
+              "article_id": 203,
+              "title": "The impact of a 12-month randomized exercise intervention on cognitive function and brain volume in adults with down syndrome",
+              "year": 2026,
+              "journal": "Disability and health journal",
+              "pmid": "42532804",
+              "sentence": "Adults with Down syndrome have a high risk for Alzheimer's disease."
+            },
+            {
+              "id": 205,
+              "kind": "proposition",
+              "status": "extracted",
+              "article_id": 203,
+              "title": "The impact of a 12-month randomized exercise intervention on cognitive function and brain volume in adults with down syndrome",
+              "year": 2026,
+              "journal": "Disability and health journal",
+              "pmid": "42532804",
+              "sentence": "Exercise improves cognition and brain health in the general population."
+            }
+          ]
+        }
+      },
+      {
+        "event": "evidence",
+        "data": {
+          "at": "<varies>",
+          "items": [
+            {
+              "id": 2344,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 2344,
+              "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+              "year": 2021,
+              "journal": "Oxidative medicine and cellular longevity",
+              "pmid": "33532037",
+              "sentence": "Previous studies have found aerobic training improved oxidative damage in people with Down syndrome (DS)."
+            },
+            {
+              "id": 2130,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 2130,
+              "title": "Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome",
+              "year": 2021,
+              "journal": "International journal of environmental research and public health",
+              "pmid": "34501582",
+              "sentence": "Recent studies have emphasized that regular exercise should be encouraged as a key part of care and support for people with Down syndrome (DS)."
+            },
+            {
+              "id": 5202,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 5202,
+              "title": "A student-led progressive resistance training program increases lower limb muscle strength in adolescents with Down syndrome: a randomised controlled trial",
+              "year": 2010,
+              "journal": "Journal of physiotherapy",
+              "pmid": "20795925",
+              "sentence": "QUESTION: Does progressive resistance training improve muscle strength and physical function in adolescents with Down syndrome?"
+            },
+            {
+              "id": 5237,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 5237,
+              "title": "A study protocol of a randomised controlled trial to investigate if a community based strength training programme improves work task performance in young adults with Down syndrome",
+              "year": 2010,
+              "journal": "BMC pediatrics",
+              "pmid": "20334692",
+              "sentence": "Progressive resistance training improves muscle strength and endurance in people with Down syndrome."
+            },
+            {
+              "id": 4661,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 4661,
+              "title": "Resistance circuit training reduced inflammatory cytokines in a cohort of male adults with Down syndrome",
+              "year": 2013,
+              "journal": "Medical science monitor : international medical journal of experimental and clinical research",
+              "pmid": "24196521",
+              "sentence": "BACKGROUND: It is widely accepted that muscle strength plays a key role on functional tasks of daily living and employability in individuals with Down syndrome (DS)."
+            },
+            {
+              "id": 4608,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 4608,
+              "title": "Salivary testosterone and immunoglobulin A were increased by resistance training in adults with Down syndrome",
+              "year": 2014,
+              "journal": "Brazilian journal of medical and biological research = Revista brasileira de pesquisas medicas e biologicas",
+              "pmid": "24714816",
+              "sentence": "This study was designed to assess the influence of resistance training on salivary immunoglobulin A (IgA) levels and hormone profile in sedentary adults with Down syndrome (DS)."
+            },
+            {
+              "id": 3558,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 3558,
+              "title": "Changes in cognitive function after a 12-week exercise intervention in adults with Down syndrome",
+              "year": 2018,
+              "journal": "Disability and health journal",
+              "pmid": "29501470",
+              "sentence": "BACKGROUND: Between 250,000 and 400,000 individuals in the United States are diagnosed with Down syndrome (DS)."
+            },
+            {
+              "id": 1535,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 1535,
+              "title": "Electromyostimulation With Blood Flow Restriction for Patellofemoral Pain Syndrome in Active Duty Military Personnel: A Randomized Controlled Trial",
+              "year": 2023,
+              "journal": "Military medicine",
+              "pmid": "36807977",
+              "sentence": "Blood flow restriction (BFR) improves muscle strength when combined with resistance or aerobic exercise and may serve as a possible alternative to high-intensity training during recovery."
+            },
+            {
+              "id": 392,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 392,
+              "title": "Effects of foot core training combined with hip and knee strengthening on patients with patellofemoral pain: a randomized controlled trial",
+              "year": 2026,
+              "journal": "BMC musculoskeletal disorders",
+              "pmid": "42063015",
+              "sentence": "Impaired \"foot-core\" function and foot-ankle mechanics may contribute to altered patellofemoral joint loading, but the added value of combining foot-core training with conventional hip-knee strengthening remains unclear."
+            },
+            {
+              "id": 479,
+              "kind": "proposition",
+              "status": "extracted",
+              "article_id": 460,
+              "title": "Outcomes of an Exercise Intervention in Adults With Down Syndrome and Congenital Heart Disease: A Secondary Analysis",
+              "year": 2026,
+              "journal": "Journal of intellectual disability research : JIDR",
+              "pmid": "41633577",
+              "sentence": "The exercise interventions demonstrated preliminary effectiveness for increasing physical activity and fitness in adults with Down syndrome and congenital heart disease."
+            }
+          ]
+        }
+      },
+      {
+        "event": "evidence",
+        "data": {
+          "at": "<varies>",
+          "items": [
+            {
+              "id": 2345,
+              "kind": "proposition",
+              "status": "extracted",
+              "article_id": 2344,
+              "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+              "year": 2021,
+              "journal": "Oxidative medicine and cellular longevity",
+              "pmid": "33532037",
+              "sentence": "A study titled \"A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome\" examined the effects of resistance training on the antioxidant defence system."
+            },
+            {
+              "id": 5244,
+              "kind": "proposition",
+              "status": "extracted",
+              "article_id": 5237,
+              "title": "A study protocol of a randomised controlled trial to investigate if a community based strength training programme improves work task performance in young adults with Down syndrome",
+              "year": 2010,
+              "journal": "BMC pediatrics",
+              "pmid": "20334692",
+              "sentence": "Seventy adolescents and young adults with Down syndrome aged 14-22 years and with mild to moderate intellectual disability will be recruited for the trial."
+            },
+            {
+              "id": 414,
+              "kind": "proposition",
+              "status": "extracted",
+              "article_id": 392,
+              "title": "Effects of foot core training combined with hip and knee strengthening on patients with patellofemoral pain: a randomized controlled trial",
+              "year": 2026,
+              "journal": "BMC musculoskeletal disorders",
+              "pmid": "42063015",
+              "sentence": "Adding foot-core training to a hip-knee strengthening program produced small additional improvements in pain and function for patients with patellofemoral pain."
+            },
+            {
+              "id": 1538,
+              "kind": "proposition",
+              "status": "extracted",
+              "article_id": 1535,
+              "title": "Electromyostimulation With Blood Flow Restriction for Patellofemoral Pain Syndrome in Active Duty Military Personnel: A Randomized Controlled Trial",
+              "year": 2023,
+              "journal": "Military medicine",
+              "pmid": "36807977",
+              "sentence": "Knee pain is often the limiting factor during high-intensity exercise for strengthening and functional improvement, thereby limiting certain therapies."
+            },
+            {
+              "id": 5257,
+              "kind": "proposition",
+              "status": "extracted",
+              "article_id": 5237,
+              "title": "A study protocol of a randomised controlled trial to investigate if a community based strength training programme improves work task performance in young adults with Down syndrome",
+              "year": 2010,
+              "journal": "BMC pediatrics",
+              "pmid": "20334692",
+              "sentence": "The intervention addressing muscle weakness may help to improve work task performance and increase physical activity levels in people with Down syndrome."
+            },
+            {
+              "id": 2133,
+              "kind": "proposition",
+              "status": "extracted",
+              "article_id": 2130,
+              "title": "Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome",
+              "year": 2021,
+              "journal": "International journal of environmental research and public health",
+              "pmid": "34501582",
+              "sentence": "Muscle hypotonia has traditionally been considered a major barrier to resistance training in people with Down syndrome."
+            },
+            {
+              "id": 1536,
+              "kind": "proposition",
+              "status": "extracted",
+              "article_id": 1535,
+              "title": "Electromyostimulation With Blood Flow Restriction for Patellofemoral Pain Syndrome in Active Duty Military Personnel: A Randomized Controlled Trial",
+              "year": 2023,
+              "journal": "Military medicine",
+              "pmid": "36807977",
+              "sentence": "The study \"Electromyostimulation With Blood Flow Restriction for Patellofemoral Pain Syndrome in Active Duty Military Personnel: A Randomized Controlled Trial\" examined electromyostimulation combined with blood flow restriction for patellofemoral pain syndrome in active duty military personnel."
+            },
+            {
+              "id": 3560,
+              "kind": "proposition",
+              "status": "extracted",
+              "article_id": 3558,
+              "title": "Changes in cognitive function after a 12-week exercise intervention in adults with Down syndrome",
+              "year": 2018,
+              "journal": "Disability and health journal",
+              "pmid": "29501470",
+              "sentence": "Nearly all adults with Down syndrome develop Alzheimer's disease pathology starting in their thirties."
+            }
+          ]
+        }
+      },
+      {
+        "event": "chart",
+        "data": {
+          "at": "<varies>",
+          "number": 1,
+          "by": "cataloguer",
+          "shows": "entities",
+          "title": "Diseases in articles about resistance training",
+          "caption": "Counted in this memory: 9 of its 43 articles, by title, abstract, entities and tags.",
+          "spec": {
+            "width": "container",
+            "height": {"step":26},
+            "data": {
+              "values": [
+                {"name":"Down syndrome","type":"disease","articles":7,"ids":[2130,2344,3558,4608,4661,5202,5237]},
+                {"name":"intellectual disability","type":"disease","articles":2,"ids":[4661,5237]},
+                {"name":"patellofemoral pain syndrome","type":"disease","articles":2,"ids":[392,1535]},
+                {"name":"knee pain","type":"disease","articles":1,"ids":[1535]},
+                {"name":"muscle weakness","type":"disease","articles":1,"ids":[5237]},
+                {"name":"muscular hypotonia","type":"disease","articles":1,"ids":[2130]},
+                {"name":"pain","type":"disease","articles":1,"ids":[1535]},
+                {"name":"Alzheimer's disease","type":"disease","articles":1,"ids":[3558]}
+              ]
+            },
+            "encoding": {
+              "y": {"field":"name","type":"nominal","sort":null,"title":null,"axis":{"labelLimit":220}},
+              "x": {"field":"articles","type":"quantitative","title":"Articles","axis":null},
+              "tooltip": [{"field":"name","title":"Name"},{"field":"type","title":"Type"},{"field":"articles","title":"Articles"}]
+            },
+            "layer": [
+              {"mark":{"type":"bar","color":"#338ced","height":14,"cursor":"pointer"}},
+              {"mark":{"type":"text","align":"left","dx":6,"color":"#a3b1c6"},"encoding":{"text":{"field":"articles"}}}
+            ]
+          },
+          "article_ids": [5237,5202,4661,4608,3558,2344,2130,1535,392]
+        }
+      },
+      {
+        "event": "answer",
+        "data": {
+          "at": "<varies>",
+          "blocks": [
+            {
+              "type": "p",
+              "claims": [
+                {
+                  "number": 1,
+                  "text": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome [2344].",
+                  "cites": [2344],
+                  "charts": [],
+                  "verdict": null,
+                  "why": null,
+                  "status": "asserted",
+                  "was": null,
+                  "quotes": {"2344":"Accordingly, this study was conducted to determine the effect of resistance training (RT) on antioxidant defence system in sedentary adults with DS."}
+                }
+              ]
+            }
+          ],
+          "removed": [],
+          "dropped": [],
+          "sources": [
+            {
+              "id": 2344,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 2344,
+              "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+              "year": 2021,
+              "journal": "Oxidative medicine and cellular longevity",
+              "pmid": "33532037",
+              "sentence": "Accordingly, this study was conducted to determine the effect of resistance training (RT) on antioxidant defence system in sedentary adults with DS."
+            }
+          ],
+          "numbers": {"2344":1},
+          "article_ids": [2344],
+          "counts": {"stated":1,"supported":0,"corrected":0,"partly":0,"unchecked":1,"removed":0},
+          "unknown": false,
+          "final": false
+        }
+      },
+      {
+        "event": "answer",
+        "data": {
+          "at": "<varies>",
+          "blocks": [
+            {
+              "type": "p",
+              "claims": [
+                {
+                  "number": 1,
+                  "text": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome [2344].",
+                  "cites": [2344],
+                  "charts": [],
+                  "verdict": "supported",
+                  "why": null,
+                  "status": "asserted",
+                  "was": null,
+                  "quotes": {"2344":"A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome"}
+                }
+              ]
+            }
+          ],
+          "removed": [],
+          "dropped": [],
+          "sources": [
+            {
+              "id": 2344,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 2344,
+              "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+              "year": 2021,
+              "journal": "Oxidative medicine and cellular longevity",
+              "pmid": "33532037",
+              "sentence": "Accordingly, this study was conducted to determine the effect of resistance training (RT) on antioxidant defence system in sedentary adults with DS."
+            }
+          ],
+          "numbers": {"2344":1},
+          "article_ids": [2344],
+          "counts": {"stated":1,"supported":1,"corrected":0,"partly":0,"unchecked":0,"removed":0},
+          "unknown": false,
+          "final": true
+        }
+      },
+      {
+        "event": "page",
+        "data": {
+          "at": "2027-01-01T12:01:00+00:00",
+          "id": "<page>",
+          "question": "And what about balance?",
+          "asked": "Does resistance training make people with Down syndrome stronger?",
+          "parent": {"id":"<first page>","question":"Does resistance training make people with Down syndrome stronger?"},
+          "seconds": "<varies>",
+          "state": "answered",
+          "message": null,
+          "model": "fake",
+          "plan": {"question":"Does resistance training make people with Down syndrome stronger?","searches":["resistance training"],"names":[],"chart":false},
+          "charts": [],
+          "answer": {
+            "blocks": [
+              {
+                "type": "p",
+                "claims": [
+                  {
+                    "number": 1,
+                    "text": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome [2344].",
+                    "cites": [2344],
+                    "charts": [],
+                    "verdict": "supported",
+                    "why": null,
+                    "status": "asserted",
+                    "was": null,
+                    "quotes": {"2344":"A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome"}
+                  }
+                ]
+              }
+            ],
+            "removed": [],
+            "dropped": [],
+            "sources": [
+              {
+                "id": 2344,
+                "kind": "article",
+                "status": "asserted",
+                "article_id": 2344,
+                "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+                "year": 2021,
+                "journal": "Oxidative medicine and cellular longevity",
+                "pmid": "33532037",
+                "sentence": "Accordingly, this study was conducted to determine the effect of resistance training (RT) on antioxidant defence system in sedentary adults with DS."
+              }
+            ],
+            "numbers": {"2344":1},
+            "article_ids": [2344],
+            "counts": {"stated":1,"supported":1,"corrected":0,"partly":0,"unchecked":0,"removed":0},
+            "unknown": false
+          },
+          "markdown": "# Does resistance training make people with Down syndrome stronger?\n\nA Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome [1].\n\n_Written by a language model from PubMed abstracts. 1 of 1 statement was checked against the sources and supported._\n\n## References\n\n1. A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome. Oxidative medicine and cellular longevity, 2021. https://pubmed.ncbi.nlm.nih.gov/33532037/",
+          "evidence": [
+            {
+              "id": 2344,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 2344,
+              "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+              "year": 2021,
+              "journal": "Oxidative medicine and cellular longevity",
+              "pmid": "33532037",
+              "sentence": "Previous studies have found aerobic training improved oxidative damage in people with Down syndrome (DS).",
+              "cited": true
+            },
+            {
+              "id": 2130,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 2130,
+              "title": "Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome",
+              "year": 2021,
+              "journal": "International journal of environmental research and public health",
+              "pmid": "34501582",
+              "sentence": "Recent studies have emphasized that regular exercise should be encouraged as a key part of care and support for people with Down syndrome (DS).",
+              "cited": false
+            },
+            {
+              "id": 5202,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 5202,
+              "title": "A student-led progressive resistance training program increases lower limb muscle strength in adolescents with Down syndrome: a randomised controlled trial",
+              "year": 2010,
+              "journal": "Journal of physiotherapy",
+              "pmid": "20795925",
+              "sentence": "QUESTION: Does progressive resistance training improve muscle strength and physical function in adolescents with Down syndrome?",
+              "cited": false
+            },
+            {
+              "id": 2345,
+              "kind": "proposition",
+              "status": "extracted",
+              "article_id": 2344,
+              "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+              "year": 2021,
+              "journal": "Oxidative medicine and cellular longevity",
+              "pmid": "33532037",
+              "sentence": "A study titled \"A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome\" examined the effects of resistance training on the antioxidant defence system.",
+              "cited": false
+            },
+            {
+              "id": 5237,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 5237,
+              "title": "A study protocol of a randomised controlled trial to investigate if a community based strength training programme improves work task performance in young adults with Down syndrome",
+              "year": 2010,
+              "journal": "BMC pediatrics",
+              "pmid": "20334692",
+              "sentence": "Progressive resistance training improves muscle strength and endurance in people with Down syndrome.",
+              "cited": false
+            },
+            {
+              "id": 5244,
+              "kind": "proposition",
+              "status": "extracted",
+              "article_id": 5237,
+              "title": "A study protocol of a randomised controlled trial to investigate if a community based strength training programme improves work task performance in young adults with Down syndrome",
+              "year": 2010,
+              "journal": "BMC pediatrics",
+              "pmid": "20334692",
+              "sentence": "Seventy adolescents and young adults with Down syndrome aged 14-22 years and with mild to moderate intellectual disability will be recruited for the trial.",
+              "cited": false
+            },
+            {
+              "id": 4661,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 4661,
+              "title": "Resistance circuit training reduced inflammatory cytokines in a cohort of male adults with Down syndrome",
+              "year": 2013,
+              "journal": "Medical science monitor : international medical journal of experimental and clinical research",
+              "pmid": "24196521",
+              "sentence": "BACKGROUND: It is widely accepted that muscle strength plays a key role on functional tasks of daily living and employability in individuals with Down syndrome (DS).",
+              "cited": false
+            },
+            {
+              "id": 414,
+              "kind": "proposition",
+              "status": "extracted",
+              "article_id": 392,
+              "title": "Effects of foot core training combined with hip and knee strengthening on patients with patellofemoral pain: a randomized controlled trial",
+              "year": 2026,
+              "journal": "BMC musculoskeletal disorders",
+              "pmid": "42063015",
+              "sentence": "Adding foot-core training to a hip-knee strengthening program produced small additional improvements in pain and function for patients with patellofemoral pain.",
+              "cited": false
+            },
+            {
+              "id": 4608,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 4608,
+              "title": "Salivary testosterone and immunoglobulin A were increased by resistance training in adults with Down syndrome",
+              "year": 2014,
+              "journal": "Brazilian journal of medical and biological research = Revista brasileira de pesquisas medicas e biologicas",
+              "pmid": "24714816",
+              "sentence": "This study was designed to assess the influence of resistance training on salivary immunoglobulin A (IgA) levels and hormone profile in sedentary adults with Down syndrome (DS).",
+              "cited": false
+            },
+            {
+              "id": 3558,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 3558,
+              "title": "Changes in cognitive function after a 12-week exercise intervention in adults with Down syndrome",
+              "year": 2018,
+              "journal": "Disability and health journal",
+              "pmid": "29501470",
+              "sentence": "BACKGROUND: Between 250,000 and 400,000 individuals in the United States are diagnosed with Down syndrome (DS).",
+              "cited": false
+            },
+            {
+              "id": 1538,
+              "kind": "proposition",
+              "status": "extracted",
+              "article_id": 1535,
+              "title": "Electromyostimulation With Blood Flow Restriction for Patellofemoral Pain Syndrome in Active Duty Military Personnel: A Randomized Controlled Trial",
+              "year": 2023,
+              "journal": "Military medicine",
+              "pmid": "36807977",
+              "sentence": "Knee pain is often the limiting factor during high-intensity exercise for strengthening and functional improvement, thereby limiting certain therapies.",
+              "cited": false
+            },
+            {
+              "id": 1535,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 1535,
+              "title": "Electromyostimulation With Blood Flow Restriction for Patellofemoral Pain Syndrome in Active Duty Military Personnel: A Randomized Controlled Trial",
+              "year": 2023,
+              "journal": "Military medicine",
+              "pmid": "36807977",
+              "sentence": "Blood flow restriction (BFR) improves muscle strength when combined with resistance or aerobic exercise and may serve as a possible alternative to high-intensity training during recovery.",
+              "cited": false
+            },
+            {
+              "id": 5257,
+              "kind": "proposition",
+              "status": "extracted",
+              "article_id": 5237,
+              "title": "A study protocol of a randomised controlled trial to investigate if a community based strength training programme improves work task performance in young adults with Down syndrome",
+              "year": 2010,
+              "journal": "BMC pediatrics",
+              "pmid": "20334692",
+              "sentence": "The intervention addressing muscle weakness may help to improve work task performance and increase physical activity levels in people with Down syndrome.",
+              "cited": false
+            },
+            {
+              "id": 392,
+              "kind": "article",
+              "status": "asserted",
+              "article_id": 392,
+              "title": "Effects of foot core training combined with hip and knee strengthening on patients with patellofemoral pain: a randomized controlled trial",
+              "year": 2026,
+              "journal": "BMC musculoskeletal disorders",
+              "pmid": "42063015",
+              "sentence": "Impaired \"foot-core\" function and foot-ankle mechanics may contribute to altered patellofemoral joint loading, but the added value of combining foot-core training with conventional hip-knee strengthening remains unclear.",
+              "cited": false
+            },
+            {
+              "id": 2133,
+              "kind": "proposition",
+              "status": "extracted",
+              "article_id": 2130,
+              "title": "Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome",
+              "year": 2021,
+              "journal": "International journal of environmental research and public health",
+              "pmid": "34501582",
+              "sentence": "Muscle hypotonia has traditionally been considered a major barrier to resistance training in people with Down syndrome.",
+              "cited": false
+            },
+            {
+              "id": 479,
+              "kind": "proposition",
+              "status": "extracted",
+              "article_id": 460,
+              "title": "Outcomes of an Exercise Intervention in Adults With Down Syndrome and Congenital Heart Disease: A Secondary Analysis",
+              "year": 2026,
+              "journal": "Journal of intellectual disability research : JIDR",
+              "pmid": "41633577",
+              "sentence": "The exercise interventions demonstrated preliminary effectiveness for increasing physical activity and fitness in adults with Down syndrome and congenital heart disease.",
+              "cited": false
+            },
+            {
+              "id": 1536,
+              "kind": "proposition",
+              "status": "extracted",
+              "article_id": 1535,
+              "title": "Electromyostimulation With Blood Flow Restriction for Patellofemoral Pain Syndrome in Active Duty Military Personnel: A Randomized Controlled Trial",
+              "year": 2023,
+              "journal": "Military medicine",
+              "pmid": "36807977",
+              "sentence": "The study \"Electromyostimulation With Blood Flow Restriction for Patellofemoral Pain Syndrome in Active Duty Military Personnel: A Randomized Controlled Trial\" examined electromyostimulation combined with blood flow restriction for patellofemoral pain syndrome in active duty military personnel.",
+              "cited": false
+            },
+            {
+              "id": 3560,
+              "kind": "proposition",
+              "status": "extracted",
+              "article_id": 3558,
+              "title": "Changes in cognitive function after a 12-week exercise intervention in adults with Down syndrome",
+              "year": 2018,
+              "journal": "Disability and health journal",
+              "pmid": "29501470",
+              "sentence": "Nearly all adults with Down syndrome develop Alzheimer's disease pathology starting in their thirties.",
+              "cited": false
+            },
+            {
+              "id": 204,
+              "kind": "proposition",
+              "status": "extracted",
+              "article_id": 203,
+              "title": "The impact of a 12-month randomized exercise intervention on cognitive function and brain volume in adults with down syndrome",
+              "year": 2026,
+              "journal": "Disability and health journal",
+              "pmid": "42532804",
+              "sentence": "Adults with Down syndrome have a high risk for Alzheimer's disease.",
+              "cited": false
+            },
+            {
+              "id": 205,
+              "kind": "proposition",
+              "status": "extracted",
+              "article_id": 203,
+              "title": "The impact of a 12-month randomized exercise intervention on cognitive function and brain volume in adults with down syndrome",
+              "year": 2026,
+              "journal": "Disability and health journal",
+              "pmid": "42532804",
+              "sentence": "Exercise improves cognition and brain health in the general population.",
+              "cited": false
+            }
+          ],
+          "earlier": [
+            {
+              "id": 10088,
+              "question": "Does resistance training make people with Down syndrome stronger?",
+              "page": "20261226-120010-abcdef",
+              "sentence": "Trials report more strength in the lower limbs."
+            }
+          ],
+          "crew": [
+            {"robot":"planner","state":"done","seconds":"<varies>","tokens_in":100,"tokens_out":10},
+            {"robot":"analyst","state":"skipped","seconds":"<varies>","tokens_in":0,"tokens_out":0},
+            {"robot":"librarian","state":"done","seconds":"<varies>","tokens_in":100,"tokens_out":10},
+            {"robot":"cataloguer","state":"done","seconds":"<varies>","tokens_in":100,"tokens_out":10},
+            {"robot":"writer","state":"done","seconds":"<varies>","tokens_in":100,"tokens_out":10},
+            {"robot":"skeptic","state":"done","seconds":"<varies>","tokens_in":200,"tokens_out":20}
+          ],
+          "steps": [
+            ["tool",{"robot":"planner","tool":"plan","says":"Makes a plan"}],
+            ["tool_result",{"robot":"planner","tool":"plan","ok":true,"says":"1 search, no chart needed."}],
+            ["tool",{"robot":"librarian","tool":"kept_answers","says":"Looks through the answers you kept"}],
+            [
+              "tool_result",
+              {"robot":"librarian","tool":"kept_answers","ok":true,"says":"Found 1 kept answer: Does resistance training make people with Down syndrome stronger?"}
+            ],
+            ["tool",{"robot":"librarian","tool":"search_memory","says":"Searches for “resistance training”"}],
+            ["tool_result",{"robot":"librarian","tool":"search_memory","ok":true,"says":"Found 10 memories, all new."}],
+            ["tool",{"robot":"librarian","tool":"shelve","says":"Chooses what the writer reads"}],
+            ["tool_result",{"robot":"librarian","tool":"shelve","ok":true,"says":"Put 3 memories on the writer’s desk."}],
+            ["tool",{"robot":"cataloguer","tool":"list_entities","says":"Lists diseases in articles about resistance training"}],
+            [
+              "tool_result",
+              {
+                "robot": "cataloguer",
+                "tool": "list_entities",
+                "ok": true,
+                "says": "Found 8 diseases in articles about resistance training: Down syndrome, intellectual disability, patellofemoral pain syndrome, knee pain, muscle weakness and 3 more."
+              }
+            ],
+            [
+              "tool",
+              {"robot":"skeptic","tool":"verdict","says":"Checks “A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome.”"}
+            ],
+            ["tool_result",{"robot":"skeptic","tool":"verdict","ok":true,"says":"Its sources say this"}]
+          ],
+          "run_id": null
+        }
+      },
+      {"event":"done","data":{}}
+    ],
+    "librarian": [
+      {"event":"robot","data":{"at":"<varies>","robot":"librarian","state":"working"}},
+      {"event":"tool","data":{"at":"<varies>","robot":"librarian","tool":"kept_answers","says":"Looks through the answers you kept"}},
+      {
+        "event": "tool_result",
+        "data": {
+          "at": "<varies>",
+          "robot": "librarian",
+          "tool": "kept_answers",
+          "ok": true,
+          "says": "Found 1 kept answer: Does resistance training make people with Down syndrome stronger?"
+        }
+      },
+      {"event":"tool","data":{"at":"<varies>","robot":"librarian","tool":"search_memory","says":"Searches for “resistance training”"}},
+      {"event":"tool_result","data":{"at":"<varies>","robot":"librarian","tool":"search_memory","ok":true,"says":"Found 10 memories, all new."}},
+      {"event":"robot","data":{"at":"<varies>","robot":"librarian","state":"working"}},
+      {"event":"tool","data":{"at":"<varies>","robot":"librarian","tool":"shelve","says":"Chooses what the writer reads"}},
+      {"event":"tool_result","data":{"at":"<varies>","robot":"librarian","tool":"shelve","ok":true,"says":"Put 3 memories on the writer’s desk."}},
+      {"event":"robot","data":{"at":"<varies>","robot":"librarian","state":"done","seconds":"<varies>","tokens_in":100,"tokens_out":10}}
+    ],
+    "planner": [
+      {"event":"robot","data":{"at":"<varies>","robot":"planner","state":"working"}},
+      {"event":"tool","data":{"at":"<varies>","robot":"planner","tool":"plan","says":"Makes a plan"}},
+      {"event":"tool_result","data":{"at":"<varies>","robot":"planner","tool":"plan","ok":true,"says":"1 search, no chart needed."}},
+      {"event":"robot","data":{"at":"<varies>","robot":"planner","state":"done","seconds":"<varies>","tokens_in":100,"tokens_out":10}}
+    ],
+    "skeptic": [
+      {"event":"robot","data":{"at":"<varies>","robot":"skeptic","state":"working"}},
+      {"event":"robot","data":{"at":"<varies>","robot":"skeptic","state":"working"}},
+      {
+        "event": "tool",
+        "data": {
+          "at": "<varies>",
+          "robot": "skeptic",
+          "tool": "verdict",
+          "says": "Checks “A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome.”"
+        }
+      },
+      {"event":"tool_result","data":{"at":"<varies>","robot":"skeptic","tool":"verdict","ok":true,"says":"Its sources say this"}},
+      {"event":"robot","data":{"at":"<varies>","robot":"skeptic","state":"done","seconds":"<varies>","tokens_in":200,"tokens_out":20}}
+    ],
+    "writer": [
+      {"event":"robot","data":{"at":"<varies>","robot":"writer","state":"working"}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"A "}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"Short-Term "}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"Resistance "}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"Training "}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"Circuit "}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"Improved "}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"Antioxidants "}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"in "}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"Sedentary "}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"Adults "}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"with "}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"Down "}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"Syndrome "}},
+      {"event":"delta","data":{"at":"<varies>","robot":"writer","text":"[2344]."}},
+      {"event":"robot","data":{"at":"<varies>","robot":"writer","state":"done","seconds":"<varies>","tokens_in":100,"tokens_out":10}}
+    ]
+  }
+}

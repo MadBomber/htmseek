@@ -87,14 +87,15 @@ RAILS_ENV=test bin/rails atlas:database   # once
 bin/rails test
 ```
 
-Tests that need articles skip on an empty database; for those, copy a filled one before `atlas:database`, which then only brings it up to date: `createdb -T htm_pubmed pubmed_atlas_test`. No test asks PubMed or a model. `bundle exec minitest`, which the quality gate runs, is the same suite.
+Every run starts by filling the test database with `test/fixtures/memory`: 43 articles with all that HTM made of them, in under a second. A test database that holds anything else is left alone, and the run says so. No test asks PubMed or a model. `bundle exec minitest`, which the quality gate runs, is the same suite.
+
+What the JSON endpoints answer is recorded in `test/recordings` and compared whole. When an answer should have changed: `RECORD=1 bin/rails test test/controllers/api`, then read the diff. More in [test/recordings/README.md](test/recordings/README.md) and [test/fixtures/memory/README.md](test/fixtures/memory/README.md).
 
 ### A database of your own
 
 Two checkouts that test at the same time each need their own. `ATLAS_SERVICE_NAME` names it: with `htmseek3` it is `htmseek3_test` (and `htmseek3_development`). The SQLite files are in the checkout already.
 
 ```bash
-createdb -T htm_pubmed htmseek3_test                              # optional: with articles
 ATLAS_SERVICE_NAME=htmseek3 RAILS_ENV=test bin/rails atlas:database
 ATLAS_SERVICE_NAME=htmseek3 bin/rails test
 ```

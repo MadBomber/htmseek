@@ -1,0 +1,17 @@
+{
+  "request": {"method":"GET","path":"/api/graph"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "kinds": [],
+    "ids": [],
+    "labels": [],
+    "types": [],
+    "aliases": [],
+    "dates": [],
+    "membership": [],
+    "layers": {"derived":[],"mentions":[],"tagged":[],"shared":[],"similar":[],"robot":[]},
+    "weights": [],
+    "clusters": []
+  }
+}

@@ -221,7 +221,7 @@ class AtlasKnowledgeTest < Minitest::Test
 
   # ── Against the real corpus (skips when the database is not reachable) ──
 
-  # The graph built from the filled test database, or nil without one
+  # The graph built from the fixture, or nil without a database
   def self.live_graph
     return @live_graph if defined?(@live_graph)
 
@@ -233,7 +233,7 @@ class AtlasKnowledgeTest < Minitest::Test
     end
   end
 
-  def live = self.class.live_graph || skip('pubmed_atlas_test is not there or empty')
+  def live = self.class.live_graph || skip('the test database is not there or has no articles')
 
   def test_the_layout_in_node
     skip 'node is not installed' unless system('node', '--version', out: File::NULL, err: File::NULL)

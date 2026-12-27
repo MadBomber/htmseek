@@ -1,0 +1,9 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/authors?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "status": 400,
+  "type": "application/json",
+  "body": {"error":"That is too long for a name. Shorten it to 200 characters."}
+}

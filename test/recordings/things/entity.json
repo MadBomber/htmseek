@@ -1,0 +1,153 @@
+{
+  "request": {"method":"GET","path":"/api/entities/128"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "kind": "entity",
+    "id": 128,
+    "name": "cytarabine",
+    "type": "chemical",
+    "aliases": ["AraC","HD-AraC","Arabinofuranosylcytosine","Arabinosylcytosine","Aracytidine","Cytosine Arabinoside"],
+    "articles": [
+      {
+        "id": 552,
+        "name": "CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial",
+        "year": 2025,
+        "journal": "Blood",
+        "topic": 0
+      },
+      {
+        "id": 3488,
+        "name": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
+        "year": 2018,
+        "journal": "Blood advances",
+        "topic": 0
+      },
+      {
+        "id": 3924,
+        "name": "Improved outcomes for myeloid leukemia of Down syndrome: a report from the Children's Oncology Group AAML0431 trial",
+        "year": 2017,
+        "journal": "Blood",
+        "topic": 0
+      },
+      {
+        "id": 4906,
+        "name": "Favorable survival maintained in children who have myeloid leukemia associated with Down syndrome using reduced-dose chemotherapy on Children's Oncology Group trial A2971: a report from the Children's Oncology Group",
+        "year": 2012,
+        "journal": "Cancer",
+        "topic": 0
+      }
+    ],
+    "years": [
+      [1998,0],
+      [1999,0],
+      [2000,0],
+      [2001,0],
+      [2002,0],
+      [2003,0],
+      [2004,0],
+      [2005,0],
+      [2006,0],
+      [2007,0],
+      [2008,0],
+      [2009,0],
+      [2010,0],
+      [2011,0],
+      [2012,1],
+      [2013,0],
+      [2014,0],
+      [2015,0],
+      [2016,0],
+      [2017,1],
+      [2018,1],
+      [2019,0],
+      [2020,0],
+      [2021,0],
+      [2022,0],
+      [2023,0],
+      [2024,0],
+      [2025,1],
+      [2026,0]
+    ],
+    "propositions": [
+      {
+        "id": 557,
+        "text": "The ML-DS 2018 trial replaced induction and reinduction therapy with cytarabine and idarubicin with or without etoposide with CPX-351.",
+        "article_id": 552
+      },
+      {"id":560,"text":"In the ML-DS 2018 trial, high-risk patients received high-dose cytarabine at 3 g/m2 per 12 hour in consolidation.","article_id":552},
+      {"id":561,"text":"In the ML-DS 2018 trial, standard-risk patients received cytarabine at a dose of 1 g/m2 per 12 hour in consolidation.","article_id":552},
+      {
+        "id": 3493,
+        "text": "The aim of the TMD Prevention 2007 trial was to evaluate the impact of low-dose cytarabine treatment on survival and prevention of ML-DS in patients with transient myeloproliferative disorder.",
+        "article_id": 3488
+      },
+      {
+        "id": 3495,
+        "text": "Cytarabine treatment in the TMD Prevention 2007 trial was given in case of TMD-related symptoms at diagnosis or detection of minimal residual disease 8 weeks after diagnosis.",
+        "article_id": 3488
+      },
+      {
+        "id": 3496,
+        "text": "TMD-related symptoms prompting cytarabine treatment in the TMD Prevention 2007 trial included high white blood cell count, ascites, liver dysfunction, and hydrops fetalis.",
+        "article_id": 3488
+      },
+      {
+        "id": 3506,
+        "text": "Low-dose cytarabine treatment did not result in a significantly lower cumulative incidence of ML-DS in the TMD Prevention 2007 trial.",
+        "article_id": 3488
+      },
+      {
+        "id": 3510,
+        "text": "Low-dose cytarabine treatment was insufficient to prevent progression to myeloid leukemia in patients with transient myeloproliferative disorder.",
+        "article_id": 3488
+      },
+      {"id":3926,"text":"ML-DS blast cells ex vivo have increased sensitivity to cytarabine (araC) and daunorubicin.","article_id":3924},
+      {"id":3929,"text":"The AAML0431 trial used high-dose araC (HD-araC) in the second induction cycle instead of the intensification cycle.","article_id":3924},
+      {
+        "id": 4912,
+        "text": "The standard-timing regimen in the CCG 2891 study consisted of dexamethasone, cytarabine, 6-thioguanine, etoposide, and rubidomycin/daunomycin (DCTER).",
+        "article_id": 4906
+      }
+    ],
+    "related": [
+      {"id":12,"name":"Down syndrome","type":"disease","weight":10},
+      {"id":127,"name":"myeloid leukemia of Down syndrome","type":"disease","weight":7},
+      {"id":821,"name":"transient myeloproliferative disorder","type":"disease","weight":6},
+      {"id":877,"name":"daunorubicin","type":"chemical","weight":4},
+      {"id":130,"name":"etoposide","type":"chemical","weight":4},
+      {"id":480,"name":"Myeloid leukemia in children with Down syndrome","type":"disease","weight":3},
+      {"id":822,"name":"ascites","type":"disease","weight":2},
+      {"id":126,"name":"CPX-351","type":"chemical","weight":2},
+      {"id":695,"name":"dexamethasone","type":"chemical","weight":2},
+      {"id":825,"name":"high white blood cell count","type":"disease","weight":2},
+      {"id":876,"name":"high-dose cytarabine","type":"chemical","weight":2},
+      {"id":824,"name":"hydrops fetalis","type":"disease","weight":2}
+    ],
+    "goes_with": [
+      {
+        "type": "disease",
+        "entities": 10,
+        "sentences": 23,
+        "top": [
+          {"id":12,"name":"Down syndrome","type":"disease","sentences":6},
+          {"id":821,"name":"transient myeloproliferative disorder","type":"disease","sentences":5},
+          {"id":127,"name":"myeloid leukemia of Down syndrome","type":"disease","sentences":4},
+          {"id":480,"name":"Myeloid leukemia in children with Down syndrome","type":"disease","sentences":2}
+        ]
+      },
+      {
+        "type": "chemical",
+        "entities": 7,
+        "sentences": 9,
+        "top": [
+          {"id":130,"name":"etoposide","type":"chemical","sentences":2},
+          {"id":877,"name":"daunorubicin","type":"chemical","sentences":2},
+          {"id":126,"name":"CPX-351","type":"chemical","sentences":1},
+          {"id":129,"name":"idarubicin","type":"chemical","sentences":1}
+        ]
+      },
+      {"type":"cell_type","entities":1,"sentences":1,"top":[{"id":483,"name":"leukemic blast","type":"cell_type","sentences":1}]}
+    ]
+  }
+}

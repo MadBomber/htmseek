@@ -1,0 +1,6 @@
+{
+  "request": {"method":"GET","path":"/api/knowledge/relations?predicate=nothing&limit=2000"},
+  "status": 200,
+  "type": "application/json",
+  "body": {"relations":[],"total":0}
+}

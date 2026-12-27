@@ -99,5 +99,6 @@ jobs:
           ruby-version: ${{ env.RUBY_VERSION }}
           bundler-cache: true
 
+      # The service's database is empty: atlas:fixture:load puts the articles in, or says why it cannot
       - name: Run tests
-        run: bin/rails db:test:prepare atlas:database test
+        run: bin/rails db:test:prepare atlas:database atlas:fixture:load test

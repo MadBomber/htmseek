@@ -1,0 +1,6 @@
+{
+  "request": {"method":"POST","path":"/api/memory/ask","sent":{"team":"tag_curator","case":"3eed7f5f9a25"}},
+  "status": 200,
+  "type": "text/event-stream",
+  "body": [{"event":"case","data":{"key":"3eed7f5f9a25"}},{"event":"undecided","data":{}},{"event":"done","data":{}}]
+}

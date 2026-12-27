@@ -1,0 +1,6 @@
+{
+  "request": {"method":"GET","path":"/api/ask/pages/20261230-120000-aaaaaa"},
+  "status": 404,
+  "type": "application/json",
+  "body": {"error":"This page is not there any more."}
+}

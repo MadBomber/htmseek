@@ -1,0 +1,6 @@
+{
+  "request": {"method":"POST","path":"/api/memory/notes/203/forget","sent":{}},
+  "status": 422,
+  "type": "application/json",
+  "body": {"error":"HTM refuses this: Node not found: 203"}
+}

@@ -1,0 +1,64 @@
+{
+  "request": {"method":"GET","path":"/api/knowledge/meta"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "predicates": [
+      {
+        "name": "gene_associated_with_condition",
+        "description": "The gene is linked to the disease, without saying that it causes it",
+        "count": 0,
+        "signatures": [{"subject":["gene"],"object":["disease"]}]
+      },
+      {"name":"expressed_in","description":"The gene is active in the tissue or cell","count":0,"signatures":[{"subject":["gene"],"object":["anatomy","cell_type"]}]},
+      {
+        "name": "regulates",
+        "description": "The subject raises or lowers the activity of the object",
+        "count": 0,
+        "signatures": [{"subject":["gene","chemical"],"object":["gene","biological_process"]}]
+      },
+      {
+        "name": "interacts_with",
+        "description": "The two act on or bind each other",
+        "count": 0,
+        "signatures": [{"subject":["gene","chemical"],"object":["gene","chemical"]}]
+      },
+      {"name":"treats","description":"The chemical is used against the disease or improves it","count":3,"signatures":[{"subject":["chemical"],"object":["disease"]}]},
+      {
+        "name": "predisposes_to_condition",
+        "description": "Exposure to the chemical makes the disease more likely",
+        "count": 0,
+        "signatures": [{"subject":["chemical"],"object":["disease"]}]
+      },
+      {
+        "name": "biomarker_for",
+        "description": "Measuring the subject tells something about the disease",
+        "count": 0,
+        "signatures": [{"subject":["gene","chemical"],"object":["disease"]}]
+      },
+      {"name":"has_phenotype","description":"The disease shows the finding or symptom","count":13,"signatures":[{"subject":["disease"],"object":["disease"]}]},
+      {"name":"causes","description":"The subject brings about the disease","count":0,"signatures":[{"subject":["gene","variant","chemical"],"object":["disease"]}]},
+      {
+        "name": "part_of",
+        "description": "The subject is a component or a step of the object",
+        "count": 0,
+        "signatures": [{"subject":["anatomy","biological_process"],"object":["anatomy","biological_process"]}]
+      }
+    ],
+    "precision": {
+      "note": "Typed relations are read from the wording by rules, no model. Each is kept only when the domain profile allows the two types to join.",
+      "typed": 21,
+      "relations": 16
+    },
+    "types": [
+      {"type":"disease","entities":58},
+      {"type":"chemical","entities":40},
+      {"type":"anatomy","entities":33},
+      {"type":"biological_process","entities":33},
+      {"type":"variant","entities":15},
+      {"type":"cell_type","entities":6},
+      {"type":"gene","entities":5},
+      {"type":"species","entities":2}
+    ]
+  }
+}

@@ -1,4 +1,12 @@
 # typos configuration: https://github.com/crate-ci/typos
+[files]
+extend-exclude = [
+  # The words of PubMed's articles, and embeddings in base64
+  "test/fixtures/memory/*.jsonl",
+  # Answers with those same words in them
+  "test/recordings/**/*.json",
+]
+
 [default.extend-words]
 # Ordinal suffix ("2nd") in the ranks of public/js/views/search.js
 nd = "nd"

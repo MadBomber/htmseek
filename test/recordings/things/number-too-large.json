@@ -1,0 +1,6 @@
+{
+  "request": {"method":"GET","path":"/api/articles/12345678901234567890"},
+  "status": 404,
+  "type": "application/json",
+  "body": {"error":"There is nothing with that number."}
+}

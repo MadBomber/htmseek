@@ -1,0 +1,76 @@
+{
+  "request": {"method":"GET","path":"/api/authors?q=ordonez"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "query": "ordonez",
+    "words": "ordonez",
+    "corrected": false,
+    "institution": null,
+    "authors": [{"name":"Francisco J Ordonez","articles":4,"place":"School of Sports Medicine, University of Cadiz, 11003 Cadiz, Spain"}],
+    "authors_found": 1,
+    "shown": {
+      "kind": "author",
+      "name": "Francisco J Ordonez",
+      "spellings": ["F J Ordonez"],
+      "places": ["School of Sports Medicine, University of Cadiz, 11003 Cadiz, Spain","School of Sports Medicine, University of Cadiz, Cadiz, Spain","School of Sports Medicine, University of Malaga, Malaga, Spain"],
+      "articles": [
+        {
+          "id": 2130,
+          "name": "Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome",
+          "year": 2021,
+          "journal": "International journal of environmental research and public health"
+        },
+        {
+          "id": 2344,
+          "name": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+          "year": 2021,
+          "journal": "Oxidative medicine and cellular longevity"
+        },
+        {
+          "id": 4608,
+          "name": "Salivary testosterone and immunoglobulin A were increased by resistance training in adults with Down syndrome",
+          "year": 2014,
+          "journal": "Brazilian journal of medical and biological research = Revista brasileira de pesquisas medicas e biologicas"
+        },
+        {
+          "id": 4661,
+          "name": "Resistance circuit training reduced inflammatory cytokines in a cohort of male adults with Down syndrome",
+          "year": 2013,
+          "journal": "Medical science monitor : international medical journal of experimental and clinical research"
+        }
+      ],
+      "interests": {
+        "topics": [{"id":1,"name":"resistance training, body composition, intellectual disability","articles":4}],
+        "entities": [
+          {"id":474,"name":"resistance training","type":"biological_process","articles":2},
+          {"id":475,"name":"circuit resistance training","type":"biological_process","articles":2},
+          {"id":1013,"name":"Testosterone","type":"chemical","articles":1},
+          {"id":1014,"name":"Immunoglobulin A","type":"chemical","articles":1},
+          {"id":479,"name":"muscle damage","type":"biological_process","articles":1},
+          {"id":521,"name":"oxidative damage","type":"biological_process","articles":1},
+          {"id":1017,"name":"Leptin","type":"chemical","articles":1},
+          {"id":1019,"name":"TNF-a","type":"chemical","articles":1},
+          {"id":522,"name":"antioxidant defence system","type":"biological_process","articles":1},
+          {"id":708,"name":"cortisol","type":"chemical","articles":1},
+          {"id":1020,"name":"Interleukin-6","type":"chemical","articles":1},
+          {"id":208,"name":"C reactive protein","type":"chemical","articles":1}
+        ],
+        "tags": [
+          {"id":488,"name":"resistance training","articles":4},
+          {"id":882,"name":"sedentary behavior","articles":2},
+          {"id":1509,"name":"enzyme linked immunosorbent assay","articles":2},
+          {"id":793,"name":"body composition","articles":2},
+          {"id":545,"name":"saliva","articles":1},
+          {"id":673,"name":"biomarkers","articles":1},
+          {"id":686,"name":"hand strength","articles":1},
+          {"id":796,"name":"time factors","articles":1},
+          {"id":877,"name":"antioxidants","articles":1},
+          {"id":878,"name":"catalase","articles":1},
+          {"id":879,"name":"glutathione","articles":1},
+          {"id":880,"name":"oxidation reduction","articles":1}
+        ]
+      }
+    }
+  }
+}

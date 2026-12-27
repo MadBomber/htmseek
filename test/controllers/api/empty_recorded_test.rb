@@ -1,0 +1,33 @@
+require "test_helper"
+require_relative "../../support/recorded_test"
+
+# What the views get before the first article is there
+class EmptyRecordedTest < RecordedTest
+  changes_memory
+
+  setup do
+    fixture.empty!
+    use_dataset(Atlas::Dataset.read)
+  end
+
+  test "an empty memory answers every view" do
+    %w[names status overview graph observatory/charts observatory/meaning search/choices ask/current ask/pages authors?q=lee
+       knowledge/meta knowledge/graph knowledge/relations knowledge/leads knowledge/matrix articles/1 topics/0].each { |path| recorded_empty(path) }
+    FakeModels.new(fixture).during { post_json "/api/search", { q: "leukemia" } }
+    assert_recorded "empty/search"
+  end
+
+  test "an empty memory has a Memory view" do
+    sign_in
+    Atlas::Caretakers.queue.look.finish
+    %w[memory/caretakers memory/cases/tag_curator memory/closeness memory/life memory/notes memory/proposals].each { |path| recorded_empty(path) }
+    get "/api/memory/health"
+    assert_recorded("empty/memory-health") { sort_storage(it) }
+  end
+
+  private
+    def recorded_empty(path)
+      get "/api/#{path}"
+      assert_recorded "empty/#{path.tr("/", "-").sub(/\?.*/, "")}"
+    end
+end

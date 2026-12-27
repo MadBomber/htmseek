@@ -1,0 +1,6 @@
+{
+  "request": {"method":"POST","path":"/api/ask/follow","sent":{}},
+  "status": 404,
+  "type": "application/json",
+  "body": {"error":"The crew is not working on anything of yours."}
+}

@@ -1,0 +1,89 @@
+{
+  "request": {"method":"GET","path":"/api/memory/caretakers"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "ready": true,
+    "model": "qwen4-35b-a3b-mlx",
+    "teams": [
+      {
+        "slug": "tag_curator",
+        "name": "Tag curator",
+        "kind": "tag",
+        "looks": "Finds two tags for one idea: a plural, another spelling, the same term in two places.",
+        "acts": "Moves the memories to one of them and retires the other.",
+        "none": "No two tags are spelled alike.",
+        "state": "ready",
+        "waiting": 124,
+        "ticked": 0,
+        "seconds": "<varies>",
+        "error": null
+      },
+      {
+        "slug": "consolidator",
+        "name": "Consolidator",
+        "kind": "proposition",
+        "looks": "Finds memories that say the same thing in other words.",
+        "acts": "Keeps the better one, or writes one that has all the facts.",
+        "none": "No two memories are close enough to be the same.",
+        "state": "ready",
+        "waiting": 7,
+        "ticked": 217,
+        "seconds": "<varies>",
+        "error": null
+      },
+      {
+        "slug": "contradiction_detector",
+        "name": "Contradiction detector",
+        "kind": "proposition",
+        "looks": "Finds memories about one subject that cannot both be true.",
+        "acts": "Retires the outdated one, or notes the conflict and keeps both.",
+        "none": "No memories about one subject are left to compare.",
+        "state": "ready",
+        "waiting": 254,
+        "ticked": 41,
+        "seconds": "<varies>",
+        "error": null
+      },
+      {
+        "slug": "entity_curator",
+        "name": "Entity curator",
+        "kind": "entity",
+        "looks": "Finds two records of one real thing: an abbreviation, a synonym.",
+        "acts": "Lets one stand for both. Or notes that they are different things.",
+        "none": "No two entities have names alike.",
+        "state": "ready",
+        "waiting": 49,
+        "ticked": 0,
+        "seconds": "<varies>",
+        "error": null
+      },
+      {
+        "slug": "archivist",
+        "name": "Archivist",
+        "kind": "article",
+        "looks": "Finds old memories nobody has asked for in 90 days.",
+        "acts": "Replaces a group of them with one digest.",
+        "none": "There is nothing to archive. An article that has propositions is never archived here, because they would lose it.",
+        "state": "ready",
+        "waiting": 0,
+        "ticked": 0,
+        "seconds": "<varies>",
+        "error": null
+      },
+      {
+        "slug": "profile_keeper",
+        "name": "Profile keeper",
+        "kind": "entity",
+        "looks": "Reads new memories about people and things that have a profile.",
+        "acts": "Adds, corrects or removes one line of the profile.",
+        "none": "No entity has a profile, so there is nothing to keep.",
+        "state": "ready",
+        "waiting": 0,
+        "ticked": 0,
+        "seconds": "<varies>",
+        "error": null
+      }
+    ]
+  }
+}

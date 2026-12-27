@@ -1,0 +1,30 @@
+# The tests' memory
+
+43 real PubMed articles about Down syndrome (leukemia, exercise, screening, knee pain, sleep apnea) with what HTM and its models made of them: propositions, entities, tags, MeSH headings, authority records, relationships and embeddings. PubMed's records are public. Times of storage, robots, searches and notes are invented.
+
+One file for each table: the first line names the columns, every other line is a row. An embedding is one byte for each number, in base64.
+
+## Load it
+
+Every test run does. By hand, into a database of your own:
+
+```bash
+export ATLAS_SERVICE_NAME=htmseek3                     # the database is htmseek3_test
+RAILS_ENV=test bin/rails atlas:database                # creates it, once
+RAILS_ENV=test bin/rails atlas:fixture:load            # REPLACE=1 also when it holds other memories: they are deleted
+```
+
+In a test: `MemoryFixture.new.load!`. It only ever empties a database whose name ends in `_test`, and without `replace` only one that is empty or holds the fixture. What a test leaves in it otherwise has to go: roll it back, or load again.
+
+Feeds are in SQLite and are not loaded for every test. `FeedFixture.load!` makes the three of `test/fixtures/feeds.json`, with these articles in them, inside the test's transaction.
+
+## Make it anew
+
+After HTM changed its tables, or to add an article: put its number in `pmids.txt`, and
+
+```bash
+bin/rails atlas:fixture:cut FROM=postgresql://localhost/pubmed_atlas_development     # any filled memory; it is only read
+RECORD=1 bin/rails test test/controllers/api
+```
+
+The same memory gives the same files. `MemorySlice` says what is left out. The filled memory needs authors' affiliations and authority records, which `htm_pubmed` does not have. Without a filled memory at hand, a new column with a default needs nothing, and a renamed one is an edit of the first line of its file.

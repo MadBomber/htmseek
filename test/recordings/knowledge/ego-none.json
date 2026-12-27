@@ -1,0 +1,6 @@
+{
+  "request": {"method":"GET","path":"/api/knowledge/ego?entity=999999999"},
+  "status": 404,
+  "type": "application/json",
+  "body": {"error":"There is no such entity in the graph."}
+}

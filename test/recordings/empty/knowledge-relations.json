@@ -1,0 +1,1 @@
+{"request":{"method":"GET","path":"/api/knowledge/relations"},"status":200,"type":"application/json","body":{"relations":[],"total":0}}

@@ -1,0 +1,6 @@
+{
+  "request": {"method":"GET","path":"/api/authors?q=zzzzqqqq"},
+  "status": 200,
+  "type": "application/json",
+  "body": {"query":"zzzzqqqq","words":"zzzzqqqq","corrected":false,"institution":null,"authors":[],"authors_found":0,"shown":null}
+}

@@ -1,0 +1,320 @@
+{
+  "request": {"method":"POST","path":"/api/search","sent":{"q":"exercise","timeframe":"last year","now":"2022-06-01"}},
+  "status": 200,
+  "type": "text/event-stream",
+  "body": [
+    {
+      "event": "plan",
+      "data": {
+        "query": "exercise",
+        "searched": "exercise",
+        "from": "2021-01-01T00:00:00+00:00",
+        "to": "2021-12-31T23:59:59+00:00",
+        "limit": 10,
+        "relevance": false,
+        "narrowed": false,
+        "unknown_entity": null,
+        "by_name": 4,
+        "call": "htm.recall(\"exercise\", strategy: :hybrid, limit: 10, timeframe: \"last year\", now: \"2022-06-01\", explain: true)"
+      }
+    },
+    {
+      "event": "column",
+      "data": {
+        "strategy": "fulltext",
+        "ms": "<varies>",
+        "found": [
+          {
+            "id": 2130,
+            "kind": "article",
+            "text": "Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome",
+            "article_id": 2130,
+            "title": "Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome",
+            "year": 2021,
+            "journal": "International journal of environmental research and public health",
+            "match": "tsvector",
+            "searches": {"fulltext":{"rank":1,"score":1.0827,"points":null}},
+            "points": null,
+            "relevance": null,
+            "adjusted": null,
+            "stands_for": []
+          }
+        ]
+      }
+    },
+    {
+      "event": "column",
+      "data": {
+        "strategy": "vector",
+        "ms": "<varies>",
+        "found": [
+          {
+            "id": 2346,
+            "kind": "proposition",
+            "text": "Previous studies found that aerobic training improved oxidative damage in people with Down syndrome (DS).",
+            "article_id": 2344,
+            "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+            "year": 2021,
+            "journal": "Oxidative medicine and cellular longevity",
+            "match": null,
+            "searches": {"vector":{"rank":1,"score":0.7604,"points":null}},
+            "points": null,
+            "relevance": null,
+            "adjusted": null,
+            "stands_for": []
+          },
+          {
+            "id": 2360,
+            "kind": "proposition",
+            "text": "The study concluded that resistance training improved the antioxidant defence system and reduced oxidative damage in adults with Down syndrome.",
+            "article_id": 2344,
+            "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+            "year": 2021,
+            "journal": "Oxidative medicine and cellular longevity",
+            "match": null,
+            "searches": {"vector":{"rank":2,"score":0.7033,"points":null}},
+            "points": null,
+            "relevance": null,
+            "adjusted": null,
+            "stands_for": []
+          },
+          {
+            "id": 2345,
+            "kind": "proposition",
+            "text": "A study titled \"A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome\" examined the effects of resistance training on the antioxidant defence system.",
+            "article_id": 2344,
+            "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+            "year": 2021,
+            "journal": "Oxidative medicine and cellular longevity",
+            "match": null,
+            "searches": {"vector":{"rank":3,"score":0.6931,"points":null}},
+            "points": null,
+            "relevance": null,
+            "adjusted": null,
+            "stands_for": []
+          },
+          {
+            "id": 2134,
+            "kind": "proposition",
+            "text": "The main objective of the study was to analyze the impact of circuit resistance training on markers of muscle damage in adults with Down syndrome.",
+            "article_id": 2130,
+            "title": "Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome",
+            "year": 2021,
+            "journal": "International journal of environmental research and public health",
+            "match": null,
+            "searches": {"vector":{"rank":4,"score":0.6708,"points":null}},
+            "points": null,
+            "relevance": null,
+            "adjusted": null,
+            "stands_for": []
+          },
+          {
+            "id": 2344,
+            "kind": "article",
+            "text": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+            "article_id": 2344,
+            "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+            "year": 2021,
+            "journal": "Oxidative medicine and cellular longevity",
+            "match": null,
+            "searches": {"vector":{"rank":5,"score":0.6667,"points":null}},
+            "points": null,
+            "relevance": null,
+            "adjusted": null,
+            "stands_for": []
+          },
+          {
+            "id": 2131,
+            "kind": "proposition",
+            "text": "The study titled \"Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome\" examined circuit resistance training in people with Down syndrome.",
+            "article_id": 2130,
+            "title": "Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome",
+            "year": 2021,
+            "journal": "International journal of environmental research and public health",
+            "match": null,
+            "searches": {"vector":{"rank":6,"score":0.6652,"points":null}},
+            "points": null,
+            "relevance": null,
+            "adjusted": null,
+            "stands_for": []
+          },
+          {
+            "id": 2347,
+            "kind": "proposition",
+            "text": "Prior to this study there was a lack of information regarding the influence of resistance training on redox imbalance in people with Down syndrome.",
+            "article_id": 2344,
+            "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+            "year": 2021,
+            "journal": "Oxidative medicine and cellular longevity",
+            "match": null,
+            "searches": {"vector":{"rank":7,"score":0.6641,"points":null}},
+            "points": null,
+            "relevance": null,
+            "adjusted": null,
+            "stands_for": []
+          },
+          {
+            "id": 2130,
+            "kind": "article",
+            "text": "Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome",
+            "article_id": 2130,
+            "title": "Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome",
+            "year": 2021,
+            "journal": "International journal of environmental research and public health",
+            "match": null,
+            "searches": {"vector":{"rank":8,"score":0.654,"points":null}},
+            "points": null,
+            "relevance": null,
+            "adjusted": null,
+            "stands_for": []
+          },
+          {
+            "id": 2351,
+            "kind": "proposition",
+            "text": "Plasma total antioxidant status (TAS), reduced glutathione (GHS), ascorbate, serum α-tocopherol, and erythrocyte glutathione reductase activity were assessed in the resistance training study.",
+            "article_id": 2344,
+            "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+            "year": 2021,
+            "journal": "Oxidative medicine and cellular longevity",
+            "match": null,
+            "searches": {"vector":{"rank":9,"score":0.6367,"points":null}},
+            "points": null,
+            "relevance": null,
+            "adjusted": null,
+            "stands_for": []
+          },
+          {
+            "id": 2137,
+            "kind": "proposition",
+            "text": "The thirty-six men with Down syndrome were randomly assigned to either a circuit resistance training program or a control group.",
+            "article_id": 2130,
+            "title": "Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome",
+            "year": 2021,
+            "journal": "International journal of environmental research and public health",
+            "match": null,
+            "searches": {"vector":{"rank":10,"score":0.6347,"points":null}},
+            "points": null,
+            "relevance": null,
+            "adjusted": null,
+            "stands_for": []
+          }
+        ]
+      }
+    },
+    {
+      "event": "column",
+      "data": {
+        "strategy": "hybrid",
+        "ms": "<varies>",
+        "found": [
+          {
+            "id": 2130,
+            "kind": "article",
+            "text": "Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome",
+            "article_id": 2130,
+            "title": "Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome",
+            "year": 2021,
+            "journal": "International journal of environmental research and public health",
+            "match": null,
+            "searches": {"fulltext":{"rank":1,"score":1.0827,"points":16.39},"tags":{"rank":1,"score":3.0,"points":16.39},"vector":{"rank":8,"score":0.654,"points":14.71}},
+            "points": 47.49,
+            "relevance": null,
+            "adjusted": -2.4,
+            "stands_for": [2134,2131,2137,2133,2138,2143]
+          },
+          {
+            "id": 2346,
+            "kind": "proposition",
+            "text": "Previous studies found that aerobic training improved oxidative damage in people with Down syndrome (DS).",
+            "article_id": 2344,
+            "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+            "year": 2021,
+            "journal": "Oxidative medicine and cellular longevity",
+            "match": null,
+            "searches": {"vector":{"rank":1,"score":0.7604,"points":16.39}},
+            "points": 16.39,
+            "relevance": null,
+            "adjusted": -2.4,
+            "stands_for": [2344]
+          },
+          {
+            "id": 2360,
+            "kind": "proposition",
+            "text": "The study concluded that resistance training improved the antioxidant defence system and reduced oxidative damage in adults with Down syndrome.",
+            "article_id": 2344,
+            "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+            "year": 2021,
+            "journal": "Oxidative medicine and cellular longevity",
+            "match": null,
+            "searches": {"vector":{"rank":2,"score":0.7033,"points":16.13}},
+            "points": 16.13,
+            "relevance": null,
+            "adjusted": -2.4,
+            "stands_for": []
+          },
+          {
+            "id": 2345,
+            "kind": "proposition",
+            "text": "A study titled \"A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome\" examined the effects of resistance training on the antioxidant defence system.",
+            "article_id": 2344,
+            "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+            "year": 2021,
+            "journal": "Oxidative medicine and cellular longevity",
+            "match": null,
+            "searches": {"vector":{"rank":3,"score":0.6931,"points":15.87}},
+            "points": 15.87,
+            "relevance": null,
+            "adjusted": -2.4,
+            "stands_for": []
+          },
+          {
+            "id": 2347,
+            "kind": "proposition",
+            "text": "Prior to this study there was a lack of information regarding the influence of resistance training on redox imbalance in people with Down syndrome.",
+            "article_id": 2344,
+            "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+            "year": 2021,
+            "journal": "Oxidative medicine and cellular longevity",
+            "match": null,
+            "searches": {"vector":{"rank":7,"score":0.6641,"points":14.93}},
+            "points": 14.93,
+            "relevance": null,
+            "adjusted": -2.4,
+            "stands_for": []
+          },
+          {
+            "id": 2351,
+            "kind": "proposition",
+            "text": "Plasma total antioxidant status (TAS), reduced glutathione (GHS), ascorbate, serum α-tocopherol, and erythrocyte glutathione reductase activity were assessed in the resistance training study.",
+            "article_id": 2344,
+            "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+            "year": 2021,
+            "journal": "Oxidative medicine and cellular longevity",
+            "match": null,
+            "searches": {"vector":{"rank":9,"score":0.6367,"points":14.49}},
+            "points": 14.49,
+            "relevance": null,
+            "adjusted": -2.4,
+            "stands_for": []
+          },
+          {
+            "id": 2352,
+            "kind": "proposition",
+            "text": "Plasma malondialdehyde (MDA) and carbonyl groups (CG) were assessed as markers of oxidative damage in the resistance training study.",
+            "article_id": 2344,
+            "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+            "year": 2021,
+            "journal": "Oxidative medicine and cellular longevity",
+            "match": null,
+            "searches": {"vector":{"rank":12,"score":0.6176,"points":13.89}},
+            "points": 13.89,
+            "relevance": null,
+            "adjusted": -2.4,
+            "stands_for": []
+          }
+        ]
+      }
+    },
+    {"event":"done","data":{}}
+  ]
+}
