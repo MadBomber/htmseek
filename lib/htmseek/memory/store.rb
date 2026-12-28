@@ -72,7 +72,7 @@ module Htmseek
 
           revive(document.versions_dataset.where(current: true))
           Annotation.new(document).call
-          ::HtmseekRecord.after_commit { @collection.within { finish(document.node_ids) } }
+          ::HtmseekRecord.after_commit { @collection.within { finish(document) } }
         end
       end
 
@@ -98,12 +98,14 @@ module Htmseek
         end
       end
 
-      # Asks for what the models have still to do with memories. When that is nothing, their documents
-      # are done. Not within a transaction, as the queue is another database.
+      # Asks for what the models have still to do with the memories of a document, the propositions
+      # among them. When that is nothing, it is done. Not within a transaction, as the queue is
+      # another database.
       #
-      # @param node_ids [Array<Integer>]
+      # @param document [::Document]
       # @return [void]
-      def finish(node_ids)
+      def finish(document)
+        node_ids = ::Pipeline::Memories.of(document.this).select_map(:node_id)
         Steps.ask(node_ids)
         Landing.new(@collection).after(node_ids)
       end

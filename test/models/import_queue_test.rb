@@ -80,6 +80,12 @@ class ImportQueueTest < ActiveSupport::TestCase
     assert_predicate ImportQueue.steps, :paused?
   end
 
+  test "they are put right also when a source cannot be checked" do
+    ImportQueue.steps.pause
+    Source.stub(:due, -> { raise IOError, "odd" }) { assert_raises(IOError) { TickJob.perform_now } }
+    refute_predicate ImportQueue.steps, :paused?
+  end
+
   test "a hold that comes while the trouble is forgotten stays" do
     ImportQueue.hold("old")
     travel 6.minutes

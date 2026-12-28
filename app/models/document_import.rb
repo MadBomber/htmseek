@@ -16,6 +16,6 @@ class DocumentImport
   def call
     version = document.versions_dataset.order(:number).last
     store   = Htmseek::Memory::Store.new(collection)
-    collection.within { store.store(document, version).tap { store.finish(it) } }
+    collection.within { store.store(document, version).tap { store.finish(document) } }
   end
 end

@@ -10,10 +10,13 @@ module Htmseek
       #
       # @param node_ids [Array<Integer>] that an HTM job was run for
       # @return [void]
-      def self.after_job(node_ids)
-        namespace  = HTM.db[:nodes].where(id: node_ids).get(:namespace)
-        collection = ::Collection.first(namespace:) or return # the robots' notes
-        new(collection).after(node_ids)
+      def self.after_job(node_ids) = of(node_ids)&.after(node_ids)
+
+      # @param node_ids [Array<Integer>] of one namespace
+      # @return [Landing, nil] of their collection; the robots' notes are in none
+      def self.of(node_ids)
+        namespace = HTM.db[:nodes].where(id: node_ids).get(:namespace)
+        ::Collection.first(namespace:)&.then { new(it) }
       end
 
       # @param collection [::Collection]
@@ -23,13 +26,14 @@ module Htmseek
         @waiting    = @documents.where(imported_at: nil).live.stored
       end
 
-      # Something is to be done on documents that may have come to their end: that is told anew
+      # Something is to be done on documents that may have come to their end: that is told anew. Which
+      # have, is seen under the lock only: a job may be writing it down at this moment.
       #
       # @param node_ids [Array<Integer>]
       # @return [void]
       def await(node_ids)
         ended = @documents.where(id: documents_of(node_ids)).exclude(imported_at: nil)
-        Store.new(@collection).alone { ended.update(imported_at: nil) } unless ended.empty?
+        Store.new(@collection).alone { ended.update(imported_at: nil) }
       end
 
       # @param node_ids [Array<Integer>] on which something was done

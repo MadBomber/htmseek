@@ -137,6 +137,58 @@ class LandingTest < ActiveSupport::TestCase
     Collection.stub(:first, ->(**) { raise "odd" }) { assert_nothing_raised { Htmseek::Memory::Steps.look_after([ 1 ]) } }
   end
 
+  test "relations that were asked for while the document was forgotten are looked for once it is restored" do
+    with_models do
+      ImportNextDocumentJob.perform_now
+      relations = ->(job) { job["arguments"].first.end_with?("RelationshipsJob") }
+      while (job = waiting_steps.find { !relations.call(it) }) do do_step(job) end
+      store = Htmseek::Memory::Store.new(@collection)
+      store.forget(book("ferns"), by: "ann@example.org")
+      work
+      store.restore(book("ferns"))
+      assert_equal [ false, "waiting" ], [ landed?, state_of(book("ferns")) ]
+      assert_equal [ "GenerateRelationshipsJob" ], queued_steps.map(&:first).uniq
+      work
+      assert_equal [ true, "done" ], [ landed?, state_of(book("ferns")) ]
+    end
+  end
+
+  test "a document that is restored gets the steps of its propositions as well" do
+    with_models do
+      ImportNextDocumentJob.perform_now
+      work
+      store = Htmseek::Memory::Store.new(@collection)
+      made  = @collection.within { HTM::Models::NodeLink.proposition_ids.select_map(:from_node_id) }
+      assert_not_empty made
+      store.forget(book("ferns"), by: "ann@example.org")
+      HTM.db[:nodes].where(id: made).update(embedding: nil)
+      store.restore(book("ferns"))
+      assert_equal made.map { [ "GenerateEmbeddingJob", it ] }, queued_steps
+      assert_not landed?
+    end
+  end
+
+  test "a document that had come to its end is waited for when relations are asked for once more" do
+    with_models do
+      ImportNextDocumentJob.perform_now
+      work
+      was = revision
+      @collection.within { HTM::JobAdapter.enqueue(HTM::Jobs::GenerateRelationshipsJob, node_id: book("ferns").node_id) }
+      assert_not landed?
+      work
+      assert_equal [ was + 1, true ], [ revision, landed? ]
+    end
+  end
+
+  test "a document is waited for though it came to its end just before the lock was free" do
+    with_models { ImportNextDocumentJob.perform_now }
+    ends  = -> { Document.where(id: book("ferns").id).update(imported_at: Time.now) }
+    waits = false
+    store = Object.new.tap { |one| one.define_singleton_method(:alone) { |&change| (waits = ends.call) && change.call } }
+    Htmseek::Memory::Store.stub(:new, store) { Htmseek::Memory::Landing.new(@collection).await(book("ferns").node_ids) }
+    assert_equal [ 1, false ], [ waits, landed? ]
+  end
+
   test "a document that is restored gets the steps it had not yet" do
     with_models do
       ImportNextDocumentJob.perform_now
