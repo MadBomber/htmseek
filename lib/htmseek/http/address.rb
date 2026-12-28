@@ -10,9 +10,6 @@ module Htmseek
       # Longest address that a message shows
       SHOWN = 300
 
-      # Names in a query whose value may be a secret
-      SECRET = /key|token|secret|passw|pwd|auth|signature|\Asig\z|session|credential/i
-
       module_function
 
       # @param text [String] an address as somebody wrote it
@@ -85,17 +82,11 @@ module Htmseek
       def rest(address) = address[%r{\Ahttps?://[^/]+(.*)}, 1].to_s
 
       # @param text [String] an address, also one that is none
-      # @return [String] as a message may show it: without a password, and without the values that may be secrets
+      # @return [String] as a message may show it: server and path. A query, a fragment and a name before the server may be secrets
       def shown(text)
-        plain = Letters.convert(text.to_s, "UTF-8").sub(%r{\A([a-z][a-z0-9+.-]*:)?//[^/?\#]*@}i) { "#{$1}//" }
-        front, query = plain.split("?", 2)
-        [ front, *query&.split("&")&.map { hidden(it) }&.join("&") ].join("?")[0, SHOWN]
-      end
-
-      # @param pair [String] such as "id=3"
-      def hidden(pair)
-        name = pair[/\A[^=]*/]
-        name.match?(SECRET) ? "#{name}=..." : pair
+        plain = Letters.convert(text.to_s, "UTF-8")[/\A[^?#]*/]
+        ahead = parse(plain) ? %r{\A([^:/]*:)?//[^/]*@} : %r{\A([^:/]*:)?//.*@}m # what cannot be read may have a "/" in its password
+        plain.sub(ahead) { "#{$1}//" }[0, SHOWN]
       end
 
       # @param host [String]

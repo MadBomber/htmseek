@@ -11,9 +11,10 @@ module Htmseek
     class Server
       PATIENCE = 3 # troubles in a row, then the server counts as down
 
-      # What says that the server cannot be reached now
+      # What says that the server cannot be reached now. ArgumentError: Net::HTTP says so of a header with a line end in it
       DOWN = [ SocketError, SystemCallError, Timeout::Error, OpenSSL::SSL::SSLError, IOError, Net::ProtocolError, Net::HTTPBadResponse,
-               Net::HTTPHeaderSyntaxError, Zlib::Error ].freeze
+               Net::HTTPHeaderSyntaxError, Zlib::Error,
+               ArgumentError ].freeze
 
       # @return [Pace]
       attr_reader :pace

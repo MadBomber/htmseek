@@ -19,9 +19,9 @@ class HttpAddressTest < Minitest::Test
   end
 
   def test_what_a_message_shows
-    { "https://me:secret@example.org/a" => "https://example.org/a", "//me@example.org/" => "//example.org/",
-      "https://example.org/a?id=3&api_key=abc&Token=x&sig=y" => "https://example.org/a?id=3&api_key=...&Token=...&sig=...",
-      "https://example.org/a@b?design=1" => "https://example.org/a@b?design=1" }.each { |given, shown| assert_equal shown, Address.shown(given) }
+    { "https://me:secret@example.org/a" => "https://example.org/a", "//me@example.org/" => "//example.org/", "HTTPS://me:pa/ss@example.org/a" => "HTTPS://example.org/a",
+      "https://example.org/a?id=3&code=abc" => "https://example.org/a", "https://example.org/a#access_token=abc" => "https://example.org/a",
+      "https://example.org/a@b" => "https://example.org/a@b" }.each { |given, shown| assert_equal shown, Address.shown(given) }
     assert_equal 300, Address.shown("https://example.org/#{"a" * 5_000}").length
   end
 end
@@ -34,12 +34,12 @@ class HttpSecretsTest < Minitest::Test
   def told_by(error, &) = assert_raises(error, &).message
 
   def test_no_message_has_a_secret_of_the_address
-    address = "https://example.org/a?api_key=#{SECRET}"
+    address = "https://example.org/a?code=#{SECRET}&jwt=#{SECRET}"
     told    = [ told_by(Refused) { client.get("https://me:#{SECRET}@example.org/", want) } ]
     { { status: 404 } => Htmseek::Gone, { status: 429 } => Htmseek::Unavailable, { status: 403 } => Refused, { status: 500 } => Trouble,
       { body: "a" * 101, headers: { "Content-Type" => "text/html" } } => Refused, { body: "", headers: { "Content-Type" => "image/png" } } => Htmseek::Skip,
       { status: 302, headers: { "Location" => "https://me:#{SECRET}@example.org/" } } => Refused,
-      { status: 302, headers: { "Location" => "https://else.example/?token=#{SECRET}" } } => Elsewhere }.each do |answer, error|
+      { status: 302, headers: { "Location" => "https://else.example/#access_token=#{SECRET}" } } => Elsewhere }.each do |answer, error|
       stub_request(:get, address).to_return(**answer)
       told << told_by(error) { client.get(address, want) }
     end

@@ -106,6 +106,35 @@ class HttpClientTest < Minitest::Test
     assert_match(/without encryption/, assert_raises(Refused) { get(client(elsewhere: true)) }.message)
   end
 
+  def test_no_spelling_of_an_address_gets_past_a_rule
+    serve("/robots.txt", "User-agent: *\nDisallow: /private")
+    inside = stub_request(:get, %r{\Ahttps://example\.org/.*(?:private|%70rivate)}i)
+    [ "/./private/x", "/a/../private/x", "/%70rivate/x", "/a/%2e%2E/private/x", "/private" ].each do |path|
+      assert_raises(Htmseek::Skip, path) { client.get("https://example.org#{path}", want(robots: true)) }
+    end
+    [ "HTTPS://Example.org/private", "https://EXAMPLE.org:443/private" ].each { |address| assert_raises(Htmseek::Skip, address) { client.get(address, want(robots: true)) } }
+
+    assert_not_requested inside
+  end
+
+  def test_capital_letters_give_up_neither_encryption_nor_the_server
+    serve("/a", status: 302, headers: { "Location" => "http://example.org/a" })
+    assert_match(/without encryption/, assert_raises(Refused) { get(client(elsewhere: true), "HTTPS://Example.org/a") }.message)
+    stub_request(:get, "http://example.org/robots.txt").to_return(status: 404)
+    stub_request(:get, "http://example.org/a").to_return(body: "a", headers: { "Content-Type" => "text/html" })
+
+    assert_equal "http://example.org/a", client.get("HTTP://EXAMPLE.org/a", want(robots: true)).address
+    assert_same(*client.then { |one| [ one.robots("HTTP://EXAMPLE.org/a"), one.robots("http://example.org") ] })
+  end
+
+  def test_a_redirect_is_spelled_the_same_way_whoever_follows_it
+    serve("/robots.txt", "User-agent: *\nDisallow: /private")
+    serve("/a", status: 302, headers: { "Location" => "/x" })
+    odd = client(spelling: ->(_, _) { "HTTPS://example.org/./%70rivate" })
+
+    assert_raises(Htmseek::Skip) { odd.get(A, want(robots: true)) }
+  end
+
   # Forms
 
   def test_a_form_is_sent_and_no_redirect_followed

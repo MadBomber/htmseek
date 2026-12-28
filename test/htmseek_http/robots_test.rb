@@ -54,4 +54,46 @@ class HttpRobotsTest < Minitest::Test
   def test_its_name_may_have_a_version
     refute robots("User-agent: web-page-reader/1.0\nDisallow: /a").allowed?(at("/a"))
   end
+
+  def test_parts_in_their_order
+    { "/a*b*c" => { "/abc" => true, "/a-b-c-d" => true, "/acb" => false }, "/a*b$" => { "/ab" => true, "/abb" => true, "/ab/" => false, "/a" => false },
+      "/ab*ba$" => { "/aba" => false, "/abba" => true }, "/a$" => { "/a" => true, "/a/" => false }, "/**a" => { "/xa" => true }, "*$" => { "/x" => true } }.each do |rule, paths|
+      paths.each { |path, fits| assert_equal fits, !robots("User-agent: *\nDisallow: #{rule}").allowed?(at(path)), "#{rule} #{path}" }
+    end
+  end
+
+  def test_a_rule_that_is_too_much_forbids_what_begins_like_it_and_allows_nothing
+    [ "/x#{"*a" * 11}", "/x#{"a" * 2_000}" ].each do |long|
+      refute robots("User-agent: *\nDisallow: #{long}").allowed?(at("/x#{"a" * 3_000}"))
+      assert robots("User-agent: *\nDisallow: #{long}").allowed?(at("/b"))
+      refute robots("User-agent: *\nDisallow: /x\nAllow: #{long}").allowed?(at("/x#{"a" * 3_000}"))
+    end
+  end
+
+  # Hostile ones
+
+  def test_none_takes_long
+    path  = "/#{"a" * 1_990}"
+    names = "User-agent: *\n"
+    { "one with 200,000 stars" => "#{names}Disallow: /#{"*a" * 200_000}b", "many with stars" => names + "Disallow: /#{"*aaaa" * 10}b\n" * 1_000,
+      "many long ones" => names + "Disallow: /*#{"a" * 480}b\n" * 1_000, "many names" => "User-agent: a\n" * 34_000 }.each do |what, text|
+      before = Htmseek::Http::Pace.now
+      rules  = robots(text)
+      20.times { rules.allowed?(at(path)) }
+
+      assert_operator Htmseek::Http::Pace.now - before, :<, 1, what
+    end
+  end
+end
+
+class HttpManyRulesTest < Minitest::Test
+  include HttpCase
+
+  def test_a_server_with_too_many_rules_is_not_read
+    serve("/robots.txt", "User-agent: *\n" + "Disallow: /a\n" * 1_001, type: "text/plain")
+    assert_match(/more than 1000 rules/, assert_raises(Htmseek::Unavailable) { client.robots(A) }.message)
+    serve("/robots.txt", "User-agent: other\n" + "Disallow: /a\n" * 1_001 + "User-agent: *\n" + "Disallow: /a\n" * 1_000, type: "text/plain")
+
+    refute client.robots(A).allowed?(A)
+  end
 end

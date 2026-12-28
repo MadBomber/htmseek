@@ -8,12 +8,13 @@ module Htmseek
       HOPS = 5 # redirects
 
       # @param pause [Numeric] seconds between two requests to one server
-      # @param longest [Numeric] seconds for one answer, from the name of the server to the last byte
+      # @param longest [Numeric] seconds for one answer, from the name of the server to the last byte, with all redirects on the way
       # @param quiet [Numeric] seconds to connect, and to wait for more
       # @param redirects [Hash] elsewhere: and spelling:, see Redirects
       def initialize(pause: 0, longest: 60, quiet: 20, **redirects)
         @pause     = pause
-        @exchange  = Exchange.new(longest:, quiet:)
+        @longest   = longest
+        @exchange  = Exchange.new(quiet:)
         @redirects = Redirects.new(**redirects)
         @servers   = {}
       end
@@ -28,9 +29,10 @@ module Htmseek
       # @raise [Htmseek::Skip] it is of another type, or robots.txt asks not to read it
       # @raise [Refused, Trouble] this address cannot be read
       def get(address, want, note: nil, &)
-        question = Question.new(address:, want:, note:)
+        question  = Question.new(address: tidy(address), want:, note:)
+        allowance = Allowance.new(@longest)
         (HOPS + 1).times do
-          reply  = ask(question)
+          reply  = ask(question, allowance)
           onward = onward(question, reply, &) or return reply
           question = question.with(address: onward, way: reply.way)
         end
@@ -44,7 +46,7 @@ module Htmseek
       # @return [Reply]
       # @raise as get
       def post(address, form, want)
-        ask(Question.new(address:, want:, form:)).tap do |reply|
+        ask(Question.new(address: tidy(address), want:, form:), Allowance.new(@longest)).tap do |reply|
           raise Refused, "#{Address.shown(address)} leads to another address, and a form is sent to one only" if reply.onward
         end
       end
@@ -54,15 +56,20 @@ module Htmseek
       # @return [Robots]
       # @raise [Htmseek::Unavailable] without its rules a site is not read
       def robots(address)
-        server = server(address)
-        server.robots { Robots.ask(self, Address.root(address), name: @exchange.agent[%r{\A[^\s/]*}]) }
+        address = tidy(address)
+        server(address).robots { Robots.ask(self, Address.root(address), name: @exchange.agent[%r{\A[^\s/]*}]) }
       end
 
       # @param address [String] any one of the server
       # @return [Pace]
-      def pace(address) = server(address).pace
+      def pace(address) = server(tidy(address)).pace
 
       private
+
+      # One spelling, whoever asks: robots.txt forbids "/x", and nobody gets past it with "/./x" or "/%78"
+      # @return [String]
+      # @raise [Refused]
+      def tidy(address) = Address.tidy(address) || Question.new(address:, want: nil).refuse
 
       def server(address)
         root = Address.root(address)
@@ -77,12 +84,11 @@ module Htmseek
         @redirects.follow(question.address, target).tap { yield it if block_given? }
       end
 
-      def ask(question)
+      def ask(question, allowance)
         address = question.address
-        question.uri # or it is refused, before anything is asked
         raise Skip, "The robots.txt of #{Address.server(address)} asks not to read #{Address.shown(address)}" if question.want.robots && !robots(address).allowed?(address)
 
-        server(address).ask(address) { @exchange.call(question) }
+        server(address).ask(address) { @exchange.call(question, allowance) }
       end
     end
   end

@@ -8,6 +8,9 @@ module Htmseek
       FILE    = Want.new(largest: 512_000, cut: true)
       LONGEST = 60 # seconds; a server that wants a longer wait is not read
 
+      # Rules for one client. Whoever has more is not read, as nobody could say which of them do not matter
+      MOST = 1_000
+
       # @param client [Client]
       # @param root [String] such as "https://example.org"
       # @param name [String] what the rules may call the client
@@ -15,7 +18,9 @@ module Htmseek
       # @raise [Htmseek::Unavailable] when nothing can be known of it now, or when it wants too long a wait
       def self.ask(client, root, name:)
         new(text(client, root), agent: name).tap do |robots|
-          raise Unavailable, "#{Address.server(root)} asks for more than #{LONGEST} seconds between requests. That is too slow to read it" if robots.delay > LONGEST
+          server = Address.server(root)
+          raise Unavailable, "#{server} asks for more than #{LONGEST} seconds between requests. That is too slow to read it" if robots.delay > LONGEST
+          raise Unavailable, "The robots.txt of #{server} has more than #{MOST} rules. That is too many to obey" if robots.rules.size > MOST
         end
       end
 
@@ -31,16 +36,55 @@ module Htmseek
       end
       private_class_method :text
 
-      # Allows or forbids the addresses whose path and query fit the pattern. The longer rule counts
-      Rule = Data.define(:allow, :length, :pattern) do
+      # Allows or forbids the addresses whose path and query begin with the first part and have
+      # the others after it, in this order. The longer rule counts.
+      # No regular expression: with many stars that could take hours
+      #
+      # whole - whether the last part must be the end
+      Rule = Data.define(:allow, :length, :parts, :whole) do
         # @param text [String] a path. "*" is anything, "$" at the end is the end
+        # @return [Rule, nil] of a rule that is too long, or has too many stars, only the beginning counts
+        #   if it forbids, and nothing if it allows: so it closes too much rather than too little
         def self.of(allow, text)
-          path = Address.even(Address.escape(text))
-          path = Address.straight(path) if path.match?(%r{\A/(?:.*/)?\.\.?/})
-          open = path.delete_suffix("$").split("*", -1).map { Regexp.escape(it) }.join(".*")
-          new(allow:, length: path.length, pattern: Regexp.new("\\A#{open}#{"\\z" if path.end_with?("$")}"))
+          path  = spell(text)
+          parts = path.delete_suffix("$").split("*", -1)
+          short = path.length <= self::LONGEST && parts.size <= self::STARS + 1
+          return new(allow:, length: path.length, parts:, whole: path.end_with?("$")) if short
+
+          new(allow:, length: path.length, parts: [ parts.first[0, self::LONGEST] ], whole: false) unless allow
+        end
+
+        def self.spell(text)
+          path = Address.even(Address.escape(text)).squeeze("*")
+          path.match?(%r{\A/(?:.*/)?\.\.?/}) ? Address.straight(path) : path
+        end
+
+        # @param path [String]
+        def fits?(path)
+          first, *others = parts
+          return false unless path.start_with?(first)
+          return others.any? ? ends?(path, first.length, others) : path == first if whole
+
+          !after(path, first.length, others).nil?
+        end
+
+        # @return [Integer, nil] where the last of these parts ends, when each comes after the one before
+        def after(path, at, parts)
+          parts.each do |part|
+            at = path.index(part, at) or return
+            at += part.length
+          end
+          at
+        end
+
+        def ends?(path, at, parts)
+          *others, last = parts
+          at = after(path, at, others)
+          !at.nil? && path.length - last.length >= at && path.end_with?(last)
         end
       end
+      Rule::LONGEST = 2_000 # letters
+      Rule::STARS   = 10
 
       # The names that some lines are for, and what those say. `open` while only names were read
       Group = Struct.new(:agents, :rules, :delay, :open) do
@@ -51,8 +95,8 @@ module Htmseek
           self.open = false
           if name == "crawl-delay"
             self.delay = Float(value, exception: false)
-          elsif !value.empty?
-            rules << Rule.of(name == "allow", value)
+          else
+            rules << Rule.of(name == "allow", value) unless value.empty?
           end
         end
       end
@@ -72,19 +116,20 @@ module Htmseek
       # @param address [String]
       def allowed?(address)
         path = Address.rest(address)
-        hits = rules.select { it.pattern.match?(path) }
+        hits = rules.select { it.fits?(path) }
         hits.max_by { [ it.length, it.allow ? 1 : 0 ] }&.allow != false
       end
 
       # @return [Float] seconds to wait between requests; 0.0 when it says nothing
       def delay = own.filter_map(&:delay).max || 0.0
 
+      # @return [Array<Rule>] those for this client
+      def rules = @rules ||= own.flat_map(&:rules).compact
+
       private
 
-      def rules = @rules ||= own.flat_map(&:rules)
-
       # The groups for this client, or else those for everybody
-      def own = [ @agent, "*" ].lazy.map { |name| @groups.select { it.for?(name) } }.find(&:any?) || []
+      def own = @own ||= [ @agent, "*" ].lazy.map { |name| @groups.select { it.for?(name) } }.find(&:any?) || []
 
       # @param line [String]
       def read(line)

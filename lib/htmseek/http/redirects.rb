@@ -13,7 +13,7 @@ module Htmseek
       # @raise [Refused] it is no web address, or one without encryption
       # @raise [Elsewhere]
       def follow(address, onward)
-        target = spelling.call(onward, address)
+        target = Address.tidy(spelling.call(onward, address))
         from   = Address.shown(address)
         raise Refused, "#{from} leads to #{Address.shown(onward)}, which is no web address" unless target
         raise Refused, "#{from} leads to an address without encryption" if address.start_with?("https:") && !target.start_with?("https:")

@@ -42,4 +42,55 @@ module HttpCase
   end
 
   def with_intranet(open = true, &) = Htmseek::Http.stub(:intranet?, open, &)
+
+  # Real sockets, as WebMock never opens one. They are on this computer, which the
+  # client never asks: a test opens that for itself, by .with_this_computer
+  module RealServers
+    include HttpCase
+
+    def self.included(test) = test.include(Htmseek::Http)
+
+    def setup
+      super
+      WebMock.disable!
+    end
+
+    def teardown
+      WebMock.enable!
+      super
+    end
+
+    # @yield while 127.0.0.1 may be asked, and all else is as it was
+    def with_this_computer(&)
+      numbers = Htmseek::Http::Numbers
+      real    = numbers.method(:open?)
+      numbers.stub(:open?, ->(ip, intranet:) { ip == "127.0.0.1" || real.unbind.bind_call(numbers, ip, intranet:) }, &)
+    end
+
+    # @param tls [OpenSSL::SSL::SSLContext, nil]
+    # @yieldparam port [Integer]
+    # @yieldparam asked [Array<String>] the first line of each request
+    def server(ip, answer, tls: nil)
+      asked  = []
+      socket = TCPServer.new(ip, 0)
+      thread = Thread.new do
+        loop do
+          Thread.new(socket.accept) do |plain|
+            connection = tls ? OpenSSL::SSL::SSLSocket.new(plain, tls).tap(&:accept) : plain
+            asked << connection.gets
+            nil until connection.gets.to_s.strip.empty?
+            answer.call(connection)
+          rescue SystemCallError, IOError, OpenSSL::SSL::SSLError
+            nil # the client went away
+          ensure
+            plain.close
+          end
+        end
+      end
+      yield socket.addr[1], asked
+    ensure
+      thread&.kill
+      socket&.close
+    end
+  end
 end

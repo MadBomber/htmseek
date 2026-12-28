@@ -14,13 +14,14 @@ module Htmseek
       end
 
       # The connection goes to the number that was looked at, so that a name cannot
-      # mean one computer now and another a moment later. No proxy for the same reason
+      # mean one computer now and another a moment later. No proxy for the same reason.
+      # An answer that ends before its end is an error (ignore_eof)
       # @param uri [URI::HTTP]
       # @return [Net::HTTP] open; the caller closes it
       # @raise [Closed]
       def connect(uri)
         host = uri.hostname
-        Net::HTTP.start(host, uri.port, nil, nil, nil, nil, ipaddr: number(host), use_ssl: uri.is_a?(URI::HTTPS), max_retries: 0,
+        Net::HTTP.start(host, uri.port, nil, nil, nil, nil, ipaddr: number(host), use_ssl: uri.is_a?(URI::HTTPS), max_retries: 0, ignore_eof: false,
                                                             open_timeout: @quiet, read_timeout: @quiet, write_timeout: @quiet)
       end
 

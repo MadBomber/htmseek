@@ -62,4 +62,4 @@ module Htmseek
   end
 end
 
-%w[address numbers letters network pace want marks robots question exchange redirects server client].each { require_relative "http/#{it}" }
+%w[address numbers letters network pace allowance want marks robots question exchange redirects server client].each { require_relative "http/#{it}" }

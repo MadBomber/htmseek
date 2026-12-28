@@ -48,6 +48,7 @@ module Htmseek
 
         check_code(address, code)
         check_type(address, headers["content-type"].to_s)
+        check_packing(address, headers["content-encoding"].to_s)
         Reply.new(address:, headers: headers.except("location"), body: body(address, response))
       end
 
@@ -69,6 +70,12 @@ module Htmseek
         return if types.nil? || types.include?(type)
 
         raise Skip, "#{Address.shown(address)} is of the type #{type.empty? ? "unknown" : type}"
+      end
+
+      # Net::HTTP unpacks these, and gives the bytes of any other as they came
+      # @param given [String] such as "gzip"
+      def check_packing(address, given)
+        raise Refused, "#{Address.shown(address)} is packed in a way that was not asked for" unless [ "", "none", "identity", "gzip", "x-gzip", "deflate" ].include?(given.downcase)
       end
 
       # @return [String] bytes

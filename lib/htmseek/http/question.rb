@@ -11,15 +11,11 @@ module Htmseek
     # way  - the codes of the redirects that led here
     class Question < Value.define(:address, :want, note: nil, form: nil, way: [])
       # @return [URI::HTTP]
-      # @raise [Refused]
-      def uri
-        uri   = Address.parse(address)
-        wrong = if !Address.web?(uri) then "is no web address"
-        elsif uri.userinfo then "was given with a name or a password in it"
-        end
-        raise Refused, "#{Address.shown(address)} #{wrong}" if wrong
+      def uri = Address.parse(address)
 
-        uri
+      # @raise [Refused] always, and says what is wrong with the address
+      def refuse
+        raise Refused, "#{Address.shown(address)} #{Address.web?(uri) ? "was given with a name or a password in it" : "is no web address"}"
       end
 
       # @param agent [String] who is asking
