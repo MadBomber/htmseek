@@ -258,6 +258,62 @@ class CrewRunPartsTest < Minitest::Test
     [ "(R)-cytarabine treats some leukemia (n = 12)", "It treats some leukemia (not all)", "No change in leukemia was found" ].each { |said| assert_equal said, fixed[said] }
   end
 
+  # What the skeptic may write on its line "fixed" in place of a sentence. Each was shown as the statement.
+  REMARKS = [ "— (claim matches source: it treats leukemia (some (n = 3) of it), as it says)", "(no change: the claim matches the source) (it is supported)",
+              "— (claim matches source: p < 0.05) and more)", "— (as its source says: p < 0.05) and all of this is well put)", "— [claim matches source: it treats leukemia, as it says]",
+              "1. (claim matches source: it treats leukemia)", "Note (claim matches source: it treats leukemia)", "— claim matches source: it treats leukemia, as it says",
+              "The claim is supported as written", "No change needed, the sentence is fine", "Cytarabine treats all leukemia (the claim matches the source)",
+              "(it is fine) not applicable to this one" ].freeze
+  # Sentences with brackets in them
+  CORRECTIONS = [ "(R)-cytarabine treats some leukemia (n = 12)", "(1) Exercise improves strength", "It treats some leukemia (not all)", "Leukemia responds (in 12 of 20 patients)",
+                  "It treats some leukemia (95% CI (0.2, 0.4))", "It treats a) some leukemia and b) lymphoma in children", "No change in leukemia was found" ].freeze
+
+  def test_a_remark_of_any_shape_is_no_correction
+    fixed = ->(text) { exhibit(check: check(fixed: text)).correction }
+
+    REMARKS.each { |said| assert_nil fixed[said], said }
+    CORRECTIONS.each { |said| assert_equal said, fixed[said] }
+  end
+
+  # The claim's own words with something in brackets may be a remark or a number: nobody can tell, so it is none
+  def test_the_claim_with_a_remark_at_its_end_is_no_correction
+    fixed = ->(claim, text) { exhibit(claim, check: check(fixed: text)).correction }
+
+    [ "(claim matches source)", "(as its source says)", "[21] (n = 12)" ].each { |said| assert_nil fixed["Exercise under study improves strength [21].", "Exercise under study improves strength #{said}"], said }
+    assert_nil fixed["Leukemia (in adults) responds [11].", "Leukemia responds (in 12 of 20 patients)"]
+    assert_equal "Leukemia in adults responds (in 12 of 20 patients)", fixed["Leukemia responds [11].", "Leukemia in adults responds (in 12 of 20 patients)"]
+  end
+
+  def test_the_parts_of_a_remark
+    parts = ->(words) { Remark.new(words:).then { [ it.outside, *it.groups ].map { |part| part.squeeze(" ").strip } } }
+
+    assert_equal [ "It treats leukemia" ], parts["It treats leukemia"]
+    assert_equal [ "-cytarabine treats", "R", "n = 12 a b" ], parts["(R)-cytarabine treats (n = 12 [a {b}])"]
+    assert_equal [ "— it", "is not closed" ], parts["— it (is not closed"]
+    assert_equal [ "more", "one", "— and" ], parts["— (one) and) more"]
+    assert_equal [ "", "full width" ], parts["（full width）"]
+  end
+
+  # Counted, and not timed: no pattern goes back over what it read, and the brackets are read once
+  def test_a_remark_of_any_length_is_read_once
+    long = [ "(" * 20_000, "(a" * 10_000, "#{'(a' * 6_000}#{')' * 8_000}", "a) " * 6_667, "claim " * 3_334, "no change needed " * 1_200, "— (#{'(n = 3) ' * 2_600})", "[1#{',1' * 9_999}" ]
+
+    assert_equal [ true ] * 3, [ Remark::OPENS, Remark::SPOKEN, Reading::EMPTY ].map { Regexp.linear_time?(it) }
+    long.each { |said| assert_operator said.size, :>=, 20_000 }
+    long.each { |said| assert_nil exhibit(check: check(fixed: said)).correction, said[0, 20] }
+    assert_equal 20_000, Remark.new(words: "(a" * 10_000).groups.sum(&:size)
+  end
+
+  def test_a_strict_reader_with_nothing_to_put_in_its_place
+    said = "verdict | wrong\nproblem | Off\nfixed | no change needed, the sentence is fine"
+    one  = exhibit(opening: true, check:).reviewed { said }
+
+    assert_equal [ "partly", "Off", nil ], one.check.to_h.values_at(:verdict, :why, :fixed)
+    assert_nil one.correction
+    assert_nil one.rival(Answer.new("Cytarabine treats leukemia [11].", pool:))
+    assert_nil exhibit(opening: true, check: check(fixed: "No change needed, the sentence is fine")).correction
+  end
+
   def test_the_rival_of_a_claim_has_its_number_and_no_check
     answer = Answer.new("Cytarabine treats leukemia [11].", pool:)
     one    = exhibit(check: check(fixed: "It treats some leukemia", why: "Too much"))
