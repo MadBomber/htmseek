@@ -30,6 +30,10 @@ class PluginsTest < Minitest::Test
     assert_equal before, Htmseek.registry.plugins.size
   end
 
+  def test_a_plugin_can_require_parts_of_htmseek_by_name
+    assert_includes $LOAD_PATH, Plugins::APP_ROOT.join("lib").to_s
+  end
+
   # In a process of its own, as this one may have Rails and the database
   def test_the_api_loads_without_rails_and_without_htm
     code = %(require "./lib/htmseek/plugin_api"; Htmseek::Plugins.load(Htmseek::Plugins.paths("test/fixtures/plugins")); ) +
