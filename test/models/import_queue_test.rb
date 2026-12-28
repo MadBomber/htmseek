@@ -154,6 +154,7 @@ class ImportQueueTest < ActiveSupport::TestCase
   end
 
   test "who asks for a model at once is told that a person holds the work, but not who" do
+    assert_no_difference("ImportQueue.count") { assert_nil ImportQueue.refusal }
     ImportQueue.hold("no server")
     assert_nil ImportQueue.refusal
     ImportQueue.hold_for(ann)

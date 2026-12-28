@@ -26,7 +26,7 @@ class ImportQueue < ApplicationRecord
   # so it does not say who.
   #
   # @return [String, nil] nil: no person holds it
-  def self.refusal = ("An administrator holds the work of the models for now. Try again later." if current.held_by.present?)
+  def self.refusal = ("An administrator holds the work of the models for now. Try again later." if first&.held_by.present?)
 
   # Takes back .hold_for. When a model does not answer, it still holds the queue.
   def self.release
