@@ -43,6 +43,8 @@ bin/rails htmseek:database   # brings the memory's tables up to date and adds th
 bin/rails htmseek:adopt      # feeds and articles become the collection "Down syndrome research"
 ```
 
+If you did this with an earlier version, run both commands once more, before the jobs are started: `adopt` puts right what that version left otherwise, and says what. It takes nothing over twice.
+
 `htmseek:adopt` only reads the SQLite file and can be run again: what is there already is left alone. It says how many it took over, and names the articles that share a memory or have none any more.
 
 ### MeSH headings
