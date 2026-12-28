@@ -65,6 +65,7 @@ nav:
       - Accounts: managing/accounts.md
   - Running it:
       - Installation: running/installation.md
+      - Moving from pubmed_atlas: running/moving.md
       - Settings and models: running/settings.md
       - MeSH headings: running/mesh.md
       - Backup and production: running/operations.md

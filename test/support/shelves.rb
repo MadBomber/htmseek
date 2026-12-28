@@ -29,7 +29,7 @@ module Shelves
     store = Htmseek::Memory::Store.new(source.collection)
     source.documents_dataset.live.waiting.all.each do |document|
       without_models { store.store(document, document.versions_dataset.reverse(:number).first) }
-      document.imported!
+      finish_steps(document)
     end
   end
 

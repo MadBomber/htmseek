@@ -5,11 +5,14 @@
 **"Nothing runs the imports"**
 :   The jobs aren't running. Start everything with `bin/dev`, or only the jobs with `bin/jobs`.
 
+**"Nobody does a part of the work"**
+:   Your `config/queue.yml` is from an older version. Add the queues that the page names, as in the file that HTMseek brings, and start the jobs again.
+
 **"The models do not answer"**
 :   The page names the reason. Start the server in LM Studio (`lms server start`) and check that the model it names is there. HTMseek tries again every five minutes by itself.
 
 **Articles wait, and nothing happens**
-:   Is the source paused? Waiting articles of a paused source are left alone. Otherwise the next one starts within a minute.
+:   Is the source paused? Waiting articles of a paused source are left alone. Otherwise the next one starts within a minute. After a crash it may take some minutes until lost steps are found.
 
 **"PubMed could not be read"**
 :   Open the source's link in a browser. If it shows nothing, create it anew on PubMed and change the link.

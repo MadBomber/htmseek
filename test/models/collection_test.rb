@@ -37,8 +37,22 @@ class CollectionTest < ActiveSupport::TestCase
     one   = make_collection
     other = Collection[one.id]
 
-    assert_equal [ 1, 2, 3 ], [ one.changed!, other.changed!, one.changed! ]
+    one.changed!
+    travel(1.minute) { other.changed! }
+    travel(2.minutes) { one.changed! }
     assert_equal 3, one.revision
+  end
+
+  test "many changes in a row are few revisions, and the last one is not swallowed" do
+    garden = make_collection("Garden")
+    now = Time.current
+    100.times { |n| travel_to(now + (n / 10.0)) { Collection[garden.id].changed! } }
+    seen = travel_to(now + 9.9) { Collection[garden.id].revision }
+    assert_includes 1..3, seen
+    assert_equal seen, travel_to(now + 9.95) { Collection[garden.id].revision }
+    last = travel_to(now + 1.minute) { Collection[garden.id].revision }
+    assert_equal seen + 1, last
+    assert_equal last, travel_to(now + 2.minutes) { Collection[garden.id].revision }
   end
 
   test "within and answers are where HTM reads and writes, and HTM is as before after them" do

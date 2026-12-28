@@ -81,7 +81,7 @@ class ReadingShelfTest < ActiveSupport::TestCase
     Htmseek::Shelf.down!
 
     assert_raises(Htmseek::Unavailable) { read }
-    assert_predicate book("ferns"), :imported?
+    assert_equal "done", state_of(book("ferns"))
   end
 
   test "an empty listing is held, and asks until somebody says what is right" do
@@ -122,17 +122,18 @@ class ReadingShelfTest < ActiveSupport::TestCase
     assert_match(/All ferns/, remembered("ferns").sole)
   end
 
-  test "a new text that comes while the old one is at work waits afterwards" do
+  test "a new text that comes while the old one is being stored waits afterwards" do
     @source = attach_shelf
     put(ferns: "Shade.")
-    read
-    document = book("ferns").update(state: "importing", started_at: Time.current)
+    @source.add_reading({}).take(@source.reader.list)
+    document = Document.claim
     put(ferns: "Damp shade.")
     @source.add_reading({}).take(@source.reader.list)
-    assert_predicate document.refresh, :importing?
+    assert_nil Document.claim, "somebody is at it"
 
-    document.imported!
-    assert_predicate document.refresh, :waiting?
+    without_models { Htmseek::Memory::Store.new(@collection).store(document, document.versions_dataset.first(number: 1)) }
+    finish_steps(document)
+    assert_equal [ true, "waiting", document.id ], [ document.stored?, state_of(document), Document.claim.id ]
   end
 
   test "a changed book that cannot be fetched is changed the next time" do

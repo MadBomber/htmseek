@@ -80,6 +80,7 @@ class MemoryFixture
     @db.transaction do
       truncate
       without_vector_index { TABLES.each { fill(it) } }
+      Htmseek::Memory::Relations.known(@db[:nodes].exclude(embedding: nil).select(:id)) # they are in the files
       settle_domain
     end
     # The planner's own idea of the tables comes at a time of its own choosing otherwise
