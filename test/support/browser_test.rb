@@ -1,3 +1,4 @@
+require "test_helper"
 require "capybara/rails"
 require "selenium-webdriver"
 require_relative "fake_models"
