@@ -42,6 +42,15 @@ class HealthFindingsTest < Minitest::Test
     assert_equal "One model, nomic, made all 2.", Findings.one_way(2, { model: "nomic", prefix: nil }).meaning
   end
 
+  def test_a_date_of_its_own_with_the_example_of_the_domain
+    said = ->(**more) { Findings.times({ times: { "inferred" => 2 }, **more }).meaning }
+
+    assert_match(/from the words themselves\.\z/, said.call)
+    assert_match(/from the words themselves, such as the day it was sown\.\z/, said.call(dated: "the day it was sown"))
+    assert_nil Htmseek::Health.dated("garden")
+    assert_nil Htmseek::Health.dated("one that is gone")
+  end
+
   def test_no_vectors_at_all_is_no_good_news
     assert_equal "act", Findings.embeddings({ embeddings: { with: 0, stale: 0, profiles: [] } }).level
   end

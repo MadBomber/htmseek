@@ -7,7 +7,7 @@ const PLACES = { planner: [34, 84], librarian: [152, 26], cataloguer: [152, 84],
 const FIBRES = [['planner', 'librarian'], ['planner', 'cataloguer'], ['planner', 'analyst'], ['librarian', 'writer'], ['cataloguer', 'writer'], ['analyst', 'writer'], ['writer', 'skeptic']];
 export const ROLES = {
   planner: ['Planner', 'turns the question into searches'], librarian: ['Librarian', 'finds texts and chooses what the writer reads'],
-  cataloguer: ['Cataloguer', `looks up ${manifest.wording?.mentions ?? 'names'}`], analyst: ['Analyst', 'draws a chart when numbers help'],
+  cataloguer: ['Cataloguer', `looks up ${manifest.wording?.looked_up ?? manifest.wording?.mentions ?? 'names'}`], analyst: ['Analyst', 'draws a chart when numbers help'],
   writer: ['Writer', 'answers from what was found, and cites it'], skeptic: ['Skeptic', 'holds each statement against its source']
 };
 

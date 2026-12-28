@@ -48,10 +48,14 @@ module Htmseek
       # @return [Hash]
       def read(collection)
         spaces = [ collection.namespace, collection.answers_namespace ]
-        HTM.with_namespace(spaces.first) { build(Numbers.new(spaces:, lists: Lists.of(collection.ground)).read) }
+        HTM.with_namespace(spaces.first) { build({ **Numbers.new(spaces:, lists: Lists.of(collection.ground)).read, dated: dated(collection.ground[:domain]) }) }
       end
 
-      # @param numbers [Hash] see Numbers#read
+      # @param domain [String]
+      # @return [String, nil] see Wording#dated
+      def dated(domain) = Htmseek.registry.domain(domain)&.wording&.dated
+
+      # @param numbers [Hash] see Numbers#read, and dated:
       # @return [Hash]
       def build(numbers)
         findings = Findings::KINDS.filter_map { Findings.public_send(it, numbers) }

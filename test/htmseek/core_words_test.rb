@@ -5,16 +5,19 @@ require_relative "test_helper"
 # The core knows nothing of PubMed, nor of medicine: what belongs to a source or
 # a field comes from its plugin. Comments may give an example.
 class CoreWordsTest < Minitest::Test
-  FILES = %w[app/**/*.{rb,erb,js} lib/**/*.{rb,rake} config/**/*.{rb,yml} public/js/**/*.js public/css/**/*.css].freeze
-  WORDS = /pubmed|mesh|journal|pmid|abstract|ncbi|medic|karyo|\bgenes?\b|chromosom|affiliation|disease|\bdrugs?\b|patient|clinical|syndrome|authors\./i
+  FILES = %w[app/**/*.{rb,erb,js} lib/**/*.{rb,rake} config/**/*.{rb,yml} public/js/**/*.js public/css/**/*.css
+             lib/htmseek/graph/template.html].freeze
+  WORDS = /pubmed|mesh|journal|pmid|abstract|ncbi|medic|karyo|\bgenes?\b|chromosom|affiliation|disease|\bdrugs?\b|patient|clinical|syndrome|authors\.|\btrials?\b/i
   # What removes the comments of each kind of file. A # inside of a line may be more than a comment, so it needs a space on both sides.
-  COMMENTS = { ".css" => %r{/\*.*?\*/}m, ".js" => %r{/\*.*?\*/|(?<![:'"`\\])//[^\n]*}m, ".erb" => /<%#.*?%>/m }.freeze
+  COMMENTS = { ".html" => %r{<!--.*?-->|/\*.*?\*/|(?<![:'"`\\])//[^\n]*}m, ".css" => %r{/\*.*?\*/}m, ".js" => %r{/\*.*?\*/|(?<![:'"`\\])//[^\n]*}m, ".erb" => /<%#.*?%>/m }.freeze
   HASH     = /^\s*#.*$|\s#\s.*$/
 
   # Lines that may have one: the file, and what the line says
   FINE = {
     "app/models/application_record.rb" => /primary_abstract_class/, # Rails' own
     "lib/htmseek/crew/citations.rb"    => /abstracts\?/,            # a word that a writer may use for its sources
+    "lib/htmseek/crew/citing.rb"       => /POINTS = /,             # words that tie a claim to another, and what the writer is told of them
+    "lib/htmseek/crew/members.rb"      => /Never write "that trial"/,
     # The text of a document is called so until the recordings are made anew (2.8b)
     "lib/htmseek/dataset/records.rb"   => /:abstract/,
     "lib/htmseek/dataset/index.rb"     => /abstract: row\.body/,

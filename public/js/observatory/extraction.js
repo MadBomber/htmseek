@@ -8,11 +8,12 @@ import { ARTICLE, INK, FIELD, DIM, lighten, light, capital, count, percent } fro
 const factRows = ({ facts }) => ({ rows: facts.rows.map(r => ({ ...r, articles: [r.article] })) });
 
 const TEXT = manifest.wording?.text ?? 'document'; // what the sources call it
+const A_TEXT = `${/^[aeiou]/i.test(TEXT) ? 'an' : 'a'} ${TEXT}`;
 
 export const facts = {
   name: 'facts', index: 'Propositions drawn', source: 'charts',
   title: `Does a longer ${TEXT} give more propositions?`,
-  about: 'A proposition is one statement that a model took from the text. A dot far below the others marks an article from which little was taken: worth a look.',
+  about: `A proposition is one statement that a model took from ${A_TEXT}. A dot far below the others marks an article from which little was taken: worth a look.`,
   empty: ({ facts }) => !facts.rows.length,
   says({ facts }) {
     const { rows, correlation } = facts, sorted = rows.toSorted((a, b) => a.facts - b.facts), most = sorted.at(-1), least = sorted[0], middle = sorted[sorted.length >> 1];

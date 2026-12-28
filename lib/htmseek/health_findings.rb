@@ -147,8 +147,7 @@ module Htmseek
         return if read.zero?
 
         Finding.new(id: "times", level: "know", title: "#{plural(read, "proposition got its", "propositions got their")} own date",
-                    meaning: "#{commas(derived)} propositions have the date of their article. In #{read} HTM read another date from the words themselves, " \
-                             "such as the day a trial was registered.",
+                    meaning: "#{commas(derived)} propositions have the date of their article. In #{read} HTM read another date from the words themselves#{", such as #{numbers[:dated]}" if numbers[:dated]}.",
                     advice: "Questions about a period use these dates, so an article from 2021 can turn up under 2018.")
       end
 
