@@ -31,6 +31,7 @@ class QuestionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "q=shade&f=facet.room.hall", page["query"]
     get at("/api/ask/pages/#{page["id"]}", @shelf)
     assert_equal [ "q=shade&f=facet.room.hall", 3, 3 ], response.parsed_body.values_at("query", "total", "read")
+    assert_not_empty response.parsed_body["evidence"]
     assert_empty response.parsed_body["evidence"].map { it["article_id"] } - ids(:ferns, :hostas, :mosses)
   end
 
@@ -74,7 +75,45 @@ class QuestionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, response.parsed_body.size
   end
 
+  test "as many questions as may be remembered fit into the cookie" do
+    most = YAML.load_file(Rails.root.join("config/settings.yml")).dig("keys", "visitor_questions_remembered", "max")
+    Htmseek::Settings.set("core", "visitor_questions_remembered", most, by: "me@example.org")
+    before = asked_cookie(Array.new(most - 1) { "20261228-120000-#{format("%06x", it)}" })
+    assert before, "All but one do not fit."
+    cookies[:asked] = before
+    ask_with("q=shade")
+
+    assert_response :success
+    assert_operator set_cookies.sole.bytesize, :<, 4096
+    assert_operator set_cookies.sole.bytesize, :>, before.bytesize
+  end
+
+  test "a question that cannot be noted leaves no crew at work" do
+    Htmseek::Crew.model = CrewFakes::Model.new(planner: ->(_) { { silent: true } })
+    cookies[:asked] = (1..).lazy.map { asked_cookie([ "x" * (it * 10) ]) }.take_while(&:itself).to_a.last
+    on_one_connection do
+      post at("/api/ask", @shelf), params: JSON.generate(question: "What eats hostas?", query: "q=shade"), headers: { "CONTENT_TYPE" => "application/json" }
+      100.times { Htmseek::Crew.current ? sleep(0.02) : break }
+    end
+
+    assert_response :internal_server_error
+    assert_match(/was not asked/, response.parsed_body["error"])
+    assert_nil Htmseek::Crew.current
+  ensure
+    Htmseek::Crew.current&.stop!
+  end
+
   private
+    # @param ids [Array<String>] of runs
+    # @return [String, nil] what a browser has that asked them; nil: more than one keeps
+    def asked_cookie(ids)
+      jar = ActionDispatch::TestRequest.create(Rails.application.env_config.dup).cookie_jar
+      jar.encrypted[:asked] = ids.join(",")
+      jar[:asked]
+    rescue ActionDispatch::Cookies::CookieOverflow
+      nil
+    end
+
     # @return [Array<String>]
     def set_cookies = Array(response.headers["Set-Cookie"]).flat_map(&:lines)
 

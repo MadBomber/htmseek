@@ -236,6 +236,7 @@
           "exact": true,
           "read": 43,
           "sort": "newest",
+          "revision": "<varies>",
           "parent": null,
           "seconds": "<varies>",
           "state": "unknown",
