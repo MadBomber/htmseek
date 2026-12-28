@@ -418,11 +418,32 @@ The names that the plugins get in step 6.2, declared before anything acts on the
 - **The index of the vectors is asked whether it sees before it is believed** (`Memory::VectorIndex`). It is a graph with one way in. Hundreds of memories with one vector can cut that off, also when they were taken back, and every search then finds nothing, without an error. The Memory view and "documents like this" then compare without the index, which is slower, and the log says so.
 - **The check is made for each batch**, not once for a while: a graph can be torn at any moment. It compares how many memories the index finds near each one with how many there are, up to 25. For "documents like this" it is up to 100 and the document's own pieces, as those are the nearest and are left out: a document whose pieces are cut off together would pass else.
 - **Without the index ten memories are compared in one query**, not 250. HTM's time for a query is 30 seconds, and a look that runs into it ends as "failed", without what it found and without notes, so the next one would fail as well. The review reckoned 190 seconds for 250 memories among 100,000. Measured with the fixture's vectors, on a computer that was busy, it was 23 seconds for 25, about 0.9 for each: ten take about 9. A look then gets to some 190 memories in its three minutes, and the next one goes on behind them.
-- **The log is told once in five minutes**, by whichever look or search comes first, and names both causes: a torn graph, and a small collection beside large ones, where the index gives up after `hnsw.max_scan_tuples`. That one is no fault, and is only described in pgvector's manual; it was not measured here.
+- **The log is told once in five minutes**, by whichever look or search comes first, and names both causes: a torn graph, and a small collection beside another whose memories are alike. That one is no fault; it was measured later, see "Beside another collection" below.
 - **A blind look left nothing behind in the memories.** What it ticked is a number, and which memories a long look has compared is kept in the server only: a restart, or the look that reaches the end, forgets it. HTM's own robots do mark memories for good, and HTMseek does not start them.
 - **What it does not notice**: an index that finds enough memories of the collection, but not the nearest ones. That can also be memories that belong to no document, which "documents like this" leaves out.
 - **Nothing runs VACUUM by itself.** That is for the owner of the database; PostgreSQL's autovacuum does it when a fifth of the rows are dead. It does not help when the memories with one vector are still there.
-- **HTM's own searches by vector are not covered.** They ask the same index, and that has to be mended in HTM.
+- **The documents most like the one that is read are looked up in the same way** (`Reader::Facts.neighbours`), and are compared without the index when it is blind.
+- **When that comparison fails, the article is still read.** It can run into HTM's time for a query, and the whole article answered 500 then, where before only the list was empty. `Likeness#close_articles` now gives no close article after an error of the database, and of nothing else, so that the shared entities rank alone; the log is told as for a blind index, once in five minutes.
+- **HTM's own searches by vector are not covered.** They ask the same index, see below.
+
+### Beside another collection
+
+- **The health of the memory does not say that the index is blind.** A finding that asked the index for 25 memories of the collection near each of its 25 newest was written and taken out again. The index is one over all of `nodes`, and the namespace is filtered afterwards: such a finding shows by its making for a young or small collection beside a large one, and its advice, VACUUM and REINDEX, mends nothing there.
+- **Measured on 2026-12-28 in the test database**, on connections as HTM sets them (`hnsw.ef_search` 200, `hnsw.iterative_scan` strict_order; `work_mem` 4MB): a collection of 30 memories, copies of 30 of the fixture's vectors, beside another of those vectors with a little noise. The index was built anew before each count, so no row was dead and nothing was torn. With 300 and 900 memories beside them every memory found its 25. With 3,000, in five builds: in four, 1 or 2 of the 25 newest of the 30 found fewer than 25 of their own; in the fifth the 30 were seen and the fixture's own 295 memories, which nothing had touched, were not. `VACUUM nodes` changed nothing. With the other collection gone all was seen again.
+- **It is not `hnsw.max_scan_tuples`.** That is 20000, pgvector's own value, which HTM does not set (it sets `ef_search` and `iterative_scan` only), and 3,000 is far below it.
+- **Three reasons were named by the review, and two settings tried**, in a session of its own, on three of the builds, where 1, 2 and 2 memories found too few:
+  - *`strict_order` drops what is found late.* With `hnsw.iterative_scan = relaxed_order` it was 0, 1 and 1: fewer, not none. So this is one reason and not the only one.
+  - *The scan runs out of memory* (`work_mem` 4MB, no `hnsw.scan_mem_multiplier`). With `hnsw.scan_mem_multiplier = 4` it stayed 1, 2 and 2, and with both settings 0, 1 and 1: it is not the reason here.
+  - *Memories that cannot be reached among many with nearly one vector.* Not tried by itself; it is what is left for those that `relaxed_order` did not bring back.
+- **What a finding would need before it is worth showing**: a second question to the index, for the 25 nearest of all collections. A torn graph finds too few of those as well (act: VACUUM); a crowded one finds them and only too few of the collection's own (say nothing). In the three builds the second question found 25 for every memory, also where the first did not. It was not tried on a torn graph.
+- **A question to the database in the health report must not take the report with it**: an error of that one has to leave the other findings standing.
+
+### What HTM would need
+
+For its owner to decide; nothing was filed.
+
+- **HTM believes the HNSW index also when it finds nothing.** That is so in the vector and hybrid recall, in the search for near-duplicates, in the job that makes relationships and in `Robots::Neighbors`. After many memories with one vector were taken back, each can answer "nothing" while everything is there. HTM would have to compare how many rows the index finds with how many there are, and search without it when it finds fewer. `hnsw.ef_search` and `hnsw.iterative_scan` do not help; VACUUM does.
+- **`Team#work_once` should not mark a memory as reviewed after an empty answer** in a namespace that has other memories. That mark lasts until the memory changes, so what a blind look has missed is not looked at again. HTMseek does not call it.
 
 ## Step 4.3: Distributions
 
