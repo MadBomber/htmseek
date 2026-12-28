@@ -107,6 +107,8 @@ module Htmseek
       LABEL = /\A\W*(verdict|problem|fixed|answers)\b\W*?\s*[:|]\s*(.+)/i
       # What it writes when it has nothing to say
       EMPTY = %r{\A\W*(?:\z|(?:none|n/?a|nil|empty|nothing|no (?:problem|fix|change)s?|not (?:applicable|needed)|same|leave out|unchanged)(?!\w))}i
+      # All of it in brackets, closed or not: that is about the claim, and not the claim put right
+      REMARK = /\A[^\p{L}\p{N}(]*\((?:[^()]|\([^()]*\))*\)?\W*\z/
       BLIND = /\bno (?:source )?text\b|\b(?:not|never|no text \w+ \w+) (?:supplied|provided|given)\b/i
       # The cell that names the source
       NAMED = /\A\W*(?:source\s*)?(?:chart\s*)?\d+\W*\z/i
