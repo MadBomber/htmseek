@@ -49,7 +49,7 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
     old = make_collection("Old")
     HTM.db[:htmseek_collections].where(id: old.id).update(domain: "gone")
     get collections_path
-    assert_select "#collection_#{old.id} dd.bad", "gone (not installed)"
+    assert_select "#collection_#{old.id} dd.bad", "General. The plugin of its domain, gone, is missing"
     get collection_path(old)
     assert_response :success
     assert_equal "gone", manifest["collection"]["domain"]

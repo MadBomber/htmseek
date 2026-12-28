@@ -8,7 +8,7 @@ class NoPluginsTest < Minitest::Test
   SCRIPT = <<~'RUBY'
     app = Rack::MockRequest.new(Rails.application)
     slug = MemoryFixture::SLUG rescue "down-syndrome-research"
-    puts JSON.generate(sources: Htmseek.registry.sources.size, home: app.get("/").status, page: app.get("/c/#{slug}").status, list: app.get("/collections").body[/\w+ \(not installed\)/])
+    puts JSON.generate(sources: Htmseek.registry.sources.size, home: app.get("/").status, page: app.get("/c/#{slug}").status, list: app.get("/collections").body[/its domain, \w+, is missing/])
   RUBY
 
   def test_it_starts_and_opens_what_is_there
@@ -16,6 +16,6 @@ class NoPluginsTest < Minitest::Test
     out, status = Open3.capture2e(env, Rails.root.join("bin/rails").to_s, "runner", SCRIPT)
 
     assert_predicate status, :success?, out
-    assert_equal({ "sources" => 0, "home" => 302, "page" => 200, "list" => "biomedical (not installed)" }, JSON.parse(out.lines.last))
+    assert_equal({ "sources" => 0, "home" => 302, "page" => 200, "list" => "its domain, biomedical, is missing" }, JSON.parse(out.lines.last))
   end
 end
