@@ -73,7 +73,23 @@ module Htmseek
         found.max_by { it.article_ids.size }
       end
 
+      # The entities that are named together with one, in the most memories first
+      #
+      # @param entity [Dataset::Entity]
+      # @return [Array<Dataset::Entity>]
+      def beside(entity, limit: 8)
+        id     = entity.id
+        counts = named_together.select { it.include?(id) }.flatten.tally.except(id).map { |other, count| [ @data.entity(other), count ] }
+        counts.sort_by { |other, count| [ -count, other.name, other.id ] }.first(limit).map(&:first)
+      end
+
       private
+
+      # @return [Array<Array<Integer>>] ids of what each memory names; one that was merged is the other one
+      def named_together
+        @named_together ||= @data.rows[:mentions].group_by { it[:node_id] }.select { |node_id, _rows| @data.article_of(node_id) }
+                                 .map { |_node_id, rows| rows.filter_map { @data.entity(it[:entity_id])&.id }.uniq }
+      end
 
       def ignored = @ignored ||= @data.domain.briefing.ignored
 

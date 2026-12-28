@@ -92,16 +92,17 @@ module AcceptsAQuery
         assert_no_match(/Ferns|Mosses/, JSON.generate(answer))
       end
 
-      test "#{path} is known until the collection changes" do
-        skip "Only what is asked with GET." unless verb == :get
-        ask_with("q=shade")
-        known = { "If-None-Match" => response.headers["ETag"] }
-        assert_match(/private/, response.headers["Cache-Control"])
-        send_query("q=shade", headers: known)
-        assert_response :not_modified
-        @shelf.changed!
-        travel(Collection::TELL_EVERY + 1) { send_query("q=shade", headers: known) } # several changes are told as one
-        assert_response :success
+      if verb == :get
+        test "#{path} is known until the collection changes" do
+          ask_with("q=shade")
+          known = { "If-None-Match" => response.headers["ETag"] }
+          assert_match(/private/, response.headers["Cache-Control"])
+          send_query("q=shade", headers: known)
+          assert_response :not_modified
+          @shelf.changed!
+          travel(Collection::TELL_EVERY + 1) { send_query("q=shade", headers: known) } # several changes are told as one
+          assert_response :success
+        end
       end
 
       test "#{path} has a limit for visitors only" do
