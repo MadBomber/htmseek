@@ -75,6 +75,7 @@
 .share { display: flex; gap: 2px; height: 8px; margin-bottom: 12px; } .share i { min-width: 2px; border-radius: 1px; }
 .with { display: grid; gap: 8px; } .with > div { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: var(--s2); }
 .with dt { display: flex; align-items: baseline; gap: 6px; color: var(--ink-2); font-size: 13px; } .with .flow svg { display: none; }
+.bars { display: grid; gap: 3px; }
 .bar-row { display: grid; grid-template-columns: minmax(0, 1fr) 96px 44px; align-items: center; gap: var(--s3); }
 .bar-row small { text-align: right; } .track { height: 6px; } .track i { display: block; height: 100%; min-width: 2px; border-radius: 0 3px 3px 0; }
 .steps { display: flex; align-items: center; justify-content: space-between; margin: 8px -12px 0; font-size: 13px; }

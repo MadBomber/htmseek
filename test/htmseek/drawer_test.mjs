@@ -92,3 +92,12 @@ test('"Keep it" sends nothing, and only "Forget it" forgets', async () => {
   assert.deepEqual(await press('Forget it'), ['POST /c/garden/api/documents/4/forget']);
   assert.deepEqual(long, [10000]); // time enough for "Undo"
 });
+
+test('every list of the drawer has a rule in a stylesheet', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const folder = name => new URL(`../../public/${name}/`, import.meta.url);
+  const read = (name, ending) => readdirSync(folder(name)).filter(file => file.endsWith(ending)).map(file => readFileSync(new URL(file, folder(name)), 'utf8')).join('\n');
+  const named = [...read('js/drawer', '.js').matchAll(/className: '([\w-]+)'/g)].map(found => found[1]), styles = read('css', '.css');
+  assert.ok(named.includes('bars'));
+  assert.deepEqual([...new Set(named)].filter(name => !new RegExp(`\\.${name}[\\s,{:>.]`).test(styles)), []);
+});
