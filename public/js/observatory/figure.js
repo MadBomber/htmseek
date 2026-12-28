@@ -97,7 +97,13 @@ export class Figure {
     this.root.classList.toggle('without', this.gone);
     this.says.replaceChildren(...[this.gone ? chart.none?.(data) ?? 'There is nothing to draw here.' : chart.says?.(data)].flat().filter(Boolean));
     this.extra.replaceChildren(...[!this.gone && chart.extra?.(data, this.context())].filter(Boolean));
-    if (this.table && !this.gone) this.show();
+    // the table of the last numbers must not stay to be clicked: with nothing to draw it goes
+    if (this.table && this.gone) {
+      this.table.remove();
+      this.table = null;
+      this.root.classList.remove('as-table');
+      this.toggle.setAttribute('aria-pressed', 'false');
+    } else if (this.table) this.show();
   }
 
   show() {

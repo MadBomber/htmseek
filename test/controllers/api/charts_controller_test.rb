@@ -38,6 +38,14 @@ class ChartsControllerTest < ActionDispatch::IntegrationTest
     assert(one["grid"]["rows"].all? { it["cells"] == [ 1 ] })
   end
 
+  test "with a model that does not answer it is asked once, and the answer is not kept" do
+    with_models(broken: { embedding_generator: RuntimeError.new("down") }) { get("/c/#{@shelf.slug}/api/charts?q=shade&m=1") }
+
+    assert_response :success
+    assert_equal [ :embedding_generator ], asked
+    assert_match(/no-store/, response.headers["Cache-Control"])
+  end
+
   private
     def ask_at(name, query) = get("/c/#{@shelf.slug}/api/#{name}?#{query}") && response.parsed_body
 end

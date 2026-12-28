@@ -19,9 +19,11 @@ export function asView(chart, address, make = (of, context) => new Figure(of, co
     const one = shown.get(element);
     if (!one) return;
     one.context = context;
-    const key = context.query.fingerprint();
-    if (key === one.key) return;
+    const key = context.query.fingerprint(), total = context.answer?.total ?? null;
+    // Another search, or the same one after the collection has changed
+    if (key === one.key && (total === null || one.total === null || total === one.total)) return;
     one.key = key;
+    one.total = total;
     const turn = ++one.turn;
     // as the core's own: faded, and not to be chosen until it is drawn anew
     one.focus ??= one.figure.focusKey();
@@ -30,6 +32,9 @@ export function asView(chart, address, make = (of, context) => new Figure(of, co
     try {
       const answer = await context.ask(address);
       if (turn !== one.turn || !shown.has(element)) return;
+      one.total = answer.total ?? one.total;
+      // after an error the message is where the chart was
+      if (!one.figure.root.isConnected) element.replaceChildren(one.figure.root);
       one.figure.fill(chart.read ? chart.read(answer) : answer);
       await one.figure.draw();
       if (turn !== one.turn) return;
@@ -47,7 +52,7 @@ export function asView(chart, address, make = (of, context) => new Figure(of, co
   }
 
   function mount(element, context) {
-    const one = { context, key: null, turn: 0 };
+    const one = { context, key: null, total: null, turn: 0 };
     one.figure = make(chart, () => one.context);
     one.figure.root.classList.add('waiting');
     element.replaceChildren(one.figure.root);

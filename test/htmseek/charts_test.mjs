@@ -145,3 +145,41 @@ test('the tab says when it releases the charts of plugins', async () => {
   hold(mine, false);
   assert.deepEqual(released, [false]);
 });
+
+const plain = () => ({ classList: { add() {}, remove() {}, toggle() {} }, replaceChildren() {}, setAttribute() {} });
+
+test('a table of the last numbers does not stay when there is nothing to draw', () => {
+  let removed = 0;
+  const figure = Object.assign(Object.create(Figure.prototype), { chart: { empty: () => true }, root: plain(), toggle: plain(), says: plain(), extra: plain(), table: { remove: () => { removed += 1; } } });
+  figure.fill({});
+  assert.deepEqual([removed, figure.table], [1, null]);
+});
+
+// a chart of a plugin, and the element it is in
+const pluginChart = () => {
+  globalThis.ResizeObserver = class { observe() {} disconnect() {} };
+  const place = { held: [], replaceChildren(...all) { this.held = all; } };
+  const root = { inert: false, classList: { add() {}, remove() {} }, get isConnected() { return place.held.includes(root); } };
+  const figure = { root, filled: [], focusKey: () => null, refocus() {}, leave() {}, fill(data) { this.filled.push(data.total); }, draw: async () => {} };
+  return { place, figure, view: asView({}, '/api/x/shelf/rooms', () => figure) };
+};
+
+test('after an error the next good answer shows', async () => {
+  const { place, figure, view } = pluginChart();
+  await assert.rejects(view.mount(place, { query: read('q=a'), ask: async () => { throw new Error('too many'); } }));
+  place.replaceChildren('the message'); // as components/extensions.js does
+  await view.update(place, { query: read('q=a'), ask: async () => ({ total: 2 }) });
+  assert.deepEqual([place.held, figure.filled], [[figure.root], [2]]);
+});
+
+test('a chart of a plugin is asked for again when the collection has another total', async () => {
+  const { place, figure, view } = pluginChart();
+  let total = 3;
+  const given = answer => ({ query: read('q=a'), answer, ask: async () => ({ total }) });
+  await view.mount(place, given(null));
+  await view.update(place, given({ total: 3 }));
+  total = 4;
+  await view.update(place, given({ total: 4 }));
+  await view.update(place, given(null));
+  assert.deepEqual(figure.filled, [3, 4]);
+});

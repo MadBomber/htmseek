@@ -108,6 +108,19 @@ class ChartsTest < ActiveSupport::TestCase
     end
   end
 
+  test "the years of the whole collection are counted once, whatever is searched" do
+    make_document("undated", collection: @shelf, source: @main, now: :stored)
+    result("q=shade").counts.years.all
+    asked = 0
+    counting = Htmseek::ResultSet::Asking.instance_method(:facets)
+    Htmseek::ResultSet::Asking.define_method(:facets) { |*given, **options| asked += 1 and counting.bind_call(self, *given, **options) }
+    set = result("q=sun")
+    set.counts.years.all
+    assert_equal 0, asked
+  ensure
+    Htmseek::ResultSet::Asking.define_method(:facets, counting) if counting
+  end
+
   test "of everything it is counted once, until the collection changes" do
     first = charts
     Htmseek::ResultSet::Counts.stub(:new, ->(*) { flunk "Counted again." }) { assert_equal first, charts }

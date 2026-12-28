@@ -40,11 +40,11 @@ class ChartsMarksTest < ActionDispatch::IntegrationTest
     end
 
     def squares(charts)
-      charts["grid"]&.then do |grid|
-        grid["rows"].each do |row|
-          grid["spans"].zip(row["cells"]).each do |(first, last), count|
-            assert_equal total_of(asked.with(filter(row["filter"])).in_years(first..last)), count, "#{@string}: #{row["filter"]} #{first}"
-          end
+      grid = charts["grid"]
+      assert grid, "#{@string}: no grid"
+      grid["rows"].each do |row|
+        grid["spans"].zip(row["cells"]).each do |(first, last), count|
+          assert_equal total_of(asked.with(filter(row["filter"])).in_years(first..last)), count, "#{@string}: #{row["filter"]} #{first}"
         end
       end
     end
