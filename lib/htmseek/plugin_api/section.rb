@@ -73,7 +73,7 @@ module Htmseek
       { "when_changed" => "What happens to the stored text when a document has changed. Applies from the next reading.",
         "when_deleted" => "What happens to a stored document that is gone from its source. Applies from the next reading." }.map do |key, help|
         policy = key.to_sym
-        Setting.new(key:, type: "choice", choices: SourceInfo::CHOICES.fetch(policy), default: info.public_send(policy), help:, per_source: true)
+        Setting.new(key:, type: "choice", choices: SourceInfo::CHOICES.fetch(policy), default: info.public_send(policy), help:, per_source: true, wired: false) # step 2.3 reads them, and removes wired:
       end
     end
     private_class_method :policies

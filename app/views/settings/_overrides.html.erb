@@ -1,0 +1,18 @@
+<%# The values one attached source has of its own, inside its form. See docs/running/settings.md.
+    source: the Source; except: keys the form has a field for already %>
+<% except = local_assigns.fetch(:except) { [ source.plugin&.about&.limit_setting ] } %>
+<% keys = source.installed? ? Htmseek::Settings.find(source.kind).keys.select(&:per_source).reject { except.include?(it.key) } : [] %>
+<% if keys.any? %>
+  <fieldset class="own">
+    <legend>For this source only</legend>
+    <% keys.each do |definition| %>
+      <% id = "source_own_settings_#{definition.key}" %>
+      <div>
+        <label for="<%= id %>"><%= definition.key.humanize %></label>
+        <%= setting_control("source[own_settings][#{definition.key}]", definition, source.overrides.to_h[definition.key],
+                            blank: "As the settings say: #{Htmseek::Settings::Field.words(Htmseek::Settings.get(source.kind, definition.key))}", id:, "aria-describedby": "#{id}_help") %>
+        <p class="quiet" id="<%= id %>_help"><%= definition.help %></p>
+      </div>
+    <% end %>
+  </fieldset>
+<% end %>

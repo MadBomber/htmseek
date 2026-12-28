@@ -31,6 +31,10 @@ The buttons under the title:
 
 The arrows at the top go back and forward through what you opened. ++esc++ closes the drawer.
 
+## Light and dark
+
+The list at the foot of the rail sets the theme: **Light**, **Dark**, any theme an installed plugin brings, or **System**, which follows your computer and changes with it. It is dark until you choose. The browser keeps the choice.
+
 ## Coming back to where you were
 
 A reload in the same tab brings back what was lit and what was open. A copied link doesn't carry what was lit.

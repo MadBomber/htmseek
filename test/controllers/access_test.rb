@@ -42,7 +42,7 @@ class AccessTest < ActionDispatch::IntegrationTest
 
   test "the pages that are still being built say so" do
     sign_in
-    %w[settings plugins jobs].each do |name|
+    %w[plugins jobs].each do |name|
       get "/#{name}"
       assert_response :not_implemented
       assert_select "h2", name.capitalize

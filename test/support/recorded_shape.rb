@@ -12,6 +12,9 @@ module RecordedShape
   FIELDS = { "venue" => "journal", "vocabulary" => "mesh", "headings" => "mesh", "vocabulary_tags" => "mesh_tags" }.freeze
   # What the authors plugin answers now => where it was (step 2.4)
   AUTHORS = [ %r{/api/x/authors/?(?=\?|\z)}, "/api/authors" ].freeze
+  # A colour a chart of the crew names now => the value it had (step 2.7)
+  COLOURS = { "token:document" => "#338ced", "token:ink-2" => "#a3b1c6",
+              "token:c1" => "#338ced", "token:c2" => "#e76624", "token:c3" => "#00a888" }.freeze
 
   module_function
 
@@ -29,7 +32,7 @@ module RecordedShape
     case answer
     when Hash  then fields_of(answer).to_h { |name, value| [ FIELDS.fetch(name, name), old(old_value(name, value)) ] }
     when Array then answer.map { old(it) }
-    else answer
+    else COLOURS.fetch(answer, answer)
     end
   end
 
