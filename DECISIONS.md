@@ -177,7 +177,6 @@ What had been left for Phase 5:
 - **On the Plugins page each thing is told once.** Facets, views, vocabularies, settings and tables of a plugin are on the card of its first source, else its first extension, else its first domain. Those of the core are under "Also installed", as they belong to no domain.
 - **A source's card says the plugin's own choices for changed and deleted documents**, "unless set otherwise": what the installation chose is on the Settings page, which the card links.
 - **The Sources page reads each settings section once**, not once for each source.
-- **Forgotten has no link, and the numbers of documents are not links**, until the Forgotten list (4.2) and the search's addresses (4.1) are there.
 
 ## Step 4.1: the query, the result set and the search page
 
@@ -232,7 +231,7 @@ The first empty query after a change stays at about 1 second. It is one question
 - **Free tags are not counted** among the terms, only those of a vocabulary.
 - **Without words the newest come first**, and "Best first" is not offered.
 - **When the model does not answer, the words alone do**, and the page says so. Such an answer is not kept.
-- **What is close in meaning counts as a search that asks a model**, with the visitors' limit for those. Past it the list is left out without a word.
+- **What is close in meaning counts as a search that asks a model**, with the visitors' limit for those. Past it the page says that the list is missing.
 - **An unknown type of name gives an empty list, an unknown facet or vocabulary a 404**, because types of names are open and the others are declared.
 
 ### The page
@@ -244,6 +243,37 @@ The first empty query after a change stays at about 1 second. It is one question
 - **"Only these" in the drawer takes up to 100 documents**; with more there is no button.
 - **The web server and the jobs note their time zones in `storage`** and warn in the log when they differ.
 - **The numbers of documents under Collections and Sources lead to the search.** That of a source includes documents that still wait or failed, and both of two with the same text, so the search may find fewer.
+
+## Step 4.2: the start page, the results, the drawer and the forgotten
+
+- **The start page takes the place of the overview**, at the bare address of a collection. An old address `#/overview` leads there too. The karyogram was drawn in the overview only: it stays in the biomedical plugin, and the slot `overview` stays, but nothing draws them now.
+- **The address of HTMseek leads to a collection only when it is the one visited last or the only one to see.** Of several it shows the list; before, it was the first by name. Alternative: keep the first by name.
+- **Whoever has signed in may forget and restore a document**, not administrators only, as before. The setting *offer_forget* takes forgetting away for all; what was forgotten can be restored all the same. A visitor can do neither, nor see the list.
+- **Forgetting asks once more, and "Undo" stays.** After it, going back does not open the document again.
+- **The drawer reads only what it shows.** With 4,000 documents an article takes half a second and the worst name 2 seconds, where a server just started took two minutes. A name or a term lists its first 100 documents and counts all; "Narrow to it" finds them all. What a name stands beside is counted in the first 1,000 sentences that have it, and the drawer says so. A visitor may open as many things in five minutes as he may take steps in a search, counted apart.
+- **The drawer of a document does not name its topic any more**, because topics need the whole collection. The topic's own page is left for the old views.
+- **The palette asks the server** for up to 8 names, 8 terms and 8 documents, and finds no topics. Visitors have a limit for it of their own.
+- **A source says why its search finds fewer than it has**: waiting, failed, or the same text as another. Only when the source is the whole search, as with words nobody can say.
+- **A search by meaning that was cut short says that there may be more**, no longer that the first 1,000 are listed.
+- **The first terms of a vocabulary come with the most documents first**, also when it has no prefix of its own. They came in the order of its table, so the column could leave out the largest.
+- **Documents without a date come last** in a list by date, whether the order was asked for or not. HTM takes them for as new as their import, and lists 1,000 at most. Of more documents than that, some of which have no date, the page does not call the list "Newest first" and says that there are too many to sort; "The newest" on the start page are then asked for with a span of years, which only dated documents are in.
+
+## Step 6.2, step 0
+
+The names that the plugins get in step 6.2, declared before anything acts on them. All have a default, so no plugin has to change.
+
+- **`Skip` is an ordinary error, and its message is the reason.** Raised without one it says "there is nothing here to keep".
+- **`UNCHANGED` is the symbol `:unchanged`**, as an enricher says `:later`.
+- **`Attached#known` is a Hash: key => `KnownEntry`** (`stamp`, `note`, `asked_at`, `gone`). Not `Known`, as that is what a reading calls a document of the whole collection.
+- **A note is measured as JSON, 2048 bytes at most.** It has to come back from JSON as it was, so a Hash has String keys.
+- **Notes and doubts are checked by the contract of a source**, not when they are made: `Entry#problems` and `Document#problems` say what is wrong. They come with every reading, not with the registration, and an error in `list` would lose the whole listing. Whoever stores them has to ask for the problems.
+- **`shortest` is any number of hours above 0**, also a Rational. That `every` is below it is not refused: nothing has read `every` until now, and the made-up shelf says 1. Whoever wires both takes the longer.
+- **An open vocabulary needs a prefix that can begin a tag of HTM**: lower case letters, digits and `-`, in parts joined by `:`. The prefix of a closed one is not looked at, as before.
+- **A facet may have both `ids` and `means`.** Which one is asked is for the step that wires them.
+- **`lacks` is reserved for everybody, the core included.** When the core declares its own facet of that name, `Registry::PluginCheck` has to let it.
+- **The page's manifest leaves `open` out**, so that what the scripts get is as it was.
+- **`allow_intranet` is marked `wired: false`**, so the Settings page says "not in use yet". That page is for administrators only, and no source can have a value of its own.
+- **The queue `readings` has two threads** which do nothing until the readings are put there. An installation with a `config/queue.yml` of its own needs that worker from then on.
 
 ## Step 4.3: Distributions
 
@@ -263,4 +293,3 @@ The first empty query after a change stays at about 1 second. It is one question
 - **The years of the whole collection are counted once per revision**, and a model that did not answer is not asked again in the same request.
 - **A team narrows to all of its documents (`only..`) or not at all.** One filter names at most 100 documents in 500 characters (about 83 with 5-digit numbers, 62 with 7). A larger team cannot be clicked and says why: naming its most frequent author instead gave other documents, and fewer for a person with several spellings.
 - **`#/observatory` leads to `#/search/charts`.**
-

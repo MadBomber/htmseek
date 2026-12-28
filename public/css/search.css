@@ -1,3 +1,4 @@
+@import url("values.css");
 .view-search { container-type: inline-size; min-height: 100%; }
 .view-search .search { display: grid; grid-template-columns: 290px minmax(0, 1fr); min-height: 100%; }
 .view-search .main { min-width: 0; padding: var(--s5) var(--s5) var(--s8); }
@@ -6,11 +7,6 @@
 /* what narrows */
 .view-search .side { padding: var(--s5) var(--s4) var(--s7); border-right: 1px solid var(--line); background: color-mix(in oklab, var(--panel) 55%, var(--field)); }
 .view-search .side section { margin-bottom: var(--s5); }
-.view-search .value { display: flex; justify-content: space-between; gap: var(--s3); width: 100%; min-height: 28px; padding: 3px 8px; background: none; border: 0; border-radius: 4px; text-align: left; overflow-wrap: anywhere; }
-.view-search .value:hover { background: var(--hover); } .view-search .value .num { color: var(--ink-2); }
-.view-search .value[aria-pressed=true] { background: color-mix(in oklab, var(--document) 22%, var(--field)); font-weight: 560; }
-.view-search .side .more { padding: 0 8px; color: var(--ink-2); }
-.view-search .span { display: flex; gap: 6px; margin-top: 6px; } .view-search .span .field { flex: 1; min-width: 0; width: 0; }
 
 .view-search .words { display: flex; gap: var(--s2); max-width: 900px; } .view-search .words .field { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; font-size: 17px; background: var(--panel); }
 .view-search .words .btn { min-width: 96px; justify-content: center; }
@@ -35,6 +31,10 @@
 .view-search .close { margin-top: var(--s7); } .view-search .close header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
 .view-search .foot { margin-top: var(--s6); font-size: 13px; }
 
+.view-search .dot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--of); }
+.view-search .looking { color: var(--ink-2); } .view-search .close > p { max-width: 80ch; }
+.view-search .empty + .close { margin-top: 0; }
+
 /* an answer is on its way: what is chosen stays, what was counted is not shown, and what was found fades */
 .view-search .num, .view-search .tab { transition: opacity .15s; }
 .view-search[data-waiting=all] :is(.side, .tab) .num { visibility: hidden; } .view-search[data-waiting=all] .tab { opacity: .35; }
@@ -42,7 +42,10 @@
 @keyframes search-busy { from { background-position: -70% 0; } to { background-position: 170% 0; } }
 @media (prefers-reduced-motion: reduce) { .view-search[data-waiting] .main::before { animation: none; background-size: 100% 100%; } }
 
+/* On a narrow screen the column comes after the results, so a button leads there */
+.view-search .narrower { display: none; }
 @container (max-width: 760px) {
   .view-search .search { grid-template-columns: minmax(0, 1fr); } .view-search .main { padding: var(--s4); }
+  .view-search .narrower { display: inline-flex; }
   .view-search .side { order: 1; border: 0; border-top: 1px solid var(--line); }
 }

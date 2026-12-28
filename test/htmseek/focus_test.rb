@@ -12,7 +12,6 @@ class FocusTest < ActiveSupport::TestCase
 
   # Step => the files that it owes. Take one out with the last use
   OWED = {
-    "4.2" => %w[public/js/views/overview.js],
     "4.4" => %w[public/js/graph/labels.js public/js/graph/renderer.js public/js/views/graph.js],
     "4.5" => %w[public/js/ask/sheet.js],
     "4.7" => %w[public/js/bus.js public/js/views/knowledge.js]

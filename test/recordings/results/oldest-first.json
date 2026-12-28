@@ -50,8 +50,6 @@
           "of": "term.mesh.",
           "more": true,
           "values": [
-            {"text":"anatomy","count":3,"filter":"term..anatomy","on":false,"below":true},
-            {"text":"phenomena and processes","count":4,"filter":"term..phenomena-and-processes","on":false,"below":true},
             {
               "text": "analytical diagnostic and therapeutic techniques and equipment",
               "count": 11,
@@ -59,9 +57,11 @@
               "on": false,
               "below": true
             },
-            {"text":"chemicals and drugs","count":7,"filter":"term..chemicals-and-drugs","on":false,"below":true},
+            {"text":"diseases","count":10,"filter":"term..diseases","on":false,"below":true},
             {"text":"named groups","count":10,"filter":"term..named-groups","on":false,"below":true},
-            {"text":"health care","count":3,"filter":"term..health-care","on":false,"below":true}
+            {"text":"chemicals and drugs","count":7,"filter":"term..chemicals-and-drugs","on":false,"below":true},
+            {"text":"phenomena and processes","count":4,"filter":"term..phenomena-and-processes","on":false,"below":true},
+            {"text":"anatomy","count":3,"filter":"term..anatomy","on":false,"below":true}
           ]
         }
       ],

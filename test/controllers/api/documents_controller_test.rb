@@ -46,7 +46,33 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     assert_predicate self, :shown?
     waited = []
     Htmseek::Memory.stub(:forget_recalls, -> { waited << shown? }) { tell "#{@fern.id}/forget" }
-    assert_equal [ false ], waited, "the new dataset is there before anything else is done"
+    assert_equal [ false ], waited, "it is gone before anything else is done"
+  end
+
+  # The revision is raised every few seconds only, but not for this
+  test "every view and every search answers anew after forgetting and after restoring" do
+    sign_in
+    seen = lambda do
+      total, graph, names = %w[results?q=shade graph names].map { |path| get(at("/api/#{path}", @collection)) && body }
+      [ total["total"], graph["labels"].include?("Ferns"), names.pluck("name").include?("Ferns") ]
+    end
+    assert_equal [ 1, true, true ], seen.call
+
+    tell "#{@fern.id}/forget"
+    assert_equal [ 0, false, false ], seen.call
+    tell "#{@fern.id}/restore"
+    assert_equal [ 1, true, true ], seen.call
+  end
+
+  test "the drawer and the list read no more than they show" do
+    sign_in
+    Htmseek::Dataset.stub(:for, ->(*) { flunk "It reads the whole collection." }) do
+      assert_predicate self, :shown?
+      %w[forget restore].each { tell("#{@fern.id}/#{it}") && assert_response(:success) }
+      ask "forgotten"
+      get at("/api/find?q=fern", @collection)
+      assert_equal %w[Ferns], body["found"].pluck("name")
+    end
   end
 
   test "only who is signed in is offered to forget, and only when the settings say so" do
@@ -69,6 +95,17 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     assert_not_predicate @fern.refresh, :forgotten?
   end
 
+  test "whoever is signed in may forget and restore, not administrators only" do
+    sign_in
+    User.update_all(admin: false)
+    tell "#{@fern.id}/forget"
+    assert_response :success
+    ask "forgotten"
+    assert_equal 1, body["count"]
+    tell "#{@fern.id}/restore"
+    assert_response :success
+  end
+
   test "a forgotten document is in the list and nowhere else, until it is restored" do
     sign_in
     assert_predicate self, :shown?
@@ -85,6 +122,58 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     assert_predicate self, :shown?
     tell "#{@fern.id}/restore"
     assert_response :not_found
+  end
+
+  test "the forgotten come in pages, the last one first" do
+    sign_in
+    53.times { |number| make_document("old #{number}").update(forgotten_at: Time.current - number.minutes, forgotten_by: "me@example.org") }
+    ask "forgotten"
+    assert_equal [ 53, 1, 2, 50, "Article old 0" ], [ *body.values_at("count", "page", "pages"), body["documents"].size, body["documents"].first["title"] ]
+    ask "forgotten?page=2"
+    assert_equal [ "Article old 50", "Article old 51", "Article old 52" ], body["documents"].pluck("title")
+    ask "forgotten?page=x"
+    assert_equal 1, body["page"]
+  end
+
+  test "what no search finds of a source is counted, and only of a source that is here" do
+    make_document("late")
+    ask "unfound?source=#{@source.id}"
+    assert_equal({ "listed" => 3, "failed" => 0, "waiting" => 1, "twins" => 0 }, body)
+    [ [ "unfound?source=#{@source.id}", make_collection("Elsewhere") ], [ "unfound?source=x" ], [ "unfound" ] ].each { ask(*it) && assert_response(:not_found) }
+  end
+
+  test "to a visitor what is new here is not there in a private collection" do
+    hidden = make_collection("Hidden", public: false)
+    %w[find?q=fern documents/unfound?source=1 documents/forgotten].each do |path|
+      private_one, missing = [ hidden.slug, "nowhere" ].map { |slug| get("/c/#{slug}/api/#{path}") && [ response.status, response.body ] }
+      assert_equal [ missing, 404 ], [ private_one, private_one.first ], path
+    end
+  end
+
+  test "a visitor may look for so many things, and it does not count as a step" do
+    Htmseek::Settings.set("core", "visitor_steps", 1, by: "me@example.org")
+    asked = %w[find?q=f find?q=fe results results?q=x].map { get at("/api/#{it}", @collection) }
+
+    assert_equal [ 200, 429, 200, 429 ], asked
+  end
+
+  test "a visitor may open so many things in the drawer, counted by themselves" do
+    Htmseek::Settings.set("core", "visitor_steps", 1, by: "me@example.org")
+    asked = [ "articles/#{@fern.id}", "tags/0", "results", "find?q=f" ].map { get at("/api/#{it}", @collection) }
+    assert_equal [ 200, 429, 200, 200 ], asked
+
+    sign_in
+    assert_equal [ 200, 200 ], Array.new(2) { get at("/api/articles/#{@fern.id}", @collection) }
+  end
+
+  test "where forgetting is not offered, what was forgotten can still be restored" do
+    sign_in
+    tell "#{@fern.id}/forget"
+    Htmseek::Settings.set("core", "offer_forget", false, by: "me@example.org")
+    tell "#{@fern.id}/restore"
+    assert_response :success
+    tell "#{@fern.id}/forget"
+    assert_response :forbidden
   end
 
   test "who forgot it may have been its source" do

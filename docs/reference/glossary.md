@@ -42,9 +42,6 @@ MeSH
 PMID
 :   An article's number in PubMed. HTMseek knows an article by it.
 
-Probe
-:   A subject whose occurrences are marked in the [Overview](../using/overview.md).
-
 Proposition
 :   One fact from an article, as a sentence that stands by itself.
 

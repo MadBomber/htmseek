@@ -70,7 +70,7 @@ With `assets`, the file `public/plugins/shelf/place.js` is served as `/plugins/s
 | `:drawer` | the drawer, of a document only | the document: `name` (its title), `id`, `url`, `venue`, `date`, `people` (names), `facets` |
 | `:observatory` | among the charts of the Distributions tab | `null`: see `query`, `ask` and `narrow` below |
 | `:search_panel` | another way to search | `{ q, params, address(words, more) }` |
-| `:overview` | above the topics | `{ topics, split, choose, key, probed, lit }` |
+| `:overview` | **nowhere any more**; the start page took the place of the overview | |
 | `:page` | **nowhere yet** | |
 
 The script exports `mount`, and `unmount` if it leaves something behind.
