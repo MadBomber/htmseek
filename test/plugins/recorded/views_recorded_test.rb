@@ -5,10 +5,6 @@ require_relative "../../support/recorded_test"
 # and the charts
 class ViewsRecordedTest < RecordedTest
   # Every view
-  recorded "htmseek/status", "/api/status"
-  recorded "htmseek/names", "/api/names"
-  recorded("htmseek/reload-visitor") { post_json "/api/reload" }
-  recorded("htmseek/reload") { sign_in && post_json("/api/reload") }
   recorded "htmseek/nothing-here", "/api/nothing"
 
   # The drawing of a search: of few enough to be drawn, and of too many
@@ -34,9 +30,7 @@ class ViewsRecordedTest < RecordedTest
   recorded("things/entity-merged-away") { get "/api/entities/#{data.rows[:entities].find { it[:merged_into_id] }[:id]}" }
   recorded("things/tag-mesh") { get "/api/tags/#{tag("exercise therapy")}" }
   recorded("things/tag-home-made") { get "/api/tags/#{data.tags.reject(&:vocabulary).max_by { [ it.article_ids.size, -it.id ] }.id}" }
-  recorded "things/topic", "/api/topics/0"
-  recorded("things/topic-last") { get "/api/topics/#{data.topics.size - 1}" }
-  %w[articles propositions entities tags topics].each { |kind| recorded "things/no-#{kind}", "/api/#{kind}/999999999" }
+  %w[articles propositions entities tags].each { |kind| recorded "things/no-#{kind}", "/api/#{kind}/999999999" }
   recorded "things/not-a-number", "/api/articles/first"
   recorded "things/number-too-large", "/api/articles/12345678901234567890"
 

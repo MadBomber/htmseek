@@ -35,7 +35,6 @@ const { entity } = await import('../../public/js/drawer/entity.js');
 const { documentsInGraph, found, inGraph } = await import('../../public/js/drawer/parts.js');
 const { article } = await import('../../public/js/drawer/article.js');
 const { proposition } = await import('../../public/js/drawer/proposition.js');
-const { topic } = await import('../../public/js/drawer/topic.js');
 const { tag } = await import('../../public/js/drawer/tag.js');
 const { versions } = await import('../../public/js/drawer/versions.js');
 
@@ -47,8 +46,7 @@ const address = given => given.actions.filter(Boolean).find(one => one.text === 
 test('what is in the drawer is shown in the graph of a search', () => {
   assert.equal(address(entity(slug)), '#/search/graph?f=name.pest.slug');
   assert.equal(address(tag({ id: 1, filter: 'term..beds:north', path: [], children: [], siblings: [], years: [], total: 0, articles: [] })), '#/search/graph?f=term..beds%3Anorth');
-  const articles = Array.from({ length: 120 }, (_, i) => ({ id: i + 1, name: `${i}` }));
-  const link = topic({ id: 1, name: 'shade', articles, tags: [], entities: [], years: [] }).actions.filter(Boolean).find(one => /graph/.test(one.text));
+  const link = documentsInGraph(Array.from({ length: 120 }, (_, i) => i + 1));
   assert.match(link.href, /^#\/search\/graph\?f=only\.\.1-2-3-.*-60$/);
   assert.equal(link.text, 'Show the first 60 in graph');
   assert.equal(documentsInGraph([1, 2]).text, 'Show in graph');

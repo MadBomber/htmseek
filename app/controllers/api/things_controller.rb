@@ -2,9 +2,6 @@
 class Api::ThingsController < Api::BaseController
   include LimitedBySetting
 
-  # The kind is from the route, never from the request. Each is a method of what finds it
-  READERS = { "article" => :reader, "proposition" => :reader, "entity" => :reader, "tag" => :reader, "topic" => :topics }.freeze
-
   allow_unauthenticated_access
   # A name or a term is a search, which keeps others waiting
   limit_by_setting "visitor_steps", within: 5.minutes, unless: :authenticated?, with: :too_many, name: "things"
@@ -16,7 +13,6 @@ class Api::ThingsController < Api::BaseController
   end
 
   private
-    def find(kind, number) = send(READERS.fetch(kind)).public_send(kind, number)
-    def reader = Htmseek::Reader.new(collection)
-    def topics = Htmseek::Reader::Topic.new(data)
+    # The kind is from the route, never from the request
+    def find(kind, number) = Htmseek::Reader.new(collection).public_send(kind, number)
 end

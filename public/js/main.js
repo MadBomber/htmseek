@@ -9,7 +9,7 @@
 // ctx.empty()  says that the collection has nothing yet, in place of the view
 //
 // The search has more in its address, and is told of each change by state.js instead of being mounted again.
-import { get, manifest, refresh, scoped, signedIn } from './api.js';
+import { manifest, refresh, scoped, signedIn } from './api.js';
 import { choose, state, on, select } from './bus.js';
 import { forget, now as address, watch } from './state.js';
 import { placeOf } from './old_addresses.js';
@@ -22,9 +22,6 @@ const VIEWS = {
   memory: { name: 'Memory' },
   forgotten: { name: 'Forgotten documents' }
 };
-
-// These say themselves when there is nothing, and need not wait for the whole collection to be read
-const OPEN_WHEN_EMPTY = new Set(['start', 'memory', 'search', 'forgotten']);
 
 const $ = id => document.getElementById(id);
 const stage = $('stage'), drawer = $('drawer');
@@ -60,7 +57,6 @@ async function show() {
   stage.replaceChildren(root);
   stage.scrollTop = 0;
   try {
-    if (!OPEN_WHEN_EMPTY.has(name) && !(await get('/api/status', { keep: true })).articles) { if (current === mine) welcome(root); return; }
     await style(name);
     const module = await import(`./views/${name}.js`);
     if (current !== mine) return;

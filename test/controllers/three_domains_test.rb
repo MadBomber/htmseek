@@ -96,10 +96,10 @@ class ThreeDomainsTest < ActionDispatch::IntegrationTest
     notes = NAMED.keys.to_h do |domain|
       tag = HTM.db[:tags].insert(namespace: @places[domain].namespace, name: "mesh:shade", vocabulary_term_id: term)
       HTM.db[:node_tags].insert(node_id: HTM.db[:nodes].where(namespace: @places[domain].namespace, epistemic_status: "asserted").get(:id), tag_id: tag)
-      [ domain, ask("names", domain).find { it["kind"] == "tag" }["note"] ]
+      [ domain, ask("find?q=shade", domain)["found"].find { it["kind"] == "tag" }["note"] ]
     end
 
-    assert_equal({ "garden" => "mesh", "ward" => "MeSH", "general" => "mesh" }, notes)
+    assert_equal({ "garden" => "mesh, in mesh", "ward" => "MeSH, in mesh", "general" => "mesh, in mesh" }, notes)
   end
 
   test "the robots are told of the domain's own things, and never see the other collections" do

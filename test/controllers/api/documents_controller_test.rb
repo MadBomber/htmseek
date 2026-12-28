@@ -36,7 +36,7 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
   test "a stored facet that is no value breaks no view" do
     @fern.update(facets: { "journal" => [ { "a" => 1 } ], "enrichment" => { "x" => 1 } }, details: { "facet_notes" => [ "DOI was left out" ] })
     Htmseek::Dataset.shelves.clear
-    %W[articles/#{@fern.id} names charts drawing].each { |path| get(at("/api/#{path}", @collection)) && assert_response(:success, path) }
+    %W[articles/#{@fern.id} find?q=fern charts drawing].each { |path| get(at("/api/#{path}", @collection)) && assert_response(:success, path) }
     ask "#{@fern.id}/history"
     assert_equal [ "DOI was left out" ], body["notes"]
   end
@@ -53,8 +53,8 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
   test "every view and every search answers anew after forgetting and after restoring" do
     sign_in
     seen = lambda do
-      total, drawing, names = %w[results?q=shade drawing?q=shade names].map { |path| get(at("/api/#{path}", @collection)) && body }
-      [ total["total"], drawing["documents"].pluck("title").include?("Ferns"), names.pluck("name").include?("Ferns") ]
+      total, drawing, names = %w[results?q=shade drawing?q=shade find?q=fern].map { |path| get(at("/api/#{path}", @collection)) && body }
+      [ total["total"], drawing["documents"].pluck("title").include?("Ferns"), names["found"].pluck("name").include?("Ferns") ]
     end
     assert_equal [ 1, true, true ], seen.call
 

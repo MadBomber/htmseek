@@ -4,10 +4,6 @@
 # Each part of the search has a file of its own.
 %w[results charts drawing asking things].each { draw "api/#{it}" }
 
-get  "names"    => "htmseek#names"
-get  "status"   => "htmseek#status"
-post "reload"   => "htmseek#reload"
-
 scope "memory", controller: :memory do
   %i[caretakers proposals health closeness life].each { get it }
   post :look

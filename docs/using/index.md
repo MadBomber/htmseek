@@ -20,13 +20,12 @@ Clicking a thing anywhere opens it in the drawer on the right.
 | Entity | other spellings, articles over the years, what it is named with, propositions and articles that name it |
 | Proposition | the fact and the article it comes from |
 | Tag | its place in the tree and its articles |
-| Topic | what it is about and its articles |
 
 The buttons under the title:
 
 - **Narrow to it** keeps only the articles with this entity or tag, in the search you are in. Values of an article, such as its journal, have a **narrow** of their own. **More like this one** lists what resembles an article.
 - **Only these** opens a search with just the articles of this thing, up to 100. For an article it is **Only it and similar ones**.
-- **Show in graph** opens the **Graph** tab of a search for the thing: the articles with an entity or a tag, those of a topic, or this one article, open beside it. Of a topic with more articles than a graph is drawn for, it shows the first ones, and the button says how many.
+- **Show in graph** opens the **Graph** tab of a search for the thing: the articles with an entity or a tag, or this one article, open beside it.
 - **Ask about it** starts a question at once.
 
 ### Versions, and forgetting a document

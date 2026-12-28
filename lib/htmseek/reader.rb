@@ -136,4 +136,4 @@ module Htmseek
   end
 end
 
-%w[briefs company contrast facts finder forgotten history likeness lookup topic tree unfound].each { require_relative "reader/#{it}" }
+%w[briefs company facts finder forgotten history likeness lookup tree unfound].each { require_relative "reader/#{it}" }

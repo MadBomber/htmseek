@@ -18,7 +18,7 @@ export function on(name, handler) {
 }
 export const emit = (name, detail) => target.dispatchEvent(new CustomEvent(name, { detail }));
 
-/** kind: article | proposition | entity | tag | topic. id: the database id (a topic's position).
+/** kind: article | proposition | entity | tag. id: the database id.
  *  In the search a document that is open is part of the address, and going from one to the next is no step. */
 export function select(kind, id) {
   const { view, open } = now(), next = kind === 'article' ? Number(id) : null;
