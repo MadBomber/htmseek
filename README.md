@@ -104,6 +104,8 @@ bin/rails test
 
 Every run starts by filling the test database with `test/fixtures/memory`: 43 articles with all that HTM made of them, in under a second. A test database that holds anything else is left alone, and the run says so. No test asks PubMed or a model. `bundle exec minitest`, which the quality gate runs, is the same suite.
 
+The tests need Google Chrome: those in `test/browser` and `test/plugins/authors/browser_test.rb` use the search page in a real browser without a window. Selenium finds Chrome and fetches the driver that fits it. Where Chrome does not start, the first of these tests fails and says so, and the others are skipped. `HTMSEEK_BROWSER_TESTS=no bin/rails test` leaves them out: they are counted as skipped in the last line of the run, and the search page is not tested then.
+
 Where documents come from and how they are read is a matter of the plugins in `plugins/`; the core knows nothing of PubMed or medicine. So its tests pass without them, with only the made-up plugins in `test/fixtures/plugins`. What needs the real ones is in `test/plugins`.
 
 ```bash

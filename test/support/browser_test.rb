@@ -2,6 +2,7 @@ require "test_helper"
 require "capybara/rails"
 require "selenium-webdriver"
 require_relative "fake_models"
+require_relative "chrome"
 
 # The search page as a reader has it: a real browser (Chrome without a window), the real server and the
 # memory of the fixture. No model is asked: what is close in meaning comes from FakeModels, and the crew
@@ -18,6 +19,9 @@ class BrowserTest < ActionDispatch::SystemTestCase
 
   # The browser, and the question whether the server is up. Nothing else, so also no model
   REACHED = [ :selenium, ->(uri) { uri.path == "/__identify__" } ].freeze
+
+  # One for the whole run: a browser that does not start is said once
+  CHROME = Chrome.new
 
   # What the page says of itself while an answer is on its way
   BUSY = "[aria-busy=true], .loading"
@@ -38,10 +42,13 @@ class BrowserTest < ActionDispatch::SystemTestCase
     end
   end
 
-  driven_by :selenium, using: :headless_chrome, screen_size: WIDE do |options|
-    options.logging_prefs = { browser: "ALL" }
-    options.add_argument("--hide-scrollbars")
+  found = CHROME.find do
+    driven_by :selenium, using: :headless_chrome, screen_size: WIDE do |options|
+      options.logging_prefs = { browser: "ALL" }
+      options.add_argument("--hide-scrollbars")
+    end
   end
+  driven_by :rack_test unless found # Rails looks for Chrome again otherwise, and nothing is there to say it in our words
 
   class << self
     # One test for each theme that is there
@@ -59,18 +66,20 @@ class BrowserTest < ActionDispatch::SystemTestCase
 
   setup do
     WebMock.disable_net_connect!(allow: REACHED)
+    ready(WIDE)
     MemoryFixture.new.load!
     forget_answers
     Htmseek::Crew.offices[place] = Htmseek::Crew::Office.new(place.slug, place.answers_namespace, pages: Htmseek::Crew::Pages.new(@folder = Dir.mktmpdir))
     Capybara.enable_aria_label = true
-    ready(WIDE)
   end
 
+  # Whatever the console said and whether the browser started: the next test finds nothing of this one
   teardown do
-    assert_empty complaints, "the browser's console"
+    assert_empty complaints, "the browser's console" if @ready
+  ensure
     Htmseek::Crew.model = nil
     forget_answers
-    FileUtils.remove_entry(@folder)
+    FileUtils.remove_entry(@folder) if @folder
     WebMock.disable_net_connect!
   end
 
@@ -91,11 +100,12 @@ class BrowserTest < ActionDispatch::SystemTestCase
 
     # The browser of the present session, which somebody else has another of
     def ready(size)
-      unless page.driver.is_a?(CleanStart)
+      CHROME.start do
         page.driver.extend(CleanStart).browser
         at_exit { WebMock.disable_net_connect!(allow: REACHED) } # runs before that of the browser, which tells it to end
       end
       resize(size)
+      @ready = true
     end
 
     # Without the window's own frame, so that 390 is what the page has
