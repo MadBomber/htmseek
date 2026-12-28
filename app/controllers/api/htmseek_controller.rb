@@ -40,7 +40,7 @@ class Api::HtmseekController < Api::BaseController
     end
 
     def tags
-      titles = Htmseek.registry.vocabularies.to_h { it.to_h.values_at(:name, :title) }
-      data.tags.map { { kind: "tag", id: it.id, name: it.label, weight: it.article_ids.size, note: titles.fetch(it.vocabulary, "tag"), also: [ it.name ] } }
+      titles = data.vocabularies.to_h { it.to_h.values_at(:name, :title) }
+      data.tags.map { { kind: "tag", id: it.id, name: it.label, weight: it.article_ids.size, note: titles.fetch(it.vocabulary) { |name| name || "tag" }, also: [ it.name ] } }
     end
 end

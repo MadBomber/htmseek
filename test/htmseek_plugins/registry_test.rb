@@ -191,6 +191,13 @@ class RegistryCheckTest < Minitest::Test
     registry(one: -> { it.facets facet("year") }, two: -> { it.facets facet("year", label: "Jahr") }).check!
   end
 
+  def test_one_vocabulary_with_two_meanings
+    plants = ->(title) { -> { it.vocabularies Htmseek::Vocabulary.new(name: "plants", title:, item: "plant") } }
+
+    assert_both_named refusal(one: plants["Plants"], two: plants["Herbs"]), 'vocabulary "plants"'
+    registry(one: plants["Plants"], two: plants["Plants"]).check!
+  end
+
   def test_a_facet_the_core_writes
     assert_match(/"piece" is reserved for the core \(one\)/, refusal(one: -> { it.facets facet("piece", :number) }))
   end

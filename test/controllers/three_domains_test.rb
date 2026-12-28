@@ -87,6 +87,18 @@ class ThreeDomainsTest < ActionDispatch::IntegrationTest
     assert_equal [ "Beds terms", "MeSH terms", nil ], reports.values.map { |report| report["coverage"].find { it["id"] == "filed" }&.fetch("name") }
   end
 
+  # The same kind of tag in each: only where the vocabulary belongs has it a title
+  test "a vocabulary is called by its title in the collections it is for" do
+    term  = HTM.db[:vocabulary_terms].insert(vocabulary: "mesh", external_id: "D1", label: "Shade", path: "mesh:shade")
+    notes = NAMED.keys.to_h do |domain|
+      tag = HTM.db[:tags].insert(namespace: @places[domain].namespace, name: "mesh:shade", vocabulary_term_id: term)
+      HTM.db[:node_tags].insert(node_id: HTM.db[:nodes].where(namespace: @places[domain].namespace, epistemic_status: "asserted").get(:id), tag_id: tag)
+      [ domain, ask("names", domain).find { it["kind"] == "tag" }["note"] ]
+    end
+
+    assert_equal({ "garden" => "mesh", "biomedical" => "MeSH", "general" => "mesh" }, notes)
+  end
+
   test "the robots are told of the domain's own things, and never see the other collections" do
     told = NAMED.keys.to_h do |domain|
       data  = Htmseek::Dataset.for(@places[domain].refresh)
