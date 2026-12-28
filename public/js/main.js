@@ -11,7 +11,7 @@
 // The search has more in its address, and is told of each change by state.js instead of being mounted again.
 import { manifest, refresh, scoped, signedIn } from './api.js';
 import { choose, state, on, select } from './bus.js';
-import { forget, now as address, watch } from './state.js';
+import { forget, href, now as address, watch } from './state.js';
 import { placeOf } from './old_addresses.js';
 import { mark } from './rail.js';
 import { h } from './ui.js';
@@ -33,7 +33,7 @@ const covers = matchMedia('(max-width: 700px)');
 let arriving = null;
 stage.addEventListener('pointerdown', () => { arriving = null; }, { capture: true });
 
-const rail = (now = address()) => mark(document.querySelectorAll('#rail a.view'), now);
+const rail = now => mark(document.querySelectorAll('#rail a.view'), now, href);
 
 function leave() {
   if (!current) return;
@@ -44,7 +44,7 @@ function leave() {
 }
 
 async function show() {
-  const { view, tab } = address(), query = location.hash.split(/\?(.*)/s)[1];
+  const { view } = address(), query = location.hash.split(/\?(.*)/s)[1];
   const instead = placeOf(view, query);
   if (instead) { location.replace(instead); return; }
   const name = Object.hasOwn(VIEWS, view) ? view : 'start';
@@ -52,7 +52,7 @@ async function show() {
   arriving = new URLSearchParams(query);
   if (covers.matches) drawer.hidden = true;
   const mine = current = { controller: new AbortController(), left: [] };
-  rail({ view: name, tab });
+  rail({ ...address(), view: name });
   document.title = [VIEWS[name].name, manifest.collection?.name, 'HTMseek'].filter(Boolean).join(' · ');
   const root = h(`div.view.view-${name}`);
   stage.replaceChildren(root);
@@ -121,7 +121,7 @@ function opened(now, before) {
 }
 watch((now, before) => {
   if (now.view !== 'search' || before.view !== 'search') show();
-  else rail(now); // another tab of the search
+  else rail(now); // another tab of the search, or another search
   opened(now, before);
 });
 export const reread = async () => { refresh(); forget(); await show(); };

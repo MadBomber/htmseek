@@ -131,7 +131,18 @@ class PathsTest < BrowserTest
     end
   end
 
-test "the rail marks the page that is open, and the tab Ask is its Ask" do
+  test "Ask of the rail asks of the search that is open" do
+    open "/search/graph?q=#{WORDS}&d=#{Document.where(collection_id: place.id).min(:id)}"
+    found = total
+    assert_step(to: found) { find("#rail-ask").click }
+    assert_equal "/search/ask?q=#{WORDS}", address
+    assert_text "reads only the #{found} "
+    open
+    find("#rail-ask").click
+    until_true { address == "/search/ask" }
+  end
+
+  test "the rail marks the page that is open, and the tab Ask is its Ask" do
     marked = -> { all("#rail a.view[aria-current]").map { it[:id] } }
     open FOUND
     assert_equal %w[rail-search], marked.call
@@ -145,7 +156,7 @@ test "the rail marks the page that is open, and the tab Ask is its Ask" do
     assert_equal %w[rail-start], marked.call
   end
 
-in_each_theme "on a phone a visitor has the whole rail before him" do
+  in_each_theme "on a phone a visitor has the whole rail before him" do
     resize NARROW
     open FOUND
     edges = page.evaluate_script("[...document.querySelectorAll('#rail > a.view, #rail > .theme-switch')].map(it => { const box = it.getBoundingClientRect(); return [it.id || 'theme', Math.round(box.left), Math.round(box.right)]; })")
