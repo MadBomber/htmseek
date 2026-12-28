@@ -53,7 +53,7 @@ New articles show up in the views after every tenth one, and when all are done.
 :   Name, link, schedule and limit.
 
 **Remove the source**
-:   At the bottom of *Change*. Its articles **stay in the collection**; only those still waiting, and that no other source has, are given up.
+:   At the bottom of *Change*. Its articles **stay in the collection**; only those still waiting, and that no other source has, are given up. Where the names of the documents mean something in that source only, as those of files in a folder do, the documents go with it; the page says so before you press the button.
 
 There is no button to take a single article out.
 
@@ -62,6 +62,8 @@ There is no button to take a single article out.
 **An article failed.** It was tried up to three times. Open the source, read the reason, and press **Try them again**.
 
 **The source could not be read.** PubMed may be down for a moment. The next reading tries again, or press **Read now**.
+
+**Some documents could not be read.** The reading says how many, and what was wrong with the first. The others came in, and the next reading tries these again.
 
 **The models do not answer.** LM Studio isn't running or lacks a model. Nothing is lost: the articles wait, and HTMseek tries again every five minutes.
 

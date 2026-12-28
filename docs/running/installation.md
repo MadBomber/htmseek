@@ -44,7 +44,7 @@ bin/rails htmseek:database   # brings the memory's tables up to date and adds th
 bin/rails htmseek:adopt      # feeds and articles become the collection "Down syndrome research"
 ```
 
-`htmseek:adopt` only reads the SQLite file and can be run again: what is there already is left alone. It says how many it took over, and names the articles that share a memory or have none any more.
+`htmseek:adopt` only reads the SQLite file and can be run again: what is there already is left alone. It says how many it took over, and names the articles that share a memory or have none any more. If somebody made a collection of that name by hand before, nothing is taken over, and it says what to do.
 
 ## The first hours
 
