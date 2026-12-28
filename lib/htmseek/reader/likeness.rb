@@ -43,14 +43,21 @@ module Htmseek
       # @param article [Dataset::Article]
       # @return [Hash{Integer => Float}] closeness of other articles, the closest first
       def close_articles(article)
+        closeness(article)
+      rescue Sequel::DatabaseError
+        Memory::VectorIndex.tell
+        {}
+      end
+
+      # @param article [Dataset::Article]
+      # @return [Hash{Integer => Float}] see #close_articles
+      # @raise [Sequel::DatabaseError]
+      def closeness(article)
         nodes = article.node_ids
         close = @facts.neighbours(nodes.first(PIECES)).merge(nodes.to_h { [ it, 1.0 ] })
         best  = Hash.new(-1.0)
         @lookup.documents_with(close.keys).each { |node, ids| ids.each { |id| best[id] = [ best[id], close[node] ].max } }
         best.except(article.id).sort_by { |id, closeness| [ -closeness, id ] }.to_h
-      rescue Sequel::DatabaseError
-        Memory::VectorIndex.tell
-        {}
       end
 
       # The propositions with the closest embeddings, from the links HTM keeps
