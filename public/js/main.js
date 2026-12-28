@@ -19,7 +19,6 @@ const VIEWS = {
   overview: { name: 'Overview' },
   graph: { name: 'Graph' },
   knowledge: { name: 'Knowledge' },
-  observatory: { name: 'Charts' },
   search: { name: 'Search' },
   compare: { name: 'Compare searches' },
   ask: { name: 'Ask' },
@@ -53,6 +52,7 @@ async function show() {
   const { view } = address(), query = location.hash.split(/\?(.*)/s)[1];
   // Where the ways to search of plugins were
   if (view === 'search' && new URLSearchParams(query).has('in')) { location.replace(`#/compare?${query}`); return; }
+  if (view === 'observatory') { location.replace('#/search/charts'); return; } // where the charts were
   const name = VIEWS[view] ? view : 'overview';
   leave();
   arriving = new URLSearchParams(query);

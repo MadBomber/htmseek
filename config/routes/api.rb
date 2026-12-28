@@ -10,12 +10,6 @@ get  "overview" => "htmseek#overview"
 post "reload"   => "htmseek#reload"
 get  "graph"    => "graphs#show"
 
-scope "observatory", controller: :observatory do
-  get :charts
-  get :meaning
-  get "facets/:key" => "observatory#facet"
-end
-
 scope "knowledge", controller: :knowledge do
   %i[meta relations leads ego edge matrix].each { get it }
   get "graph" => "knowledge#graph_view"
