@@ -303,7 +303,8 @@ module Htmseek
 
       # @return [Array<Evidence>] the articles of the best memories
       def whole_articles
-        run.pool.best(SHELF).uniq(&:source_id).first(ARTICLES).map { it.kind == "article" ? it : Evidence.of(it.article_id, run.data) }
+        data = run.data
+        run.pool.best(SHELF).uniq(&:source_id).first(ARTICLES).map { it.kind == "article" ? it : Evidence.of(data.article(it.article_id).node_id, data) }
       end
 
       # Once more when it talked to itself; if it does so again, without the talk

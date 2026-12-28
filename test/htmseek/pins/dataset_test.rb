@@ -7,12 +7,11 @@ class DatasetPinTest < Minitest::Test
   include PinWorld
 
   def full
-    { id: 1, content: "Knee\n\nAbstract.", occurred_at: Time.new(2021, 6, 7, 8),
-      metadata: { "source" => "pubmed", "title" => "Knee", "pmid" => "5", "doi" => "d", "pmcid" => "c", "url" => "u", "journal" => "J", "authors" => [ "A" ],
-                  "affiliations" => { "A" => "Here" }, "extra" => true } }
+    { id: 1, kind: "pubmed", key: "5", title: "Knee", text: "Knee\n\nAbstract.", address: "u", date: Date.new(2021, 6, 7),
+      facets: { "pmid" => "5", "doi" => "d", "pmcid" => "c", "journal" => "J" }, details: { "people" => [ { "name" => "A", "places" => [ "Here" ] } ], "extra" => true } }
   end
 
-  def bare = { id: 2, content: "  Only text. ", occurred_at: nil, metadata: { "source" => "pubmed" } }
+  def bare = { id: 2, kind: "bare", key: "2", title: "", text: "  Only text. ", address: nil, date: nil, facets: nil, details: nil }
 
   def data
     @data ||= PinWorld.dataset(
@@ -25,17 +24,19 @@ class DatasetPinTest < Minitest::Test
   def test_an_article_with_all_there_is
     article = data.article(1)
 
-    assert_equal({ id: 1, pmid: "5", title: "Knee", abstract: "Abstract.", date: Date.new(2021, 6, 7), journal: "J", authors: [ "A" ], doi: "d", pmcid: "c",
-                   url: "u", entity_ids: [ 1, 3 ], tag_ids: [ 2, 1 ], proposition_ids: [ 11, 12 ], affiliations: { "A" => "Here" } }, article.to_h.except(:topic))
+    assert_equal({ id: 1, kind: "pubmed", key: "5", title: "Knee", abstract: "Abstract.", date: Date.new(2021, 6, 7), url: "u", venue: "J",
+                   people: [ Htmseek::Person.new(name: "A", places: [ "Here" ]) ], node_ids: [ 1 ], entity_ids: [ 1, 3 ], tag_ids: [ 2, 1 ], proposition_ids: [ 11, 12 ] },
+                 article.to_h.except(:topic, :facets))
+    assert_equal({ "pmid" => "5", "doi" => "d", "pmcid" => "c", "journal" => "J", "authors" => [ "A" ] }, article.facets.slice("pmid", "doi", "pmcid", "journal", "authors"))
     assert_equal data.topics.index { it.article_ids.include?(1) }, article.topic
   end
 
   def test_an_article_with_nothing_but_its_text
-    assert_equal({ id: 2, pmid: nil, title: "", abstract: "Only text.", date: nil, journal: nil, authors: [], doi: nil, pmcid: nil, url: nil, entity_ids: [],
-                   tag_ids: [], proposition_ids: [], affiliations: {} }, data.article(2).to_h.except(:topic))
+    assert_equal({ id: 2, kind: "bare", key: "2", title: "", abstract: "Only text.", date: nil, url: nil, facets: {}, venue: nil, people: [], node_ids: [ 2 ], entity_ids: [],
+                   tag_ids: [], proposition_ids: [] }, data.article(2).to_h.except(:topic))
   end
 
-  def test_articles_keep_the_order_of_the_rows_and_only_pubmed_memories_are_articles
+  def test_articles_keep_the_order_of_the_rows_and_a_proposition_is_no_article
     assert_equal [ 1, 2 ], data.articles.map(&:id)
     assert_nil data.article(11)
   end

@@ -22,7 +22,7 @@ module Htmseek
       # @return [Hash] articles: the newest first, interests: see Interests#of
       def about(ids)
         articles = newest_first(ids).map { @data.article(it) }
-        { articles: articles.map { { id: it.id, name: it.title, year: it.year, journal: it.journal } }, interests: @interests.of(ids) }
+        { articles: articles.map { { id: it.id, name: it.title, year: it.year, venue: it.venue } }, interests: @interests.of(ids) }
       end
 
       private

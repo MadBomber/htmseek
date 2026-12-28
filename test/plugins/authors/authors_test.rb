@@ -1,21 +1,18 @@
 # frozen_string_literal: true
 
-require_relative "test_helper"
+require_relative "../../htmseek/test_helper"
 
 class HtmseekAuthorsTest < Minitest::Test
   CRNIC = "Linda Crnic Institute, University of Colorado, Aurora, USA"
 
   def data
-    @data ||= HtmseekTestRows.rows.then do |rows|
-      memories = rows[:memories].reject { [ 1, 2 ].include?(it[:id]) }
-      Htmseek::Dataset.new(rows.merge(memories: [
-        HtmseekTestRows.article(1, "Trisomy and leukemia", authors: [ "Joaquín M Espinosa", "Bo Li" ], affiliations: { "Joaquín M Espinosa" => [ CRNIC ], "Bo Li" => [ "University of Oslo, Norway" ] }),
-        HtmseekTestRows.article(2, "Trisomy and exercise", occurred_at: Time.new(2020, 1, 2), authors: [ "J M Espinosa", "Bo Li", "Cy Lindgren" ]), *memories
-      ]))
-    end
+    @data ||= HtmseekTestRows.dataset(documents: [
+      HtmseekTestRows.article(1, "Trisomy and leukemia", authors: [ "Joaquín M Espinosa", "Bo Li" ], where: { "Joaquín M Espinosa" => CRNIC, "Bo Li" => "University of Oslo, Norway" }),
+      HtmseekTestRows.article(2, "Trisomy and exercise", date: Date.new(2020, 1, 2), authors: [ "J M Espinosa", "Bo Li", "Cy Lindgren" ])
+    ])
   end
 
-  def authors = data.authors
+  def authors = Htmseek::Authors.for(data)
   def names(query) = authors.find(query).people.map(&:name)
 
   def test_a_name_is_found_however_it_is_written
@@ -76,13 +73,23 @@ class HtmseekAuthorsRouteTest < Minitest::Test
   def teardown = forget_shelves
 
   def test_everybody_may_search_by_author
-    get at("/api/authors?q=Ann%20Lee")
+    get at("/api/x/authors?q=Ann%20Lee")
 
     assert_equal 200, last_response.status
     assert_equal 2, JSON.parse(last_response.body)["shown"]["articles"].size
   end
 
+  def test_how_many_articles_are_by_somebody
+    get at("/api/x/authors/count?q=Lee")
+
+    assert_equal({ "articles" => 2 }, JSON.parse(last_response.body))
+  end
+
+  def test_the_teams_are_those_of_the_articles_the_filters_leave
+    assert_equal([ 2, 1 ], [ "", "?from=2024" ].map { get(at("/api/x/authors/teams#{it}")) && JSON.parse(last_response.body)["dated"] })
+  end
+
   def test_a_name_is_needed
-    [ "", "?q=", "?q[]=x", "?q=#{'a' * 201}" ].each { get(at("/api/authors#{it}")) && assert_equal(400, last_response.status, it) }
+    [ "", "?q=", "?q[]=x", "?q=#{'a' * 201}" ].each { get(at("/api/x/authors#{it}")) && assert_equal(400, last_response.status, it) }
   end
 end

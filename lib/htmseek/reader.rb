@@ -21,11 +21,12 @@ module Htmseek
       article = @data.article(id) or return
       names = names_in(article)
       {
-        kind: "article", name: article.title, **article.to_h.slice(:id, :pmid, :doi, :pmcid, :url, :authors, :journal),
+        kind: "article", name: article.title, **article.to_h.slice(:id, :url, :venue), people: article.authors,
+        facets: Described.new.said(article.kind, article.facets), pieces: article.node_ids.size,
         date: article.date&.iso8601, abstract: Mentions.split(article.abstract, names),
         propositions: article.proposition_ids.filter_map { @data.proposition(it) }.map { { id: it.id, text: Mentions.split(it.text, names) } },
         tags: tags_of(article), entities: Company.new(@data).named_in(article), topic: @data.topic(article.topic)&.then { Briefs.topic(it) },
-        similar: @likeness.articles(article), memory: @facts.memory(article.id)
+        similar: @likeness.articles(article), memory: @facts.memory(article.node_id)
       }
     end
 
@@ -53,7 +54,7 @@ module Htmseek
     def tag(id)
       tag = @data.tag(id) or return
       place = @tree.place(tag)
-      { kind: "tag", id: tag.id, name: place[:path].last[:label], mesh: tag.mesh, **place, **found_in(tag) }
+      { kind: "tag", id: tag.id, name: place[:path].last[:label], vocabulary: tag.vocabulary, **place, **found_in(tag) }
     end
 
     def topic(id)
@@ -71,7 +72,7 @@ module Htmseek
 
     # Names in the article's text come first, as "GH" may be short for two things
     def names_in(article)
-      surfaces = @facts.surfaces(article.id).map { |name, id| [ name, @data.entity(id)&.id ] }
+      surfaces = @facts.surfaces(article.node_ids).map { |name, id| [ name, @data.entity(id)&.id ] }
       known    = article.entity_ids.map { @data.entity(it) }.flat_map { [ it.name, *it.aliases ].product([ it.id ]) }
       (surfaces + known).select(&:last).uniq(&:first).to_h
     end
@@ -101,12 +102,13 @@ module Htmseek
     end
 
     def tags_of(article)
-      tags  = mesh_first(article.tag_ids.map { @data.tag(it) })
-      terms = @facts.terms(tags.select(&:mesh).map(&:name))
+      tags  = headings_first(article.tag_ids.map { @data.tag(it) })
+      terms = @facts.terms(tags.select(&:vocabulary).map(&:name))
       tags.map { { **Briefs.tag(it), name: terms.dig(it.name, :label) || it.label, articles: it.article_ids.size } }
     end
 
-    def mesh_first(tags) = tags.sort_by { [ it.mesh ? 0 : 1, it.name ] }
+    # The terms of a vocabulary before the tags that HTM made
+    def headings_first(tags) = tags.sort_by { [ it.vocabulary ? 0 : 1, it.name ] }
   end
 end
 

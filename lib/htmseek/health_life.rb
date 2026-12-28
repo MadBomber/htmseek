@@ -73,7 +73,8 @@ module Htmseek
       def memory(dataset, id)
         article = dataset.article_of(id) or return
         own     = dataset.proposition(id)
-        { kind: own ? "proposition" : "article", id:, name: own ? own.text : article.title, article_id: article.id }
+        article_id, title = article.to_h.values_at(:id, :title)
+        { **(own ? { kind: "proposition", id:, name: own.text } : { kind: "article", id: article_id, name: title }), article_id: }
       end
 
       # How often memories were asked for

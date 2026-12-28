@@ -6,7 +6,7 @@ require_relative "pins_helper"
 class HeadingsPinTest < Minitest::Test
   Headings = Htmseek::Observatory::Headings
 
-  def tag(id, name) = Htmseek::Dataset::Tag.new(id:, name:, mesh: true, article_ids: [])
+  def tag(id, name) = Htmseek::Dataset::Tag.new(id:, name:, vocabulary: "mesh", article_ids: [])
 
   def node(id, up, name, depth, tag, articles, children, from, to) = { id:, up:, name:, depth:, tag:, articles:, children:, from:, to: }
 

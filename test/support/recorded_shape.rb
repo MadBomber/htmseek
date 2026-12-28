@@ -8,25 +8,48 @@ module RecordedShape
   # What an address began with that is now a collection's
   SCOPED = %r{\A/(?:api|export)/}
   # New name of a field => the old one. Steps 2.4 and 2.5 add theirs.
-  FIELDS = {}.freeze
+  # 2.4: the facets are no fields of their own any more
+  FIELDS = { "venue" => "journal", "vocabulary" => "mesh", "headings" => "mesh", "vocabulary_tags" => "mesh_tags" }.freeze
+  # What the authors plugin answers now => where it was (step 2.4)
+  AUTHORS = [ %r{/api/x/authors/?(?=\?|\z)}, "/api/authors" ].freeze
 
   module_function
 
   # @param path [String] as it was asked then
   # @return [String] as it is asked now
-  def address(path, collection) = path.match?(SCOPED) ? "/c/#{collection.slug}#{path}" : path
+  def address(path, collection) = path.match?(SCOPED) ? "/c/#{collection.slug}#{path.sub(%r{\A/api/authors(?=\?|\z)}, "/api/x/authors")}" : path
 
   # @param path [String] as it is asked now
   # @return [String]
-  def old_address(path) = path.sub(PREFIX, "")
+  def old_address(path) = path.sub(PREFIX, "").sub(*AUTHORS)
 
   # @param answer [Object] of the server, read from its JSON
   # @return [Object] with the old names
   def old(answer)
     case answer
-    when Hash  then answer.to_h { |name, value| [ FIELDS.fetch(name, name), old(value) ] }
+    when Hash  then fields_of(answer).to_h { |name, value| [ FIELDS.fetch(name, name), old(old_value(name, value)) ] }
     when Array then answer.map { old(it) }
     else answer
+    end
+  end
+
+  # An article's facets were fields of its own, and nobody said in how many pieces it is
+  #
+  # @return [Hash] any other answer as it is
+  def fields_of(answer)
+    return answer unless answer["kind"] == "article" && answer.key?("facets")
+
+    facets = answer["facets"].to_h { |facet| [ facet["key"], facet["values"].first["text"] ] }
+    { **answer.slice("kind", "name", "id"), "pmid" => facets["pmid"], "doi" => facets["doi"], "pmcid" => facets["pmcid"], "url" => answer["url"],
+      "authors" => answer["people"], "journal" => facets["journal"], **answer.except("kind", "name", "id", "url", "venue", "people", "facets", "pieces") }
+  end
+
+  # @return [Object] as it was: a tag was of MeSH or not, and a row stood for memories
+  def old_value(name, value)
+    case name
+    when "vocabulary" then !value.nil?
+    when "stands_for" then value.map { it["id"] }
+    else value
     end
   end
 end

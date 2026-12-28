@@ -13,9 +13,9 @@ module PinWorld
   # @param taggings [Hash{Integer => Array<Integer>}] memory => its tags
   # @param links [Hash{Integer => Integer}] proposition => its article
   def dataset(articles: [ 1, 2 ], propositions: [], entities: [], tags: [], mentions: {}, taggings: {}, links: {}, aliases: [])
+    documents = articles.map { it.is_a?(Hash) ? it : HtmseekTestRows.article(it, "Article #{it}", date: Date.new(2020, 1, 1)) }
     Htmseek::Dataset.new(
-      memories: articles.map { it.is_a?(Hash) ? it : HtmseekTestRows.article(it, "Article #{it}", occurred_at: Time.new(2020, 1, 1)) } +
-                propositions.map { HtmseekTestRows.proposition(it, "Fact #{it}.") },
+      documents:, pieces: HtmseekTestRows.pieces(documents), listings: [], memories: propositions.map { HtmseekTestRows.proposition(it, "Fact #{it}.") },
       entities:, aliases:, tags:, robots: [], relationships: [], robot_nodes: [],
       links: links.map { |from, to| { from_node_id: from, to_node_id: to } },
       mentions: mentions.flat_map { |node, ids| ids.map { { node_id: node, entity_id: it } } },
@@ -24,7 +24,7 @@ module PinWorld
   end
 
   def entity(id, name, type = "disease", into: nil) = { id:, name:, entity_type: type, merged_into_id: into }
-  def tag(id, name, mesh: true) = { id:, name:, vocabulary_term_id: (id if mesh) }
+  def tag(id, name, mesh: true) = { id:, name:, vocabulary: ("mesh" if mesh) }
 end
 
 # Rows in the test memory database, in a transaction that is rolled back and a

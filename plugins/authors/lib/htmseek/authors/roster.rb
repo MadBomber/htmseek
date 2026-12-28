@@ -27,14 +27,13 @@ module Htmseek
       # @param articles [Array<Dataset::Article>]
       # @return [Array<Person>]
       def people(articles)
-        person = Observatory::People.persons(articles.map(&:authors))
+        person = People.persons(articles.map(&:authors))
         articles.flat_map { bylines(it) }.group_by { person[it.name] }.map { |name, lines| person(name, lines) }
       end
 
       # @return [Array<Byline>]
       def bylines(article)
-        given = article.affiliations
-        article.authors.uniq.map { Byline.new(article_id: article.id, name: it, places: Array(given[it])) }
+        article.people.group_by(&:name).map { |name, same| Byline.new(article_id: article.id, name:, places: same.flat_map(&:places).uniq) }
       end
 
       # @param lines [Array<Byline>] of one person

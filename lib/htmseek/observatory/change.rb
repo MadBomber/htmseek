@@ -12,7 +12,7 @@ module Htmseek
       module_function
 
       # @param slice [Slice]
-      # @return [Hash] halves: sizes and dates; mesh: and entities: see .terms
+      # @return [Hash] halves: sizes and dates; headings: and entities: see .terms
       def of(slice)
         both = halves(slice.articles)
         return { halves: nil } if both.first.size < SMALLEST_HALF
@@ -22,15 +22,15 @@ module Htmseek
       end
 
       # @param ids [Array(Array<Integer>, Array<Integer>)] articles of the older and the newer half
-      # @return [Hash] mesh: and entities:, see .terms
+      # @return [Hash] headings: and entities:, see .terms
       def changed(slice, ids)
-        { mesh: terms(slice.heading_terms, *ids, least: 5, rows: ROWS), entities: terms(slice.namings.map(&:term), *ids, least: 4, rows: ROWS) }
+        { headings: terms(slice.heading_terms, *ids, least: 5, rows: ROWS), entities: terms(slice.namings.map(&:term), *ids, least: 4, rows: ROWS) }
       end
 
       # @return [Hash] size:, from: and to: its first and its last date
       def span(half) = { size: half.size, from: half.first.date.iso8601, to: half.last.date.iso8601 }
 
-      # @return [Float] MeSH headings of an article, on average
+      # @return [Float] headings of an article, on average
       def headings_each(half, slice) = half.sum { slice.headings_of(it).size }.fdiv(half.size).round(1)
 
       # @param articles [Array<#date, #id>]

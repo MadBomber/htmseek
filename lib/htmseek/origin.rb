@@ -1,22 +1,10 @@
 # frozen_string_literal: true
 
-require "json"
-
 module Htmseek
-  # Where a memory came from, as its metadata says. What came from PubMed is an
-  # article; the propositions that HTM took out of one do not say where from.
+  # The memories that the two jobs of before there were plugins look after. It
+  # goes with them, when step 2.3 has made them enrichers.
   module Origin
-    # What PubmedFeed writes into the metadata of every article
-    PUBMED = { "source" => "pubmed" }.freeze
-
-    module_function
-
-    # @param row [Hash] a memory, with its metadata:
-    def pubmed?(row) = row[:metadata].to_h.slice(*PUBMED.keys) == PUBMED
-
-    # @param nodes [Sequel::Dataset] of memories
-    # @param facts [Hash] what the metadata has to say besides, such as pmid:
-    # @return [Sequel::Dataset] those from PubMed
-    def pubmed(nodes, **facts) = nodes.where(Sequel.lit("metadata @> ?::jsonb", JSON.generate(PUBMED.merge(facts.transform_keys(&:to_s)))))
+    # What the core writes into the metadata of every piece of such a document
+    PUBMED = { "kind" => "pubmed" }.freeze
   end
 end

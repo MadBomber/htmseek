@@ -1,0 +1,92 @@
+# frozen_string_literal: true
+
+module Htmseek
+  # Stored documents by the facets that are declared for their kind. A facet
+  # that is worked out needs the whole document, so each is made into what its
+  # plugin gave: see Facet#value.
+  class Described
+    # What the views do not list: it has numbers of sources, not names
+    UNSAID = %w[source].freeze
+
+    # What a stored document need not say
+    UNKNOWN = { key: nil, text: "", address: nil, date: nil, facets: {}, details: {}, source_ids: [] }.freeze
+
+    # What Htmseek::Document and the facets need of a stored document.
+    #
+    # key - its name in its source; facets, details - Hash as they are stored; source_ids - Array<Integer>
+    Row = Data.define(:kind, :key, :title, :text, :address, :date, :facets, :details, :source_ids) do
+      def initialize(**given) = super(**UNKNOWN, **given.compact)
+
+      # @return [String] the text without the title it may begin with
+      def body = text.delete_prefix(title).strip
+
+      # @return [Array<Person>]
+      def people = details["people"].to_a.map { Person.new(name: it["name"], places: it["places"].to_a) }
+
+      # @param key [String]
+      # @param type [Class] what each is made into
+      # @return [Array<Term, Link>]
+      def made(key, type) = details[key].to_a.map { type.new(**it.transform_keys(&:to_sym)) }
+
+      # @param dates [Array<String>] keys of the facets that are dates, which JSON has as text
+      # @return [Document] as its source gave it, and with the core's source_ids
+      def document(dates: [])
+        given = facets.to_h { |key, value| [ key, dates.include?(key) && value ? Date.iso8601(value) : value ] }
+        Document.new(title:, text:, address:, date:, facets: { **given, "source_ids" => source_ids }, people:,
+                     terms: made("terms", Term), links: made("links", Link), details:)
+      end
+    end
+
+    # @param rows [Hash{Symbol => Array<Hash>}] see Graph.rows
+    # @return [Hash{Integer => Row}] each document by its id
+    def self.rows(rows)
+      sources = rows[:listings].group_by { it[:document_id] }.transform_values { |list| list.map { it[:source_id] } }
+      rows[:documents].to_h { |row| row[:id].then { |id| [ id, Row.new(**row.except(:id), source_ids: sources.fetch(id, [])) ] } }
+    end
+
+    # @param registry [Registry]
+    def initialize(registry: Htmseek.registry)
+      @declared = Hash.new { |known, kind| known[kind] = registry.facets_for(kinds: [ kind ]) }
+    end
+
+    # @param kind [String] of a source
+    # @return [Array<Facet>] those that its documents may have
+    def declared(kind) = @declared[kind]
+
+    # @param row [Row]
+    # @return [Hash{String => Object}] every facet that has a value, as it is stored: those the source
+    #   gave, and those that are worked out
+    def facets(row)
+      declared = declared(row.kind)
+      document = row.document(dates: declared.select { it.type == :date }.map(&:key))
+      found    = declared.to_h { [ it.key, Facet.stored(it.value(document)) ] }
+      { **row.facets, **found }.reject { |_key, value| value.nil? || value == [] }
+    end
+
+    # Where a document appeared, in one word beside its title: a journal, a
+    # court, a room. It is the first facet of a single text to narrow by.
+    #
+    # @param facets [Hash] see #facets
+    # @return [String, nil]
+    def venue(kind, facets) = declared(kind).find { it.type == :text && it.narrow }&.then { facets[it.key] }
+
+    # The facets as somebody reads them
+    #
+    # @param facets [Hash] see #facets
+    # @return [Array<Hash>] key:, label: and values: [{ text:, address: }], the address nil for what is no link
+    def said(kind, facets)
+      declared(kind).reject { UNSAID.include?(it.key) }.filter_map do |facet|
+        key, label = facet.to_h.values_at(:key, :label)
+        values = [ facets[key] ].flatten.compact
+        { key:, label:, values: values.map { { text: words(it), address: address(facet, it) } } } if values.any?
+      end
+    end
+
+    private
+
+    def words(value) = { true => "yes", false => "no" }.fetch(value, value).to_s
+
+    # Slashes stay, as in a DOI
+    def address(facet, value) = facet.address&.sub("%s") { URI.encode_uri_component(value.to_s).gsub("%2F", "/") }
+  end
+end

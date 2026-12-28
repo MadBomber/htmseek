@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<title>PubMed memory graph</title>
+<title>Memory graph</title>
 <style>
   :root {
     color-scheme: dark;
@@ -63,7 +63,7 @@
 <canvas id="labels" aria-label="Force-directed graph. Search for a point to read it and its connections as text."></canvas>
 
 <aside id="controls">
-  <h1>PubMed memory graph</h1>
+  <h1 id="title">Memory graph</h1>
   <div class="quiet" id="source"></div>
   <h2><label for="search">Search</label></h2>
   <input type="search" id="search" placeholder="Title, entity, tag…" autocomplete="off">
@@ -696,6 +696,7 @@ function changed() {
   reheat(0.4);
 }
 
+if (data.title) document.title = $('title').textContent = data.title;
 $('source').textContent = `${data.database}: ${N.toLocaleString()} points, ` +
   `${Object.values(LAYERS).reduce((sum, layer) => sum + layer.count, 0).toLocaleString()} lines`;
 for (const kind of Object.values(KINDS)) toggle($('kinds'), kind, kind.total, kindKey(kind), changed);
@@ -742,15 +743,13 @@ function showDetail() {
   $('name').textContent = p.label;
   const facts = [KINDS[p.kind].one];
   if (p.type) facts.push(p.type.replaceAll('_', ' '));
-  if (p.journal) facts.push(p.journal);
   if (p.date) facts.push(p.date);
-  if (p.pmid) facts.push('PMID ' + p.pmid);
+  for (const [label, value] of p.facts || []) facts.push(shorten(label + ': ' + value, 200));
   if (p.aliases && p.aliases.length) facts.push('also: ' + p.aliases.join(', '));
-  if (p.authors && p.authors.length) facts.push(shorten([].concat(p.authors).join(', '), 200));
   $('meta').textContent = facts.join(' · ');
   $('link').replaceChildren();
   if (/^https:\/\//.test(p.url || '')) {
-    const link = element('a', 'Open in PubMed');
+    const link = element('a', 'Open where it is from');
     link.href = p.url; link.target = '_blank'; link.rel = 'noopener';
     $('link').append(link);
   }

@@ -23,7 +23,7 @@ module Htmseek
       def of(ids, limit: 12)
         articles = ids.map { @data.article(it) }
         entities = articles.flat_map(&:entity_ids).map { @data.entity(it) }
-        tags     = articles.flat_map(&:tag_ids).map { @data.tag(it) }.select(&:mesh)
+        tags     = articles.flat_map(&:tag_ids).map { @data.tag(it) }.select(&:vocabulary)
         {
           topics: topics(articles),
           entities: telling(entities, sentences(articles)).first(limit).map(&:entity),

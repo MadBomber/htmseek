@@ -2,7 +2,7 @@ require "test_helper"
 
 # The two jobs that ask PubMed for what the feed does not have, without PubMed
 class MeshAndAffiliationJobsTest < ActiveSupport::TestCase
-  MARK = { "source" => "pubmed" }.freeze
+  MARK = { "kind" => "pubmed" }.freeze
 
   setup { @collection = make_collection }
 

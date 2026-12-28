@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module Htmseek
-  class Observatory
-    # Who wrote the articles together. PubMed gives one person several names
+  class Authors
+    # Who wrote the articles together. Sources give one person several names
     # ("L T Ptomey", "Lauren T Ptomey"). Two names are taken for one person when
     # they can be the same name and share a co-author.
     module People

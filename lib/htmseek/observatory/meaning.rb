@@ -35,9 +35,9 @@ module Htmseek
 
       # @return [Hash] an article on the map
       def point(article)
-        id, title, date, journal, topic = article.to_h.values_at(:id, :title, :date, :journal, :topic)
+        id, title, date, venue, topic = article.to_h.values_at(:id, :title, :date, :venue, :topic)
         across, up = spots[id]
-        { article: id, title:, year: date&.year, journal:, topic:, x: across, y: up }
+        { article: id, title:, year: date&.year, venue:, topic:, x: across, y: up }
       end
 
       # @param placed [Array<Dataset::Article>]

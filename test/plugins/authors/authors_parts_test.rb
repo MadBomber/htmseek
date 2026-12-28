@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "test_helper"
+require_relative "../../htmseek/test_helper"
 
 # The small objects behind the search by author
 class AuthorsPartsTest < Minitest::Test
@@ -37,8 +37,9 @@ class AuthorsPartsTest < Minitest::Test
   end
 
   def test_people_are_put_together_from_what_the_articles_say
-    article = Data.define(:id, :authors, :affiliations)
-    people  = Authors::Roster.people([ article.new(1, [ "Ann Lee", "Bo Li", "Ann Lee" ], { "Ann Lee" => [ "Oslo" ] }), article.new(2, [ "A Lee", "Bo Li" ], {}) ])
+    article = Data.define(:id, :people) { def authors = people.map(&:name) }
+    names   = ->(*names, **places) { names.map { Htmseek::Person.new(name: it, places: places.fetch(it.to_sym, [])) } }
+    people  = Authors::Roster.people([ article.new(1, names["Ann Lee", "Bo Li", "Ann Lee", "Ann Lee": [ "Oslo" ]]), article.new(2, names["A Lee", "Bo Li"]) ])
 
     assert_equal [ [ "Ann Lee", [ "Ann Lee", "A Lee" ], [ 1, 2 ], { 1 => [ "Oslo" ] } ], [ "Bo Li", [ "Bo Li" ], [ 1, 2 ], {} ] ], people.map { it.to_h.values }
   end

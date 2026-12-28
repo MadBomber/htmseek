@@ -3,6 +3,8 @@ require_relative "../../support/recorded_test"
 
 # The search view, with every filter its form has
 class SearchRecordedTest < RecordedTest
+  include MovedAnswers
+
   EXERCISE = "anthropology-education-sociology-and-social-phenomena:human-activities:exercise"
 
   { "plain" => { q: "resistance training in adults with Down syndrome" },
@@ -28,11 +30,18 @@ class SearchRecordedTest < RecordedTest
     "not-text" => { q: "sleep", entity: 5 },
     "bad-time" => { q: "sleep", timeframe: "whenever it was" },
     "bad-status" => { q: "sleep", status: "guessed" } }.each do |name, request|
-    recorded("search/#{name}") { models.during { post_json "/api/search", request } }
+    test "the answer is as recorded: search/#{name}" do
+      models.during { post_json "/api/search", request }
+      assert_searched("search/#{name}")
+    end
   end
 
-  recorded("search/no-embedding-model") { models.during(broken: %i[embedding]) { post_json "/api/search", { q: "sleep apnea" } } }
-  recorded("search/no-tag-model") { models.during(broken: %i[tag]) { post_json "/api/search", { q: "sleep apnea" } } }
+  { "no-embedding-model" => :embedding, "no-tag-model" => :tag }.each do |name, model|
+    test "the answer is as recorded: search/#{name}" do
+      models.during(broken: [ model ]) { post_json "/api/search", { q: "sleep apnea" } }
+      assert_searched("search/#{name}")
+    end
+  end
   recorded("search/not-json") { post_json "/api/search", "{nonsense" }
   recorded("search/not-an-object") { post_json "/api/search", "[1]" }
   recorded("search/too-large") { post_json "/api/search", %({"q":"#{"a" * Api::BaseController::LARGEST_BODY}"}) }
@@ -40,5 +49,13 @@ class SearchRecordedTest < RecordedTest
   recorded "search/choices", "/api/search/choices"
 
   private
+    # What was asked is noted before more is asked, see MovedAnswers
+    def assert_searched(name) = assert_recorded(name) { with_names(it).then { |events| name == "search/articles" ? articles_as_they_were(events) : events } }
+
+    # Articles were told by where they were from, now by who states them: nobody but a source does
+    def articles_as_they_were(events)
+      JSON.parse(JSON.generate(events).sub('status: \"asserted\"', 'metadata: {\"source\" => \"pubmed\"}'))
+    end
+
     def models = FakeModels.new(fixture)
 end

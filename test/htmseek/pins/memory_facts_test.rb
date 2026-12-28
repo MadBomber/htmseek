@@ -21,16 +21,24 @@ class MemoryFactsPinTest < Minitest::Test
     end
   end
 
+  # A document whose text is the memory
+  def held(node)
+    @shelf ||= insert(:htmseek_collections, name: "Pins #{@namespace}", slug: "pins-#{@namespace}", domain: "general", namespace: @namespace, answers_namespace: "#{@namespace}-answers")
+    document = insert(:htmseek_documents, collection_id: @shelf, kind: "bare", key: node.to_s, title: "n")
+    version  = insert(:htmseek_versions, document_id: document, number: 1, text: "n", digest: node.to_s, current: true, fetched_at: Time.now)
+    insert(:htmseek_pieces, version_id: version, position: 0, node_id: node)
+  end
+
   def test_neighbours_are_the_articles_closest_in_meaning
     in_memory do
       near = { "{1:1}/2000" => true, "{1:1,2:0.1}/2000" => true, "{2:1}/2000" => true, "{1:1}/2000 " => false }.map.with_index do |(vector, article), i|
-        insert_node("n#{i}", embedding: Sequel.cast(vector.strip, :sparsevec), metadata: Sequel.pg_jsonb(article ? { "source" => "pubmed" } : {}))
+        insert_node("n#{i}", embedding: Sequel.cast(vector.strip, :sparsevec)).tap { |node| held(node) if article }
       end
 
-      found = Facts.neighbours(near[0])
+      found = Facts.neighbours([ near[0] ])
       assert_equal near[1..2], found.keys
       assert_operator found[near[1]], :>, found[near[2]]
-      assert_equal [ near[1] ], Facts.neighbours(near[0], limit: 1).keys
+      assert_equal [ near[1] ], Facts.neighbours([ near[0] ], limit: 1).keys
     end
   end
 

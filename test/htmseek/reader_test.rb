@@ -48,7 +48,7 @@ class HtmseekReaderTest < Minitest::Test
     def surfaces(_id) = found
     def neighbours(_id) = near
     def related(_id) = []
-    def terms(paths) = known.slice(*paths)
+    def terms(paths, _vocabulary = nil) = known.slice(*paths)
   end
 
   def data = @data ||= HtmseekTestRows.dataset
@@ -66,7 +66,7 @@ class HtmseekReaderTest < Minitest::Test
     assert_includes article[:abstract], [ "leukemia", 1 ]
     assert_equal [ 11, 12 ], article[:propositions].map { it[:id] }
     assert_equal({ "leukemia" => 2, "cytarabine" => 1, "GATA1" => 1 }, article[:entities].to_h { [ it[:name], it[:propositions] ] })
-    assert(article[:tags].all? { it[:mesh] })
+    assert(article[:tags].all? { it[:vocabulary] == "mesh" })
     assert_equal [ "diseases", "neoplasms", "leukemia" ], article[:tags].find { it[:id] == 1 }[:path]
   end
 
@@ -77,8 +77,7 @@ class HtmseekReaderTest < Minitest::Test
   end
 
   def test_similar_articles_say_why
-    rows  = HtmseekTestRows.rows
-    rows[:memories] << HtmseekTestRows.article(3, "More on leukemia")
+    rows  = HtmseekTestRows.rows(documents: [ [ 1, "Trisomy and leukemia" ], [ 2, "Trisomy and exercise" ], [ 3, "More on leukemia" ] ].map { HtmseekTestRows.article(*it) })
     rows[:mentions] << { node_id: 3, entity_id: 1 }
     found = reader(HtmseekTestRows.dataset(**rows), near: { 2 => 0.8, 3 => 0.7 }).article(1)[:similar]
 
@@ -123,7 +122,7 @@ class HtmseekReaderTest < Minitest::Test
   end
 
   def test_only_the_nearest_used_tags_are_below
-    tags  = %w[a:b a:b:c a:d:e].each_with_index.map { |name, i| { id: i + 1, name:, vocabulary_term_id: 1 } }
+    tags  = %w[a:b a:b:c a:d:e].each_with_index.map { |name, i| { id: i + 1, name:, vocabulary: "mesh" } }
     world = HtmseekTestRows.dataset(tags:, taggings: [])
 
     assert_equal %w[a:b a:d:e], tree(world).used_below("a").map(&:name).sort

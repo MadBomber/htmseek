@@ -4,9 +4,10 @@ module Htmseek
   # The whole graph, on its way out of the server: as columns for the Graph
   # view, and as a page of its own that needs no server.
   module Export
-    FILE_NAME = "pubmed_graph.html"
-
     module_function
+
+    # @param slug [String] of the collection
+    def file_name(slug) = "#{slug}-graph.html"
 
     # Columns are half the size of one object a point, and what the view
     # computes with is typed arrays anyway. What the drawer shows (abstracts,
@@ -32,7 +33,8 @@ module Htmseek
     #   %w[a a b] gives [['a', 2], ['b', 1]]
     def runs(values) = values.chunk_while { |one, other| one == other }.map { [ it.first, it.size ] }
 
+    # @param title [String] the collection's name
     # @return [String] one HTML file with the data and the script in it
-    def page(graph, database:, template: File.read(Graph::TEMPLATE)) = Graph.page({ **graph, database: }, template)
+    def page(graph, title:, database:, template: File.read(Graph::TEMPLATE)) = Graph.page({ **graph, title:, database: }, template)
   end
 end

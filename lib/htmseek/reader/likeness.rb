@@ -23,10 +23,22 @@ module Htmseek
       # @param article [Dataset::Article]
       # @return [Array<Hash>] with text: closeness from 0 to 1 and shared: entities, the rarest first
       def articles(article, limit: 6)
-        close  = @facts.neighbours(article.id)
+        close  = close_articles(article)
         shared = shared_entities(article)
         joined(close.keys, rarest_first(shared)).max_by(limit) { |id, score| [ score, -id ] }
                                                 .filter_map { |id, _| brief(id, close[id], shared.fetch(id, [])) }
+      end
+
+      # Of the pieces of a text, the closest one counts. An article with a piece
+      # in common says the same.
+      #
+      # @param article [Dataset::Article]
+      # @return [Hash{Integer => Float}] closeness of other articles, the closest first
+      def close_articles(article)
+        nodes = article.node_ids
+        close = nodes.to_h { [ it, 1.0 ] }.merge(@facts.neighbours(nodes))
+        pairs = close.flat_map { |node, closeness| @data.articles_of(node).map { [ it.id, closeness ] } }
+        pairs.reject { |id, _| id == article.id }.reverse.to_h.sort_by { |id, closeness| [ -closeness, id ] }.to_h
       end
 
       # The propositions with the closest embeddings, from the links HTM keeps

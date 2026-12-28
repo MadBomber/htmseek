@@ -75,7 +75,7 @@ module Htmseek
       # @return [Boolean] whether an entity in so many articles is named nearly everywhere
       def everywhere?(count) = count > EVERYWHERE * articles.size
 
-      # @return [Hash{Dataset::Tag => Array<Integer>}] articles of each MeSH heading
+      # @return [Hash{Dataset::Tag => Array<Integer>}] articles of each heading, see Headings
       def headings = gather { headings_of(it) }.transform_values { |own| own.map(&:id) }
 
       # A heading that is in several branches is one term here
@@ -88,8 +88,8 @@ module Htmseek
         end
       end
 
-      # @return [Array<Dataset::Tag>] the MeSH headings of an article
-      def headings_of(article) = article.tag_ids.filter_map { @dataset.tag(it) }.select(&:mesh)
+      # @return [Array<Dataset::Tag>] the headings of an article
+      def headings_of(article) = article.tag_ids.filter_map { @dataset.tag(it) }.select(&:vocabulary)
 
       private
 

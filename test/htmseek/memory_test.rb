@@ -239,7 +239,7 @@ class HtmseekCaretakersTest < Minitest::Test
 
   def test_an_article_that_changed_in_the_database_is_noticed_though_the_page_has_the_old_one
     with_world do
-      rows    = HtmseekTestRows.rows(memories: [ HtmseekTestRows.article(@memory[0], "Exercise", occurred_at: Time.now), HtmseekTestRows.article(@memory[1], "Balance", occurred_at: Time.now) ],
+      rows    = HtmseekTestRows.rows(documents: [ HtmseekTestRows.article(@memory[0], "Exercise", date: Date.current), HtmseekTestRows.article(@memory[1], "Balance", date: Date.current) ], memories: [],
                                    entities: [], aliases: [], tags: [], links: [], mentions: [], taggings: [], relationships: [], robot_nodes: [])
       dataset = Htmseek::Dataset.new(rows)
       queue   = HandmadeQueue.new("consolidator", pair)

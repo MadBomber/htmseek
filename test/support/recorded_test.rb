@@ -1,5 +1,6 @@
 require_relative "recording"
 require_relative "recorded_shape"
+require_relative "moved_answers"
 require_relative "stable_sorting"
 require_relative "fake_models"
 
@@ -87,7 +88,7 @@ class RecordedTest < ActionDispatch::IntegrationTest
 
     # @return [Integer] the id of what has the name, so that a request says what it is about
     def entity(name)  = (data.entities.find { it.name == name } || flunk("There is no entity #{name}.")).id
-    def article(pmid) = (data.articles.find { it.pmid == pmid } || flunk("There is no article #{pmid}.")).id
+    def article(pmid) = (data.articles.find { it.key == pmid } || flunk("There is no article #{pmid}.")).id
     def tag(label)    = (data.tags.find { it.label == label } || flunk("There is no tag #{label}.")).id
 
     def post_json(path, body = {})

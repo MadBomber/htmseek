@@ -1,21 +1,33 @@
 # frozen_string_literal: true
 
 require "did_you_mean"
-require_relative "observatory/people"
-%w[found interests portrait roster].each { require_relative "authors/#{it}" }
+%w[found interests people portrait roster teams].each { require_relative "authors/#{it}" }
 
 module Htmseek
   # Finds articles by who wrote them or where the authors work, and says what
   # those articles are about. It works on names alone, without HTM or a model.
   #
-  # PubMed has no list of institutions, only what each author wrote, in many
+  # A source has no list of institutions, only what each author wrote, in many
   # spellings. So a search takes every affiliation that has all of the words.
   class Authors
     SMALL   = %w[a an and at for in of the].freeze
     LISTED  = 60 # authors at most in an answer
     GUESSES = 4  # corrections tried for one word
 
+    # How many documents have each author; and the names go into HTM's metadata
+    FACET = Facet.new(key: "authors", label: "Authors", type: :list, read: ->(document) { document.people.map(&:name) })
+
+    VIEWS = [
+      View.new(id: "authors.people", slot: :search_panel, title: "Author or institution", script: "/plugins/authors/people.js"),
+      View.new(id: "authors.names", slot: :drawer, title: "Authors", script: "/plugins/authors/names.js", order: 10),
+      View.new(id: "authors.teams", slot: :observatory, title: "Teams", script: "/plugins/authors/teams.js", order: 40)
+    ].freeze
+
     class << self
+      # @param data [Dataset]
+      # @return [Authors] of a collection, made on first use and kept with what was read of it
+      def for(data) = data.keep(:authors) { new(data) }
+
       # @param text [String]
       # @return [Array<String>] its words in small letters, without accents and marks
       def words(text) = text.unicode_normalize(:nfd).gsub(/\p{Mn}|(?<=\p{L})['’](?=\p{L})/, "").downcase.scan(/[[:alnum:]]+/)
@@ -110,10 +122,8 @@ module Htmseek
     def guesses(words)
       known        = (@names.values.flatten + @texts.values.flatten).uniq
       checker      = DidYouMean::SpellChecker.new(dictionary: known)
-      first, *rest = words.first(8).map { known.include?(it) ? [ it ] : likely(checker.correct(it), it) }
+      first, *rest = words.first(8).map { known.include?(it) ? [ it ] : checker.correct(it).first(GUESSES).presence || [ it ] }
       first.product(*rest).first(200) - [ words ]
     end
-
-    def likely(corrections, word) = corrections.empty? ? [ word ] : corrections.first(GUESSES)
   end
 end

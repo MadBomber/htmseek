@@ -17,6 +17,7 @@ end
 scope "observatory", controller: :observatory do
   get :charts
   get :meaning
+  get "facets/:key" => "observatory#facet"
 end
 
 scope "knowledge", controller: :knowledge do
@@ -24,7 +25,6 @@ scope "knowledge", controller: :knowledge do
   get "graph" => "knowledge#graph_view"
 end
 
-get  "authors"        => "authors#index"
 get  "search/choices" => "searches#choices"
 post "search"         => "searches#create"
 

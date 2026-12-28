@@ -14,11 +14,11 @@ module Htmseek
       # Where a tag is
       #
       # @param tag [Dataset::Tag]
-      # @return [Hash] path: each level from the top, children:, siblings:, term: what MeSH says of the tag
+      # @return [Hash] path: each level from the top, children:, siblings:, term: what its vocabulary says of the tag
       def place(tag)
-        name  = tag.name
+        name, vocabulary = tag.to_h.values_at(:name, :vocabulary)
         paths = TagPath.levels(name)
-        terms = tag.mesh ? @facts.terms(paths) : {}
+        terms = vocabulary ? @facts.terms(paths, vocabulary) : {}
         {
           path: paths.map { level(it, terms) }, children: branches(name, tag), siblings: branches(paths[-2], tag),
           term: terms[name]&.slice(:code, :synonyms, :elsewhere)

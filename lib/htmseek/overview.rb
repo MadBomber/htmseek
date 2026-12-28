@@ -38,7 +38,7 @@ module Htmseek
 
     # @param one [Htmseek::Dataset::Article]
     def article(one)
-      { id: one.id, title: one.title, date: one.date&.iso8601, journal: one.journal, topic: one.topic, entities: one.entity_ids.size }
+      { id: one.id, title: one.title, date: one.date&.iso8601, journal: one.venue, topic: one.topic, entities: one.entity_ids.size }
     end
 
     # The year whose first day parts the articles most evenly
