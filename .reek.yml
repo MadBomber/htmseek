@@ -169,6 +169,8 @@ detectors:
       - "Htmseek::ResultSet::Counts::Names#typed"
       - "Htmseek::ResultSet::Found#names"
       - "Htmseek::ResultSet::Order#dated"
+      # A collection says which documents, a dataset what is in them
+      - "Htmseek::Dataset::Keeping#part"
 
   TooManyMethods:
     exclude:

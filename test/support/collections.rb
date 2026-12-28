@@ -41,6 +41,7 @@ module Collections
     if takes_back
       Htmseek::Memory.reset!
       Htmseek::ResultSet::Asking.reset!
+      Htmseek::Dataset.parts.clear
     end
   end
 

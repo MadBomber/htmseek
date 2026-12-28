@@ -99,6 +99,12 @@ module Htmseek
     # @return [Array(String, Hash)] the words, or nil, and the options
     def matching = asked.to_a
 
+    # What reads a Dataset, of these documents only
+    #
+    # @param limit [Integer] the first so many of ids
+    # @return [Dataset]
+    def dataset(limit: KEPT) = Dataset.part(collection, ids.first(limit), revision:)
+
     # @return [Matching]
     def asked = @asked ||= Matching.new(query, facets: @place.facets, found: @place.within { found.to_h })
 

@@ -322,6 +322,17 @@ class ResultSetTest < ActiveSupport::TestCase
     assert_equal({ time: { "1998-04" => 1, "2001-04" => 2 } }, result("q=shade&f=facet.room.hall").facets(by: { time: :month }).slice(:time))
   end
 
+  test "a dataset of these documents, in which nothing else exists" do
+    set  = result("q=shade&f=facet.room.hall")
+    data = set.dataset
+
+    assert_equal set.ids.sort, data.articles.map(&:id).sort
+    assert_equal %w[fern hosta moss slug], data.entities.map(&:name).sort
+    assert_equal [ 2, set.ids.first(1) ], [ data.entities.find { it.name == "slug" }.article_ids.size, set.dataset(limit: 1).articles.map(&:id) ]
+    assert_same data, result("q=shade&f=facet.room.hall").dataset
+    assert_empty result("q=nowhere").dataset.articles
+  end
+
   test "whether they are few enough" do
     assert_equal [ true, true, false ], [ result.complete?, result.at_most?(12), result.at_most?(11) ]
   end
