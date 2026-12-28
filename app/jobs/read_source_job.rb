@@ -15,11 +15,15 @@ class ReadSourceJob < CollectionJob
     reading = Reading[reading_id] or return # the source was removed
     read(reading)
   rescue Htmseek::Unavailable => e
+    self.trouble = e
     reading.fail_with(e.message)
   rescue StandardError => e
     reading&.fail_with(ErrorReport.new(e).summary)
     raise
   end
+
+  # @return [Hash] see CollectionJob
+  def notes = { **super, about: { readings: arguments.last(1) } }
 
   private
     def read(reading)

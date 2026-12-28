@@ -108,7 +108,6 @@ keys:
     max: 50
     help: Latest documents listed beside the sources.
   runs_kept_days:
-    wired: false
     type: integer
     default: 8
     min: 1

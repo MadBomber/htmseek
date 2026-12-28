@@ -9,6 +9,7 @@ class SweepJob < ApplicationJob
     Document.release_interrupted(after: STALE)
     Collection.order(:id).all.each { sweep(it) }
     LeftoverJobs.clear
+    Run.clear_old
   end
 
   private
@@ -18,6 +19,7 @@ class SweepJob < ApplicationJob
       asked = Htmseek::Memory::Sweep.new(collection, QueuedSteps.all).call
       logger.warn "#{name}: asked again for #{asked} steps that were lost or given up" if asked.positive?
     rescue StandardError => e
+      self.trouble ||= e
       logger.error "The sweep of #{name}: #{ErrorReport.new(e).summary}"
     end
 end

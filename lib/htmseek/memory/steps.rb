@@ -54,6 +54,12 @@ module Htmseek
         def memories = about.last
 
         def about = ::QueuedSteps.of(*arguments)
+
+        # @return [Hash] for the row of its run, see ::Run
+        def notes
+          namespace = HTM.db[:nodes].where(id: memories.first).get(:namespace)
+          { job: arguments.first.demodulize, step: step&.to_s, about: { nodes: memories }, collection_id: ::Collection.holding(namespace)&.id }
+        end
       end
 
       module_function
