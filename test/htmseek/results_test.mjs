@@ -84,12 +84,20 @@ test('the start page leaves out what tells no documents apart', () => {
 test('the newest have a date, also when there are too many to sort them all', async () => {
   const hit = (id, date) => ({ id, date }), counts = { years: { all: [[1998, 3], [2005, 4]] } }, asked = [];
   const ask = async query => { asked.push(query.toString()); return { hits: [hit(7, '2005-02-01')] }; };
-  const ids = async answer => (await newestOf(answer, ask, 2)).map(one => one.id);
+  const ids = async answer => (await newestOf(answer, ask, 2)).hits.map(one => one.id);
   assert.deepEqual(await ids({ counts, sort: 'newest', hits: [hit(1, '2005-01-01'), hit(2, null), hit(3, '2001-01-01'), hit(4, '1998-01-01')] }), [1, 3]);
   assert.deepEqual(asked, []);
   assert.deepEqual(await ids({ counts, sort: null, hits: [hit(2, null)] }), [7]);
   assert.deepEqual(asked, ['y=1998-2005']);
-  assert.deepEqual(await ids({ counts: { years: { all: [] } }, sort: null, hits: [hit(2, null)] }), []);
+});
+
+test('the panel says what it lists: the newest of those with a date, or else the latest to arrive', async () => {
+  const hit = (id, date) => ({ id, date }), dated = { years: { all: [[2001, 1]] } }, none = { years: { all: [] } };
+  const panel = async (counts, hits, sort = 'newest') => { const { title, hits: listed } = await newestOf({ counts, hits, sort }, () => assert.fail('asked again'), 2); return [title, listed.map(one => one.id)]; };
+  assert.deepEqual(await panel(dated, [hit(3, '2001-02-01'), hit(1, '2001-01-01')]), ['The newest', [3, 1]]);
+  assert.deepEqual(await panel(dated, [hit(1, '2001-01-01'), hit(3, null)]), ['The newest', [1]]);
+  assert.deepEqual(await panel(none, [hit(3, null), hit(2, null), hit(1, null)]), ['The latest to arrive', [3, 2]]);
+  assert.deepEqual(await panel(none, [hit(3, null)], null), ['The latest to arrive', [3]]);
 });
 
 test('why a source has more documents than are found', () => {

@@ -4,7 +4,7 @@ const kept = new Map();
 const meta = name => globalThis.document?.querySelector(`meta[name="${name}"]`)?.content;
 
 /** What the server says about the collection and what is installed (lib/htmseek/manifest.rb):
- *  collection, views, facets, kinds, vocabularies, themes, wording. */
+ *  collection, views, facets, kinds, vocabularies, themes, wording, longest_question, graph_limit. */
 export const manifest = JSON.parse(globalThis.document?.getElementById('htmseek')?.textContent || '{}');
 
 /** The address of something of this collection: scoped('/api/graph') is '/c/sleep/api/graph'.

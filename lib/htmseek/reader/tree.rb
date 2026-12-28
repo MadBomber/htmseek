@@ -42,11 +42,11 @@ module Htmseek
       end
 
       # @param path [String, nil] nil: there is nothing above the top
-      # @param tag [Dataset::Tag] left out
+      # @param tag [Dataset::Tag] left out, as is what no article has, nor anything below it
       def branches(path, tag)
         return [] unless path
 
-        used_below(path).reject { it.id == tag.id }.map { { **Briefs.branch(it, path), articles: articles_under(it.name) } }
+        used_below(path).reject { it.id == tag.id }.map { { **Briefs.branch(it, path), articles: articles_under(it.name) } }.reject { it[:articles].zero? }
       end
 
       def tags_below(path) = @tags.select { TagPath.below?(it.name, path) }
