@@ -3,7 +3,7 @@ require "test_helper"
 # Documents that go into the memory of a collection, and out of it. The numbers
 # of the documents here are never those of their memories.
 class StoreTest < ActiveSupport::TestCase
-  setup { @one = remember_document(1, title: "Sleep", text: "They slept.", facets: { "journal" => "Cell" }, date: "2026-01-02") }
+  setup { @one = remember_document(1, title: "Sleep", text: "They slept.", facets: { "room" => "Hall" }, date: "2026-01-02") }
 
   def store = Htmseek::Memory::Store.new(@collection)
   def nodes(collection = @collection) = HTM.db[:nodes].where(namespace: collection.namespace, deleted_at: nil).order(:id)
@@ -14,8 +14,8 @@ class StoreTest < ActiveSupport::TestCase
 
     refute_equal @one.id, @one.node_id
     assert_equal [ @one.node_id, "Sleep\n\nThey slept.", Date.new(2026, 1, 2) ], [ node[:id], node[:content], node[:occurred_at].to_date ]
-    assert_equal({ "document_id" => @one.id, "piece" => 0, "kind" => "pubmed", "source_ids" => [ @source.id ], "journal" => "Cell" },
-                 node[:metadata].to_h.slice("document_id", "piece", "kind", "source_ids", "journal"))
+    assert_equal({ "document_id" => @one.id, "piece" => 0, "kind" => "catalogue", "source_ids" => [ @source.id ], "room" => "Hall" },
+                 node[:metadata].to_h.slice("document_id", "piece", "kind", "source_ids", "room"))
   end
 
   test "storing it again changes no memory" do

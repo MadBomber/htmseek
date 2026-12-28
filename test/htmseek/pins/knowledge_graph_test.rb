@@ -10,7 +10,7 @@ class KnowledgeGraphPinTest < Minitest::Test
   Proposition = Data.define(:id, :text, :article_id, :entity_ids)
 
   World = Data.define(:entities, :articles, :topics, :propositions) do
-    def domain = Htmseek::Biomedical::DOMAIN
+    def domain = Htmseek::Ward::DOMAIN
     def entity(id) = entities.find { it.id == id }
     def proposition(id) = propositions.find { it.id == id }
   end
@@ -49,7 +49,7 @@ class KnowledgeGraphPinTest < Minitest::Test
     with_graph do
       assert_equal [ { subject: id("cytarabine"), predicate: "treats", object: id("leukemia"), evidence: 2, propositions: @facts.map(&:id), articles: [ 1, 2 ], negated: false } ],
                    @graph.relations
-      assert_equal({ note: Htmseek::Knowledge::METHOD_NOTE, tried: Htmseek::Biomedical::DOMAIN.relations.tried, readable: true, typed: 2, relations: 1 }, @graph.precision)
+      assert_equal({ note: Htmseek::Knowledge::METHOD_NOTE, tried: Htmseek::Ward::DOMAIN.relations.tried, readable: true, typed: 2, relations: 1 }, @graph.precision)
       assert_equal 1, @graph.predicates.find { it[:name] == :treats || it[:name].to_s == "treats" }[:count]
     end
   end

@@ -2,15 +2,15 @@
 
 <img src="docs/images/logo.svg" alt="Atlas, his body a chromosome, carries a globe of linked knowledge" width="260" align="right">
 
-Reads PubMed searches (RSS feeds) into a memory, [HTM](https://github.com/MadBomber/htm), and draws what is in it: topics, a graph, a knowledge graph, charts, search, and a crew of robots that answers questions with sources.
+Reads documents from the sources you name, such as PubMed searches, into a memory, [HTM](https://github.com/MadBomber/htm), and draws what is in it: topics, a graph, a knowledge graph, charts, search, and a crew of robots that answers questions with sources.
 
 | Page | What it is for | Who |
 |---|---|---|
 | Overview, Graph, Knowledge, Charts, Search | looking around | everyone |
-| Ask | a question, answered from the articles | everyone; without an account 5 an hour |
+| Ask | a question, answered from the documents | everyone; without an account 5 an hour |
 | Memory | what HTM's caretakers would tidy up | with an account |
 | Collections | documents that are read, searched and drawn together, apart from all others | everyone; private ones and new ones with an account |
-| Sources | the PubMed searches that fill a collection | with an account |
+| Sources | what fills a collection, such as PubMed searches | with an account |
 
 Read the [user's manual](https://madbomber.github.io/htmseek/). Its source is in `docs/`; `mkdocs serve` shows it locally (needs [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/)).
 
@@ -18,7 +18,7 @@ Read the [user's manual](https://madbomber.github.io/htmseek/). Its source is in
 
 - Ruby 4.1
 - PostgreSQL with the `vector` and `pg_trgm` extensions
-- [LM Studio](https://lmstudio.ai) serving on port 1234, with the models named in `config/models.yml`. Everything runs locally; only PubMed is asked over the network.
+- [LM Studio](https://lmstudio.ai) serving on port 1234, with the models named in `config/models.yml`. The models run locally; only the sources and the enrichers of the plugins ask over the network, such as PubMed's.
 
 ## Setup
 
@@ -104,7 +104,15 @@ bin/rails test
 
 Every run starts by filling the test database with `test/fixtures/memory`: 43 articles with all that HTM made of them, in under a second. A test database that holds anything else is left alone, and the run says so. No test asks PubMed or a model. `bundle exec minitest`, which the quality gate runs, is the same suite.
 
-What the JSON endpoints answer is recorded in `test/recordings` and compared whole. When an answer should have changed: `RECORD=1 bin/rails test test/controllers/api`, then read the diff. More in [test/recordings/README.md](test/recordings/README.md) and [test/fixtures/memory/README.md](test/fixtures/memory/README.md).
+Where documents come from and how they are read is a matter of the plugins in `plugins/`; the core knows nothing of PubMed or medicine. So its tests pass without them, with only the made-up plugins in `test/fixtures/plugins`. What needs the real ones is in `test/plugins`.
+
+```bash
+bin/rails htmseek:test:core   # the core's tests with the made-up plugins, then the pages without any; not beside another run
+```
+
+`asgard quality` runs both, one after the other, as "Test" and "Core Alone".
+
+What the JSON endpoints answer is recorded in `test/recordings` and compared whole. When an answer should have changed: `RECORD=1 bin/rails test test/controllers/api test/plugins/recorded`, then read the diff. More in [test/recordings/README.md](test/recordings/README.md) and [test/fixtures/memory/README.md](test/fixtures/memory/README.md).
 
 ### A database of your own
 

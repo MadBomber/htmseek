@@ -68,14 +68,6 @@ class MemoryRecordedTest < RecordedTest
   recorded("memory/cases-no-team") { looked && get("/api/memory/cases/nobody?offset=0&limit=6") }
 
 
-  test "how healthy the memory is" do
-    sign_in
-    { "health" => "", "health-again" => "?again=1" }.each do |name, query|
-      get "/api/memory/health#{query}"
-      assert_recorded("memory/#{name}") { sort_storage(it) }
-    end
-  end
-
   recorded("memory/life") { sign_in && get("/api/memory/life") }
   recorded("memory/notes") { sign_in && get("/api/memory/notes") }
   recorded("memory/proposals-none") { sign_in && get("/api/memory/proposals") }

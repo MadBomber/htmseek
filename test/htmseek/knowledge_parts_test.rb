@@ -1,34 +1,14 @@
 # frozen_string_literal: true
 
 require_relative "test_helper"
+require_relative "../support/sentences"
 
 # What Htmseek::Knowledge::Graph is put together from, each part on its own
 class HtmseekKnowledgePartsTest < Minitest::Test
   include Htmseek::Knowledge
+  include Sentences::Studied
 
-  Entity      = Data.define(:id, :name, :type, :article_ids)
-  Proposition = Data.define(:id, :text, :article_id, :entity_ids)
-  Topic       = Data.define(:id, :article_ids)
-
-  World = Data.define(:entities, :propositions, :topics) do
-    def entity(id) = entities.find { it.id == id }
-    def proposition(id) = propositions.find { it.id == id }
-  end
-
-  # 1 and 2 meet in article 1, 2 and 3 in article 2; 1 and 3 never do
-  def world(propositions: [], topics: [])
-    entities = [ Entity.new(1, "alpha", "gene", [ 1 ]), Entity.new(2, "beta", "disease", [ 1, 2 ]), Entity.new(3, "gamma", "gene", [ 2 ]) ]
-    World.new(entities:, propositions:, topics:)
-  end
-
-  def wording = Htmseek::Biomedical::DOMAIN.relations
-  def corpus(**) = Corpus.new(world(**))
-  def mention(id, surface, text, type = "disease") = Mention.new(entity_id: id, type:, surface:, at: text.index(surface))
-
-  def pair(text, first, second, *types)
-    Pair.new(text:, first: mention(1, first, text, types[0] || "disease"), second: mention(2, second, text, types[1] || "disease"))
-  end
-
+  def domain = Htmseek::Ward::DOMAIN
   def relation(subject, object, evidence, predicate = "has_phenotype") = { subject:, predicate:, object:, evidence: }
   def edge(one, other, articles = [ 1, 2 ]) = Cooccurrence::Edge.new(a: one, b: other, npmi: 0.5, articles:)
 
@@ -56,19 +36,6 @@ class HtmseekKnowledgePartsTest < Minitest::Test
     assert_predicate pair("Asthma one two three four five six seven eczema.", "Asthma", "eczema"), :far_apart?
   end
 
-  def test_the_one_studied_comes_first_in_a_cohort
-    assert_equal [ 1, 2 ], pair("Patients with trisomy had leukemia.", "trisomy", "leukemia").studied(wording.cohort).map(&:entity_id)
-    assert_equal [ 2, 1 ], pair("Leukemia in trisomy patients.", "Leukemia", "trisomy").studied(wording.cohort).map(&:entity_id)
-    assert_equal [ 1, 2 ], pair("Trisomy patients with leukemia.", "Trisomy", "leukemia").studied(wording.cohort).map(&:entity_id)
-  end
-
-  def test_no_cohort
-    assert_nil pair("Trisomy and leukemia.", "Trisomy", "leukemia").studied(wording.cohort)
-    assert_nil pair("DiGeorge and Down patients.", "DiGeorge", "Down").studied(wording.cohort)
-    assert_nil pair("Patients with trisomy rather than leukemia.", "trisomy", "leukemia").studied(wording.cohort)
-    assert_nil pair("Patients with trisomy had cytarabine.", "trisomy", "cytarabine", "disease", "chemical").studied(wording.cohort)
-  end
-
   def test_what_cannot_be_read
     refute_predicate pair("Myeloid leukemia, not leukemias.", "Myeloid leukemia", "leukemia"), :readable?
     refute_predicate pair("those with asthma or eczema, those without asthma", "asthma", "eczema"), :readable?
@@ -77,24 +44,7 @@ class HtmseekKnowledgePartsTest < Minitest::Test
     refute Pair.part?("flu", "bird flu")
   end
 
-  def test_negation_does_not_mind_capitals
-    assert Rules.new(wording).negated?("did NOT treat")
-    refute Rules.new(wording).negated?("treats")
-  end
-
   # ── readings and relations ──
-  def test_a_reading_keeps_where_it_was_read
-    text    = "Cytarabine treats beta."
-    dataset = world(propositions: [ Proposition.new(5, text, 9, [ 1, 2 ]) ])
-    rows    = { 5 => [ { entity_id: 1, surface_text: "Cytarabine", start_offset: nil }, { entity_id: 2, surface_text: "beta", start_offset: 18 },
-                       { entity_id: 77, surface_text: "treats", start_offset: 11 } ] }
-    reading = Readings.new(dataset, rows, extractor: Extractor.new(wording, allows: ->(*) { true })).all.sole
-
-    assert_equal [ 1, :treats, 2 ], reading.relation
-    assert_equal({ proposition: 5, article: 9, text:, subject: { surface: "Cytarabine", at: 0 }, object: { surface: "beta", at: 18 }, negated: false },
-                 reading.sentence(dataset))
-  end
-
   def test_a_relation_is_negated_when_every_reading_is
     read = ->(article_id, negated) { Reading.new(subject_id: 1, object_id: 2, predicate: :treats, negated:, proposition_id: article_id * 10, article_id:, spans: []) }
 

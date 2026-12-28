@@ -120,7 +120,6 @@ keys:
     max: 200
     help: Jobs listed at once on the Jobs page.
   default_theme:
-    wired: false
     type: string
     default: dark
     help: 'The theme of somebody who has not chosen one: system, light, dark, or one that a plugin added.'

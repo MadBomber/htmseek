@@ -1,9 +1,8 @@
 require "test_helper"
 
 class ReadingTest < ActiveSupport::TestCase
-  def take(source, *pmids)
-    articles = Htmseek::Pubmed::Feed.parse(feed_xml(*pmids))
-    entries  = articles.map { Htmseek::Entry.new(key: it.pmid, stamp: "1", document: it.document) }
+  def take(source, *keys)
+    entries = keys.map { Htmseek::Entry.new(key: it.to_s, stamp: "1", document: Htmseek::Document.new(title: "Article #{it}", text: "About #{it}.")) }
     source.add_reading({}).take(Htmseek::Listing.new(entries:, complete: false))
   end
 

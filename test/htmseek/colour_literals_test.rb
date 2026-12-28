@@ -3,9 +3,7 @@
 require "test_helper"
 
 # A theme gives every colour: none is written into a style sheet, a script or
-# Ruby. They name a colour, var(--ink) or token("ink"). What still holds some is
-# listed under OWED with the step that takes them out; the list only gets
-# shorter, and the gate 2.8 wants it empty.
+# Ruby. They name a colour, var(--ink) or token("ink").
 class ColourLiteralsTest < ActiveSupport::TestCase
   FILES = %w[
     public/css/**/*.css
@@ -17,9 +15,6 @@ class ColourLiteralsTest < ActiveSupport::TestCase
 
   # Where the colours are written: the themes themselves
   DEFINITIONS = %w[lib/htmseek/core/themes.rb].freeze
-
-  # File => the step that owes it. Take the line out with the last literal.
-  OWED = {}.freeze
 
   NAMES = "white|black|red|green|blue|yellow|orange|purple|pink|brown|gray|grey|silver|gold|cyan|magenta|teal|navy"
   # A hex value, a colour function, a named colour as a value in a style sheet or
@@ -52,17 +47,11 @@ class ColourLiteralsTest < ActiveSupport::TestCase
 
   def literals_of(path) = self.class.literals(path, Rails.root.join(path).read)
 
-  test "there is no colour outside the themes and what is owed" do
+  test "there is no colour outside the themes" do
     paths = FILES.flat_map { Dir.glob(it, base: Rails.root) }
     assert_operator paths.size, :>, 100
 
-    assert_empty (paths - DEFINITIONS - OWED.keys).flat_map { literals_of(it) }
-  end
-
-  test "what is owed is still owed" do
-    paid = OWED.keys.reject { Rails.root.join(it).file? && literals_of(it).any? }
-
-    assert_empty paid, "no literal is left in these: take them out of OWED"
+    assert_empty (paths - DEFINITIONS).flat_map { literals_of(it) }
   end
 
   test "what is a literal is noticed" do

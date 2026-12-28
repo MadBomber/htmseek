@@ -5,7 +5,7 @@ Five kinds of things make up HTMseek.
 ![An article gives propositions, entities and tags; topics group articles](images/concepts.svg)
 
 Article
-:   The title and abstract of a PubMed record, with its authors, journal and date. A blue dot.
+:   A document as its source has it, with its authors and date. From PubMed it is the title and abstract of a record, with its journal. A blue dot.
 
 Proposition
 :   One fact, as a sentence that stands by itself: *"Hypoglossal stimulation has shown efficacy for obstructive sleep apnea."* A model takes about twenty from each abstract. A small grey dot. Every proposition leads back to its article.
@@ -27,7 +27,7 @@ Everything belongs to a **collection**: its sources, its articles, and what was 
 
 ![From a PubMed search to HTMseek](images/import.svg)
 
-1. A **source** is a PubMed search that is read on a schedule.
+1. A **source** is a place that is read on a schedule, such as a PubMed search.
 2. Articles that the collection has already are skipped, whichever source brought them.
 3. A new article is stored. That takes moments, and then you find it by its words.
 4. Models on your computer read it, step by step. That takes about a minute for each article; when many arrive, their turn comes later.

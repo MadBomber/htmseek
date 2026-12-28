@@ -18,6 +18,6 @@ class NoPluginsTest < Minitest::Test
     out, status = Open3.capture2e(env, Rails.root.join("bin/rails").to_s, "runner", SCRIPT)
 
     assert_predicate status, :success?, out
-    assert_equal({ "sources" => 0, "home" => 302, "page" => 200, "list" => "its domain, biomedical, is missing" }, JSON.parse(out.lines.last))
+    assert_equal({ "sources" => 0, "home" => 302, "page" => 200, "list" => "its domain, #{Collection.first(slug: MemoryFixture::SLUG).domain}, is missing" }, JSON.parse(out.lines.last))
   end
 end

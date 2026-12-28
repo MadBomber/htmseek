@@ -7,7 +7,7 @@ require_relative "../htmseek/crew_fakes"
 class ThreeDomainsTest < ActionDispatch::IntegrationTest
   TEXT = "Slugs eat hostas. Cytarabine treats leukemia. The Rhine flows through Basel."
   # Names in the text, as the reader of each domain would find them
-  NAMED = { "garden" => { "slugs" => "pest", "hostas" => "plant" }, "biomedical" => { "cytarabine" => "chemical", "leukemia" => "disease" },
+  NAMED = { "garden" => { "slugs" => "pest", "hostas" => "plant" }, "ward" => { "cytarabine" => "chemical", "leukemia" => "disease" },
             "general" => { "Rhine" => "location", "Basel" => "location" } }.freeze
 
   setup do
@@ -45,7 +45,7 @@ class ThreeDomainsTest < ActionDispatch::IntegrationTest
     types = @places.transform_values { |place| place.within { HTM::Domain.entity_types.map(&:name) } }
 
     assert_includes types["garden"], "pest"
-    assert_includes types["biomedical"], "gene"
+    assert_includes types["ward"], "gene"
     assert_includes types["general"], "person"
     assert_not_includes types["garden"], "gene"
     assert_not_includes types["general"], "gene"
@@ -53,7 +53,7 @@ class ThreeDomainsTest < ActionDispatch::IntegrationTest
 
   test "relations are read with the rules of the domain, and called what it calls them" do
     known = NAMED.keys.to_h { |domain| [ domain, ask("knowledge/relations", domain)["relations"].map { it.values_at("subject_name", "predicate", "object_name") } ] }
-    assert_equal({ "garden" => [ %w[slugs eats hostas] ], "biomedical" => [ %w[cytarabine treats leukemia] ], "general" => [] }, known)
+    assert_equal({ "garden" => [ %w[slugs eats hostas] ], "ward" => [ %w[cytarabine treats leukemia] ], "general" => [] }, known)
 
     metas = NAMED.keys.to_h { |domain| [ domain, ask("knowledge/meta", domain) ] }
     assert_equal "feeds on", metas["garden"]["predicates"].find { it["name"] == "eats" }["label"]
@@ -64,17 +64,16 @@ class ThreeDomainsTest < ActionDispatch::IntegrationTest
 
   test "the matrix begins with the two kinds that the domain is most about" do
     assert_equal [ %w[slugs], %w[hostas] ], ask("knowledge/matrix", "garden").values_at("rows", "cols").map { |ends| ends.map { it["name"] } }
-    assert_equal [ %w[cytarabine], %w[leukemia] ], ask("knowledge/matrix", "biomedical").values_at("rows", "cols").map { |ends| ends.map { it["name"] } }
+    assert_equal [ %w[cytarabine], %w[leukemia] ], ask("knowledge/matrix", "ward").values_at("rows", "cols").map { |ends| ends.map { it["name"] } }
     ask("knowledge/matrix", "general")
     assert_response :success
   end
 
-  test "the page of each names its own kinds, and only the biomedical one draws chromosomes" do
+  test "the page of each names its own kinds, and none another's" do
     pages = NAMED.keys.to_h { |domain| [ domain, get(collection_path(@places[domain])) && JSON.parse(css_select("script#htmseek").first.text) ] }
 
-    assert_equal [ [], %w[biomedical.karyogram], [] ], pages.values.map { |manifest| manifest["views"]["overview"].map { it["id"] } }
     assert_equal [ nil, nil, nil ], pages.values.map { it["wording"]["corpus"] }
-    assert_equal %w[plant pest soil], pages["garden"]["kinds"].map { it["type"] }
+    assert_equal [ %w[plant pest soil], %w[disease chemical gene] ], pages.values.first(2).map { |page| page["kinds"].map { it["type"] } }
   end
 
   test "health speaks of the published lists of the domain only" do
@@ -82,9 +81,21 @@ class ThreeDomainsTest < ActionDispatch::IntegrationTest
     HTM.db[:authority_records].insert(authority: "hgnc", external_id: "HGNC:1", entity_type: "gene", name: "GATA1")
     reports = NAMED.keys.to_h { |domain| [ domain, ask("memory/health", domain) ] }
 
-    assert_match(/HGNC/, reports["biomedical"]["findings"].to_s)
+    assert_match(/HGNC/, reports["ward"]["findings"].to_s)
     %w[garden general].each { assert_no_match(/HGNC|MeSH|gene\b/i, reports[it].to_s) }
     assert_equal [ "Beds terms", "MeSH terms", nil ], reports.values.map { |report| report["coverage"].find { it["id"] == "filed" }&.fetch("name") }
+  end
+
+  # The same kind of tag in each: only where the vocabulary belongs has it a title
+  test "a vocabulary is called by its title in the collections it is for" do
+    term  = HTM.db[:vocabulary_terms].insert(vocabulary: "mesh", external_id: "D1", label: "Shade", path: "mesh:shade")
+    notes = NAMED.keys.to_h do |domain|
+      tag = HTM.db[:tags].insert(namespace: @places[domain].namespace, name: "mesh:shade", vocabulary_term_id: term)
+      HTM.db[:node_tags].insert(node_id: HTM.db[:nodes].where(namespace: @places[domain].namespace, epistemic_status: "asserted").get(:id), tag_id: tag)
+      [ domain, ask("names", domain).find { it["kind"] == "tag" }["note"] ]
+    end
+
+    assert_equal({ "garden" => "mesh", "ward" => "MeSH", "general" => "mesh" }, notes)
   end
 
   test "the robots are told of the domain's own things, and never see the other collections" do
@@ -96,17 +107,17 @@ class ThreeDomainsTest < ActionDispatch::IntegrationTest
     end
 
     assert_match(/for a gardener.*the same plant/m, told["garden"])
-    assert_match(/for a medical researcher.*the same disease/m, told["biomedical"])
+    assert_match(/for a nurse.*the same disease/m, told["ward"])
     assert_no_match(/disease|gardener|plant/, told["general"])
   end
 
-  # Any source may be in a biomedical collection, and only its own texts are abstracts from PubMed
+  # Any source may be in a collection of the ward, and only its own texts are cards from the catalogue
   test "what the texts are from is said by the sources, and by none when they differ" do
-    place = @places["biomedical"]
+    place = @places["ward"]
     told  = -> { Htmseek::Crew::Words.of(Htmseek::Dataset.read(place.namespace)).put(Htmseek::Crew::Planner::PROMPT, count: 2, years: "2026", topics: "x") }
-    assert_match(/2 medical articles.*the words a document would use/m, told.call)
+    assert_match(/2 case notes.*the words a document would use/m, told.call)
     remember_document("two", collection: place, source: make_source(collection: place), text: "Exercise helps.")
-    assert_match(/2 medical articles.*the words a document would use/m, told.call)
+    assert_match(/2 case notes.*the words a document would use/m, told.call)
     get collection_path(place)
     assert_nil JSON.parse(css_select("script#htmseek").first.text)["wording"]["corpus"]
   end

@@ -31,6 +31,7 @@ class RecordedTest < ActionDispatch::IntegrationTest
 
   setup do
     Htmseek::Dataset.shelves.values.each(&:settle)
+    Htmseek::Health.reset! # another test's report has another time
     self.class.changes_memory? || RecordedTest.shared.nil? ? renew : fixture.forget_searches!
     @ours = true
     use_dataset(RecordedTest.shared)

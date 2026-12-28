@@ -40,6 +40,9 @@ module Htmseek
       self
     end
 
+    # @return [Array<String>] what does not go together quite, and does no harm: a sentence for each, naming the plugins
+    def warnings = Check.new(plugins).warnings
+
     # The enrichers that run in a collection, and why
     #
     # @param collection [Hash] domain: String and kinds: Array<String>

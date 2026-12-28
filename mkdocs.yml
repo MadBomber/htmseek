@@ -1,5 +1,5 @@
 site_name: HTMseek
-site_description: User's manual for HTMseek, a map of the articles that your PubMed searches find
+site_description: User's manual for HTMseek, a map of the documents that your sources bring
 site_url: https://madbomber.github.io/htmseek/
 repo_url: https://github.com/MadBomber/htmseek
 repo_name: MadBomber/htmseek
@@ -73,6 +73,17 @@ nav:
       - Jobs: running/jobs.md
       - Backup and production: running/operations.md
       - Troubleshooting: running/troubleshooting.md
+  - Writing a plugin:
+      - writing-plugins/index.md
+      - Your first source: writing-plugins/first-source.md
+      - Sources: writing-plugins/sources.md
+      - Enrichers: writing-plugins/enrichers.md
+      - Facets, views and settings: writing-plugins/facets-views-settings.md
+      - Domains and themes: writing-plugins/domains-themes.md
+      - Rules: writing-plugins/rules.md
+      - Testing: writing-plugins/testing.md
+      - Checklist: writing-plugins/checklist.md
+      - Not possible yet: writing-plugins/limits.md
   - Reference:
       - Keys and gestures: reference/keys.md
       - Glossary: reference/glossary.md

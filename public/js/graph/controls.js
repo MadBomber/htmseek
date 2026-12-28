@@ -1,7 +1,7 @@
 // The panel, the tools above the graph and the card with a chain. They only
 // show the settings and say what was asked for; views/graph.js acts on it.
 import { h, s, mark, thing, count, plural, segmented, shorten, KINDS } from '../ui.js';
-import { scoped } from '../api.js';
+import { manifest, scoped } from '../api.js';
 import { LAYERS, RAMP, caption, reading } from './model.js';
 
 const stroke = color => s('svg', { class: 'kind', viewBox: '0 0 10 10', 'aria-hidden': 'true' }, s('path', { d: 'M0 5h10', stroke: color, 'stroke-width': 2 }));
@@ -36,6 +36,8 @@ export function finder(model, order) {
 }
 
 const LISTED = 8;
+/** What the most telling chain leaves out. hub: the domain's example of a name that nearly every text has, if it gives one */
+export const avoided = (hub = manifest.wording?.hub) => `Avoids points that everything is connected to${hub ? `, such as “${hub}”` : ''}.`;
 function search(model, find, settings, choose) {
   const results = h('ul.results'), note = h('p.quiet.note', { 'aria-live': 'polite', hidden: true });
   const input = h('input.field', { type: 'search', placeholder: 'Title, entity, tag, fact…', 'aria-label': 'Find a point in the graph', autocomplete: 'off', spellcheck: false });
@@ -118,6 +120,6 @@ export function chainCard(model, path, act) {
     h('header', h('h2', chain ? `Connected in ${plural(chain.length - 1, 'step')}` : 'Not connected'),
       h('button.btn.bare.icon', { type: 'button', 'aria-label': 'Close the chain', onclick: act.close }, '×')),
     segmented({ telling: 'Most telling', short: 'Fewest steps' }, mode, act.mode, 'Which chain'),
-    h('p.quiet', mode === 'telling' ? 'Avoids points that everything is connected to, such as “Down syndrome”.' : 'Any line counts the same.'),
+    h('p.quiet', mode === 'telling' ? avoided() : 'Any line counts the same.'),
     chain ? h('ol', steps) : [h('p', 'No chain of the points and lines that are shown joins these two. Switch more of them on.'), h('ol', h('li', name(from)), h('li', name(to)))]);
 }

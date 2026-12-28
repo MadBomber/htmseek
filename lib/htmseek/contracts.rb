@@ -25,16 +25,30 @@ module Htmseek
     # rescue of a careful plugin does not take it for a failure of the network.
     class Forbidden < Exception; end # rubocop:disable Lint/InheritException
 
+    # The threads that were there before a block. What they do is no matter of the
+    # block, so they get what they ask for, unless it is a plugin's code that asks:
+    # a plugin may have a worker that it only tells what to do.
+    Others = Data.define(:threads, :code) do
+      # @return [Boolean] whether the current thread is one of them
+      def go_on? = threads.include?(Thread.current) && (code.empty? || caller_locations.none? { ours?(it) })
+
+      private
+
+      def ours?(place) = place.absolute_path.to_s.start_with?(*code.map { "#{it}/" })
+    end
+
     module_function
 
     # @yield with every new network connection refused
     # @raise [Forbidden] when one is made
     def without_network(&) = refusing([ [ TCPSocket, :open ], [ TCPSocket, :new ], [ Socket, :tcp ] ], "the network", &)
 
-    # @yield with HTM and its database out of reach, also through the models. The
+    # @param code [Array<String, Pathname>] folders of the plugins. A thread of theirs is refused the memory
+    #   also when it was there before.
+    # @yield with every database out of reach, HTM's and the application's, also through the models. The
     #   settings are still there to read: those of the files and the environment.
     # @raise [Forbidden] when one is asked for
-    def without_memory(&) = unsaved_settings { refusing(memory, "HTM's database", &) }
+    def without_memory(code: Plugins.paths, &) = unsaved_settings { refusing(memory, "a database", code:, &) }
 
     # @yield with no table of saved settings, so that reading a setting asks no database
     def unsaved_settings
@@ -45,38 +59,66 @@ module Htmseek
       Htmseek::Settings.store = kept
     end
 
-    # @return [Array<Array(Object, Symbol)>] every way to the memory, of what is loaded
-    def memory
-      ways  = defined?(::HTM) ? [ [ ::HTM, :new ], [ ::HTM, :db ] ] : []
-      ways += [ [ ::Sequel, :connect ], *::Sequel::DATABASES.map { [ it, :synchronize ] } ] if defined?(::Sequel)
+    # @return [Array<Array(Object, Symbol)>] every way to a database, of what is loaded: new
+    #   connections, and those that somebody has already
+    def memory = htm_ways + sequel_ways + record_ways + driver_ways
+
+    def htm_ways = defined?(::HTM) ? [ [ ::HTM, :new ], [ ::HTM, :db ] ] : []
+
+    def sequel_ways
+      return [] unless defined?(::Sequel)
+
+      [ [ ::Sequel, :connect ], [ ::Sequel::Database, :connect ], *::Sequel::DATABASES.map { [ it, :synchronize ] } ]
+    end
+
+    # A pool or a connection may have been taken before. Whatever a connection is
+    # asked for goes through its with_raw_connection, which is private.
+    def record_ways
+      return [] unless defined?(::ActiveRecord::Base)
+
+      handler = ::ActiveRecord::Base.connection_handler
+      pools   = handler.connection_pool_list(:all)
+      [ [ handler, :retrieve_connection_pool ], *pools.product(%i[checkout lease_connection with_connection]), *pools.flat_map(&:connections).map { [ it, :with_raw_connection ] } ]
+    end
+
+    # The drivers themselves, by every name that opens a connection
+    def driver_ways
+      ways = []
+      ways += [ [ ::PG, :connect ], *%i[new open connect async_connect sync_connect connect_start setdb setdblogin].map { [ ::PG::Connection, it ] } ] if defined?(::PG::Connection)
+      ways += [ [ ::SQLite3::Database, :new ], [ ::SQLite3::Database, :open ] ] if defined?(::SQLite3::Database)
       ways
     end
 
     # @param ways [Array<Array(Object, Symbol)>] objects and the methods of theirs that are refused
     # @param what [String] what they lead to
+    # @param code [Array<String, Pathname>] see .without_memory
     # @yield
     # @return [Object] what the block returns
-    # @raise [Forbidden] when one was called, also when the block hid it
-    def refusing(ways, what, &block)
-      tried  = []
-      others = Thread.list - [ Thread.current ]
-      answer = ways.reduce(block) do |inner, (object, name)|
+    # @raise [Forbidden] when one was called, also when the block hid it or made another error of it
+    def refusing(ways, what, code: [], &block)
+      tried   = []
+      others  = Others.new(Thread.list - [ Thread.current ], code.map(&:to_s))
+      guarded = ways.reduce(block) do |inner, (object, name)|
         proc { object.stub(name, refusal(object.method(name), others) { tried.push("it used #{what}").last }, &inner) }
-      end.call
-      raise Forbidden, tried.first if tried.any?
-
-      answer
+      end
+      guarded.call
+    ensure
+      tell(tried)
     end
 
-    # Work that was going on before is no matter of the block, so its threads get what they ask for
+    # @param tried [Array<String>]
+    # @raise [Forbidden] when something was
+    def tell(tried) = tried.each { raise Forbidden, it }
+
+    # What the current thread gets that asks for something refused
     #
     # @param way [Method] that is refused
-    # @param others [Array<Thread>] to whom it is not
+    # @param others [Others] to whom it is not
     # @yieldreturn [String] why
     # @return [Proc] to be there instead
     def refusal(way, others)
       lambda do |*given, **more, &block|
-        others.include?(Thread.current) ? way.call(*given, **more, &block) : raise(Forbidden, yield)
+        others.go_on? ? way.call(*given, **more, &block) : raise(Forbidden, yield)
       end
     end
   end

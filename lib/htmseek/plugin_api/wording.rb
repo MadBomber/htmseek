@@ -9,7 +9,10 @@ module Htmseek
   # mentions  - what is named in them, in the plural: "genes, diseases and drugs"
   # examples  - Array of searches and questions to try
   # subject   - what a question may be about: "medicine"; nil: anything
-  class Wording < Value.define(reader: "reader", documents: "documents", mentions: "names", examples: [], subject: nil)
+  # looked_up - the same as mentions, as the page says it of the cataloguer; nil: mentions. The robots are told mentions.
+  # hub       - a name that nearly every text has, as an example of one: "Down syndrome"
+  # dated     - an example of a day that a text names beside its own: "the day a trial was registered"
+  class Wording < Value.define(reader: "reader", documents: "documents", mentions: "names", examples: [], subject: nil, looked_up: nil, hub: nil, dated: nil)
     # @return [String] what is read in one word, in the plural: "articles"
     def noun = documents.split.last
   end
@@ -26,9 +29,13 @@ module Htmseek
   # types    - Hash: a kind => what else it stands for: { "chemical" => "drugs" }
   # subjects - Array of two subjects as examples, each one word: %w[leukemia exercise]; []: none
   # numbered - Regexp of names that a number is a part of: "grade 2". Their numbers are not held against the source.
+  # ignored  - Array of words that are in every text of the field and tell none from another, in small letters: %w[patient patients]
   # closing  - Regexp of a last sentence that is not about what was found: "copyright"
   class Briefing < Value.define(topic: "subject", act: "event", named: {}, sought: [], listing: nil, types: {}, subjects: [],
-                                numbered: /\b(?:type|phase|grade|version)[- ]\d+\b/i, closing: /copyright|©/i)
+                                numbered: /\b(?:type|phase|grade|version)[- ]\d+\b/i, ignored: [], closing: /copyright|©/i)
+    # @return [Hash] what the words and the numbers of a text are read with
+    def reading = { numbered:, ignored: }
+
     # @return [Array<String>] what is not possible, in words
     def problems
       [ *[ :numbered, :closing ].reject { public_send(it).is_a?(Regexp) }.map { "#{it} is no Regexp" },
@@ -40,7 +47,7 @@ module Htmseek
 
     # @return [Array<Symbol>] what holds something else than words. Only listing may be nil
     def wordless
-      said = { topic: [ topic ], act: [ act ], named: named.to_a, sought: sought.to_a, listing: [ listing ].compact, types: types.to_a, subjects: subjects.to_a }
+      said = { topic: [ topic ], act: [ act ], named: named.to_a, sought: sought.to_a, listing: [ listing ].compact, types: types.to_a, subjects: subjects.to_a, ignored: ignored.to_a }
       said.reject { |_, words| words.flatten.all? { it.is_a?(String) && !it.strip.empty? } }.keys
     end
   end

@@ -19,7 +19,9 @@ HTM.configure do |config|
   config.proposition.tag_mode   = :inherit # the document's tags; :each is one more call per proposition
   config.job.backend            = Rails.env.test? ? :inline : :active_job
   config.job.permanent_failures = :fail # a job that cannot succeed is a failed job, not a finished one
-  config.database.pool_size     = 24    # for the threads of the jobs, or of the web server; opened as they are needed
+  # For the threads of the jobs, or of the web server. HTM opens all of them at its first query. The
+  # server has about 100 for everybody, and several suites may run at once, which need few.
+  config.database.pool_size     = Rails.env.test? ? 8 : 24
   config.recall_log.enabled     = true  # the Memory view shows what was asked
   config.telemetry_enabled   = false
 end

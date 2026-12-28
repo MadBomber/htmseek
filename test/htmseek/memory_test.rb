@@ -241,7 +241,7 @@ class HtmseekCaretakersTest < Minitest::Test
     with_world do
       rows    = HtmseekTestRows.rows(documents: [ HtmseekTestRows.article(@memory[0], "Exercise", date: Date.current), HtmseekTestRows.article(@memory[1], "Balance", date: Date.current) ], memories: [],
                                    entities: [], aliases: [], tags: [], links: [], mentions: [], taggings: [], relationships: [], robot_nodes: [])
-      dataset = Htmseek::Dataset.new(rows, domain: Htmseek::Biomedical::DOMAIN)
+      dataset = Htmseek::Dataset.new(rows, domain: Htmseek::Ward::DOMAIN)
       queue   = HandmadeQueue.new("consolidator", pair)
       all     = Htmseek::Caretakers::Proposals.new(queue:, settings: Htmseek::Caretakers.settings,
                                                  robots: ->(team, **, &_) { ScriptedRobot.new(team, [ [ "merge_nodes", { keep_id: @memory[0], drop_ids: @memory[1].to_s } ] ]) })

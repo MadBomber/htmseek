@@ -14,7 +14,7 @@ class RecordingsTest < ActiveSupport::TestCase
   end
 
   test "a test asks for every recording" do
-    source = Dir[File.join(__dir__, "*_recorded_test.rb")].sum("") { File.read(it) }
+    source = Rails.root.glob("test/{controllers/api,plugins/recorded}/*_recorded_test.rb").sum("") { File.read(it) }
     names  = files.map { it.delete_prefix("#{Recording::FOLDER}/").delete_suffix(".json") }
     # The tests that make names of a part each: folder/part-#{...}
     parts  = source.scan(%r{"([a-z]+/[a-z-]*)\#\{}).flatten.uniq

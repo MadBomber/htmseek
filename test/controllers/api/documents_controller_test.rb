@@ -51,10 +51,10 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
 
   test "the chart of a facet is empty before the first article, and there only for what is declared" do
     empty = make_collection("Empty")
-    get at("/api/observatory/facets/journal", empty)
+    get at("/api/observatory/facets/room", empty)
     assert_response :not_found
     make_source("empty", collection: empty)
-    get at("/api/observatory/facets/journal", empty)
+    get at("/api/observatory/facets/room", empty)
     assert_equal({ "rows" => [], "count" => 0, "once" => 0 }, body)
   end
 

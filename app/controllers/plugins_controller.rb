@@ -5,5 +5,6 @@ class PluginsController < ApplicationController
     installed = Installed.new(registry: Htmseek.registry)
     @groups   = installed.groups
     @missing  = installed.missing
+    @warnings = installed.warnings
   end
 end

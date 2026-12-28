@@ -10,6 +10,7 @@ registerHooks({ resolve: (name, context, next) => next(name.startsWith('/js/') ?
 const told = {
   collection: { slug: 'garden', path: '/c/garden' },
   views: { search_panel: [{ id: 'authors.people', title: 'Author or institution', script: '/x.js' }], drawer: [] },
+  wording: { mentions: 'plants and pests', looked_up: 'pests and plants', text: 'item', hub: 'soil' },
   vocabularies: [{ name: 'plants', title: 'Plants', item: 'plant', address: 'https://plants.example/%s' }],
 };
 globalThis.location = { hash: '' };
@@ -24,6 +25,10 @@ document.createElement = () => new Element();
 const { add, context, viewsOf } = await import('../../public/js/components/extensions.js');
 const words = await import('../../public/js/vocabularies.js');
 const { panelAddress } = await import('../../public/js/search/panels.js');
+const { facts } = await import('../../public/js/observatory/extraction.js');
+const { ROLES } = await import('../../public/js/ask/diagram.js');
+const { avoided } = await import('../../public/js/graph/controls.js');
+const { said } = await import('../../public/js/drawer/people.js');
 const { filtered } = await import('../../public/js/observatory/extension.js');
 
 test('a place without views has none', () => {
@@ -72,9 +77,16 @@ test('the facets that the drawer says are those that are not said above', async 
   assert.deepEqual(said, [['Row', '4']]);
 });
 
-test('the journals are named and counted, in the order they are served', async () => {
-  const { read } = await import('../../plugins/pubmed/public/plugins/pubmed/journals.js');
-  const { rows, count, once } = read({ rows: [{ value: 'Eye : the journal', articles: [1, 2] }, { value: null, articles: [3] }], count: 2, once: 1 });
-  assert.deepEqual(rows.map(row => [row.name, row.count]), [['Eye', 2], ['No journal given', 1]]);
-  assert.deepEqual([count, once], [2, 1]);
+test('the core says what the domain and the sources call things', () => {
+  assert.equal(facts.title, 'Does a longer item give more propositions?');
+  assert.match(facts.about, /a model took from an item\. /);
+  assert.equal(ROLES.cataloguer[1], 'looks up pests and plants');
+  assert.equal(avoided(), 'Avoids points that everything is connected to, such as “soil”.');
+  assert.equal(avoided(null), 'Avoids points that everything is connected to.');
+});
+
+test('who made it is said by the page, unless a view says it instead', () => {
+  assert.equal(said(['Ann', 'Bo'], [{ id: 'x.y' }, { id: 'x.z', replaces: null }]), 'Ann, Bo');
+  assert.equal(said(['Ann'], [{ id: 'x.y', replaces: 'people' }]), null);
+  assert.equal(said([], []), null);
 });

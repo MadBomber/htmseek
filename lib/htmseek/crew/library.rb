@@ -20,10 +20,11 @@ module Htmseek
       # as well, at once. Goes on one HTM instance's long-term memory.
       module NamedTags
         # @param words [Array<Array(String, Array<String>)>] each tag's name, and the words of its label
-        def name_tags(words) = @named_tags = words
+        # @param ignored [Array<String>] see Briefing
+        def name_tags(words, ignored = Text::NONE) = (@named_tags, @ignored = words, ignored)
 
         def query_tag_matches(query)
-          words = Text.words(query)
+          words = Text.words(query, @ignored)
           { extracted: [], matched: @named_tags.to_a.filter_map { |name, label| name if Text.within?(label, words) } }
         end
       end
@@ -74,9 +75,11 @@ module Htmseek
       # Answers that were kept and have to do with a question
       #
       # @return [Array<Earlier>]
-      def kept(question) = @kept.recall(question)
+      def kept(question) = @kept.recall(question, ignored:)
 
       private
+
+      def ignored = @data.domain.briefing.ignored
 
       # @param found [Mentioned]
       # @return [Evidence, nil] what says most about it: one of its propositions, else its first article
@@ -91,7 +94,7 @@ module Htmseek
 
       # @return [Array<Dataset::Proposition>] the entity's, those closest to the question first
       def facts(entity, about, count)
-        entity.proposition_ids.map { @data.proposition(it) }.max_by(count) { |fact| [ Text.shared(fact.text, about), fact.id ] }
+        entity.proposition_ids.map { @data.proposition(it) }.max_by(count) { |fact| [ Text.shared(fact.text, about, ignored), fact.id ] }
       end
 
       def recall(query, **)
@@ -102,10 +105,12 @@ module Htmseek
       end
 
       # @param htm [HTM]
+      # @param data [Htmseek::Dataset, nil] nil: no tags
       def self.name_tags(htm, data)
+        ignored = data ? data.domain.briefing.ignored : Text::NONE
         store = htm.long_term_memory
         store.extend(NamedTags) unless store.is_a?(NamedTags)
-        store.name_tags(data ? data.tags.map { [ it.name, Text.words(it.label) ] } : [])
+        store.name_tags(data ? data.tags.map { [ it.name, Text.words(it.label, ignored) ] } : [], ignored)
       end
 
       def related?(row) = row["similarity"].to_f >= CLOSE || row["text_rank"].to_f >= WORDS
