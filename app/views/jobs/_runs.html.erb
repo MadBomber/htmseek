@@ -1,0 +1,14 @@
+<% top = [ 1, *board.runs.values.map { it.values.sum } ].max %>
+<section class="panel whole" id="times">
+  <header class="inline"><h2>Jobs run <small><%= board.span.days? ? "by day" : "by hour" %></small></h2>
+    <ul class="legend"><li><i class="key done"></i>finished</li><li><i class="key waiting"></i>to be tried again</li><li><i class="key failed"></i>failed</li></ul></header>
+  <div class="columns">
+    <% board.runs.each do |start, counts| %>
+      <% words = "#{board.span.label(start)}: #{outcomes(counts)}" %>
+      <%= tag.a(**mark_link(board, "time", board.span.key(start)), title: words, "aria-label": words) do %><% %w[failed again done].each do |outcome| %><% if counts[outcome] %><i class="<%= outcome %>" style="height: <%= (counts[outcome] * 100.0 / top).round(2) %>%"></i><% end %><% end %><% end %>
+    <% end %>
+  </div>
+  <div class="axis" aria-hidden="true"><span><%= board.span.label(board.runs.keys.first) %></span><span>most: <%= number_with_delimiter(top) %></span><span><%= board.span.label(board.runs.keys.last) %></span></div>
+  <% if (since = board.since) %><p class="quiet">Written down since <%= l(since.to_time.getlocal, format: :long) %>.</p><% elsif board.runs.values.all?(&:empty?) %><p class="quiet">Nothing was run yet, or it was not written down.</p><% end %>
+  <%= render "below", board:, kind: "time", hint: "Click a bar to list the jobs behind it. A job that is tried again counts each time." %>
+</section>

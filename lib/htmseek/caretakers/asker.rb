@@ -40,6 +40,7 @@ module Htmseek
         # @return [Proposal, nil]
         # @raise [Busy, Gone]
         def ask(slug, key, dataset, &tell)
+          ::ImportQueue.refusal&.then { raise Busy, it }
           raise Busy, "A robot is already thinking about a case. Wait until it has decided." unless TURN.try_lock
 
           begin

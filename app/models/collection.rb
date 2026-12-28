@@ -18,6 +18,10 @@ class Collection < HtmseekRecord
   end
 
   class << self
+    # @param namespace [String, nil] of its documents, or of what the robots keep about it
+    # @return [Collection, nil]
+    def holding(namespace) = first(Sequel.|({ namespace: }, { answers_namespace: namespace }))
+
     # @param name [String]
     # @param domain [String] of the registry
     # @param public [Boolean] whether visitors may read it; not unless it says so

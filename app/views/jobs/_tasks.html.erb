@@ -1,0 +1,8 @@
+<section class="panel" id="tasks">
+  <h2>On a schedule</h2>
+  <% if tasks.empty? %><p class="quiet">Nothing yet. The tasks are known once the jobs were started.</p><% else %>
+    <div class="wide"><table class="data"><thead><tr><th>Task</th><th>When</th><th>Last</th><th>Next</th></tr></thead><tbody>
+      <% tasks.each do |task| %><tr data-task="<%= task.key %>"><td><%= task.name %></td><td><%= task.at %></td><td class="quiet"><%= ago(task.last, none: "not lately") %></td><td class="quiet"><%= ago(task.next) %></td></tr><% end %>
+    </tbody></table></div>
+  <% end %>
+</section>

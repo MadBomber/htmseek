@@ -6,6 +6,9 @@ class CollectionJob < ApplicationJob
   # @return [Collection, nil]
   def collection = @collection ||= Collection[arguments.first]
 
+  # @return [Hash] for the row of its run
+  def notes = { collection_id: collection&.id }
+
   private
     def within_collection(&) = collection&.within(&)
 end

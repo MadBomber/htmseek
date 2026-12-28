@@ -201,4 +201,23 @@ class LandingTest < ActiveSupport::TestCase
       assert_equal "done", state_of(book("ferns"))
     end
   end
+
+  test "what a caretaker has rewritten is waited for, and told once its last step is done" do
+    put(moss: "Moss likes shade.")
+    @source.add_reading({}).take(@source.reader.list)
+    with_models do
+      2.times { ImportNextDocumentJob.perform_now }
+      work
+      merge = -> { @collection.within { HTM::Robots::Actions.merge_nodes(keep_id: book("ferns").node_id, drop_ids: [ book("moss").node_id ], content: "Ferns and moss like shade.") } }
+      HTM.db.stub(:after_commit, ->(**, &act) { act.call }) { merge.call }
+      assert_equal [ %w[GenerateEmbeddingJob GenerateTagsJob], false ], [ queued_steps.map(&:first), landed? ]
+      work
+      assert_not landed?, "HTM asks for two of the steps only"
+      was = revision
+      Htmseek::Memory::Sweep.new(@collection, {}).call
+      work
+      assert_equal [ true, "done" ], [ landed?, state_of(book("ferns")) ]
+      assert_operator revision, :>, was
+    end
+  end
 end
