@@ -128,12 +128,28 @@ class EnrichingTest < ActiveSupport::TestCase
     assert_equal [ 1, 1, 0, 0 ], coverage
   end
 
-  test "whoever reads the memory is told once for a batch" do
+  test "whoever reads the memory is told once for a quick batch, and of the rest some seconds later" do
     fill(2)
     was = travel(1.minute) { @collection.refresh.revision }
     travel(2.minutes) do
       enrich
-      assert_equal [ was + 1, false ], @collection.refresh.values.values_at(:revision, :untold)
+      assert_equal [ was + 1, true ], @collection.refresh.values.values_at(:revision, :untold)
+    end
+    travel(3.minutes) { assert_equal was + 2, @collection.refresh.revision }
+  end
+
+  test "what was written before a batch broke off has raised the revision" do
+    fill(3)
+    batch = Htmseek::Enriching::Batch.new(watering, watering.take.flatten)
+    was   = travel(1.minute) { @collection.refresh.revision }
+    lock  = HTM::NodeMerge.method(:lock)
+    locks = 0
+    second_fails = ->(*) { (locks += 1) == 2 ? raise(Sequel::DatabaseLockTimeout, "locked") : lock.call }
+
+    travel(2.minutes) do
+      HTM::NodeMerge.stub(:lock, second_fails) { assert_kind_of Sequel::DatabaseLockTimeout, batch.call }
+      assert_equal [ true, nil ], %w[plant1 plant2].map { book(it).details["watered"] }
+      assert_equal was + 1, @collection.refresh.revision
     end
   end
 
