@@ -5,10 +5,10 @@ module Shelves
 
   included { setup { Htmseek::Shelf.reset! } }
 
-  # @param settings [Hash] such as when_changed: "replace"
+  # @param own_settings [Hash] such as when_changed: "replace"
   # @return [Source]
-  def attach_shelf(collection: @collection ||= make_collection, where: "main", **settings)
-    Source.create(collection_id: collection.id, kind: "shelf", name: "Shelf #{where}", where:, every_hours: 24, limit: 50, **settings)
+  def attach_shelf(collection: @collection ||= make_collection, where: "main", **own_settings)
+    Source.create(collection_id: collection.id, kind: "shelf", name: "Shelf #{where}", where:, every_hours: 24, limit: 50, own_settings:)
   end
 
   # Puts books on the shelf, or changes them

@@ -38,12 +38,6 @@ module SourcesHelper
     end
   end
 
-  # @return [Array<Array(String, String)>] for a select
-  def policy_choices(source, key)
-    kind = source.kind
-    [ [ "As the settings say: #{Htmseek::Settings.get(kind, key)}", "" ], *Htmseek::Settings.setting(kind, key).choices.map { [ it, it ] } ]
-  end
-
   # What one reading of a source came to
   def reading_result(reading)
     state, error = reading.values.values_at(:state, :error)

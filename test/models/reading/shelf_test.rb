@@ -57,9 +57,9 @@ class ReadingShelfTest < ActiveSupport::TestCase
   test "a source has the choice of its plugin unless it has its own" do
     @source = attach_shelf
     assert_equal %w[replace forget], Source::POLICIES.map { @source.policy(it) }
-    @source.update(when_deleted: "keep")
-    assert_equal [ "replace", "keep", nil ], [ @source.policy("when_changed"), @source.policy("when_deleted"), @source.when_changed ]
-    @source.update(when_deleted: "")
+    @source.update(own_settings: { when_deleted: "keep" })
+    assert_equal [ "replace", "keep", false ], [ @source.policy("when_changed"), @source.policy("when_deleted"), @source.own?("when_changed") ]
+    @source.update(own_settings: { when_deleted: "" })
     assert_equal "forget", @source.refresh.policy("when_deleted")
   end
 
@@ -147,7 +147,7 @@ class ReadingShelfTest < ActiveSupport::TestCase
 
   test "a document is forgotten when the last source that lists it has it no more" do
     one, two = make_source("a"), make_source("b")
-    [ one, two ].each { it.update(when_deleted: "forget") }
+    [ one, two ].each { it.update(own_settings: { when_deleted: "forget" }) }
     entry  = Htmseek::Entry.new(key: "1", stamp: "1", document: Htmseek::Document.new(title: "Naps", text: "Good."))
     filler = Htmseek::Entry.new(key: "2", stamp: "1", document: Htmseek::Document.new(title: "Rest", text: "Too."))
     take   = ->(source, *entries) { source.add_reading({}).take(Htmseek::Listing.new(entries:, complete: true)) }

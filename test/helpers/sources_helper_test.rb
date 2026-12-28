@@ -37,9 +37,8 @@ class SourcesHelperTest < ActionView::TestCase
 
   test "a source goes by the settings, or has a choice of its own" do
     source = Source.new(kind: "shelf", where: "main")
-    assert_equal [ [ "As the settings say: replace", "" ], [ "keep a version", "keep a version" ], [ "replace", "replace" ] ], policy_choices(source, "when_changed")
     assert_match(/forgotten/, source.fate)
-    source.when_deleted = "keep"
+    source.own_settings = { when_deleted: "keep" }
     assert_match(/kept/, source.fate)
   end
 end

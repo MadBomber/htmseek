@@ -1,1 +1,1 @@
-<% if source.installed? %><%= source.policy(key) %><% if source.public_send(key) %> <span class="quiet">set here</span><% end %><% else %>-<% end %>
+<% if source.installed? %><%= source.policy(key) %><% if source.own?(key) %> <span class="quiet">set here</span><% end %><% else %>-<% end %>

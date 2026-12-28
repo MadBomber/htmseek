@@ -2,7 +2,7 @@
 class SourcesController < ApplicationController
   include CollectionScoped
 
-  FIELDS = %i[name where every_hours limit when_changed when_deleted].freeze
+  FIELDS = [ :name, :where, :every_hours, :limit, { own_settings: {} } ].freeze
 
   before_action :set_source, only: %i[show edit update destroy]
 
@@ -11,13 +11,13 @@ class SourcesController < ApplicationController
     @counts  = Listing.states_by_source(@sources)
     @queue   = QueueReport.new(collection)
     @works   = Htmseek::Enriching.all(collection)
-    @latest  = collection.documents_dataset.exclude(state: "waiting").reverse(:updated_at).limit(6).all
+    @latest  = first_of(collection.documents_dataset.exclude(state: "waiting").reverse(:updated_at), "latest_documents")
   end
 
   def show
     documents  = @source.documents_dataset
-    @readings  = @source.readings_dataset.limit(15).all
-    @failed    = documents.failed.order(:id).limit(50).all
+    @readings  = first_of(@source.readings_dataset, "readings")
+    @failed    = first_of(documents.failed.order(:id), "failures")
     @documents = documents.reverse(:date, :id).all
     @queue     = QueueReport.new(collection)
   end
@@ -48,6 +48,14 @@ class SourcesController < ApplicationController
   end
 
   private
+    # @param rows [Sequel::Dataset]
+    # @param what [String]
+    # @return [Array] as many as the settings want on the page, which may be none
+    def first_of(rows, what)
+      count = Htmseek::Settings.get("core", "#{what}_shown")
+      count.zero? ? [] : rows.limit(count).all
+    end
+
     def set_source = @source = collection.sources_dataset.first!(id: params[:id])
 
     # @param form [Symbol] the page that is shown again when something is wrong

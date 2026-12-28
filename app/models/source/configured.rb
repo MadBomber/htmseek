@@ -26,12 +26,9 @@ module Source::Configured
   # @return [String] what becomes of documents that it has no more, as part of a sentence
   def fate = policy("when_deleted") == "forget" ? "those that no other source lists are forgotten" : "they are kept, and marked as gone from this source"
 
-  # Its own choice, for a form: nil when it goes by the settings of its kind.
-  # Nothing given means that.
-  POLICIES.each do |key|
-    define_method(key) { overrides.to_h[key] }
-    define_method(:"#{key}=") { |choice| self.overrides = overrides.to_h.except(key).merge({ key => choice.presence }.compact) }
-  end
+  # @param key [String]
+  # @return [Boolean] whether it has a value of its own for that
+  def own?(key) = overrides.to_h.key?(key)
 
   # @return [Integer, nil] how many new documents one reading takes; nil: all
   def limit = plugin&.about&.limit(settings)

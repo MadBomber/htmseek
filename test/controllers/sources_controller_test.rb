@@ -119,13 +119,13 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
 
   test "a source has a choice of its own of what becomes of documents, or goes by the settings" do
     @source = attach_shelf
-    patch collection_source_path(@collection, @source), params: { source: { when_deleted: "keep", when_changed: "" } }
-    assert_equal [ "keep", nil ], @source.refresh.then { [ it.when_deleted, it.when_changed ] }
+    patch collection_source_path(@collection, @source), params: { source: { own_settings: { when_deleted: "keep", when_changed: "" } } }
+    assert_equal [ "keep", nil ], @source.refresh.overrides.to_h.values_at("when_deleted", "when_changed")
     get collection_sources_path(@collection)
     assert_select "td", /keep\s+set here/
     get edit_collection_source_path(@collection, @source)
-    assert_select "select[name='source[when_deleted]'] option[selected]", "keep"
-    patch collection_source_path(@collection, @source), params: { source: { when_deleted: "burn" } }
+    assert_select "select[name='source[own_settings][when_deleted]'] option[selected]", "keep"
+    patch collection_source_path(@collection, @source), params: { source: { own_settings: { when_deleted: "burn" } } }
     assert_response :unprocessable_content
   end
 
@@ -166,5 +166,17 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
   test "where no enricher runs the page says so" do
     Htmseek::Enriching.stub(:all, []) { get collection_sources_path(@collection) }
     assert_select "#enrichers", /None runs in this collection/
+  end
+
+  test "how much the pages list is a setting" do
+    @source = make_source
+    2.times { |n| make_document(n, state: "failed", error: "why") && @source.add_reading({}).fail_with("no") }
+    { latest_documents_shown: 0, readings_shown: 1, failures_shown: 1 }.each { |key, count| Htmseek::Settings.set("core", key.to_s, count, by: "ann@example.org") }
+    get collection_sources_path(@collection)
+    assert_select ".latest li", 0
+    get collection_source_path(@collection, @source)
+    assert_select "td.bad", 1
+    assert_select "td", { text: "why", count: 1 }
+    assert_select "h2", "2 documents failed"
   end
 end

@@ -44,6 +44,12 @@ class ImportTest < ActiveSupport::TestCase
     assert_equal [ "failed", "Unfinished: Not finished: tags" ], [ @document.state, @document.error ]
   end
 
+  test "how often it is tried is a setting" do
+    Htmseek::Settings.set("core", "import_tries", 1, by: "ann@example.org")
+    import_next { raise DocumentImport::Unfinished, "Not finished: tags" }
+    assert_predicate @document, :failed?
+  end
+
   test "what will not pass fails at once" do
     import_next { raise HTM::ValidationError, "too long" }
     assert_predicate @document, :failed?

@@ -26,7 +26,7 @@
 
   <% if @failed.any? %>
     <section class="panel">
-      <header class="inline"><h2><%= pluralize(@failed.size, "document") %> failed</h2><%= button_to "Try them again", collection_source_retry_path(collection, @source), class: "btn" %></header>
+      <header class="inline"><h2><%= pluralize(@documents.count(&:failed?), "document") %> failed</h2><%= button_to "Try them again", collection_source_retry_path(collection, @source), class: "btn" %></header>
       <table class="data"><thead><tr><th>Document</th><th>What went wrong</th></tr></thead><tbody>
         <% @failed.each do |document| %><tr><td><%= link_to document.title, document.web_address, target: "_blank", rel: "noopener" %></td><td><%= document.error %></td></tr><% end %>
       </tbody></table>
