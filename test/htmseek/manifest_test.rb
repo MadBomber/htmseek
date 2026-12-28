@@ -12,19 +12,15 @@ class ManifestTest < Minitest::Test
 
   def test_what_belongs_to_the_kinds_of_the_collection_is_in_it
     assert_includes manifest[:facets].map { it[:key] }, "room"
-    refute_includes manifest(kinds: %w[pubmed])[:facets].map { it[:key] }, "room"
+    refute_includes manifest(kinds: [])[:facets].map { it[:key] }, "room"
     assert_equal [ "shelf.place" ], manifest[:views][:drawer].map { it[:id] }.grep(/shelf/)
   end
 
-  # The pages say "abstract" only where all sources do
+  # The pages say "card" only where all sources do
   def test_the_words_are_those_of_the_domain_and_the_sources
-    assert_equal [ "abstract", "PubMed" ], manifest(kinds: %w[pubmed])[:wording].values_at(:text, :corpus)
-    assert_equal [ "document", nil ], manifest(kinds: %w[pubmed shelf])[:wording].values_at(:text, :corpus)
-    assert_equal "genes, diseases and drugs", manifest(domain: "biomedical")[:wording][:mentions]
-  end
-
-  def test_a_view_says_what_it_replaces
-    assert_equal({ "authors.names" => "people", "shelf.place" => nil }, manifest[:views][:drawer].to_h { it.values_at(:id, :replaces) }.slice("authors.names", "shelf.place"))
+    assert_equal [ "card", "Catalogue" ], manifest(kinds: %w[catalogue])[:wording].values_at(:text, :corpus)
+    assert_equal [ "document", nil ], manifest(kinds: %w[catalogue shelf])[:wording].values_at(:text, :corpus)
+    assert_equal "diseases and drugs", manifest(domain: "ward")[:wording][:mentions]
   end
 
   def test_a_domain_that_is_gone_is_read_as_the_general_one

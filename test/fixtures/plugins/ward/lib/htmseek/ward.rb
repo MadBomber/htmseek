@@ -5,7 +5,7 @@ module Htmseek
   # made-up sentences with, and that the fixture's memory has where the biomedical
   # plugin is not. What that makes of medical English: test/plugins/biomedical.
   module Ward
-    def self.kind(type, place) = EntityKind.new(type:, label: type.capitalize, plural: "#{type.capitalize}s", place:)
+    def self.kind(type, place, **) = EntityKind.new(type:, label: type.capitalize, plural: "#{type.capitalize}s", place:, **)
     def self.cue(predicate, pattern, **) = Cue.new(predicate:, pattern:, **)
 
     RELATIONS = Relations.new(
@@ -22,17 +22,18 @@ module Htmseek
 
     DOMAIN = Domain.new(
       name: "ward", title: "Ward", profiles: %w[ward], profile_dir: Pathname(__dir__).join("../../config/domains").expand_path,
-      kinds: %w[disease chemical gene].each.with_index(1).map { |type, place| kind(type, place) }, relations: RELATIONS,
+      kinds: [ kind("disease", 1), kind("chemical", 2, asked: "drugs and chemicals"), kind("gene", 3, asked: "genes and proteins") ], relations: RELATIONS,
       wording: Wording.new(reader: "nurse", documents: "case notes", mentions: "diseases and drugs", examples: [ "leukemia" ]),
       briefing: Briefing.new(topic: "disease", act: "treatment", subjects: %w[leukemia exercise], types: { "chemical" => "drugs" }, ignored: %w[patient patients],
                                       numbered: /\b(?:trisomy|type|phase)[- ]\d+\b/i, closing: /regist|copyright/i),
       questions: [ QuestionForm.new(pattern: /\Awhat treats (?<name>.+?)\??\z/i, asks: "disease", answers: "chemical", text: "What treats %s?") ],
       offers: [
-        Offer.new(text: "Does %s help people with %s?", of: :term, beside: "disease", only: /(?:training|exercise)\z/i),
+        Offer.new(text: "Does %s help people with %s?", of: :term, beside: "disease", only: /(?:therapy|training|exercise|rehabilitation|vaccination)\z/i),
         Offer.new(text: "What do the trials report about %s in %s?", of: "chemical", beside: "disease", except: /\Aplacebo\z/i),
         Offer.new(text: "What do the articles say about %s and %s?", of: :topic, beside: "disease")
       ],
-      vocabularies: [ Vocabulary.new(name: "mesh", title: "MeSH", item: "heading", address: "https://meshb.nlm.nih.gov/record/ui?ui=%s") ]
+      vocabularies: [ Vocabulary.new(name: "mesh", title: "MeSH", item: "heading", address: "https://meshb.nlm.nih.gov/record/ui?ui=%s") ],
+      authorities: { "hgnc" => "HGNC genes" }
     )
   end
 end

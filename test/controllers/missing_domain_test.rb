@@ -1,7 +1,10 @@
 require "test_helper"
+require_relative "../support/gone_plugins"
 
 # A collection whose plugin is not installed any more, its profile included
 class MissingDomainTest < ActionDispatch::IntegrationTest
+  include GonePlugins
+
   setup do
     @place    = make_collection("Garden", domain: "garden")
     source    = Source.create(collection_id: @place.id, kind: "shelf", name: "Shelf", where: "main", every_hours: 24)
@@ -17,18 +20,6 @@ class MissingDomainTest < ActionDispatch::IntegrationTest
   end
 
   def forget = [ Htmseek::Dataset.shelves, Htmseek::Crew.offices, Htmseek::Caretakers.offices ].each(&:clear)
-
-  # @param gems [Array<String>] parts of the names of the plugins that are gone
-  def without(*gems)
-    left = Htmseek::Registry.new
-    left.plugins.concat(Htmseek.registry.plugins.reject { |plugin| gems.any? { plugin.gem.include?(it) } })
-    Dir.mktmpdir do |root|
-      HTM.config.domain.path = Htmseek::DomainFolder.build(left.domains, into: root).to_s
-      Htmseek.stub(:registry, left) { yield }
-    ensure
-      HTM.config.domain.path = @path
-    end
-  end
 
   def types  = @place.within { HTM::Domain.active.type_names }
   def stamps = HTM.db[:nodes].where(namespace: @place.namespace).order(:id).select_map(:metadata)
@@ -79,18 +70,11 @@ class MissingDomainTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # HTM has a profile of this name too, which would be read in its place
-  test "a profile that HTM brings itself is not read for a domain that is gone" do
-    medical = make_collection("Medical", domain: "biomedical")
-    without("biomedical") { assert_equal %w[person organization location product event], medical.within { HTM::Domain.active.type_names } }
-    assert_includes medical.within { HTM::Domain.active.type_names }, "gene"
-  end
-
   test "two that are gone are both read" do
-    medical = make_collection("Medical", domain: "biomedical")
-    without("garden", "biomedical") do
+    ward = make_collection("Ward", domain: "ward")
+    without("garden", "ward") do
       types
-      medical.within { HTM::Domain.active }
+      ward.within { HTM::Domain.active }
       assert_includes types, "person"
     end
   end

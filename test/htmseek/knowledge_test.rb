@@ -58,21 +58,6 @@ class HtmseekKnowledgeTest < Minitest::Test
     assert_equal "alcohol", the_surface(reverse.subject_id) # the chemical is the cause
   end
 
-  def test_reads_biomarker_from_elevated_in
-    triple = only("TREM2 is elevated in dementia.", [ "TREM2", :gene ], [ "dementia", :disease ])
-    assert_equal :biomarker_for, triple.predicate
-  end
-
-  def test_reads_regulates_from_downregulation
-    triple = only("The drug downregulates TP53.", [ "drug", :chemical ], [ "TP53", :gene ])
-    assert_equal :regulates, triple.predicate
-  end
-
-  def test_reads_expressed_in
-    triple = only("NKCC1 expression in hippocampus.", [ "NKCC1", :gene ], [ "hippocampus", :anatomy ])
-    assert_equal :expressed_in, triple.predicate
-  end
-
   # ── negation ──
 
   def test_marks_negation_in_the_between_text

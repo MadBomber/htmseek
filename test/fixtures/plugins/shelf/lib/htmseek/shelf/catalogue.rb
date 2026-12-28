@@ -8,7 +8,7 @@ module Htmseek
     class Catalogue < Source
       def self.about
         SourceInfo.new(kind: "catalogue", title: "Catalogue", description: "Cards of books in memory", noun: "catalogues",
-                       where_label: "Name of the catalogue", corpus: "the catalogue", text: "summary")
+                       where_label: "Name of the catalogue", limit_setting: "limit", corpus: "Catalogue", text: "card")
       end
 
       def list = super.with(complete: false)

@@ -4,8 +4,8 @@ require_relative "test_helper"
 
 # Turning an HTM database's rows into a graph page, without a database
 class HtmseekGraphTest < Minitest::Test
-  ARTICLE = { id: 7, kind: "pubmed", key: "70", title: "Trisomy", text: "Trisomy\n\nAn abstract.", address: "https://example.org/70", date: Date.new(2026, 12, 3),
-              facets: { "pmid" => "70" }, details: { "people" => [ { "name" => "Ann Lee" }, { "name" => "Bo Li" } ] } }.freeze
+  ARTICLE = { id: 7, kind: "catalogue", key: "70", title: "Trisomy", text: "Trisomy\n\nAn abstract.", address: "https://example.org/70", date: Date.new(2026, 12, 3),
+              facets: { "isbn" => "70" }, details: { "people" => [ { "name" => "Ann Lee" }, { "name" => "Bo Li" } ] } }.freeze
 
   def rows(**changes)
     {
@@ -39,7 +39,7 @@ class HtmseekGraphTest < Minitest::Test
     article = graph[:points].find { it[:kind] == "article" }
 
     assert_equal [ 7, "Trisomy", "An abstract.", "2026-12-03", "https://example.org/70" ], article.values_at(:id, :label, :text, :date, :url)
-    assert_equal({ "PubMed number" => "70", "Authors" => "Ann Lee, Bo Li" }, article[:facts].to_h.slice("PubMed number", "Authors"))
+    assert_equal({ "ISBN" => "70", "Authors" => "Ann Lee, Bo Li" }, article[:facts].to_h.slice("ISBN", "Authors"))
   end
 
   def test_an_entity_has_its_aliases

@@ -94,8 +94,6 @@ class OneDocumentTest < ActionDispatch::IntegrationTest
       assert_equal [ own.id ], found(here).map { it[:id] }
       assert_equal [ own.id ], ask("graph", here)["ids"].zip(ask("graph", here)["labels"]).select { |_id, label| label == TITLE }.map(&:first)
       assert_equal [ own.id ], ask("observatory/facets/room", here)["rows"].sole["articles"]
-      assert_equal 1, ask("x/authors/count?q=Lee", here)["articles"]
-      assert_equal [ own.id ], ask("x/authors?q=Lee", here)["shown"]["articles"].map { it["id"] }
       ask("articles/#{own.id}", here) && assert_response(:success)
       ask("articles/#{other.id}", here) && assert_response(:not_found)
       ask("articles/#{own.node_id}", here) && assert_response(:not_found)

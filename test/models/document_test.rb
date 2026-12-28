@@ -67,11 +67,11 @@ class DocumentTest < ActiveSupport::TestCase
 
   test "receive keeps what a source gave, and its text as the first version" do
     source = make_source
-    given  = Htmseek::Document.new(title: "Sleep", text: "They slept.", address: "https://example.org/1", date: Date.new(2026, 1, 2), facets: { "journal" => "Cell" },
+    given  = Htmseek::Document.new(title: "Sleep", text: "They slept.", address: "https://example.org/1", date: Date.new(2026, 1, 2), facets: { "room" => "Hall" },
                                    people: [ Htmseek::Person.new(name: "Ann Lee", places: [ "Oslo" ]) ])
     one    = Document.receive(source, "1", given).refresh
 
-    assert_equal [ "Sleep", "https://example.org/1", Date.new(2026, 1, 2), "Cell", "waiting" ], [ one.title, one.address, one.date, one.facets["journal"], state_of(one) ]
+    assert_equal [ "Sleep", "https://example.org/1", Date.new(2026, 1, 2), "Hall", "waiting" ], [ one.title, one.address, one.date, one.facets["room"], state_of(one) ]
     assert_equal [ { "name" => "Ann Lee", "places" => [ "Oslo" ] } ], one.people.map { it.slice("name", "places") }
     assert_equal [ [ 1, "They slept.", false ] ], one.versions.map { [ it.number, it.text, it.current? ] }
     assert_empty one.node_ids
@@ -79,11 +79,11 @@ class DocumentTest < ActiveSupport::TestCase
 
   test "a facet that is not of its type is not stored, and the document says so" do
     source = make_source
-    given  = Htmseek::Document.new(title: "Sleep", text: "They slept.", facets: { "journal" => "Cell", "doi" => { "no" => 1 } })
+    given  = Htmseek::Document.new(title: "Sleep", text: "They slept.", facets: { "room" => "Hall", "isbn" => { "no" => 1 } })
     one    = Document.receive(source, "1", given).refresh
 
-    assert_equal({ "journal" => "Cell" }, one.facets.to_h)
-    assert_match(/DOI was left out/, one.facet_notes.join)
+    assert_equal({ "room" => "Hall" }, one.facets.to_h)
+    assert_match(/ISBN was left out/, one.facet_notes.join)
     assert_empty Document.receive(source, "2", given.with(facets: {})).refresh.facet_notes
   end
 
@@ -97,7 +97,7 @@ class DocumentTest < ActiveSupport::TestCase
   end
 
   test "only a web address is a link, whatever the source said" do
-    assert_equal "https://pubmed.ncbi.nlm.nih.gov/12/", Document.new(address: "https://pubmed.ncbi.nlm.nih.gov/12/").web_address
+    assert_equal "https://books.example/12", Document.new(address: "https://books.example/12").web_address
     assert_equal %w[# # #], [ "javascript:alert(1)", "x\nhttps://example.org", nil ].map { Document.new(address: it).web_address }
   end
 end

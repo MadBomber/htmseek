@@ -20,7 +20,7 @@ class PluginsTest < Minitest::Test
   def test_entries_are_sorted_and_a_missing_folder_has_none
     entries = Plugins.entries([ Pathname("/nowhere"), PluginFixtures::FOLDER ])
 
-    assert_equal %w[htmseek-garden.rb htmseek-shelf.rb], entries.map { it.basename.to_s }
+    assert_equal %w[htmseek-garden.rb htmseek-shelf.rb htmseek-ward.rb], entries.map { it.basename.to_s }
   end
 
   def test_loading_twice_registers_once
@@ -36,6 +36,6 @@ class PluginsTest < Minitest::Test
            %(print Htmseek.registry.check!.plugins.size, defined?(Rails).inspect, defined?(HTM).inspect, defined?(Sequel).inspect)
     output, = Open3.capture2e({ "RUBYOPT" => nil }, RbConfig.ruby, "-e", code, chdir: Plugins::APP_ROOT.to_s)
 
-    assert_equal "3nilnilnil", output
+    assert_equal "4nilnilnil", output
   end
 end

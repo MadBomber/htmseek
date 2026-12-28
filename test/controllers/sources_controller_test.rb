@@ -5,15 +5,13 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
   include Shelves
 
-  URL = "https://pubmed.ncbi.nlm.nih.gov/rss/search/abc/?limit=100"
-
   setup do
     sign_in
     @collection = make_collection("Sleep")
   end
 
   def add(**given)
-    post collection_sources_path(@collection), params: { source: { kind: "pubmed", name: "Naps", where: URL, every_hours: 24, limit: 10, **given } }
+    post collection_sources_path(@collection), params: { source: { kind: "catalogue", name: "Naps", where: "naps", every_hours: 24, limit: 10, **given } }
   end
 
   test "a new source is read at once" do
@@ -27,14 +25,14 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
   test "a wrong address is explained" do
     add(where: "https://example.org/rss")
     assert_response :unprocessable_content
-    assert_select ".errors li", /must be a PubMed search feed/
+    assert_select ".errors li", /name of a shelf is one word/
   end
 
   test "every kind that is installed is offered, and one that is not is not" do
     get new_collection_source_path(@collection)
-    assert_select "nav.kinds a", "PubMed"
-    assert_select "label", "RSS link from PubMed"
+    assert_select "nav.kinds a", "Catalogue"
     get new_collection_source_path(@collection, kind: "shelf")
+    assert_select "label", "Name of the shelf"
     assert_select "input[name='source[kind]'][value=shelf]"
     get new_collection_source_path(@collection, kind: "waves")
     assert_select ".empty"
@@ -52,14 +50,14 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
   test "the pages show each source and what became of its documents" do
     source = @source = make_source
     %i[stored waiting failed storing].each_with_index { |now, n| make_document(n, title: "<b>T#{n}</b>", now:, error: "why", address: "javascript:alert(1)") }
-    source.add_reading({}).fail_with("PubMed could not be read")
+    source.add_reading({}).fail_with("It could not be read")
     [ collection_sources_path(@collection), collection_source_path(@collection, source), edit_collection_source_path(@collection, source) ].each do |path|
       get path
       assert_response :success
       assert_no_match(/<b>T|javascript:/, response.body)
     end
     get collection_sources_path(@collection)
-    assert_select ".last.bad", /PubMed could not be read/
+    assert_select ".last.bad", /It could not be read/
   end
 
   test "a queue that no worker takes is named on the page" do
@@ -98,7 +96,7 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "before a source is removed one reads what becomes of its documents" do
-    own, other = [ { kind: "shelf", where: "main" }, { kind: "pubmed", where: URL } ].map { Source.create(collection_id: @collection.id, name: it[:kind], every_hours: 24, **it) }
+    own, other = [ { kind: "shelf", where: "main" }, { kind: "catalogue", where: "naps" } ].map { Source.create(collection_id: @collection.id, name: it[:kind], every_hours: 24, **it) }
     Document.receive(own, "ferns", Htmseek::Document.new(title: "Ferns", text: "Shade."))
     get edit_collection_source_path(@collection, own)
     assert_select ".remove p", /Its 1 document will be removed with it, from the memory too/
@@ -107,7 +105,7 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
     get edit_collection_source_path(@collection, other)
     assert_select ".remove p", /Its documents stay in the collection/
     delete collection_source_path(@collection, other)
-    assert_equal "pubmed was removed. Its documents stay in the collection.", flash[:notice]
+    assert_equal "catalogue was removed. Its documents stay in the collection.", flash[:notice]
   end
 
   test "a source of another collection is not there" do

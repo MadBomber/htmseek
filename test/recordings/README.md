@@ -1,6 +1,6 @@
 # Recordings
 
-What every JSON endpoint answers, asked as the views ask it, one file for each question. The tests in `test/controllers/api/*_recorded_test.rb` ask again and compare the whole answer. They need no model and no network.
+What every JSON endpoint answers, asked as the views ask it, one file for each question. The tests in `test/plugins/recorded` and `test/controllers/api/*_recorded_test.rb` ask again and compare the whole answer. They need no model and no network.
 
 | Folder | View | Test |
 |---|---|---|
@@ -17,8 +17,8 @@ A file has the request, the status, the type and the body. A stream is the list 
 When a test says that an answer is not as recorded, it lists what changed. If it should have:
 
 ```bash
-RECORD=1 bin/rails test test/controllers/api                         # all
-RECORD=1 bin/rails test test/controllers/api -n /knowledge/          # some, by name
+RECORD=1 bin/rails test test/controllers/api test/plugins/recorded                  # all
+RECORD=1 bin/rails test test/controllers/api test/plugins/recorded -n /knowledge/   # some, by name
 git diff test/recordings                                             # read it: this is the change in behaviour
 ```
 

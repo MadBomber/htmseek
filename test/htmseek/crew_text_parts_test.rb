@@ -42,7 +42,7 @@ class CrewTextPartsTest < Minitest::Test
     assert_equal %w[patient slept], Text.words("The patients slept")
     assert_equal %w[slept], Text.words("The patients slept", %w[patients])
     assert_equal [ 0.5, 1.0 ], [ [], %w[patients] ].map { Text.shared("Children slept", "patients slept", it) }
-    assert_equal [ %w[slept], %w[patient slept] ], %w[biomedical general].map { Crew::Words.new(Htmseek.registry.domain(it)).words_in("patients slept") }
+    assert_equal [ %w[slept], %w[patient slept] ], %w[ward general].map { Crew::Words.new(Htmseek.registry.domain(it)).words_in("patients slept") }
   end
 
   def test_words_within_others

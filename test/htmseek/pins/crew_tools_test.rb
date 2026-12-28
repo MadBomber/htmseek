@@ -84,7 +84,7 @@ class CrewToolsPinTest < Minitest::Test
     run = Run.new(data:)
 
     assert_equal "Drew “Drugs and chemicals in articles in the memory”, 1 article.", said(Tools::DrawChart.new(run), shows: "entities", type: "chemical")
-    assert_equal "There is nothing to count about zebra.", said(Tools::DrawChart.new(Run.new(data:)), shows: "journals", about: "zebra")
+    assert_equal "There is nothing to count about zebra.", said(Tools::DrawChart.new(Run.new(data:)), shows: "rooms", about: "zebra")
     assert_match(/\AThere is no chart "pie"/, said(Tools::DrawChart.new(run), shows: "pie"))
   end
 

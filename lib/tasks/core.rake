@@ -10,7 +10,7 @@ namespace :htmseek do
     end
 
     task :none do
-      with_plugins("", "test/controllers/any_plugins_test.rb", "test/htmseek/no_plugins_test.rb")
+      with_plugins("", "test/controllers/any_plugins_test.rb")
     end
 
     # @param folders [String] see HTMSEEK_PLUGINS in config/application.rb

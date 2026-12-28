@@ -117,7 +117,7 @@ class RegisteredPluginTest < Minitest::Test
   def plugin(name) = Htmseek.registry.plugins.find { it.name == name }
 
   def test_a_plugin_says_what_it_does
-    assert_equal({ "Fetches" => "shelves", "Enriches" => "Watering, Stickers", "Facets" => "Room, Year, Keywords, Authors, ISBN, Has a sticker", "Shows" => "On the shelf", "Settings" => "Shelf" },
+    assert_equal({ "Fetches" => "shelves, catalogues", "Enriches" => "Watering, Stickers", "Facets" => "Room, Year, Keywords, Authors, ISBN, Has a sticker", "Shows" => "On the shelf", "Settings" => "Shelf, Catalogue" },
                  plugin("shelf").hooks)
     assert_equal({ "Reads as" => "Garden", "Looks" => "Moss", "Extends" => "Stickers", "Vocabularies" => "Beds" }, plugin("garden").hooks)
   end

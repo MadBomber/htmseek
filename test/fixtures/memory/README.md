@@ -24,7 +24,7 @@ After HTM changed its tables, or to add an article: put its number in `pmids.txt
 
 ```bash
 bin/rails htmseek:fixture:cut FROM=postgresql://localhost/htmseek_development     # any filled memory that has the collection; it is only read
-RECORD=1 bin/rails test test/controllers/api
+RECORD=1 bin/rails test test/controllers/api test/plugins/recorded
 ```
 
 The same memory gives the same files. `MemorySlice` says what is left out. The filled memory needs authors' affiliations and authority records, which `htm_pubmed` does not have. Without a filled memory at hand, a new column with a default needs nothing, and a renamed one is an edit of the first line of its file.

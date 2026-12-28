@@ -93,13 +93,13 @@ class SearchPinTest < Minitest::Test
     row = { "id" => 11, "match_type" => "both", "relevance" => "7.126", "rerank_factor" => 1.05, "collapsed" => [ { "id" => 12 }, { "id" => 13 } ],
             "explain" => { "searches" => { "vector" => { "rank" => 2, "score" => "0.123456", "rrf_term" => 0.0161290 } }, "rrf_score" => 0.032 } }
 
-    assert_equal [ { id: 11, kind: "proposition", text: "Fact 11.", article_id: 1, title: "Article 1", year: 2020, venue: "Blood", match: "both",
+    assert_equal [ { id: 11, kind: "proposition", text: "Fact 11.", article_id: 1, title: "Article 1", year: 2020, venue: "Hall", match: "both",
                     searches: { "vector" => { rank: 2, score: 0.1235, points: 16.13 } }, points: 32.0, relevance: 7.13, adjusted: 5.0, stands_for: [ 12, 13 ].map { { kind: "proposition", id: it } } } ],
                  present(row)
   end
 
   def test_an_article_with_nothing_said_about_it
-    assert_equal [ { id: 1, kind: "article", text: "Article 1", article_id: 1, title: "Article 1", year: 2020, venue: "Blood", match: nil, searches: {},
+    assert_equal [ { id: 1, kind: "article", text: "Article 1", article_id: 1, title: "Article 1", year: 2020, venue: "Hall", match: nil, searches: {},
                     points: nil, relevance: nil, adjusted: nil, stands_for: [] } ], present({ "id" => 1 })
   end
 

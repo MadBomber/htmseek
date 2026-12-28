@@ -7,8 +7,8 @@ class DatasetPinTest < Minitest::Test
   include PinWorld
 
   def full
-    { id: 1, kind: "pubmed", key: "5", title: "Knee", text: "Knee\n\nAbstract.", address: "u", date: Date.new(2021, 6, 7),
-      facets: { "pmid" => "5", "doi" => "d", "pmcid" => "c", "journal" => "J" }, details: { "people" => [ { "name" => "A", "places" => [ "Here" ] } ], "extra" => true } }
+    { id: 1, kind: "catalogue", key: "5", title: "Knee", text: "Knee\n\nAbstract.", address: "u", date: Date.new(2021, 6, 7),
+      facets: { "isbn" => "5", "year" => 1998, "keywords" => [ "c" ], "room" => "J" }, details: { "people" => [ { "name" => "A", "places" => [ "Here" ] } ], "extra" => true } }
   end
 
   def bare = { id: 2, kind: "bare", key: "2", title: "", text: "  Only text. ", address: nil, date: nil, facets: nil, details: nil }
@@ -24,10 +24,10 @@ class DatasetPinTest < Minitest::Test
   def test_an_article_with_all_there_is
     article = data.article(1)
 
-    assert_equal({ id: 1, kind: "pubmed", key: "5", title: "Knee", abstract: "Abstract.", date: Date.new(2021, 6, 7), url: "u", venue: "J",
+    assert_equal({ id: 1, kind: "catalogue", key: "5", title: "Knee", abstract: "Abstract.", date: Date.new(2021, 6, 7), url: "u", venue: "J",
                    people: [ Htmseek::Person.new(name: "A", places: [ "Here" ]) ], node_ids: [ 1 ], entity_ids: [ 1, 3 ], tag_ids: [ 2, 1 ], proposition_ids: [ 11, 12 ] },
                  article.to_h.except(:topic, :facets))
-    assert_equal({ "pmid" => "5", "doi" => "d", "pmcid" => "c", "journal" => "J", "authors" => [ "A" ] }, article.facets.slice("pmid", "doi", "pmcid", "journal", "authors"))
+    assert_equal({ "isbn" => "5", "year" => 1998, "keywords" => [ "c" ], "room" => "J", "authors" => [ "A" ] }, article.facets.slice("isbn", "year", "keywords", "room", "authors"))
     assert_equal data.topics.index { it.article_ids.include?(1) }, article.topic
   end
 
