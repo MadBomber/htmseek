@@ -49,19 +49,11 @@ detectors:
     exclude:
       # Slice A. RubyLLM calls a tool's execute on an instance
       - "Htmseek::Crew::Tools::Verdict#execute"
-      # Slice C. A view helper: the templates call it without a receiver
-      - "FeedsHelper#pubmed_link"
 
-  # ── slice B: observatory, knowledge, overview, dataset ──
   Attribute:
     exclude:
-      # Slice A. The crew's model, pages and kept answers: the seam where tests put their own
+      # Slice A. The crew's model: the seam where tests put their own
       - "Htmseek::Crew#model"
-      - "Htmseek::Crew#pages"
-      - "Htmseek::Crew#kept"
-      # Slice B.
-      # The one setting of Dataset, made by config/initializers/htmseek.rb
-      - "Htmseek::Dataset::Keeping#revision"
 
   UncommunicativeParameterName:
     exclude:
@@ -72,7 +64,7 @@ detectors:
   BooleanParameter:
     exclude:
       # The page's Keep button is one switch: keep: true or false comes with the request
-      - "Htmseek::Crew#keep"
+      - "Htmseek::Crew::Office#keep"
       # A setting of the robot that is made, as HTM's API flags with a documented default
       - "Htmseek::Crew::Model#robot"
       # A tool's arguments are its JSON schema, booleans included
@@ -81,7 +73,9 @@ detectors:
   ControlParameter:
     exclude:
       # As for BooleanParameter: the switch of the request
-      - "Htmseek::Crew#keep"
+      - "Htmseek::Crew::Office#keep"
+      # nil is a visitor, for whom there are fewer collections
+      - "Collection#open_to"
 
   UnusedParameters:
     exclude:
@@ -109,14 +103,20 @@ detectors:
   InstanceVariableAssumption:
     exclude:
       # Rails hands a view its data as the controller's instance variables, set by a before_action
-      - "FeedsController"
+      - "SourcesController"
+      - "CollectionsController"
 
   TooManyInstanceVariables:
     exclude:
       # As above: the variables of all seven actions, of which each sets four at most
-      - "FeedsController"
+      - "SourcesController"
+      # What it was made with, what it found, and the thread that looks
+      - "Htmseek::Caretakers::Queue"
 
   FeatureEnvy:
     exclude:
-      # A job is about the record it is given: it reads the run, and notes on it what went wrong
-      - "CheckFeedJob#perform"
+      # A job is about the record it is given: it notes on the document what went wrong
+      - "ImportNextArticleJob#settle"
+      # A page and a row are Hashes, which have no methods of their own
+      - "Htmseek::Crew::Office#let_go"
+      - "Htmseek::Health::Notes#note"

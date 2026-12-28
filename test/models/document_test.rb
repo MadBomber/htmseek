@@ -64,4 +64,9 @@ class DocumentTest < ActiveSupport::TestCase
     assert_equal [ [ 1, "They slept.", false ] ], one.versions.map { [ it.number, it.text, it.current? ] }
     assert_empty one.node_ids
   end
+
+  test "only a web address is a link, whatever the source said" do
+    assert_equal "https://pubmed.ncbi.nlm.nih.gov/12/", Document.new(address: "https://pubmed.ncbi.nlm.nih.gov/12/").web_address
+    assert_equal %w[# # #], [ "javascript:alert(1)", "x\nhttps://example.org", nil ].map { Document.new(address: it).web_address }
+  end
 end

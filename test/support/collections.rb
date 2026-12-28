@@ -35,6 +35,7 @@ module Collections
     result
   ensure
     Collections.taking_back = false
+    Htmseek::Memory.reset! if takes_back
   end
 
   # @param name [String]

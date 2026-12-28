@@ -17,13 +17,14 @@ class CaretakersPinTest < Minitest::Test
   end
 
   def test_the_queue_and_the_proposals_are_made_once_and_forgotten_on_reset
-    queue = Caretakers.queue
-    proposals = Caretakers.proposals
+    here, there = %w[here there].each_with_index.map { |namespace, id| Data.define(:id, :namespace).new(id:, namespace:) }
+    office = Caretakers.for(here)
 
-    assert_same queue, Caretakers.queue
-    assert_same proposals, Caretakers.proposals
+    assert_same office, Caretakers.for(here)
+    refute_same office.queue, Caretakers.for(there).queue
+    refute_same office.proposals, Caretakers.for(there).proposals
     Caretakers.reset!
-    refute_same queue, Caretakers.queue
+    refute_same office, Caretakers.for(here)
   end
 
   def test_a_page_of_cases_drops_what_is_gone_and_reads_again
@@ -36,9 +37,8 @@ class CaretakersPinTest < Minitest::Test
     shown.define_singleton_method(:show) { |_slug, pairs| pairs.select { it.first == "a" }.map { { key: it.first } } }
     proposals = Data.define(:open_ids).new({ "a" => 9 })
 
-    found = Caretakers.stub(:queue, queue) do
-      Caretakers.stub(:proposals, proposals) { Caretakers::Cases.stub(:new, shown) { Caretakers.cases("tag_curator", 0, 10, nil) } }
-    end
+    office = Caretakers::Office.new("n", queue:, proposals:)
+    found  = Caretakers::Cases.stub(:new, shown) { office.cases("tag_curator", 0, 10, nil) }
 
     assert_equal [ { key: "a", proposal: 9 } ], found
     assert_equal [ [ "tag_curator", [ "b" ] ] ], dropped

@@ -7,6 +7,8 @@ require_relative "test_helper"
 # allows() so the domain profile is not needed either; one test checks the real
 # HTM::Domain is wired in.
 class HtmseekKnowledgeTest < Minitest::Test
+  include InTheCollection
+
   include Htmseek::Knowledge
 
   # A permissive domain for most tests: it allows the pairs these sentences use.
@@ -226,7 +228,7 @@ class HtmseekKnowledgeTest < Minitest::Test
     return @live_graph if defined?(@live_graph)
 
     @live_graph = begin
-      data = Htmseek::Dataset.current
+      data = Htmseek::Dataset.for(Collection.first(slug: MemoryFixture::SLUG))
       Htmseek::Knowledge.for(data) if data.articles.any?
     rescue Sequel::Error
       nil
@@ -243,7 +245,7 @@ class HtmseekKnowledgeTest < Minitest::Test
 
   def test_no_lead_pair_shares_an_article
     graph = live
-    data = Htmseek::Dataset.current
+    data = Htmseek::Dataset.for(Collection.first(slug: MemoryFixture::SLUG))
     offenders = graph.leads.select do |lead|
       a = data.entity(lead[:a][:id]).article_ids.to_set
       c = data.entity(lead[:c][:id]).article_ids.to_set
@@ -261,7 +263,7 @@ class HtmseekKnowledgeTest < Minitest::Test
 
   def test_ego_has_neighbours_whenever_a_raw_co_mention_exists
     graph = live
-    data = Htmseek::Dataset.current
+    data = Htmseek::Dataset.for(Collection.first(slug: MemoryFixture::SLUG))
     sets = data.entities.to_h { [ it.id, it.article_ids.to_set ] }
     empties = data.entities.select do |entity|
       has_co = data.entities.any? { it.id != entity.id && sets[it.id].intersect?(sets[entity.id]) }

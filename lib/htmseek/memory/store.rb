@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "draft"
+
 module Htmseek
   module Memory
     # Puts the documents of a collection into its memory, and takes them out.
@@ -52,50 +54,25 @@ module Htmseek
         end
       end
 
-      # @param document [::Document]
-      # @param text [String]
-      # @return [Array<String>] what is remembered, each a memory of its own; the first begins with the title
-      def cut(document, text)
-        title = document.title
-        whole = text == title || text.start_with?("#{title}\n") ? text : "#{title}\n\n#{text}"
-        whole.size <= Settings.get("core", "whole_up_to") ? [ whole ] : HTM::Loaders::MarkdownChunker.new.chunk(whole)
-      end
-
-      # @param document [::Document]
-      # @param piece [Integer] its position
-      # @return [Hash] what HTM keeps beside the text: the facets, and what the core adds
-      def metadata(document, piece)
-        { **legacy(document), **document.facets, "document_id" => document.id, "piece" => piece, "kind" => document.kind, "source_ids" => document.source_ids }
-      end
-
       private
-
-      # What Dataset, the drawer and the searches read of an article until step
-      # 2.4 has them read the document
-      def legacy(document)
-        people = document.people
-        { "source" => document.kind, "title" => document.title, "url" => document.address, "authors" => people.map { it["name"] } }.compact
-      end
 
       # The memory of each piece is noted at once, before the slow part, so that
       # a second try goes on where the first one stopped
       def remember(document, version)
         known = version.pieces_dataset.select_map(:position)
-        cut(document, version.text).each_with_index do |text, position|
-          next if known.include?(position)
+        draft = Draft.new(document)
+        draft.cut(version.text).each_with_index { |text, position| remember_piece(text, position, draft, version) unless known.include?(position) }
+      end
 
-          memory(reader_of(document)) do |htm|
-            htm.remember(text, metadata: metadata(document, position), tags: tags(document), occurred_at: document.date&.iso8601) do |node_id|
-              ::Piece.create(version_id: version.id, node_id:, position:)
-            end
-          end
+      def remember_piece(text, position, draft, version)
+        memory(draft.reader) do |htm|
+          htm.remember(text, **draft.beside(position)) { |node_id| ::Piece.create(version_id: version.id, node_id:, position:) }
         end
       end
 
       def switch(version)
         HTM.db.transaction do
-          ::Version.where(document_id: version.document_id, current: true).exclude(id: version.id).update(current: false)
-          version.update(current: true)
+          version.current!
           @collection.changed!
         end
       end
@@ -123,15 +100,6 @@ module Htmseek
       # @param versions [Sequel::Dataset]
       # @return [Array<Integer>] their memories
       def nodes_of(versions) = ::Piece.where(version_id: versions.select(:id)).order(:position).select_map(:node_id).uniq
-
-      # @return [Array<String>] the tags of the document's terms, of vocabularies that HTM has
-      def tags(document)
-        terms = document.details["terms"].to_a.map { it.values_at("code", "vocabulary") }
-        terms.filter_map { |code, vocabulary| HTM::TagVocabulary.heading(code, vocabulary)&.path }
-      end
-
-      # @return [String] the robot that reads such documents, known by the kind of source
-      def reader_of(document) = "#{Htmseek.registry.source(document.kind)&.about&.title || "Document"} Reader"
 
       def memory(robot = READER, &) = Memory.with(robot, namespace: @collection.namespace, &)
     end

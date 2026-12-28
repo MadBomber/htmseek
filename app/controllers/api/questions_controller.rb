@@ -15,7 +15,7 @@ class Api::QuestionsController < Api::BaseController
     given = body_json
     after = given["after"].to_s.presence
     run   = crew.ask(given["question"], after: (after if after && visible?(find(after))), data:)
-    remember(run.id)
+    session[:asked] = [ *session[:asked], run.id ].last(MINE)
     stream(run)
   rescue Htmseek::Crew::Refused => e
     refuse 400, e.message
@@ -50,7 +50,6 @@ class Api::QuestionsController < Api::BaseController
     def find(id)       = crew.pages.find(id)
     def my_run         = crew.current&.then { it if mine?(it.id) }
     def mine?(id)      = authenticated? || session[:asked].to_a.include?(id)
-    def remember(id)   = session[:asked] = [ *session[:asked], id ].last(MINE)
 
     # @param page [Hash, nil]
     def visible?(page)

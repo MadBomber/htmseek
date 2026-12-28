@@ -9,10 +9,10 @@ module Htmseek
       # @param namespace [String]
       # @param read [#call] gets the namespace, gives a Dataset; a test seam
       def initialize(namespace, read: Dataset.method(:read))
-        @namespace = namespace
-        @read      = read
-        @guard     = Mutex.new
-        @dataset = @seen = @reader = nil
+        @read   = -> { read.call(namespace) }
+        @guard  = Mutex.new
+        @kept   = nil # a dataset, and the revision it was read at
+        @reader = nil
       end
 
       # Read on first use. When the memory has changed since, the old one is
@@ -22,25 +22,24 @@ module Htmseek
       # @return [Dataset]
       def current(revision)
         @guard.synchronize do
-          @dataset ||= read.tap { @seen = revision }
-          @reader = Thread.new { catch_up(revision) } if revision != @seen && !@reader&.alive?
-          @dataset
+          @kept ||= [ @read.call, revision ]
+          dataset, seen = @kept
+          @reader = Thread.new { catch_up(revision) } if revision != seen && !@reader&.alive?
+          dataset
         end
       end
 
       # Reads the database again
       #
       # @return [Dataset]
-      def reload!(revision) = keep(read, revision)
+      def reload!(revision) = keep(@read.call, revision)
 
       # @param dataset [Dataset]
       # @param revision [Integer] what it was read at, or a later one
       # @return [Dataset]
       def keep(dataset, revision)
-        @guard.synchronize do
-          @seen    = revision
-          @dataset = dataset
-        end
+        @guard.synchronize { @kept = [ dataset, revision ] }
+        dataset
       end
 
       # Waits for a reading that is going on; for tests
@@ -48,10 +47,8 @@ module Htmseek
 
       private
 
-      def read = @read.call(@namespace)
-
       def catch_up(revision)
-        fresh = read
+        fresh = @read.call
         Memory.forget_recalls
         keep(fresh, revision)
       rescue StandardError => e

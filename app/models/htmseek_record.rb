@@ -1,8 +1,9 @@
+# No name yet, or Sequel looks for a table of its own
+HtmseekRecord = Class.new(Sequel::Model(HTM.db))
+
 # What the tables beside HTM's have in common (db/htmseek). They are read and
 # written with Sequel on HTM's own connection, so that a document and its
 # memories are stored in one transaction. The accounts are ApplicationRecords.
-HtmseekRecord = Class.new(Sequel::Model(HTM.db)) # no name yet, or Sequel looks for a table of its own
-
 class HtmseekRecord
   self.require_valid_table = false # the application starts before the tables are made
   plugin :active_model
@@ -10,8 +11,14 @@ class HtmseekRecord
   # As Rails' forms and pages want to have them
   class Errors < Sequel::Plugins::ActiveModel::Errors
     # @return [Array<String>] "Every hours is not a number"; what is on :base is a sentence already
-    def full_messages
-      flat_map { |field, messages| messages.map { |message| field == :base ? message : "#{field.to_s.humanize} #{message}" } }
+    def full_messages = flat_map { |field, messages| messages.map(&sentence(field)) }
+
+    private
+
+    # @return [Proc] gives the whole sentence of a message
+    def sentence(field)
+      about = "#{field.to_s.humanize} " unless field == :base
+      ->(message) { "#{about}#{message}" }
     end
   end
 
@@ -28,9 +35,9 @@ class HtmseekRecord
   #
   #   states :waiting, :failed     Document.waiting, document.waiting?
   def self.states(*names)
-    names.each do |name|
-      dataset_module { define_method(name) { where(state: name.to_s) } }
-      define_method(:"#{name}?") { state == name.to_s }
+    names.map(&:to_s).each do |name|
+      dataset_module { define_method(name) { where(state: name) } }
+      define_method(:"#{name}?") { state == name }
     end
   end
 

@@ -2,20 +2,16 @@
 module SourcesHelper
   STATES = { "imported" => "in HTMseek", "importing" => "being read", "waiting" => "waiting", "failed" => "failed" }.freeze
 
-  # @param document [Document]
-  # @return [String] where it can be read; "#" for what is no web address: it is whatever the source said
-  def address_of(document) = document.address.to_s.match?(%r{\Ahttps?://}) ? document.address : "#"
-
   # A document as a band, the way the Overview draws one
   def band(document)
-    state = document.state
-    tag.i(class: "band #{state}", title: "#{document.title.truncate(120)} (#{STATES[state]})")
+    state, title = document.values.values_at(:state, :title)
+    tag.i(class: "band #{state}", title: "#{title.truncate(120)} (#{STATES[state]})")
   end
 
   # Where a document is shown: in the graph once it is in the memory
   def place_of(document)
     node_id = document.node_id if document.imported?
-    node_id ? "#{collection_path(collection)}#/graph?article=#{node_id}" : address_of(document)
+    node_id ? "#{collection_path(collection)}#/graph?article=#{node_id}" : document.web_address
   end
 
   # @return [String] such as "3 minutes ago" with the exact time as its title
@@ -28,10 +24,11 @@ module SourcesHelper
 
   # What one reading of a source came to
   def reading_result(reading)
-    case reading.state
+    state, error = reading.values.values_at(:state, :error)
+    case state
     when "queued"  then "Waits to be read"
     when "running" then "Being read"
-    when "failed"  then reading.error
+    when "failed"  then error
     else reading_counts(reading)
     end
   end

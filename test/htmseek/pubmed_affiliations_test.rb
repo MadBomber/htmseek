@@ -3,6 +3,8 @@
 require_relative "test_helper"
 
 class PubmedAffiliationsTest < Minitest::Test
+  include InTheCollection
+
   XML = <<~XML
     <PubmedArticleSet>
       <PubmedArticle><MedlineCitation><PMID>1</PMID><Article><AuthorList>
@@ -31,7 +33,7 @@ class PubmedAffiliationsTest < Minitest::Test
   def test_an_article_is_asked_about_until_pubmed_has_its_record
     HTM::Jobs::Runner.connect!
     HTM.db.transaction(rollback: :always) do
-      one, _two, three = %w[1 2 3].map { |pmid| HTM.db[:nodes].insert(content: "invented article #{pmid}", metadata: Sequel.pg_jsonb({ **MARK, "pmid" => pmid }), occurred_at: Time.now) }
+      one, _two, three = %w[1 2 3].map { |pmid| HTM.db[:nodes].insert(namespace: HTM::Namespace.home, content: "invented article #{pmid}", metadata: Sequel.pg_jsonb({ **MARK, "pmid" => pmid }), occurred_at: Time.now) }
 
       assert_equal 2, PubmedAffiliations.add(PubmedAffiliations.missing(MARK), reader: ->(_) { XML })
       assert_equal [ three ], PubmedAffiliations.missing(MARK).map { it[:id] }

@@ -72,17 +72,17 @@ end
 class HtmseekAuthorsRouteTest < Minitest::Test
   include HtmseekRequests
 
-  def setup = Htmseek::Dataset.instance_variable_set(:@current, HtmseekTestRows.dataset)
-  def teardown = Htmseek::Dataset.instance_variable_set(:@current, nil)
+  def setup = shelve(HtmseekTestRows.dataset)
+  def teardown = forget_shelves
 
   def test_everybody_may_search_by_author
-    get "/api/authors?q=Ann%20Lee"
+    get at("/api/authors?q=Ann%20Lee")
 
     assert_equal 200, last_response.status
     assert_equal 2, JSON.parse(last_response.body)["shown"]["articles"].size
   end
 
   def test_a_name_is_needed
-    [ "", "?q=", "?q[]=x", "?q=#{'a' * 201}" ].each { get("/api/authors#{it}") && assert_equal(400, last_response.status, it) }
+    [ "", "?q=", "?q[]=x", "?q=#{'a' * 201}" ].each { get(at("/api/authors#{it}")) && assert_equal(400, last_response.status, it) }
   end
 end

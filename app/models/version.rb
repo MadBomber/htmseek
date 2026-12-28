@@ -13,9 +13,16 @@ class Version < HtmseekRecord
   # @param text [String]
   # @return [Version]
   def self.receive(document, text)
-    number = where(document_id: document.id).max(:number).to_i + 1
-    create(document_id: document.id, number:, text:, digest: digest(text), fetched_at: Time.current)
+    document_id = document.id
+    number      = where(document_id:).max(:number).to_i + 1
+    create(document_id:, number:, text:, digest: digest(text), fetched_at: Time.current)
   end
 
   def current? = current
+
+  # The one that is remembered, in the place of another
+  def current!
+    self.class.where(document_id:, current: true).exclude(id:).update(current: false)
+    update(current: true)
+  end
 end

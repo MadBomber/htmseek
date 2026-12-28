@@ -58,11 +58,12 @@ class Reading < HtmseekRecord
     #
     # @param plan [Htmseek::Reading::Plan]
     def note(plan)
-      entries = plan.new + plan.changed + plan.seen
-      ids     = documents.where(key: entries.map(&:key)).select_hash(:key, :id)
+      changed = plan.changed.map(&:key)
+      entries = [ *plan.new, *plan.changed, *plan.seen ]
+      stamps  = entries.to_h { [ it.key, it.stamp ] }
+      ids     = documents.where(key: stamps.keys).select_hash(:key, :id)
       before  = source.listings_dataset.select_hash(:document_id, :stamp)
-      changed = plan.changed.to_h { [ it.key, true ] }
-      Listing.note(source_id, entries.to_h { |entry| ids[entry.key].then { |id| [ id, changed[entry.key] ? before[id] : entry.stamp ] } })
+      Listing.note(source_id, ids.to_h { |key, id| [ id, changed.include?(key) ? before[id] : stamps[key] ] })
     end
 
     def finish(**counts)

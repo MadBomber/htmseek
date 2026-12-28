@@ -1,0 +1,41 @@
+# Where a collection is in HTM: a namespace for its documents, another for what
+# the robots keep about it, and both with its domain
+module Collection::Placed
+  extend ActiveSupport::Concern
+
+  class_methods do
+    # @param name [String]
+    # @return [String] what it is called in addresses, not taken yet
+    def free_slug(name)
+      wanted = name.to_s.parameterize.presence || "collection"
+      taken  = where(Sequel.like(:slug, "#{wanted}%")).select_map(:slug)
+      return wanted unless taken.include?(wanted)
+
+      (2..).lazy.map { "#{wanted}-#{it}" }.find { !taken.include?(it) }
+    end
+  end
+
+  # Does the block where its documents are
+  def within(&) = HTM.with_namespace(namespace, &)
+
+  # Does the block where the robots keep what they wrote about it
+  def answers(&) = HTM.with_namespace(answers_namespace, &)
+
+  # @param robot [String]
+  # @return [HTM]
+  def memory(robot) = HTM.new(robot_name: robot, namespace:)
+
+  # In the same transaction: a collection is never read with another domain
+  def after_create
+    super
+    [ namespace, answers_namespace ].each { HTM::Domain.assign(it, reading_domain.profiles) }
+  end
+
+  private
+    # For good: a new name later changes none of this
+    def settle
+      self.slug              ||= self.class.free_slug(name)
+      self.namespace         ||= "htmseek/#{slug}"
+      self.answers_namespace ||= "#{namespace}/answers"
+    end
+end

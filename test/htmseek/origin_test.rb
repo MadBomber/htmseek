@@ -27,9 +27,11 @@ class HtmseekOriginTest < Minitest::Test
   end
 
   def test_an_article_of_the_feed_says_where_it_is_from
-    article = PubmedFeed::Article.new(pmid: "5", title: "Knee", abstract: "", journal: nil, date: nil, authors: [], doi: nil, pmcid: nil)
+    article = Htmseek::Pubmed::Feed::Article.new(pmid: "5", title: "Knee", abstract: "", journal: nil, date: nil, authors: [], doi: nil, pmcid: nil)
 
-    assert Origin.pubmed?({ metadata: article.metadata })
-    assert_equal %w[source pmid title authors url], article.metadata.keys
+    document = article.document
+    metadata = Htmseek::Memory::Draft.new(::Document.new(kind: "pubmed", key: article.pmid, title: document.title, address: document.address)).legacy
+
+    assert Origin.pubmed?({ metadata: })
   end
 end

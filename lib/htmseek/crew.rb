@@ -46,13 +46,12 @@ module Htmseek
 
       # Puts the crew to work, in a thread of its own
       #
-      # @param crew [String] see Office#crew
       # @yieldreturn [Run]
       # @return [Run]
       # @raise [Busy]
-      def start(crew)
+      def start
         @guard.synchronize do
-          raise Busy, "The crew is still working on #{@run.crew == crew ? "“#{@run.question}”" : "a question in another collection"}. Wait for it, or stop it first." if @run
+          raise Busy, "The crew is still working on a question in another collection. Wait for it, or stop it first." if @run
 
           @run = yield
           Thread.new(@run) { work(it) }

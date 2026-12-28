@@ -24,51 +24,50 @@ class CrewDeskTest < Minitest::Test
   def setup
     sign_in
     @folder = Dir.mktmpdir
-    @before = [ Htmseek::Crew.pages, Htmseek::Crew.kept ]
-    Htmseek::Crew.pages = Htmseek::Crew::Pages.new(@folder)
-    Htmseek::Crew.kept  = @shelf = Shelf.new
+    Htmseek::Crew.offices[collection] = Htmseek::Crew::Office.new("desk", collection.answers_namespace, pages: Htmseek::Crew::Pages.new(@folder), kept: @shelf = Shelf.new)
   end
 
   def teardown
     Htmseek::Crew.current&.stop!
     50.times { Htmseek::Crew.current ? sleep(0.02) : break }
-    Htmseek::Crew.pages, Htmseek::Crew.kept = @before
+    Htmseek::Crew.offices.clear
     Htmseek::Crew.model = nil
     RobotLab::Audit::Hook.event_log = nil
     FileUtils.remove_entry(@folder)
   end
 
-  def data = HtmseekTestRows.dataset
+  def data   = HtmseekTestRows.dataset
+  def office = Htmseek::Crew.for(collection)
   def silent = CrewFakes::Model.new(planner: ->(_) { { silent: true } })
   def send_json(path, body = {}) = post(path, JSON.generate(body), "CONTENT_TYPE" => "application/json")
   def answer = JSON.parse(last_response.body)
 
   def page(id = "20260101-120000-abcdef", verdict: "supported", counts: { stated: 1 }, **more)
     claims = [ { text: "It helps [1].", verdict:, cites: [ 1 ] } ]
-    Htmseek::Crew.pages.save({ id:, question: "Q", asked: "Q", state: "answered", at: "2026-01-01T12:00:00Z", answer: { blocks: [ { type: "p", claims: } ], article_ids: [ 1 ], counts: } }.compact.merge(more))
+    office.pages.save({ id:, question: "Q", asked: "Q", state: "answered", at: "2026-01-01T12:00:00Z", answer: { blocks: [ { type: "p", claims: } ], article_ids: [ 1 ], counts: } }.compact.merge(more))
   end
 
   # ── one crew ──
 
   def test_one_question_at_a_time
     Htmseek::Crew.model = silent
-    run = Htmseek::Crew.ask("What treats leukemia?", data:)
+    run = office.ask("What treats leukemia?", data:)
 
-    assert_raises(Htmseek::Crew::Busy) { Htmseek::Crew.ask("Another?", data:) }
+    assert_raises(Htmseek::Crew::Busy) { office.ask("Another?", data:) }
     run.follow { |name, payload| run.stop! if name == :robot && payload[:state] == "working" }
     assert_nil Htmseek::Crew.current
-    assert_equal "stopped", Htmseek::Crew.pages.find(run.id)[:state]
+    assert_equal "stopped", office.pages.find(run.id)[:state]
   end
 
   def test_a_question_must_be_one
-    assert_raises(Htmseek::Crew::Refused) { Htmseek::Crew.ask("  \n", data: nil) }
-    assert_raises(Htmseek::Crew::Refused) { Htmseek::Crew.ask("a" * 501, data: nil) }
+    assert_raises(Htmseek::Crew::Refused) { office.ask("  \n", data: nil) }
+    assert_raises(Htmseek::Crew::Refused) { office.ask("a" * 501, data: nil) }
   end
 
   def test_the_crew_is_free_again_when_a_page_cannot_be_saved
     Htmseek::Crew.model = CrewFakes::Model.new(gone: "No model")
-    Htmseek::Crew.pages.define_singleton_method(:save) { |_| raise Errno::ENOSPC }
-    Htmseek::Crew.ask("What treats leukemia?", data:).follow { |_, _| nil }
+    office.pages.define_singleton_method(:save) { |_| raise Errno::ENOSPC }
+    office.ask("What treats leukemia?", data:).follow { |_, _| nil }
     20.times { Htmseek::Crew.current ? sleep(0.05) : break }
 
     assert_nil Htmseek::Crew.current
@@ -77,37 +76,37 @@ class CrewDeskTest < Minitest::Test
   # ── routes ──
 
   def test_stop_and_current
-    get "/api/ask/current"
+    get at("/api/ask/current")
     assert_empty answer
-    send_json "/api/ask/stop"
+    send_json at("/api/ask/stop")
     refute answer["stopped"]
 
     Htmseek::Crew.model = silent
-    run = Htmseek::Crew.ask("What treats leukemia?", data:)
-    get "/api/ask/current"
+    run = office.ask("What treats leukemia?", data:)
+    get at("/api/ask/current")
     assert_equal({ "id" => run.id, "question" => "What treats leukemia?" }, answer)
-    send_json "/api/ask", question: "Another?"
+    send_json at("/api/ask"), question: "Another?"
     assert_equal 409, last_response.status
     assert_match "still working", answer["error"]
-    send_json "/api/ask/stop"
+    send_json at("/api/ask/stop")
     assert answer["stopped"]
   end
 
   def test_what_cannot_be_asked_or_followed
-    send_json "/api/ask", question: " "
+    send_json at("/api/ask"), question: " "
     assert_equal [ 400, "Type a question first." ], [ last_response.status, answer["error"] ]
-    send_json "/api/ask/follow"
+    send_json at("/api/ask/follow")
     assert_equal 404, last_response.status
   end
 
   # On a real server: Rack::Test does not wait for the rest of a stream
   def test_a_run_is_followed_to_its_end
     Htmseek::Crew.model = silent
-    run    = Htmseek::Crew.ask("What treats leukemia?", data:)
+    run    = office.ask("What treats leukemia?", data:)
     cookie = rack_mock_session.cookie_jar.for(URI("http://example.org/"))
     answer = on_a_server do |port|
       Thread.new { sleep(0.3) && run.stop! }
-      Net::HTTP.post(URI("http://127.0.0.1:#{port}/api/ask/follow"), "{}", "Cookie" => cookie)
+      Net::HTTP.post(URI("http://127.0.0.1:#{port}#{at("/api/ask/follow")}"), "{}", "Cookie" => cookie)
     end
 
     assert_equal "text/event-stream", answer.content_type
@@ -128,15 +127,15 @@ class CrewDeskTest < Minitest::Test
 
   def test_pages_are_listed_opened_and_removed
     page
-    get "/api/ask/pages"
+    get at("/api/ask/pages")
     assert_equal [ [ "20260101-120000-abcdef", 1 ] ], answer.map { it.values_at("id", "articles") }
-    get "/api/ask/pages/20260101-120000-abcdef"
+    get at("/api/ask/pages/20260101-120000-abcdef")
     assert_equal "Q", answer["question"]
-    get "/api/ask/pages/Gemfile"
+    get at("/api/ask/pages/Gemfile")
     assert_equal 404, last_response.status
-    delete "/api/ask/pages/20260101-120000-abcdef"
+    delete at("/api/ask/pages/20260101-120000-abcdef")
     assert answer["removed"]
-    delete "/api/ask/pages/20260101-120000-abcdef"
+    delete at("/api/ask/pages/20260101-120000-abcdef")
     refute answer["removed"]
     assert_empty @shelf.gone
   end
@@ -144,13 +143,13 @@ class CrewDeskTest < Minitest::Test
   def test_pages_are_found_by_an_id_and_by_nothing_else
     page
 
-    assert_nil Htmseek::Crew.pages.find("../../Gemfile")
-    refute Htmseek::Crew.pages.remove("../../Gemfile")
+    assert_nil office.pages.find("../../Gemfile")
+    refute office.pages.remove("../../Gemfile")
   end
 
   def test_what_an_older_page_calls_supported_is_not_checked
     page(counts: nil)
-    found = Htmseek::Crew.pages.find("20260101-120000-abcdef")
+    found = office.pages.find("20260101-120000-abcdef")
 
     assert_equal [ 1, 0, 1 ], found[:answer][:counts].values_at(:stated, :supported, :unchecked)
     assert_empty Htmseek::Crew::Kept.sound(found[:answer])
@@ -158,26 +157,26 @@ class CrewDeskTest < Minitest::Test
 
   def test_keep_and_let_go
     page
-    send_json "/api/ask/pages/20260101-120000-abcdef/keep"
+    send_json at("/api/ask/pages/20260101-120000-abcdef/keep")
     assert_equal 1, answer["kept"]
-    send_json "/api/ask/pages/20260101-120000-abcdef/keep", keep: false
+    send_json at("/api/ask/pages/20260101-120000-abcdef/keep"), keep: false
     assert_nil answer["kept"]
     assert_equal [ 1 ], @shelf.gone
   end
 
   def test_only_what_held_up_can_be_kept
     page(verdict: "partly")
-    send_json "/api/ask/pages/20260101-120000-abcdef/keep"
+    send_json at("/api/ask/pages/20260101-120000-abcdef/keep")
     assert_equal 400, last_response.status
     page(state: "stopped")
-    send_json "/api/ask/pages/20260101-120000-abcdef/keep"
+    send_json at("/api/ask/pages/20260101-120000-abcdef/keep")
     assert_equal 400, last_response.status
     assert_empty @shelf.kept
   end
 
   def test_removing_a_kept_page_forgets_its_memory
     page(kept: 77)
-    delete "/api/ask/pages/20260101-120000-abcdef"
+    delete at("/api/ask/pages/20260101-120000-abcdef")
 
     assert_equal [ 77 ], @shelf.gone
   end
@@ -211,7 +210,7 @@ class CrewDeskTest < Minitest::Test
     log.record_network_run(run_id: "r", network_name: "atlas_crew", input: '"What helps?"', result: nil, **at)
     log.record_event(run_id: "r", event_type: "robot_run", robot_name: "writer", tool_name: nil, input: nil, output: nil, **at)
     log.record_event(run_id: "r", event_type: "tool_call", robot_name: "librarian", tool_name: "search_memory", input: '{"query":"x"}', output: "\"Found 2.\\nmore\"", **at)
-    run = Htmseek::Crew::RunLog.runs(log:, pages: [ { id: "p", run_id: "r", state: "answered", crew: [ { robot: "writer", tokens_in: 7, tokens_out: 3 } ] } ]).first
+    run = Htmseek::Crew::RunLog.runs("atlas_crew", log:, pages: [ { id: "p", run_id: "r", state: "answered", crew: [ { robot: "writer", tokens_in: 7, tokens_out: 3 } ] } ]).first
 
     assert_equal [ "p", "What helps?", "answered", 1000 ], run.values_at(:page, :question, :state, :ms)
     assert_equal [ [ "writer", 7, 3 ] ], run[:robots].map { it.values_at(:name, :tokens_in, :tokens_out) }
@@ -239,7 +238,7 @@ class KeptTest < Minitest::Test
     def enrich(_result, **) = raise("the model would make tags")
   end
 
-  def kept(durable) = Htmseek::Crew::Kept.new.tap { |kept| kept.define_singleton_method(:adapter) { |&block| block.call(durable) } }
+  def kept(durable) = Htmseek::Crew::Kept.new("atlas").tap { |kept| kept.define_singleton_method(:adapter) { |&block| block.call(durable) } }
 
   def claim(text, verdict, *cites) = { text:, verdict:, cites: }
 

@@ -39,15 +39,19 @@ class HtmseekExportTest < Minitest::Test
     refute graph.key?(:database), "the kept graph is not changed"
   end
 
+  def teardown = forget_shelves
+
   def test_the_view_gets_json
-    Htmseek::Dataset.stub(:current, HtmseekTestRows.dataset) { get "/api/graph" }
+    shelve(HtmseekTestRows.dataset)
+    get at("/api/graph")
 
     assert_predicate last_response, :ok?
     assert_equal %w[aliases clusters dates ids kinds labels layers membership types weights], JSON.parse(last_response.body).keys.sort
   end
 
   def test_the_page_is_a_download
-    Htmseek::Dataset.stub(:current, HtmseekTestRows.dataset) { get "/export/graph.html" }
+    shelve(HtmseekTestRows.dataset)
+    get at("/export/graph.html")
 
     assert_predicate last_response, :ok?
     assert_match(/\Aattachment; filename="pubmed_graph.html"/, last_response["content-disposition"])

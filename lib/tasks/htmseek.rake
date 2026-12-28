@@ -24,10 +24,17 @@ namespace :htmseek do
     puts "#{user.email_address} can sign in."
   end
 
-  desc "Take over the articles that are in the memory already, as part of a feed: NAME=... URL=..."
+  desc "Take the feeds and articles from before there were collections over into one. Can be done again. FROM=another/development.sqlite3"
   task adopt: :environment do
-    feed = Feed.find_or_initialize_by(url: ENV.fetch("URL"))
-    feed.update!(name: ENV.fetch("NAME"), next_check_at: feed.next_check_at || feed.interval_hours.hours.from_now)
-    puts "#{Article.adopt(HTM.db, feed)} articles taken over into #{feed.name}."
+    from   = ENV["FROM"].presence || ActiveRecord::Base.connection_db_config.database
+    before = Time.current
+    abort "The memory's tables are older than this: run bin/rails htmseek:database first." unless HTM.db.table_exists?(:htmseek_documents)
+    report = Htmseek::Pubmed::Adoption.new(Htmseek::Pubmed::OldTables.new(from)).call
+    moved  = Htmseek::Crew::Pages.move_into(Htmseek::Pubmed::Adoption::COLLECTION[:slug])
+    puts <<~DONE
+      From #{from} into #{HTM.db.get(Sequel.function(:current_database))}, in #{(Time.current - before).round(1)} s.
+      #{report}
+      Pages of the crew that were moved: #{moved}.
+    DONE
   end
 end

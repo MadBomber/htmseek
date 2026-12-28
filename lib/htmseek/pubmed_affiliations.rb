@@ -51,7 +51,7 @@ module PubmedAffiliations
   # @param mark [Hash] metadata that marks the articles
   # @return [Array<Hash>] :id and :pmid of the articles PubMed was not asked about yet
   def missing(mark, db = HTM.db)
-    db[:nodes].where(deleted_at: nil).where(Sequel.lit("metadata @> ?::jsonb", JSON.generate(mark)))
+    db[:nodes].where(deleted_at: nil, namespace: HTM::Namespace.home).where(Sequel.lit("metadata @> ?::jsonb", JSON.generate(mark)))
               .exclude(Sequel.function(:jsonb_exists, :metadata, KEY)).order(:id)
               .select(:id, Sequel.lit("metadata->>'pmid'").as(:pmid)).all
   end

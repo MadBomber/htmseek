@@ -20,8 +20,9 @@ class SourcesController < ApplicationController
   end
 
   def new
-    kind    = params[:kind] || Htmseek.registry.sources.first&.about&.kind
-    @source = Source.new(kind:, every_hours: 24) if Htmseek.registry.source(kind)
+    kinds   = Htmseek.registry.sources.map { it.about.kind }
+    kind    = params[:kind] || kinds.first
+    @source = Source.new(kind:, every_hours: 24) if kinds.include?(kind)
   end
 
   def edit = nil

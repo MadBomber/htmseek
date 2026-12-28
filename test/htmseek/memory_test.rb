@@ -21,7 +21,7 @@ end
 # The list of cases, with the cases a test puts there
 class HandmadeQueue < Htmseek::Caretakers::Queue
   def initialize(slug, *cases)
-    super(HTM::Robots.team_classes.transform_values { it.new(settings: Htmseek::Caretakers.settings) })
+    super(HTM::Robots.team_classes.transform_values { it.new(settings: Htmseek::Caretakers.settings) }, namespace: HTM::Namespace.home)
     @found[slug] = Found.none("ready").with(cases: cases.to_h { [ self.class.key(slug, it), it ] })
   end
 
@@ -39,15 +39,6 @@ class HtmseekCaretakersTest < Minitest::Test
     HTM.db.transaction(rollback: :always) { HTM.with_namespace(NAMESPACE) { yield } }
   rescue Sequel::DatabaseConnectionError => e
     skip "no database: #{e.message}"
-  ensure
-    forget_what_was_read
-  end
-
-  # What is read in here is of this namespace and of rows that are rolled back:
-  # no later test may be given it
-  def forget_what_was_read
-    Htmseek::Dataset.settle
-    Htmseek::Dataset.instance_variable_set(:@current, nil)
   end
 
   def with_world = around { make_world; yield }
@@ -67,13 +58,12 @@ class HtmseekCaretakersTest < Minitest::Test
 
   def proposals(slug, kase, *calls)
     @queue = HandmadeQueue.new(slug, kase)
-    dataset = HtmseekTestRows.dataset
     @robots = []
-    Htmseek::Caretakers::Proposals.new(queue: @queue, settings: Htmseek::Caretakers.settings, dataset: -> { dataset },
+    Htmseek::Caretakers::Proposals.new(queue: @queue, settings: Htmseek::Caretakers.settings,
                                      robots: ->(team, **, &_tell) { ScriptedRobot.new(team, calls).tap { @robots << it } })
   end
 
-  def ask(all, slug) = all.ask(slug, @queue.key(slug)) { |_name, _payload| nil }
+  def ask(all, slug) = all.ask(slug, @queue.key(slug), HtmseekTestRows.dataset) { |_name, _payload| nil }
 
   # Rows and checksum of every table
   def fingerprint(tables = HTM.db.tables.sort)
@@ -253,9 +243,9 @@ class HtmseekCaretakersTest < Minitest::Test
                                    entities: [], aliases: [], tags: [], links: [], mentions: [], taggings: [], relationships: [], robot_nodes: [])
       dataset = Htmseek::Dataset.new(rows)
       queue   = HandmadeQueue.new("consolidator", pair)
-      all     = Htmseek::Caretakers::Proposals.new(queue:, settings: Htmseek::Caretakers.settings, dataset: -> { dataset },
+      all     = Htmseek::Caretakers::Proposals.new(queue:, settings: Htmseek::Caretakers.settings,
                                                  robots: ->(team, **, &_) { ScriptedRobot.new(team, [ [ "merge_nodes", { keep_id: @memory[0], drop_ids: @memory[1].to_s } ] ]) })
-      proposal = all.ask("consolidator", queue.key("consolidator")) { |_name, _payload| nil }
+      proposal = all.ask("consolidator", queue.key("consolidator"), dataset) { |_name, _payload| nil }
 
       assert_equal(%w[article article], proposal[:sides].map { it[:kind] })
       HTM.db[:nodes].where(id: @memory[0]).update(content: "Balance is not improved.", content_hash: "n" * 64)
@@ -340,18 +330,18 @@ class HtmseekCaretakersTest < Minitest::Test
   def test_health_counts_the_articles_namespace_only
     with_world do
       before = health_counts
-      HTM.db[:tags].insert(namespace: Htmseek::NAMESPACE, name: "htmseek:test:one")
-      HTM.db[:entities].insert(namespace: Htmseek::NAMESPACE, name: "elsewhere", entity_type: "disease")
-      HTM.db[:recall_logs].insert(namespace: Htmseek::NAMESPACE, query: "elsewhere", strategy: "vector")
+      HTM.db[:tags].insert(namespace: "atlas", name: "htmseek:test:one")
+      HTM.db[:entities].insert(namespace: "atlas", name: "elsewhere", entity_type: "disease")
+      HTM.db[:recall_logs].insert(namespace: "atlas", query: "elsewhere", strategy: "vector")
 
       assert_equal before, health_counts
-      HTM.db[:tags].insert(namespace: HTM.config.namespace, name: "htmseek:test:one")
+      HTM.db[:tags].insert(namespace: NAMESPACE, name: "htmseek:test:one")
 
       assert_equal before.first + 1, health_counts.first
     end
   end
 
-  def health_counts = [ Htmseek::Health::Numbers.new.vocabulary[:own], Htmseek::Health::Life.timeline.to_json ]
+  def health_counts = [ Htmseek::Health::Numbers.new(spaces: [ NAMESPACE ]).vocabulary[:own], Htmseek::Health::Life.timeline(NAMESPACE).to_json ]
 
   # As Apply and Undo answer: the helper forgets what the searches keep
   def test_after_a_change_every_instance_searches_again
@@ -363,7 +353,7 @@ class HtmseekCaretakersTest < Minitest::Test
         HTM.db[:nodes].where(id: @memory[0]).update(deleted_at: Time.now)
 
         assert(look.call.all? { it.include?(@memory[0]) }, "nothing was cached, so this test shows nothing")
-        Api::MemoryController.new.send(:reread, nil)
+        Htmseek::Memory.forget_recalls
 
         assert(look.call.none? { it.include?(@memory[0]) })
       end
@@ -380,15 +370,16 @@ class HtmseekCaretakersTest < Minitest::Test
 
   def test_notes_are_forgotten_and_restored_in_their_own_namespace_only
     with_world do
-      note = HTM.db[:nodes].insert(namespace: Htmseek::NAMESPACE, content: "A note", content_hash: "x" * 64, epistemic_status: "inferred")
+      note = HTM.db[:nodes].insert(namespace: "atlas", content: "A note", content_hash: "x" * 64, epistemic_status: "inferred")
       gone = -> { !HTM.db[:nodes].where(id: note).get(:deleted_at).nil? }
-      Htmseek::Health::Notes.forget(note)
+      notes = Htmseek::Health::Notes.new("atlas")
+      notes.forget(note)
 
       assert gone.call
-      Htmseek::Health::Notes.restore(note)
+      notes.restore(note)
 
       refute gone.call
-      assert_raises(HTM::NotFoundError) { Htmseek::Health::Notes.forget(@memory.first) }
+      assert_raises(HTM::NotFoundError) { notes.forget(@memory.first) }
     end
   end
 end
@@ -402,7 +393,7 @@ class HtmseekCaretakersQueueTest < Minitest::Test
     def needs_robot?(row) = row.fetch(:need, true)
   end
 
-  def queue(slug, rows) = Queue.new({ slug => Finder.new(slug, rows) }).look.finish
+  def queue(slug, rows) = Queue.new({ slug => Finder.new(slug, rows) }, namespace: Htmseek::NOWHERE).look.finish
 
   def test_it_tells_cases_from_what_is_ticked_off
     status = queue("contradiction_detector", [ { node_id: 1 }, { node_id: 2, need: false } ]).status["contradiction_detector"]
@@ -431,7 +422,7 @@ class HtmseekCaretakersQueueTest < Minitest::Test
     broken = Finder.new("archivist", nil)
     level = HTM.logger.level
     HTM.logger.level = Logger::FATAL
-    status = Queue.new({ "archivist" => broken }).look.finish.status["archivist"]
+    status = Queue.new({ "archivist" => broken }, namespace: Htmseek::NOWHERE).look.finish.status["archivist"]
 
     assert_equal "failed", status[:state]
     refute_nil status[:error]
@@ -491,7 +482,7 @@ class HtmseekHealthTest < Minitest::Test
   def test_a_note_names_what_it_rests_on_and_not_its_question_twice
     row  = { id: 9, content: "Why?\n\nBecause.", metadata: { "question" => "Why?", "memory_ids" => [ 11 ], "article_ids" => [ 1, 999 ] }, epistemic_status: "inferred",
              confidence: 0.7, created_at: Time.now, deleted_at: nil }
-    note = Health::Notes.note(row, [], HtmseekTestRows.dataset)
+    note = Health::Notes.new("atlas").note(row, [], HtmseekTestRows.dataset)
 
     assert_equal [ "Because.", "inferred", false ], note.values_at(:text, :status, :forgotten)
     assert_equal([ [ "proposition", 11 ], [ "article", 1 ] ], note[:evidence].map { it.values_at(:kind, :id) })

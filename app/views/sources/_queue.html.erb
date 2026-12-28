@@ -9,7 +9,7 @@
   <% if !queue.running? %>
     <p>Start the jobs with <code>bin/jobs</code>, or everything with <code>bin/dev</code>. What waits is kept until then.</p>
   <% elsif (document = queue.working_on) %>
-    <p class="at-work"><%= link_to document.title, address_of(document), target: "_blank", rel: "noopener" %></p>
+    <p class="at-work"><%= link_to document.title, document.web_address, target: "_blank", rel: "noopener" %></p>
     <p class="quiet">Began <%= ago(document.started_at) %>.<% if queue.left %> The <%= pluralize(queue.importable, "document") %> after it will take about <%= distance_of_time_in_words(queue.left) %>.<% end %></p>
   <% elsif queue.state.held? && queue.importable.positive? %>
     <p><%= queue.state.trouble %></p>

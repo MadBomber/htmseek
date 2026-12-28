@@ -13,17 +13,9 @@ class HealthPinTest < Minitest::Test
   Notes   = Htmseek::Health::Notes
 
   # The memory's namespace is the test's own while it runs
-  def alone
-    was = HTM.config.namespace
-    in_memory do
-      HTM.config.namespace = @namespace
-      yield
-    end
-  ensure
-    HTM.config.namespace = was
-  end
+  def alone(&) = in_memory { HTM.with_namespace(@namespace, &) }
 
-  def numbers = Numbers.new(HTM.db)
+  def numbers = Numbers.new(HTM.db, spaces: [ @namespace ])
 
   def test_coverage_counts_articles_and_propositions_that_have_each_thing
     alone do
@@ -100,7 +92,7 @@ class HealthPinTest < Minitest::Test
     alone do
       insert_node("a", epistemic_status: "asserted", created_at: Time.at(1_000_000_000))
       insert(:tags, name: "t-#{@namespace}", namespace: @namespace, created_at: Time.at(1_000_000_000))
-      found = Life.timeline(HTM.db)
+      found = Life.timeline(@namespace, HTM.db)
       mine  = found[:lanes].to_h { [ it[:kind], it ] }
 
       assert_equal({ kind: "article", name: "Articles", total: 1, bins: [ { at: 999_999_900, count: 1 } ] }, mine["article"])
@@ -147,7 +139,7 @@ class HealthPinTest < Minitest::Test
   def test_a_note_says_what_it_rests_on
     row = { id: 5, content: "Why?\n\nBecause.", epistemic_status: "inferred", confidence: 0.8765, created_at: Time.at(0).utc, deleted_at: nil,
             metadata: { "question" => "Why?", "reasoning" => "r", "page" => "p", "memory_ids" => [ 11, "x" ], "evidence" => "1", "article_ids" => [ 1 ] } }
-    note = Notes.note(row, [ 11 ], data)
+    note = Notes.new("atlas").note(row, [ 11 ], data)
 
     assert_equal [ "Because.", "Why?", "r", "p", 0.88, false ], note.values_at(:text, :question, :why, :page, :confidence, :forgotten)
     assert_equal [ 11, 1 ], note[:evidence].map { it[:id] }
@@ -156,11 +148,11 @@ class HealthPinTest < Minitest::Test
 
   def test_the_notes_are_those_of_htmseek_newest_first_forgotten_ones_too
     in_memory do
-      old = insert_node("old", namespace: Htmseek::NAMESPACE, created_at: Time.now + 10, epistemic_status: "inferred", deleted_at: Time.now)
-      new = insert_node("new", namespace: Htmseek::NAMESPACE, created_at: Time.now + 20, epistemic_status: "inferred")
+      old = insert_node("old", namespace: "atlas", created_at: Time.now + 10, epistemic_status: "inferred", deleted_at: Time.now)
+      new = insert_node("new", namespace: "atlas", created_at: Time.now + 20, epistemic_status: "inferred")
       about = insert_node("about")
       insert(:node_links, from_node_id: new, to_node_id: about, kind: "derived_from")
-      found = Notes.all(data, HTM.db).select { [ old, new ].include?(it[:id]) }
+      found = Notes.new("atlas").all(data, HTM.db).select { [ old, new ].include?(it[:id]) }
 
       assert_equal [ new, old ], found.map { it[:id] }
       assert_equal [ false, true ], found.map { it[:forgotten] }
@@ -177,8 +169,8 @@ class HealthPinTest < Minitest::Test
       block.call(htm)
     end
 
-    Htmseek::Memory.stub(:with, with) { [ Notes.forget(3), Notes.restore(3) ] }
+    Htmseek::Memory.stub(:with, with) { [ Notes.new("atlas").forget(3), Notes.new("atlas").restore(3) ] }
 
-    assert_equal [ Htmseek::NAMESPACE, [ :forget, 3 ], Htmseek::NAMESPACE, [ :restore, 3 ] ], asked
+    assert_equal [ "atlas", [ :forget, 3 ], "atlas", [ :restore, 3 ] ], asked
   end
 end

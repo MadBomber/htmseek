@@ -27,10 +27,13 @@ module Htmseek
       # @raise [Refused, Busy]
       def ask(question, data:, after: nil)
         question = Crew.askable(question)
-        Crew.start(crew) do
+        Crew.start do
           run = Run.new(question, data:, crew:, model: Crew.model, library: Library.new(data, kept:), parent: after && pages.find(after),
                                   finished: ->(page) { finished(page, run) })
         end
+      rescue Busy => e
+        mine = current&.question
+        raise e, mine ? "The crew is still working on “#{mine}”. Wait for it, or stop it first." : e.message
       end
 
       # @param limit [Integer]

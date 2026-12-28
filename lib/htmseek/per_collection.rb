@@ -29,4 +29,17 @@ module Htmseek
     # Forgets all of it
     def clear = @guard.synchronize { @kept.clear }
   end
+
+  # Things that are worked out once, each under a name
+  class Once
+    def initialize
+      @kept  = {}
+      @guard = Monitor.new
+    end
+
+    # @param name [Symbol]
+    # @yieldreturn [Object] what is given from now on
+    # @return [Object]
+    def keep(name) = @guard.synchronize { @kept[name] ||= yield }
+  end
 end

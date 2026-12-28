@@ -28,6 +28,10 @@ module Htmseek
       lock.synchronize { yield(@instances[key] ||= HTM.new(robot_name:, namespace:)) }
     end
 
+    # Forgets every instance: each has a robot in the database, and that is gone
+    # when a test takes back what it wrote
+    def reset! = @guard.synchronize { @instances.clear }
+
     # Makes every instance search again. Each keeps the results of its recalls
     # for some minutes and does not notice what another one changed.
     #
