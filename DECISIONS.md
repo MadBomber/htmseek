@@ -244,3 +244,20 @@ The first empty query after a change stays at about 1 second. It is one question
 - **"Only these" in the drawer takes up to 100 documents**; with more there is no button.
 - **The web server and the jobs note their time zones in `storage`** and warn in the log when they differ.
 - **The numbers of documents under Collections and Sources lead to the search.** That of a source includes documents that still wait or failed, and both of two with the same text, so the search may find fewer.
+
+## Step 6.2, step 0
+
+The names that the plugins get in step 6.2, declared before anything acts on them. All have a default, so no plugin has to change.
+
+- **`Skip` is an ordinary error, and its message is the reason.** Raised without one it says "there is nothing here to keep".
+- **`UNCHANGED` is the symbol `:unchanged`**, as an enricher says `:later`.
+- **`Attached#known` is a Hash: key => `KnownEntry`** (`stamp`, `note`, `asked_at`, `gone`). Not `Known`, as that is what a reading calls a document of the whole collection.
+- **A note is measured as JSON, 2048 bytes at most.** It has to come back from JSON as it was, so a Hash has String keys.
+- **Notes and doubts are checked by the contract of a source**, not when they are made: `Entry#problems` and `Document#problems` say what is wrong. They come with every reading, not with the registration, and an error in `list` would lose the whole listing. Whoever stores them has to ask for the problems.
+- **`shortest` is any number of hours above 0**, also a Rational. That `every` is below it is not refused: nothing has read `every` until now, and the made-up shelf says 1. Whoever wires both takes the longer.
+- **An open vocabulary needs a prefix that can begin a tag of HTM**: lower case letters, digits and `-`, in parts joined by `:`. The prefix of a closed one is not looked at, as before.
+- **A facet may have both `ids` and `means`.** Which one is asked is for the step that wires them.
+- **`lacks` is reserved for everybody, the core included.** When the core declares its own facet of that name, `Registry::PluginCheck` has to let it.
+- **The page's manifest leaves `open` out**, so that what the scripts get is as it was.
+- **`allow_intranet` is marked `wired: false`**, so the Settings page says "not in use yet". That page is for administrators only, and no source can have a value of its own.
+- **The queue `readings` has two threads** which do nothing until the readings are put there. An installation with a `config/queue.yml` of its own needs that worker from then on.
