@@ -6,9 +6,9 @@ Rails.application.routes.draw do
 
   # The same for all collections
   resource :session, only: %i[new create destroy]
-  resources :collections, only: %i[index new create]
-  get "plugins"    => "plugins#index", as: :plugins
-  get "jobs"       => "jobs#index", as: :jobs
+  draw :collections
+  draw :plugins
+  draw :jobs
   get "themes.css" => "themes#show", format: false
   draw :settings
 
