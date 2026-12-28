@@ -1,43 +1,53 @@
-// Search by who wrote an article or where its authors work: #/search?who=crnic
-// and &name=Ann Lee for one of the authors found.
-import { get } from '../api.js';
-import { focus, select, state } from '../bus.js';
-import { capital, count, h, mark, plural, segmented, thing } from '../ui.js';
-import { entityThing, list, typeColor } from '../drawer/parts.js';
+// Search by who wrote an article or where its authors work:
+// #/search?in=authors.people&q=crnic, and &name=Ann Lee for one of the authors found.
+import { focus, on, select, state } from '/js/bus.js';
+import { capital, count, h, mark, plural, thing } from '/js/ui.js';
+import { entityThing, list, typeColor } from '/js/drawer/parts.js';
+import { panelAddress } from '/js/search/panels.js';
 
-export const whoAddress = (who, name) => `#/search?${new URLSearchParams(name ? { who, name } : { who })}`;
+export const whoAddress = (who, name) => panelAddress('authors.people', who, name ? { name } : {});
 
-const EXAMPLES = [['An author', 'Ptomey'], ['A surname with initials', 'Espinosa JM'], ['An institute', 'Crnic'], ['A university', 'University of Kansas']];
+const left = new Map(); // element => what stops it
 
-/** The switch between the two ways to search. typed() gives the words to take along. */
-export const switcher = (now, typed) => segmented({ what: 'What articles say', who: 'Author or institution' }, now, to => {
-  if (to !== now) location.hash = to === 'who' ? whoAddress(typed()) : `#/search?${new URLSearchParams({ q: typed() })}`;
-}, 'What to search by');
+function style() {
+  if (document.getElementById('style-authors')) return;
+  document.head.append(Object.assign(document.createElement('link'), { id: 'style-authors', rel: 'stylesheet', href: '/plugins/authors/people.css' }));
+}
 
-export async function mount(root, ctx) {
-  const who = (ctx.params.get('who') || '').trim(), name = ctx.params.get('name');
-  const input = h('input.field.question', { type: 'search', name: 'who', value: who, placeholder: 'An author’s name, an institute, a university, a city', 'aria-label': 'Author or institution', autocomplete: 'off', maxLength: 200 });
+export async function mount(element, { api, item }) {
+  style();
+  const who = item.q, name = item.params.name, asked = new AbortController();
+  const input = h('input.field.question', { type: 'search', name: 'q', value: who, placeholder: 'An author’s name, an institute, a university, a city', 'aria-label': 'Author or institution', autocomplete: 'off', maxLength: 200 });
   const answer = h('div.who', { 'aria-live': 'polite' });
-  root.append(h('div.page', h('header', h('h1', 'Search'), h('p', 'Find articles by who wrote them, or where the authors work, and see what they are about.')),
-    switcher('who', () => input.value.trim()),
+  element.replaceChildren(h('p.quiet', 'Find articles by who wrote them, or where the authors work, and see what they are about.'),
     h('form.ask', { role: 'search', onsubmit: event => { event.preventDefault(); const typed = input.value.trim(); if (typed) location.hash = whoAddress(typed); } },
       h('div.line', input, h('button.btn.primary', { type: 'submit' }, 'Search'))),
-    answer));
-  if (!who) { answer.replaceWith(examples()); input.focus({ preventScroll: true }); return; }
+    answer);
+  const paint = () => answer.querySelectorAll('.found-article').forEach(row => row.toggleAttribute('data-open', state.selection?.kind === 'article' && state.selection.id === Number(row.dataset.id)));
+  const silent = on('selection', paint);
+  left.set(element, () => { asked.abort(); silent(); });
+  if (!who) { answer.append(h('p.quiet', 'A surname with initials will do, or one telling word of an institution.')); input.focus({ preventScroll: true }); return; }
 
   answer.append(h('div.wait', h('i'), h('i')));
   try {
-    show(answer, who, await get(`/api/authors?${new URLSearchParams(name ? { q: who, name } : { q: who })}`, { signal: ctx.signal }));
-    const paint = () => answer.querySelectorAll('.found-article').forEach(row => row.toggleAttribute('data-open', state.selection?.kind === 'article' && state.selection.id === Number(row.dataset.id)));
-    ctx.on('selection', paint);
+    show(answer, who, await api(`/api/x/authors?${new URLSearchParams(name ? { q: who, name } : { q: who })}`, { signal: asked.signal }));
     paint();
   } catch (error) {
     if (error.name !== 'AbortError') answer.replaceChildren(h('div.empty', { role: 'alert' }, h('p', error.message)));
   }
 }
 
-const examples = () => h('section.suggest', h('h2', 'Try one of these'), h('ul', EXAMPLES.map(([what, who]) =>
-  h('li', h('button', { type: 'button', onclick: () => { location.hash = whoAddress(who); } }, h('strong', who), h('span', what))))));
+export function unmount(element) {
+  left.get(element)?.();
+  left.delete(element);
+}
+
+/** For the search by text: whether an author or an institution is called that */
+export async function hint(q, { api }) {
+  if (q.length > 200) return null;
+  const { articles } = await api(`/api/x/authors/count?${new URLSearchParams({ q })}`);
+  return articles > 0 ? `${plural(articles, 'article')} by an author or institution called “${q}”` : null;
+}
 
 function show(el, who, found) {
   if (!found.shown) {
@@ -70,9 +80,9 @@ function details(it, who) {
     h('div.sides',
       h('div', part(author ? 'Interests' : 'What is studied there', interests(it.interests, ids.length)),
         !author && part(`Authors there (${count(it.authors.length)})`, list(it.authors, one => h('div.row', h('a', { href: whoAddress(one.name) }, one.name), h('small.num', plural(one.articles, 'article'))), { first: 10, className: 'rows', what: 'authors' })),
-        part(author ? 'Works at' : 'As the authors wrote it', it.places.length ? list(it.places, place => place, { first: 3, className: 'places' }) : h('p.quiet', 'PubMed does not say.'))),
+        part(author ? 'Works at' : 'As the authors wrote it', it.places.length ? list(it.places, place => place, { first: 3, className: 'places' }) : h('p.quiet', 'Its sources do not say.'))),
       h('div', part(`Articles (${count(ids.length)})`, list(it.articles, article =>
-        h('button.found-article', { type: 'button', 'data-id': article.id, onclick: () => select('article', article.id) }, mark('article'), h('span', article.name), h('small', [article.journal, article.year].filter(Boolean).join(', '))), { first: 10, className: 'articles', what: 'articles' })))));
+        h('button.found-article', { type: 'button', 'data-id': article.id, onclick: () => select('article', article.id) }, mark('article'), h('span', article.name), h('small', [article.venue, article.year].filter(Boolean).join(', '))), { first: 10, className: 'articles', what: 'articles' })))));
 }
 
 const part = (title, ...content) => h('section.piece', h('h3', title), content);
@@ -84,6 +94,6 @@ function interests({ topics, entities, tags }, all) {
   return [
     block('Topics', topics, row(one => thing('topic', one.id, capital(one.name)), () => 'var(--ink-2)')),
     block('Named in the articles', entities, row(entityThing, one => typeColor(one.type))),
-    block('MeSH headings', tags, row(one => thing('tag', one.id, capital(one.name)), () => 'var(--tag)'))
+    block('Filed under', tags, row(one => thing('tag', one.id, capital(one.name)), () => 'var(--tag)'))
   ];
 }

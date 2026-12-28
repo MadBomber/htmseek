@@ -44,7 +44,7 @@ function sideOf(side, text, letter) {
   } }, 'Show all');
   const named = ['tag', 'entity'].includes(side.kind);
   return h('div.side', { 'data-id': side.id },
-    h('div.head', letter && h('b.letter', letter), thing(side.kind, side.id, named ? side.facts[0] : side.name, colour(side))),
+    h('div.head', letter && h('b.letter', letter), thing(side.kind, side.kind === 'article' ? side.article_ids[0] : side.id, named ? side.facts[0] : side.name, colour(side))),
     body, open,
     side.also?.length ? h('p.also', `Also called ${side.also.slice(0, 4).join(', ')}`) : null,
     h('p.facts', (named ? side.facts.slice(1) : side.facts).join(' · ')),

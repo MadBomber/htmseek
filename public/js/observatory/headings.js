@@ -1,15 +1,16 @@
-// The MeSH headings as an icicle: each column is a level, and a click on a
+// The terms of the vocabularies as an icicle: each column is a level, and a click on a
 // heading fills the chart with what is below it. Full Vega.
 import { h, thing } from '../ui.js';
 import { select } from '../bus.js';
 import { RAMP } from '../charts.js';
+import { sole, some, termsOf } from '../vocabularies.js';
 import { VEGA, INK, DARK_INK, DIM, lighten, light, count, plural, capital, list } from './parts.js';
 
 const HIGH = 580, SHADES = RAMP.slice(0, 6);
 const columns = width => width < 560 ? 2 : width < 900 ? 3 : 4;
 let at = 'all'; // the heading that fills the chart; kept when the chart is drawn again
 
-const rows = ({ mesh }) => ({ nodes: mesh.filter(n => n.depth).map(n => ({ ...n, count: n.articles.length })) });
+const rows = ({ headings }) => ({ nodes: headings.filter(n => n.depth).map(n => ({ ...n, count: n.articles.length })) });
 const goal = (nodes, id) => { const node = nodes.get(id) || nodes.get('all'); return { d0: node.depth, y0: node.from, y1: node.to }; };
 
 /** Moves the chart to a heading. */
@@ -28,17 +29,18 @@ function travel(view, nodes, id, signal) {
 }
 
 export default {
-  name: 'mesh', index: 'MeSH headings', source: 'charts',
+  name: 'headings', index: sole ? termsOf(sole) : 'Headings', source: 'charts',
   title: 'Under which headings are the articles filed?',
   about: 'Columns go from general to specific. The number and the brightness are the articles filed under a heading or anything below it, each counted once. An article has several headings, so what is below adds up to more than what is above; a heading’s height is only its share among those beside it. Select a heading to look inside.',
-  empty: ({ mesh }) => mesh.length < 2,
-  says({ mesh }) {
-    const all = mesh[0], top = mesh.filter(n => n.depth === 1).toSorted((a, b) => b.articles.length - a.articles.length);
-    const own = mesh.filter(n => n.tag).length;
+  empty: ({ headings }) => headings.length < 2,
+  none: () => some ? 'None of these articles is filed under a heading yet.' : 'The articles here are not filed under the headings of a vocabulary.',
+  says({ headings }) {
+    const all = headings[0], top = headings.filter(n => n.depth === 1).toSorted((a, b) => b.articles.length - a.articles.length);
+    const own = headings.filter(n => n.tag).length;
     return [`The ${count(all.articles.length)} articles use ${count(own)} headings. ${capital(list(top.slice(0, 3).map(n => `${n.name.toLowerCase()} (${n.articles.length})`)))} hold the most articles.`];
   },
   controls(data, { redraw, chart }) {
-    const nodes = new Map(data.mesh.map(n => [n.id, n]));
+    const nodes = new Map(data.headings.map(n => [n.id, n]));
     if (!nodes.has(at)) at = 'all';
     const bar = h('nav.crumbs', { 'aria-label': 'Place in the headings' });
     const paint = () => {
@@ -54,7 +56,7 @@ export default {
     return bar;
   },
   spec({ data, width }) {
-    const shown = columns(width), { nodes } = rows(data), all = new Map(data.mesh.map(n => [n.id, n])), to = goal(all, at);
+    const shown = columns(width), { nodes } = rows(data), all = new Map(data.headings.map(n => [n.id, n])), to = goal(all, at);
     const y = field => `(datum.${field} - y0) / (y1 - y0) * height`;
     const x = '(datum.depth - 1 - d0) * column';
     const ink = 'datum.on && datum.count >= 15';
@@ -90,6 +92,6 @@ export default {
     if (d.children) this.go(d.id);
     else if (d.tag) { select('tag', d.tag); light(d.articles, d.name); }
   },
-  table: ({ mesh }) => ({ head: ['Level', 'Heading', 'Articles'], rows: mesh.filter(n => n.depth && n.articles.length > 1)
+  table: ({ headings }) => ({ head: ['Level', 'Heading', 'Articles'], rows: headings.filter(n => n.depth && n.articles.length > 1)
     .map(n => [n.depth, n.tag ? thing('tag', n.tag, n.name) : n.name, n.articles.length]), note: 'Headings with at least two articles, each below the one it belongs to.' })
 };

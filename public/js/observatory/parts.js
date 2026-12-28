@@ -8,10 +8,11 @@ import { state, focus, select } from '../bus.js';
 import { count, plural } from '../ui.js';
 
 export const VEGA = 'https://vega.github.io/schema/vega/v6.json';
-export const INK = '#e9eef6', INK2 = '#a3b1c6', FIELD = '#070b13', LINE = '#24324a', ARTICLE = '#338ced', GREY = '#8a97ab';
+// Colours of the theme by name, which draw() puts in: see charts.js
+export const INK = 'var(--ink)', INK2 = 'var(--ink-2)', FIELD = 'var(--field)', ARTICLE = 'var(--document)', GREY = 'var(--proposition)', SPAN = 'var(--line-strong)';
 export const DIM = .16;
 // On the light end of the ramp text is dark
-export const DARK_INK = '#070b13';
+export const DARK_INK = FIELD;
 
 export function lighten(rows) {
   const lit = state.focus?.ids;

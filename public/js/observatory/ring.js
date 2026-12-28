@@ -4,7 +4,7 @@ import { h, thing, ENTITY_TYPES, typeName } from '../ui.js';
 import { VEGA, INK, INK2, DIM, lighten, light, open, fit, capital, count, plural, list } from './parts.js';
 
 const TYPES = Object.keys(ENTITY_TYPES);
-const color = type => ENTITY_TYPES[type] || '#8a97ab';
+const color = type => ENTITY_TYPES[type] || 'var(--proposition)';
 
 const measures = width => { const room = width < 560 ? 92 : 196, size = Math.min(width, 860); return { room, size, radius: size / 2 - room }; };
 
@@ -80,7 +80,7 @@ export default {
             enter: { interpolate: { value: 'bundle' }, tension: { value: .88 }, x: { field: 'x' }, y: { field: 'y' }, cursor: { value: 'pointer' }, strokeCap: { value: 'round' },
               tooltip: { signal: "{title: parent.one + ' and ' + parent.other, 'Articles naming both': parent.count}" } },
             update: { strokeWidth: { signal: "scale('thick', parent.count)" },
-              stroke: [{ test: 'active === parent.a || active === parent.b', value: '#cce3fd' }, { value: '#84b9f3' }],
+              stroke: [{ test: 'active === parent.a || active === parent.b', value: 'var(--ramp-7)' }, { value: 'var(--ramp-6)' }],
               strokeOpacity: [{ test: 'active !== null', signal: '(active === parent.a || active === parent.b) ? 1 : .07' }, { test: 'parent.on', value: .5 }, { value: .07 }] },
             hover: { stroke: { value: INK }, strokeOpacity: { value: 1 } } } }] },
         { type: 'arc', from: { data: 'arcs' }, encode: { enter: { x: { signal: 'cx' }, y: { signal: 'cy' }, startAngle: { field: 'from' }, endAngle: { field: 'to' }, innerRadius: { value: radius + 3 }, outerRadius: { value: radius + 7 },

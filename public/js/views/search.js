@@ -1,10 +1,11 @@
 // Search: one question, HTM's three ways to look, side by side. Words are on
 // the left, meaning on the right, and the hybrid search that joins them is
 // between, so the lines run towards what they become.
-import { get, events } from '../api.js';
+import { get, events, manifest } from '../api.js';
 import { focus, select, state } from '../bus.js';
 import { h, s, mark, count, day, plural, typeName } from '../ui.js';
-import { mount as mountPeople, switcher, whoAddress } from '../search/people.js';
+import { sole } from '../vocabularies.js';
+import { hints, mount as mountPanel, switcher } from '../search/panels.js';
 
 export const title = 'Search';
 
@@ -18,13 +19,8 @@ const SOURCES = {
   fulltext: { name: 'words', color: 'var(--c4)' }, vector: { name: 'meaning', color: 'var(--c7)' }, tags: { name: 'tags', color: 'var(--tag)' },
   entities: { name: 'entities', color: 'var(--entity)' }, relationships: { name: 'links', color: 'var(--c5)' }
 };
-const EXAMPLES = [
-  ['obstructive sleep apnea in children', 'Words and meaning agree on most of it.'],
-  ['does exercise help people think more clearly', 'No memory has all of these words, so meaning has to help.'],
-  ['myeloid leukemia of Down syndrome', 'Words find whole articles, meaning finds single sentences.'],
-  ['caregivers under stress', 'Each puts something else first.'],
-  ['muscle strength in the last 5 years', 'HTM reads the years from the question.', { timeframe: 'auto' }]
-];
+// Searches that suit the collection's domain, if it has any
+const EXAMPLES = manifest.wording?.examples ?? [];
 const FILTERS = ['scope', 'timeframe', 'now', 'entity', 'entity_type', 'branch', 'branch_mode', 'status', 'min_confidence', 'rerank', 'limit'];
 const NARROW = 700;
 const place = rank => `${rank}${rank % 100 > 10 && rank % 100 < 14 ? 'th' : { 1: 'st', 2: 'nd', 3: 'rd' }[rank % 10] || 'th'}`;
@@ -38,17 +34,17 @@ const written = (name, value) => name === 'timeframe' && value === 'auto' ? FROM
 let last = null; // the last answer, so that coming back to it does not ask HTM again
 
 export async function mount(root, ctx) {
-  if (ctx.params.has('who')) return mountPeople(root, ctx);
+  if (ctx.params.has('in')) return mountPanel(root, ctx);
   const asked = Object.fromEntries([...ctx.params].filter(([, value]) => value));
   const board = h('div.board'), plan = h('div.plan', { 'aria-live': 'polite' });
   const form = searchForm(asked, ask);
   let stop = null, wires = null;
-  root.append(h('div.page', h('header', h('h1', 'Search'), h('p', 'One question to the memory (HTM), looked up by words, by meaning, and by both together.')), switcher('what', () => form.input.value.trim()), form.element, plan, board));
+  root.append(h('div.page', h('header', h('h1', 'Search'), h('p', 'One question to the memory (HTM), looked up by words, by meaning, and by both together.')), switcher(null, () => form.input.value.trim()) ?? '', form.element, plan, board));
   ctx.after(() => { stop?.abort(); wires?.stop(); });
   ctx.on('selection', () => markSelected(board));
   get('/api/search/choices', { keep: true }).then(form.offer, () => {});
 
-  if (asked.q) ask(asked, { again: false, entry: 'replaceState' }); else { board.replaceWith(suggestions(example => { form.set(example); ask(example); })); form.input.focus({ preventScroll: true }); }
+  if (asked.q) ask(asked, { again: false, entry: 'replaceState' }); else { if (EXAMPLES.length) board.replaceWith(suggestions(example => { form.set(example); ask(example); })); form.input.focus({ preventScroll: true }); }
 
   // again: false takes the last answer when it was to the same question
   async function ask(request, { again = true, entry = 'pushState' } = {}) {
@@ -57,13 +53,15 @@ export async function mount(root, ctx) {
     const mine = stop = new AbortController(), key = address(request);
     if (location.hash !== key) history[entry](null, '', key);
     root.querySelector('.suggest')?.replaceWith(board);
-    const answer = !again && last?.key === key ? last : { key, request, plan: null, columns: {}, done: false };
+    const answer = !again && last?.key === key ? last : { key, request, plan: null, columns: {}, hints: [], done: false };
     const drawn = columns(board, answer);
     wires = connect(board);
     form.busy(true);
     try {
       if (!answer.done) {
         plan.replaceChildren();
+        // What the other ways to search know of it comes when it comes
+        hints(request.q).then(found => { answer.hints = found; if (mine === stop && answer.plan) showPlan(plan, answer); });
         await events('/api/search', request, (name, payload) => {
           if (mine !== stop) return;
           if (name === 'plan') { answer.plan = payload; showPlan(plan, answer); }
@@ -110,7 +108,7 @@ function searchForm(asked, ask) {
       write('timeframe', 'When', { list: 'search-times', placeholder: 'Any time', title: 'Such as “last year”, “2024-01-01..2024-06-30”, or “from the question” to have HTM find it there' }),
       write('entity', 'Mentions', { list: 'search-entities', placeholder: 'Any entity' }),
       pick('entity_type', 'Mentions any', [['', 'No matter']]),
-      h('div.branch', pick('branch', 'MeSH branch', [['', 'All of the tree']]), h('label.mode', h('span.sr', 'What the branch does'), h('select.field', { name: 'branch_mode' }, option('', 'only it'), option('prefer', 'prefer it'))))),
+      h('div.branch', pick('branch', `${sole?.title ?? 'Tag'} branch`, [['', 'All of the tree']]), h('label.mode', h('span.sr', 'What the branch does'), h('select.field', { name: 'branch_mode' }, option('', 'only it'), option('prefer', 'prefer it'))))),
     names, times, more);
   const fields = FILTERS.map(name => element.elements.namedItem(name));
   // datalist is read-only as a property, so h() does not set it
@@ -145,24 +143,27 @@ function searchForm(asked, ask) {
       const rerank = element.elements.namedItem('rerank');
       rerank.options[0].text = `As configured (${choices.rerank.on ? 'yes' : 'no'})`;
       rerank.after(h('small', choices.rerank.scorer ? 'A model scores the best again.' : `By age and repetition, up to ${Math.round(choices.rerank.bound * 100)}%. Shows an article and its propositions once.`));
+      element.querySelector('.branch').hidden = !choices.branches.length && !now.branch;
       paint();
     }
   };
 }
 
-const suggestions = choose => h('section.suggest', h('h2', 'Try one of these'), h('ul', EXAMPLES.map(([q, why, more]) =>
-  h('li', h('button', { type: 'button', onclick: () => choose({ q, ...more }) }, h('strong', q), h('span', why))))));
+const suggestions = choose => h('section.suggest', h('h2', 'Try one of these'), h('ul', EXAMPLES.map(q => h('li', h('button', { type: 'button', onclick: () => choose({ q }) }, h('strong', q))))));
 
 // ── what was asked and found ──
-function showPlan(el, { plan, columns: got }) {
+/** Tells a result from the others: articles and memories are numbered each by themselves. */
+const keyOf = one => `${one.kind}:${one.id}`;
+
+function showPlan(el, { plan, columns: got, hints: known }) {
   const all = Object.values(got).flatMap(column => column.found), articles = [...new Set(all.map(one => one.article_id))];
-  const both = got.fulltext && got.vector && !got.fulltext.error && !got.vector.error ? got.fulltext.found.filter(one => got.vector.found.some(other => other.id === one.id)).length : null;
+  const both = got.fulltext && got.vector && !got.fulltext.error && !got.vector.error ? got.fulltext.found.filter(one => got.vector.found.some(other => keyOf(other) === keyOf(one))).length : null;
   const span = plan.from && `${day(plan.from)} to ${day(plan.to)}`;
   const label = `search “${plan.query}”`;
   el.replaceChildren(
-    h('p', plan.by_name > 0 && [h('a', { href: whoAddress(plan.query) }, `${plural(plan.by_name, 'article')} by an author or institution called “${plan.query}”`), '. '], span && [plan.searched !== plan.query ? ['HTM searched for ', h('strong', plan.searched), ' from '] : 'From ', h('strong', span), '. '],
+    h('p', known.map(({ href, text }) => [h('a', { href }, text), '. ']), span && [plan.searched !== plan.query ? ['HTM searched for ', h('strong', plan.searched), ' from '] : 'From ', h('strong', span), '. '],
       plan.unknown_entity && [h('strong', `No entity here is called “${plan.unknown_entity}”`), ', so nothing can match. '],
-      both != null && all.length > 0 && (both ? `Words and meaning share ${plural(both, 'memory', 'memories')} of their first ${plan.limit}. ` : `Words and meaning have none of their first ${plan.limit} in common. `),
+      both != null && all.length > 0 && (both ? `Words and meaning share ${plural(both, 'result')} of their first ${plan.limit}. ` : `Words and meaning have none of their first ${plan.limit} in common. `),
       plan.narrowed && 'HTM has no filter for tags, so the first 100 are read and those outside the branch are left out. ',
       plan.relevance && 'With a preferred branch HTM orders by relevance (meaning, tags, age and use). The hybrid search then starts from the same memories as meaning and joins nothing.'),
     h('div.do', articles.length > 0 && [
@@ -211,23 +212,24 @@ function result(one, rank, strategy, top) {
     : strategy === 'vector' ? [meter(one.searches.vector?.score, SOURCES.vector.color), h('span', `${(one.searches.vector?.score ?? 0).toFixed(2)} alike`)]
     : one.match === 'trigram' ? [h('span', 'spelled alike')] : [meter(strength(one, strategy) / top, SOURCES.fulltext.color), h('span', 'has every word')];
   const also = one.stands_for.length;
-  return h('button.result', { type: 'button', 'data-id': one.id, 'data-kind': one.kind, 'data-article': one.article_id, 'data-stands': one.stands_for.join(' '), onclick: () => select(one.kind, one.id) },
+  return h('button.result', { type: 'button', 'data-key': keyOf(one), 'data-article': one.article_id, 'data-stands': one.stands_for.map(keyOf).join(' '), onclick: () => select(one.kind, one.id) },
     h('span.rank.num', rank),
     mark(one.kind),
     h('span.text', one.text),
+    one.passage && h('span.passage', one.passage),
     strategy === 'hybrid' && one.points != null && h('span.fused', { title: `${one.points} points${one.adjusted ? `, then ${one.adjusted > 0 ? '+' : ''}${one.adjusted}% for age and repetition` : ''}` },
       h('span.stack', { style: { width: `${one.points / top * 100}%` } }, sources.map(([name, by]) => h('i', { style: { 'flex-grow': by.points, background: SOURCES[name]?.color } })))),
-    h('span.foot', h('span.score', why || sources.map(([name, by]) => h('span.place', { title: `${place(by.rank)} by ${SOURCES[name]?.name}, ${by.points} points` }, h('i', { style: { background: SOURCES[name]?.color } }), h('span.sr', `${SOURCES[name]?.name} `), place(by.rank)))), h('span.from', { title: also > 0 && `Stands for ${plural(also, 'more memory', 'more memories')} of the same article` }, h('span.journal', one.journal), h('span', one.year, also > 0 && `, +${count(also)}`))));
+    h('span.foot', h('span.score', why || sources.map(([name, by]) => h('span.place', { title: `${place(by.rank)} by ${SOURCES[name]?.name}, ${by.points} points` }, h('i', { style: { background: SOURCES[name]?.color } }), h('span.sr', `${SOURCES[name]?.name} `), place(by.rank)))), h('span.from', { title: also > 0 && `Stands for ${plural(also, 'more result')} of the same article` }, h('span.venue', one.venue), h('span', one.year, also > 0 && `, +${count(also)}`))));
 }
 const meter = (part, color) => h('span.meter', h('i', { style: { width: `${Math.max(0, Math.min(1, part || 0)) * 100}%`, background: color } }));
 
 function markSelected(board) {
   const now = state.selection;
-  for (const one of board.querySelectorAll('.result')) one.toggleAttribute('data-open', Boolean(now) && now.kind === one.dataset.kind && now.id === Number(one.dataset.id));
+  for (const one of board.querySelectorAll('.result')) one.toggleAttribute('data-open', Boolean(now) && one.dataset.key === keyOf(now));
 }
 
 // ── the lines between the columns ──
-/** From each memory on the sides to where the hybrid search put it; dashed when it stands there within its article's place. */
+/** From each result on the sides to where the hybrid search put it; dashed when it stands there within its article's place. */
 function connect(board) {
   const svg = s('svg', { class: 'wires', 'aria-hidden': 'true' });
   let known = new Set(), frame = 0;
@@ -240,13 +242,13 @@ function connect(board) {
     const next = new Set();
     for (const [name, source] of [['fulltext', SOURCES.fulltext], ['vector', SOURCES.vector]]) {
       for (const from of rows(name)) {
-        const same = middle.find(row => row.dataset.id === from.dataset.id), to = same || middle.find(row => row.dataset.stands.split(' ').includes(from.dataset.id));
+        const same = middle.find(row => row.dataset.key === from.dataset.key), to = same || middle.find(row => row.dataset.stands.split(' ').includes(from.dataset.key));
         if (!to) continue;
         const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), left = name === 'fulltext';
         const x1 = (left ? a.right : a.left) - origin.left, x2 = (left ? b.left : b.right) - origin.left, y1 = a.top + 20 - origin.top, y2 = b.top + 20 - origin.top, bend = (x2 - x1) * .5;
-        const key = `${name}-${from.dataset.id}`;
+        const key = `${name}-${from.dataset.key}`;
         next.add(key);
-        svg.append(s('g', { class: known.has(key) ? '' : 'new', 'data-from': from.dataset.id, 'data-to': to.dataset.id, stroke: source.color, fill: source.color },
+        svg.append(s('g', { class: known.has(key) ? '' : 'new', 'data-from': from.dataset.key, 'data-to': to.dataset.key, stroke: source.color, fill: source.color },
           s('path', { d: `M${x1} ${y1}C${x1 + bend} ${y1} ${x2 - bend} ${y2} ${x2} ${y2}`, pathLength: same ? 1 : null, class: same ? 'same' : 'within' }),
           s('circle', { cx: x1, cy: y1, r: 3 }), s('circle', { cx: x2, cy: y2, r: 3 })));
       }
@@ -259,10 +261,10 @@ function connect(board) {
     const row = event.type === 'pointerleave' || (event.type === 'focusin' && !event.target.matches(':focus-visible')) ? null : event.target.closest?.('.result');
     board.classList.toggle('tracing', Boolean(row));
     if (!row) return;
-    const linked = new Set([row.dataset.id]);
-    for (const g of svg.children) if (g.dataset.from === row.dataset.id || g.dataset.to === row.dataset.id) { linked.add(g.dataset.from); linked.add(g.dataset.to); }
+    const linked = new Set([row.dataset.key]);
+    for (const g of svg.children) if (g.dataset.from === row.dataset.key || g.dataset.to === row.dataset.key) { linked.add(g.dataset.from); linked.add(g.dataset.to); }
     for (const g of svg.children) g.classList.toggle('lit', linked.has(g.dataset.from) && linked.has(g.dataset.to));
-    for (const other of board.querySelectorAll('.result')) other.classList.toggle('lit', linked.has(other.dataset.id) || other.dataset.article === row.dataset.article);
+    for (const other of board.querySelectorAll('.result')) other.classList.toggle('lit', linked.has(other.dataset.key) || other.dataset.article === row.dataset.article);
   };
   const soon = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(draw); };
   const watcher = new ResizeObserver(soon);

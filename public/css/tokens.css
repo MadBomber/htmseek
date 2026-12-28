@@ -7,8 +7,6 @@
    plugins registered (the core's are in lib/htmseek/core/themes.rb), has a
    block for each. What is here is made of them, or is the same in every one. */
 :root {
-  /* --article is --document. For public/js/drawer/parts.js, which step 2.4 owns. */
-  --article: var(--document);
 
   /* the button that does what the page is for */
   --primary: light-dark(var(--link), color-mix(in oklab, var(--document) 78%, var(--field)));

@@ -1,10 +1,11 @@
 // Every article at the place its embedding gives it.
+import { manifest } from '../api.js';
 import { state, focus, select } from '../bus.js';
 import { thing } from '../ui.js';
 import { ARTICLE, INK, INK2, FIELD, DIM, lighten, open, percent, measure, fit } from './parts.js';
 
 // The glow of a probe
-const GLOW = { gradient: 'radial', stops: [{ offset: 0, color: 'rgba(51,140,237,.6)' }, { offset: .35, color: 'rgba(51,140,237,.22)' }, { offset: 1, color: 'rgba(51,140,237,0)' }] };
+const GLOW = { gradient: 'radial', stops: [{ offset: 0, color: 'token:document/0.6' }, { offset: .35, color: 'token:document/0.22' }, { offset: 1, color: 'token:document/0' }] };
 
 const middle = values => values.toSorted((a, b) => a - b)[values.length >> 1];
 
@@ -61,6 +62,9 @@ function rows({ map, topics }, width) {
 
 const spot = (field, range) => ({ field, type: 'quantitative', axis: null, scale: { domain: range, range: undefined, nice: false, zero: false } });
 
+// Where an article appeared is the first facet of a single text to narrow by: see lib/htmseek/described.rb
+const VENUE = manifest.facets?.find(facet => facet.type === 'text' && facet.narrow)?.label ?? 'From';
+
 const CHOSEN = 'chosen on the map';
 
 export default {
@@ -86,13 +90,13 @@ export default {
       width, height: high, autosize: 'none',
       datasets: { points: lighten(points), ties: lighten(ties), labels: lighten(labels) },
       layer: [
-        { data: { name: 'ties' }, mark: { type: 'rule', color: '#84b9f3', strokeWidth: 1 },
+        { data: { name: 'ties' }, mark: { type: 'rule', color: 'var(--ramp-6)', strokeWidth: 1 },
           encoding: { x: x('px'), y: y('py'), x2: { field: 'mx' }, y2: { field: 'my' }, opacity: { condition: [{ test: 'datum.chosen', value: .6 }, { test: 'datum.on', field: 'strength', type: 'quantitative', scale: null }], value: .04 } } },
         { data: { name: 'points' }, mark: { type: 'circle', size: width < 600 ? 420 : 900, color: GLOW }, encoding: { x: x('px'), y: y('py'), opacity: { condition: [{ test: 'datum.chosen', value: 1 }, { test: 'datum.on', value: .6 }], value: 0 } } },
         { data: { name: 'points' }, ...(brush ? { params: brush } : {}), mark: { type: 'circle', size: width < 600 ? 46 : 74, color: ARTICLE, stroke: FIELD, strokeWidth: 1.5 },
           encoding: { x: x('px'), y: y('py'), opacity: { condition: { test: 'datum.on', value: 1 }, value: DIM + .06 } } },
         { data: { name: 'points' }, mark: { type: 'circle', size: width < 600 ? 260 : 420, opacity: 0, cursor: 'pointer' },
-          encoding: { x: x('px'), y: y('py'), tooltip: [{ field: 'title', title: 'title' }, { field: 'year', title: 'Year' }, { field: 'journal', title: 'Journal' }, { field: 'topicName', title: 'Topic' }] } },
+          encoding: { x: x('px'), y: y('py'), tooltip: [{ field: 'title', title: 'title' }, { field: 'year', title: 'Year' }, { field: 'venue', title: VENUE }, { field: 'topicName', title: 'Topic' }] } },
         words({ color: FIELD, stroke: FIELD, strokeWidth: 5, strokeJoin: 'round' }), words({ color: INK })
       ]
     };
