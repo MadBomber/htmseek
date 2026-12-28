@@ -1,0 +1,75 @@
+# frozen_string_literal: true
+
+require "securerandom"
+require_relative "kept"
+require_relative "text"
+
+module Atlas
+  module Crew
+    # What a run starts from, and does not change
+    #
+    # parent: the page the question follows up on, or nil; finished: gets the page at the end;
+    # at: the time of day it began; started: the same on the clock that is never set
+    Brief = Data.define(:id, :question, :data, :library, :model, :parent, :finished, :at, :started) do
+      def self.clock = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+
+      def initialize(**given)
+        now = Time.now
+        super(id: "#{now.strftime('%Y%m%d-%H%M%S')}-#{SecureRandom.hex(3)}", at: now, started: self.class.clock, parent: nil, finished: ->(_page) { }, **given)
+      end
+
+      # For error messages: not all that it holds
+      def inspect = "#<#{self.class} #{id}>"
+
+      # @return [Float] seconds since it began
+      def elapsed = (self.class.clock - started).round(1)
+
+      # @return [Hash, nil] what a page says of the one before it
+      def parent_link = parent&.slice(:id, :question)
+
+      # @return [Hash] what the planner has to know about the memory
+      def about
+        articles = data.articles
+        { count: articles.size, years: articles.filter_map(&:year).minmax.uniq.join(" to "), topics: data.topics.map { it.name.split(", ").first }.join(", ") }
+      end
+
+      # @return [String] the question before this one, as it was understood
+      def asked_before = parent[:asked] || parent[:question]
+
+      # @return [String, nil] the question before this one, and what the answer was
+      def earlier
+        return unless parent
+
+        said = Kept.sound(parent[:answer]).map { it[:text].gsub(Answer::CITATION, "") }.join(" ")
+        "Earlier question: #{asked_before}\nIts answer: #{Text.shorten(said, 700)}"
+      end
+
+      # What the planner wants, made fit for use
+      #
+      # @param question [String, nil] complete in itself; counts only for a question that follows up on another
+      # @param searches [Array<String>]
+      # @param names [Array<String>]
+      # @return [Hash] question:, searches:, names:, chart:
+      def plan(chart:, question: nil, searches: [], names: [])
+        asked    = understood(question.to_s.strip)
+        searches = tidy(searches, 4)
+        if left_as_it_was?(asked)
+          asked    = "#{self.question.sub(/[?.!\s]*\z/, '')}? (After: #{asked_before})"
+          searches = searches.map { |search| "#{search} #{names.first(2).join(' ')}".strip }
+        end
+        { question: asked, searches: searches.empty? ? [ asked ] : searches, names: tidy(names, 3), chart: }
+      end
+
+      private
+
+      def understood(asked) = parent && !asked.empty? ? asked : question
+
+      # A follow-up that the planner did not touch: "which of these" finds anything
+      # at all, so the earlier question goes with it
+      def left_as_it_was?(asked) = parent && Text.plain(asked) == Text.plain(question)
+
+      # @return [Array<String>] at most +most+ of them, none twice or blank
+      def tidy(words, most) = words.map { it.to_s.strip }.reject(&:empty?).uniq(&:downcase).first(most)
+    end
+  end
+end
