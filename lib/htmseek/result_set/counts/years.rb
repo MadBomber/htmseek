@@ -25,8 +25,10 @@ module Htmseek
           @now ||= dated.facets(**options)[:time]
         end
 
+        # Asked for with every search, and the same for all of them: kept until the collection changes
+        #
         # @return [Hash{Integer => Integer}] the same for the whole collection
-        def all = @set.whole.counts.years.now
+        def all = Asking.new(@place).keep(:years) { @set.whole.counts.years.now }
 
         # @return [Integer] documents of the set that have no date
         def undated = @set.first.values_at(:total, :metadata).then { |total, counts| total - counts.fetch("dated").fetch(true, 0) }
