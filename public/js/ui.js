@@ -39,7 +39,6 @@ export const KINDS = {
   proposition: kind('Proposition', 'Propositions', 'proposition'),
   entity: kind('Entity', 'Entities', 'entity'),
   tag: kind('Tag', 'Tags', 'tag'),
-  topic: kind('Topic', 'Topics', 'ink'),
   robot: kind('Robot', 'Robots', 'robot')
 };
 
@@ -54,7 +53,6 @@ export const typeName = type => String(type || 'other').replaceAll('_', ' ');
 const SHAPES = {
   article: () => s('circle', { cx: 5, cy: 5, r: 4.5 }), proposition: () => s('circle', { cx: 5, cy: 5, r: 2.8 }),
   entity: () => s('path', { d: 'M5 0l5 5-5 5-5-5z' }), tag: () => s('rect', { x: .8, y: .8, width: 8.4, height: 8.4 }),
-  topic: () => s('rect', { x: 2.5, y: 0, width: 5, height: 10, rx: 2.5 }),
   robot: color => s('circle', { cx: 5, cy: 5, r: 3.5, style: `fill: none; stroke: ${color}`, 'stroke-width': 2 })
 };
 export const mark = (kind, color = KINDS[kind].color) => s('svg', { class: 'kind', viewBox: '0 0 10 10', style: `fill: ${color}`, 'aria-hidden': 'true' }, SHAPES[kind](color));

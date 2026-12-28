@@ -1,15 +1,10 @@
 require "test_helper"
 require_relative "../../support/recorded_test"
 
-# What everybody may read: the overview, the palette, the graph, the drawer,
-# the charts, and the knowledge views
+# What everybody may read: the palette, the graph, the drawer,
+# and the charts
 class ViewsRecordedTest < RecordedTest
   # Every view
-  recorded "htmseek/status", "/api/status"
-  recorded "htmseek/names", "/api/names"
-  recorded("htmseek/reload-visitor") { post_json "/api/reload" }
-  recorded("htmseek/reload") { sign_in && post_json("/api/reload") }
-  recorded "htmseek/overview", "/api/overview"
   recorded "htmseek/nothing-here", "/api/nothing"
 
   # The drawing of a search: of few enough to be drawn, and of too many
@@ -35,9 +30,7 @@ class ViewsRecordedTest < RecordedTest
   recorded("things/entity-merged-away") { get "/api/entities/#{data.rows[:entities].find { it[:merged_into_id] }[:id]}" }
   recorded("things/tag-mesh") { get "/api/tags/#{tag("exercise therapy")}" }
   recorded("things/tag-home-made") { get "/api/tags/#{data.tags.reject(&:vocabulary).max_by { [ it.article_ids.size, -it.id ] }.id}" }
-  recorded "things/topic", "/api/topics/0"
-  recorded("things/topic-last") { get "/api/topics/#{data.topics.size - 1}" }
-  %w[articles propositions entities tags topics].each { |kind| recorded "things/no-#{kind}", "/api/#{kind}/999999999" }
+  %w[articles propositions entities tags].each { |kind| recorded "things/no-#{kind}", "/api/#{kind}/999999999" }
   recorded "things/not-a-number", "/api/articles/first"
   recorded "things/number-too-large", "/api/articles/12345678901234567890"
 
@@ -47,39 +40,10 @@ class ViewsRecordedTest < RecordedTest
   end
   recorded "authors/teams", "/api/x/authors/teams"
 
-  # The knowledge views
-  recorded "knowledge/meta", "/api/knowledge/meta"
-  recorded "knowledge/graph", "/api/knowledge/graph?limit=240&min_evidence=1&predicate="
-  recorded "knowledge/graph-evidence", "/api/knowledge/graph?limit=240&min_evidence=3&predicate="
-  recorded "knowledge/graph-predicate", "/api/knowledge/graph?limit=240&min_evidence=1&predicate=treats"
-  recorded "knowledge/graph-typed-only", "/api/knowledge/graph?untyped=false&limit=20"
-  recorded "knowledge/relations", "/api/knowledge/relations?predicate=&limit=2000"
-  recorded "knowledge/relations-predicate", "/api/knowledge/relations?predicate=treats&limit=2000"
-  recorded "knowledge/relations-none", "/api/knowledge/relations?predicate=nothing&limit=2000"
-  recorded "knowledge/leads", "/api/knowledge/leads"
-  recorded("knowledge/ego") { get "/api/knowledge/ego?entity=#{entity("cytarabine")}" }
-  recorded("knowledge/ego-everywhere") { get "/api/knowledge/ego?entity=#{entity("Down syndrome")}" }
-  recorded "knowledge/ego-none", "/api/knowledge/ego?entity=999999999"
-  recorded("knowledge/edge-typed") { get "/api/knowledge/edge?#{relation.slice(:subject, :object, :predicate).to_query}" }
-  recorded("knowledge/edge-together") { get "/api/knowledge/edge?#{{ subject: entity("cytarabine"), object: entity("Down syndrome") }.to_query}" }
-  recorded("knowledge/edge-apart") { get "/api/knowledge/edge?#{{ subject: entity("cytarabine"), object: entity("patellofemoral pain syndrome") }.to_query}" }
-  recorded "knowledge/edge-none", "/api/knowledge/edge?subject=1&object=2&predicate=treats"
-  recorded "knowledge/matrix", "/api/knowledge/matrix?rows=chemical&cols=disease&n=14"
-  recorded "knowledge/matrix-small", "/api/knowledge/matrix?rows=disease&cols=disease&n=6"
-  recorded "knowledge/matrix-none", "/api/knowledge/matrix?rows=nothing&cols=disease&n=14"
-
   # What went wrong is told to who is signed in only
-  recorded("errors/broken-visitor") { broken { get "/api/overview" } }
-  recorded("errors/broken") { sign_in && broken { get "/api/overview" } }
+  recorded("errors/broken-visitor") { broken { get "/api/charts" } }
+  recorded("errors/broken") { sign_in && broken { get "/api/charts" } }
 
   private
-    # The map is made in hundreds of steps, each from the last: another machine's
-    # logarithm, different in the last bit, leads to another map, as good as this one
-    def without_places(answer)
-      map = answer["map"] or return answer
-      answer.merge("map" => map.merge("faithful" => Recording::VARIES, "points" => map["points"].map { it.merge("x" => Recording::VARIES, "y" => Recording::VARIES) }))
-    end
-
-    def relation = collection.within { Htmseek::Knowledge.for(data) }.relations.max_by { [ it[:evidence], -it[:subject], -it[:object] ] }
-    def broken(&) = Htmseek::Overview.stub(:build, ->(_) { raise "it broke" }, &)
+    def broken(&) = Htmseek::Charts.stub(:new, ->(*, **) { raise "it broke" }, &)
 end

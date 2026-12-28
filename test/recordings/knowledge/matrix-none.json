@@ -1,6 +1,0 @@
-{
-  "request": {"method":"GET","path":"/api/knowledge/matrix?rows=nothing&cols=disease&n=14"},
-  "status": 200,
-  "type": "application/json",
-  "body": {"rows":[],"cols":[],"cells":[]}
-}

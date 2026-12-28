@@ -4,19 +4,6 @@
 # Each part of the search has a file of its own.
 %w[results charts drawing asking things].each { draw "api/#{it}" }
 
-get  "names"    => "htmseek#names"
-get  "status"   => "htmseek#status"
-get  "overview" => "htmseek#overview"
-post "reload"   => "htmseek#reload"
-
-scope "knowledge", controller: :knowledge do
-  %i[meta relations leads ego edge matrix].each { get it }
-  get "graph" => "knowledge#graph_view"
-end
-
-get  "search/choices" => "searches#choices"
-post "search"         => "searches#create"
-
 scope "memory", controller: :memory do
   %i[caretakers proposals health closeness life].each { get it }
   post :look

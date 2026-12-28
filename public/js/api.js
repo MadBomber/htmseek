@@ -24,7 +24,7 @@ const send = (url, method, body, signal) => fetch(scoped(url), {
   method, signal, headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': meta('csrf-token') ?? '' }, body: JSON.stringify(body ?? {})
 }).catch(error => { throw error.name === 'AbortError' ? error : new Error('The HTMseek server does not answer. Is it still running?'); });
 
-/** GET JSON of the collection: get('/api/names'). With {keep: true} the answer is kept until refresh(). */
+/** GET JSON of the collection: get('/api/results'). With {keep: true} the answer is kept until refresh(). */
 export function get(url, { keep = false, signal } = {}) {
   if (keep && kept.has(url)) return kept.get(url);
   const asked = fetch(scoped(url), { signal })

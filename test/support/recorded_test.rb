@@ -16,7 +16,7 @@ class RecordedTest < ActionDispatch::IntegrationTest
     def changes_memory = @changes = true
     def changes_memory? = @changes == true
 
-    # Defines a test: recorded "overview", "/api/overview"
+    # Defines a test: recorded "charts/all", "/api/charts"
     def recorded(name, path = nil, **, &)
       test "the answer is as recorded: #{name}" do
         path ? get(path) : instance_exec(&)

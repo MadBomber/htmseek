@@ -13,7 +13,7 @@ Do not work around these inside a plugin. Say that you need them.
 | Counting a facet with `ids:` beside the results | the core counts stored values only. The plugin counts such a facet itself, as the authors plugin does |
 | A facet with `ids:` for a value of more than 1,000 documents | only the first 1,000 are used, and the total is then a minimum. The authors plugin does not offer such a value |
 | A view on a page of its own | the slot `:page` is accepted, but nothing draws it |
-| A view in the drawer of an entity, tag or topic | only documents have plugin views |
+| A view in the drawer of an entity or tag | only documents have plugin views |
 | `View#icon` | not used |
 | A secret for each source | one environment variable for the installation |
 | Settings that are decimals or lists | five types only |

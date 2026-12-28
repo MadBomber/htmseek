@@ -24,7 +24,6 @@ document.createElement = () => new Element();
 
 const { add, context, viewsOf } = await import('../../public/js/components/extensions.js');
 const words = await import('../../public/js/vocabularies.js');
-const { panelAddress } = await import('../../public/js/search/panels.js');
 const { ROLES } = await import('../../public/js/ask/diagram.js');
 const { said } = await import('../../public/js/drawer/people.js');
 
@@ -56,10 +55,6 @@ test('a vocabulary is named as it is declared, also one that is gone', () => {
   assert.equal(words.termAddress(words.vocabulary('plants'), 'A 1'), 'https://plants.example/A%201');
   assert.equal(words.termAddress(words.vocabulary('gone'), 'A1'), null);
   assert.equal(words.sole.name, 'plants');
-});
-
-test('addresses', () => {
-  assert.equal(panelAddress('authors.people', 'a b', { name: 'Ann' }), '#/compare?in=authors.people&q=a+b&name=Ann');
 });
 
 test('the facets that the drawer says are those that are not said above', async () => {

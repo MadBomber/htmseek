@@ -68,13 +68,6 @@ class HtmseekReaderTest < Minitest::Test
     assert_equal %w[a:b:c], tree(world).used_below("a:b").map(&:name)
     assert_equal %w[a:b a:d:e], tree(world).used_below("").map(&:name).sort
   end
-
-  def test_what_sets_articles_apart_is_what_the_others_lack
-    here = Htmseek::Reader::Contrast.new(data.articles).distinctive([ data.article(1) ], :tag_ids)
-
-    assert_equal [ 1 ], here.map(&:first), "the tag both articles have says nothing"
-    assert_equal({ here: 1, there: 0, here_of: 1, there_of: 1 }, here.first.last)
-  end
 end
 
 # The endpoints, on rows made here
@@ -88,19 +81,12 @@ class HtmseekReaderRouteTest < Minitest::Test
   def teardown = forget_shelves
 
   def test_something_that_is_not_there
-    %w[/api/articles/999 /api/topics/x /api/entities/-1].each do |path|
+    %w[/api/articles/999 /api/tags/x /api/entities/-1 /api/topics/0].each do |path|
       get at(path)
 
       assert_equal 404, last_response.status, path
       assert JSON.parse(last_response.body)["error"]
     end
-  end
-
-  def test_a_topic
-    get at("/api/topics/0")
-
-    assert_equal 200, last_response.status
-    assert_equal "topic", JSON.parse(last_response.body)["kind"]
   end
 end
 

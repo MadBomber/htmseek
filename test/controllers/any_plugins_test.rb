@@ -5,8 +5,8 @@ require "test_helper"
 # collection at all
 class AnyPluginsTest < ActionDispatch::IntegrationTest
   SITE  = %w[/collections /collections/new /jobs /plugins /settings /settings/core /themes.css].freeze
-  PLACE = %w[ /sources /sources/new /export/graph.html /api/names /api/status /api/overview /api/drawing /api/documents/forgotten /api/charts
-              /api/knowledge/meta /api/knowledge/relations /api/knowledge/leads /api/knowledge/graph /api/search/choices /api/ask/current /api/ask/runs
+  PLACE = %w[ /sources /sources/new /export/graph.html /api/drawing /api/documents/forgotten /api/charts
+              /api/ask/current /api/ask/runs
               /api/ask/pages /api/memory/caretakers /api/memory/proposals /api/memory/health /api/memory/closeness /api/memory/life /api/memory/notes ].unshift("").freeze
 
   setup { sign_in }

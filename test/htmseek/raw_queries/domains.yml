@@ -1,4 +1,4 @@
-# Raw queries of step 2.5: knowledge, crew, health, caretakers, overview.
+# Raw queries of step 2.5: knowledge, crew, health, caretakers.
 # "file table", or "file fetch", and a word of the line where there are more: why it cannot bring what is of another collection.
 lib/htmseek/health_notes.rb node_links: links of notes that were read within their namespace
 lib/htmseek/health_storage.rb fetch: how much room the whole database takes

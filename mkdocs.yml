@@ -54,10 +54,9 @@ nav:
   - Looking around:
       - using/index.md
       - Start: using/start.md
-      - Graph: using/graph.md
-      - Knowledge: using/knowledge.md
-      - Distributions: using/charts.md
       - Search: using/search.md
+      - Distributions: using/charts.md
+      - Graph: using/graph.md
       - Ask: using/ask.md
   - Managing:
       - Collections: managing/collections.md

@@ -27,12 +27,6 @@ Entity
 HTM
 :   The library that stores and searches the memory.
 
-Lead
-:   Two things no article names together, though each is named with the same third. An idea to look into.
-
-Lit
-:   Marked in every view. The label at the top says what is lit.
-
 Memory
 :   All that is stored; also a single stored text, an article or a proposition.
 
@@ -48,9 +42,6 @@ Proposition
 Reading
 :   One look at a source for new articles.
 
-Relation
-:   What ties two entities, such as *treats* or *causes*.
-
 Tag
 :   A subject label: a MeSH heading, or one made up by a model.
 
@@ -58,4 +49,4 @@ Source
 :   A place a collection is filled from, read on a schedule, such as a PubMed search.
 
 Topic
-:   A group of articles that belong together, worked out by HTMseek.
+:   A group of articles that belong together, worked out by HTMseek. The pages do not show topics any more; the crew's charts and the graph to take away still use them.

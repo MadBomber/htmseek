@@ -2,11 +2,11 @@
 
 <img src="docs/images/logo.svg" alt="Atlas, his body a chromosome, carries a globe of linked knowledge" width="260" align="right">
 
-Reads documents from the sources you name, such as PubMed searches, into a memory, [HTM](https://github.com/MadBomber/htm), and draws what is in it: topics, a graph, a knowledge graph, charts, search, and a crew of robots that answers questions with sources.
+Reads documents from the sources you name, such as PubMed searches, into a memory, [HTM](https://github.com/MadBomber/htm), and lets you search it: results, their distributions, a graph of what they share, and a crew of robots that answers questions with sources.
 
 | Page | What it is for | Who |
 |---|---|---|
-| Start, Graph, Knowledge, Charts, Search | looking around | everyone |
+| Start, Search, Distributions, Graph | looking around | everyone |
 | Ask | a question, answered from the documents | everyone; without an account 5 an hour |
 | Memory | what HTM's caretakers would tidy up | with an account |
 | Collections | documents that are read, searched and drawn together, apart from all others | everyone; private ones and new ones with an account |
@@ -103,6 +103,8 @@ bin/rails test
 ```
 
 Every run starts by filling the test database with `test/fixtures/memory`: 43 articles with all that HTM made of them, in under a second. A test database that holds anything else is left alone, and the run says so. No test asks PubMed or a model. `bundle exec minitest`, which the quality gate runs, is the same suite.
+
+The tests need Google Chrome: those in `test/browser` and `test/plugins/authors/browser_test.rb` use the search page in a real browser without a window. Selenium finds Chrome and fetches the driver that fits it. Where Chrome does not start, the first of these tests fails and says so, and the others are skipped. `HTMSEEK_BROWSER_TESTS=no bin/rails test` leaves them out: they are counted as skipped in the last line of the run, and the search page is not tested then.
 
 Where documents come from and how they are read is a matter of the plugins in `plugins/`; the core knows nothing of PubMed or medicine. So its tests pass without them, with only the made-up plugins in `test/fixtures/plugins`. What needs the real ones is in `test/plugins`.
 

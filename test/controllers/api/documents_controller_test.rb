@@ -36,7 +36,7 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
   test "a stored facet that is no value breaks no view" do
     @fern.update(facets: { "journal" => [ { "a" => 1 } ], "enrichment" => { "x" => 1 } }, details: { "facet_notes" => [ "DOI was left out" ] })
     Htmseek::Dataset.shelves.clear
-    %W[articles/#{@fern.id} names charts drawing].each { |path| get(at("/api/#{path}", @collection)) && assert_response(:success, path) }
+    %W[articles/#{@fern.id} find?q=fern charts drawing].each { |path| get(at("/api/#{path}", @collection)) && assert_response(:success, path) }
     ask "#{@fern.id}/history"
     assert_equal [ "DOI was left out" ], body["notes"]
   end
@@ -53,8 +53,8 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
   test "every view and every search answers anew after forgetting and after restoring" do
     sign_in
     seen = lambda do
-      total, drawing, names = %w[results?q=shade drawing?q=shade names].map { |path| get(at("/api/#{path}", @collection)) && body }
-      [ total["total"], drawing["documents"].pluck("title").include?("Ferns"), names.pluck("name").include?("Ferns") ]
+      total, drawing, names = %w[results?q=shade drawing?q=shade find?q=fern].map { |path| get(at("/api/#{path}", @collection)) && body }
+      [ total["total"], drawing["documents"].pluck("title").include?("Ferns"), names["found"].pluck("name").include?("Ferns") ]
     end
     assert_equal [ 1, true, true ], seen.call
 
@@ -199,19 +199,5 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     [ -> { ask "#{@fern.id}/history", other }, -> { ask "#{@fern.id}/versions/1", other }, -> { tell "#{@fern.id}/forget", other }, -> { ask "x/history" } ].each { it.call && assert_response(:not_found) }
     ask "forgotten", other
     assert_equal 0, body["count"]
-  end
-
-  test "a setting says how many searches a visitor may make" do
-    Rails.cache.clear
-    Htmseek::Settings.set("core", "visitor_searches", "1", by: "me@example.org")
-    asked = Array.new(2) { post at("/api/search"), params: { q: "" }, as: :json; response.status }
-
-    assert_equal [ 400, 429 ], asked
-  end
-
-  test "a setting says how many results a search shows" do
-    Htmseek::Settings.set("core", "search_results", "12", by: "me@example.org")
-
-    assert_equal [ 12, 5 ], [ {}, { "limit" => 5 } ].map { Htmseek::Search::Request.from({ "q" => "ferns", **it }).limit }
   end
 end

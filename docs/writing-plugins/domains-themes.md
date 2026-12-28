@@ -19,7 +19,7 @@ plugin.domain Htmseek::Garden::DOMAIN
 | `relations` | | `Relations`: cues that read a relation from the words between two names |
 | `wording` | | `Wording`, the words of the pages and the robots, see below |
 | `questions` | | `QuestionForm`s that the relations can answer |
-| `offers` | | `Offer`s, the questions of the first page |
+| `offers` | | `Offer`s, **not used any more**: the questions of a page that is gone. The examples to start from are `examples` of the wording and `questions` |
 | `briefing` | | `Briefing`: what only the robots are told |
 | `vocabularies` | | as for [sources](sources.md#vocabularies) |
 | `authorities` | | names of the profile's authorities with their titles |
