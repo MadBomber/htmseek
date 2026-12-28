@@ -76,7 +76,7 @@ class AskRecordedTest < RecordedTest
     assert_recorded("ask/current", names:)
     post_json "/api/ask", { question: EXERCISE }
     assert_recorded("ask/busy", names:)
-    stopping = Thread.new { sleep(0.005) until run.page[:crew].any? || robot_at_work?(run); run.stop! }
+    stopping = stop_when_followed(run)
     post_json "/api/ask/follow"
     stopping.join
     assert_recorded("ask/follow-stopped", names:) { by_robot(it) }
@@ -121,6 +121,18 @@ class AskRecordedTest < RecordedTest
     def ask(question, **more) = FakeModels.new(fixture).during { post_json "/api/ask", { question:, **more } }
     def run_id                = crew.pages.list.first[:id]
     def run_name              = { run_id => "<page>" }
+
+    # Not before: a run that is over is followed by nobody, and the answer says so
+    def stop_when_followed(run)
+      followed = Queue.new
+      run.define_singleton_method(:follow) { |&told| followed.push(true) && super(&told) }
+      Thread.new do
+        followed.pop(timeout: 10)
+        sleep(0.005) until robot_at_work?(run)
+        run.stop!
+      end
+    end
+
     def robot_at_work?(run)   = run.instance_variable_get(:@robots).any?
 
     # Three robots work side by side, so only the order of what one of them does means something
