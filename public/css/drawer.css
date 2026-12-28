@@ -87,7 +87,7 @@
 }
 
 /* over the page, not in the drawer */
-dialog.forgotten { width: min(640px, 94vw); max-height: 80dvh; padding: 0 var(--s5) var(--s5); color: var(--ink); background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px; overflow-y: auto; }
-.forgotten header { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: var(--s4) 0 var(--s3); background: var(--panel); }
-.forgotten li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px var(--s4); padding: var(--s3) 0; border-top: 1px solid var(--line); }
-.forgotten small { grid-row: 2; color: var(--ink-3); } .forgotten li .btn { grid-area: 1 / 2 / span 2; }
+dialog.sure { width: min(480px, 94vw); padding: var(--s5); color: var(--ink); background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px; box-shadow: var(--shadow); }
+.sure p { margin-top: var(--s3); overflow-wrap: anywhere; } .sure .actions { display: flex; justify-content: flex-end; gap: var(--s2); margin-top: var(--s5); }
+.facts .values { display: flex; flex-wrap: wrap; gap: 0 var(--s4); } .facts .narrow { font-size: 12px; }
+.toast .link { padding: 0; background: none; border: 0; color: var(--link); text-decoration: underline; text-underline-offset: 2px; }

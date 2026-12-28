@@ -1,0 +1,132 @@
+// The start page, the column, the results, the drawer and the palette: what they work out
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+class Element extends EventTarget {
+  constructor(tag) { super(); this.tag = tag; }
+  children = []; style = { setProperty() {} }; dataset = {}; isConnected = true;
+  append(...all) { this.children.push(...all); }
+  replaceChildren(...all) { this.children = all; }
+  toggleAttribute() {} remove() {} setAttribute(name, value) { this[name] = value; }
+  get text() { return this.textContent ?? this.children.map(child => child.text ?? child).join(''); }
+}
+const told = { collection: { name: 'Garden', path: '/c/garden' }, facets: [{ key: 'room', narrow: true, type: 'text' }, { key: 'lent', narrow: true, type: 'boolean' }, { key: 'isbn', narrow: false }],
+  wording: { documents: 'garden notes', examples: ['shade', 'What grows in shade?'] }, kinds: [{ type: 'plant', place: 2 }] };
+globalThis.location = { hash: '#/search/results?q=shade&d=4' };
+globalThis.history = { pushState: (_, __, to) => { location.hash = to; }, replaceState: (_, __, to) => { location.hash = to; } };
+globalThis.Node = Element;
+globalThis.matchMedia = () => ({ matches: false });
+globalThis.document = {
+  getElementById: id => id === 'htmseek' ? { textContent: JSON.stringify(told) } : new Element(), addEventListener() {}, querySelector: () => null, querySelectorAll: () => [],
+  createElement: tag => new Element(tag), createElementNS: (_, tag) => new Element(tag), body: new Element(), documentElement: { dataset: {} },
+};
+globalThis.addEventListener ??= () => {};
+const { read } = await import('../../public/js/query.js');
+const { between, bins, named, typed, within, yearsChart } = await import('../../public/js/search/years.js');
+const { colourOf, row } = await import('../../public/js/search/values.js');
+const { groupsOf } = await import('../../public/js/views/start.js');
+const { missingOf, silence, soleSource } = await import('../../public/js/search/tabs/results.js');
+const { finder, searches } = await import('../../public/js/components/palette.js');
+const { filterOf } = await import('../../public/js/drawer/facets.js');
+const { narrowTo } = await import('../../public/js/drawer/parts.js');
+
+test('a bar for each year, also for those without a document', () => {
+  assert.deepEqual(bins([[1998, 3], [2001, 4]], [[2001, 2]]).map(Object.values), [[1998, 1998, 3, 0], [1999, 1999, 0, 0], [2000, 2000, 0, 0], [2001, 2001, 4, 2]]);
+  assert.deepEqual(bins([], []), []);
+});
+
+test('many years share the bars, and none is lost', () => {
+  const many = Array.from({ length: 300 }, (_, i) => [1700 + i, 1]), bars = bins(many, many.slice(0, 7));
+  assert.ok(bars.length <= 60);
+  assert.equal(bars.reduce((sum, bar) => sum + bar.all, 0), 300);
+  assert.equal(bars[0].now + bars[1].now, 7);
+  assert.equal(bars[1].from, bars[0].to + 1);
+  assert.equal(bins([[3, 1], [900, 1]], [])[0].from, 1);
+});
+
+test('what is chosen with the pointer or typed is in order', () => {
+  const bars = bins([[1998, 3], [2001, 4]], []);
+  assert.deepEqual([between(bars, 2, 0), between(bars, 1, 1)], [[1998, 2000], [1999, 1999]]);
+  assert.deepEqual([typed('2005', '1998'), typed('', '1998'), typed('', '')], [[1998, 2005], [null, 1998], [null, null]]);
+  assert.deepEqual([null, [1999, 2000], [null, 1998], [2001, null]].map(years => bars.map(bar => within(bar, years)).join()), ['true,true,true,true', 'false,true,true,false', 'true,false,false,false', 'false,false,false,true']);
+  assert.deepEqual([{ from: 1900, to: 1904 }, { from: 7, to: 7 }].map(named), ['1900 to 1904', '7']);
+});
+
+test('a drag over the bars chooses their years, and choosing the same again takes them away', () => {
+  const chosen = [], counts = { all: [[1998, 3], [2001, 4]], now: [[1998, 1]], undated: 2 };
+  const drag = (years, from, to) => {
+    const chart = yearsChart(counts, { years, choose: (...pair) => chosen.push(pair) }).children[0];
+    chart.getBoundingClientRect = () => ({ left: 0, width: 400 });
+    chart.setPointerCapture = () => {};
+    const event = (name, clientX) => Object.assign(new Event(name), { clientX, button: 0, pointerId: 1 });
+    [event('pointerdown', from), event('pointermove', to), event('pointerup', to)].forEach(each => chart.dispatchEvent(each));
+  };
+  drag(null, 350, 120);
+  drag(null, 10, 10);
+  drag([1998, 1998], 10, 10);
+  assert.deepEqual(chosen, [[1999, 2001], [1998, 1998], [null, null]]);
+  assert.equal(yearsChart({ all: [], now: [], undated: 2 }, { choose() {} }), null);
+});
+
+test('a value has the colour of its kind and gives its filter', () => {
+  assert.deepEqual(['facet.room', 'term.beds.', 'name.plant', 'name.stone'].map(of => colourOf(of)), ['var(--document)', 'var(--tag)', 'var(--c2)', 'var(--entity)']);
+  const chosen = [], made = row({ text: 'Hall', count: 5, filter: 'facet.room.hall' }, { choose: filter => chosen.push(filter), most: 10 });
+  made.dispatchEvent(new Event('click'));
+  assert.deepEqual([chosen, made.text], [['facet.room.hall'], 'Hall5']);
+});
+
+test('the start page leaves out what tells no documents apart', () => {
+  const value = (text, below) => ({ text, below }), eight = Array.from({ length: 8 }, (_, i) => value(`${i}`));
+  const groups = groupsOf({ facets: [{ of: 'facet.room', more: false, values: eight }, { of: 'facet.source', more: false, values: [value('One')] }], terms: [{ of: 'term.beds.', more: false, values: [value('Beds', true)] }], names: [] });
+  assert.deepEqual(groups.map(({ of, more, values }) => [of, more, values.length]), [['facet.room', true, 7], ['term.beds.', false, 1]]);
+});
+
+test('why a source has more documents than are found', () => {
+  assert.equal(soleSource(read('f=facet.source.3')), '3');
+  assert.deepEqual(['', 'q=a&f=facet.source.3', 'f=facet.source.3&y=2001', 'f=facet.source.3&f=facet.source.4', 'f=facet.room.3'].map(each => soleSource(read(each))), [null, null, null, null, null]);
+  assert.equal(missingOf({ waiting: 0, failed: 0, twins: 0 }), null);
+  assert.equal(missingOf({ waiting: 3, failed: 1, twins: 0 }), 'This source has 4 more documents: 3 wait to be read into the memory, 1 could not be read.');
+  assert.match(missingOf({ waiting: 0, failed: 0, twins: 1 }), /1 more document: 1 has the same text/);
+});
+
+test('what is close in meaning is not left out without a word', () => {
+  assert.match(silence({ status: 429, message: 'x' }, null, false), /searched a lot.*or sign in\.$/);
+  assert.doesNotMatch(silence({ status: 429, message: 'x' }, null, true), /sign in/);
+  assert.match(silence({ message: 'The server is gone.' }), /not listed: The server is gone\./);
+  assert.match(silence(null, 'The model does not answer.'), /not listed\. The model/);
+});
+
+test('the palette asks once for what was typed last, and drops what was overtaken', async () => {
+  const asked = [], shown = [], answers = {};
+  const find = finder(found => shown.push(found), text => { asked.push(text); return new Promise(done => { answers[text] = done; }); }, 5);
+  const wait = () => new Promise(done => setTimeout(done, 15));
+  find.typed('f'); find.typed('fe'); await wait();
+  find.typed('fern'); await wait();
+  answers.fern(['Fern']); answers.fe(['Fence']); await wait();
+  assert.deepEqual([asked, shown], [['fe', 'fern'], [['Fern']]]);
+  find.typed('');
+  assert.deepEqual(shown.at(-1), []);
+});
+
+test('the palette says when it cannot look, and always offers the search', async () => {
+  const said = [], find = finder((found, error) => said.push(error?.message), () => Promise.reject(new Error('Too many')), 0);
+  find.typed('x');
+  await new Promise(done => setTimeout(done, 10));
+  assert.deepEqual(said, ['Too many']);
+  assert.deepEqual(searches('a&b', [{ id: 'authors.people', title: 'People' }]).map(({ href }) => href), ['#/search/results?q=a%26b', '#/compare?in=authors.people&q=a%26b']);
+  assert.deepEqual(searches('', []), []);
+});
+
+test('a facet in the drawer narrows when it is one to narrow by', () => {
+  assert.deepEqual([filterOf('room', 'hall', told.facets), filterOf('lent', 'yes', told.facets), filterOf('isbn', '7', told.facets), filterOf('other', '7', told.facets)], ['facet.room.hall', 'facet.lent.true', null, null]);
+});
+
+test('a link of the drawer adds to the search, once', () => {
+  assert.equal(narrowTo('name.plant.fern').href, '#/search/results?q=shade&f=name.plant.fern');
+  assert.equal(narrowTo(null), null);
+  location.hash = '#/search/charts?f=name.plant.fern';
+  assert.equal(narrowTo('name.plant.fern'), false);
+  assert.equal(narrowTo('facet.room.hall').href, '#/search/charts?f=name.plant.fern&f=facet.room.hall');
+  location.hash = '#/graph';
+  assert.equal(narrowTo('facet.room.hall').href, '#/search/results?f=facet.room.hall');
+});

@@ -104,6 +104,17 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     assert_not_predicate @fern.refresh, :forgotten?
   end
 
+  test "whoever is signed in may forget and restore, not administrators only" do
+    sign_in
+    User.update_all(admin: false)
+    tell "#{@fern.id}/forget"
+    assert_response :success
+    ask "forgotten"
+    assert_equal 1, body["count"]
+    tell "#{@fern.id}/restore"
+    assert_response :success
+  end
+
   test "a forgotten document is in the list and nowhere else, until it is restored" do
     sign_in
     assert_predicate self, :shown?

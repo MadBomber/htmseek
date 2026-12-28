@@ -2,10 +2,12 @@ import { day, h, mark, plural, thing, typeName, ENTITY_TYPES } from '../ui.js';
 import { select } from '../bus.js';
 import { add, viewsOf } from '../components/extensions.js';
 import { termsOf, vocabulary } from '../vocabularies.js';
-import { facetsOf } from './facets.js';
+import { manifest } from '../api.js';
+import { filter } from '../state.js';
+import { facetsOf, filterOf } from './facets.js';
 import { said } from './people.js';
 import { versions } from './versions.js';
-import { entityThing, facts, go, onlyThese, list, marked, memoryPart, name, paragraphs, section, typeColor, typesOf, upper } from './parts.js';
+import { entityThing, facts, go, narrowTo, onlyThese, list, marked, memoryPart, name, paragraphs, section, typeColor, typesOf, upper } from './parts.js';
 
 const out = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
 
@@ -19,6 +21,9 @@ const links = (it, given) => given.flatMap(facet => facet.values.map(value => h(
   .concat(isWeb(it.url) && !given.some(facet => facet.values.some(value => value.address === it.url)) ? [out(it.url, 'Open at the source')] : []);
 /** The tags of each vocabulary: [[vocabulary, tags]] */
 const filed = tags => Object.entries(Object.groupBy(tags.filter(tag => tag.vocabulary), tag => tag.vocabulary)).map(([name, own]) => [vocabulary(name), own]);
+
+/** The values of a facet, each a way to narrow by it */
+const valued = ({ key, label, values }) => [label, h('span.values', values.map(({ text }) => h('span', text, ' ', narrowTo(filterOf(key, text, manifest.facets ?? []), 'narrow', 'a.narrow'))))];
 
 const byType = entities => Object.keys(ENTITY_TYPES).concat('other').map(type =>
   [type, entities.filter(entity => (ENTITY_TYPES[entity.type] ? entity.type : 'other') === type)]).filter(([, found]) => found.length);
@@ -36,13 +41,12 @@ export function article(it) {
       people(it.people),
       h('p.quiet', [it.venue, day(it.date)].filter(Boolean).join(', ')),
       h('p.links', links(it, facets.links)),
-      facets.said.length > 0 && facts(facets.said),
+      facets.said.length > 0 && facts(facets.said.map(valued)),
       more.map(one => one.place)
     ],
-    actions: [it.similar.length > 0 && onlyThese([it.id, ...it.similar.map(other => other.id)], 'Only it and similar ones'), go(`#/graph?article=${it.id}`, 'Show in graph')],
+    actions: [narrowTo(filter('like', '', it.id), 'More like this one'), it.similar.length > 0 && onlyThese([it.id, ...it.similar.map(other => other.id)], 'Only it and similar ones'), go(`#/graph?article=${it.id}`, 'Show in graph')],
     parts: [
       section('Text', it.pieces > 1 ? `in ${it.pieces} parts` : null, h('div.abstract', paragraphs(it.abstract, types))),
-      it.topic && section('Topic', plural(it.topic.size, 'article'), thing('topic', it.topic.id, upper(it.topic.name))),
       section('Propositions', it.propositions.length, list(it.propositions, one =>
         h('button.sentence', { type: 'button', onclick: () => select('proposition', one.id) }, marked(one.text, types, false)), { first: 5, className: 'sentences' })),
       section('Entities', it.entities.length, byType(it.entities).map(([type, found]) =>
