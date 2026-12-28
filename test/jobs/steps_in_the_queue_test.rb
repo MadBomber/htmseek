@@ -85,6 +85,12 @@ class HtmThreadsTest < ActiveSupport::TestCase
     assert_equal [ 3, 1 ], workers.values_at("htm", "import")
   end
 
+  test "every queue that something is put into has a worker" do
+    tasks  = ActiveSupport::ConfigurationFile.parse(Rails.root.join("config/recurring.yml"))["production"].each_value.map { it["queue"] || SolidQueue::RecurringJob.queue_name }
+    queues = [ *tasks, *[ ImportNextDocumentJob, ReadSourceJob, EnrichJob, SweepJob, HTM::Jobs::ActiveJobRunner ].map(&:queue_name) ]
+    assert_empty queues.map(&:to_s) - workers.keys.flatten
+  end
+
   test "without a memory it is what the setting starts with" do
     Htmseek::Settings.stub(:get, ->(*) { raise Sequel::DatabaseConnectionError, "gone" }) { assert_equal 1, ImportQueue.htm_threads }
   end
