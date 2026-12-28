@@ -9,7 +9,8 @@ Reads PubMed searches (RSS feeds) into a memory, [HTM](https://github.com/MadBom
 | Overview, Graph, Knowledge, Charts, Search | looking around | everyone |
 | Ask | a question, answered from the articles | everyone; without an account 5 an hour |
 | Memory | what HTM's caretakers would tidy up | with an account |
-| Feeds | the PubMed searches that fill HTMseek | with an account |
+| Collections | documents that are read, searched and drawn together, apart from all others | everyone; private ones and new ones with an account |
+| Sources | the PubMed searches that fill a collection | with an account |
 
 Read the [user's manual](https://madbomber.github.io/htmseek/). Its source is in `docs/`; `mkdocs serve` shows it locally (needs [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/)).
 
@@ -25,25 +26,24 @@ In the htm_project, `asgard dev` chooses `Gemfile.local`, which takes htm from `
 
 ```bash
 bundle install
-bin/rails db:prepare                          # accounts, feeds, jobs: SQLite
-bin/rails htmseek:database                      # the memory: PostgreSQL, empty
+bin/rails db:prepare                          # accounts and jobs: SQLite
+bin/rails htmseek:database                      # the memory and its collections: PostgreSQL, empty
 bin/rails htmseek:account EMAIL=you@example.org # asks for a password
 bin/dev                                       # web server and jobs, http://localhost:3000
 ```
 
-Sign in, open **Feeds**, and add one. On PubMed: search, choose "Create RSS" under the search box, set the number of items, copy the link.
+Sign in, make a collection, and add a source to it. On PubMed: search, choose "Create RSS" under the search box, set the number of items, copy the link.
 
-### Starting from a database that has articles
+### Coming from version 0.4
 
-Such as the one of HTM's demo 14. The copy is independent; the original is not changed. Nothing may be connected to the original while it is copied.
+Before there were collections, feeds and articles were in SQLite. Stop the application, back up the memory and `storage/`, then:
 
 ```bash
-createdb -T htm_pubmed htmseek_development   # instead of createdb by htmseek:database
-bin/rails htmseek:database                    # brings the copy's tables up to date
-bin/rails htmseek:adopt NAME="Down syndrome" URL="https://pubmed.ncbi.nlm.nih.gov/rss/search/…"
+bin/rails htmseek:database   # brings the memory's tables up to date and adds those of the collections
+bin/rails htmseek:adopt      # feeds and articles become the collection "Down syndrome research"
 ```
 
-`htmseek:adopt` lists the articles that are there already under that feed, so that they are not read again.
+`htmseek:adopt` only reads the SQLite file and can be run again: what is there already is left alone. It says how many it took over, and names the articles that share a memory or have none any more.
 
 ### MeSH headings
 
@@ -57,18 +57,18 @@ HTM_DATABASE__URL=postgresql://localhost/htmseek_development \
 
 ## How the import works
 
-1. Every minute `TickJob` looks which feeds are due. `CheckFeedJob` reads the feed and notes the articles that are new, up to the feed's limit. The rest come with the next reading.
-2. An article is known by its PubMed number. If it is here already, from any feed, it is only linked to this feed as well.
+1. Every minute `TickJob` looks which sources are due. `CheckFeedJob` reads the source and notes the articles that are new, up to its limit. The rest come with the next reading.
+2. An article is known by its PubMed number. If the collection has it already, from any source, it is only linked to this source as well.
 3. `ImportNextArticleJob` gives one article at a time to the models: embedding, tags, propositions, entities. That takes about a minute.
 4. `TagWithMeshJob` then asks PubMed for the headings, and again every night, because PubMed adds them weeks after an article appears.
 
 What can go wrong:
 
-- **LM Studio does not answer:** the articles wait, the Feeds page says so, and it is tried again every five minutes.
+- **LM Studio does not answer:** the articles wait, the Sources page says so, and it is tried again every five minutes.
 - **An article fails:** it is tried three times, then listed as failed with the reason and a button to try again.
 - **The jobs are stopped in the middle:** the article goes on where it was when they start again.
 
-A paused feed is not read, and its waiting articles are left alone. Removing a feed keeps its articles.
+A paused source is not read, and its waiting articles are left alone. Removing a source keeps its articles.
 
 ## Settings
 

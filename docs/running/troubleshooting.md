@@ -1,6 +1,6 @@
 # Troubleshooting
 
-## On the Feeds page
+## On the Sources page
 
 **"Nothing runs the imports"**
 :   The jobs aren't running. Start everything with `bin/dev`, or only the jobs with `bin/jobs`.
@@ -9,21 +9,21 @@
 :   The page names the reason. Start the server in LM Studio (`lms server start`) and check that the model it names is there. HTMseek tries again every five minutes by itself.
 
 **Articles wait, and nothing happens**
-:   Is the feed paused? Waiting articles of a paused feed are left alone. Otherwise the next one starts within a minute.
+:   Is the source paused? Waiting articles of a paused source are left alone. Otherwise the next one starts within a minute.
 
 **"PubMed could not be read"**
-:   Open the feed's link in a browser. If it shows nothing, create the feed anew on PubMed and change the link.
+:   Open the source's link in a browser. If it shows nothing, create it anew on PubMed and change the link.
 
 **"must be a PubMed search feed"**
 :   Only links that start with `https://pubmed.ncbi.nlm.nih.gov/rss/search/` are taken. The address of a search page is not a feed; use *Create RSS*.
 
 **An article I expect is missing**
-:   Perhaps it is still left for the next reading, or the feed lists fewer items than the search has. See [the number of items](../managing/feeds.md#add-a-feed).
+:   Perhaps it is still left for the next reading, or the feed lists fewer items than the search has. See [the number of items](../managing/sources.md#add-a-source).
 
 ## In the views
 
-**"HTMseek is empty"**
-:   No article has been read yet. Add a feed and wait a minute or two.
+**"There is nothing here yet"**
+:   No article has been read yet. Add a source and wait a minute or two.
 
 **New articles don't show**
 :   They appear after every tenth and at the end. Then reload the page.

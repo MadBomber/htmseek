@@ -60,7 +60,7 @@ nav:
       - Search: using/search.md
       - Ask: using/ask.md
   - Managing:
-      - Feeds: managing/feeds.md
+      - Sources: managing/sources.md
       - Memory: managing/memory.md
       - Accounts: managing/accounts.md
   - Running it:

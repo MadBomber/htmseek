@@ -24,28 +24,27 @@ Everything is computed on this computer. Over the network only PubMed is asked, 
 
 ```bash
 bundle install
-bin/rails db:prepare                           # feeds, accounts and jobs (SQLite)
-bin/rails htmseek:database                       # the memory (PostgreSQL), empty
+bin/rails db:prepare                           # accounts and jobs (SQLite)
+bin/rails htmseek:database                       # the memory and its collections (PostgreSQL), empty
 bin/rails htmseek:account EMAIL=you@example.org  # asks for a password
 bin/dev                                        # the web server and the jobs
 ```
 
-Open <http://localhost:3000>. HTMseek is empty and says so. Sign in and [add a feed](../managing/feeds.md).
+Open <http://localhost:3000>. There is no collection yet. Sign in, make one, and [add a source](../managing/sources.md) to it.
 
 ??? note "Beside a checkout of HTM"
     HTM comes from GitHub. To use the sibling directory `../htm` instead, set `BUNDLE_GEMFILE=Gemfile.local`. In the htm_project, `asgard dev` does that.
 
-## Starting with articles you have
+## Coming from version 0.4
 
-If another HTM database already holds PubMed articles, such as the `htm_pubmed` of HTM's demo 14, begin with a copy of it. The original isn't changed, but nothing may be connected to it while it is copied.
+Before there were collections, feeds and articles were in SQLite. Stop the application, back up the memory and `storage/`, then:
 
 ```bash
-createdb -T htm_pubmed htmseek_development   # instead of createdb by htmseek:database
-bin/rails htmseek:database                    # brings the copy's tables up to date
-bin/rails htmseek:adopt NAME="Down syndrome" URL="https://pubmed.ncbi.nlm.nih.gov/rss/search/…"
+bin/rails htmseek:database   # brings the memory's tables up to date and adds those of the collections
+bin/rails htmseek:adopt      # feeds and articles become the collection "Down syndrome research"
 ```
 
-`htmseek:adopt` puts the articles that are there under that feed, so they aren't read a second time.
+`htmseek:adopt` only reads the SQLite file and can be run again: what is there already is left alone. It says how many it took over, and names the articles that share a memory or have none any more.
 
 ## The first hours
 

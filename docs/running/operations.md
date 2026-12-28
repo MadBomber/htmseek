@@ -4,8 +4,8 @@
 
 | What | Where |
 |---|---|
-| Articles, propositions, entities, tags | PostgreSQL, `htmseek_<environment>` |
-| Feeds, accounts, history of readings, jobs | SQLite, `storage/*.sqlite3` |
+| Collections, sources, articles, propositions, entities, tags | PostgreSQL, `htmseek_<environment>` |
+| Accounts, jobs | SQLite, `storage/*.sqlite3` |
 | Answers of the crew, the run log | `storage/htmseek` |
 
 They belong together: back up all three.
@@ -35,7 +35,7 @@ A newer HTMseek may bring a newer htm, and htm may bring changes to the memory's
 
 ```bash
 bundle install
-bin/rails db:prepare         # feeds, accounts and jobs
+bin/rails db:prepare         # accounts and jobs
 bin/rails htmseek:database   # the memory; does nothing when it is up to date
 ```
 
@@ -43,7 +43,7 @@ Until the memory is up to date, importing an article fails.
 
 ## Two processes
 
-The **web server** shows the pages. The **jobs** read feeds and articles. `bin/dev` starts both, and stopping one stops the other. Separately they are `bin/rails server` and `bin/jobs`.
+The **web server** shows the pages. The **jobs** read sources and articles. `bin/dev` starts both, and stopping one stops the other. Separately they are `bin/rails server` and `bin/jobs`.
 
 You can stop at any time. An article at work goes on where it was after the next start.
 

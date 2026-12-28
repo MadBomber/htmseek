@@ -1,4 +1,4 @@
-# Somebody who may change the feeds and the memory
+# Somebody who may change the sources and the memory
 class User < ApplicationRecord
   has_secure_password
   has_many :sessions, dependent: :destroy

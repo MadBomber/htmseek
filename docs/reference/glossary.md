@@ -6,6 +6,9 @@ Article
 Caretaker
 :   One of six robot teams that propose how to tidy the memory. See [Memory](../managing/memory.md).
 
+Collection
+:   Documents that are read, searched and drawn together, apart from all others.
+
 Crew
 :   The six robots that answer questions. See [Ask](../using/ask.md).
 
@@ -17,9 +20,6 @@ Embedding
 
 Entity
 :   A named thing: a disease, chemical, gene, process, part of the body, cell type, variant or species.
-
-Feed
-:   A PubMed search that is read on a schedule.
 
 HTM
 :   The library that stores and searches the memory.
@@ -46,13 +46,16 @@ Proposition
 :   One fact from an article, as a sentence that stands by itself.
 
 Reading
-:   One look at a feed for new articles.
+:   One look at a source for new articles.
 
 Relation
 :   What ties two entities, such as *treats* or *causes*.
 
 Tag
 :   A subject label: a MeSH heading, or one made up by a model.
+
+Source
+:   A place a collection is filled from: a PubMed search that is read on a schedule.
 
 Topic
 :   A group of articles that belong together, worked out by HTMseek.

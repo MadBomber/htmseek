@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "test_helper"
+require "open3"
 
 class ManifestTest < Minitest::Test
   Place = Data.define(:slug, :name, :domain, :public, :ground)
@@ -21,5 +22,12 @@ class ManifestTest < Minitest::Test
 
   def test_it_survives_json
     assert_equal manifest.keys.map(&:to_s), JSON.parse(JSON.generate(manifest)).keys
+  end
+
+  def test_the_scripts_ask_the_collection
+    skip "node is not installed" unless system("node", "--version", out: File::NULL, err: File::NULL)
+    output, status = Open3.capture2e("node", "--no-warnings", "--test", File.join(__dir__, "api_test.mjs"))
+
+    assert_predicate status, :success?, output
   end
 end

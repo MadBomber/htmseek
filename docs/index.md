@@ -16,7 +16,7 @@ HTMseek reads the articles that your PubMed searches find and draws a map of the
 | compare topics, years, journals and teams | [Charts](using/charts.md) |
 | find articles, also when you don't know their words | [Search](using/search.md) |
 | get an answer with sources | [Ask](using/ask.md) |
-| add a PubMed search, or pause one | [Feeds](managing/feeds.md) |
+| add a PubMed search, or pause one | [Sources](managing/sources.md) |
 | tidy up what was stored | [Memory](managing/memory.md) |
 
 New here? Take [the first tour](tour.md); it takes about ten minutes. To set up the application, start with [Installation](running/installation.md).
@@ -32,4 +32,4 @@ New here? Take [the first tour](tour.md); it takes about ten minutes. To set up 
 
 ## Who may do what
 
-Anyone who can open the page can look around, search, and ask a few questions an hour. Managing feeds, looking after the memory, and keeping or removing answers needs an [account](managing/accounts.md).
+Anyone who can open the page can look around, search, and ask a few questions an hour. Managing sources, looking after the memory, and keeping or removing answers needs an [account](managing/accounts.md).
