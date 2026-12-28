@@ -4,6 +4,8 @@ class Pipeline::Memories
   # What HTM does with each
   STEPS = Htmseek::Memory::Steps::ALL
   NODE  = Sequel[:nodes][:id]
+  # What a memory must have before a step can be done
+  READY = { relationships: Sequel.~(Sequel[:nodes][:embedding] => nil) }.freeze
 
   class << self
     # @param documents [Sequel::Dataset]
@@ -24,6 +26,26 @@ class Pipeline::Memories
            .select(:document_id, waits, *each_step { Sequel.function(:max, it) })
     end
 
+    # Of whatever collection
+    #
+    # @param node_ids [Array<Integer>]
+    # @return [Hash{Integer => Array<Integer>}] each memory => numbers of the documents it belongs to
+    def owners(node_ids)
+      return {} if node_ids.empty?
+
+      pieces = pieces_of(Document.dataset)
+      taken  = taken_from(pieces, node_ids)
+      pieces.where(node_id: node_ids).union(taken, from_self: false).select_hash_groups(:node_id, :document_id)
+    end
+
+    # @param step [Symbol] of STEPS
+    # @return [Sequel::SQL::BooleanExpression] whether the step can be done with a memory, and neither was nor failed
+    def waits(step) = Sequel.&({ level(step) => Pipeline::Step::WAITING }, READY.fetch(step, true))
+
+    # @param named [Object] SQL for the name of a step
+    # @return [Sequel::SQL::BooleanExpression] whether that step failed with a memory
+    def fails(named) = Sequel.|(*STEPS.map { |step| Sequel.&({ named => step.to_s }, { level(step) => Pipeline::Step::FAILED }) })
+
     private
       # @yieldparam step [Symbol]
       # @yieldreturn [Object] SQL for the column of the step
@@ -42,26 +64,27 @@ class Pipeline::Memories
       end
 
       # Of many propositions the few that matter here
-      def unfinished = HTM::Models::Node.where(Sequel.expr(embedding: nil) | Sequel.~(id: Htmseek::Memory::Relations.found)).select(:id)
+      def unfinished = HTM::Models::Node.where(Sequel.expr(embedding: nil) | Sequel.~(related)).select(:id)
 
       def level(step)
-        return related if step == :relationships
-
-        Pipeline::Step.level(done: Sequel.~(needs(step)), failed: failed(step))
+        Pipeline::Step.level(done: Sequel.~(needs(step)), failed: failed(step), none: (never_related if step == :relationships))
       end
 
       # A proposition gets an embedding and relations only: the rest it has from its source
       def needs(step)
+        return Sequel.~(related) if step == :relationships
+
         open = HTM::StepFailures.not_done(step)
-        step == :embedding ? open : open & Sequel.~(NODE => HTM::Models::NodeLink.proposition_ids)
+        step == :embedding ? open : open & Sequel.~(proposition)
       end
 
       # Relations are looked for once there is an embedding, so never when that failed
-      def related
-        never = Sequel.expr(Sequel[:nodes][:embedding] => nil) & failed(:embedding)
-        Pipeline::Step.level(done: Sequel.expr(NODE => Htmseek::Memory::Relations.found), failed: failed(:relationships), none: never)
-      end
+      def never_related = Sequel.expr(Sequel[:nodes][:embedding] => nil) & failed(:embedding)
 
+      # Asked for each memory by itself: a list of all would be gone through for each of them once it no longer
+      # fits into PostgreSQL's working memory
+      def related     = Htmseek::Memory::Relations.found.where(node_id: NODE).exists
+      def proposition = HTM::Models::NodeLink.proposition_ids.where(from_node_id: NODE).exists
       def failed(step) = HTM.db[:step_failures].where(node_id: NODE, step: step.to_s).select(1).exists
   end
 end

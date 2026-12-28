@@ -21,24 +21,29 @@ class Pipeline
   def initialize(collection) = @collection = collection
 
   # @return [Array<Tally>] of the whole collection, in the order of the steps
-  def steps = @steps ||= tallies(counted(levels.every_document).first)
+  def steps = @steps ||= tallies(counted[nil])
 
   # @return [Hash{Integer => Array<Tally>}] number of a source => the same of its documents
-  def steps_by_source = @steps_by_source ||= rows_by_source.transform_values { tallies(it) }
+  def steps_by_source = @steps_by_source ||= by_source.transform_values { tallies(it) }
 
   # @return [Hash{String => Integer}] one of STATES => how many documents are in it
-  def counts = @counts ||= states_in(counted(levels.every_document).first)
+  def counts = @counts ||= states_in(counted[nil])
 
   # @return [Hash{Integer => Hash}] number of a source => the same of its documents
-  def counts_by_source = @counts_by_source ||= rows_by_source.transform_values { states_in(it) }
+  def counts_by_source = @counts_by_source ||= by_source.transform_values { states_in(it) }
 
   # @param documents [Sequel::Dataset]
   # @return [Hash{Integer => String}] number of each document that is not forgotten => its state
   def states(documents) = read { levels.of(documents).select_map(%i[document_id level]) }.to_h { |id, level| [ id, Step.state(level) ] }
 
-  # @param documents [Sequel::Dataset]
-  # @return [Array<Integer>] numbers of those of which some step failed
-  def failed(documents) = read { levels.of(documents).where(level: Step::FAILED).order(:document_id).select_map(:document_id) }
+  # @param step [String] name, see Tally
+  # @param limit [Integer]
+  # @return [Array<Integer>] numbers of documents that wait for it, the oldest first; none for a step that there is not
+  def waiting_for(step, limit)
+    columns = levels.steps.to_h { [ it.name, it.column ] }
+    column  = columns[step] or return []
+    read { levels.every_document.where(column => Step::WAITING).order(:document_id).limit(limit).select_map(:document_id) }
+  end
 
   # @param documents [Sequel::Dataset] that are in the memory
   # @return [Array<Integer>] numbers of those with which the models have nothing more to do
@@ -50,19 +55,10 @@ class Pipeline
     # A query keeps to the namespace that it is run in, not to that it was made in
     def read(&) = collection.within(&)
 
-    def rows_by_source
-      @rows_by_source ||= counted(levels.every_document.join(:htmseek_listings, document_id: :document_id).group(:source_id), :source_id).to_h { [ it[:source_id], it ] }
-    end
+    def by_source = counted.except(nil)
 
-    # @param documents [Sequel::Dataset] of Levels
-    # @param more [Array<Symbol>] columns it is grouped by
-    # @return [Array<Hash>] with a number for each column and level, such as tags_1
-    def counted(documents, *more)
-      numbers = [ *levels.columns, :level ].product(Step::NAMES.keys).map do |column, level|
-        Sequel.function(:count).*.filter(column => level).as(:"#{column}_#{level}")
-      end
-      read { documents.select(*more, *numbers).all }
-    end
+    # @return [Hash{Integer, nil => Hash}] see Counts
+    def counted = @counted ||= read { Counts.new(levels).to_h }
 
     def tallies(row)
       levels.steps.map(&:to_h).map { |step| Tally.new(**step.slice(:name, :title), **states_in(row, step[:column]).transform_keys(&:to_sym)) }

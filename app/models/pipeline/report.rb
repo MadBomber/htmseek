@@ -4,7 +4,7 @@ class Pipeline::Report
   QUEUES = %w[import htm feeds solid_queue_recurring].freeze
   RECENT = 20 # documents that the time each takes is measured on
 
-  delegate :counts, :steps, :counts_by_source, :steps_by_source, :states, to: :@pipeline
+  delegate :counts, :steps, :counts_by_source, :steps_by_source, :states, :waiting_for, to: :@pipeline
 
   # @param collection [Collection]
   def initialize(collection)

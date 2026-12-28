@@ -2,17 +2,28 @@
 class ReadSourceJob < CollectionJob
   queue_as :feeds
 
+  # Reads the source of a reading that failed once more. The reading itself is over.
+  #
+  # @param _collection_id [Integer]
+  # @param reading_id [Integer]
+  # @return [Reading, nil] nil when the source was removed, or its plugin is gone
+  def self.anew(_collection_id, reading_id) = Reading[reading_id]&.source&.check(trigger: "manual")
+
   # @param _collection_id [Integer]
   # @param reading_id [Integer]
   def perform(_collection_id, reading_id)
     reading = Reading[reading_id] or return # the source was removed
     read(reading)
   rescue Htmseek::Unavailable => e
+    self.trouble = e
     reading.fail_with(e.message)
   rescue StandardError => e
     reading&.fail_with(ErrorReport.new(e).summary)
     raise
   end
+
+  # @return [Hash] see CollectionJob
+  def notes = { **super, about: { readings: arguments.last(1) } }
 
   private
     def read(reading)
