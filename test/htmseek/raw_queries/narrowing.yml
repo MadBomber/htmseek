@@ -8,5 +8,6 @@ lib/htmseek/result_set/hits.rb htmseek_documents: of the collection
 lib/htmseek/result_set/hits.rb htmseek_pieces: of documents that HTM found within the namespace
 lib/htmseek/result_set/hits/passages.rb fetch: of memories of the documents on the page
 lib/htmseek/result_set/hits/passages.rb htmseek_versions: of the documents on the page
-lib/htmseek/result_set/counts/tags.rb vocabulary_terms: the vocabularies are the same for all
+lib/htmseek/result_set/counts/tags.rb vocabulary_terms distinct: the vocabularies are the same for all
+lib/htmseek/result_set/counts/tags.rb vocabulary_terms labels: the vocabularies are the same for all
 lib/htmseek/graph/part.rb table: about memories that were read within the namespace

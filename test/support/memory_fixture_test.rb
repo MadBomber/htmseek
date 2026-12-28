@@ -22,6 +22,10 @@ class MemoryFixtureTest < ActiveSupport::TestCase
     assert_predicate @fixture, :loaded?
   end
 
+  test "what is written on its memories is in line with its documents" do
+    assert_equal 0, Htmseek::Memory::Settling.new(fixture_collection).call
+  end
+
   test "a database that an older htm made is brought up to date" do
     HTM.db.drop_table(:step_failures)
     HTM.db[:schema_migrations].where(version: "00027").delete
