@@ -47,7 +47,7 @@ module Htmseek
       def passage
         return {} if fact || @article.node_ids.one?
 
-        { passage: @row["content"].to_s.delete_prefix(@article.title).strip.truncate(PASSAGE, separator: " ", omission: " …") }
+        { passage: Described::Row.below(@article.title, @row["content"].to_s).truncate(PASSAGE, separator: " ", omission: " …") }
       end
 
       # @return [Array<Hash>] kind: and id: of what HTM took together with it

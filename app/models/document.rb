@@ -47,7 +47,7 @@ class Document < HtmseekRecord
   def node_id = node_ids.first
 
   # @return [Integer, nil] what the views know it by, once it is in the memory
-  def shown_as = (node_id if imported?)
+  def shown_as = (id if imported? && !forgotten?)
 
   # @return [Array<Integer>] the memories of its current text, in order
   def node_ids

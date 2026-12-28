@@ -1,0 +1,88 @@
+require "test_helper"
+
+# What was read of a document, and taking it out of the memory of its collection
+class DocumentsControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    @fern = remember_document("1", title: "Ferns", text: "Ferns like shade.")
+    @moss = remember_document("2", title: "Moss", text: "Moss likes water.")
+  end
+
+  teardown { Htmseek::Dataset.shelves.clear }
+
+  def body = JSON.parse(response.body)
+  def ask(path, collection = @collection) = get(at("/api/documents/#{path}", collection))
+  def tell(path, collection = @collection) = post(at("/api/documents/#{path}", collection))
+  def shown? = get(at("/api/articles/#{@fern.id}", @collection)) == 200
+
+  test "every text that was read is kept, with a number and the time" do
+    without_models { Htmseek::Memory::Store.new(@collection).store(@fern, Version.receive(@fern, "Ferns like deep shade.")) }
+    Version.receive(@fern, "Ferns like it wet.")
+
+    ask "#{@fern.id}/history"
+    assert_equal [ [ 3, "new" ], [ 2, "current" ], [ 1, "former" ] ], body["versions"].map { it.values_at("number", "state") }
+    assert_equal [ @source.name ], body["sources"]
+    ask "#{@fern.id}/versions/1"
+    assert_equal [ "Ferns like shade.", "former" ], body.values_at("text", "state")
+    ask "#{@fern.id}/versions/9"
+    assert_response :not_found
+  end
+
+  test "the views show the latest text that is in the memory" do
+    without_models { Htmseek::Memory::Store.new(@collection).store(@fern, Version.receive(@fern, "Ferns like deep shade.")) }
+    get at("/api/articles/#{@fern.id}", @collection)
+    assert_equal [ [ "Ferns like deep shade." ] ], body["abstract"]
+  end
+
+  test "only who is signed in is offered to forget, and only when the settings say so" do
+    ask "#{@fern.id}/history"
+    assert_equal false, body["forget"]
+    sign_in
+    ask "#{@fern.id}/history"
+    assert_equal true, body["forget"]
+    Htmseek::Settings.stub(:get, false) do
+      ask "#{@fern.id}/history"
+      assert_equal false, body["forget"]
+      tell "#{@fern.id}/forget"
+      assert_response :forbidden
+    end
+    assert_predicate self, :shown?
+  end
+
+  test "a visitor forgets nothing" do
+    [ -> { tell "#{@fern.id}/forget" }, -> { tell "#{@fern.id}/restore" }, -> { ask "forgotten" } ].each { it.call && assert_response(:unauthorized) }
+    assert_not_predicate @fern.refresh, :forgotten?
+  end
+
+  test "a forgotten document is in the list and nowhere else, until it is restored" do
+    sign_in
+    assert_predicate self, :shown?
+    tell "#{@fern.id}/forget"
+    assert_equal({ "id" => @fern.id, "title" => "Ferns", "forgotten" => true }, body)
+    assert_not_predicate self, :shown?
+    ask "#{@fern.id}/history"
+    assert_response :not_found
+    ask "forgotten"
+    assert_equal [ 1, [ [ @fern.id, "Ferns", "me@example.org" ] ] ], [ body["count"], body["documents"].map { it.values_at("id", "title", "by") } ]
+
+    tell "#{@fern.id}/restore"
+    assert_equal false, body["forgotten"]
+    assert_predicate self, :shown?
+    tell "#{@fern.id}/restore"
+    assert_response :not_found
+  end
+
+  test "who forgot it may have been its source" do
+    sign_in
+    Htmseek::Memory::Store.new(@collection).forget(@fern, by: "source:#{@source.id}")
+    ask "forgotten"
+    assert_equal [ @source.name ], body["documents"].map { it["by"] }
+  end
+
+  test "a document of another collection is not there" do
+    sign_in
+    other = make_collection("Elsewhere")
+    [ -> { ask "#{@fern.id}/history", other }, -> { ask "#{@fern.id}/versions/1", other }, -> { tell "#{@fern.id}/forget", other }, -> { ask "x/history" } ].each { it.call && assert_response(:not_found) }
+    ask "forgotten", other
+    assert_equal 0, body["count"]
+  end
+end

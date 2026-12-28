@@ -11,8 +11,8 @@ module SourcesHelper
 
   # Where a document is shown: in the graph once it is in the memory
   def place_of(document)
-    node_id = document.shown_as
-    node_id ? "#{collection_path(collection)}#/graph?article=#{node_id}" : document.web_address
+    shown_as = document.shown_as
+    shown_as ? "#{collection_path(collection)}#/graph?article=#{shown_as}" : document.web_address
   end
 
   # @return [String] such as "3 minutes ago" with the exact time as its title

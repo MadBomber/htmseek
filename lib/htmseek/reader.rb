@@ -112,4 +112,4 @@ module Htmseek
   end
 end
 
-%w[briefs company contrast facts likeness tree].each { require_relative "reader/#{it}" }
+%w[briefs company contrast facts forgotten history likeness tree].each { require_relative "reader/#{it}" }

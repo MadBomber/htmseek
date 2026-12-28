@@ -17,8 +17,13 @@ module Htmseek
     Row = Data.define(:kind, :key, :title, :text, :address, :date, :facets, :details, :source_ids) do
       def initialize(**given) = super(**UNKNOWN, **given.compact)
 
+      # @param text [String]
+      # @param title [String]
+      # @return [String] the text without the title, when that is its first line
+      def self.below(title, text) = text == title ? "" : text.delete_prefix("#{title}\n").strip
+
       # @return [String] the text without the title it may begin with
-      def body = text.delete_prefix(title).strip
+      def body = self.class.below(title, text)
 
       # @return [Array<Person>]
       def people = details["people"].to_a.map { Person.new(name: it["name"], places: it["places"].to_a) }
@@ -78,7 +83,7 @@ module Htmseek
       declared(kind).reject { UNSAID.include?(it.key) }.filter_map do |facet|
         key, label = facet.to_h.values_at(:key, :label)
         values = [ facets[key] ].flatten.compact
-        { key:, label:, values: values.map { { text: words(it), address: address(facet, it) } } } if values.any?
+        { key:, label:, values: values.map { { text: words(it), address: address(facet, it) } } } unless values.empty?
       end
     end
 
