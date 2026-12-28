@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
-require_relative "evidence"
+require_relative "reach"
 require_relative "mentions"
 
 module Htmseek
   module Crew
-    # What the librarians look things up in: HTM's searches and entities, the
+    # What the librarians look things up in: HTM's searches, the names and
     # counts of the dataset, and the answers that were kept. Everything comes
-    # back as Evidence.
+    # back as Evidence, and all of it is within the Reach of the run.
     class Library
       ROBOT = "Atlas Librarian"
       # nomic-embed-text gives unrelated text about 0.56 and related text 0.68
@@ -29,10 +29,13 @@ module Htmseek
         end
       end
 
-      def initialize(data, kept:)
-        @data     = data
+      # @param reach [Reach]
+      # @param kept [Kept]
+      def initialize(reach, kept:)
+        @reach    = reach
+        @data     = reach.data
         @kept     = kept
-        @mentions = Mentions.new(data)
+        @mentions = Mentions.new(@data)
       end
 
       attr_reader :mentions
@@ -43,10 +46,10 @@ module Htmseek
       # HTM's hybrid search, without what is only the least unrelated
       #
       # @return [Array<Evidence>] articles and propositions, the best first
-      def search(query, limit: 10) = evidence(recall(query, strategy: :hybrid, limit:).select { related?(it) })
+      def search(query, limit: 10) = evidence(@reach.recall(query, strategy: :hybrid, limit:).select { related?(it) })
 
       # Needs no model at all
-      def search_words(query, limit: 12) = evidence(recall(query, strategy: :fulltext, limit:))
+      def search_words(query, limit: 12) = evidence(@reach.recall(query, strategy: :fulltext, limit:))
 
       # What HTM knows about an entity, with memories that mention it
       #
@@ -55,7 +58,7 @@ module Htmseek
       # @return [Hash, nil] entity:, aliases:, articles:, related: names, evidence:; nil for a name nobody mentions
       def entity(name, about:, limit: 5)
         entity  = @mentions.entity(name) or return
-        { entity:, aliases: entity.aliases, articles: entity.article_ids.size, related: related(entity.id), evidence: facts(entity, about, limit).filter_map { Evidence.of(it.id, @data) } }
+        { entity:, aliases: entity.aliases, articles: entity.article_ids.size, related: @mentions.beside(entity).map(&:name), evidence: facts(entity, about, limit).filter_map { @reach.evidence(it.id) } }
       end
 
       # The entities of one type in the articles about something, each with the memory that says most about it
@@ -70,12 +73,12 @@ module Htmseek
 
       # @param ids [Array<Integer>]
       # @return [Array<Evidence>] those memories that are still there
-      def memories(ids) = ids.filter_map { Evidence.of(it, @data) }
+      def memories(ids) = ids.filter_map { @reach.evidence(it) }
 
       # Answers that were kept and have to do with a question
       #
       # @return [Array<Earlier>]
-      def kept(question) = @kept.recall(question, ignored:)
+      def kept(question) = @kept.recall(question, ignored:, reach: @reach)
 
       private
 
@@ -86,22 +89,12 @@ module Htmseek
       def memory_of(found, about)
         article_ids = found.article_ids
         fact        = @mentions.fact(found.entity, about, article_ids)
-        Evidence.of(fact&.id || @data.article(article_ids.first).node_id, @data)
+        @reach.evidence(fact&.id || @data.article(article_ids.first).node_id)
       end
-
-      # @return [Array<String>] names of the entities it occurs with
-      def related(entity_id) = Memory.with(ROBOT) { |htm| htm.related_entities(entity_id, limit: 8) }.map { it[:name] }
 
       # @return [Array<Dataset::Proposition>] the entity's, those closest to the question first
       def facts(entity, about, count)
         entity.proposition_ids.map { @data.proposition(it) }.max_by(count) { |fact| [ Text.shared(fact.text, about, ignored), fact.id ] }
-      end
-
-      def recall(query, **)
-        Memory.with(ROBOT) do |htm|
-          Library.name_tags(htm, @data)
-          htm.recall(query, raw: true, **)
-        end
       end
 
       # @param htm [HTM]
@@ -114,7 +107,7 @@ module Htmseek
       end
 
       def related?(row) = row["similarity"].to_f >= CLOSE || row["text_rank"].to_f >= WORDS
-      def evidence(rows) = rows.filter_map { Evidence.of(it["id"], @data, status: it["epistemic_status"], found: it["content"]) }.group_by(&:id).values.map { it.reduce(:with_passages_of) }
+      def evidence(rows) = rows.filter_map { @reach.evidence(it["id"], status: it["epistemic_status"], found: it["content"]) }.group_by(&:id).values.map { it.reduce(:with_passages_of) }
     end
   end
 end

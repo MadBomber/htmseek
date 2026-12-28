@@ -7,6 +7,7 @@ require_relative "crew/run"
 require_relative "crew/run_log"
 require_relative "crew/pages"
 require_relative "crew/office"
+require_relative "crew/starters"
 
 module Htmseek
   # A network of six robots (robot_lab) that answers a question from the

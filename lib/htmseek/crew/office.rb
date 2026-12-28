@@ -23,12 +23,14 @@ module Htmseek
       #
       # @param question [String]
       # @param after [String, nil] id of the page the question follows up on
+      # @yieldreturn [Reach] what the crew may read. Looked up only for a question that can be asked
       # @return [Run]
       # @raise [Refused, Busy]
-      def ask(question, data:, after: nil)
+      def ask(question, after: nil)
         question = Crew.askable(question)
+        reach    = yield
         Crew.start do
-          run = Run.new(question, data:, crew:, model: Crew.model, library: Library.new(data, kept:), parent: after && pages.find(after),
+          run = Run.new(question, reach:, crew:, model: Crew.model, library: Library.new(reach, kept:), parent: after && parent(after, reach),
                                   finished: ->(page) { finished(page, run) })
         end
       rescue Busy => e
@@ -61,6 +63,16 @@ module Htmseek
       end
 
       private
+
+      # @param id [String]
+      # @param reach [Reach]
+      # @return [Hash, nil] the page; without its answer when that rests on something out of reach
+      def parent(id, reach)
+        page   = pages.find(id) or return
+        answer = page[:answer].to_h
+        cited  = answer[:blocks].to_a.flat_map { it[:claims] }.flat_map { it[:cites].to_a }
+        reach.holds?(answer[:article_ids].to_a, cited) ? page : page.merge(answer: nil)
+      end
 
       # @raise [Refused] when nothing on the page may become a memory
       def keep!(page)

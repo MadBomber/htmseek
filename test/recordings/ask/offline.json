@@ -6,7 +6,17 @@
     "everybody": [
       {
         "event": "start",
-        "data": {"at":"<varies>","id":"<page>","question":"cytarabine","parent":null,"model":"fake","members":["planner","librarian","cataloguer","analyst","writer","skeptic"]}
+        "data": {
+          "at": "<varies>",
+          "id": "<page>",
+          "question": "cytarabine",
+          "query": "",
+          "total": 43,
+          "read": 43,
+          "parent": null,
+          "model": "fake",
+          "members": ["planner","librarian","cataloguer","analyst","writer","skeptic"]
+        }
       },
       {
         "event": "evidence",
@@ -155,6 +165,9 @@
           "id": "<page>",
           "question": "cytarabine",
           "asked": "cytarabine",
+          "query": "",
+          "total": 43,
+          "read": 43,
           "parent": null,
           "seconds": "<varies>",
           "state": "offline",

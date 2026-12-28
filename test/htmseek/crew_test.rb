@@ -30,7 +30,7 @@ class CrewTest < Minitest::Test
   end
 
   def run_of(question = "What treats leukemia?", model: CrewFakes::Model.new(**scripts), **)
-    Run.new(question, data:, library: CrewFakes::Library.new(data), model:, **)
+    Run.new(question, reach: Reach.whole(data), library: CrewFakes::Library.new(data), model:, **)
   end
 
   # What the page shows after a writer who writes +text+ and a skeptic who follows +skeptic+
@@ -467,9 +467,9 @@ class CrewTest < Minitest::Test
 
   def test_an_earlier_answer_is_shown_beside_the_page_and_is_no_source
     library = CrewFakes::Library.new(data)
-    library.define_singleton_method(:kept) { |_| [ Earlier.new(id: 900, question: "What helps?", text: "Vitamin C.", page: "p", memory_ids: [ 21, 777 ]) ] }
+    library.define_singleton_method(:kept) { |_| [ Earlier.new(id: 900, question: "What helps?", text: "Vitamin C.", page: "p", memory_ids: [ 21, 777 ], article_ids: [ 2 ]) ] }
     model = CrewFakes::Model.new(**scripts(writer: ->(_) { { text: "Vitamin C helps [900]." } }))
-    page  = Run.new("What treats leukemia?", data:, library:, model:).go.page
+    page  = Run.new("What treats leukemia?", reach: Htmseek::Crew::Reach.whole(data), library:, model:).go.page
 
     assert_equal [ 900 ], page[:earlier].map { it[:id] }
     refute_includes page[:evidence].map { it[:id] }, 900
@@ -555,7 +555,7 @@ class CrewTest < Minitest::Test
   def test_nothing_that_holds_the_dataset_shows_it
     run     = run_of.go
     library = CrewFakes::Library.new(data)
-    [ run, library, Tools::Enough.new(run), Writer.new(:writer, run, nil), Charting.new(data, "", nil, 1, "analyst") ].each { assert_operator it.inspect.size, :<, 80 }
+    [ run, library, Tools::Enough.new(run), Writer.new(:writer, run, nil), Charting.new(data, nil), Htmseek::Crew::Reach.whole(data) ].each { assert_operator it.inspect.size, :<, 80 }
   end
 
   def test_without_a_model_the_evidence_is_still_there

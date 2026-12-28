@@ -8,7 +8,7 @@ module Htmseek
     # An answer that was kept, found again for a later question. The crew wrote
     # it itself, so it proves nothing: it is shown beside the page, and only
     # the memories it rests on are read again.
-    Earlier = Data.define(:id, :question, :text, :page, :memory_ids) do
+    Earlier = Data.define(:id, :question, :text, :page, :memory_ids, :article_ids) do
       # @return [Hash] for the page
       def card = { id:, question:, page:, sentence: Text.shorten(text, 300) }
     end
@@ -20,6 +20,8 @@ module Htmseek
     # memories and articles it rests on in its metadata, and not as evidence.
     class Kept
       ROBOT = "Atlas Crew"
+      # How many answers are looked at: more when only some of them will do
+      LOOKED_AT = { whole: 6, part: 50 }.freeze
 
       # @param namespace [String] see ::Collection#answers_namespace
       def initialize(namespace) = @namespace = namespace
@@ -48,10 +50,13 @@ module Htmseek
 
       # @param question [String]
       # @param ignored [Array<String>] see Briefing
-      # @return [Array<Earlier>] at most two, and only those that share half of the question's words
-      def recall(question, ignored: Text::NONE)
+      # @param reach [Reach]
+      # @return [Array<Earlier>] at most two, and only those that share half of the question's words and rest on nothing out of reach
+      def recall(question, reach:, ignored: Text::NONE)
+        limit = LOOKED_AT.fetch(reach.whole? ? :whole : :part)
         adapter do |durable|
-          durable.recall(query: question, limit: 6, strategy: :hybrid).select { Text.shared(it.content, question, ignored) >= 0.5 }.first(2).map { earlier(it) }
+          near = durable.recall(query: question, limit:, strategy: :hybrid).select { Text.shared(it.content, question, ignored) >= 0.5 }
+          within(reach, near).first(2)
         end
       rescue StandardError => e
         HTM.logger.warn "HTMseek: kept answers: #{e.class}: #{e.message}"
@@ -59,6 +64,10 @@ module Htmseek
       end
 
       private
+
+      # @param entries [Array<RobotLab::Durable::Entry>]
+      # @return [Enumerator::Lazy<Earlier>] those that rest on nothing out of reach; no more are read than are used
+      def within(reach, entries) = entries.lazy.map { earlier(it) }.select { reach.holds?(it.article_ids, it.memory_ids) }
 
       def adapter
         Memory.with(ROBOT, namespace: @namespace) { |_htm| HTM.with_namespace(@namespace) { yield @adapter ||= connect } }
@@ -100,7 +109,8 @@ module Htmseek
         id, content    = entry.node_id, entry.content
         question, text = content.split("\n\n", 2)
         about          = HTM::Models::Node.with_ids([ id ]).first&.metadata.to_h
-        Earlier.new(id:, question:, text: text || content, page: about["page"], memory_ids: about["memory_ids"].to_a)
+        memory_ids, article_ids = about.values_at("memory_ids", "article_ids").map(&:to_a)
+        Earlier.new(id:, question:, text: text || content, page: about["page"], memory_ids:, article_ids:)
       end
 
       def plain(text) = text.gsub(Answer::CITATION, "").gsub("**", "").squeeze(" ").gsub(/ (?=[.,;])/, "").strip
