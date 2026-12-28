@@ -1,148 +1,18 @@
 # frozen_string_literal: true
 
 require_relative "test_helper"
+require_relative "../support/sentences"
 
 # The triple rules are the heart of the knowledge view, so they are tested on
-# their own, with sentences made here and no database. Extractor takes a small
-# allows() so the domain profile is not needed either; one test checks the real
-# HTM::Domain is wired in.
+# their own, with the sentences of test/support/sentences.rb and no database.
+# Those of medicine read the same ones in test/plugins/biomedical.
 class HtmseekKnowledgeTest < Minitest::Test
   include InTheCollection
 
   include Htmseek::Knowledge
+  include Sentences::Relations
 
-  # A permissive domain for most tests: it allows the pairs these sentences use.
-  ALLOW = lambda do |subject, predicate, object|
-    {
-      treats: [ %w[chemical disease] ],
-      causes: [ %w[chemical disease], %w[gene disease], %w[variant disease] ],
-      has_phenotype: [ %w[disease disease] ],
-      biomarker_for: [ %w[gene disease], %w[chemical disease] ],
-      gene_associated_with_condition: [ %w[gene disease] ],
-      regulates: [ %w[gene gene], %w[chemical gene], %w[chemical biological_process], %w[gene biological_process] ],
-      interacts_with: [ %w[chemical chemical], %w[gene gene], %w[chemical gene], %w[gene chemical] ],
-      expressed_in: [ %w[gene anatomy], %w[gene cell_type] ],
-      part_of: [ %w[anatomy anatomy], %w[biological_process biological_process] ]
-    }.fetch(predicate, []).include?([ subject.to_s, object.to_s ])
-  end
-
-  def extractor = Extractor.new(Htmseek::Ward::DOMAIN.relations, allows: ALLOW)
-
-  def read(text, *specs) = extractor.triples(text, mentions(text, *specs))
-
-  def only(text, *specs)
-    found = read(text, *specs)
-    assert_equal 1, found.size, "expected one triple, got #{found.map { [ it.subject_type, it.predicate, it.object_type ] }}"
-    found.first
-  end
-
-  # ── Rules: cues and direction ──
-
-  def test_reads_treats_forward
-    triple = only("Cytarabine treats leukemia.", [ "Cytarabine", :chemical ], [ "leukemia", :disease ])
-    assert_equal :treats, triple.predicate
-    refute triple.negated
-  end
-
-  def test_reads_treats_reverse_when_the_chemical_comes_second
-    triple = only("Children were treated with sildenafil.", [ "Children", :disease ], [ "sildenafil", :chemical ])
-    assert_equal :treats, triple.predicate
-    assert_equal "sildenafil", the_surface(triple.subject_id)
-  end
-
-  def test_reads_causes_in_both_directions
-    forward = only("GATA1 causes leukemia.", [ "GATA1", :gene ], [ "leukemia", :disease ])
-    assert_equal :causes, forward.predicate
-    reverse = only("Pancreatitis caused by alcohol.", [ "Pancreatitis", :disease ], [ "alcohol", :chemical ])
-    assert_equal :causes, reverse.predicate
-    assert_equal "alcohol", the_surface(reverse.subject_id) # the chemical is the cause
-  end
-
-  # ── negation ──
-
-  def test_marks_negation_in_the_between_text
-    triple = only("Cytarabine did not treat leukemia.", [ "Cytarabine", :chemical ], [ "leukemia", :disease ])
-    assert_equal :treats, triple.predicate
-    assert triple.negated
-  end
-
-  # ── has_phenotype and the cohort rule ──
-
-  def test_cohort_before_sets_the_subject
-    triple = only("Children with Down syndrome often have strabismus.",
-                  [ "Down syndrome", :disease ], [ "strabismus", :disease ])
-    assert_equal :has_phenotype, triple.predicate
-    assert_equal "Down syndrome", the_surface(triple.subject_id)
-  end
-
-  def test_adjectival_cohort_is_the_base_condition
-    # "Down syndrome patients with X": Down syndrome is the population, X the finding
-    triple = only("Down syndrome patients with congenital heart disease were studied.",
-                  [ "Down syndrome", :disease ], [ "congenital heart disease", :disease ])
-    assert_equal "Down syndrome", the_surface(triple.subject_id)
-    assert_equal "congenital heart disease", the_surface(triple.object_id)
-  end
-
-  def test_two_separate_cohorts_yield_nothing
-    assert_empty read("People with asthma and people with eczema were enrolled.",
-                      [ "asthma", :disease ], [ "eczema", :disease ])
-  end
-
-  def test_an_enumeration_is_not_a_phenotype
-    assert_empty read("Patients with low back pain, long COVID, and diabetes joined.",
-                      [ "low back pain", :disease ], [ "diabetes", :disease ])
-  end
-
-  def test_two_conditions_sharing_one_cohort_noun_are_not_a_phenotype
-    # "DiGeorge syndrome and Down syndrome patients": one trailing cohort noun
-    # over two base conditions joined by "and" — neither is a finding of the other
-    assert_empty read("DiGeorge syndrome and Down syndrome patients were enrolled.",
-                      [ "DiGeorge syndrome", :disease ], [ "Down syndrome", :disease ])
-  end
-
-  def test_a_with_without_contrast_is_not_a_relation
-    # a trial comparing arms, not one condition having another
-    assert_empty read("Mucositis was increased in patients with Down syndrome compared with patients without Down syndrome.",
-                      [ "Mucositis", :disease ], [ "Down syndrome", :disease ])
-  end
-
-  # ── guards ──
-
-  def test_a_name_inside_another_is_not_a_relation
-    assert_empty read("Myeloid leukemia of Down syndrome resembles myeloid leukemia.",
-                      [ "Myeloid leukemia of Down syndrome", :disease ], [ "myeloid leukemia", :disease ])
-  end
-
-  def test_a_far_apart_pair_is_left_untyped
-    text = "Cytarabine, given in the long and detailed protocol of the trial, and also leukemia."
-    assert_empty read(text, [ "Cytarabine", :chemical ], [ "leukemia", :disease ])
-  end
-
-  def test_a_control_is_never_the_subject
-    assert_empty read("Placebo treats leukemia.", [ "Placebo", :chemical ], [ "leukemia", :disease ])
-  end
-
-  def test_domain_must_allow_the_pair
-    # expressed_in(disease, disease) is not in ALLOW, so nothing is kept
-    assert_empty read("Asthma expression in eczema.", [ "Asthma", :disease ], [ "eczema", :disease ])
-  end
-
-  def test_uses_the_real_domain_profile_by_default
-    found = Extractor.new(Htmseek::Ward::DOMAIN.relations).triples("Cytarabine treats leukemia.",
-                                  mentions("Cytarabine treats leukemia.", [ "Cytarabine", :chemical ], [ "leukemia", :disease ]))
-    assert_equal [ :treats ], found.map(&:predicate)
-    # has_phenotype(chemical, disease) is not in the profile, so a chemical cohort reads nothing by that predicate
-    assert HTM::Domain.allows?(:chemical, :treats, :disease)
-    refute HTM::Domain.allows?(:chemical, :has_phenotype, :disease)
-  end
-
-  def test_each_entity_is_mentioned_once_even_when_repeated
-    text = "Cytarabine treats leukemia; leukemia is a cancer."
-    specs = [ [ "Cytarabine", :chemical ], [ "leukemia", :disease ], [ "leukemia", :disease ] ]
-    found = extractor.triples(text, mentions_allowing_repeats(text, specs))
-    assert_equal 1, found.size
-    assert_equal :treats, found.first.predicate
-  end
+  def domain = Htmseek::Ward::DOMAIN
 
   # ── Cooccurrence (nPMI) ──
 
@@ -255,30 +125,5 @@ class HtmseekKnowledgeTest < Minitest::Test
       has_co && graph.ego(entity.id)[:nodes].size <= 1
     end
     assert_empty empties.map(&:name), "every entity named with another must show a neighbourhood"
-  end
-
-  private
-
-  def the_surface(entity_id) = @surfaces.fetch(entity_id)
-
-  # Mentions where the id is the surface's object_id; remember the surface text.
-  def mentions(text, *specs)
-    @surfaces ||= {}
-    specs.map do |surface, type|
-      id = surface.object_id
-      @surfaces[id] = surface
-      Extractor::Mention.new(entity_id: id, type: type.to_s, surface:, at: text.index(surface))
-    end
-  end
-
-  # For the "mentioned twice" test: two mentions share one entity id.
-  def mentions_allowing_repeats(text, specs)
-    @surfaces ||= {}
-    disease_id = "disease-leukemia".object_id
-    specs.map do |surface, type|
-      id = surface.downcase == "leukemia" ? disease_id : surface.object_id
-      @surfaces[id] = surface
-      Extractor::Mention.new(entity_id: id, type: type.to_s, surface:, at: text.index(surface))
-    end
   end
 end
