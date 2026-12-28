@@ -76,7 +76,8 @@ Good to know:
 - If nothing has your spelling, the closest one is used, and the panel says so.
 - Spellings of a name count as one person when they fit together and share a co-author. Two people with the same name cannot be told apart.
 - Where more than 1,000 documents match, authors are counted and institutions are not listed. Narrow the search to see them; a place of work that you type after **Find** is still offered.
-- Somebody, or a place of work, with more than 1,000 documents cannot be chosen yet. The panel says when it leaves one out.
+- Somebody with more than 1,000 documents cannot be chosen yet: the panel names them, with the number, on a line that cannot be clicked. A place of work with more than 1,000 cannot either, and the panel says when it leaves one out.
+- With search by meaning, where more than 1,000 documents match, a number may read **at least**, and a place of work that you type is not counted.
 - PubMed is asked for affiliations when an import ends, and once a day for articles that it has no record of yet. A few articles have none.
 
 ## A long document is one result
