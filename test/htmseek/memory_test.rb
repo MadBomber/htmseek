@@ -457,7 +457,7 @@ class HtmseekHealthTest < Minitest::Test
   def numbers(**changes)
     { hygiene: { scanned: 10, noise: 0, secrets: 0 }, identifiers: { entities: 8, known: 0, could: 3, records: 100 }, authorities: { "hgnc" => 100 },
       vocabulary: { title: "MeSH", own: 5, same: 2, filed: 7, terms: 1000 }, coverage: [ { id: "entities", propositions: { have: 6, of: 9 }, articles: { have: 1, of: 1 } } ],
-      embeddings: { with: 10, stale: 0, profiles: [ { model: "nomic", prefix: "search_document: ", count: 10 } ] }, epistemics: { "asserted" => 1, "extracted" => 9 }, rooted: 9,
+      embeddings: { with: 10, stale: 0, profiles: [ { model: "nomic", prefix: "search_document: ", count: 10 } ] }, index: { sees: true }, epistemics: { "asserted" => 1, "extracted" => 9 }, rooted: 9,
       times: { "derived" => 8, "inferred" => 1 }, merged: 0, storage: [], namespaces: [] }.merge(changes)
   end
 

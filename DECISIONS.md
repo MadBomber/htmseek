@@ -363,7 +363,16 @@ The names that the plugins get in step 6.2, declared before anything acts on the
 - **A blind look left nothing behind in the memories.** What it ticked is a number, and which memories a long look has compared is kept in the server only: a restart, or the look that reaches the end, forgets it. HTM's own robots do mark memories for good, and HTMseek does not start them.
 - **What it does not notice**: an index that finds enough memories of the collection, but not the nearest ones. That can also be memories that belong to no document, which "documents like this" leaves out.
 - **Nothing runs VACUUM by itself.** That is for the owner of the database; PostgreSQL's autovacuum does it when a fifth of the rows are dead. It does not help when the memories with one vector are still there.
-- **HTM's own searches by vector are not covered.** They ask the same index, and that has to be mended in HTM.
+- **The documents most like the one that is read are looked up in the same way** (`Reader::Facts.neighbours`), and compares without it when it is blind.
+- **The health of the memory says when the index is blind**, by the 25 newest memories of the collection. A small collection beside large ones can be told of too, although nothing is torn; the finding says so.
+- **HTM's own searches by vector are not covered.** They ask the same index, see below.
+
+### What HTM would need
+
+For its owner to decide; nothing was filed.
+
+- **HTM believes the HNSW index also when it finds nothing.** That is so in the vector and hybrid recall, in the search for near-duplicates, in the job that makes relationships and in `Robots::Neighbors`. After many memories with one vector were taken back, each can answer "nothing" while everything is there. HTM would have to compare how many rows the index finds with how many there are, and search without it when it finds fewer. `hnsw.ef_search` and `hnsw.iterative_scan` do not help; VACUUM does.
+- **`Team#work_once` should not mark a memory as reviewed after an empty answer** in a namespace that has other memories. That mark lasts until the memory changes, so what a blind look has missed is not looked at again. HTMseek does not call it.
 
 ## Step 4.3: Distributions
 
