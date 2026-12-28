@@ -210,6 +210,45 @@ test('while an answer is on its way the layout stops, and the same drawing goes 
   assert.deepEqual([made.length, made[0].calls.at(-1)], [1, 'run']);
 });
 
+test('a click while the answer to the last one is on its way does nothing', async () => {
+  const { shown, asked, steps } = tab();
+  let act;
+  const make = shown.make;
+  shown.make = (model, given) => { act = given; return make(model, given); };
+  const first = shown.update({ answer: { query: 'q=shade' } });
+  asked[0].done(DRAWING);
+  await first;
+  act.narrow('name.pest.slug');
+  act.narrow('name.pest.slug');
+  assert.deepEqual(steps, ['name.pest.slug']);
+  await shown.update({ answer: null });
+  act.narrow('term..beds:north');
+  assert.equal(steps.length, 1);
+  const again = shown.update({ answer: { query: 'q=shade' } });
+  asked[1].done(DRAWING);
+  await again;
+  act.narrow('term..beds:north');
+  assert.deepEqual(steps, ['name.pest.slug', 'term..beds:north']);
+});
+
+test('above the limit a filter is offered once per click', async () => {
+  const { shown, asked, steps } = tab();
+  const first = shown.update({ answer: { query: 'q=shade' } });
+  asked[0].done({ query: 'q=shade', total: 90, limit: 60, exact: true, too_many: true, suggestions: [{ of: 'Pests', text: 'slug', count: 19, filter: 'name.pest.slug' }] });
+  await first;
+  const button = all(shown.body, 'button')[0];
+  button.dispatchEvent(new Event('click'));
+  button.dispatchEvent(new Event('click'));
+  assert.deepEqual(steps, ['name.pest.slug']);
+});
+
+test('a suggestion that leaves more than are drawn is said to', () => {
+  const said = count => text(tooMany({ total: 312, limit: 60, exact: true, suggestions: [{ of: 'Pests', text: 'slug', count, filter: 'name.pest.slug' }] }, () => {}));
+  assert.match(said(80), /None of these leaves 60 or fewer by itself/);
+  assert.match(said(80), /slug 80/);
+  assert.doesNotMatch(said(19), /None of these/);
+});
+
 test('a page that is not looked at is not laid out, and leaving ends it', async () => {
   const { shown, asked, made } = tab();
   const first = shown.update({ answer: { query: 'q=shade' } });

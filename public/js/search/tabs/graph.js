@@ -32,6 +32,7 @@ export class Tab {
     this.turn = 0;      // only the answer to the last question is drawn
     this.picture = null;
     this.drawn = null;  // what the picture is of
+    this.asked = false; // whether a filter was asked for that the page does not show yet
     this.status = h('p.quiet.status', { role: 'status' });
     this.body = h('div.body');
     element.append(this.status, this.body);
@@ -41,6 +42,7 @@ export class Tab {
    *  one by meaning, is not yet that of this search */
   async update({ answer }) {
     const mine = ++this.turn, { query } = this.state.now();
+    this.asked = false;
     this.picture?.halt();
     this.element.setAttribute('aria-busy', 'true');
     this.status.textContent = 'Drawing…';
@@ -60,14 +62,22 @@ export class Tab {
     if (key === this.drawn) { this.picture?.run(); return; }
     this.clear();
     this.drawn = key;
-    if (drawing.too_many) this.body.replaceChildren(tooMany(drawing, filter => this.state.narrow(filter)));
+    if (drawing.too_many) this.body.replaceChildren(tooMany(drawing, filter => this.narrow(filter)));
     else if (!drawing.total) this.body.replaceChildren(h('div.empty', h('h2', 'Nothing to draw'), h('p', 'Nothing matches all of that. Take something away above.')));
     else this.draw(drawing);
   }
 
+  /** Once until the answer is there: a filter that is asked for again is taken away, and what
+   *  is still on the page is of the search before */
+  narrow(filter) {
+    if (this.asked || this.element.hasAttribute('aria-busy')) return;
+    this.asked = true;
+    this.state.narrow(filter);
+  }
+
   draw(drawing) {
     const act = {
-      narrow: filter => this.state.narrow(filter),
+      narrow: filter => this.narrow(filter),
       // another document while one is open is no step of its own
       open: id => this.state.go({ open: id }, { replace: this.state.now().open !== null })
     };
@@ -115,7 +125,9 @@ export function tooMany({ total, limit, exact, suggestions }, narrow) {
     ? `There are ${exact ? '' : 'more than '}${count(total)} ${DOCUMENTS}. A graph is drawn for ${count(limit)} or fewer.`
     : `Not all ${DOCUMENTS} of this search can be listed, so they are not drawn. Narrow it further.`;
   return h('div.empty.too-many', h('h2', 'Too many to draw'), h('p', said),
-    suggestions.length ? [h('p', 'Narrow the search, for example by one of these:'),
+suggestions.length ? [h('p', suggestions.some(one => one.count > limit)
+    ? `None of these leaves ${count(limit)} or fewer by itself. Choose one, then narrow again; the number beside each is what stays.`
+    : 'Narrow the search, for example by one of these:'),
       h('p.further', suggestions.map(one => h('button.sug', { type: 'button', title: one.of, onclick: () => narrow(one.filter) }, `${one.of}: ${one.text}`, h('span.num', count(one.count)))))]
       : h('p', 'Narrow the search with the counts beside it, or with more words.'));
 }
