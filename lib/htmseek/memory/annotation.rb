@@ -17,14 +17,15 @@ module Htmseek
       end
 
       # Does the block, which may change the document, and then writes what the
-      # document has. What it had before the block and has no more is taken away.
+      # document has. What it had before the block and has no more is taken away. For one that is
+      # forgotten nothing is written: its memories are another's, or gone.
       #
       # @return [Object, nil] of the block
       def call
         facets, tags = said
         answer       = yield if block_given?
         now          = said
-        if @version
+        if @version && !@document.forgotten?
           describe(facets - now.first)
           tag(tags - now.last)
         end
@@ -46,7 +47,7 @@ module Htmseek
         draft = Draft.new(@document, @version)
         pieces.each do |node_id, position|
           metadata = Sequel.lit("(metadata - ?::text[]) || ?::jsonb", Sequel.pg_array(lost, :text), JSON.generate(draft.metadata(position)))
-          wanted   = { metadata:, occurred_at: @document.date&.to_time }.compact
+          wanted   = { metadata:, occurred_at: draft.time }.compact
           own(node_id).exclude(wanted).update(wanted)
         end
       end
@@ -60,8 +61,7 @@ module Htmseek
         there = HTM::Models::Node.where(id: pieces.keys).select_map(:id)
         there.each { HTM::Models::NodeTag.link_names(node_id: it, names: found.map(&:path)) } if found.any?
         found.each(&:claim_tag)
-        gone = HTM::Models::Tag.where(name: lost).select(:id)
-        HTM::Models::NodeTag.where(node_id: there, tag_id: gone).update(deleted_at: Time.now) if lost.any?
+        there.each { Holding.new([ it ]).untag(it, lost) } if lost.any?
       end
 
       # @return [Array<HTM::Models::VocabularyTerm>] the document's, of vocabularies that HTM has

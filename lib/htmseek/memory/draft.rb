@@ -50,6 +50,9 @@ module Htmseek
           **(@document.date ? { "dated" => true } : {}) }
       end
 
+      # @return [Time, nil] of its memories; nil: when they were stored
+      def time = @document.date&.to_time
+
       # @return [String] the robot that reads such documents, known by the kind of source
       def reader = "#{Htmseek.registry.source(@document.kind)&.about&.title || "Document"} Reader"
 
@@ -61,9 +64,19 @@ module Htmseek
 
       def put(htm, text, position)
         node = nil
-        htm.remember(text, occurred_at: @document.date&.iso8601) { |node_id| note(htm, node = node_id, position) }
+        htm.remember(text, occurred_at: @document.date&.iso8601) { |node_id| note(htm, node = node_id, position) && disown(node_id) }
       rescue Sequel::NoExistingObject
         raise if there?(node) # else it was forgotten by then, which is for the store to settle
+      end
+
+      # HTM brings a forgotten memory back when its text comes again. If it still says whose it was, it is counted at once.
+      def disown(node_id)
+        return unless Holding.new([ node_id ]).wrong?
+
+        HTM.db.transaction do
+          HTM::NodeMerge.lock
+          Holding.new([ node_id ]).settle
+        end
       end
 
       def there?(node_id) = !HTM::Models::Node.where(id: node_id).empty?

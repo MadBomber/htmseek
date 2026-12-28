@@ -1,2 +1,3 @@
 <span class="num"><%= documents_link(counts.values.sum, collection, source:) %></span>
 <% %w[waiting failed].each do |state| %><% if counts[state].to_i.positive? %><div class="<%= state == "failed" ? "bad" : "quiet" %>"><%= number_with_delimiter(counts[state]) %> <%= state %></div><% end %><% end %>
+<% if twins.positive? %><div class="quiet" title="Documents with the same text are found as one, the first of them"><%= number_with_delimiter(twins) %> found as another with the same text</div><% end %>

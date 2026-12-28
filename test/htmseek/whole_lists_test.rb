@@ -28,6 +28,18 @@ class WholeListsTest < ActiveSupport::TestCase
     assert_whole_lists(@shelf, *queries)
   end
 
+  test "over several pages, each is listed once" do
+    long = fill_long_shelf(books: 60)
+    assert_equal [ 60, 3 ], Htmseek::ResultSet.new(Htmseek::Query.read("q=compost"), long).then { [ it.total, it.pages ] }
+    assert_whole_lists(long, "", "q=compost", "q=compost&s=oldest", "y=1900-1940")
+
+    Htmseek::Settings.set("core", "results_shown", 5, by: "me@example.org")
+    twins
+    store.forget(book("first", @main), by: "ann@example.org")
+    assert_operator Htmseek::ResultSet.new(Htmseek::Query.new, @shelf.refresh).pages, :>, 2
+    assert_whole_lists(@shelf, *queries)
+  end
+
   test "when one of two documents with the same text is forgotten, the other is found in its place" do
     first, second = twins
     assert_equal [ first.id ], listed("q=compost")

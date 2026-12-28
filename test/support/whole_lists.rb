@@ -17,7 +17,7 @@ module WholeLists
     collection.refresh
     queries.each do |string|
       total, listed = total_and_listed(collection, string)
-      assert_equal total, listed.uniq.size, "#{string.inspect} counts #{total} and lists #{listed}"
+      assert_equal [ total, [] ], [ listed.size, listed.tally.select { |_, times| times > 1 }.keys ], "#{string.inspect} counts #{total} and lists #{listed}"
     end
   end
 end

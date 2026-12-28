@@ -42,6 +42,29 @@ class SettlingTest < ActiveSupport::TestCase
     assert_whole_lists(@shelf, "", "y=1998", "f=facet.room.cellar")
   end
 
+  test "a date that is gone, another piece and another kind are put right" do
+    Document.where(id: named(:mint).id).update(date: nil)
+    nodes.where(id: named(:ivies).node_id).update(metadata: Sequel.lit("metadata || '{\"piece\": 7, \"kind\": \"cupboard\"}'"))
+
+    assert_equal 2, settle
+    assert_not_includes beside("mint", @main), "dated"
+    assert_equal [ 0, "shelf" ], beside("ivies", @main).values_at("piece", "kind")
+    assert_equal 0, settle
+  end
+
+  test "HTM's lock is let go after some memories each" do
+    held = []
+    nodes.update(metadata: Sequel.lit("metadata - 'source_ids'"))
+    nodes.where(id: named(:mint).node_id).update(metadata: Sequel.lit("metadata - 'document_id'"))
+    lock = HTM::NodeMerge.method(:lock)
+    HTM::NodeMerge.stub(:lock, -> { held << 1 and lock.call }) do
+      assert_equal BOOKS.size, Htmseek::Memory::Settling.new(@shelf, few: 2, many: 5).call
+    end
+
+    assert_equal 4, held.size # 11 at 5 each, and the one that has to be given to its book
+    assert_equal 0, settle
+  end
+
   test "of all collections, those that were not in line are named" do
     fill_attic
     nodes.update(metadata: Sequel.lit("metadata - 'source_ids'"))

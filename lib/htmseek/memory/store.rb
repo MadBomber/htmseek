@@ -142,8 +142,8 @@ module Htmseek
       def forget_unused(node_ids, but: 0)
         unused = node_ids - ::Piece.where(node_id: node_ids, version_id: needed(but).select(:id)).select_map(:node_id)
         there  = HTM::Models::Node.where(id: unused).select_map(:id)
+        Holding.new(node_ids).settle # before they go: what is said on one would come back with it, for another document
         memory { |htm| there.each { htm.forget(it) } }
-        Holding.new(node_ids).settle
       end
 
       # The current versions of all live documents, and every version of those that
