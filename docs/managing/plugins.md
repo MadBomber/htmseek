@@ -11,6 +11,8 @@
 
 Each card says what the thing brings, such as facets, enrichers with what each needs, or kinds of names, and where it is used. An administrator gets links to its [settings](../running/settings.md).
 
+To make one of your own, see [Writing a plugin](../writing-plugins/index.md).
+
 Nothing is changed on this page. Which plugins are installed is set with `HTMSEEK_PLUGINS`.
 
 If a source or a collection needs a plugin that is not installed, the page names it at the top.
