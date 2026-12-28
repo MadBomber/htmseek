@@ -52,10 +52,6 @@ button { cursor: pointer; }
 .search-open:hover { border-color: var(--line-strong); }
 .search-open span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 kbd { font: 11px var(--mono); font-stretch: 80%; color: var(--ink-3); }
-#focus { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
-.focus-chip { display: flex; align-items: center; gap: var(--s2); min-width: 0; padding: 4px 4px 4px 12px; border: 1px solid var(--document);
-              border-radius: 99px; background: color-mix(in oklab, var(--document) 16%, var(--field)); }
-.focus-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ── stage and drawer ── */
 #stage { grid-area: stage; position: relative; overflow: auto; outline: none; }

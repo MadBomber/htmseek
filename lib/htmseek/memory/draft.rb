@@ -2,7 +2,8 @@
 
 module Htmseek
   module Memory
-    # A document as HTM is given it: cut into pieces, with what goes beside each
+    # A document as HTM is given it: cut into pieces, and what goes beside each once
+    # the version is the current one (Annotation). Until then no search counts them.
     class Draft
       # Goes on the HTM instance that stores documents. Their tags come with the Annotation.
       module StoredOnly
@@ -10,6 +11,10 @@ module Htmseek
 
         def enrich(*, **) = nil
       end
+
+      # @param date [Date, nil] of a document
+      # @return [Time, nil] of its memories: HTM has times only
+      def self.time_of(date) = date&.to_time
 
       # @param document [::Document]
       # @param version [::Version] whose text it is
@@ -41,11 +46,16 @@ module Htmseek
 
       # @param piece [Integer] its position
       # @return [Hash] what HTM keeps beside the text: every facet that has a value, and what the core
-      #   adds. By source is counted with source_ids.
+      #   adds. By source is counted with source_ids. HTM gives a memory without a date the time it was
+      #   stored; only one that is dated belongs to a year.
       def metadata(piece)
         row = described_row
-        { **Described.new.facets(row).except(*Described::UNSAID), "document_id" => @document.id, "piece" => piece, "kind" => row.kind, "source_ids" => row.source_ids }
+        { **Described.new.facets(row).except(*Described::UNSAID), "document_id" => @document.id, "piece" => piece, "kind" => row.kind, "source_ids" => row.source_ids,
+          **(@document.date ? { "dated" => true } : {}) }
       end
+
+      # @return [Time, nil] of its memories; nil: when they were stored
+      def time = self.class.time_of(@document.date)
 
       # @return [String] the robot that reads such documents, known by the kind of source
       def reader = "#{Htmseek.registry.source(@document.kind)&.about&.title || "Document"} Reader"
@@ -58,9 +68,19 @@ module Htmseek
 
       def put(htm, text, position)
         node = nil
-        htm.remember(text, metadata: metadata(position), occurred_at: @document.date&.iso8601) { |node_id| note(htm, node = node_id, position) }
+        htm.remember(text, occurred_at: @document.date&.iso8601) { |node_id| note(htm, node = node_id, position) && disown(node_id) }
       rescue Sequel::NoExistingObject
         raise if there?(node) # else it was forgotten by then, which is for the store to settle
+      end
+
+      # HTM brings a forgotten memory back when its text comes again. If it still says whose it was, it is counted at once.
+      def disown(node_id)
+        return unless Holding.new([ node_id ]).wrong?
+
+        HTM.db.transaction do
+          HTM::NodeMerge.lock
+          Holding.new([ node_id ]).settle
+        end
       end
 
       def there?(node_id) = !HTM::Models::Node.where(id: node_id).empty?

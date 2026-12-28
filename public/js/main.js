@@ -1,5 +1,4 @@
-// The frame around the views: the rail, the address, ⌘K, the focus chip and
-// the drawer. A view is a module in views/ with
+// The frame around the views: the rail, the address, ⌘K and the drawer. A view is a module in views/ with
 //
 //   export const title = 'Graph';
 //   export async function mount(root, ctx) { … }   // ctx: { params, signal, on, after }
@@ -7,9 +6,13 @@
 //
 // ctx.params  the address's query (#/graph?topic=3)    ctx.signal  aborted when the view is left
 // ctx.on      bus.on that stops by itself              ctx.after(fn)  run fn when the view is left
+// ctx.empty()  says that the collection has nothing yet, in place of the view
+//
+// The search has more in its address, and is told of each change by state.js instead of being mounted again.
 import { get, manifest, refresh, scoped, signedIn } from './api.js';
-import { state, on, focus, select } from './bus.js';
-import { h, mark, plural, shorten } from './ui.js';
+import { choose, state, on, select } from './bus.js';
+import { forget, now as address, watch } from './state.js';
+import { h } from './ui.js';
 import { openPalette } from './components/palette.js';
 
 const VIEWS = {
@@ -18,12 +21,14 @@ const VIEWS = {
   knowledge: { name: 'Knowledge' },
   observatory: { name: 'Charts' },
   search: { name: 'Search' },
+  compare: { name: 'Compare searches' },
   ask: { name: 'Ask' },
   memory: { name: 'Memory' }
 };
 
 // These say by themselves what they need
-const OPEN_WHEN_EMPTY = new Set(['memory']);
+// These say themselves when there is nothing, and need not wait for the whole collection to be read
+const OPEN_WHEN_EMPTY = new Set(['memory', 'search']);
 
 const $ = id => document.getElementById(id);
 const stage = $('stage'), drawer = $('drawer');
@@ -45,8 +50,10 @@ function leave() {
 }
 
 async function show() {
-  const [path, query] = location.hash.replace(/^#\//, '').split('?');
-  const name = VIEWS[path] ? path : 'overview';
+  const { view } = address(), query = location.hash.split(/\?(.*)/s)[1];
+  // Where the ways to search of plugins were
+  if (view === 'search' && new URLSearchParams(query).has('in')) { location.replace(`#/compare?${query}`); return; }
+  const name = VIEWS[view] ? view : 'overview';
   leave();
   arriving = new URLSearchParams(query);
   if (covers.matches) drawer.hidden = true;
@@ -64,7 +71,7 @@ async function show() {
     mine.module = module;
     await module.mount(root, {
       params: new URLSearchParams(query), signal: mine.controller.signal,
-      on: (event, handler) => mine.left.push(on(event, handler)), after: run => mine.left.push(run)
+      on: (event, handler) => mine.left.push(on(event, handler)), after: run => mine.left.push(run), empty: () => welcome(root)
     });
   } catch (error) {
     if (error.name === 'AbortError' || current !== mine) return;
@@ -85,11 +92,6 @@ function style(name) {
   if ($(id)) return undefined;
   return new Promise(done => document.head.append(Object.assign(document.createElement('link'), { id, rel: 'stylesheet', href: `/css/${name}.css`, onload: done, onerror: done })));
 }
-
-// ── focus ──
-on('focus', now => $('focus').replaceChildren(...(now ? [h('div.focus-chip', mark('article'),
-  h('span', `${plural(now.ids.size, 'article')} lit${now.label ? `: ${shorten(now.label, 60)}` : ''}`),
-  h('button.btn.bare.icon', { 'aria-label': 'Stop lighting these up', onclick: () => focus(null) }, '×'))] : [])));
 
 // ── drawer ──
 on('selection', async now => {
@@ -117,27 +119,18 @@ addEventListener('keydown', event => {
 document.addEventListener('click', event => {
   const to = event.target.closest?.('a[href^="#"]')?.getAttribute('href');
   if (!to || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey) return;
-  if (to === '#stage') { event.preventDefault(); stage.focus(); } else if (to === location.hash && to.includes('?')) show();
+  if (to === '#stage') { event.preventDefault(); stage.focus(); } else if (to === location.hash && to.includes('?') && address().view !== 'search') show();
 });
 
-addEventListener('hashchange', show);
-export const status = get('/api/status', { keep: true });
-export const reread = async () => { refresh(); await show(); };
+// A document that is open in the search is in the address
+function opened(now, before) {
+  if (now.open !== before.open) choose(now.open && 'article', now.open);
+}
+watch((now, before) => {
+  if (now.view !== 'search' || before.view !== 'search') show();
+  opened(now, before);
+});
+export const reread = async () => { refresh(); forget(); await show(); };
 
-// ── a reload in this tab brings back what was lit and what was open ──
-const KEPT = `htmseek-kept-${manifest.collection?.slug}`;
-function keep() {
-  const { selection, focus: lit } = state;
-  try { sessionStorage.setItem(KEPT, JSON.stringify({ selection, focus: lit && { ids: [...lit.ids], label: lit.label } })); } catch { /* private mode: nothing is kept */ }
-}
-function restore() {
-  let kept = null;
-  try { kept = JSON.parse(sessionStorage.getItem(KEPT)); } catch { /* nothing readable was kept */ }
-  if (kept?.focus) focus(kept.focus.ids, kept.focus.label);
-  // An address that names a thing chooses it itself
-  if (kept?.selection && !covers.matches && !/[?&](article|entity|tag|topic|proposition|q)=/.test(location.hash)) select(kept.selection.kind, kept.selection.id);
-}
-restore();
-on('focus', keep);
-on('selection', keep);
 show();
+opened(address(), { open: null });

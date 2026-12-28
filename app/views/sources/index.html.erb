@@ -9,7 +9,7 @@
   </header>
 
   <% @sources.each do |source| %><% if (reading = @overview.held_reading(source)) %><%= render "held", source:, reading: %><% end %><% end %>
-  <%= render "attached", sources: @sources, counts: @report.counts_by_source, overview: @overview %>
+  <%= render "attached", sources: @sources, counts: @report.counts_by_source, twins: @report.twins, overview: @overview %>
 
   <div class="desk">
     <div class="sources">

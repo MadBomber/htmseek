@@ -41,7 +41,7 @@ test('a view is given the collection, its item and the theme as it is then', () 
   assert.equal(given.collection.slug, 'garden');
   assert.deepEqual(given.item, { id: 1 });
   assert.equal(given.theme(), 'light');
-  assert.deepEqual(['api', 'open', 'light'].map(key => typeof given[key]), ['function', 'function', 'function']);
+  assert.deepEqual(['api', 'open', 'ask', 'narrow', 'filter'].map(key => typeof given[key]), Array(5).fill('function'));
 });
 
 test('a view is mounted, and taken away with what it exports', async () => {
@@ -62,7 +62,7 @@ test('a vocabulary is named as it is declared, also one that is gone', () => {
 });
 
 test('addresses', () => {
-  assert.equal(panelAddress('authors.people', 'a b', { name: 'Ann' }), '#/search?in=authors.people&q=a+b&name=Ann');
+  assert.equal(panelAddress('authors.people', 'a b', { name: 'Ann' }), '#/compare?in=authors.people&q=a+b&name=Ann');
   assert.equal(filtered('/a', ''), '/a');
   assert.equal(filtered('/a', 'topic=1'), '/a?topic=1');
   assert.equal(filtered('/a?limit=9', 'topic=1'), '/a?limit=9&topic=1');

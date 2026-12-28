@@ -38,7 +38,11 @@ module Collections
     result
   ensure
     Collections.taking_back = false
-    Htmseek::Memory.reset! if takes_back
+    Htmseek::Memory.reset! # also when nothing was taken back: such a test clears up itself, and its robots are gone
+    if takes_back
+      Htmseek::ResultSet::Asking.reset!
+      Htmseek::Dataset.parts.clear
+    end
   end
 
   # @param name [String]

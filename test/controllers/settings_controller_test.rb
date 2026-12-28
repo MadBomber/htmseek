@@ -137,9 +137,11 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
 
   test "a setting that nothing reads yet says so" do
     sign_in
-    get settings_section_path("core")
-    assert_select "#setting-graph_limit .badge", "not in use yet"
-    assert_select "#setting-whole_up_to .badge", 0
+    keys = { "later" => false, "now" => true }.transform_values { |wired| { "type" => "string", "default" => "x", "help" => "h", "wired" => wired } }
+    odd  = Htmseek::Section.from("section" => "odd", "title" => "Odd", "group" => "Core", "keys" => keys)
+    Htmseek.registry.stub(:settings, [ *Htmseek.registry.settings, odd ]) { get settings_section_path("odd") }
+    assert_select "#setting-later .badge", "not in use yet"
+    assert_select "#setting-now .badge", 0
   end
 
   test "what cannot be is said in words and nothing is saved" do

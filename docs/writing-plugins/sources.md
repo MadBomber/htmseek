@@ -1,0 +1,161 @@
+# Sources
+
+A source finds documents and fetches them. It does not store anything and does not decide what is new. The core does that.
+
+## The class
+
+```ruby
+class Source < Htmseek::Source
+  def self.about = SourceInfo.new(...)      # required
+  def self.check(where) = []                # required
+  def self.place(where) = super             # optional
+  def list = Listing.new(entries:, complete:)  # required
+  def fetch(entry) = Document.new(...)      # required, see below
+end
+```
+
+`initialize(attached)` is the core's: it sets `attached`. Do not ask anybody anything when a source is made. `attached` has `id`, `name`, `where`, `settings` and `last_read_at` (`nil` before the first reading).
+
+A new object is made for each reading. Within one reading the same object answers `list` and `fetch`, but **`fetch` must work on an object that never ran `list`**. Keep nothing between readings: there is no place to keep it.
+
+### `.about`
+
+Return the same `SourceInfo` every time.
+
+| Member | Required | Default | Meaning |
+|---|---|---|---|
+| `kind` | yes | | name in the tables and settings: lower case letters, digits, `_` |
+| `title` | yes | | "PubMed" |
+| `description` | yes | | one line |
+| `noun` | yes | | what one attaches, in the plural: "saved searches" |
+| `where_label` | yes | | label of the field for the place |
+| `where_hint` | | `""` | help under that field |
+| `key_scope` | | `:collection` | see below |
+| `when_changed` | | `"keep a version"` | or `"replace"` |
+| `when_deleted` | | `"keep"` | or `"forget"` |
+| `limit_setting` | | `nil` | key of the setting that limits new documents per reading |
+| `corpus` | | `nil` | what the documents are a part of, such as a library |
+| `text` | | `"document"` | what one text is called: "abstract" |
+| `every` | | `24` | hours between readings. **Not used yet**, see [limits](limits.md) |
+
+`key_scope: :collection` means that one key in two sources of a collection is one document: the same article found by two searches. `:source` means two documents: `notes/a.md` in two folders.
+
+`when_changed` and `when_deleted` are only your defaults. The person who runs HTMseek can set them for the installation and for each source.
+
+`limit_setting` must name an `integer` setting of your kind that has `per_source: true`.
+
+`corpus` and `text` reach the pages and the robots' words: `text` is how a page names what was read, such as "an abstract". They are used when all sources of a collection say the same.
+
+### `.check(where)`
+
+Takes what somebody typed. Returns `Array<String>`, the problems in words; empty when it is fine. It is shown beside the field. No network and no database. An address is typed by an administrator, but your server asks it, so refuse what you should not ask.
+
+### `.place(where)`
+
+Returns what tells two places apart. The default is the address without outer spaces. Override it when one place can be written in several ways, so that nobody attaches it twice.
+
+```ruby
+# The same search is one, whatever follows it
+def self.place(where) = where.to_s[ADDRESS, 1] || super
+```
+
+### `#list`
+
+Returns a `Listing`:
+
+| Member | Meaning |
+|---|---|
+| `entries` | the documents there are now |
+| `complete` | `true` only when **everything** is listed |
+
+With `complete: true`, a known document that is missing is gone. With `false`, nothing is gone for being missing: use this for a feed of the newest items, or when you stopped at a page or depth limit.
+
+Each `Entry`:
+
+| Member | Default | Meaning |
+|---|---|---|
+| `key` | required | name of the document in this source. A non-empty String that never changes: an id, an address, a path |
+| `stamp` | `nil` | a String that differs when the document may differ: a date of change, an ETag, a digest. `nil`: fetch to find out |
+| `document` | `nil` | the `Document`, when the listing brings it already. `fetch` is then not called |
+| `gone` | `false` | the source says that it no longer exists |
+
+Give keys once each; later duplicates are dropped. List the newest first: with a limit, the new documents are taken in the order you list them.
+
+### `#fetch(entry)`
+
+Returns a `Document` for one entry. It is not asked for an entry that brings its document. A source whose listing brings everything should still have a `fetch` that raises `Gone` for a key that is no longer there.
+
+## The document
+
+```ruby
+Document.new(title: "Ferns", text: "Ferns like shade.", address: "https://example.org/ferns",
+             date: Date.new(2026, 1, 2), facets: { "site" => "example.org" },
+             people: [ Person.new(name: "Ann Lee", places: [ "Oslo" ]) ],
+             terms: [ Term.new(vocabulary: "mesh", code: "D000001", name: "Calcimycin") ],
+             links: [ Link.new(to: "https://example.org/moss", kind: "mentions") ],
+             details: { "pages" => 12 })
+```
+
+| Member | Required | What it is |
+|---|---|---|
+| `title` | yes | not empty |
+| `text` | yes | not empty. Plain text or Markdown. Do not repeat the title at its start |
+| `address` | | where it can be read. A link only when it begins with `http` |
+| `date` | | a `Date`, never a `Time` or a String |
+| `facets` | | Hash with String keys, each a [facet](facets-views-settings.md#facets) you declared |
+| `people` | | who made it. Shown under the title |
+| `terms` | | terms of a [vocabulary](#vocabularies) you declared |
+| `links` | | to other documents by their keys. Stored, but [not shown yet](limits.md) |
+| `details` | | anything else worth keeping: plain JSON values with String keys |
+
+All values are frozen. To change one, make a new one with `with`. An unknown member raises `ArgumentError`.
+
+The core puts `people`, `terms`, `links` and `facet_notes` into the stored `details`. Do not use those four keys yourself.
+
+A facet value that cannot be made into the declared type is left out, and the document's page says so. A facet you did not declare is stored but never shown or counted. The contract test refuses both.
+
+### Vocabularies
+
+A vocabulary is a list of terms that somebody else keeps.
+
+```ruby
+plugin.vocabularies Vocabulary.new(name: "mesh", title: "MeSH", item: "heading", address: "https://meshb.nlm.nih.gov/record/ui?ui=%s")
+```
+
+Two plugins may bring a vocabulary of the same name. When they describe it differently, HTMseek warns and starts. A collection shows its domain's description, or else its first source's.
+
+`name` and `title` are required. `item` is what one term is called. `address` explains a code, with `%s` for it. `prefix` is what its tags begin with.
+
+A term becomes a tag **only if that vocabulary has been imported into HTM's database**. Otherwise it is kept with the document and nothing more. A plugin cannot import one.
+
+## Errors
+
+| Raise | When | What the core does |
+|---|---|---|
+| `Htmseek::Unavailable` | the place cannot be reached now | stops the whole reading; **nothing of it is stored**. The next reading is at the source's next time |
+| `Htmseek::Gone` | from `fetch`: this document no longer exists | treats it as not listed. It is lost only if the listing is complete |
+| anything else | from `fetch` | fails that one document. The reading goes on, shows the first message, and the next reading tries again |
+
+From `list`, any error fails the reading. Raise `Unavailable` with a sentence that helps: it is shown to people.
+
+Do not raise `Unavailable` for one bad page. It throws away everything else the reading fetched, every time, for as long as that page is bad.
+
+## What the core does with the answer
+
+1. It compares keys and stamps with what it has. A new key is fetched, up to the limit. A known key with another stamp, or `nil`, is fetched and compared. **The limit does not apply to changed documents.**
+2. It asks for all of them before it writes anything. Keep that in mind for memory and time.
+3. A new document is stored, and HTM reads it afterwards, one at a time.
+4. A fetched document with another text becomes a new version. Texts that differ only in white space are the same. Another title is another text. Another address, date, facet or detail is updated without a new version.
+5. A document that is gone is marked so, and forgotten if the setting says `forget` and no other source lists it. It comes back if it is listed again.
+6. If a complete listing is empty, or misses more than half of 10 or more documents, nothing is taken for gone. The Sources page asks a person.
+7. A document that a person has forgotten is never brought back.
+
+A source is read by one reading at a time.
+
+## How often
+
+An attached source is read every 6 hours, every 12 hours, every day, every 3 days or every week, and when somebody presses **Read now**. There is nothing shorter.
+
+Readings and enrichers share two job threads. A source that takes long holds one of them. With a pause of 1 second and a limit of 200, one reading is more than 3 minutes.
+
+A stored document is cut into pieces when it is longer than the core's `whole_up_to` setting. You do not need to cut it.

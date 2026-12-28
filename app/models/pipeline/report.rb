@@ -16,6 +16,9 @@ class Pipeline::Report
   def importable = @importable ||= documents.importable.count
   def reading    = @reading ||= Reading.going_on.where(source_id: @collection.sources_dataset.select(:id)).count
 
+  # @return [Hash{Integer => Integer}] see Pipeline::Twins
+  def twins = @twins ||= Pipeline::Twins.new(@collection).by_source
+
   # @return [Integer] documents on which there is something to do, without those that only paused sources have
   def under_way = @under_way ||= counts["waiting"] - (documents.live.waiting.count - importable)
 

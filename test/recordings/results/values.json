@@ -1,0 +1,22 @@
+{
+  "request": {"method":"GET","path":"/api/values?q=leukemia&of=name.disease&like=leu"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "query": "q=leukemia",
+    "total": 11,
+    "of": "name.disease",
+    "values": [
+      {"text":"myeloid leukemia of Down syndrome","count":6,"filter":"name.disease.myeloid leukemia of Down syndrome","on":false},
+      {"text":"acute myeloid leukemia","count":4,"filter":"name.disease.acute myeloid leukemia","on":false},
+      {"text":"leukemia","count":2,"filter":"name.disease.leukemia","on":false},
+      {"text":"myeloid leukemia","count":2,"filter":"name.disease.myeloid leukemia","on":false},
+      {"text":"Leukemia, Megakaryoblastic, Acute","count":1,"filter":"name.disease.Leukemia, Megakaryoblastic, Acute","on":false},
+      {"text":"Myeloid leukemia in children with Down syndrome","count":1,"filter":"name.disease.Myeloid leukemia in children with Down syndrome","on":false},
+      {"text":"acute lymphocytic leukemia","count":1,"filter":"name.disease.acute lymphocytic leukemia","on":false},
+      {"text":"childhood acute lymphoblastic leukemia","count":1,"filter":"name.disease.childhood acute lymphoblastic leukemia","on":false},
+      {"text":"transient leukemia","count":1,"filter":"name.disease.transient leukemia","on":false}
+    ],
+    "more": false
+  }
+}

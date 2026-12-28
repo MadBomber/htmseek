@@ -5,7 +5,7 @@ import { termsOf, vocabulary } from '../vocabularies.js';
 import { facetsOf } from './facets.js';
 import { said } from './people.js';
 import { versions } from './versions.js';
-import { entityThing, facts, go, lightUp, list, marked, memoryPart, name, paragraphs, section, typeColor, typesOf, upper } from './parts.js';
+import { entityThing, facts, go, onlyThese, list, marked, memoryPart, name, paragraphs, section, typeColor, typesOf, upper } from './parts.js';
 
 const out = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
 
@@ -39,7 +39,7 @@ export function article(it) {
       facets.said.length > 0 && facts(facets.said),
       more.map(one => one.place)
     ],
-    actions: [lightUp([it.id], it.name), it.similar.length > 0 && lightUp([it.id, ...it.similar.map(other => other.id)], `like “${it.name}”`, 'With similar ones'), go(`#/graph?article=${it.id}`, 'Show in graph')],
+    actions: [it.similar.length > 0 && onlyThese([it.id, ...it.similar.map(other => other.id)], 'Only it and similar ones'), go(`#/graph?article=${it.id}`, 'Show in graph')],
     parts: [
       section('Text', it.pieces > 1 ? `in ${it.pieces} parts` : null, h('div.abstract', paragraphs(it.abstract, types))),
       it.topic && section('Topic', plural(it.topic.size, 'article'), thing('topic', it.topic.id, upper(it.topic.name))),

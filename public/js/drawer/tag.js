@@ -1,5 +1,5 @@
 import { count, h, plural, thing } from '../ui.js';
-import { articleList, facts, go, lightUp, list, section, upper, years } from './parts.js';
+import { articleList, facts, go, onlyThese, list, section, upper, years } from './parts.js';
 import { termAddress, vocabulary } from '../vocabularies.js';
 
 // A tag below or beside this one, with the levels between them
@@ -10,7 +10,7 @@ export function tag(it) {
   const address = term && termAddress(filed, term.code);
   return {
     kindNote: filed ? `${filed.title} ${filed.item}` : 'made by HTM',
-    actions: [lightUp(ids, it.name), go(`#/graph?tag=${it.id}`, 'Show in graph'), go(`#/search?q=${encodeURIComponent(it.name)}`, 'Search for it')],
+    actions: [onlyThese(ids), go(`#/graph?tag=${it.id}`, 'Show in graph'), go(`#/search?q=${encodeURIComponent(it.name)}`, 'Search for it')],
     parts: [
       section(filed ? `Place in the ${filed.title} tree` : 'Place in the tag tree', 'articles here and below', h('ol.tree', it.path.map((level, i) => {
         const here = i === it.path.length - 1;
