@@ -11,7 +11,8 @@ A folder of notes and papers can be a source: its Markdown, plain text and PDF f
 2. Give it a name, and under **Folder** its full path, such as `/home/me/notes`. Whether the folder is there is not checked yet: if it is not, the first reading says so.
 3. Choose how often to read it and how many new files to take each time. Press **Add and read it**.
 
-The newest files are read first. The others come with the next readings.
+Markdown and text are read before PDF files, and small files before large ones. Files that are sure to fail, such as empty ones, come last. The others come with the next readings.
+<!-- STOPGAP(6.2A): files that failed last time are to come last, once the core tells a source -->
 
 <!-- STOPGAP(6.2A): say "every 5 minutes" once a folder can be read that often -->
 The folder is looked at once a day, or as often as every 6 hours if you choose that, and whenever you press **Read now**. A reading compares the size and the time of change of each file with what it knew, so it takes moments when nothing has changed.
@@ -21,14 +22,14 @@ The folder is looked at once a day, or as often as every 6 hours if you choose t
 | | |
 |---|---|
 | Files | those ending in `.md`, `.markdown`, `.txt`, `.text` or `.pdf`, in the folder and all folders below it; see [Settings](#settings-of-one-folder) for other endings |
-| Left out | hidden files and folders (their names begin with a dot), and links. No link is followed, so nothing outside the folder is read |
+| Left out | hidden files and folders (their names begin with a dot), folders named `lost+found`, and links. No link is followed, so nothing outside the folder is read |
 | Encodings | UTF-8, UTF-16 and Latin-1 |
 | Size | files up to 100 MB; of text no more than 10 MB |
 | How much | at most 50,000 files and 10,000 folders, 32 folders deep, 200,000 names in all. A larger folder is not read at all; attach folders within it |
 
-Names with accents are written the same way (composed, NFC) on macOS and Linux, so the same folder gives the same documents on both.
+Names with accents are written the same way (composed, NFC) on macOS and Linux, so the same folder gives the same documents on both. On Linux two names that differ only in how their accents are written count as one: neither is chosen, and the reading says so.
 
-One reading takes at most about 25 MB of text and 10 minutes. The rest is reported as *left for the next reading*.
+One reading takes at most about 25 MB of text and 10 minutes, and half as much again for files changed since the last reading. The rest is reported as *left for the next reading*.
 <!-- STOPGAP(6.2A): the core's own budget of a reading takes this place -->
 
 Each file is one document of this folder. The same name in two folders is two documents. A file that is renamed or moved is one deleted and one new.
@@ -66,7 +67,8 @@ brew install poppler          # macOS
 sudo apt install poppler-utils  # Debian and Ubuntu
 ```
 
-Without it, Markdown and text files are read as usual, and each PDF is reported as *pdftotext is not installed*. Once it is installed they are read at the next reading.
+Without it each PDF is reported as *pdftotext is not installed*. Once it is installed they are read at the next reading. Markdown and text files are still read, but for now each PDF that fails also takes one of the *New files each time*.
+<!-- STOPGAP(6.2A) -->
 
 A scan is a picture of a page. It has no text, and HTMseek does not recognise letters in pictures.
 
@@ -75,8 +77,14 @@ A scan is a picture of a page. It has no text, and HTMseek does not recognise le
 A reading reports the files it could not keep as failed, with the reason: *no text in it*, *it is not a text file*, *it is larger than 100 MB*, *pdftotext cannot read it* (a damaged or locked PDF) or *it may not be read* (the account that runs HTMseek lacks the right). The contents of a file are never part of a message.
 
 <!-- STOPGAP(6.2A): skipped files will be remembered and not asked for again until they change -->
-They are tried again at every reading. A file that has lost its text, such as a note that was emptied, **keeps its old text** in HTMseek for now. Delete the file to have it forgotten.
+They are tried again at every reading, and until the core remembers them each uses up one of the *New files each time*. With many such files raise that setting, or take them out of the folder. A file that has lost its text, such as a note that was emptied, **keeps its old text** in HTMseek for now. Delete the file to have it forgotten.
 <!-- STOPGAP(6.2A): then an emptied note is withdrawn -->
+
+## When nothing is taken for deleted
+
+If a folder inside the attached one may not be read, or is an empty folder on another disk (a mount with nothing on it, also one that is always empty), HTMseek cannot know what is gone there. Then **nothing in the whole source is forgotten**, however long that lasts. You see it at the source: the reading reports the folder by name, such as *shut/: this folder may not be read (EACCES), so nothing of this source is taken for deleted*. Give the right to read it, or move it out of the attached folder. A folder named `lost+found` is passed over and does not do this.
+
+A file that is replaced while it is being read is not taken for deleted; it is read at the next reading. One with a second hard link may fail on macOS with *it has another name elsewhere*.
 
 ## Changed and deleted files
 
@@ -105,7 +113,7 @@ A file is seen as changed when its size or its time of change differs, to the na
 HTMSEEK_FILES_ROOTS=/srv/notes:/home/me/papers
 ```
 
-Then only these folders and those below them can be attached or read. Write a path as you wrote it there: when you add a source it is judged by its words, and at every reading by where it really leads. The Docker image allows `/data/files` only; mount your folders below it.
+Then only these folders and those below them can be attached or read. **An empty value, or one of only `:`, counts as not set and allows everything.** Write a path as you wrote it there: when you add a source it is judged by its words, and at every reading by where it really leads. The Docker image allows `/data/files` only; mount your folders below it.
 
 Whatever the variable says, these are never read, and no folder that holds one of them:
 
@@ -116,6 +124,7 @@ Whatever the variable says, these are never read, and no folder that holds one o
 
 ## Safety
 
+- Without `HTMSEEK_FILES_ROOTS`, folders of application data and mail can be attached, and every `.txt`, `.md` or `.pdf` in them is then published to the collection.
 - **Do not attach a folder that people you do not trust can write to.** What they put there is read by the models and shown.
 - A hard link cannot be told from a file: one in the folder gives away a file from elsewhere on the same disk.
 - `pdftotext` reads PDF files that nobody has checked, with the rights of the account that runs HTMseek. Keep Poppler up to date.
