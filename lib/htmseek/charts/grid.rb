@@ -21,8 +21,7 @@ module Htmseek
         spans = names.empty? ? [] : Spans.of(years)
         return if spans.empty?
 
-        cells = spans.map { column(it, names) }.transpose
-        { spans:, rows: names.zip(cells).map { |name, counted| { **name, cells: counted } } }
+        { spans:, rows: names.map { { **it, cells: counted(it, spans) } } }
       end
 
       # @return [Array<Hash>] the names that most documents have, whatever their type
@@ -39,29 +38,25 @@ module Htmseek
         @set.counts.years.now.keys.select { chosen.nil? || chosen.cover?(it) }
       end
 
-      # @param span [Array(Integer, Integer)]
-      # @param names [Array<Hash>] see names
-      # @return [Array<Integer>] documents of the span that have each name
-      def column((first, last), names)
-        set     = @set.narrowed { it.in_years(first..last) }
-        counted = set.facets(by: { entities: { limit: ResultSet::KEPT } })[:entities]
-        names.map { |name| counted.fetch(name[:text]) { absent(set, name, counted.size) } }
+      # One question for a name, whatever the spans: its documents with a date, counted by their years
+      #
+      # @param name [Hash] see names
+      # @param spans [Array<Array(Integer, Integer)>]
+      # @return [Array<Integer>] documents of each span that have the name
+      def counted(name, spans)
+        filter = Query::Filter.read(name[:filter])
+        by_year = @set.narrowed { it.with(filter).in_years(1..9_999) }.facets(by: { time: :year }, except: %i[time])[:time]
+        spans.map { within(by_year, *it) }
       end
 
       private
+
+      def within(by_year, first, last) = by_year.sum { |year, count| year.between?(first, last) ? count : 0 }
 
       def row(group, value)
         text, filter, on, total = value.to_h.values_at(:text, :filter, :on, :count)
         label, about = group.to_h.values_at(:label, :about)
         { text:, label:, place: @place.domain.kind(about[:type])&.place, filter:, on:, total: }
-      end
-
-      # A name that was not counted is in no document, unless the list was full, or it was chosen under another spelling
-      def absent(set, name, listed)
-        chosen, filter = name.values_at(:on, :filter)
-        return 0 unless chosen || listed >= ResultSet::KEPT
-
-        set.narrowed { it.with(Query::Filter.read(filter)) }.total
       end
     end
   end

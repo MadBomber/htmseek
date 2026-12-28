@@ -3,23 +3,28 @@
 import { count, h } from '../ui.js';
 import { ARTICLE, SPAN, DIM } from './parts.js';
 
+const covers = (chosen, year) => !chosen || (chosen[0] ?? year) <= year && year <= (chosen[1] ?? year);
+const only = (query, year) => query.years?.[0] === year && query.years?.[1] === year;
+
 /** A row for every year from the first to the last: of the collection and of these */
 export function yearRows({ now, all }, chosen = null) {
   const these = new Map(now), whole = new Map(all), years = [...these.keys(), ...whole.keys()];
   if (!years.length) return [];
-  const first = Math.min(...years), covers = year => (chosen[0] ?? year) <= year && year <= (chosen[1] ?? year);
+  const first = Math.min(...years);
   return Array.from({ length: Math.max(...years) - first + 1 }, (_none, at) => {
     const year = first + at, number = these.get(year) ?? 0;
-    return { year, these: number, all: Math.max(whole.get(year) ?? 0, number), on: !chosen || covers(year) };
+    return { year, these: number, all: Math.max(whole.get(year) ?? 0, number), on: covers(chosen, year) };
   });
 }
 
 /** The search after a click on one year, or a drag from one to another. The one year that is chosen is let go */
 export function pick(query, from, to) {
   if (from !== to) return query.inYears(Math.min(from, to), Math.max(from, to));
-  const chosen = query.years?.[0] === from && query.years?.[1] === from;
-  return chosen ? query.inYears(null, null) : query.inYears(from, from);
+  return only(query, from) ? query.inYears(null, null) : query.inYears(from, from);
 }
+
+/** Whether a click would leave nothing: one year in which these have nothing, and that is not chosen */
+export const leadsNowhere = (query, from, to, these) => from === to && !these && !only(query, from);
 
 export function yearsChart(documents) {
   let held = null; // the year where the mouse went down
@@ -28,8 +33,10 @@ export function yearsChart(documents) {
     about: 'In colour: these. Behind them: the whole collection. Click a year, or drag over several.',
     empty: ({ years }) => !years.now.length,
     none: ({ years }) => years.undated ? `None of these ${documents} has a date.` : `There are no ${documents} to show by year.`,
-    says({ years }) {
-      const most = years.now.reduce((a, b) => b[1] > a[1] ? b : a);
+    says({ years, chosen }) {
+      // these are counted without the chosen years, so that the bars beside them stay
+      const within = years.now.filter(([year]) => covers(chosen, year));
+      const most = (within.length ? within : years.now).reduce((a, b) => b[1] > a[1] ? b : a);
       return [`${most[0]} has the most, ${count(most[1])}.`, years.undated ? ` ${count(years.undated)} without a date are not shown.` : ''];
     },
     spec({ data, width }) {
@@ -50,18 +57,21 @@ export function yearsChart(documents) {
       };
     },
     events: {
-      mousedown: datum => { held = datum.year ?? null; },
+      mousedown: datum => {
+        held = datum.year ?? null;
+        // let go beside the plot, the drag is over. A mark hears its mouseup before the window does
+        globalThis.addEventListener?.('mouseup', () => { held = null; }, { once: true });
+      },
       mouseup: (datum, context) => {
-        // a year in which these have nothing is not chosen: nothing would be left
-        const nothing = held === datum.year && !datum.these && !context.query.years;
-        if (held != null && datum.year != null && !nothing) context.go(pick(context.query, held, datum.year));
+        if (held != null && datum.year != null && !leadsNowhere(context.query, held, datum.year, datum.these)) context.go(pick(context.query, held, datum.year));
         held = null;
       }
     },
     table({ years, chosen }, context) {
       const rows = yearRows(years, chosen).filter(r => r.all > 0).toReversed();
       return { head: ['Year', 'These', 'In the collection'], rows: rows.map(r =>
-        [h('button.link', { type: 'button', onclick: () => context.go(pick(context.query, r.year, r.year)) }, `${r.year}`), r.these, r.all]) };
+        [leadsNowhere(context.query, r.year, r.year, r.these) ? `${r.year}`
+          : h('button.link', { type: 'button', onclick: () => context.go(pick(context.query, r.year, r.year)) }, `${r.year}`), r.these, r.all]) };
     }
   };
 }

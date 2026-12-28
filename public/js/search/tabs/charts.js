@@ -3,7 +3,7 @@
 // numbers are of api/charts; charts of plugins are those of the slot "observatory".
 import { manifest } from '../../api.js';
 import { add, viewsOf } from '../../components/extensions.js';
-import { Figure } from '../../observatory/figure.js';
+import { Figure, carried, restore } from '../../observatory/figure.js';
 import { gridChart } from '../../observatory/grid.js';
 import { valuesChart } from '../../observatory/values.js';
 import { yearsChart } from '../../observatory/years.js';
@@ -17,7 +17,7 @@ export function chartsOf({ years, groups, grid, total }, query, documents = DOCU
   return [
     { wide: true, chart: yearsChart(documents), data: { years, chosen: query.years } },
     grid && { wide: true, chart: gridChart(documents), data: { grid, total } },
-    ...groups.map(group => ({ chart: valuesChart(group, documents), data: { values: group.values, more: group.more, total } }))
+    ...groups.map(group => ({ chart: valuesChart(group, documents), data: { values: group.values, more: group.more, widens: group.widens, total } }))
   ].filter(Boolean);
 }
 
@@ -60,13 +60,14 @@ export function unmount() {
   tab = null;
 }
 
-async function load(mine, query) {
+export async function load(mine, query) {
   const turn = ++mine.turn, late = () => turn !== mine.turn || tab !== mine || mine.signal.aborted;
   mine.key = query.fingerprint();
   mine.total = null;
-  // What is there is of another search: it fades until this one is counted
-  mine.element.setAttribute('data-waiting', '');
-  mine.element.setAttribute('aria-busy', 'true');
+  // What is there is of another search: it fades until this one is counted, and cannot be chosen.
+  // A click there would undo the one before. The focus is noted before it is taken away
+  if (!mine.waiting) mine.kept = carried(mine.figures);
+  hold(mine, true);
   mine.status.textContent = 'Counting…';
   try {
     const answer = await mine.state.ask('/api/charts', query, { signal: mine.signal });
@@ -85,9 +86,16 @@ async function load(mine, query) {
   }
 }
 
+function hold(mine, on) {
+  mine.waiting = on;
+  mine.panels.inert = mine.others.inert = on;
+  for (const [name, value] of [['data-waiting', ''], ['aria-busy', 'true']]) {
+    if (on) mine.element.setAttribute(name, value); else mine.element.removeAttribute(name);
+  }
+}
+
 function settled(mine) {
-  mine.element.removeAttribute('data-waiting');
-  mine.element.removeAttribute('aria-busy');
+  hold(mine, false);
   mine.status.textContent = '';
 }
 
@@ -104,8 +112,9 @@ async function draw(mine, answer, query) {
   mine.panels.replaceChildren(...(made.length ? mine.figures.map(figure => figure.root)
     : [h('div.empty.wide', h('h2', 'Nothing to draw'), h('p', answer.total ? 'These have nothing to count by.' : 'Nothing matches all of that. Take something away above, or use other words.'))]));
   settled(mine);
-  for (const { figure, data } of made) {
-    figure.fill(data);
+  made.forEach(({ figure, data }) => figure.fill(data));
+  if (mine.kept) restore(mine.figures, mine.kept);
+  for (const { figure } of made) {
     await figure.draw().catch(error => {
       console.error(error);
       figure.el.replaceChildren(h('div.empty', { role: 'alert' }, h('p', error.message)));

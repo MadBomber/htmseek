@@ -29,11 +29,14 @@ module Htmseek
       ResultSet::Asking.new(@place).keep([ :charts, @place.digest ]) { count }
     end
 
+    # @return [Array<String>] the charts of which a second value would widen the search
+    def widening = @set.asked.open_columns.map { "facet.#{it.facet.key}" }
+
     def count
       counts = @set.counts
       years  = counts.years
       { years: { now: years.now.to_a, all: years.all.to_a, undated: years.undated },
-        groups: Bars.new(counts).to_a, grid: Grid.new(@set, @place).to_h }
+        groups: Bars.new(counts, widening:).to_a, grid: Grid.new(@set, @place).to_h }
     end
   end
 end

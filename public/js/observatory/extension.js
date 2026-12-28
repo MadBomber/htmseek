@@ -12,7 +12,7 @@
 // mark narrows: context.narrow(filter).
 import { Figure } from './figure.js';
 
-export function asView(chart, address) {
+export function asView(chart, address, make = (of, context) => new Figure(of, context)) {
   const shown = new Map(); // element => what is known of it
 
   async function load(element, context) {
@@ -23,21 +23,32 @@ export function asView(chart, address) {
     if (key === one.key) return;
     one.key = key;
     const turn = ++one.turn;
+    // as the core's own: faded, and not to be chosen until it is drawn anew
+    one.focus ??= one.figure.focusKey();
     one.figure.root.classList.add('waiting');
+    one.figure.root.inert = true;
     try {
       const answer = await context.ask(address);
       if (turn !== one.turn || !shown.has(element)) return;
       one.figure.fill(chart.read ? chart.read(answer) : answer);
       await one.figure.draw();
+      if (turn !== one.turn) return;
+      release(one);
     } catch (error) {
-      if (turn === one.turn) one.key = null; // the next change tries again
+      if (turn === one.turn) { one.key = null; release(one); } // the next change tries again
       throw error;
     }
   }
 
+  function release(one) {
+    one.figure.root.inert = false;
+    if (one.focus && (!document.activeElement || document.activeElement === document.body)) one.figure.refocus(one.focus);
+    one.focus = null;
+  }
+
   function mount(element, context) {
     const one = { context, key: null, turn: 0 };
-    one.figure = new Figure(chart, () => one.context);
+    one.figure = make(chart, () => one.context);
     one.figure.root.classList.add('waiting');
     element.replaceChildren(one.figure.root);
     let wait = 0;

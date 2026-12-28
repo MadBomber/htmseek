@@ -142,7 +142,7 @@ function yearly({ articles, split }) {
   });
   return {
     el: h('section.years', h('h2', 'When they appeared'), legend, plot,
-      h('p.reach', 'Drag over the bars, or light up ', from, ' to ', to), more('#/observatory', 'All charts')),
+      h('p.reach', 'Drag over the bars, or light up ', from, ' to ', to), more('#/search/charts', 'All charts')),
     probe(next) { probe = next; redraw(); },
     light(next) {
       now = next;

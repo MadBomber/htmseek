@@ -49,6 +49,25 @@ class ChartsTest < ActiveSupport::TestCase
     assert_equal [ [ 2001, 2001 ], [ 2002, 2002 ], [ 2003, 2003 ], [ 2004, 2004 ], [ 2005, 2005 ] ], grid("y=2000-").to_h[:spans]
   end
 
+  test "the grid asks once for each name, however many years and names there are" do
+    made = grid("f=facet.room.hall")
+    names, years = made.names, made.years
+    asked = 0
+    counting = Htmseek::ResultSet::Asking.instance_method(:facets)
+    Htmseek::ResultSet::Asking.define_method(:facets) { |*given, **options| asked += 1 and counting.bind_call(self, *given, **options) }
+    stub_const(Htmseek::ResultSet, :KEPT, 1) { names.each { made.counted(it, Charts::Spans.of(years)) } }
+    assert_equal names.size, asked
+  ensure
+    Htmseek::ResultSet::Asking.define_method(:facets, counting) if counting
+  end
+
+  test "a chart says when a second value of it would widen the search" do
+    widening = ->(string) { charts(string)[:groups].select { it[:widens] }.map { it[:of] } }
+
+    assert_equal [], widening.("")
+    assert_equal [ "facet.room" ], widening.("f=facet.room.hall")
+  end
+
   test "there is no grid without a name or a date" do
     assert_nil grid("q=zeppelin").to_h
     assert_nil grid("q=loose+notes").to_h

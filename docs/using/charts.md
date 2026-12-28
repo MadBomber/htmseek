@@ -12,7 +12,9 @@ The **Distributions** tab of a search shows how the documents that match spread.
 
 A collection calls its documents as its domain and sources do, so the titles may say "articles".
 
-**Every mark narrows.** A bar narrows by its value, and a square of the grid by its name and its years. Click a year, or drag over several. The search is in the address, so the back button undoes a step.
+**A mark narrows the search.** A bar narrows by its value, and a square of the grid by its name and its years. Click a year, or drag over several. A click on a chosen value lets it go. The search is in the address, so the back button undoes a step.
+
+There are two exceptions. Where a thing has only one value of a kind, a second value you choose is added beside the first, so the search gets wider; the chart says so, and its numbers are counted as if none were chosen. And a team with too many documents to name them all (100 at most, fewer when their numbers are long) cannot be clicked: narrow the search first.
 
 - **Table** shows the numbers instead of the picture. What narrows is a button there, so the keyboard reaches it too.
 - **Save** downloads the chart as SVG or PNG.

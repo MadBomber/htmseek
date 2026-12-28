@@ -49,6 +49,24 @@ export function tableOf({ head, rows, note }, title) {
     h('tbody', rows.map(row => h('tr', row.map((value, i) => cell('td', value, i)))))), note && h('p.quiet', note));
 }
 
+const TOGGLE = Symbol('the Table button');
+// what a button in a table stands for, whatever its number is now
+const keyOf = one => (one.getAttribute('aria-label') ?? one.textContent).replace(/: [\d.,]+$/, '');
+const unfocused = () => !document.activeElement || document.activeElement === document.body;
+
+/** What the reader has made of the charts, to be given to those of new numbers: the tables, and where the focus was */
+export function carried(figures) {
+  const focus = figures.map(one => ({ name: one.chart.name, key: one.focusKey() })).find(one => one.key);
+  return { tables: new Set(figures.filter(one => one.table).map(one => one.chart.name)), focus: focus ?? null };
+}
+
+export function restore(figures, { tables, focus }) {
+  for (const figure of figures) {
+    if (tables.has(figure.chart.name)) figure.flip();
+    if (focus?.name === figure.chart.name && unfocused()) figure.refocus(focus.key);
+  }
+}
+
 export class Figure {
   /** @param context a function that gives the context of now */
   constructor(chart, context) {
@@ -95,6 +113,19 @@ export class Figure {
     this.root.classList.toggle('as-table', on);
     this.toggle.setAttribute('aria-pressed', String(on));
     if (!on) this.draw();
+  }
+
+  /** @return what has the focus in here, or null */
+  focusKey() {
+    const active = document.activeElement;
+    if (!active || !this.root.contains(active)) return null;
+    return active === this.toggle ? TOGGLE : keyOf(active);
+  }
+
+  /** The same button of the table again, or the Table button */
+  refocus(key) {
+    const same = key !== TOGGLE && this.table && [...this.table.querySelectorAll('button')].find(one => keyOf(one) === key);
+    (same || this.toggle).focus({ preventScroll: true });
   }
 
   async draw() {

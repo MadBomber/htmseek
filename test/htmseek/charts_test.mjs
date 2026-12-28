@@ -54,3 +54,72 @@ test('the words are those of the collection, the titles those of the counts', ()
   assert.equal(made[2].chart.says(made[2].data), 'hall has the most, 3 of 3 books.');
   assert.deepEqual(chartsOf({ total: 0, years, grid: null, groups: [] }, read('')), []);
 });
+
+const { load } = await import('../../public/js/search/tabs/charts.js');
+const { asView } = await import('../../public/js/observatory/extension.js');
+const { carried, restore } = await import('../../public/js/observatory/figure.js');
+const { leadsNowhere, yearsChart } = await import('../../public/js/observatory/years.js');
+
+const element = () => ({ inert: false, setAttribute() {}, removeAttribute() {} });
+const never = () => new Promise(() => {});
+
+test('while another search is counted nothing can be clicked', () => {
+  const mine = { element: element(), panels: element(), others: element(), status: {}, figures: [], turn: 0, state: { ask: never } };
+  load(mine, read('q=shade'));
+  assert.deepEqual([mine.panels.inert, mine.others.inert], [true, true]);
+});
+
+test('a chart of a plugin cannot be clicked until it is drawn anew', async () => {
+  globalThis.ResizeObserver = class { observe() {} disconnect() {} };
+  const figure = { root: { inert: false, classList: { add() {}, remove() {} } }, focusKey: () => null, refocus() {}, leave() {}, fill() {}, draw: async () => {} };
+  let answered;
+  const view = asView({}, '/api/x/shelf/rooms', () => figure), place = { replaceChildren() {} };
+  const first = view.mount(place, { query: read(''), ask: () => new Promise(done => { answered = done; }) });
+  assert.equal(figure.root.inert, true);
+  answered({});
+  await first;
+  assert.equal(figure.root.inert, false);
+});
+
+test('a table stays a table, and keeps the focus, when the numbers are new', () => {
+  const figure = (name, table, focus) => ({ chart: { name }, table, focusKey: () => focus, flipped: 0, flip() { this.flipped += 1; }, refocus(key) { this.focused = key; } });
+  const kept = carried([figure('years', null, null), figure('facet.room', {}, 'hall')]);
+  assert.deepEqual([[...kept.tables], kept.focus], [['facet.room'], { name: 'facet.room', key: 'hall' }]);
+  const made = [figure('years'), figure('facet.room')];
+  restore(made, kept);
+  assert.deepEqual(made.map(one => [one.flipped, one.focused]), [[0, undefined], [1, 'hall']]);
+});
+
+test('where a second value widens, no number is said to be part of the total', () => {
+  const [, chart] = chartsOf({ total: 2, years, grid: null, groups: [{ ...group, widens: true }] }, read('f=facet.room.cellar'));
+  const said = chart.chart.says(chart.data);
+  assert.equal(said, 'hall has the most, 3. These are counted as if no room were chosen: choosing another adds it.');
+});
+
+test('the year with the most is one of those chosen', () => {
+  const chart = yearsChart('books');
+  assert.equal(chart.says({ years, chosen: [2002, 2003] })[0], '2003 has the most, 1.');
+});
+
+test('a year in which there is nothing is not chosen', () => {
+  assert.equal(leadsNowhere(read('y=2001'), 2002, 2002, 0), true);
+  assert.equal(leadsNowhere(read(''), 2002, 2002, 0), true);
+  assert.equal(leadsNowhere(read('y=2002'), 2002, 2002, 0), false); // it is let go
+  assert.equal(leadsNowhere(read(''), 2001, 2002, 0), false);
+  globalThis.Node = class { append() {} setAttribute() {} addEventListener() {} };
+  const make = document.createElement;
+  document.createElement = () => new Node();
+  const told = [], table = yearsChart('books').table({ years: { now: [[2001, 2]], all: [[1999, 4], [2001, 5]], undated: 0 }, chosen: null }, { query: read(''), go: query => told.push(query) });
+  assert.deepEqual(table.rows.map(row => typeof row[0]), ['object', 'string']);
+  document.createElement = make;
+});
+
+test('a drag that is let go outside the plot is over', () => {
+  let outside;
+  globalThis.addEventListener = (name, work) => { if (name === 'mouseup') outside = work; };
+  const told = [], context = { query: read(''), go: query => told.push(query.toString()) }, { events } = yearsChart('books');
+  events.mousedown({ year: 2001 }, context);
+  outside();
+  events.mouseup({ year: 2003, these: 1 }, context);
+  assert.deepEqual(told, []);
+});

@@ -10,9 +10,10 @@ export function valuesChart(group, documents) {
   return {
     name: group.of, title: titled(group),
     empty: ({ values }) => !values.length,
-    says: ({ values, total, more }) => {
+    says: ({ values, total, more, widens }) => {
       const top = values.reduce((a, b) => b.count > a.count ? b : a);
-      return `${top.text} has the most, ${count(top.count)} of ${count(total)} ${documents}.${more ? ` These are the ${count(values.length)} most frequent.` : ''}`;
+      const part = widens ? `. These are counted as if no ${group.label} were chosen: choosing another adds it.` : ` of ${count(total)} ${documents}.`;
+      return `${top.text} has the most, ${count(top.count)}${part}${more ? ` These are the ${count(values.length)} most frequent.` : ''}`;
     },
     spec({ data, width }) {
       const { values } = data, room = Math.min(220, width * .42), names = Object.fromEntries(values.map(v => [v.filter, fit(v.text, room - 10)]));

@@ -9,9 +9,11 @@ module Htmseek
 
       # @param counts [ResultSet::Counts]
       # @param rows [Integer] bars of one chart; chosen values are there beside them
-      def initialize(counts, rows: ROWS)
-        @counts = counts
-        @rows   = rows
+      # @param widening [Array<String>] charts whose values are counted as if none of them was chosen
+      def initialize(counts, rows: ROWS, widening: [])
+        @counts   = counts
+        @rows     = rows
+        @widening = widening
       end
 
       # @return [Array<Hash>] those that have a value
@@ -21,12 +23,13 @@ module Htmseek
       # @return [Hash, nil]
       def chart(group)
         all    = group.more ? @counts.all_of(group.of) : group
+        of     = all.of
         # HTM does not give all of them in the order of their counts, as the terms of a first level
         values = all.values.reject { it.count.zero? }.sort_by.with_index { |value, at| [ -value.count, at ] }
         shown  = values.first(@rows) | values.select(&:on)
         return if shown.empty?
 
-        { of: all.of, label: group.label, under: group.about[:under], more: all.more || values.size > shown.size, values: shown.map { bar(it) } }
+        { of:, label: group.label, under: group.about[:under], more: all.more || values.size > shown.size, values: shown.map { bar(it) }, **({ widens: true } if @widening.include?(of)) }
       end
 
       private
