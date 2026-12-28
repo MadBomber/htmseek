@@ -7,6 +7,7 @@ module Htmseek
   # which is not made for several threads, so each is used under a lock.
   module Memory
     READER = "Atlas Reader"
+    KEEPER = "Atlas Keeper" # forgets and restores for the store, which must not wait for somebody who reads
 
     @instances = {}
     @stale     = {} # those that have to forget their recalls before they are used again

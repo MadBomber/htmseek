@@ -2,7 +2,7 @@
 
 module Htmseek
   module Enriching
-    # Asks an enricher about some documents, and writes down what it says
+    # Asks an enricher about some documents, and writes down what it says.
     class Batch
       PAUSE = 3600 # seconds until the next try, when nothing can be asked now
 
@@ -19,12 +19,11 @@ module Htmseek
       # @return [StandardError, nil] what went wrong. It is written down with the documents.
       def call
         ask if @documents.any?
-        nil
       rescue Unavailable => e
         put_off(rows, PAUSE, error: ::Enrichment.short(e.message))
         e
       rescue StandardError => e
-        rows.all.each { it.failed(e) }
+        rows.all.each { it.failed(e) } unless HTM::Jobs::Failure.outage?(e) # then they are given out again
         e
       end
 
@@ -46,12 +45,24 @@ module Htmseek
 
       private
 
+      # What was said is written down also when it broke off
+      #
+      # @return [StandardError, nil]
       def ask
-        enricher    = @work.enricher.new(settings)
-        asked, idle = stored.partition { enricher.needs?(it) }
-        done(rows(idle.map(&:id)))
-        write(asked.map(&:id), enricher.call(asked)) if asked.any?
+        asking   = Asking.new(@work.enricher.new(settings))
+        problems = asking.problems
+        begin
+          asking.about(stored)
+        ensure
+          done(rows(asking.idle))
+          problems.each { |id, error| blame(id, error) }
+          write(asking.answers)
+        end
+        problems.values.last
       end
+
+      # @param id [Integer] of the document that something is wrong with
+      def blame(id, error) = rows([ id ]).all.each { it.failed(error) }
 
       def done(rows, now = Time.now) = rows.update(state: "done", done_at: now, error: nil, updated_at: now)
 
@@ -65,14 +76,21 @@ module Htmseek
 
       # Nothing is written of a document that has another text by now: it is asked about again
       #
-      # @param asked [Array<Integer>]
-      # @param answers [Hash{Integer => Enrichment, Symbol}] an answer that is missing means later
-      def write(asked, answers)
+      # @param answers [Hash{Integer => Enrichment, Symbol}] see Asking#answers
+      def write(answers)
         now   = current_versions
-        asked = asked.select { now[it] == @versions[it] }
+        asked = answers.keys.select { now[it] == @versions[it] }
         given = answers.slice(*asked).select { |_, answer| answer.is_a?(Enrichment) }
         put_off(rows(asked - given.keys), @work.about.every * 3600, error: nil, attempts: 0)
-        Memory::Store.new(@work.collection).change { given.each { |id, enrichment| add(id, enrichment) } } if given.any?
+        keep(given) if given.any?
+      end
+
+      # Each is a change of its own, so that whoever forgets a document does not wait for the whole batch.
+      # Those who read the memory are told once.
+      def keep(given)
+        store = Memory::Store.new(@work.collection)
+        given.each { |id, enrichment| store.alone { add(id, enrichment) } }
+        store.change { given.size }
       end
 
       # What is wrong with one answer is a matter of that one
@@ -82,7 +100,7 @@ module Htmseek
       rescue Sequel::NoExistingObject
         nil # it was removed meanwhile
       rescue StandardError => e
-        rows([ id ]).all.each { it.failed(e) }
+        blame(id, e)
       end
 
       # @param notes [Array<String>] what was left out of what it gave

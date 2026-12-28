@@ -29,8 +29,9 @@ Everything belongs to a **collection**: its sources, its articles, and what was 
 
 1. A **source** is a PubMed search that is read on a schedule.
 2. Articles that the collection has already are skipped, whichever source brought them.
-3. Models on your computer read each new article, one at a time. This takes about a minute.
-4. PubMed is asked for the MeSH headings. A new article often has none for some weeks, so HTMseek asks again every day.
+3. A new article is stored. That takes moments, and then you find it by its words.
+4. Models on your computer read it, step by step. That takes about a minute for each article; when many arrive, their turn comes later.
+5. PubMed is asked for the MeSH headings. A new article often has none for some weeks, so HTMseek asks again every day.
 
 ## Lit and selected
 

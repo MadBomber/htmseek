@@ -99,6 +99,40 @@ class EnrichingTest < ActiveSupport::TestCase
     assert_match(/ArgumentError: odd/, watering.coverage.said)
   end
 
+  # Has the watering cope with all but plant2
+  #
+  # @param method [Symbol] in which it does not
+  def without_plant2(method)
+    asks    = Htmseek::Shelf::Watering.instance_method(method)
+    stopped = ->(watering, given) { Array(given).any? { it.key == "plant2" } ? raise(ArgumentError, "odd") : asks.bind_call(watering, given) }
+    Htmseek::Shelf::Watering.define_method(method) { |given| stopped.call(self, given) }
+    yield
+  ensure
+    Htmseek::Shelf::Watering.define_method(method, asks)
+  end
+
+  %i[needs? call].each do |method|
+    test "a document that spoils #{method} counts against itself only" do
+      fill
+      without_plant2(method) { assert_equal [ "odd" ], enrich.compact.map(&:message) }
+      assert_equal [ 3, 2, 1, 0 ], coverage
+      assert_equal({ "plant2" => 1 }, Enrichment.where(document_id: @collection.documents_dataset.select(:id)).exclude(attempts: 0).as_hash(:document_id, :attempts).transform_keys { Document[it].key })
+    end
+  end
+
+  test "while the database does not answer, nothing is held against a document" do
+    fill(1)
+    Htmseek::Shelf::Watering.stub(:new, ->(*) { raise Sequel::PoolTimeout, "busy" }) { assert_kind_of Sequel::PoolTimeout, enrich.first }
+    assert_equal [ 0 ], Enrichment.where(document_id: book("plant1").id, enricher: "watering").select_map(:attempts)
+    travel(2.hours) { enrich }
+    assert_equal [ 1, 1, 0, 0 ], coverage
+  end
+
+  test "whoever reads the memory is told once for a batch" do
+    fill(2)
+    assert_difference("@collection.refresh.revision", 1) { enrich }
+  end
+
   test "a new text is asked about again, and what was said is kept until then" do
     fill(1)
     enrich

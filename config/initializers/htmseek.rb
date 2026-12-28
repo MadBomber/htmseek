@@ -42,6 +42,7 @@ Rails.application.config.after_initialize { HTM::Jobs::ActiveJobRunner.include(H
 
 # The process that runs the jobs
 SolidQueue.on_start do
+  ApplicationJob.discard_unknown
   Document.release_interrupted
   Reading.release_interrupted
   SweepJob.set(wait: 10.minutes).perform_later # by then the queue knows which jobs died with the last process

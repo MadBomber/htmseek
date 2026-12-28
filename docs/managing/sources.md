@@ -49,18 +49,19 @@ The panel shows what plugins add to documents that are in the memory, such as Me
 
 ## Following along
 
-The box on the right shows what is happening now: the article being read, how many wait, and about how long they will take. The page refreshes by itself.
+The box on the right shows what is happening now: how many articles wait, and about how long they will take. The page refreshes by itself.
+
+Under **Steps** is how far the articles are with each step: how many wait for it, are done with it, and failed. An article is stored first, which takes moments; from then on you find it by its words. Then the models work on it: the embedding lets you search by meaning, and tags, propositions and entities bring it into the other views. What plugins add, such as MeSH headings, comes last.
 
 Click a source's name for its details: every article as a band, coloured by its state, the articles that failed, and the history of readings.
 
 | State | Means |
 |---|---|
 | in HTMseek | done, visible in all views |
-| being read | the models are working on it |
-| waiting | its turn will come |
-| failed | tried and given up; the reason is listed |
+| waiting | a step is still to come; once it is stored, you find it by its words |
+| failed | a step was given up; the reason is listed |
 
-New articles show up in the views after every tenth one, and when all are done.
+New articles show up in the views when they are stored, and with all there is to know of them after their last step.
 
 ## Pause, change, remove
 
@@ -68,7 +69,7 @@ New articles show up in the views after every tenth one, and when all are done.
 :   Reads the source at once and takes the next batch. The schedule counts from then.
 
 **Pause**
-:   Stops the source after the article at work. Its waiting articles are kept. **Go on** continues.
+:   Stops the source. Articles that are not stored yet are kept, and those that are stored get their steps. **Go on** continues.
 
 **Change**
 :   Name, link, schedule, limit, and what happens when a document changes or is deleted.
@@ -80,12 +81,12 @@ There is no button to take a single article out.
 
 ## When something fails
 
-**An article failed.** It was tried up to three times. Open the source, read the reason, and press **Try them again**.
+**An article failed.** One of its steps did not work, though it was tried several times. Open the source, read which step and why, and press **Try them again**.
 
 **The source could not be read.** PubMed may be down for a moment. The next reading tries again, or press **Read now**.
 
 **Some documents could not be read.** The reading says how many, and what was wrong with the first. The others came in, and the next reading tries these again.
 
-**The models do not answer.** LM Studio isn't running or lacks a model. Nothing is lost: the articles wait, and HTMseek tries again every five minutes.
+**The models do not answer.** LM Studio isn't running or lacks a model. Nothing is lost: the articles wait, and HTMseek tries again every five minutes. What was given up in a long failure is tried again the next day.
 
 **Nothing runs the imports.** The background jobs are not running. See [Troubleshooting](../running/troubleshooting.md).

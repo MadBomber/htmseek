@@ -154,7 +154,7 @@ module Htmseek
       # @return [Array<Integer>] their memories
       def nodes_of(versions) = ::Piece.where(version_id: versions.select(:id)).order(:position).select_map(:node_id).uniq
 
-      def memory(robot = READER, &) = Memory.with(robot, namespace: @collection.namespace, &)
+      def memory(robot = KEEPER, &) = Memory.with(robot, namespace: @collection.namespace, &)
     end
   end
 end

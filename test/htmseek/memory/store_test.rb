@@ -42,6 +42,19 @@ class StoreTest < ActiveSupport::TestCase
     assert_equal [ old ], nodes.select_map(:id)
   end
 
+  test "nobody waits to forget a document while others read, store or ask a model" do
+    robots = [ Htmseek::Memory::READER, "PubMed Reader" ]
+    busy, enough = Queue.new, Queue.new
+    others = robots.map { |robot| Thread.new { Htmseek::Memory.with(robot, namespace: @collection.namespace) { busy << robot && enough.pop } } }
+    robots.size.times { busy.pop }
+
+    Timeout.timeout(10) { store.forget(@one, by: "ann@example.org") }
+    assert_empty nodes.all
+  ensure
+    others.each { enough << true }
+    others.each(&:join)
+  end
+
   test "a long text is cut into pieces, the first of which begins with the title" do
     text = Array.new(400) { "Paragraph #{it} of the long text." }.join("\n\n")
     ids  = revise(@one, text)

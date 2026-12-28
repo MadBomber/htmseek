@@ -6,7 +6,7 @@ class SweepJob < ApplicationJob
   STALE = 1.hour # storing a document takes moments
 
   def perform
-    Document.release_interrupted(before: STALE.ago)
+    Document.release_interrupted(after: STALE)
     queued = QueuedSteps.all
     Collection.order(:id).all.each { sweep(it, queued) }
   end

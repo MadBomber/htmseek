@@ -21,10 +21,14 @@ Each says what, why, and what else was possible. The first part is about this ap
 
 ## The import
 
-- **One article at a time**, so that LM Studio stays usable for questions. Alternative: more threads for the queue `import` in `config/queue.yml`.
+- **An article is stored first, and read by the models afterwards**, each step as a job of its own. So it is found by its words within seconds, however many wait.
+- **One step at a time**, so that LM Studio stays usable for questions. Alternative: a higher `htm_threads` in the settings. Several jobs may work on one memory at once, as each step is stamped on its own and HTM locks what they share.
+- **How far an article is, is worked out from its steps** and not kept in a column, which could be wrong after a crash.
+- **An article is done without its enrichers' answers**, as MeSH headings may take weeks. One that failed does count.
+- **While a model does not answer, nothing new is begun:** each job is tried six times only, and thousands of articles would use up their tries for nothing.
 - **The jobs run in threads, not forks**, as a fork with open PostgreSQL connections crashes on macOS.
 - **Propositions take the article's tags.** Tags of their own would be one more model call for each.
-- **The pages show new articles after every tenth and at the end**, because topics and layout are worked out anew each time.
+- **The pages show a new article when it is stored and when its last step is done**, not after each step, because topics and layout are worked out anew each time.
 - **Changed articles are not read again.** An abstract that PubMed corrects later stays as it was first read.
 - **The limit is for a reading, not a day:** "Read now" takes the next batch.
 

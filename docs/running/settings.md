@@ -51,4 +51,4 @@ Another `tag`, `proposition` or `entity` model is used for new articles only; th
 
 ## More articles at a time
 
-One article at a time keeps the computer usable. If yours has room for more, raise `threads` of the queue `import` in `config/queue.yml`. This was not tried.
+One step at a time keeps the models free for questions. If your computer has room for more, raise **Htm threads** in the settings, up to 8, and restart. LM Studio has to be set to answer as many requests at once, or they only wait there.

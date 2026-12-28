@@ -38,11 +38,11 @@ module Document::Progress
 
     # After a restart: nobody works on these any more
     #
-    # @param before [Time, nil] when the work on them began at the latest; nil: at any time
+    # @param after [ActiveSupport::Duration] how long somebody worked on them at least
     # @return [Integer] how many
-    def release_interrupted(before: nil)
+    def release_interrupted(after: 0.seconds)
       now  = Time.current
-      left = being_stored.where { started_at <= (before || now) }
+      left = being_stored.where { started_at <= now - after }
       left.exclude(forgotten_at: nil).all.each { Htmseek::Memory::Store.new(it.collection).clear_forgotten(it) }
       left.update(started_at: nil, updated_at: now)
     end
