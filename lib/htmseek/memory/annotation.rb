@@ -58,10 +58,12 @@ module Htmseek
       # @param lost [Array<String>] names of tags that it has no more
       def tag(lost)
         found = terms
-        there = HTM::Models::Node.where(id: pieces.keys).select_map(:id)
-        there.each { HTM::Models::NodeTag.link_names(node_id: it, names: found.map(&:path)) } if found.any?
+        names = found.map(&:path)
+        HTM::Models::Node.where(id: pieces.keys).select_map(:id).each do |node_id|
+          HTM::Models::NodeTag.link_names(node_id:, names:) if names.any?
+          Holding.new([ node_id ]).untag(node_id, lost)
+        end
         found.each(&:claim_tag)
-        there.each { Holding.new([ it ]).untag(it, lost) } if lost.any?
       end
 
       # @return [Array<HTM::Models::VocabularyTerm>] the document's, of vocabularies that HTM has

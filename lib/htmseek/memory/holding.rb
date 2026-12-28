@@ -29,7 +29,7 @@ module Htmseek
       #
       # @return [void]
       def settle
-        wrong.each { |node_id, former| write(node_id, first[node_id], clean: former || before.key?(node_id)) }
+        wrong.each { |node_id, former| write(node_id, first[node_id], former || before.key?(node_id) ? of_htm : :metadata) }
         before.each { |node_id, documents| untag(node_id, paths(::Document.where(id: documents).all)) }
       end
 
@@ -71,14 +71,15 @@ module Htmseek
       end
 
       # @param holder [Hash, nil] of first; nil: nobody
-      # @param clean [Boolean] whether only what HTM wrote stays. A memory that no document has had, as one
-      #   from before there were documents, keeps all it has.
-      def write(node_id, holder, clean:)
+      # @param kept [Object] SQL, what stays of its metadata. A memory that no document has had, as one
+      #   from before there were documents, keeps all it has; else only what HTM wrote stays.
+      def write(node_id, holder, kept)
         document_id, version_id, position = holder&.values_at(:document_id, :version_id, :position)
         draft = @drafts[[ document_id, version_id ]] if holder
-        kept  = clean ? Sequel.lit("(SELECT coalesce(jsonb_object_agg(key, value), '{}') FROM jsonb_each(metadata) WHERE key = ANY (?))", Sequel.pg_array(Facet::OF_HTM, :text)) : :metadata
         HTM::Models::Node.where(id: node_id).update(metadata: Sequel.lit("? || ?::jsonb", kept, JSON.generate(draft&.metadata(position).to_h)), occurred_at: draft&.time || :created_at)
       end
+
+      def of_htm = Sequel.lit("(SELECT coalesce(jsonb_object_agg(key, value), '{}') FROM jsonb_each(metadata) WHERE key = ANY (?))", Sequel.pg_array(Facet::OF_HTM, :text))
 
       def paths(documents) = documents.flat_map(&:terms).filter_map { HTM::TagVocabulary.heading(it["code"], it["vocabulary"])&.path }
     end

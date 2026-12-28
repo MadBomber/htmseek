@@ -32,13 +32,20 @@ module Htmseek
       # @return [Integer] how many memories were not in line
       def call
         wrong = @collection.within { behind }
-        own, others = wrong.partition { it[:own] }.map { |rows| rows.map { it[:id] } }
-        others.each_slice(@few) { |ids| @store.change { give(ids) } }
-        own.each_slice(@many) { |ids| @store.change { correct(ids) } }
+        own, others = wrong.partition { it[:own] }
+        in_turn(others, @few) { give(it) }
+        in_turn(own, @many) { correct(it) }
         wrong.size
       end
 
       private
+
+      # @param rows [Array<Hash>] of behind
+      # @param most [Integer] in one change
+      # @yieldparam node_ids [Array<Integer>]
+      def in_turn(rows, most)
+        rows.map { it[:id] }.each_slice(most) { |node_ids| @store.change { yield node_ids } }
+      end
 
       # To the documents they belong to, with the terms of those
       def give(node_ids)
