@@ -73,7 +73,7 @@ class ThreeDomainsTest < ActionDispatch::IntegrationTest
     pages = NAMED.keys.to_h { |domain| [ domain, get(collection_path(@places[domain])) && JSON.parse(css_select("script#htmseek").first.text) ] }
 
     assert_equal [ [], %w[biomedical.karyogram], [] ], pages.values.map { |manifest| manifest["views"]["overview"].map { it["id"] } }
-    assert_equal [ nil, "PubMed", nil ], pages.values.map { it["wording"]["corpus"] }
+    assert_equal [ nil, nil, nil ], pages.values.map { it["wording"]["corpus"] }
     assert_equal %w[plant pest soil], pages["garden"]["kinds"].map { it["type"] }
   end
 
@@ -100,11 +100,14 @@ class ThreeDomainsTest < ActionDispatch::IntegrationTest
     assert_no_match(/disease|gardener|plant/, told["general"])
   end
 
-  # A domain whose plugin is not installed any more
-  test "without its domain a collection is read as a general one" do
-    @places["garden"].this.update(domain: "gone")
-    Htmseek::Dataset.shelves.clear
-    [ "knowledge/meta", "knowledge/matrix", "overview", "graph" ].each { ask(it, "garden") && assert_response(:success, it) }
-    assert_equal "general", Htmseek::Dataset.for(@places["garden"].refresh).domain.name
+  # Any source may be in a biomedical collection, and only its own texts are abstracts from PubMed
+  test "what the texts are from is said by the sources, and by none when they differ" do
+    place = @places["biomedical"]
+    told  = -> { Htmseek::Crew::Words.of(Htmseek::Dataset.read(place.namespace)).put(Htmseek::Crew::Planner::PROMPT, count: 2, years: "2026", topics: "x") }
+    assert_match(/2 medical articles.*the words a document would use/m, told.call)
+    remember_document("two", collection: place, source: make_source(collection: place), text: "Exercise helps.")
+    assert_match(/2 medical articles.*the words a document would use/m, told.call)
+    get collection_path(place)
+    assert_nil JSON.parse(css_select("script#htmseek").first.text)["wording"]["corpus"]
   end
 end

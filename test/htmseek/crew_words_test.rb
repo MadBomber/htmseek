@@ -41,6 +41,7 @@ class CrewWordsTest < Minitest::Test
     assert_includes writer, "It counts notes in this memory. If a chart lists"
     assert_includes writer, "The plants in the most notes here are A, B and C"
     assert_includes garden.put(Crew::Planner::PROMPT, count: 3, years: "2001", topics: "x"), "a memory of 3 garden notes (2001)"
+    assert_includes Words.new(GARDEN, origin: Htmseek::Registry::Origin.new(corpus: "Kew", text: "entry")).put(Crew::Planner::PROMPT, count: 3, years: "2001", topics: "x"), "in the words an entry would use"
   end
 
   def test_what_a_question_may_name_is_made_of_the_kinds
@@ -53,7 +54,11 @@ class CrewWordsTest < Minitest::Test
 
   def test_a_colour_is_a_place = assert_equal([ "token:c2", nil ], [ garden.color("pest"), garden.color("gene") ])
 
-  def test_what_an_answer_was_written_from = assert_equal(%w[notes documents], [ garden.texts, general.texts ])
+  def test_what_an_answer_was_written_from
+    notes = Htmseek::Registry::Origin.new(corpus: "Kew", text: "note")
+
+    assert_equal [ "Kew notes", "documents" ], [ Words.new(GARDEN, origin: notes).texts, general.texts ]
+  end
 
   def test_the_charts_of_a_collection_are_those_it_has_something_for
     court = Htmseek::Facet.new(key: "court", label: "Court", type: :text, narrow: true)

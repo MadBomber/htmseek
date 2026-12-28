@@ -14,17 +14,22 @@ module Htmseek
       # @param domain [Htmseek::Domain]
       # @param vocabularies [Array<Htmseek::Vocabulary>] those of the collection
       # @param facets [Array<Htmseek::Facet>] those of its documents
-      def initialize(domain, vocabularies: domain.vocabularies, facets: [])
+      # @param origin [Registry::Origin] what its sources say about their texts
+      def initialize(domain, vocabularies: domain.vocabularies, facets: [], origin: Registry::Origin.new)
         @domain       = domain
         @wording      = domain.wording
         @briefing     = domain.briefing
         @vocabularies = vocabularies
         @facets       = facets
+        @origin       = origin
       end
 
       # @param data [Htmseek::Dataset]
       # @return [Words] of its domain and the kinds of its sources
-      def self.of(data) = new(data.domain, vocabularies: data.vocabularies, facets: Htmseek.registry.facets_for(kinds: data.kinds))
+      def self.of(data)
+        registry, kinds = Htmseek.registry, data.kinds
+        new(data.domain, vocabularies: data.vocabularies, facets: registry.facets_for(kinds:), origin: registry.origin_of(kinds:))
+      end
 
       attr_reader :domain, :briefing
 
@@ -36,8 +41,8 @@ module Htmseek
       #
       # @return [Hash{Symbol => String}]
       def fields
-        corpus, subject = @wording.corpus, @wording.subject
-        { documents:, noun:, source_documents: [ corpus, corpus ? noun : documents ].compact.join(" "), text: with_article(@briefing.text),
+        corpus, subject = @origin.corpus, @wording.subject
+        { documents:, noun:, source_documents: [ corpus, corpus ? noun : documents ].compact.join(" "), text: with_article(@origin.text),
           reader: with_article(@wording.reader), on_subject: (" about #{subject}" if subject).to_s, topic: @briefing.topic, act: @briefing.act,
           kinds: sought.join(", "), leading: sought.first, listing: @briefing.listing&.then { " #{it}" }.to_s,
           beyond: (", not in all of #{corpus}" if corpus).to_s, beyond_all: (", not all of #{corpus}" if corpus).to_s }
@@ -48,8 +53,8 @@ module Htmseek
       # The same in one word: "articles"
       def noun = @wording.noun
 
-      # @return [String] what the texts are that an answer was written from: "garden notes"
-      def texts = [ @wording.corpus, "#{@briefing.text}s" ].compact.join(" ")
+      # @return [String] what the texts are that an answer was written from: "library notes"
+      def texts = [ @origin.corpus, "#{@origin.text}s" ].compact.join(" ")
 
       # @return [Hash{String => String}] type of each kind a question can ask for => what those are called
       def types = @domain.placed.to_h { [ it.type, it.asked ] }
@@ -85,7 +90,7 @@ module Htmseek
       #
       # @return [Array<String>] as from Text.words
       def everything
-        own = [ *named.keys, *named.values, *sought, *types.keys, *@wording.corpus, *terms&.item, *venue&.key ]
+        own = [ *named.keys, *named.values, *sought, *@briefing.types.keys, *@origin.corpus, *terms&.item, *venue&.key ]
         Text.words([ "all everything any topic entity year", *own.grep_v(/[_\s]/) ].join(" "))
       end
 

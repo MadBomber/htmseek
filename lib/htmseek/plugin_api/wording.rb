@@ -9,8 +9,7 @@ module Htmseek
   # mentions  - what is named in them, in the plural: "genes, diseases and drugs"
   # examples  - Array of searches and questions to try
   # subject   - what a question may be about: "medicine"; nil: anything
-  # corpus    - what the documents are only a part of, such as the library they are from; nil: nothing that has a name
-  class Wording < Value.define(reader: "reader", documents: "documents", mentions: "names", examples: [], subject: nil, corpus: nil)
+  class Wording < Value.define(reader: "reader", documents: "documents", mentions: "names", examples: [], subject: nil)
     # @return [String] what is read in one word, in the plural: "articles"
     def noun = documents.split.last
   end
@@ -19,7 +18,6 @@ module Htmseek
   # and follow examples from the field more surely than rules. What is left out
   # is neutral, or made of the domain's kinds.
   #
-  # text     - what a search has to hit, one of them: "abstract"
   # topic    - what two texts must agree in to be about the same: "disease"
   # act      - what is done or happens in them: "treatment"
   # named    - Hash, in order: what a question may name, one => many: { "gene" => "genes" }. {}: the kinds
@@ -29,12 +27,21 @@ module Htmseek
   # subjects - Array of two subjects as examples, each one word: %w[leukemia exercise]; []: none
   # numbered - Regexp of names that a number is a part of: "grade 2". Their numbers are not held against the source.
   # closing  - Regexp of a last sentence that is not about what was found: "copyright"
-  class Briefing < Value.define(text: "document", topic: "subject", act: "event", named: {}, sought: [], listing: nil, types: {}, subjects: [],
+  class Briefing < Value.define(topic: "subject", act: "event", named: {}, sought: [], listing: nil, types: {}, subjects: [],
                                 numbered: /\b(?:type|phase|grade|version)[- ]\d+\b/i, closing: /copyright|©/i)
     # @return [Array<String>] what is not possible, in words
     def problems
       [ *[ :numbered, :closing ].reject { public_send(it).is_a?(Regexp) }.map { "#{it} is no Regexp" },
-        *("subjects must be two or none" unless [ 0, 2 ].include?(subjects.size)) ]
+        *("subjects must be two or none" unless [ 0, 2 ].include?(subjects.to_a.size)),
+        *wordless.map { "#{it} must be words, and not empty" } ]
+    end
+
+    private
+
+    # @return [Array<Symbol>] what holds something else than words. Only listing may be nil
+    def wordless
+      said = { topic: [ topic ], act: [ act ], named: named.to_a, sought: sought.to_a, listing: [ listing ].compact, types: types.to_a, subjects: subjects.to_a }
+      said.reject { |_, words| words.flatten.all? { it.is_a?(String) && !it.strip.empty? } }.keys
     end
   end
 
@@ -71,13 +78,23 @@ module Htmseek
   # only   - Regexp that the first must match, or nil
   # except - Regexp that it must not, or nil
   class Offer < Value.define(:text, :of, :beside, only: nil, except: nil)
+    PLACE = "%s"
+
     # @param name [String]
     # @return [Boolean] whether it can be the first
     def fits?(name) = (only.nil? || only.match?(name)) && !except&.match?(name)
 
+    # Only the two places are filled: any other percent sign is one
+    #
+    # @return [String] the question
+    def fill(first, second)
+      start, middle, ending = text.split(PLACE, -1)
+      "#{start}#{first}#{middle}#{second}#{ending}"
+    end
+
     # @return [Array<String>] what is not possible, in words
     def problems
-      wrong = "does not have %s twice" unless text.to_s.scan("%s").size == 2
+      wrong = "does not have %s twice" unless text.to_s.scan(PLACE).size == 2
       patterns = { only:, except: }.compact.reject { |_, pattern| pattern.is_a?(Regexp) }.keys.map { "has an #{it} that is no Regexp" }
       [ *wrong, *patterns ].map { "the offer #{text.inspect} #{it}" }
     end

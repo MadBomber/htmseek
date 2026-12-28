@@ -22,7 +22,7 @@ module Htmseek
       # @return [Hash, nil] the question, when the topic has something for it
       def taken(offer)
         about, beside, count = offer.of == :topic ? with_topic(offer) : best_pair(firsts(offer), of_kind(offer.beside))
-        { text: format(offer.text, about, beside), topic: @topic.id, articles: count, about: Overview.plain(about) } if about
+        { text: offer.fill(about, beside), topic: @topic.id, articles: count, about: Overview.plain(about) } if about
       end
 
       # @param offer [Offer]

@@ -41,7 +41,7 @@ class PluginValuesTest < Minitest::Test
 
     assert_equal "documents", plain.wording.documents
     assert_empty plain.relations.cues
-    assert_equal [ [], nil, nil ], [ plain.files, plain.wording.subject, plain.wording.corpus ]
+    assert_equal [ [], nil, nil ], [ plain.files, plain.wording.subject, plain.briefing.listing ]
   end
 
   def test_a_view_that_cannot_be_placed
@@ -80,7 +80,7 @@ class FrozenValuesTest < Minitest::Test
       Htmseek::EnricherInfo.new(name: +"a", title: "b", description: "c", kinds: [ +"d" ]),
       Htmseek::EntityKind.new(type: +"a", label: +"b", plural: +"c"), Htmseek::Cue.new(predicate: +"a", pattern: /b/),
       Htmseek::Relations.new(cues: [], labels: { "x" => +"y" }, tried: +"z"), Htmseek::Cohort.new(kind: +"a", predicate: +"b", before: /c/),
-      Htmseek::Briefing.new(text: +"a", named: { +"b" => +"c" }, sought: [ +"d" ]), Htmseek::Offer.new(text: +"%s %s", of: +"a", beside: +"b"), Htmseek::Wording.new(examples: [ +"a" ]), Htmseek::Vocabulary.new(name: +"a", title: +"b"),
+      Htmseek::Briefing.new(topic: +"a", named: { +"b" => +"c" }, sought: [ +"d" ]), Htmseek::Offer.new(text: +"%s %s", of: +"a", beside: +"b"), Htmseek::Wording.new(examples: [ +"a" ]), Htmseek::Vocabulary.new(name: +"a", title: +"b"),
       Htmseek::QuestionForm.new(pattern: /(?<name>a)/, asks: +"b", answers: +"c", text: +"d"),
       Htmseek::Domain.new(name: +"a", title: +"b", profiles: [ +"c" ], authorities: { "x" => +"y" }),
       Htmseek::Facet.new(key: +"a", label: +"b", type: :text), Htmseek::View.new(id: +"a", slot: :page, title: +"b", script: +"c", kinds: [ +"d" ]),
@@ -196,6 +196,21 @@ class WordingTest < Minitest::Test
   def test_a_briefing_that_cannot_be_used
     assert_empty Htmseek::Briefing.new.problems
     assert_equal [ "closing is no Regexp", "subjects must be two or none" ], Htmseek::Briefing.new(closing: "x", subjects: %w[a]).problems
+  end
+
+  def test_a_briefing_has_words
+    assert_equal [ "topic must be words, and not empty", "act must be words, and not empty", "sought must be words, and not empty" ],
+                 Htmseek::Briefing.new(topic: nil, act: " ", sought: [ nil ]).problems
+    assert_equal [ "named must be words, and not empty", "listing must be words, and not empty" ], Htmseek::Briefing.new(named: { "a" => 1 }, listing: "").problems
+  end
+
+  # A percent sign is no place, and a name may have one
+  def test_an_offer_is_filled_by_position
+    half = offer(text: "Does %s help 50% of people with %s? 100%d")
+
+    assert_empty half.problems
+    assert_equal "Does 5%s help 50% of people with %d? 100%d", half.fill("5%s", "%d")
+    assert_equal "What do slugs do to hostas?", offer.fill("slugs", "hostas")
   end
 
   def test_a_domain_without_offers_asks_about_its_kinds_in_their_places
