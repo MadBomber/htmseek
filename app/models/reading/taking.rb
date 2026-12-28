@@ -34,9 +34,9 @@ class Reading::Taking
   def call
     added = store.alone { receive.tap { note } }
     bring_back
-    changed = revise
-    { found: listed.size + @plan.left_over.size, added:, changed:, gone: lose, left_over: @plan.left_over.size,
-      held: @losses.held, **trouble }
+    changed   = revise
+    left_over = @plan.left_over.size
+    { found: listed.size + left_over, added:, changed:, gone: lose, left_over:, held: @losses.held, **trouble }
   end
 
   private
@@ -71,9 +71,10 @@ class Reading::Taking
 
     # @return [Integer] documents that have another text now
     def revise
-      numbers  = ids(@plan.changed.map(&:key))
+      entries  = @plan.changed
+      numbers  = ids(entries.map(&:key))
       replaces = @source.policy("when_changed") == "replace"
-      @arrivals.store(@plan.changed) do |entry, given|
+      @arrivals.store(entries) do |entry, given|
         id = numbers[entry.key] or next # removed meanwhile
         store.revise(Document[id], given, replaces:).tap { @source.listings_dataset.where(document_id: id).update(stamp: entry.stamp) }
       end
