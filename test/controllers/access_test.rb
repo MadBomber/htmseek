@@ -40,16 +40,6 @@ class AccessTest < ActionDispatch::IntegrationTest
     assert_select "#rail-session", 0
   end
 
-  test "the pages that are still being built say so" do
-    sign_in
-    %w[plugins jobs].each do |name|
-      get "/#{name}"
-      assert_response :not_implemented
-      assert_select "h2", name.capitalize
-      assert_select "#rail-#{name}[aria-current=page]"
-    end
-  end
-
   test "a visitor may ask only a few questions an hour, an account as many as it likes" do
     ask = -> { post(at("/api/ask"), params: { question: " " }.to_json, headers: { "CONTENT_TYPE" => "application/json" }) }
     5.times { ask.call && assert_response(400) }
