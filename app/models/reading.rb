@@ -58,8 +58,9 @@ class Reading < HtmseekRecord
     #
     # @param plan [Htmseek::Reading::Plan]
     def note(plan)
-      changed = plan.changed.map(&:key)
-      entries = [ *plan.new, *plan.changed, *plan.seen ]
+      others  = plan.changed
+      changed = others.map(&:key)
+      entries = [ *plan.new, *others, *plan.seen ]
       stamps  = entries.to_h { [ it.key, it.stamp ] }
       ids     = documents.where(key: stamps.keys).select_hash(:key, :id)
       before  = source.listings_dataset.select_hash(:document_id, :stamp)

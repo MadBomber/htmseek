@@ -56,18 +56,9 @@ module Htmseek
 
       private
 
-      # The memory of each piece is noted at once, before the slow part, so that
-      # a second try goes on where the first one stopped
       def remember(document, version)
-        known = version.pieces_dataset.select_map(:position)
-        draft = Draft.new(document)
-        draft.cut(version.text).each_with_index { |text, position| remember_piece(text, position, draft, version) unless known.include?(position) }
-      end
-
-      def remember_piece(text, position, draft, version)
-        memory(draft.reader) do |htm|
-          htm.remember(text, **draft.beside(position)) { |node_id| ::Piece.create(version_id: version.id, node_id:, position:) }
-        end
+        draft = Draft.new(document, version)
+        memory(draft.reader) { draft.put_into(it) }
       end
 
       def switch(version)

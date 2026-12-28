@@ -30,7 +30,7 @@ class HtmseekOriginTest < Minitest::Test
     article = Htmseek::Pubmed::Feed::Article.new(pmid: "5", title: "Knee", abstract: "", journal: nil, date: nil, authors: [], doi: nil, pmcid: nil)
 
     document = article.document
-    metadata = Htmseek::Memory::Draft.new(::Document.new(kind: "pubmed", key: article.pmid, title: document.title, address: document.address)).legacy
+    metadata = Htmseek::Memory::Draft.new(::Document.new(kind: "pubmed", key: article.pmid, title: document.title, address: document.address), nil).legacy
 
     assert Origin.pubmed?({ metadata: })
   end

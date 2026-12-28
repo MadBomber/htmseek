@@ -12,7 +12,6 @@ module Htmseek
   # Ids are database ids throughout, except a topic's, which is its position.
   class Dataset
     extend Keeping
-    @shelves = PerCollection.new { Shelf.new(it.namespace) }
 
     attr_reader :graph, :read_at
 

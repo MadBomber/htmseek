@@ -3,8 +3,8 @@
 class CollectionJob < ApplicationJob
   around_perform :within_collection
 
-  # Never given with the arguments: a job is stored in another database
-  attr_reader :collection
+  # @return [Collection, nil]
+  def collection = @collection ||= Collection[arguments.first]
 
   # Asks for it for every collection that has a source of that kind
   #
@@ -15,8 +15,5 @@ class CollectionJob < ApplicationJob
   end
 
   private
-    def within_collection(&)
-      @collection = Collection[arguments.first]
-      @collection&.within(&)
-    end
+    def within_collection(&) = collection&.within(&)
 end

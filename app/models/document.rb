@@ -46,6 +46,9 @@ class Document < HtmseekRecord
   # @return [Integer, nil] the memory that its current text begins with
   def node_id = node_ids.first
 
+  # @return [Integer, nil] what the views know it by, once it is in the memory
+  def shown_as = (node_id if imported?)
+
   # @return [Array<Integer>] the memories of its current text, in order
   def node_ids
     Piece.where(version_id: Version.where(document_id: id, current: true).select(:id)).order(:position).select_map(:node_id)

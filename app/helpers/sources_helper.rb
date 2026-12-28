@@ -10,7 +10,7 @@ module SourcesHelper
 
   # Where a document is shown: in the graph once it is in the memory
   def place_of(document)
-    node_id = document.node_id if document.imported?
+    node_id = document.shown_as
     node_id ? "#{collection_path(collection)}#/graph?article=#{node_id}" : document.web_address
   end
 

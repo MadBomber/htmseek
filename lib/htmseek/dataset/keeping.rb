@@ -58,6 +58,9 @@ module Htmseek
 
     # Dataset itself is extended with this
     module Keeping
+      # @return [PerCollection] of Shelf
+      SHELVES = PerCollection.new { Shelf.new(it.namespace) }
+
       # @param collection [#id, #namespace, #revision]
       # @return [Dataset] see Shelf#current
       def for(collection) = shelves[collection].current(collection.revision)
@@ -69,8 +72,7 @@ module Htmseek
       # @return [Dataset]
       def read(namespace, db = HTM.db) = new(HTM.with_namespace(namespace) { Graph.rows(db) })
 
-      # @return [PerCollection] of Shelf
-      def shelves = @shelves
+      def shelves = SHELVES
     end
   end
 end
