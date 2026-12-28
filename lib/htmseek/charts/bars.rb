@@ -24,8 +24,8 @@ module Htmseek
       def chart(group)
         all    = group.more ? @counts.all_of(group.of) : group
         of     = all.of
-        # HTM does not give all of them in the order of their counts, as the terms of a first level
-        values = all.values.reject { it.count.zero? }.sort_by.with_index { |value, at| [ -value.count, at ] }
+        # HTM does not give all of them in the order of their counts, nor those of one count in the same order every time
+        values = all.values.reject { it.count.zero? }.sort_by { [ -it.count, it.text ] }
         shown  = values.first(@rows) | values.select(&:on)
         return if shown.empty?
 

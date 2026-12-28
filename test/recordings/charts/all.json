@@ -75,7 +75,7 @@
           {"text":"health care","count":9,"filter":"term..health-care","on":false},
           {"text":"geographicals","count":4,"filter":"term..geographicals","on":false},
           {"text":"disciplines and occupations","count":3,"filter":"term..disciplines-and-occupations","on":false},
-          {"text":"information science","count":1,"filter":"term..information-science","on":false}
+          {"text":"humanities","count":1,"filter":"term..humanities","on":false}
         ]
       }
     ],
