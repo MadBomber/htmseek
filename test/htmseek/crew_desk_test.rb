@@ -54,7 +54,7 @@ class CrewDeskTest < Minitest::Test
     Htmseek::Crew.model = silent
     run = office.ask("What treats leukemia?") { reach }
 
-    assert_raises(Htmseek::Crew::Busy) { office.ask("Another?") { reach } }
+    assert_raises(Htmseek::Crew::Busy) { office.ask("Another?") { flunk "It is read for nothing." } }
     run.follow { |name, payload| run.stop! if name == :robot && payload[:state] == "working" }
     assert_nil Htmseek::Crew.current
     assert_equal "stopped", office.pages.find(run.id)[:state]

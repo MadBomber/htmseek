@@ -50,13 +50,17 @@ module Htmseek
       # @raise [Busy]
       def start
         @guard.synchronize do
-          raise Busy, "The crew is still working on a question in another collection. Wait for it, or stop it first." if @run
+          busy! if @run
 
           @run = yield
           Thread.new(@run) { work(it) }
           @run
         end
       end
+
+      # @raise [Busy] when it is at work
+      # @return [nil]
+      def free! = @guard.synchronize { busy! if @run }
 
       # The crew can be asked again
       #
@@ -77,6 +81,8 @@ module Htmseek
       end
 
       private
+
+      def busy! = raise(Busy, "The crew is still working on a question in another collection. Wait for it, or stop it first.")
 
       # Whatever goes wrong, the crew is free afterwards
       def work(run)

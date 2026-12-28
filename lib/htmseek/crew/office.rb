@@ -23,7 +23,7 @@ module Htmseek
       #
       # @param question [String]
       # @param after [String, nil] id of the page the question follows up on
-      # @yieldreturn [Reach] what the crew may read. Looked up only for a question that can be asked
+      # @yieldreturn [Reach] what the crew may read. Looked up only for a question that can be asked, by a crew that has time
       # @return [Run]
       # @raise [Refused, Busy]
       def ask(question, after: nil)
@@ -66,8 +66,12 @@ module Htmseek
 
       # @return [String] the question
       # @raise [Refused] also while a person holds the work of the models
+      # @raise [Busy]
       def askable(question)
-        Crew.askable(question).tap { ::ImportQueue.refusal&.then { |held| raise Refused, held } }
+        Crew.askable(question).tap do
+          ::ImportQueue.refusal&.then { |held| raise Refused, held }
+          Crew.free!
+        end
       end
 
       # @param id [String]
