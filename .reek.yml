@@ -9,6 +9,8 @@ detectors:
   LongParameterList:
     max_params: 5
     exclude:
+      # Step 4.6. What a visitor chose about the panel, by name; the last says how much may be asked
+      - "Htmseek::Authors::Panel#initialize"
       # Slice A. A public keyword API: what to count, and who signs the chart
       - "Htmseek::Crew::Chart#self.build"
       # Step 2.6. The signatures of the design (section, key, source: or by:), and after them
@@ -63,8 +65,6 @@ detectors:
     exclude:
       # n: is what the request /api/knowledge/matrix calls it too
       - "Htmseek::Knowledge::Graph#matrix"
-      # Step 4.6. What a visitor chose about the panel, by name; the last says how much may be asked
-      - "Htmseek::Authors::Panel#initialize"
 
   # ── slice A: the crew (see also Attribute, LongParameterList and UtilityFunction) ──
   BooleanParameter:
