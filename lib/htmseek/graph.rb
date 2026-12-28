@@ -3,6 +3,7 @@
 require "json"
 require_relative "clusters"
 require_relative "graph/rows"
+require_relative "origin"
 
 module Htmseek
   # Turns the rows of an HTM database into a graph, and the graph into a page
@@ -71,7 +72,7 @@ module Htmseek
     #
     # @return [Array<Hash>] key:, kind:, label: and what the kind has besides
     def points(rows)
-      articles, others = rows[:memories].partition { it[:metadata].to_h["source"] == "pubmed" }
+      articles, others = rows[:memories].partition { Origin.pubmed?(it) }
 
       [
         *others.map { proposition_point(it) }, *rows[:tags].map { tag_point(it) }, *entity_points(rows),

@@ -34,7 +34,7 @@ module Htmseek
       # @return [Hash{Integer => Proposition}] those that belong to an article
       def propositions(memories, links)
         entities = links.entities_of_memories
-        memories.reject { Links.article?(it) }.each_with_object({}) do |row, found|
+        memories.reject { Origin.pubmed?(it) }.each_with_object({}) do |row, found|
           id         = row[:id]
           article_id = links.owners[id] or next
           found[id]  = Proposition.new(id:, text: row[:content], article_id:, entity_ids: entities.fetch(id, []))
@@ -46,7 +46,7 @@ module Htmseek
       def articles(memories, links, topics, propositions)
         entities, tags = links.entities_of_articles, links.tags_of_articles
         facts = propositions.values.group_by(&:article_id)
-        memories.select { Links.article?(it) }.to_h do |row|
+        memories.select { Origin.pubmed?(it) }.to_h do |row|
           id = row[:id]
           [ id, Article.new(**text(row), topic: topics.fetch(id, -1), entity_ids: entities.fetch(id, []), tag_ids: tags.fetch(id, []),
                             proposition_ids: facts.fetch(id, []).map(&:id)) ]

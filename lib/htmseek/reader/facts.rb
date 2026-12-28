@@ -24,10 +24,10 @@ module Htmseek
 
       # @return [Hash{Integer => Float}] the articles with the closest embeddings, the closest first
       def neighbours(id, limit: 20)
-        HTM.db[<<~SQL, id, limit].to_hash(:id, :similarity)
+        HTM.db[<<~SQL, id, JSON.generate(Origin::PUBMED), limit].to_hash(:id, :similarity)
           SELECT other.id, 1 - (other.embedding <=> self.embedding) AS similarity
           FROM nodes self JOIN nodes other ON other.id <> self.id AND other.namespace = self.namespace
-          WHERE self.id = ? AND other.deleted_at IS NULL AND other.metadata @> '{"source":"pubmed"}' AND other.embedding IS NOT NULL AND self.embedding IS NOT NULL
+          WHERE self.id = ? AND other.deleted_at IS NULL AND other.metadata @> ?::jsonb AND other.embedding IS NOT NULL AND self.embedding IS NOT NULL
           ORDER BY other.embedding <=> self.embedding LIMIT ?
         SQL
       end

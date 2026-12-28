@@ -32,11 +32,6 @@ class HtmseekDatasetPartsTest < Minitest::Test
     assert_equal [ 1, 2 ], links.articles_of([ 11, 12, 21, 99 ])
   end
 
-  def test_only_memories_from_pubmed_are_articles
-    assert Links.article?({ metadata: { "source" => "pubmed" } })
-    refute Links.article?({ metadata: nil })
-  end
-
   def test_grouped_keeps_distinct_values
     assert_equal({ 1 => %i[a b], 2 => %i[a] }, Links.grouped([ [ 1, :a ], [ 1, :b ], [ 2, :a ], [ 1, :a ] ]))
   end

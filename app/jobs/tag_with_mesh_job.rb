@@ -18,7 +18,7 @@ class TagWithMeshJob < ApplicationJob
     def tag
       return "MeSH is not in this database. README.md says how to import it." unless PubmedMesh.imported?
 
-      tag_these(PubmedMesh.untagged({ "source" => "pubmed" }))
+      tag_these(PubmedMesh.untagged(Htmseek::Origin::PUBMED))
     end
 
     # PubMed is not asked when there is nothing to ask about

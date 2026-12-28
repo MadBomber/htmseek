@@ -4,6 +4,7 @@ require "cgi/escape"
 require "open-uri"
 require "rexml/document"
 require "uri"
+require_relative "origin"
 
 # Reads a PubMed search's RSS feed. Nothing here needs HTM, a database or
 # a model, so each step can be tested on its own.
@@ -25,7 +26,7 @@ module PubmedFeed
 
     # @return [Hash] what HTM stores beside the content; absent ids are left out
     def metadata
-      { "source" => "pubmed", "pmid" => pmid, "doi" => doi, "pmcid" => pmcid, "title" => title,
+      { **Htmseek::Origin::PUBMED, "pmid" => pmid, "doi" => doi, "pmcid" => pmcid, "title" => title,
         "journal" => journal, "authors" => authors, "url" => url }.compact
     end
   end

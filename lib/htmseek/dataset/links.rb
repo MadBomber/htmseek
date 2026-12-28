@@ -8,9 +8,6 @@ module Htmseek
       # @return [Hash{Integer => Integer}] article of each article and proposition
       attr_reader :owners
 
-      # @param row [Hash] a memory
-      def self.article?(row) = row[:metadata].to_h["source"] == "pubmed"
-
       # @param pairs [Array<Array>] key and value
       # @return [Hash{Object => Array}] distinct values of each key
       def self.grouped(pairs) = pairs.group_by(&:first).transform_values { |list| list.map(&:last).uniq }
@@ -53,7 +50,7 @@ module Htmseek
       end
 
       def owners_of(rows)
-        own = rows[:memories].select { Links.article?(it) }.map { it[:id] }.to_h { [ it, it ] }
+        own = rows[:memories].select { Origin.pubmed?(it) }.map { it[:id] }.to_h { [ it, it ] }
         rows[:links].map { it.values_at(:from_node_id, :to_node_id) }.each do |from, to|
           own[from] ||= to if own[to] == to
         end

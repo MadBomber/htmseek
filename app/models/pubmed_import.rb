@@ -58,8 +58,7 @@ class PubmedImport
   private
     # @return [Integer, nil] the article's memory, if there is one already
     def stored
-      HTM.db[:nodes].where(deleted_at: nil, namespace: HTM::Namespace.home)
-         .where(Sequel.lit("metadata @> ?::jsonb", { source: "pubmed", pmid: article.pmid }.to_json)).get(:id)
+      Htmseek::Origin.pubmed(HTM.db[:nodes].where(deleted_at: nil, namespace: HTM::Namespace.home), pmid: article.pmid).get(:id)
     end
 
     # Its id is noted at once, before the slow part

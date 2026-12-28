@@ -64,7 +64,7 @@ module Htmseek
       # Articles say where they are from; propositions are the only memories HTM extracted
       def scoped
         case scope
-        when "articles"     then { metadata: { "source" => "pubmed" }, status: }
+        when "articles"     then { metadata: Origin::PUBMED, status: }
         when "propositions" then { status: "extracted" }
         else { status: }
         end
