@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require_relative "rules"
-
 module Htmseek
   module Knowledge
     # Where an entity is named in a proposition, and what type it is.
@@ -10,15 +8,17 @@ module Htmseek
       # @return [Integer] offset of what follows it
       def past = at + surface.length
 
-      # Is it immediately followed by a cohort noun ("DS patients")?
-      def cohort_after?(text) = Pair::COHORT_AFTER.match?(text[past..].to_s)
+      # Is it immediately followed by a word for those who were studied ("DS patients")?
+      #
+      # @param cohort [Htmseek::Cohort]
+      def cohort_after?(text, cohort) = cohort.after&.match?(text[past..].to_s) == true
 
       # How surely it is the population studied: 2 with a cohort noun just after
       # it ("X patients"), 1 with one just before it ("patients with X"), else 0
-      def cohort_rank(text)
-        return 2 if cohort_after?(text)
+      def cohort_rank(text, cohort)
+        return 2 if cohort_after?(text, cohort)
 
-        Rules.cohort?(text[0...at]) ? 1 : 0
+        cohort.before.match?(text[0...at]) ? 1 : 0
       end
 
       # Does the text name it after "with" and also after "without"?
@@ -36,20 +36,6 @@ module Htmseek
       # and the togetherness is better left to the untyped relation.
       MAX_GAP_WORDS = 6
 
-      # Between-text that breaks a cohort reading: a comma or "or" (an
-      # enumeration of conditions, not one having another), a second "... with"
-      # cohort (two separate groups), or a word that sets the two apart rather
-      # than relates them.
-      NOT_PHENOTYPE = %r{,|/|\bor\b|
-                        \b(?:and|or)\s+(?:people|patients|those|individuals|adults|children|women|men)\s+with\b|
-                        \b(?:independent\s+of|regardless|rather\s+than|compared\s+(?:with|to)|
-                            versus|vs\.?|without|exclud\w+|than|background)\b}x
-
-      # A cohort noun right after a mention: "Down syndrome patients", the
-      # adjectival form that names the base condition of the people studied.
-      COHORT_AFTER = /\A[\s,]*(?:patients?|children|adults?|individuals?|people|persons?|cases?|
-                                 participants?|subjects?)\b/xi
-
       # @return [Hash{Symbol => Array(Mention, Mention)}] subject and object, by
       #   which of the two is the subject, see Rules::Match
       def roles = { first: [ first, second ], second: [ second, first ] }
@@ -63,7 +49,9 @@ module Htmseek
       def far_apart? = between.split(/\s+/).count { !it.empty? } > MAX_GAP_WORDS
 
       # Does what is between them set the two apart, so that neither has the other?
-      def set_apart? = NOT_PHENOTYPE.match?(between.downcase)
+      #
+      # @param cohort [Htmseek::Cohort]
+      def set_apart?(cohort) = cohort.apart&.match?(between.downcase) == true
 
       # A "patients with X ... patients without X" contrast (a trial's arms or a
       # safety comparison) is not one entity having or treating another. When
@@ -87,17 +75,18 @@ module Htmseek
       # "DiGeorge syndrome and Down syndrome patients": one trailing cohort
       # noun over two diseases joined by "and" — two base conditions studied
       # together, neither a finding of the other.
-      def one_cohort? = second.cohort_after?(text) && between.match?(/\A[\s,]*(?:and|or|&|,)\s*\z/i)
+      def one_cohort?(cohort) = second.cohort_after?(text, cohort) && between.match?(/\A[\s,]*(?:and|or|&|,)\s*\z/i)
 
-      # Which one of two diseases is the population studied, the other being the
-      # finding. When both qualify, the one in the adjectival form ("X
+      # Which one of two names of one kind is the population studied, the other
+      # being the finding. When both qualify, the one in the adjectival form ("X
       # patients") is the base condition; the one after "with" is the finding.
       #
+      # @param cohort [Htmseek::Cohort]
       # @return [Array(Mention, Mention), nil] the one studied and the other
-      def cohort
-        return if [ first, second ].any? { it.type != "disease" } || one_cohort? || set_apart?
+      def studied(cohort)
+        return if [ first, second ].any? { it.type != cohort.kind } || one_cohort?(cohort) || set_apart?(cohort)
 
-        case first.cohort_rank(text) <=> second.cohort_rank(text)
+        case first.cohort_rank(text, cohort) <=> second.cohort_rank(text, cohort)
         when 1  then roles[:first]
         when -1 then roles[:second]
         end

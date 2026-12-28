@@ -96,12 +96,12 @@ class CrewAnswerPartsTest < Minitest::Test
   end
 
   def test_the_markdown_of_a_block_and_of_a_reference
-    text = Markdown.new(Answer.new("A [21]. B [11][12].", pool:))
+    text = Markdown.new(Answer.new("A [21]. B [11][12].", pool:), "notes")
 
     assert_equal "A [1][x]", text.send(:numbered, "A [21][x]")
     assert_equal "- A [1]. **(not checked)**", text.send(:block, Block.new(type: "li", claims: [ claim("A [21].") ]))
-    assert_equal "Title. Blood, 2020", text.send(:reference, { title: "Title.", journal: "Blood", year: 2020 })
-    assert_equal "Title. 2020. https://pubmed.ncbi.nlm.nih.gov/5/", text.send(:reference, { title: "Title", year: 2020, pmid: 5 })
+    assert_equal "Title. Blood, 2020", text.send(:reference, { title: "Title.", venue: "Blood", year: 2020 })
+    assert_equal "Title. 2020. https://garden.example/5", text.send(:reference, { title: "Title", year: 2020, url: "https://garden.example/5" })
     assert_nil text.send(:doubt, claim("A [21].").with(verdict: "supported"))
   end
 

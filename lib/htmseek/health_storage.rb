@@ -4,8 +4,8 @@ module Htmseek
   module Health
     # The tables of the database and what they weigh
     module Storage
-      TABLES = { "Memories and their vectors" => %w[nodes], "Links between memories" => %w[node_relationships node_links], "MeSH terms" => %w[vocabulary_terms],
-                 "Lists of genes, diseases and more" => %w[authority_records entity_identifiers], "Tags" => %w[tags node_tags],
+      TABLES = { "Memories and their vectors" => %w[nodes], "Links between memories" => %w[node_relationships node_links], "Terms of vocabularies" => %w[vocabulary_terms],
+                 "Lists of official names" => %w[authority_records entity_identifiers], "Tags" => %w[tags node_tags],
                  "Entities" => %w[entities entity_aliases node_entities profile_entries], "Recalls" => %w[recall_logs robot_nodes robots] }.freeze
 
       module_function

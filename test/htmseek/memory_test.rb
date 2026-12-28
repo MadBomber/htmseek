@@ -241,7 +241,7 @@ class HtmseekCaretakersTest < Minitest::Test
     with_world do
       rows    = HtmseekTestRows.rows(documents: [ HtmseekTestRows.article(@memory[0], "Exercise", date: Date.current), HtmseekTestRows.article(@memory[1], "Balance", date: Date.current) ], memories: [],
                                    entities: [], aliases: [], tags: [], links: [], mentions: [], taggings: [], relationships: [], robot_nodes: [])
-      dataset = Htmseek::Dataset.new(rows)
+      dataset = Htmseek::Dataset.new(rows, domain: Htmseek::Biomedical::DOMAIN)
       queue   = HandmadeQueue.new("consolidator", pair)
       all     = Htmseek::Caretakers::Proposals.new(queue:, settings: Htmseek::Caretakers.settings,
                                                  robots: ->(team, **, &_) { ScriptedRobot.new(team, [ [ "merge_nodes", { keep_id: @memory[0], drop_ids: @memory[1].to_s } ] ]) })
@@ -456,7 +456,7 @@ class HtmseekHealthTest < Minitest::Test
 
   def numbers(**changes)
     { hygiene: { scanned: 10, noise: 0, secrets: 0 }, identifiers: { entities: 8, known: 0, could: 3, records: 100 }, authorities: { "hgnc" => 100 },
-      vocabulary: { own: 5, same: 2, mesh: 7, terms: 1000 }, coverage: [ { id: "entities", propositions: { have: 6, of: 9 }, articles: { have: 1, of: 1 } } ],
+      vocabulary: { title: "MeSH", own: 5, same: 2, filed: 7, terms: 1000 }, coverage: [ { id: "entities", propositions: { have: 6, of: 9 }, articles: { have: 1, of: 1 } } ],
       embeddings: { with: 10, stale: 0, profiles: [ { model: "nomic", prefix: "search_document: ", count: 10 } ] }, epistemics: { "asserted" => 1, "extracted" => 9 }, rooted: 9,
       times: { "derived" => 8, "inferred" => 1 }, merged: 0, storage: [], namespaces: [] }.merge(changes)
   end

@@ -20,7 +20,7 @@ module Htmseek
       # @return [Queue]
       def self.queue(namespace)
         settings = Caretakers.settings
-        Queue.new(HTM::Robots.team_classes.transform_values { it.new(settings:) }, namespace:)
+        Queue.new(HTM::Robots.team_classes.to_h { |slug, team| [ slug, InBatches.on(slug, team.new(settings:)) ] }, namespace:)
       end
 
       # One page of a team's cases. What is gone meanwhile leaves the list, so that the next page starts in the right place.

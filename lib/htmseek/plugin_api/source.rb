@@ -10,16 +10,18 @@ module Htmseek
   # when_changed - what happens to a changed document unless a setting says otherwise
   # when_deleted - and to a deleted one
   # every        - hours between readings, unless the attached source says otherwise
+  # corpus       - what its documents are only a part of, such as the library they are from; nil: nothing that has a name
+  # text         - what the text of one is called: "abstract"
   # limit_setting - the key, among the plugin's settings for this kind, of how many new documents
   #                 are taken in one reading; nil: all
   class SourceInfo < Value.define(:kind, :title, :description, :noun, :where_label, where_hint: "",
-                                  key_scope: :collection, when_changed: "keep a version", when_deleted: "keep", every: 24, limit_setting: nil)
+                                  key_scope: :collection, when_changed: "keep a version", when_deleted: "keep", every: 24, limit_setting: nil, corpus: nil, text: "document")
     CHOICES = {
       key_scope:    %i[collection source],
       when_changed: [ "keep a version", "replace" ],
       when_deleted: %w[keep forget]
     }.freeze
-    WORDS = %i[title description noun where_label].freeze
+    WORDS = %i[title description noun where_label text].freeze
 
     # @return [String] what it is known by, as other things that are registered
     def name = kind

@@ -5,9 +5,11 @@ module Htmseek
     class Queue
       # What is known of one team's cases. state: waiting, looking, ready or failed.
       # cases: key => what Team#pending returned. ticked: how many need no robot and no change.
-      Found = Data.define(:state, :cases, :ticked, :seconds, :error) do
+      # looked: InBatches::Looked of a team that may not have got to all, else nil
+      Found = Data.define(:state, :cases, :ticked, :seconds, :error, :looked) do
+        def initialize(looked: nil, **) = super
         def self.none(state = "waiting") = new(state:, cases: {}, ticked: 0, seconds: nil, error: nil)
-        def to_h = { state:, waiting: cases.size, ticked:, seconds:, error: }
+        def to_h = { state:, waiting: cases.size, ticked:, seconds:, error:, **(looked ? looked.told : {}) }
       end
 
       # What was found for each team, for several threads

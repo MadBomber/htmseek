@@ -50,9 +50,9 @@ module Htmseek
       # @return [Array<Array>] pairs that +middle+ joins, lower id first, each with its bridge
       def bridges_over(middle)
         partners = @adjacency[middle].select { @corpus.articles_of(it).any? }
-        partners.combination(2).filter_map do |ends|
+        partners.combination(2).map(&:minmax).filter_map do |ends|
           found = bridge(ends, middle) if apart?(ends)
-          [ ends.minmax, found ] if found
+          [ ends, found ] if found
         end
       end
 
@@ -64,7 +64,7 @@ module Htmseek
         !ends.map { topics_of(it) }.reduce(:intersect?) # one topic's own vocabulary connects nothing new
       end
 
-      # The evidence for A - B - C
+      # The evidence for A - B - C: ab is from the first of the ends, bc from the second
       #
       # @return [Bridge, nil] nil when it carries nothing
       def bridge(ends, middle)

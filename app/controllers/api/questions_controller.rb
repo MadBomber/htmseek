@@ -4,18 +4,17 @@
 # questions and those whose answer was kept; who is signed in sees all.
 class Api::QuestionsController < Api::BaseController
   include EventStream
-
-  MINE = 20 # questions a visitor's session remembers
+  include LimitedBySetting
 
   allow_unauthenticated_access only: %i[create follow stop current index show]
-  rate_limit to: 5, within: 1.hour, only: :create, unless: :authenticated?, with: :too_many
+  limit_by_setting "visitor_questions", within: 1.hour, only: :create, unless: :authenticated?, with: :too_many
 
   # Events: start, robot, plan, tool, tool_result, earlier, evidence, chart, delta, answer, page
   def create
     given = body_json
     after = given["after"].to_s.presence
     run   = crew.ask(given["question"], after: (after if after && visible?(find(after))), data:)
-    session[:asked] = [ *session[:asked], run.id ].last(MINE)
+    session[:asked] = [ *session[:asked], run.id ].last(Htmseek::Settings.get("core", "visitor_questions_remembered"))
     stream(run)
   rescue Htmseek::Crew::Refused => e
     refuse 400, e.message

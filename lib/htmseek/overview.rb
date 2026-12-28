@@ -5,11 +5,9 @@ require_relative "overview/question"
 module Htmseek
   # What the landing view says and draws, worked out from a Dataset.
   #
-  # The karyogram borrows two ideas from the laboratory. Chromosomes are lined
-  # up at the centromere: here that is a date, the same for every topic, so an
-  # arm's length is a number of articles before or after it. And a probe lights
-  # up where one thing is: here a subject that both the model found in the text
-  # and MeSH has a heading for, so the two can be compared article by article.
+  # A probe is a subject that both the model found in the text and a vocabulary
+  # has a term for, so the two can be compared article by article. How that is
+  # drawn is for the view that a domain brings to the slot "overview".
   module Overview
     PROBES       = 6
     NEWEST       = 6
@@ -38,7 +36,7 @@ module Htmseek
 
     # @param one [Htmseek::Dataset::Article]
     def article(one)
-      { id: one.id, title: one.title, date: one.date&.iso8601, journal: one.venue, topic: one.topic, entities: one.entity_ids.size }
+      { id: one.id, title: one.title, date: one.date&.iso8601, venue: one.venue, topic: one.topic, entities: one.entity_ids.size }
     end
 
     # The year whose first day parts the articles most evenly
@@ -50,21 +48,21 @@ module Htmseek
       known.uniq.sort.drop(1).min_by { |year| ((known.count { it < year } * 2) - known.size).abs }
     end
 
-    # Subjects that are an entity and a MeSH heading, the most common first
+    # Subjects that are an entity and a term of a vocabulary, the most common first
     #
     # @return [Array<Hash>] name:, entity: (its id), found: ids of the articles
-    #   that name the entity, mesh: ids of those indexed under the heading
+    #   that name the entity, filed: ids of those filed under the term
     def probes(data, limit: PROBES)
-      # A heading is at several places in the MeSH tree, each a tag of its own
-      headings = data.tags.select(&:mesh).group_by { plain(it.label) }
-      pairs    = data.entities.filter_map { |entity| probe(entity, headings[plain(entity.name)]) }
-      pairs.sort_by { [ -(it[:found] | it[:mesh]).size, it[:name] ] }.first(limit)
+      # A term is at several places in the tree of its vocabulary, each a tag of its own
+      terms    = data.tags.select(&:vocabulary).group_by { plain(it.label) }
+      pairs    = data.entities.filter_map { |entity| probe(entity, terms[plain(entity.name)]) }
+      pairs.sort_by { [ -(it[:found] | it[:filed]).size, it[:name] ] }.first(limit)
     end
 
-    # @param tags [Array<Htmseek::Dataset::Tag>, nil] the places of the heading that has the entity's name
+    # @param tags [Array<Htmseek::Dataset::Tag>, nil] the places of the term that has the entity's name
     # @return [Hash, nil]
     def probe(entity, tags)
-      { name: entity.name, entity: entity.id, found: entity.article_ids, mesh: tags.flat_map(&:article_ids).uniq } if tags
+      { name: entity.name, entity: entity.id, found: entity.article_ids, filed: tags.flat_map(&:article_ids).uniq } if tags
     end
 
     # The topic with the largest share of its articles since +split+

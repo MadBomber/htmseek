@@ -46,10 +46,12 @@ module Htmseek
 
       # @param pool [#[]] gives the Evidence with an id, or nil: that citation is dropped
       # @param charts [Array<Integer>] numbers of the charts there are
-      def initialize(pool, charts)
-        @pool    = pool
-        @charts  = charts
-        @dropped = []
+      # @param numbered [Regexp] names that a number is a part of, see Briefing
+      def initialize(pool, charts, numbered = Numbers::NAMED)
+        @pool     = pool
+        @charts   = charts
+        @numbered = numbered
+        @dropped  = []
       end
 
       # @param text [String] Markdown
@@ -71,7 +73,7 @@ module Htmseek
 
       # @param facts [Hash{Integer => String}] what each chart says
       # @return [Array<String>] the numbers in a claim that none of its sources has
-      def strange_numbers(claim, facts = {}) = claim.numbers_beyond(said_in_sources(claim, facts))
+      def strange_numbers(claim, facts = {}) = claim.numbers_beyond(said_in_sources(claim, facts), @numbered)
 
       # Each sentence is true of its own source, but "in that trial" ties it to the one before
       #
@@ -103,7 +105,7 @@ module Htmseek
       # @return [String] all that the sources of a claim say
       def said_in_sources(claim, facts)
         cites, charts = claim.to_h.values_at(:cites, :charts)
-        [ *cites.map { @pool[it].all_said }, *facts.values_at(*charts) ].join(" ")
+        [ *cites.map { @pool[it].all_said(claim.plain) }, *facts.values_at(*charts) ].join(" ")
       end
 
       # @return [String] the weakest status of what is cited

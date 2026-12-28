@@ -19,13 +19,16 @@ module Htmseek
     extend Forwardable
     extend Keeping
 
-    attr_reader :graph, :read_at
+    # domain: Htmseek::Domain, how the documents are read
+    attr_reader :graph, :read_at, :domain
 
     # entity: one merged into another gives that one; nil when there is none
     def_delegators :@index, :rows, :topics, :entity
 
     # @param rows [Hash{Symbol => Array<Hash>}] see Graph.rows
-    def initialize(rows)
+    # @param domain [Domain] of the collection
+    def initialize(rows, domain: Core::GENERAL)
+      @domain  = domain
       @read_at = Time.now
       @once    = Once.new
       @graph   = Graph.build(rows).then { |graph| graph.merge(Clusters.build(graph)) }.freeze
@@ -59,6 +62,9 @@ module Htmseek
 
     # @return [Array<String>] the kinds of sources that the articles are from
     def kinds = keep(:kinds) { articles.map(&:kind).uniq }
+
+    # @return [Array<Vocabulary>] those the documents may be filed under
+    def vocabularies = Htmseek.registry.vocabularies_for(domain: domain.name, kinds:)
 
     # @return [Boolean] whether some text is in several memories
     def pieces? = keep(:pieces) { articles.any? { it.node_ids.size > 1 } }

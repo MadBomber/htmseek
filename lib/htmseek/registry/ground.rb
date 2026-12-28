@@ -2,6 +2,9 @@
 
 module Htmseek
   class Registry
+    # What the texts of a collection are from, and what one is called
+    Origin = Value.define(corpus: nil, text: "document")
+
     # A kind of collection, and what of all that is installed is for it
     #
     # domain   - the name of its domain
@@ -19,6 +22,13 @@ module Htmseek
       # @return [Array<Vocabulary>] the domain's first, each name once
       def vocabularies
         [ *registry.domain(domain)&.vocabularies, *serving.flat_map(&:vocabularies) ].uniq(&:name)
+      end
+
+      # @return [Origin] what its sources say in common about their texts; neutral where they differ, or one is gone
+      def origin
+        said = kinds.map { registry.source(it)&.about.to_h.values_at(:corpus, :text) }
+        corpus, text = [ said.map(&:first), said.map(&:last) ].map { |words| words.first if words.uniq.one? { true } }
+        Origin.new(corpus:, **{ text: }.compact)
       end
 
       # @param slot [Symbol]

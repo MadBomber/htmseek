@@ -9,6 +9,7 @@ class KnowledgeLeadsPinTest < Minitest::Test
 
   # All the graph asks of a dataset. No propositions, so only co-mentions count.
   World = Data.define(:entities, :articles, :topics) do
+    def domain = Htmseek::Biomedical::DOMAIN
     def propositions = []
     def proposition(_id) = nil
     def entity(id) = entities.find { it.id == id }
@@ -35,6 +36,16 @@ class KnowledgeLeadsPinTest < Minitest::Test
     assert_equal [ [ "rare", [ 1, 2 ], [ 3, 4 ] ], [ "common", [ 11, 12 ], [ 13, 14 ] ] ], lead[:via].map { [ it[:entity][:name], it[:ab], it[:bc] ] }
     assert_equal %i[a c strength via], lead.keys
     assert_equal [ 1, "alpha", "disease", 4 ], lead[:a].values_at(:id, :name, :type, :articles)
+  end
+
+  # The network gives the neighbours of the middle in no order of their ids
+  def test_each_side_of_a_bridge_has_the_evidence_of_its_own_end
+    named  = { "alpha" => [ 1, 2 ], "omega" => [ 3, 4 ], "bridge" => [ 1, 2, 3, 4 ] }
+    corpus = Htmseek::Knowledge::Corpus.new(graph(named).instance_variable_get(:@parts).corpus.dataset)
+    leads  = Htmseek::Knowledge::Leads.new(corpus, { 1 => [ 3 ], 2 => [ 3 ], 3 => [ 2, 1 ] }, nil)
+    ends, bridge = leads.bridges_over(3).sole
+
+    assert_equal [ [ 1, 2 ], [ 1, 2 ], [ 3, 4 ] ], [ ends, bridge.ab, bridge.bc ]
   end
 
   def test_the_strongest_lead_comes_first

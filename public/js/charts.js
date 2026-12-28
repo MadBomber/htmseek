@@ -27,7 +27,7 @@ const NAMED = /^(?:token:([a-z0-9-]+)(?:\/(0?\.\d+|[01]))?|var\(--([a-z0-9-]+)\)
 
 /** A copy of a specification with every named colour read. */
 export function resolved(value, read = token) {
-  if (typeof value === 'string' || value instanceof String) {
+  if (typeof value === 'string') {
     const name = NAMED.exec(value);
     if (!name) return String(value);
     const [, told, alpha, variable] = name;
@@ -38,12 +38,8 @@ export function resolved(value, read = token) {
   return Object.fromEntries(Object.entries(value).map(([key, one]) => [key, resolved(one, read)]));
 }
 
-// karyogram.js (step 2.5) mixes two steps of the ramp by their hex digits, so
-// slice() of one gives a digit of the value. Goes when it uses color-mix().
-const step = name => Object.assign(new String(`var(--${name})`), { slice: (...at) => token(name).slice(...at) });
-
 export const COLORS = [1, 2, 3, 4, 5, 6, 7, 8].map(place => `var(--c${place})`);
-export const RAMP = [1, 2, 3, 4, 5, 6, 7].map(at => step(`ramp-${at}`)); // little to much
+export const RAMP = [1, 2, 3, 4, 5, 6, 7].map(step => `var(--ramp-${step})`); // little to much
 const INK = 'var(--ink)', INK2 = 'var(--ink-2)', LINE = 'var(--line)', FONT = 'Archivo, system-ui, sans-serif';
 
 export const THEME = {

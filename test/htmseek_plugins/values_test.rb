@@ -41,7 +41,7 @@ class PluginValuesTest < Minitest::Test
 
     assert_equal "documents", plain.wording.documents
     assert_empty plain.relations.cues
-    assert_equal [ [], nil, nil ], [ plain.files, plain.wording.subject, plain.wording.corpus ]
+    assert_equal [ [], nil, nil ], [ plain.files, plain.wording.subject, plain.briefing.listing ]
   end
 
   def test_a_view_that_cannot_be_placed
@@ -79,7 +79,8 @@ class FrozenValuesTest < Minitest::Test
       Htmseek::SourceInfo.new(kind: +"a", title: +"b", description: "c", noun: "d", where_label: "e"),
       Htmseek::EnricherInfo.new(name: +"a", title: "b", description: "c", kinds: [ +"d" ]),
       Htmseek::EntityKind.new(type: +"a", label: +"b", plural: +"c"), Htmseek::Cue.new(predicate: +"a", pattern: /b/),
-      Htmseek::Relations.new(cues: []), Htmseek::Wording.new(examples: [ +"a" ]), Htmseek::Vocabulary.new(name: +"a", title: +"b"),
+      Htmseek::Relations.new(cues: [], labels: { "x" => +"y" }, tried: +"z"), Htmseek::Cohort.new(kind: +"a", predicate: +"b", before: /c/),
+      Htmseek::Briefing.new(topic: +"a", named: { +"b" => +"c" }, sought: [ +"d" ]), Htmseek::Offer.new(text: +"%s %s", of: +"a", beside: +"b"), Htmseek::Wording.new(examples: [ +"a" ]), Htmseek::Vocabulary.new(name: +"a", title: +"b"),
       Htmseek::QuestionForm.new(pattern: /(?<name>a)/, asks: +"b", answers: +"c", text: +"d"),
       Htmseek::Domain.new(name: +"a", title: +"b", profiles: [ +"c" ], authorities: { "x" => +"y" }),
       Htmseek::Facet.new(key: +"a", label: +"b", type: :text), Htmseek::View.new(id: +"a", slot: :page, title: +"b", script: +"c", kinds: [ +"d" ]),
@@ -137,37 +138,89 @@ class FrozenValuesTest < Minitest::Test
 end
 
 class RelationsTest < Minitest::Test
-  Rules = Htmseek::Knowledge::Rules
+  def relations(**) = Htmseek::Relations.new(**)
+  def cohort(**)    = Htmseek::Cohort.new(kind: "plant", predicate: "grows_on", before: /with\s\z/, **)
 
-  # The table of today, as a domain would bring it
-  def relations = Htmseek::Relations.new(cues: Rules::CUES.map { Htmseek::Cue.new(**it.to_h) }, cohort: Rules::COHORT, skip_subject: Htmseek::Knowledge::Extractor::SKIP_SUBJECT)
-
-  def test_the_present_rules_can_be_written_without_loss
-    assert_equal Rules::CUES.map(&:to_h), relations.cues.map { it.to_h.slice(:predicate, :direction, :pattern) }
-    assert_equal [ Rules::COHORT, Htmseek::Knowledge::Extractor::SKIP_SUBJECT ], [ relations.cohort, relations.skip_subject ]
-    assert_empty relations.problems
+  def test_plain_english_denials_are_known_without_a_domain
+    assert(%w[no not never without cannot doesn't].all? { relations.denial.match?("it #{it} eats") })
+    refute relations.denial.match?("a notable knot")
   end
 
-  def test_they_have_what_one_pattern_for_a_predicate_would_lose
-    both = relations.cues.group_by(&:predicate).select { |_, cues| cues.map(&:direction).uniq.size == 2 }.keys
-
-    assert_equal %i[causes biomarker_for gene_associated_with_condition treats has_phenotype expressed_in], both
+  def test_a_predicate_is_said_as_its_name_unless_there_are_other_words
+    assert_equal [ "feeds on", "grows in" ], relations(labels: { "eats" => "feeds on" }).then { |words| [ words.label(:eats), words.label("grows_in") ] }
   end
 
-  def test_they_read_every_wording_as_today
-    [ "treats", "was treated with", "is caused by", "leads to", "had elevated", "is a biomarker for", "linked to", "is expressed in", "and" ].each do |between|
-      read = relations.cues.select { it.pattern.match?(between) }.map { [ it.predicate, it.direction == :forward ? :first : :second ] }
+  def test_the_predicates_are_those_of_cues_cohort_and_words
+    cue = Htmseek::Cue.new(predicate: "eats", pattern: /eats/)
 
-      assert_equal Rules.read(between).map { [ it.predicate, it.subject ] }, read, between
-    end
+    assert_equal %w[eats grows_on likes], relations(cues: [ cue, cue ], cohort:, labels: { "likes" => "likes" }).predicates
+  end
+
+  def test_a_cohort_that_cannot_be_used
+    assert_empty relations(cohort:).problems
+    assert_equal [ "the cohort has no kind", "after of the cohort is no Regexp" ], relations(cohort: cohort(kind: "", after: "people")).problems
+    assert_equal [ "before of the cohort is no Regexp" ], cohort(before: nil).problems
   end
 
   def test_a_cue_is_forward_unless_it_says_otherwise = assert_equal(:forward, Htmseek::Cue.new(predicate: "eats", pattern: /eats/).direction)
 
   def test_a_cue_that_cannot_be_used
-    wrong = Htmseek::Relations.new(cues: [ Htmseek::Cue.new(predicate: "", pattern: "eats", direction: :sideways) ], cohort: "people").problems
+    wrong = Htmseek::Relations.new(cues: [ Htmseek::Cue.new(predicate: "", pattern: "eats", direction: :sideways) ], cohort: "people", denial: "no").problems
 
-    assert_equal [ 'the cue "" has no predicate', 'the cue "" has a pattern that is no Regexp', 'the cue "" must be forward or reverse', "cohort is no Regexp" ], wrong
+    assert_equal [ 'the cue "" has no predicate', 'the cue "" has a pattern that is no Regexp', 'the cue "" must be forward or reverse', "cohort is no Cohort", "denial is no Regexp" ], wrong
+  end
+end
+
+class WordingTest < Minitest::Test
+  def offer(**)  = Htmseek::Offer.new(text: "What do %s do to %s?", of: "pest", beside: "plant", **)
+  def domain(**) = Htmseek::Domain.new(name: "a", title: "A", profiles: [ "a" ], **)
+  def kind(type, place, **) = Htmseek::EntityKind.new(type:, label: type, plural: "#{type.capitalize}s", place:, **)
+
+  def test_the_noun_is_the_last_word = assert_equal(%w[notes documents], [ "garden notes", "documents" ].map { Htmseek::Wording.new(documents: it).noun })
+
+  def test_a_kind_is_asked_for_by_its_plural_or_by_other_words
+    assert_equal [ "pests", "animals" ], [ kind("pest", 1), kind("pest", 1, asked: "animals") ].map(&:asked)
+  end
+
+  def test_an_offer_fits_some_names
+    assert offer.fits?("slug")
+    assert_equal [ true, false ], %w[slug ant].map { offer(only: /slug/).fits?(it) }
+    assert_equal [ false, true ], %w[slug ant].map { offer(except: /slug/).fits?(it) }
+  end
+
+  def test_an_offer_that_cannot_be_made
+    assert_empty offer.problems
+    assert_equal [ 'the offer "What of %s?" does not have %s twice', 'the offer "What of %s?" has an only that is no Regexp' ], offer(text: "What of %s?", only: "x").problems
+  end
+
+  def test_a_briefing_that_cannot_be_used
+    assert_empty Htmseek::Briefing.new.problems
+    assert_equal [ "closing is no Regexp", "subjects must be two or none" ], Htmseek::Briefing.new(closing: "x", subjects: %w[a]).problems
+  end
+
+  def test_a_briefing_has_words
+    assert_equal [ "topic must be words, and not empty", "act must be words, and not empty", "sought must be words, and not empty" ],
+                 Htmseek::Briefing.new(topic: nil, act: " ", sought: [ nil ]).problems
+    assert_equal [ "named must be words, and not empty", "listing must be words, and not empty" ], Htmseek::Briefing.new(named: { "a" => 1 }, listing: "").problems
+  end
+
+  # A percent sign is no place, and a name may have one
+  def test_an_offer_is_filled_by_position
+    half = offer(text: "Does %s help 50% of people with %s? 100%d")
+
+    assert_empty half.problems
+    assert_equal "Does 5%s help 50% of people with %d? 100%d", half.fill("5%s", "%d")
+    assert_equal "What do slugs do to hostas?", offer.fill("slugs", "hostas")
+  end
+
+  def test_a_domain_without_offers_asks_about_its_kinds_in_their_places
+    made = domain(kinds: [ kind("soil", 2), kind("rock", nil), kind("plant", 1) ], wording: Htmseek::Wording.new(documents: "garden notes"))
+
+    assert_equal %w[plant soil], made.placed.map(&:type)
+    assert_equal [ [ "What do the notes say about %s and %s?", :topic, "plant" ], [ "What do the notes say about %s and %s?", :topic, "soil" ] ],
+                 made.offers.map { it.to_h.values_at(:text, :of, :beside) }
+    assert_equal [ offer ], made.with(offers: [ offer ]).offers
+    assert_equal "soil", made.kind("soil").type
   end
 end
 

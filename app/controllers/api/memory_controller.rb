@@ -39,7 +39,7 @@ class Api::MemoryController < Api::BaseController
   def undo      = json(reread(office.proposals.undo(params[:id])))
 
   def health = json(params[:again] == "1" ? Htmseek::Health.fresh_report(collection) : Htmseek::Health.report(collection))
-  def life   = json(timeline: Htmseek::Health::Life.timeline(collection.answers_namespace), heat: Htmseek::Health::Life.heat(data), **Htmseek::Health::Life.recalls(data))
+  def life   = json(timeline: Htmseek::Health::Life.timeline(collection.answers_namespace, title: Htmseek::Health::Lists.of(collection.ground).title.to_s), heat: Htmseek::Health::Life.heat(data), **Htmseek::Health::Life.recalls(data))
 
   def closeness
     json(state: queue.status["consolidator"][:state], limit: Htmseek::Caretakers.settings.dig(:consolidator, :max_distance).to_f,

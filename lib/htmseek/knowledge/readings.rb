@@ -44,7 +44,7 @@ module Htmseek
       end
 
       # @param rows [Hash{Integer => Array<Hash>}] see .mention_rows
-      def initialize(dataset, rows, extractor: Extractor.new)
+      def initialize(dataset, rows, extractor: Extractor.new(dataset.domain.relations))
         @dataset   = dataset
         @rows      = rows
         @extractor = extractor

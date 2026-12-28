@@ -7,8 +7,6 @@ module Htmseek
     module Findings
       KINDS = %i[noise identifiers homemade coverage embeddings epistemics times spelled].freeze
 
-      AUTHORITIES = { "mesh" => "MeSH", "hgnc" => "HGNC genes", "go" => "Gene Ontology" }.freeze
-
       module_function
 
       # ── noise ──
@@ -39,10 +37,10 @@ module Htmseek
         could.zero? ? all_identified(known, lists) : unidentified(counts, lists)
       end
 
-      # @param stored [Hash{String => Integer}] records of each authority
-      # @return [String] such as "MeSH (12 records), HGNC genes (1 record)"
+      # @param stored [Hash{String => Integer}] records of each authority, by its title
+      # @return [String] such as "Plants of Europe (12 records), Pests (1 record)"
       def authorities(stored)
-        stored.map { |name, count| "#{AUTHORITIES.fetch(name, name)} (#{plural(count, "record")})" }.join(", ")
+        stored.map { |title, count| "#{title} (#{plural(count, "record")})" }.join(", ")
       end
 
       def all_identified(known, lists)
@@ -55,29 +53,32 @@ module Htmseek
         linked = known.zero? ? "No entity is linked to them yet" : "Only #{plural(known, "entity is", "entities are")} linked"
         Finding.new(id: "identifiers", level: "act", title: "#{plural(could, "entity", "entities")} could have an official identifier",
                     meaning: "Published lists are stored: #{lists}. #{linked}, " \
-                             "although #{could} of #{entities} names mean exactly one record. With an identifier, two names for one gene are never taken for two genes.",
+                             "although #{could} of #{entities} names mean exactly one record. With an identifier, two names for one thing are never taken for two things.",
                     advice: "The entities were found before the lists were stored. Extract them again, or teach each one its record (HTM::AuthorityMatch).",
                     figure: { part: could, whole: entities })
       end
 
-      # ── tags the model made, beside those of MeSH ──
+      # ── tags the model made, beside those of a vocabulary ──
 
       def homemade(numbers)
-        own, same, mesh, terms = numbers[:vocabulary].values_at(:own, :same, :mesh, :terms)
+        counts = numbers[:vocabulary]
+        title, own, same, filed, terms = counts.values_at(:title, :own, :same, :filed, :terms)
         return if terms.zero?
 
-        origin = "#{plural(mesh, "tag comes", "tags come")} from MeSH, #{share(mesh, terms)} of its #{commas(terms)} terms. The model made up #{commas(own)} more"
-        same.positive? ? repeated_tags(own, same, origin) : separate_tags(origin)
+        origin = "#{plural(filed, "tag comes", "tags come")} from #{title}, #{share(filed, terms)} of its #{commas(terms)} terms. The model made up #{commas(own)} more"
+        same.positive? ? repeated_tags(counts, origin) : separate_tags(origin)
       end
 
       def separate_tags(origin)
         Finding.new(id: "homemade", level: "know", title: "Two sets of tags live side by side", meaning: "#{origin}.")
       end
 
-      def repeated_tags(own, same, origin)
-        Finding.new(id: "homemade", level: "act", title: "#{plural(same, "home-made tag repeats", "home-made tags repeat")} a MeSH term",
-                    meaning: "#{origin}, and #{same} of these end in a word that MeSH has a term for.",
-                    advice: "The tag curator does not see these pairs: it compares whole paths, and MeSH files its terms under other parents. Merge them by hand, or let HTM compare the last word too.",
+      # @param counts [Hash] see Numbers#vocabulary
+      def repeated_tags(counts, origin)
+        title, own, same = counts.values_at(:title, :own, :same)
+        Finding.new(id: "homemade", level: "act", title: "#{plural(same, "home-made tag repeats", "home-made tags repeat")} a #{title} term",
+                    meaning: "#{origin}, and #{same} of these end in a word that #{title} has a term for.",
+                    advice: "The tag curator does not see these pairs: it compares whole paths, and #{title} files its terms under other parents. Merge them by hand, or let HTM compare the last word too.",
                     figure: { part: same, whole: own })
       end
 

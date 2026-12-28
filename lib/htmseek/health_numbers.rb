@@ -10,16 +10,21 @@ module Htmseek
     class Numbers
       # @param db [Sequel::Database]
       # @param spaces [Array<String>] the namespaces of the collection
-      def initialize(db = HTM.db, spaces: [ HTM::Namespace.home ])
+      # @param lists [Lists] of its domain
+      def initialize(db = HTM.db, spaces: [ HTM::Namespace.home ], lists: Lists.none)
         @db     = db
         @spaces = spaces
+        @lists  = lists
       end
 
       # @return [Hash{Symbol => Object}]
       def read
-        { hygiene:, identifiers:, authorities: HTM::Authority.stored, vocabulary:, coverage:, embeddings:, epistemics: count_by(:epistemic_status),
+        { hygiene:, identifiers:, authorities:, vocabulary:, coverage:, embeddings:, epistemics: count_by(:epistemic_status),
           rooted:, times: count_by(:time_source), merged: HTM::Models::Entity.merged.count, storage:, namespaces: }
       end
+
+      # @return [Hash{String => Integer}] records of each authority of the domain, by its title
+      def authorities = @lists.titled(HTM::Authority.stored)
 
       def hygiene
         scanned, candidates = HTM::Hygiene.audit.values_at(:scanned, :candidates)
@@ -31,23 +36,32 @@ module Htmseek
       def identifiers
         entities = HTM::Models::Entity.canonical.select_map(%i[id name entity_type])
         known    = identified(entities.map(&:first))
-        { entities: entities.size, known: known.size, could: matching(entities, known), records: @db[:authority_records].count }
+        records  = authorities.values.sum
+        { entities: entities.size, known: known.size, could: records.zero? ? 0 : matching(entities, known), records: }
       end
 
       # @param ids [Array<Integer>] entities
       # @return [Set<Integer>] those with an identifier
       def identified(ids) = @db[:entity_identifiers].distinct.where(entity_id: ids).select_map(:entity_id).to_set
 
-      # same: tags the model made whose last word is a MeSH term's name
+      # same: tags the model made whose last word is a term's name; filed: tags that are terms
       def vocabulary
-        tags = @db[:tags].where(deleted_at: nil, namespace: HTM::Namespace.home)
-        own  = tags.where(vocabulary_term_id: nil).select_map(:name)
-        names = @db.fetch("SELECT DISTINCT lower(name) AS name FROM vocabulary_terms, unnest(names || label) AS name").select_map(:name).to_set
-        { own: own.size, same: own.count { names.include?(it.split(":").last.tr("-", " ")) }, terms: @db[:vocabulary_terms].count,
-          mesh: tags.exclude(vocabulary_term_id: nil).count }
+        tags  = @db[:tags].where(deleted_at: nil, namespace: HTM::Namespace.home)
+        own   = tags.where(vocabulary_term_id: nil).select_map(:name)
+        known = term_names
+        { title: @lists.title, own: own.size, same: own.count { known.include?(it.split(":").last.tr("-", " ")) },
+          terms: @db[:vocabulary_terms].where(vocabulary: @lists.names).count, filed: tags.exclude(vocabulary_term_id: nil).count }
       end
 
-      def coverage = Coverage.read(@db)
+      # @return [Set<String>] every name of a term, in small letters
+      def term_names
+        lists = @lists.names
+        return Set.new if lists.empty?
+
+        @db.fetch("SELECT DISTINCT lower(name) AS name FROM vocabulary_terms, unnest(names || label) AS name WHERE vocabulary IN ?", lists).select_map(:name).to_set
+      end
+
+      def coverage = Coverage.read(@db, @lists.title)
 
       def embeddings
         profiles = @db.fetch(<<~SQL, HTM::Namespace.home).all

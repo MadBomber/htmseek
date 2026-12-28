@@ -38,10 +38,11 @@ module Htmseek
 
     # @param domains [Array<Domain>]
     # @param into [String, Pathname] where the folder is made
+    # @param more [Hash{String => Pathname}] other profiles, see StandIns
     # @return [Pathname] the folder, for HTM's domain.path
     # @raise [PluginError]
-    def build(domains, into:)
-      files  = files(domains)
+    def build(domains, into:, more: {})
+      files  = files(domains).merge(more)
       folder = Pathname(into).join(digest(files))
       fill(folder, files) unless folder.directory?
       folder

@@ -6,7 +6,7 @@ require_relative "caretakers_rehearsal"
 require_relative "caretakers_queue"
 require_relative "caretakers_cases"
 require_relative "caretakers_proposals"
-%w[account kinds sides office].each { require_relative "caretakers/#{it}" }
+%w[account kinds sides in_batches office].each { require_relative "caretakers/#{it}" }
 
 module Htmseek
   # HTM's six robot teams, which look after the memory, seen one case at a
@@ -21,7 +21,7 @@ module Htmseek
     class << self
       # @return [Hash] as the teams have it, with the model HTMseek uses
       def settings
-        @settings ||= HTM::Robots.settings.merge(provider: :lms, model: ENV["HTMSEEK_MODEL"] || "qwen4-35b-a3b-mlx")
+        @settings ||= HTM::Robots.settings.merge(provider: :lms, model: Settings.get("core", "ask_model"))
       end
 
       # @param collection [#id, #namespace]

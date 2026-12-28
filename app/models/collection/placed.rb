@@ -16,14 +16,14 @@ module Collection::Placed
   end
 
   # Does the block where its documents are
-  def within(&) = HTM.with_namespace(namespace, &)
+  def within(&) = readable { HTM.with_namespace(namespace, &) }
 
   # Does the block where the robots keep what they wrote about it
-  def answers(&) = HTM.with_namespace(answers_namespace, &)
+  def answers(&) = readable { HTM.with_namespace(answers_namespace, &) }
 
   # @param robot [String]
   # @return [HTM]
-  def memory(robot) = HTM.new(robot_name: robot, namespace:)
+  def memory(robot) = readable { HTM.new(robot_name: robot, namespace:) }
 
   # In the same transaction: a collection is never read with another domain
   def after_create
@@ -32,6 +32,12 @@ module Collection::Placed
   end
 
   private
+    # HTM raises for a profile it cannot find, so a domain that is gone has a stand-in
+    def readable
+      Htmseek::StandIns.make(namespace) unless reading_domain
+      yield
+    end
+
     # For good: a new name later changes none of this
     def settle
       self.slug              ||= self.class.free_slug(name)

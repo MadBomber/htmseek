@@ -103,7 +103,7 @@ export const open = source => select(source.kind, source.kind === 'article' ? so
 
 function sourceCard(source, sentences) {
   return [...sentences.map(sentence => h('p.sentence', sentence)), h('p.from', mark('article'), source.title),
-    h('p.how', [source.journal, source.year].filter(Boolean).join(', '), h('span', STATUS[source.status]), h('span', `memory ${source.id}`))];
+    h('p.how', [source.venue, source.year].filter(Boolean).join(', '), h('span', STATUS[source.status]), h('span', `memory ${source.id}`))];
 }
 
 function chartChip(number, ctx) {

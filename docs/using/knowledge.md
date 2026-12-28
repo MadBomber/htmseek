@@ -7,7 +7,7 @@ Only the named things and how they are tied: which drug treats what, which gene 
 An **arrow** is a relation read from a sentence, such as *treats* or *causes*. A **thin line** only says that two things are named together.
 
 !!! note "Read by rules, not understood"
-    Relations are found from the wording of sentences. When this was written, 103 were checked by hand and 89 were right; most of the others had the direction reversed. *Cytarabine treats leukemia* may also mean that a trial tried it. Click a line and read its sentences.
+    Relations are found from the wording of sentences, with the rules of the collection's domain. A domain without rules, such as *General*, has thin lines only. When the rules for medical texts were written, 103 relations were checked by hand and 89 were right; most of the others had the direction reversed. *Cytarabine treats leukemia* may also mean that a trial tried it. Click a line and read its sentences.
 
 ## The four tabs
 

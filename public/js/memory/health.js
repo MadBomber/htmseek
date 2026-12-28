@@ -24,7 +24,7 @@ const bar = ({ part, whole }) => h('div.part', { role: 'img', 'aria-label': `${c
   h('span', { style: { width: `${100 * part / whole}%` } }), h('small.num', `${count(part)} of ${count(whole)}`));
 
 function covered(rows) {
-  const cell = (row, kind) => row.id === 'mesh' && kind === 'propositions' ? h('td.quiet', 'their article has them')
+  const cell = (row, kind) => row.id === 'filed' && kind === 'propositions' ? h('td.quiet', 'their article has them')
     : h(`td.${kind}`, h('span.track', h('span', { style: { width: `${share(row[kind])}%` } })), h('span.num', share(row[kind]) === 100 ? 'all' : `${share(row[kind])}%`));
   return h('section', h('h3', 'What a memory has'),
     h('table.coverage', h('thead', h('tr', h('th', h('span.sr', 'Part')), h('th', { scope: 'col' }, `Articles`), h('th', { scope: 'col' }, 'Propositions'))),
@@ -53,9 +53,9 @@ async function closeness(el, ctx) {
       { mark: { type: 'bar', cornerRadiusEnd: 0, binSpacing: 1 }, encoding: {
         x: { field: 'from', type: 'quantitative', bin: { binned: true, step }, title: 'Distance in meaning (0 is the same)', axis: { grid: false, tickCount: 6, format: '.2~f' } }, x2: { field: 'to' },
         y: { field: 'memories', type: 'quantitative', title: 'Memories', axis: { tickCount: 3, domain: false, ticks: false } },
-        color: { condition: { test: 'datum.close', value: '#d28e05' }, value: '#8a97ab' },
+        color: { condition: { test: 'datum.close', value: 'var(--warn)' }, value: 'var(--proposition)' },
         tooltip: [{ field: 'range', title: 'Distance' }, { field: 'memories', title: 'Memories', format: ',' }] } },
-      { data: { values: [{ limit }] }, mark: { type: 'rule', color: '#e9eef6', strokeDash: [3, 3] }, encoding: { x: { field: 'limit', type: 'quantitative' } } }
+      { data: { values: [{ limit }] }, mark: { type: 'rule', color: 'var(--ink)', strokeDash: [3, 3] }, encoding: { x: { field: 'limit', type: 'quantitative' } } }
     ]
   });
   if (ctx.signal.aborted) made.stop(); else ctx.after(made.stop);
@@ -65,6 +65,6 @@ function stored(rows, namespaces) {
   const most = Math.max(...rows.map(row => row.bytes)), all = rows.reduce((sum, row) => sum + row.bytes, 0);
   const shown = rows.filter(row => row.bytes > all / 200);
   return h('section', h('h3', `${size(all)} on disk`), h('p.quiet', namespaces.map(({ name, memories }) =>
-    name === 'atlas' ? `${count(memories)} memories are in the namespace atlas: what the robots wrote.` : `${count(memories)} memories are in the namespace ${name}: the articles and what was read in them.`).join(' ')),
+    name === 'atlas' || name.endsWith('/answers') ? `${count(memories)} memories are in the namespace ${name}: what the robots wrote.` : `${count(memories)} memories are in the namespace ${name}: the articles and what was read in them.`).join(' ')),
     h('ul.disk', shown.map(row => h('li', h('span', row.name), h('span.track', h('span', { style: { width: `${100 * row.bytes / most}%` } })), h('span.num', size(row.bytes))))));
 }

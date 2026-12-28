@@ -15,7 +15,8 @@ class HealthPinTest < Minitest::Test
   # The memory's namespace is the test's own while it runs
   def alone(&) = in_memory { HTM.with_namespace(@namespace, &) }
 
-  def numbers = Numbers.new(HTM.db, spaces: [ @namespace ])
+  def lists   = Htmseek::Health::Lists.new(vocabularies: [ Htmseek::Vocabulary.new(name: "v-#{@namespace}", title: "V") ], authorities: { "mesh" => "MeSH" })
+  def numbers = Numbers.new(HTM.db, spaces: [ @namespace ], lists:)
 
   def test_coverage_counts_articles_and_propositions_that_have_each_thing
     alone do
@@ -26,7 +27,7 @@ class HealthPinTest < Minitest::Test
 
       tags = numbers.coverage.find { it[:id] == "tags" }
       assert_equal({ id: "tags", name: "Tags", articles: { have: 1, of: 1 }, propositions: { have: 0, of: 1 } }, tags)
-      assert_equal %w[embedding related tags mesh entities], numbers.coverage.map { it[:id] }
+      assert_equal %w[embedding related tags filed entities], numbers.coverage.map { it[:id] }
     end
   end
 
@@ -43,7 +44,7 @@ class HealthPinTest < Minitest::Test
       insert(:tags, name: "c:term-#{@namespace}", namespace: @namespace, vocabulary_term_id: term)
 
       found = numbers.vocabulary
-      assert_equal [ 2, 1, terms + 1 ], found.values_at(:own, :mesh, :terms)
+      assert_equal [ 2, 1, terms + 1 ], found.values_at(:own, :filed, :terms)
     end
   end
 

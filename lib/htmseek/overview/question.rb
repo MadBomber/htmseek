@@ -2,13 +2,10 @@
 
 module Htmseek
   module Overview
-    # What a topic lets us ask. A treatment comes first, else a substance, else
-    # the topic's first term, together with the disease that is most often in
-    # the same articles.
+    # What a topic lets us ask: the first of the domain's offers (see
+    # Htmseek::Offer) that the topic has two things for in the same articles.
     class Question
-      TOLD_OF      = 2   # articles that must have both subjects of a question
-      TREATMENT    = /(?:therapy|training|exercise|rehabilitation|vaccination)\z/i
-      NOT_A_REMEDY = /\Aplacebo\z/i
+      TOLD_OF = 2 # articles that must have both subjects of a question
 
       # @param topic [Htmseek::Dataset::Topic]
       # @param data [Htmseek::Dataset]
@@ -19,49 +16,51 @@ module Htmseek
       end
 
       # @return [Hash, nil] text:, topic: (its id), articles: how many speak of it, about:
-      def ask = about_a_treatment || about_a_substance || about_a_disease
+      def ask = @data.domain.offers.lazy.filter_map { taken(it) }.first
 
-      def about_a_treatment
-        treatment, disease, count = best_pair(treatments, diseases)
-        asked(treatment, count, "Does #{treatment} help people with #{disease}?") if count
+      # @param offer [Offer]
+      # @return [Hash, nil] the question, when the topic has something for it
+      def taken(offer)
+        about, beside, count = offer.of == :topic ? with_topic(offer) : best_pair(firsts(offer), of_kind(offer.beside))
+        { text: offer.fill(about, beside), topic: @topic.id, articles: count, about: Overview.plain(about) } if about
       end
 
-      def about_a_substance
-        substance, disease, count = best_pair(substances, diseases)
-        asked(substance, count, "What do the trials report about #{substance} in #{disease}?") if count
-      end
-
-      def about_a_disease
-        disease, count = diseases.transform_values(&:size).max_by(&:last)
-        about = other_term(disease) if count.to_i >= TOLD_OF
-        asked(about, count, "What do the articles say about #{about} and #{disease}?") if about
-      end
-
+      # @param offer [Offer]
       # @return [Hash{String => Array<Integer>}] articles of the topic, by the name of what is in them; the same goes for the others
-      def diseases   = in_topic(entities.select { it.type == "disease" }, &:name)
-      def substances = in_topic(entities.select { it.type == "chemical" && !it.name.match?(NOT_A_REMEDY) }, &:name)
-      def treatments = in_topic(headings.select { it.label.match?(TREATMENT) }, &:label)
+      def firsts(offer)
+        kind = offer.of
+        (kind == :term ? terms : of_kind(kind)).select { |name, _articles| offer.fits?(name) }
+      end
+
+      # @param type [String] of entities
+      def of_kind(type) = in_topic(entities.select { it.type == type }, &:name)
+      def terms         = in_topic(tags.select(&:vocabulary), &:label)
 
       private
 
       def entities = @articles.flat_map(&:entity_ids).uniq.map { @data.entity(it) }
-      def headings = @articles.flat_map(&:tag_ids).uniq.map { @data.tag(it) }.select(&:mesh)
+      def tags     = @articles.flat_map(&:tag_ids).uniq.map { @data.tag(it) }
 
       # @yieldreturn [String] the name of one
       def in_topic(things)
         things.to_h { [ yield(it), it.article_ids & @topic.article_ids ] }
       end
 
-      # @return [String, nil] the first term of the topic's name that is not +disease+
-      def other_term(disease) = @topic.name.split(", ").find { !Question.same?(it, disease) }
+      # @return [Array(String, String, Integer), nil] the topic's first other term, and the thing in most articles
+      def with_topic(offer)
+        name, count = of_kind(offer.beside).transform_values(&:size).max_by(&:last)
+        about = other_term(name) if count.to_i >= TOLD_OF
+        [ about, name, count ] if about
+      end
+
+      # @return [String, nil] the first term of the topic's name that is another
+      def other_term(name) = @topic.name.split(", ").find { !Question.same?(it, name) }
 
       # @return [Array(String, String, Integer), nil] the two that share most articles, and how many
       def best_pair(ones, others)
         pairs = ones.to_a.product(others.to_a).map { |(one, mine), (other, theirs)| [ one, other, (mine & theirs).size ] }
         pairs.reject { |one, other, count| count < TOLD_OF || Question.same?(one, other) }.max_by(&:last)
       end
-
-      def asked(about, count, text) = { text:, topic: @topic.id, articles: count, about: Overview.plain(about) }
 
       # @return [Boolean] whether two names are spellings of one
       def self.same?(one, other) = Overview.plain(one) == Overview.plain(other)

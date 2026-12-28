@@ -75,6 +75,8 @@ Each says what, why, and what else was possible. The first part is about this ap
 - **The counts are of cases that need a decision.** `HTM::Robots.status` counts every memory not yet looked at.
 - **"Agree and close the case" does not ask again**, as it changes no content.
 - **A merge of memories can be undone in part only**: the retired memory comes back, but the kept one keeps its new wording and what it took over. A merge of tags cannot be undone. A merge of entities can, and its case then stays closed.
+- **The two caretakers that compare all memories stop after 20,000 of them or 180 seconds**, and the page says so. The next look goes on with the rest. How far it came is kept in the process only, so that a look writes nothing to the memories; after a restart it begins with the newest again.
+- **A collection whose domain's plugin is missing is read as General** until the plugin is back. Nothing it holds is read again, and what comes in meanwhile gets the general kinds of names.
 - **Proposals and the undo list are lost on a restart**; they are kept in the process only.
 
 ## Found in HTM on the way, not changed
@@ -98,6 +100,14 @@ Each says what, why, and what else was possible. The first part is about this ap
 - **An answer takes about 78 seconds** (27 to 133 over 20 questions), because every claim is checked by itself. You see the answer being written well before that; the checking follows. Alternative: check several claims at once, which is faster but puts more load on LM Studio.
 - **Only the skeptic thinks.** For the other robots thinking is switched off by putting an empty thought in Qwen's mouth, as LM Studio's own switches did nothing. The skeptic reads each claim against whole abstracts and must copy the words that prove it; Ruby then looks whether those words are really there.
 - **How far to trust it:** in the last run of 15 questions, 52 statements were shown as supported and all 52 were. The agent that built the crew did that reading itself, and changed three small things afterwards. Five other questions, read afterwards by the main session: 22 of 22 right. Before this round it was 18 of 22.
+- **Measured again after the domains came (step 2.5), with 471 articles instead of 174.** The same 15 questions before and after that step; the building agent read every statement that was shown as supported against the whole abstracts:
+
+  | | Shown as supported | Really supported | Shown in a second run |
+  |---|---|---|---|
+  | Before the step | 63 | 63 | 59 |
+  | After it | 57 | 56 | 57 |
+
+  The wrong one says that it "remains unknown" whether weight programs work as well with Down syndrome; the study it cites found that they may. The step is not the cause. When the model's replies are recorded and played back, both versions send it the same requests to the letter and show the same answers, and the version before accepts the same wrong sentence, three times out of three. The robots do not write the same twice, which is also why the counts differ. The weak place is old: HTM took "it is unknown" from the first lines of an abstract, and the skeptic does not hold it against the last ones.
 - **The skeptic is now sometimes too strict**: it can remove a true opening, so that an answer starts with a bullet, and some sentences it corrects read stiffly.
 - **"The memory does not answer this" is a normal answer**, followed by what comes nearest.
 - **The question's tags are matched by name in Ruby**, because HTM asks a model for them at 5 to 7 seconds a search. Better: an option in HTM's `recall`.

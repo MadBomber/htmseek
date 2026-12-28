@@ -6,35 +6,66 @@ module Htmseek
   module Crew
     # One memory the crew may cite
     #
+    # Characters of an article that a robot reads: any abstract whole, and of a book the part that matters
+    READ_AT_ONCE = 8_000
+
     # kind: article or proposition; status: how HTM knows it (HTM::Epistemics); text: all of it;
     # whole: the text of the article it is from, which is what a claim is held against:
-    # a model took the single facts, and may have left out what matters
-    Evidence = Data.define(:id, :kind, :status, :text, :article_id, :title, :year, :journal, :pmid, :whole) do
-      def initialize(**given) = super(article_id: nil, title: nil, year: nil, journal: nil, pmid: nil, whole: given[:text], **given)
+    # a model took the single facts, and may have left out what matters;
+    # passages: of an article in several pieces, those that were found, the best first;
+    # briefing: of the domain
+    #
+    # An article is one memory here, however many pieces its text is in: it goes by the first of them.
+    Evidence = Data.define(:id, :kind, :status, :text, :article_id, :title, :year, :venue, :url, :whole, :passages, :briefing) do
+      def initialize(**given)
+        super(article_id: nil, title: nil, year: nil, venue: nil, url: nil, whole: given[:text], passages: [], briefing: Briefing.new, **given)
+      end
 
       # @param node_id [Integer] an article's or a proposition's
       # @param data [Dataset]
+      # @param found [String, nil] the text of that memory, when it was searched for
       # @return [Evidence, nil] nil for a memory that is neither
-      def self.of(node_id, data, status: nil)
+      def self.of(node_id, data, status: nil, found: nil)
         article = data.article_of(node_id) or return
         fact    = data.proposition(node_id)
-        source  = source_of(article)
-        said    = fact ? { kind: "proposition", status: "extracted", text: fact.text } : { kind: "article", status: "asserted", text: source[:whole] }
-        new(id: node_id, **said, **{ status: }.compact, **source)
+        source  = { **source_of(article), briefing: data.domain.briefing }
+        said    = fact ? { id: node_id, kind: "proposition", status: "extracted", text: fact.text } : { **article_said(article, found), text: source[:whole] }
+        new(**said, **{ status: }.compact, **source)
       end
+
+      # @return [Hash] what is known of an article's memory
+      def self.article_said(article, found) = { id: article.node_id, kind: "article", status: "asserted", passages: article.node_ids.size > 1 ? [ *found ] : [] }
 
       # @param article [Dataset::Article]
       # @return [Hash] what its memories have from it
       def self.source_of(article)
         title = article.title
-        { whole: "#{title.delete_suffix('.')}. #{article.abstract}", article_id: article.id, title:, year: article.year, journal: article.venue, pmid: article.facets["pmid"] }
+        { whole: "#{title.delete_suffix('.')}. #{article.abstract}", article_id: article.id, title:, year: article.year, venue: article.venue, url: article.url }
       end
 
       # Memories of one article are one source
       def source_id = article_id || id
 
-      # @return [String] all that a number in a claim can be from
-      def all_said = "#{title} #{year} #{text} #{whole}"
+      # The article as a robot reads it when it needs more than a sentence
+      #
+      # @param wanted [String] the claim that is held against it, or the question
+      # @return [String] all of it when it is not too long, else its title and the part that is nearest
+      def reading(wanted)
+        return whole if whole.size <= READ_AT_ONCE
+
+        near = kind == "article" ? wanted : "#{text} #{wanted}"
+        "#{title}\n#{Text.around(body, near, READ_AT_ONCE, numbered: briefing.numbered)}"
+      end
+
+      # @param claim [String]
+      # @return [String] all that a number in the claim can be from
+      def all_said(claim) = "#{title} #{year} #{text if kind == "proposition"} #{reading(claim)}"
+
+      # The same article found again, by another of its pieces
+      #
+      # @param other [Evidence]
+      # @return [Evidence]
+      def with_passages_of(other) = with(passages: passages | other.passages)
 
       # What this memory says about something: an article's title and closest sentences, anything else whole
       #
@@ -42,20 +73,20 @@ module Htmseek
       def excerpt(wanted, count = 2)
         return text unless kind == "article"
 
-        chosen = Text.closest(abstract, wanted, count)
+        chosen = closest(wanted, count)
         ending = conclusion if count > 1
         chosen << ending if ending && !chosen.include?(ending)
         [ title.sub(/(?<![.?!])\z/, "."), *chosen ].join(" ")
       end
 
       # @return [String, nil] the last sentence that is about the study
-      def conclusion = Text.sentences(abstract).reverse.find { !it.match?(/regist|clinicaltrials|copyright|©/i) }
+      def conclusion = Text.sentences(body).reverse.find { !it.match?(briefing.closing) }
 
       # The one sentence a claim rests on. A title only when the abstract has nothing of it.
       def sentence(wanted)
         return text unless kind == "article"
 
-        best = Text.closest(abstract, wanted, 1).first
+        best = closest(wanted, 1).first
         best && Text.shared(best, wanted) >= Text.shared(title, wanted) / 2 ? best : title
       end
 
@@ -65,7 +96,7 @@ module Htmseek
         return text unless kind == "article"
 
         start = quote.split.first(6).join(" ")
-        found = [ *Text.sentences(abstract), title ].find { Text.plain(it).include?(start) }
+        found = [ *Text.sentences(body), title ].find { Text.plain(it).include?(start) }
         Text.shorten(found || sentence(quote), 600)
       end
 
@@ -76,17 +107,21 @@ module Htmseek
 
       # @return [String] one line of a robot's prompt
       def line(wanted, count = 2, max: 700)
-        source = [ year, journal && Text.shorten(journal, 40) ].compact.join(", ")
+        source = [ year, venue && Text.shorten(venue, 40) ].compact.join(", ")
         "[#{id}] (#{source}) #{Text.shorten(excerpt(wanted, count), max)}"
       end
 
       # @param wanted [String] the claim that cites it, or the question
       # @return [Hash] for the page
-      def card(wanted) = to_h.except(:text, :whole).merge(sentence: passage(wanted, nil))
+      def card(wanted) = to_h.except(:text, :whole, :passages, :briefing).merge(sentence: passage(wanted, nil))
 
       private
 
-      def abstract = text.delete_prefix(title.to_s.delete_suffix(".")).sub(/\A[.\s]+/, "")
+      # @return [String] the article without its title
+      def body = whole.delete_prefix(title.to_s.delete_suffix(".")).sub(/\A[.\s]+/, "")
+
+      # @return [Array<String>] the sentences of the passages that were found, or of the article
+      def closest(wanted, count) = Text.closest(passages.any? ? passages.join(" ") : body, wanted, count, numbered: briefing.numbered)
     end
 
     # The memories found in one run, the best first. The librarians work at
@@ -108,9 +143,9 @@ module Htmseek
       def add(found, weight: 1.0)
         @lock.synchronize do
           found.each_with_index { |item, rank| @scores[item.id] += weight / (K + rank) }
-          fresh = found.uniq(&:id).to_h { [ it.id, it ] }.except(*@items.keys)
-          @items.merge!(fresh)
-          fresh.values
+          fresh = found.map(&:id).uniq - @items.keys
+          @items.merge!(found.group_by(&:id).transform_values { it.reduce(:with_passages_of) }) { |_id, known, again| known.with_passages_of(again) }
+          @items.values_at(*fresh)
         end
       end
 

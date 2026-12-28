@@ -109,7 +109,7 @@ module Htmseek
       end
 
       def related?(row) = row["similarity"].to_f >= CLOSE || row["text_rank"].to_f >= WORDS
-      def evidence(rows) = rows.filter_map { Evidence.of(it["id"], @data, status: it["epistemic_status"]) }
+      def evidence(rows) = rows.filter_map { Evidence.of(it["id"], @data, status: it["epistemic_status"], found: it["content"]) }.group_by(&:id).values.map { it.reduce(:with_passages_of) }
     end
   end
 end

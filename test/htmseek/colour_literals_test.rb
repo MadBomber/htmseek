@@ -19,14 +19,7 @@ class ColourLiteralsTest < ActiveSupport::TestCase
   DEFINITIONS = %w[lib/htmseek/core/themes.rb].freeze
 
   # File => the step that owes it. Take the line out with the last literal.
-  OWED = {
-    "public/js/components/karyogram.js" => "2.5",
-    "public/js/memory/health.js" => "2.5",
-    "public/js/memory/life.js" => "2.5",
-    "public/js/views/knowledge.js" => "2.5",
-    "public/js/views/overview.js" => "2.5",
-    "lib/htmseek/crew/chart.rb" => "2.5"
-  }.freeze
+  OWED = {}.freeze
 
   NAMES = "white|black|red|green|blue|yellow|orange|purple|pink|brown|gray|grey|silver|gold|cyan|magenta|teal|navy"
   # A hex value, a colour function, a named colour as a value in a style sheet or

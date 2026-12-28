@@ -91,13 +91,6 @@ test('a specification gets the values of the colours it names', () => {
   assert.equal(resolved('token:document/0.5', () => '#000000'), '#00000080');
 });
 
-test('a step of the ramp can still be taken apart into its digits', () => {
-  forget();
-  values['--ramp-1'] = '#12233d';
-  assert.equal(String(RAMP[0]), 'var(--ramp-1)');
-  assert.equal(RAMP[0].slice(1, 3), '12');
-});
-
 /** A Vega view, as far as painted() knows one */
 function fakeChart(rows) {
   const listeners = [];

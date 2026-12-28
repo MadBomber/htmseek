@@ -54,6 +54,10 @@ module Htmseek
     # @return [Array<Vocabulary>] the domain's first, each name once
     def vocabularies_for(**collection) = ground(**collection).vocabularies
 
+    # @param kinds [Array<String>]
+    # @return [Origin] corpus: and text:, see SourceInfo
+    def origin_of(kinds:) = ground(domain: nil, kinds:).origin
+
     # @param slot [Symbol] one of View::SLOTS
     # @param collection [Hash] domain: String and kinds: Array<String>
     # @return [Array<View>] in their order

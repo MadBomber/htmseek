@@ -2,6 +2,7 @@
 
 require_relative "citations"
 require_relative "evidence"
+require_relative "words"
 
 module Htmseek
   module Crew
@@ -9,9 +10,10 @@ module Htmseek
     #
     # plan: see Brief#plan; look_again: words the librarian wants searched for as well; pool: the memories found;
     # charts: those drawn; earlier: cards of kept answers; answer: Answer or nil; verdicts: claim number => see Answer#judge;
-    # unanswered: what held up does not answer the question; network: the robots; state:, message: how it ended
-    Desk = Struct.new(:plan, :look_again, :pool, :charts, :earlier, :answer, :verdicts, :unanswered, :network, :state, :message) do
-      def initialize(**given) = super(pool: Pool.new, charts: [], earlier: [], verdicts: {}, state: "working", **given)
+    # unanswered: what held up does not answer the question; network: the robots; state:, message: how it ended;
+    # words: of the collection's domain
+    Desk = Struct.new(:plan, :look_again, :pool, :charts, :earlier, :answer, :verdicts, :unanswered, :network, :state, :message, :words) do
+      def initialize(**given) = super(pool: Pool.new, charts: [], earlier: [], verdicts: {}, state: "working", words: Words.new(Core::GENERAL), **given)
 
       # For error messages: not all that it holds
       def inspect = "#<#{self.class} #{state}>"
@@ -43,7 +45,7 @@ module Htmseek
       # @param text [String] as the writer wrote it
       # @param only [Integer, nil] see Answer#initialize
       def answer!(text, only: nil)
-        self.answer = Answer.new(text, pool:, only:, charts: charts.map(&:number))
+        self.answer = Answer.new(text, pool:, only:, words:, charts: charts.map(&:number))
         share(:draft, text)
       end
 

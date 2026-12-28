@@ -7,7 +7,6 @@ module Htmseek
   module Crew
     # Makes the robots, all on one model
     class Model
-      NAME     = ENV["HTMSEEK_MODEL"] || "qwen4-35b-a3b-mlx"
       PROVIDER = (ENV["HTMSEEK_PROVIDER"] || "lms").to_sym
 
       # Qwen thinks before it speaks, 500 to 2,000 tokens of it, and LM Studio
@@ -31,7 +30,7 @@ module Htmseek
 
       attr_reader :name
 
-      def initialize(name: NAME, provider: PROVIDER)
+      def initialize(name: Settings.get("core", "ask_model"), provider: PROVIDER)
         @name     = name
         @provider = provider
         # How many robots may ask the model at once
