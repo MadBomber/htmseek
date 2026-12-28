@@ -20,9 +20,10 @@ class Version < HtmseekRecord
 
   def current? = current
 
-  # The one that is remembered, in the place of another
+  # The one that is remembered, in the place of another, whatever it was when it was read
   def current!
     self.class.where(document_id:, current: true).exclude(id:).update(current: false)
-    update(current: true)
+    this.update(current: true)
+    refresh
   end
 end

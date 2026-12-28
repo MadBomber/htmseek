@@ -17,7 +17,10 @@ module Document::Progress
     # After a restart: nobody works on these any more
     #
     # @return [Integer] how many
-    def release_interrupted = importing.update(state: "waiting", updated_at: Time.current)
+    def release_interrupted
+      importing.exclude(forgotten_at: nil).all.each { Htmseek::Memory::Store.new(it.collection).clear_forgotten(it) }
+      importing.update(state: "waiting", updated_at: Time.current)
+    end
   end
 
   # Puts it into the memory, which takes about a minute

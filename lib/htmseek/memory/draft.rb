@@ -12,12 +12,13 @@ module Htmseek
       end
 
       # The memory of each piece is noted at once, before the slow part, so that
-      # a second try goes on where the first one stopped
+      # a second try goes on where the first one stopped. A piece whose memory was
+      # forgotten meanwhile is not done.
       #
       # @param htm [HTM]
       # @return [void]
       def put_into(htm)
-        known = @version.pieces_dataset.select_map(:position)
+        known = @version.pieces_dataset.where(node_id: HTM::Models::Node.select(:id)).select_map(:position)
         cut.each_with_index { |text, position| put(htm, text, position) unless known.include?(position) }
       end
 
@@ -54,7 +55,20 @@ module Htmseek
       private
 
       def put(htm, text, position)
-        htm.remember(text, metadata: metadata(position), tags:, occurred_at: @document.date&.iso8601) { |node_id| ::Piece.create(version_id: @version.id, node_id:, position:) }
+        node = nil
+        htm.remember(text, metadata: metadata(position), tags:, occurred_at: @document.date&.iso8601) { |node_id| note(htm, node = node_id, position) }
+      rescue Sequel::NoExistingObject
+        raise if there?(node) # else it was forgotten while the models read it, which is for the store to settle
+      end
+
+      def there?(node_id) = !HTM::Models::Node.where(id: node_id).empty?
+
+      # Whose the memory is. When the document was removed meanwhile, it is nobody's.
+      def note(htm, node_id, position)
+        HTM.db.transaction(savepoint: true) { ::Piece.note(version_id: @version.id, position:, node_id:) }
+      rescue Sequel::ForeignKeyConstraintViolation
+        htm.forget(node_id) if ::Piece.where(node_id:).empty?
+        raise
       end
     end
   end
