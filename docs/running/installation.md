@@ -40,7 +40,8 @@ Open <http://localhost:3000>. HTMseek is empty and says so. Sign in and [add a f
 If another HTM database already holds PubMed articles, such as the `htm_pubmed` of HTM's demo 14, begin with a copy of it. The original isn't changed, but nothing may be connected to it while it is copied.
 
 ```bash
-createdb -T htm_pubmed htmseek_development   # instead of htmseek:database
+createdb -T htm_pubmed htmseek_development   # instead of createdb by htmseek:database
+bin/rails htmseek:database                    # brings the copy's tables up to date
 bin/rails htmseek:adopt NAME="Down syndrome" URL="https://pubmed.ncbi.nlm.nih.gov/rss/search/…"
 ```
 

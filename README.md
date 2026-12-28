@@ -38,7 +38,8 @@ Sign in, open **Feeds**, and add one. On PubMed: search, choose "Create RSS" und
 Such as the one of HTM's demo 14. The copy is independent; the original is not changed. Nothing may be connected to the original while it is copied.
 
 ```bash
-createdb -T htm_pubmed htmseek_development   # instead of htmseek:database
+createdb -T htm_pubmed htmseek_development   # instead of createdb by htmseek:database
+bin/rails htmseek:database                    # brings the copy's tables up to date
 bin/rails htmseek:adopt NAME="Down syndrome" URL="https://pubmed.ncbi.nlm.nih.gov/rss/search/…"
 ```
 
