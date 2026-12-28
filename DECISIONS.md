@@ -345,6 +345,7 @@ The names that the plugins get in step 6.2, declared before anything acts on the
 - **The chart of the journals of the PubMed plugin is gone**: `journal` is a facet that narrows, so it has a chart without it.
 - **Teams are of the documents of the query**: of more than 1,000 the first 1,000, and the chart says so. Only the date, title and authors are read, by one statement, and the teams of the last 8 searches of a collection are kept until it changes. Of a document with more than 50 authors the first 50 are paired, and the chart says so.
 - **Names are compared within small groups**: those of one surname by first initial and last given name, at most 50 of a group. Where more share them, a short name stays as written, also in the drawer of authors. Without the limit the names of 1,000 documents took seconds.
+- **A collection that grows past 50 names in a group can split a person** who was one before, and a saved filter on the author then finds fewer documents.
 - **The years of the whole collection are counted once per revision**, and a model that did not answer is not asked again in the same request.
 - **A team narrows to all of its documents (`only..`) or not at all.** One filter names at most 100 documents in 500 characters (about 83 with 5-digit numbers, 62 with 7). A larger team cannot be clicked and says why: naming its most frequent author instead gave other documents, and fewer for a person with several spellings.
 - **`#/observatory` leads to `#/search/charts`.**

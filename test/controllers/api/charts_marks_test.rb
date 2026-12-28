@@ -29,19 +29,20 @@ class ChartsMarksTest < ActionDispatch::IntegrationTest
     def filter(text) = Htmseek::Query::Filter.read(text)
 
     def bars(charts)
-      charts["groups"].each do |group|
-        group["values"].reject { it["on"] }.each do |value|
-          chosen = filter(value["filter"])
-          alone = group["widens"] ? asked.filters_of(chosen.kind, chosen.key).reduce(asked) { |query, other| query.without(other) } : asked
-          assert_equal total_of(alone.with(chosen)), value["count"], "#{@string}: #{value["filter"]}"
-          assert_operator total_of(asked.with(chosen)), :>=, charts["total"], value["filter"] if group["widens"]
-        end
+      marks = charts["groups"].flat_map { |group| group["values"].reject { it["on"] }.map { [ group, it ] } }
+      assert_not_empty marks, "#{@string}: no bar"
+      marks.each do |group, value|
+        chosen = filter(value["filter"])
+        alone = group["widens"] ? asked.filters_of(chosen.kind, chosen.key).reduce(asked) { |query, other| query.without(other) } : asked
+        assert_equal total_of(alone.with(chosen)), value["count"], "#{@string}: #{value["filter"]}"
+        assert_operator total_of(asked.with(chosen)), :>=, charts["total"], value["filter"] if group["widens"]
       end
     end
 
     def squares(charts)
       grid = charts["grid"]
       assert grid, "#{@string}: no grid"
+      assert_not_empty grid["rows"], "#{@string}: no square"
       grid["rows"].each do |row|
         grid["spans"].zip(row["cells"]).each do |(first, last), count|
           assert_equal total_of(asked.with(filter(row["filter"])).in_years(first..last)), count, "#{@string}: #{row["filter"]} #{first}"
@@ -51,7 +52,9 @@ class ChartsMarksTest < ActionDispatch::IntegrationTest
 
     def years(charts)
       chosen = asked.years
-      charts["years"]["now"].select { |year, _| chosen.nil? || chosen.cover?(year) }.each do |year, count|
+      marks = charts["years"]["now"].select { |year, _| chosen.nil? || chosen.cover?(year) }
+      assert_not_empty marks, "#{@string}: no year"
+      marks.each do |year, count|
         assert_equal total_of(asked.in_years(year..year)), count, "#{@string}: #{year}"
       end
     end
