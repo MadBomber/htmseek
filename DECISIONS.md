@@ -252,6 +252,7 @@ The first empty query after a change stays at about 1 second. It is one question
 - **The grid has the nine names that most documents have, and at most eight spans of years** of one length, within the years that are chosen. A square counts exactly what narrowing to its name and years finds; when a span has more names than HTM lists (1,000), a missing one is asked for by itself.
 - **The charts of an empty search are counted once per revision**, as its results are.
 - **A click on a chosen value lets it go**, as in the column. A click on a square adds its name and replaces the years, in one step. A drag over the years chooses a span.
+- **A click on a year in which these documents have nothing does nothing**, unless years are chosen already: it could only end in no result.
 - **Keyboard and screen readers use "Table"**, where what narrows is a button: the marks of a drawing cannot be reached.
 - **Gone with the lighting**: the map of meaning, topics by year and their likeness, the grid of entities by topic, the ring of entities, the icicle of headings, rise and fall, propositions by length, and recurring entities. The approved design has none of them. `lib/htmseek/observatory/**` stays, unlinked, for a later map.
 - **The chart of the journals of the PubMed plugin is gone**: `journal` is a facet that narrows, so it has a chart without it.
