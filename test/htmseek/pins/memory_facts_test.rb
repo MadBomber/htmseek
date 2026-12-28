@@ -3,8 +3,7 @@
 require_relative "pins_helper"
 require "minitest/mock"
 
-# Reader::Facts, PubmedMesh's tagging with a vocabulary of the test's own,
-# and Memory and Dataset's ways of reading again
+# Reader::Facts, and Memory and Dataset's ways of reading again
 class MemoryFactsPinTest < Minitest::Test
   include PinDatabase
 
@@ -51,35 +50,6 @@ class MemoryFactsPinTest < Minitest::Test
 
       assert_equal HTM::Epistemics::WORDS["asserted"], found[:known]
       assert_nil found[:model]
-    end
-  end
-
-  # ── tagging with a vocabulary ──
-
-  def vocabulary
-    name = "v#{@namespace.delete('-')}"
-    insert(:vocabulary_terms, vocabulary: name, external_id: "T1", label: "Eye", path: "#{name}:eye", names: Sequel.pg_array([ "eye" ], :text))
-    name
-  end
-
-  def test_untagged_articles_get_the_headings_the_reader_gives
-    in_memory do
-      name = vocabulary
-      mark = { "pins" => @namespace }
-      ids  = %w[1 2].map { insert_node("m#{it}", namespace: HTM::Namespace.home, metadata: Sequel.pg_jsonb(mark.merge("pmid" => it))) }
-      xml  = <<~XML
-        <PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>1</PMID><MeshHeadingList>
-          <MeshHeading><DescriptorName UI="T1">Eye</DescriptorName></MeshHeading><MeshHeading><DescriptorName UI="NONE">x</DescriptorName></MeshHeading>
-        </MeshHeadingList></MedlineCitation></PubmedArticle></PubmedArticleSet>
-      XML
-
-      assert PubmedMesh.imported?(name)
-      refute PubmedMesh.imported?("#{name}-not")
-      assert_equal ids, PubmedMesh.untagged(mark, name).map(&:id)
-      asked = []
-      assert_equal [ 1 ], PubmedMesh.tag_all(PubmedMesh.untagged(mark, name), name, reader: ->(pmids) { (asked << pmids) && xml })
-      assert_equal [ %w[1 2] ], asked
-      assert_equal [ ids.last ], PubmedMesh.untagged(mark, name).map(&:id)
     end
   end
 

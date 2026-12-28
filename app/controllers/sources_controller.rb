@@ -2,12 +2,15 @@
 class SourcesController < ApplicationController
   include CollectionScoped
 
+  FIELDS = %i[name where every_hours limit when_changed when_deleted].freeze
+
   before_action :set_source, only: %i[show edit update destroy]
 
   def index
     @sources = collection.sources_dataset.by_name.all
     @counts  = Listing.states_by_source(@sources)
     @queue   = QueueReport.new(collection)
+    @works   = Htmseek::Enriching.all(collection)
     @latest  = collection.documents_dataset.exclude(state: "waiting").reverse(:updated_at).limit(6).all
   end
 
@@ -28,12 +31,12 @@ class SourcesController < ApplicationController
   def edit = nil
 
   def create
-    @source = Source.new(collection_id: collection.id, **params.expect(source: %i[kind name where every_hours limit]).to_h.symbolize_keys)
+    @source = Source.new(collection_id: collection.id, **params.expect(source: [ :kind, *FIELDS ]).to_h.symbolize_keys)
     save("#{@source.name} was added and is being read.", :new) { @source.check(trigger: "manual") }
   end
 
   def update
-    @source.set(params.expect(source: %i[name where every_hours limit]).to_h)
+    @source.set(params.expect(source: FIELDS).to_h)
     save("Saved.", :edit)
   end
 

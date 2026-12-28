@@ -6,10 +6,13 @@
     <div>
       <h1><%= @source.name %></h1>
       <p>Read <%= @source.interval_name %><% if @source.limit %>, at most <%= pluralize(@source.limit, "new document") %> each time<% end %>. Next: <%= next_reading(@source) %>.</p>
+      <p class="quiet">When a document changes: <%= render("policy", source: @source, key: "when_changed") %>. When one is deleted: <%= render("policy", source: @source, key: "when_deleted") %>.</p>
     </div>
     <%= render "actions", source: @source %>
     <%= link_to "Change", edit_collection_source_path(collection, @source), class: "btn" %>
   </header>
+
+  <% if (reading = @source.held_reading) %><%= render "held", source: @source, reading: %><% end %>
 
   <section class="panel">
     <h2><%= pluralize(@documents.size, "document") %>, the newest first</h2>

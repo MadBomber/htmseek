@@ -29,8 +29,8 @@ class SourceTest < ActiveSupport::TestCase
     source = make_source(every_hours: 6)
     freeze_time do
       reading = nil
-      assert_enqueued_jobs(1, only: CheckFeedJob) { reading = source.check }
-      assert_no_enqueued_jobs(only: CheckFeedJob) { assert_equal reading, source.check }
+      assert_enqueued_jobs(1, only: ReadSourceJob) { reading = source.check }
+      assert_no_enqueued_jobs(only: ReadSourceJob) { assert_equal reading, source.check }
       assert_equal 6.hours.from_now, source.next_read_at
     end
   end
@@ -76,7 +76,7 @@ class SourceTest < ActiveSupport::TestCase
   test "when the queue does not take the job, the reading is over and the source can be read again" do
     source = make_source
     [ ->(*) { raise ActiveRecord::StatementInvalid, "database is locked" }, false ].each do |answer|
-      reading = CheckFeedJob.stub(:perform_later, answer) { source.check }
+      reading = ReadSourceJob.stub(:perform_later, answer) { source.check }
       assert_predicate reading.refresh, :failed?
       assert_match(/\AIt could not be begun: /, reading.error)
     end

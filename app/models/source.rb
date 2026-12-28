@@ -3,6 +3,7 @@
 class Source < HtmseekRecord
   include Configured
   include Checked
+  include Contents
 
   INTERVALS = { "every 6 hours" => 6, "every 12 hours" => 12, "every day" => 24, "every 3 days" => 72, "every week" => 168 }.freeze
   LONGEST   = 80 # characters of a name
@@ -36,23 +37,20 @@ class Source < HtmseekRecord
   # One that was paused past its time is read soon
   def resume
     update(paused: false)
-    ImportNextArticleJob.perform_later
+    ImportNextDocumentJob.perform_later
   end
 
   # The documents stay in the collection, but for its own. Those that wait for
   # their first time in the memory, and that no other source has, are given up.
   def remove
+    store = Htmseek::Memory::Store.new(collection)
     db.transaction do
-      Htmseek::Memory::Store.new(collection).discard(own_documents.or(id: given_up.select(:id)))
+      ids = listings_dataset.select_map(:document_id)
+      store.discard(own_documents.or(id: given_up.select(:id)))
       destroy
+      store.annotate(ids) # they have one source less
     end
   end
-
-  # Those whose keys mean something in this source only (key_scope: :source).
-  # Without it nobody could tell which they are, so they go with it.
-  #
-  # @return [Sequel::Dataset]
-  def own_documents = Document.where(scope_source_id: id)
 
   # @return [Time, Symbol] :paused or :no_plugin when it is not read again
   def next_reading
@@ -75,16 +73,10 @@ class Source < HtmseekRecord
     # The queue is another database, which may not take the job. Then the reading
     # is over, or the source could not be read any more.
     def send_for(reading)
-      CheckFeedJob.perform_later(collection_id, reading.id) or raise ActiveJob::EnqueueError, "the queue did not take the job"
+      ReadSourceJob.perform_later(collection_id, reading.id) or raise ActiveJob::EnqueueError, "the queue did not take the job"
     rescue StandardError => e
       report = ErrorReport.new(e)
       Rails.logger.error "Source #{id} is not read: #{report.summary}"
       reading.fail_with("It could not be begun: #{report.first_line}")
-    end
-
-    # @return [Sequel::Dataset]
-    def given_up
-      others = Listing.exclude(source_id: id).select(:document_id)
-      Document.waiting.where(id: listings_dataset.select(:document_id)).exclude(id: others).exclude(id: Version.where(current: true).select(:document_id))
     end
 end

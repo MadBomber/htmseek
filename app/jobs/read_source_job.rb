@@ -1,5 +1,5 @@
-# Reads one source and puts its new documents in the queue
-class CheckFeedJob < CollectionJob
+# Reads one source. Its new documents, and new texts of others, are for the import then.
+class ReadSourceJob < CollectionJob
   queue_as :feeds
 
   # @param _collection_id [Integer]
@@ -19,6 +19,6 @@ class CheckFeedJob < CollectionJob
       reading.update(state: "running")
       reader = reading.source.reader
       reading.take(reader.list, reader:)
-      ImportNextArticleJob.perform_later if reading.added.positive?
+      ImportNextDocumentJob.perform_later if reading.brought_work?
     end
 end

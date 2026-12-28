@@ -12,21 +12,20 @@ class ImportTest < ActiveSupport::TestCase
   # Imports the next document with +import+ in the place of HTM
   def import_next(models: -> { }, &import)
     stand_in = Struct.new(:document) { define_method(:call) { import.call(document) } }
-    DocumentImport.stub(:check_models!, models) { DocumentImport.stub(:new, ->(document) { stand_in.new(document) }) { ImportNextArticleJob.perform_now } }
+    DocumentImport.stub(:check_models!, models) { DocumentImport.stub(:new, ->(document) { stand_in.new(document) }) { ImportNextDocumentJob.perform_now } }
     @document.refresh
   end
 
-  test "a document is imported, and PubMed is asked for more" do
+  test "a document is imported, and the enrichers are asked" do
     import_next { [ 42 ] }
     assert_predicate @document, :imported?
-    assert_enqueued_with(job: TagWithMeshJob)
-    assert_enqueued_with(job: AddAffiliationsJob)
+    assert_enqueued_with(job: FindEnrichingJob)
   end
 
   test "while articles wait, the next is asked for" do
     make_document(2)
     import_next { 42 }
-    assert_enqueued_with(job: ImportNextArticleJob)
+    assert_enqueued_with(job: ImportNextDocumentJob)
   end
 
   test "without the models no article is touched and the queue waits" do
@@ -53,16 +52,16 @@ class ImportTest < ActiveSupport::TestCase
   test "a feed is read and its articles queued" do
     stub_request(:get, @source.where).to_return(body: feed_xml(1, 2))
     reading = @source.check
-    perform_enqueued_jobs(only: CheckFeedJob)
+    perform_enqueued_jobs(only: ReadSourceJob)
     assert_equal [ "finished", 1, 1 ], reading.refresh.then { [ it.state, it.present, it.added ] }
-    assert_enqueued_with(job: ImportNextArticleJob)
+    assert_enqueued_with(job: ImportNextDocumentJob)
   end
 
   test "a feed that cannot be read says so" do
     [ { status: 500 }, { body: "<html><p>no" } ].each do |answer|
       stub_request(:get, @source.where).to_return(**answer)
       reading = @source.check
-      perform_enqueued_jobs(only: CheckFeedJob)
+      perform_enqueued_jobs(only: ReadSourceJob)
       assert_predicate reading.refresh, :failed?
       assert_match "PubMed could not be read", reading.error
     end
@@ -76,18 +75,11 @@ class ImportTest < ActiveSupport::TestCase
     assert_nil during
   end
 
-  test "the note on MeSH speaks of a rest only if there is one" do
-    job = TagWithMeshJob.new
-
-    assert_equal "Every article has its headings.", job.send(:report, 2, 2)
-    assert_match(/\A1 of 2 articles/, job.send(:report, 1, 2))
-  end
-
   test "every minute the feeds that are due are read and a stalled import goes on" do
     @source.update(next_read_at: 1.minute.ago)
     TickJob.perform_now
-    assert_enqueued_with(job: CheckFeedJob)
-    assert_enqueued_with(job: ImportNextArticleJob)
+    assert_enqueued_with(job: ReadSourceJob)
+    assert_enqueued_with(job: ImportNextDocumentJob)
     @document.update(state: "importing")
     clear_enqueued_jobs
     TickJob.perform_now

@@ -78,10 +78,10 @@ class ReadingTest < ActiveSupport::TestCase
     assert_raises(Htmseek::Unavailable) { fetch_all(make_source, a: Htmseek::Unavailable.new("away")) }
   end
 
-  test "documents with another stamp are counted" do
+  test "documents with another stamp and another text are counted" do
     source = make_source
     take(source, 1, 2)
-    entries = %w[1 2].map { |key| Htmseek::Entry.new(key:, stamp: key) }
+    entries = %w[1 2].map { |key| Htmseek::Entry.new(key:, stamp: key, document: Htmseek::Document.new(title: "New #{key}", text: "Other.")) }
 
     assert_equal 1, source.add_reading({}).take(Htmseek::Listing.new(entries:, complete: true)).changed
   end

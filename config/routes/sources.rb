@@ -6,5 +6,8 @@ resources :sources, constraints: { id: number, source_id: number } do
     resources :readings, only: :create
     resource :pause, only: %i[create destroy]
     resource :retry, only: :create
+    resource :loss, only: %i[create destroy]
   end
 end
+
+resources :enrichers, only: :update, constraints: { id: /[\w-]+/ }

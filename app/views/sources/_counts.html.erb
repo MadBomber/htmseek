@@ -1,0 +1,3 @@
+<% by_state = SourcesHelper::STATES.keys.to_h { [ it, counts[[ source.id, it ]].to_i ] } %>
+<span class="num"><%= number_with_delimiter(by_state.values.sum) %></span>
+<% %w[waiting failed].each do |state| %><% if by_state[state].positive? %><div class="<%= state == "failed" ? "bad" : "quiet" %>"><%= by_state[state] %> <%= state %></div><% end %><% end %>

@@ -1,7 +1,7 @@
 # Imports the next document that waits, of whatever collection, then asks for the
 # one after it. The queue has one thread (config/queue.yml), so the models work on
 # one document at a time, and a source that is paused stops after the one at work.
-class ImportNextArticleJob < ApplicationJob
+class ImportNextDocumentJob < ApplicationJob
   queue_as :import
 
   TRIES = 3 # of a document that fails for a reason that may pass
@@ -13,16 +13,13 @@ class ImportNextArticleJob < ApplicationJob
     document = Document.claim or return
     ImportQueue.clear # the models answer
     import(document)
-    documents_wait? ? self.class.perform_later : ask_pubmed_for_more
+    documents_wait? ? self.class.perform_later : FindEnrichingJob.perform_later
   rescue Htmseek::Crew::Model::Unreachable => e
     ImportQueue.hold(e.message)
   end
 
   private
     def documents_wait? = !Document.importable.empty?
-
-    # What the feed does not have
-    def ask_pubmed_for_more = [ AddAffiliationsJob, TagWithMeshJob ].each { it.for_each("pubmed") }
 
     def import(document)
       document.import

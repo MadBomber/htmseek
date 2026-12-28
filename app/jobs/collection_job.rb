@@ -6,14 +6,6 @@ class CollectionJob < ApplicationJob
   # @return [Collection, nil]
   def collection = @collection ||= Collection[arguments.first]
 
-  # Asks for it for every collection that has a source of that kind
-  #
-  # @param kind [String]
-  # @return [void]
-  def self.for_each(kind)
-    Source.where(kind:).distinct.order(:collection_id).select_map(:collection_id).each { perform_later(it) }
-  end
-
   private
     def within_collection(&) = collection&.within(&)
 end

@@ -18,5 +18,13 @@
     <% end %>
   </div>
   <% if setting %><p class="quiet" id="limit-help"><%= setting.help %></p><% end %>
+  <% if about %>
+    <div class="pair">
+      <% { when_changed: "When a document changes there", when_deleted: "When a document is deleted there" }.each do |key, words| %>
+        <div><%= form.label key, words %><%= form.select key, policy_choices(source, key.to_s), {}, class: "field" %></div>
+      <% end %>
+    </div>
+    <p class="quiet">Applies from the next reading. A document that a person forgot stays away in any case.</p>
+  <% end %>
   <div class="row"><%= form.submit source.new? ? "Add and read it" : "Save", class: "btn primary" %><%= link_to "Cancel", source.new? ? collection_sources_path(collection) : [ collection, source ], class: "btn bare" %></div>
 <% end %>

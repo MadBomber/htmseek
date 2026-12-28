@@ -1,0 +1,9 @@
+<% missing = reading.missing.count %>
+<section class="notice" role="status">
+  <p><strong><%= pluralize(missing, "document") %> of <%= source.name %> <%= missing == 1 ? "was" : "were" %> not listed.</strong>
+    That is so much that it may be the source that is at fault, so nothing was changed. If they are gone, <%= source.fate %>.</p>
+  <div class="row">
+    <%= button_to "They are gone", collection_source_loss_path(collection, source), params: { reading: reading.id }, class: "btn", form: { data: { turbo_confirm: "Take #{pluralize(missing, "document")} for gone? If so, #{source.fate}." } } %>
+    <%= button_to "They are not", collection_source_loss_path(collection, source), method: :delete, params: { reading: reading.id }, class: "btn primary" %>
+  </div>
+</section>

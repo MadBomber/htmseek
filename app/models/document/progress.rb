@@ -40,10 +40,26 @@ module Document::Progress
     attempts < tries && problem.passing? ? put_back(problem.message) : fail_with(problem.short)
   end
 
-  def imported! = update(state: "imported", error: nil, imported_at: Time.current)
+  def imported! = settle(state: "imported", error: nil, imported_at: Time.current)
 
   # Tries again later; for what is not the document's fault
-  def put_back(message = nil) = update(state: "waiting", error: message&.truncate(300))
-  def fail_with(message)      = update(state: "failed", error: self.class.short(message))
+  def put_back(message = nil) = settle(state: "waiting", error: message&.truncate(300))
+  def fail_with(message)      = settle(state: "failed", error: self.class.short(message))
   def retry                   = update(state: "waiting", error: nil, attempts: 0)
+
+  private
+    # When its source brought another text while the models were at work, that one waits now
+    def settle(**outcome)
+      db.transaction do
+        lock!
+        update(**outcome)
+        importing_again? ? self.retry : self
+      end
+    end
+
+    # @return [Boolean]
+    def importing_again?
+      began = started_at or return false
+      !versions_dataset.where { fetched_at > began }.empty?
+    end
 end

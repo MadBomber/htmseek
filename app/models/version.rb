@@ -11,11 +11,22 @@ class Version < HtmseekRecord
   #
   # @param document [Document]
   # @param text [String]
+  # @param more [Hash] replaces: true - those before it go when it is the current one
   # @return [Version]
-  def self.receive(document, text)
+  def self.receive(document, text, **more)
     document_id = document.id
     number      = where(document_id:).max(:number).to_i + 1
-    create(document_id:, number:, text:, digest: digest(text), fetched_at: Time.current)
+    create(document_id:, number:, text:, digest: digest(text), **more, fetched_at: Time.current)
+  end
+
+  # Removes the versions that the current one, or one before it, came to replace
+  #
+  # @param document_id [Integer]
+  # @return [Integer] how many
+  def self.clear_replaced(document_id)
+    all  = where(document_id:)
+    last = all.where(replaces: true).where { number <= all.where(current: true).select(:number) }.max(:number)
+    last ? all.where { number < last }.delete : 0
   end
 
   def current? = current

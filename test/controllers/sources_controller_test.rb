@@ -1,7 +1,9 @@
 require "test_helper"
+require "support/shelves"
 
 class SourcesControllerTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
+  include Shelves
 
   URL = "https://pubmed.ncbi.nlm.nih.gov/rss/search/abc/?limit=100"
 
@@ -15,7 +17,7 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a new source is read at once" do
-    assert_enqueued_with(job: CheckFeedJob) { add }
+    assert_enqueued_with(job: ReadSourceJob) { add }
     follow_redirect!
     assert_select "h1", "Naps"
     assert_select "td", /Waits to be read/
@@ -106,12 +108,63 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
     end
     get collection_sources_path(@collection)
     assert_select ".bad", "plugin not installed"
-    assert_no_enqueued_jobs(only: CheckFeedJob) do
+    assert_no_enqueued_jobs(only: ReadSourceJob) do
       TickJob.perform_now
       post collection_source_readings_path(@collection, source)
     end
     assert_empty source.readings_dataset.all
     delete collection_source_path(@collection, source)
     assert_empty @collection.sources_dataset.all
+  end
+
+  test "a source has a choice of its own of what becomes of documents, or goes by the settings" do
+    @source = attach_shelf
+    patch collection_source_path(@collection, @source), params: { source: { when_deleted: "keep", when_changed: "" } }
+    assert_equal [ "keep", nil ], @source.refresh.then { [ it.when_deleted, it.when_changed ] }
+    get collection_sources_path(@collection)
+    assert_select "td", /keep\s+set here/
+    get edit_collection_source_path(@collection, @source)
+    assert_select "select[name='source[when_deleted]'] option[selected]", "keep"
+    patch collection_source_path(@collection, @source), params: { source: { when_deleted: "burn" } }
+    assert_response :unprocessable_content
+  end
+
+  test "a held reading asks, and is decided once" do
+    @source = attach_shelf
+    put(ferns: "Shade.", hostas: "Slugs.")
+    read
+    books.clear
+    held = read
+    [ collection_sources_path(@collection), collection_source_path(@collection, @source) ].each do |path|
+      get path
+      assert_select ".notice", /2 documents of Shelf main were not listed/
+    end
+    delete collection_source_loss_path(@collection, @source), params: { reading: held.id - 1 }
+    assert_match(/newer reading/, flash[:notice])
+    delete collection_source_loss_path(@collection, @source), params: { reading: held.id }
+    assert_equal "kept", held.refresh.decision
+
+    post collection_source_loss_path(@collection, @source), params: { reading: read.id }
+    assert_equal "2 documents taken for gone.", flash[:notice]
+    assert_predicate book("ferns"), :forgotten?
+    post collection_source_loss_path(@collection, @source), params: { reading: held.id }
+    assert_match(/newer reading/, flash[:notice])
+  end
+
+  test "each enricher is shown with what it covers and why it runs, and can be asked again" do
+    garden  = @collection = make_collection("Beds", domain: "garden")
+    @source = attach_shelf
+    put(ferns: "Shade.")
+    read
+    get collection_sources_path(garden)
+    assert_select "#enricher-watering", /0 of 1 document, 1 waiting.*Runs here because/m
+    assert_enqueued_with(job: FindEnrichingJob) { patch collection_enricher_path(garden, "watering") }
+    patch collection_enricher_path(garden, "nothing")
+    assert_response :not_found
+  end
+
+  test "where no enricher runs the page says so" do
+    Htmseek::Enriching.stub(:all, []) { get collection_sources_path(@collection) }
+    assert_select "#enrichers", /None runs in this collection/
   end
 end

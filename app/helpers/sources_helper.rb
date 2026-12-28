@@ -1,7 +1,7 @@
 # How the pages of the sources say things
 module SourcesHelper
   STATES = { "imported" => "in HTMseek", "importing" => "being read", "waiting" => "waiting", "failed" => "failed" }.freeze
-  LEFTOVERS = { changed: "%<count>d of them changed", left_over: "%<count>d left for the next time", failed: "%<count>d could not be read (%<error>s)" }.freeze
+  LEFTOVERS = { changed: "%<count>d of them changed", gone: "%<count>d gone", left_over: "%<count>d left for the next time", failed: "%<count>d could not be read (%<error>s)" }.freeze
 
   # A document as a band, the way the Overview draws one
   def band(document)
@@ -38,6 +38,12 @@ module SourcesHelper
     end
   end
 
+  # @return [Array<Array(String, String)>] for a select
+  def policy_choices(source, key)
+    kind = source.kind
+    [ [ "As the settings say: #{Htmseek::Settings.get(kind, key)}", "" ], *Htmseek::Settings.setting(kind, key).choices.map { [ it, it ] } ]
+  end
+
   # What one reading of a source came to
   def reading_result(reading)
     state, error = reading.values.values_at(:state, :error)
@@ -54,5 +60,6 @@ module SourcesHelper
     found, added, present = %i[found added present].map { reading.public_send(it) }
     new = added.zero? ? "nothing new" : "#{added} new"
     [ "#{pluralize(found, "document")}: #{new}", "#{present} already here", *reading.leftovers.map { |what, count| format(LEFTOVERS[what], count:, error: reading.error) } ].join(", ")
+      .then { reading.held? ? "#{it}. #{reading.verdict}" : it }
   end
 end
