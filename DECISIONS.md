@@ -204,7 +204,7 @@ Each says what, why, and what else was possible. The first part is about this ap
   The question: "Does the source say that there was no effect among all who took part, for the very thing that the claim calls an effect? And does the claim say so, too?" The skeptic copies the words that say it. A program stops the claim only if they are really in the source and the claim leaves them out.
 
   The proposal is to ask this question of each claim that holds. It costs one more call for each, about 7 seconds on average here. The three wrong statements are all of one article, and the question was written with that article in mind, so it should be tried on others first.
-- **A remark of the skeptic can be shown as a statement (found in step 4.5, not repaired).** Once in these runs its line "fixed" held no sentence but "— (claim matches source: …)", and the page showed that as the corrected statement.
+- **A remark of the skeptic can be shown as a statement (found in step 4.5, repaired).** Once in these runs its line "fixed" held no sentence but "— (claim matches source: …)", and the page showed that as the corrected statement. A line that is empty, a dash, a remark in brackets, or the claim with other punctuation is no correction now: the statement keeps its own words and the verdict it was given. A remark without brackets is not recognised.
 - **The skeptic is now sometimes too strict**: it can remove a true opening, so that an answer starts with a bullet, and some sentences it corrects read stiffly.
 - **"The memory does not answer this" is a normal answer**, followed by what comes nearest.
 - **The question's tags are matched by name in Ruby**, because HTM asks a model for them at 5 to 7 seconds a search. Better: an option in HTM's `recall`.
