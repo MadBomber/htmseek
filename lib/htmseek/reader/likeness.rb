@@ -36,7 +36,9 @@ module Htmseek
       end
 
       # Of the pieces of a text, the closest one counts. An article with a piece
-      # in common says the same.
+      # in common says the same. When the database fails, as the comparison
+      # without the index may by its time, none is close: the article is still
+      # read, and what is like it is told by the shared entities alone.
       #
       # @param article [Dataset::Article]
       # @return [Hash{Integer => Float}] closeness of other articles, the closest first
@@ -46,6 +48,9 @@ module Htmseek
         best  = Hash.new(-1.0)
         @lookup.documents_with(close.keys).each { |node, ids| ids.each { |id| best[id] = [ best[id], close[node] ].max } }
         best.except(article.id).sort_by { |id, closeness| [ -closeness, id ] }.to_h
+      rescue Sequel::DatabaseError
+        Memory::VectorIndex.tell
+        {}
       end
 
       # The propositions with the closest embeddings, from the links HTM keeps
