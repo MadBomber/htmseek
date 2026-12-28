@@ -41,7 +41,7 @@ A `read` lambda gets the stored document, with `facets["source_ids"]` added. If 
 - The **first** `:text` facet with `narrow: true` is the *venue*: the word beside a document's title, and what some charts and the robots count by.
 - Its values are written beside every piece in HTM, so searches and counts can use them.
 
-A list of filters on the search page is [not there yet](limits.md). Declare `narrow: true` for what should become one.
+Filters by facet on the search page come with step 4.1 of the plan. `narrow: true` is what marks a facet for them, so declare it on what people should filter by.
 
 ## Views
 

@@ -2,7 +2,7 @@
 
 ## No database
 
-A source and an enricher see no database: not HTM's, not the application's, not through a model. Do not call `HTM`, `Sequel`, `ActiveRecord`, or a model such as `::Document` or `::Source`. The contract tests make these calls fail, also from a thread of your own.
+A source and an enricher see no database: not HTM's, not the application's, not through a model. Do not call `HTM`, `Sequel`, `ActiveRecord`, or a model such as `::Document` or `::Source`. The contract tests make these calls fail, also from a thread of your own. They refuse the database drivers too (every way `PG` or `SQLite3` opens a connection), `Sequel::Database.connect`, and a connection or pool of `ActiveRecord` that was taken before.
 
 Hand over values. The core stores them.
 

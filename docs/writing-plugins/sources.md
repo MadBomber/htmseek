@@ -44,7 +44,7 @@ Return the same `SourceInfo` every time.
 
 `limit_setting` must name an `integer` setting of your kind that has `per_source: true`.
 
-`corpus` and `text` reach the pages and the robots' words. They are used when all sources of a collection say the same.
+`corpus` and `text` reach the pages and the robots' words: `text` is how a page names what was read, such as "an abstract". They are used when all sources of a collection say the same.
 
 ### `.check(where)`
 
@@ -121,6 +121,8 @@ A vocabulary is a list of terms that somebody else keeps.
 ```ruby
 plugin.vocabularies Vocabulary.new(name: "mesh", title: "MeSH", item: "heading", address: "https://meshb.nlm.nih.gov/record/ui?ui=%s")
 ```
+
+Two plugins may bring a vocabulary of the same name. When they describe it differently, HTMseek warns and starts. A collection shows its domain's description, or else its first source's.
 
 `name` and `title` are required. `item` is what one term is called. `address` explains a code, with `%s` for it. `prefix` is what its tags begin with.
 

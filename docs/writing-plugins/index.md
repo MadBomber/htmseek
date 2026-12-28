@@ -65,11 +65,13 @@ The first argument is the plugin's full name. Without `htmseek-` it is the short
 A source or enricher class that lacks a method raises `Htmseek::PluginError` at once. After all plugins are loaded the whole set is checked, and HTMseek does not start when:
 
 - a plugin name, source kind, enricher name, domain, theme, view id or settings section is registered twice;
-- two plugins give one facet key two types, or one vocabulary name two meanings;
+- two plugins give one facet key two types;
 - two table prefixes overlap, or one begins with `htmseek`;
 - something registered is not well formed, such as a facet with no label.
 
 The message names the plugins.
+
+One thing only gives a warning, in the log at the start and on the Plugins page: two plugins that describe a vocabulary of one name differently, for example with another title. Each collection then shows it as its domain does, or else its first source.
 
 ## When a plugin is removed
 

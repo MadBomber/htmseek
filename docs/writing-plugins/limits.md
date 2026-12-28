@@ -10,7 +10,7 @@ Do not work around these inside a plugin. Say that you need them.
 | Trying again soon after `Unavailable` | the next try is at the source's next time |
 | Links between documents | `Link`s are stored with the document; no page or graph shows them |
 | Free tags | a `Term` becomes a tag only in a vocabulary that HTM has. A plugin cannot import one, and cannot add plain tags. A `:list` facet works |
-| Filters by facet on the search page | facets are shown and stored; only the venue is used |
+| Filters by facet on the search page | they come with step 4.1. Without it, facets are shown and stored, and only the venue is used |
 | A view on a page of its own | the slot `:page` is accepted, but nothing draws it |
 | A view in the drawer of an entity, tag or topic | only documents have plugin views |
 | `View#icon` | not used |

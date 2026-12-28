@@ -17,12 +17,25 @@ plugin.domain Htmseek::Garden::DOMAIN
 | `profile_dir` | | folder with your profile files (`*.yml`) |
 | `kinds` | | `EntityKind.new(type:, label:, plural:, place:, asked:)`. `type` is as in the profile. `place` is 1 to 8, the colour in the palette; `nil` is drawn neutral |
 | `relations` | | `Relations`: cues that read a relation from the words between two names |
-| `wording` | | `Wording.new(reader:, documents:, mentions:, examples:, subject:)` |
+| `wording` | | `Wording`, the words of the pages and the robots, see below |
 | `questions` | | `QuestionForm`s that the relations can answer |
 | `offers` | | `Offer`s, the questions of the first page |
 | `briefing` | | `Briefing`: what only the robots are told |
 | `vocabularies` | | as for [sources](sources.md#vocabularies) |
 | `authorities` | | names of the profile's authorities with their titles |
+
+The words of a field come from its domain. The word for one text comes from the [sources](sources.md#about).
+
+| `Wording` member | Default | What it is |
+|---|---|---|
+| `reader` | `"reader"` | who asks: "medical researcher" |
+| `documents` | `"documents"` | what is read, in the plural |
+| `mentions` | `"names"` | what is named in them, in the plural. The robots are told this |
+| `looked_up` | `nil` | the same as the page says it of the *Cataloguer* robot's job; `nil`: `mentions` |
+| `examples` | `[]` | searches and questions to try |
+| `subject` | `nil` | what a question may be about; `nil`: anything |
+| `hub` | `nil` | a name that nearly every text has, shown as an example in the graph |
+| `dated` | `nil` | an example of a day that a text names beside its own, used by the Memory view |
 
 The members of the small classes are explained in `lib/htmseek/plugin_api/`: `domain.rb`, `relations.rb` and `wording.rb`.
 

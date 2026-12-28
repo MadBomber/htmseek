@@ -22,7 +22,7 @@
 - `edit!`: change one of the first five documents, with its stamp.
 - `vanish!`: take one away. Either the listing shows it with `gone: true`, or `fetch` of the old entry raises `Gone`.
 
-The suite checks that `check` and `new` use no network; that nothing uses a database; that keys are unique texts; that a second listing has nothing new; that title and text are not empty and `date` is a `Date`; that `details` is plain JSON; that facets and vocabularies are declared and typed; and that edits, losses and outages are seen.
+The suite checks that `check` and `new` use no network; that nothing uses a database, not even through a driver or a connection that was taken before; that keys are unique texts; that a second listing has nothing new; that title and text are not empty and `date` is a `Date`; that `details` is plain JSON; that facets and vocabularies are declared and typed; and that edits, losses and outages are seen.
 
 It fetches the first five entries only. It does not check your timeouts, your rate, or `robots.txt`. Test those yourself.
 
@@ -69,6 +69,8 @@ Cut it down to what the test needs, and take out anything private. The applicati
 
 The smallest fakes of each hook are the plugins in `test/fixtures/plugins`: `shelf` (sources, enrichers, facets, a view, settings, routes), `garden` (domain, theme, extension), `ward` (a domain only). Their tests are in `test/htmseek_plugins/fakes_test.rb`.
 
+Do not copy `shelf`'s `place.js`: it reads `item.facets` as an object. It is a list, see [views](facets-views-settings.md#views).
+
 ## Running
 
 A test that requires only `lib/htmseek/contracts` and your entry file runs by itself:
@@ -94,4 +96,6 @@ bin/rails test
 bin/rails htmseek:test:core
 ```
 
-The second runs the core with the fake plugins only. It does not run `test/plugins`. Do not run the two at once: they share the test database.
+The second runs the core with the fake plugins only. It does not run `test/plugins`. Do not run the two at once: they share the test database. `asgard quality` runs it for you, after the whole suite, as its check *Core Alone*, and so does CI.
+
+A test run opens 8 connections to PostgreSQL.
