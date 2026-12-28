@@ -49,4 +49,4 @@ Source
 :   A place a collection is filled from, read on a schedule, such as a PubMed search.
 
 Topic
-:   A group of articles that belong together, worked out by HTMseek.
+:   A group of articles that belong together, worked out by HTMseek. The pages do not show topics any more; the crew's charts and the graph to take away still use them.

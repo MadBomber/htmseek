@@ -2,7 +2,7 @@
 
 <img src="docs/images/logo.svg" alt="Atlas, his body a chromosome, carries a globe of linked knowledge" width="260" align="right">
 
-Reads documents from the sources you name, such as PubMed searches, into a memory, [HTM](https://github.com/MadBomber/htm), and draws what is in it: topics, a graph, charts, search, and a crew of robots that answers questions with sources.
+Reads documents from the sources you name, such as PubMed searches, into a memory, [HTM](https://github.com/MadBomber/htm), and lets you search it: results, their distributions, a graph of what they share, and a crew of robots that answers questions with sources.
 
 | Page | What it is for | Who |
 |---|---|---|

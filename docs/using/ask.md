@@ -4,7 +4,7 @@ Ask a question in plain language. Six robots read the documents that match your 
 
 ![An answer and what it rests on](../images/ask.webp)
 
-Ask is a tab of the search. Type the question and press ++enter++. It takes one to two minutes, and you can read along while they work. If you go elsewhere, the crew goes on; open Ask again to see it.
+Ask is a tab of the search, and **Ask** in the rail leads to it: from a search with what that search found, from any other page for a question about the whole collection. Type the question and press ++enter++, or **Ask the crew**. It takes one to two minutes, and you can read along while they work. If you go elsewhere, the crew goes on; open Ask again to see it.
 
 ## What the crew reads
 
@@ -64,9 +64,9 @@ To go on, use **Ask more about this** below the answer. The crew then knows what
 ## Afterwards
 
 - **Copy as Markdown** copies the answer with its references.
-- **Keep only the ones cited** narrows the search to them, and **See them in the graph** does the same in the graph. A mark in a chart narrows, too. Back returns to the answer.
+- **Keep only the … cited** narrows the search to them, and **See them in the graph** does the same in the graph. A mark in a chart narrows, too. Back returns to the answer.
 - **Keep this answer** stores the supported statements in the memory. The crew shows them beside later questions on the subject, but never as a source. Pressing again lets it go. This needs an account.
-- **×** in the list of earlier questions removes one. This needs an account.
+- **Earlier questions**, below the field, lists what was asked before; **×** there removes one, which needs an account.
 
 ## Limits
 

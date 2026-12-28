@@ -53,4 +53,4 @@ bin/rails htmseek:adopt      # feeds and articles become the collection "Down sy
 
 ## The first hours
 
-Ten articles are enough to see something, but topics become sensible only with fifty or more. Then import [MeSH](mesh.md): the headings make topics and search clearly better.
+Ten articles are enough to see something, but the counts and the graph say more with fifty or more. Then import [MeSH](mesh.md): the headings make narrowing and search clearly better.

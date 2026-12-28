@@ -1,8 +1,8 @@
 # What is in HTMseek
 
-Five kinds of things make up HTMseek.
+Four kinds of things make up HTMseek.
 
-![An article gives propositions, entities and tags; topics group articles](images/concepts.svg)
+![An article gives propositions, entities and tags](images/concepts.svg)
 
 Article
 :   A document as its source has it, with its authors and date. From PubMed it is the title and abstract of a record, with its journal. A blue dot.
@@ -15,9 +15,6 @@ Entity
 
 Tag
 :   A subject label, such as *exercise therapy*. A green square. There are two sorts: **MeSH headings**, given by PubMed's indexers, and other tags, made up by the model.
-
-Topic
-:   A group of articles that belong together, because they name the same things, share tags and have similar text. Topics are worked out, not stored: when articles arrive, they are worked out again. A topic can then change its number, its name, or some of its articles.
 
 ## Collections
 
@@ -41,5 +38,5 @@ Everything belongs to a **collection**: its sources, its articles, and what was 
 | MeSH headings | PubMed's indexers | as published |
 | Propositions | a language model | good; now and then something is lost or misread |
 | Entities and other tags | a language model | good; some are doubled or missing |
-| Topics, closeness | calculated | a way to look, not a fact |
+| Closeness, and what lies together in the graph | calculated | a way to look, not a fact |
 | Answers in [Ask](using/ask.md) | a language model; a second robot checks them | read the sources |
