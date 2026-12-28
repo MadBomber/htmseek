@@ -7,7 +7,7 @@ class Refusal < HtmseekRecord
   dataset_module do
     # The last ones first
     def newest = order(Sequel.desc(:updated_at), :key)
-    def gone   = where(what: "gone")
+    def lost   = where(what: Htmseek::Reading::Refused::LOST)
   end
 
   # Writes down several, in the place of what was remembered of their keys

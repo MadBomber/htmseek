@@ -2,7 +2,7 @@
 
 # What a source listed and brought no document, with the reason, so that it is not asked for at every reading
 class CreateHtmseekRefusals < HTM::Migration
-  WHAT = %w[skip failed gone doubt].freeze
+  WHAT = %w[skip withdrawn failed gone doubt].freeze
 
   def up
     create_table(:htmseek_refusals) do

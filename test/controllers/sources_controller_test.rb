@@ -169,7 +169,7 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
     held = read
     [ collection_sources_path(@collection), collection_source_path(@collection, @source) ].each do |path|
       get path
-      assert_select ".notice", /2 documents of Shelf main were not listed/
+      assert_select ".notice", /2 documents of Shelf main were not there/
     end
     delete collection_source_loss_path(@collection, @source), params: { reading: held.id - 1 }
     assert_match(/newer reading/, flash[:notice])

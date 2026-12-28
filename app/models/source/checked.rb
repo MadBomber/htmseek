@@ -11,6 +11,7 @@ module Source::Checked
   def before_save
     self.overrides = Htmseek::Settings::Overrides.kept(Htmseek::Settings.find(kind), overrides.to_h) if installed? && (new? || column_changed?(:overrides))
     self[:every_hours] = (every_minutes / 60r).ceil # only an earlier version reads it
+    self.read_with ||= "" if last_read_at && looks_changed? # it is not known what that was, but it is another now
     super
   end
 
@@ -20,17 +21,25 @@ module Source::Checked
     validates_max_length Source::LONGEST, :name
     validates_unique(:name, message: "belongs to another source of this collection") { |all| all.where(collection_id:) }
     errors.add(:base, "How often it is read is not one of the choices") if odd_interval?
-    plugin ? validate_place : errors.add(:kind, "is not installed")
+    validate_place if place_changed?
+    validate_overrides if installed?
   end
 
   private
     # What it has already stays, also when its plugin lets nobody choose it any more: see Source::Timed#interval
     def odd_interval? = (new? || column_changed?(:every_minutes)) && !interval_choices.value?(every_minutes)
 
+    # What was a place once may be none now, as a disk that is not mounted. That is
+    # for its next reading to say, and nothing that is only paused has to be refused for it
+    def place_changed? = new? || %i[kind where].any? { column_changed?(it) }
+
+    def looks_changed? = !new? && %i[where overrides].any? { column_changed?(it) }
+
     def validate_place
+      return errors.add(:kind, "is not installed") unless plugin
+
       plugin.check(where).each { errors.add(:where, it) }
       errors.add(:where, "belongs to a source that is already here") if place_taken?
-      validate_overrides
     end
 
     # @return [Boolean] whether another source of the collection reads the same place

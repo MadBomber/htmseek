@@ -1,6 +1,7 @@
 # One reading of a source: what it had, what was new
 class Reading < HtmseekRecord
   include Held
+  include Counts
 
   many_to_one :source
 
@@ -39,15 +40,6 @@ class Reading < HtmseekRecord
 
   def open? = queued? || running?
 
-  # @return [Integer] documents it listed that the collection had already
-  def present = found - added - left_over - failed - skipped
-
-  # @return [Boolean] whether there is something for the import to do
-  def brought_work? = added.positive? || changed.positive?
-
-  # @return [Hash{Symbol => Integer}] what is only worth a word when there is any
-  def leftovers = values.slice(:changed, :gone, :left_over, :skipped, :failed).select { |_, count| count.to_i.positive? }
-
   # Does what follows from what the source lists: what is new is stored, what has
   # changed is read again, and what is gone is kept or forgotten, as the settings
   # of the source say. Htmseek::Reading::Plan tells which is which.
@@ -57,7 +49,7 @@ class Reading < HtmseekRecord
   # @return [self]
   # @raise [Htmseek::Unavailable] then nothing was written
   def take(listing, reader: source.reader)
-    finish(**Taking.fetch(source, listing:, known:, reader:).call)
+    finish(read_with: source.looks_for, **Taking.fetch(source, listing:, known:, reader:).call)
   end
 
   # Lets its job go on, if it still waits for that. A source is read once at a
@@ -83,10 +75,10 @@ class Reading < HtmseekRecord
 
   # @return [Array<Htmseek::Reading::Known>] the documents of the collection that the source could mean
   def known
-    stamps = source.listings_dataset.select_hash(:document_id, %i[stamp gone_at])
+    stamps = source.listings_dataset.select_hash(:document_id, %i[stamp gone_at asked_at])
     source.candidates.select_map(%i[id key forgotten_by]).map do |id, key, forgotten_by|
-      stamp, gone_at = stamps[id]
-      Htmseek::Reading::Known.new(key:, stamp:, listed: stamps.key?(id), gone: !gone_at.nil?, forgotten_by:)
+      stamp, gone_at, asked_at = stamps[id]
+      Htmseek::Reading::Known.new(key:, stamp:, listed: stamps.key?(id), gone: !gone_at.nil?, forgotten_by:, asked_at:)
     end
   end
 
@@ -98,6 +90,9 @@ class Reading < HtmseekRecord
       now = Time.current
       source.update(last_read_at: now)
       source.rest(now)
-      update(**counts, state: "finished", finished_at: now).tap { source.readings_dataset.clear_quiet(now) }
+      update(**counts, state: "finished", finished_at: now)
+      source.settle_after(self)
+      source.readings_dataset.clear_quiet(now)
+      self
     end
 end

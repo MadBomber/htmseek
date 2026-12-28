@@ -30,7 +30,9 @@ class ReadSourceJob < CollectionJob
     def read(reading)
       return unless reading.start
 
-      reader = reading.source.reader
+      source = reading.source
+      source.check_place
+      reader = source.reader
       reading.take(reader.list, reader:)
       ImportNextDocumentJob.perform_later if reading.brought_work?
     end

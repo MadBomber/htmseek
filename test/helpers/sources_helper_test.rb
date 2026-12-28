@@ -40,7 +40,7 @@ class SourcesHelperTest < ActionView::TestCase
                  reading_result(finished(found: 9, added: 5, left_over: 3, failed: 0))
     assert_equal "4 documents: 1 new, 1 already here, 1 of them changed, 2 could not be read (7: odd)",
                  reading_result(finished(found: 4, added: 1, changed: 1, left_over: 0, failed: 2, error: "7: odd"))
-    assert_equal "0 documents: nothing new, 0 already here. So many were missing that none was taken for gone",
+    assert_equal "0 documents: nothing new, 0 already here. Some were missing, and none was taken for gone until somebody says so",
                  reading_result(finished(found: 0, added: 0, left_over: 0, failed: 0, held: true))
     assert_equal "3 documents: nothing new, 1 already here, 2 not taken", reading_result(finished(found: 3, skipped: 2))
     assert_includes Reading.new(decision: "kept", decided_by: "ann@example.org").verdict, "ann@example.org said that the missing ones are not gone"

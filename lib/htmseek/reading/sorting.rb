@@ -44,12 +44,12 @@ module Htmseek
         refusal&.next_try_at ? :again : :new
       end
 
-      # What the source should still have is asked for at every reading while it answers that it is gone:
+      # What the source should still have is asked for at every reading while it answers that it is gone, or withdrawn:
       # it is lost then, or so many are that a person has to look
       def again(entry, before)
         return :seen unless before.stale?(entry)
         return :changed unless waits?(entry)
-        return :refused unless refusal(entry).gone?
+        return :refused unless refusal(entry).lost?
 
         before.gone ? :absent : :changed
       end

@@ -168,4 +168,33 @@ class ReadingRefusalsTest < ActiveSupport::TestCase
     read({ text: "Text." })
     assert_empty refused
   end
+
+  test "a document that has nothing any more is lost, and one that cannot be read keeps its text" do
+    @source.update(own_settings: { when_deleted: "forget" })
+    read({ note: "A text.", large: "Text." }, complete: false)
+    empty   = Htmseek::Skip.new("it is empty now", keep: false)
+    answers = { note: empty, large: Htmseek::Skip.new("it is too large"), new: empty }
+    reading, = read(answers, stamp: "2", complete: false)
+
+    assert_equal [ [ 2, 0, 0, 1, 2, 0 ], %w[note] ], [ counts(reading), forgotten ]
+    assert_equal [ %w[large skip], %w[new withdrawn], %w[note withdrawn] ], refused.map { it.first(2) }
+    assert_equal [ [], 0 ], read(answers, stamp: "2", complete: false).then { |second, asked| [ asked, second.gone ] }
+    read({ **answers, note: "Written again." }, stamp: "3", complete: false)
+    assert_empty forgotten
+  end
+
+  test "when more than half of ten were emptied, a person is asked" do
+    ten = (0..9).to_h { [ :"note#{it}", "Text #{it}." ] }
+    read(ten)
+    reading, = read({ **ten, **ten.keys.first(6).index_with(Htmseek::Skip.new("it is empty now", keep: false)) }, stamp: "2")
+    assert_equal [ true, 0 ], [ reading.held?, reading.gone ]
+  end
+
+  test "two hundred scans take no place from the files after them, at any reading" do
+    @source.update(limit: 200)
+    scans, files = (1..200).to_h { [ :"scan#{it}", SKIP ] }, (1..450).to_h { [ :"file#{it}", "Text #{it}." ] }
+    came = Array.new(4) { read({ **scans, **files }).first.then { [ it.added, it.skipped, it.left_over ] } }
+
+    assert_equal [ [ 0, 200, 450 ], [ 200, 200, 250 ], [ 200, 200, 50 ], [ 50, 200, 0 ] ], came
+  end
 end

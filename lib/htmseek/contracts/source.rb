@@ -33,8 +33,17 @@ module Htmseek
       def document_of(entry) = entry.document || Contracts.without_memory { source.fetch(entry) }
 
       # @param entries [Array<Entry>]
-      # @return [Array<Document>] in the same order
-      def fetched(entries = sample) = entries.map { document_of(it) }
+      # @return [Array<Document>] in the same order, without what the source skips
+      def fetched(entries = sample) = asked(entries).grep_v(Skip)
+
+      # @return [Array<Document, Skip>]
+      def asked(entries) = entries.map { document_or_skip(it) }
+
+      def document_or_skip(entry)
+        document_of(entry)
+      rescue Skip => e
+        e
+      end
 
       # @return [Hash{String => Entry}] key => entry, as the source lists them now
       def listed = listing_now.entries.map { [ it.key, it ] }.to_h
@@ -88,9 +97,14 @@ module Htmseek
       def test_source_fetches_documents_with_title_and_text
         documents = fetched
 
+        refute_empty documents, "the contract needs a document that is not skipped"
         assert documents.all?(Document)
         assert documents.flat_map { [ it.title, it.text ] }.all? { it.is_a?(String) && !it.strip.empty? }, "title and text must not be empty"
         assert documents.filter_map(&:date).all? { it.instance_of?(Date) }, "date must be a Date"
+      end
+
+      def test_source_says_why_it_skips_a_document
+        assert asked(sample).grep(Skip).map(&:message).all? { it.include?(" ") }, "the reason must be a sentence, as people read it"
       end
 
       def test_source_fetches_the_document_of_the_entry

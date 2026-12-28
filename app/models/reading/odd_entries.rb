@@ -9,10 +9,13 @@ class Reading::OddEntries
 
   # @param listing [Htmseek::Listing]
   def initialize(listing)
-    @problems = listing.entries.to_h { [ it.key, it.problems.first ] }.compact
-    @listing  = @problems.empty? ? listing : listing.with(entries: listing.entries.map { mended(it) })
+    entries   = listing.entries
+    @problems = entries.to_h { [ it.key, it.problems.first ] }.compact
+    @listing  = @problems.empty? ? listing : listing.with(entries: entries.map { |entry| in_doubt(entry, @problems[entry.key]) })
   end
 
   private
-    def mended(entry) = @problems.key?(entry.key) ? entry.with(gone: false, note: nil, doubt: @problems[entry.key]) : entry
+    # @param problem [String, nil]
+    # @return [Htmseek::Entry]
+    def in_doubt(entry, problem) = problem ? entry.with(gone: false, note: nil, doubt: problem) : entry
 end

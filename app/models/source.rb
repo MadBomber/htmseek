@@ -5,6 +5,8 @@ class Source < HtmseekRecord
   include Checked
   include Contents
   include Timed
+  include Looking
+  include Beginning
 
   LONGEST = 80 # characters of a name
 
@@ -27,19 +29,6 @@ class Source < HtmseekRecord
   def every_hours=(hours)
     number = Rational(hours.to_s, exception: false)
     self.every_minutes = number ? (number * 60).ceil : hours
-  end
-
-  # Starts reading it, unless that is going on already or its plugin is gone
-  #
-  # @param trigger [String] "schedule" or "manual"
-  # @return [Reading, nil]
-  def check(trigger: "schedule")
-    return unless installed?
-
-    db.transaction do
-      lock!
-      readings_dataset.going_on.first || begin_reading(trigger)
-    end
   end
 
   def pause = update(paused: true)
@@ -74,21 +63,4 @@ class Source < HtmseekRecord
   # @return [String] what it signs with where a person would with their email
   def signature = "source:#{id}"
   def last_reading  = readings_dataset.first
-
-  private
-    # @return [Reading]
-    def begin_reading(trigger)
-      update(next_read_at: interval.minutes.from_now)
-      add_reading(trigger:).tap { |reading| self.class.after_commit { send_for(reading) } }
-    end
-
-    # The queue is another database, which may not take the job. Then the reading
-    # is over, or the source could not be read any more.
-    def send_for(reading)
-      ReadSourceJob.perform_later(collection_id, reading.id) or raise ActiveJob::EnqueueError, "the queue did not take the job"
-    rescue StandardError => e
-      report = ErrorReport.new(e)
-      Rails.logger.error "Source #{id} is not read: #{report.summary}"
-      reading.fail_with("It could not be begun: #{report.first_line}")
-    end
 end

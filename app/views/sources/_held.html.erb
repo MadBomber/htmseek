@@ -1,7 +1,7 @@
 <% missing = reading.missing.count %>
 <section class="notice" role="status">
-  <p><strong><%= pluralize(missing, "document") %> of <%= source.name %> <%= missing == 1 ? "was" : "were" %> not listed.</strong>
-    That is so much that it may be the source that is at fault, so nothing was changed. If they are gone, <%= source.fate %>.</p>
+  <p><strong><%= pluralize(missing, "document") %> of <%= source.name %> <%= missing == 1 ? "was" : "were" %> not there.</strong>
+    <% if source.looks_elsewhere? %>Its place or its settings were changed, so they may be there all the same.<% else %>That is so much that it may be the source that is at fault.<% end %> Nothing was changed. If they are gone, <%= source.fate %>.</p>
   <% if Current.user.admin? %>
   <div class="row">
     <%= button_to "They are gone", collection_source_loss_path(collection, source), params: { reading: reading.id }, class: "btn", form: { data: { turbo_confirm: "Take #{pluralize(missing, "document")} for gone? If so, #{source.fate}." } } %>

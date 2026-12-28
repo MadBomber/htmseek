@@ -22,7 +22,7 @@ module Htmseek
       #
       # state - "finished", or "failed" with the error, as when the source is down
       # keys  - Array of the keys of all documents that the collection has now, but for forgotten ones
-      Came = Data.define(:state, :found, :added, :changed, :gone, :left_over, :failed, :held, :error, :keys) do
+      Came = Data.define(:state, :found, :added, :changed, :gone, :left_over, :skipped, :failed, :held, :error, :keys) do
         # @param row [::Reading]
         # @param keys [Array<String>]
         # @return [Came]
@@ -43,6 +43,14 @@ module Htmseek
           carry_out(reading)
           store_what_waits
           Came.of(reading.refresh, keys)
+        end
+
+        # @yield between the two
+        # @return [Array(Came, Came)]
+        def read_twice
+          first = read
+          yield
+          [ first, read ]
         end
 
         private
@@ -89,11 +97,8 @@ module Htmseek
       # @param source [Htmseek::Source]
       # @yield between the two: change what the source reads
       # @return [Array(Came, Came)]
-      def read_twice(source)
-        attachment = Attachment.new(source)
-        first      = attachment.read
-        yield
-        [ first, attachment.read ]
+      def read_twice(source, &)
+        Attachment.new(source).read_twice(&)
       end
     end
   end

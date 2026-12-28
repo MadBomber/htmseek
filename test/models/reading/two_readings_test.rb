@@ -51,6 +51,18 @@ class TwoReadingsTest < ActiveSupport::TestCase
     assert_equal [ "failed", "The shelf cannot be reached", %w[ferns slugs] ], [ second.state, second.error, second.keys ]
   end
 
+  test "a source says of each document that it skips whether what was read before still stands" do
+    { "it is too large now" => true, "it is empty now" => false }.each do |reason, keep|
+      Shelf.items["ferns"] = { title: "Ferns", text: "Ferns like shade." }
+      full = -> { Shelf.items.dig("ferns", :text) }
+      mine = Class.new(Shelf::Source) { define_method(:fetch) { |entry| full.call.empty? && entry.key == "ferns" ? raise(Htmseek::Skip.new(reason, keep:)) : super(entry) } }
+      _, second = read_twice(mine.new(attached(where: "main"))) { Shelf.items["ferns"] = { title: "Ferns", text: "" } }
+
+      came = [ second.gone, second.skipped, second.failed, second.keys ]
+      assert_equal keep ? [ 0, 1, 0, %w[ferns slugs] ] : [ 1, 0, 0, %w[slugs] ], came, reason
+    end
+  end
+
   test "it is the test's own class that reads, and no model is asked" do
     mine = Class.new(Shelf::Source) { def list = super.with(complete: false) }
     asked = []
