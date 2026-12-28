@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "described/typing"
+
 module Htmseek
   # Stored documents by the facets that are declared for their kind. A facet
   # that is worked out needs the whole document, so each is made into what its
@@ -7,9 +9,6 @@ module Htmseek
   class Described
     # What the views do not list: it has numbers of sources, not names
     UNSAID = %w[source].freeze
-
-    # What a value of each type is called when it is none
-    NAMES = { text: "text", list: "list", number: "number", date: "date", boolean: "yes or no" }.freeze
 
     # What a stored document need not say
     UNKNOWN = { key: nil, text: "", address: nil, date: nil, facets: {}, details: {}, source_ids: [] }.freeze
@@ -71,9 +70,9 @@ module Htmseek
     # @param row [Row]
     # @return [Hash{String => Object}]
     def facets(row)
-      declared, given = declared(row.kind), row.facets
-      document = row.document(declared.reduce(given) { |all, facet| all.key?(facet.key) ? { **all, facet.key => facet.cast(all[facet.key]) } : all })
-      declared.to_h { [ it.key, Facet.stored(value(it, document)) ] }.reject { |_key, value| value.nil? || value == [] }
+      kind     = row.kind
+      document = row.document(typing(kind).cast(row.facets))
+      declared(kind).to_h { |facet| [ facet.key, trying(facet) { Facet.stored(facet.cast(facet.value(document))) } ] }.reject { |_key, value| value.nil? || value == [] }
     end
 
     # The facets that a source or an enricher brings, to be stored
@@ -82,12 +81,7 @@ module Htmseek
     # @param given [Hash{String => Object}]
     # @return [Array(Hash, Array<String>)] those that are what they are declared to be, or can be made
     #   into it, and those that nobody declared; and what was left out, in words
-    def received(kind, given)
-      declared = declared(kind).to_h { [ it.key, it ] }
-      made     = given.to_h { |key, value| [ key, declared.key?(key) ? declared[key].cast(value) : value ] }
-      odd      = given.keys.select { made[it].nil? && !given[it].nil? }
-      [ made.except(*odd).transform_values { Facet.stored(it) }, odd.map { left_out(declared[it], given[it]) } ]
-    end
+    def received(kind, given) = typing(kind).received(given)
 
     # Where a document appeared, in one word beside its title: a court, a
     # room. It is the first facet of a single text to narrow by.
@@ -110,16 +104,16 @@ module Htmseek
 
     private
 
+    def typing(kind) = Typing.new(declared(kind))
+
     # A plugin's own code; what breaks in it is told once for each facet
-    def value(facet, document)
-      facet.cast(facet.value(document))
+    def trying(facet)
+      yield
     rescue StandardError => e
       key = facet.key
-      HTM.logger.warn "HTMseek: the facet #{key} could not be worked out: #{e.class}: #{e.message}" if @told.add?(key)
+      HTM.logger.warn "HTMseek: the facet #{key} could not be worked out: #{e.full_message(highlight: false, order: :top).lines.first.chomp}" if @told.add?(key)
       nil
     end
-
-    def left_out(facet, value) = "#{facet.label} was left out: #{value.inspect.truncate(80)} is no #{NAMES.fetch(facet.type)}."
 
     def words(value) = { true => "yes", false => "no" }.fetch(value, value).to_s
 

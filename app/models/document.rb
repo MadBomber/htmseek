@@ -36,7 +36,8 @@ class Document < HtmseekRecord
     # @return [Document]
     def receive(source, key, given)
       scope = source.id if source.plugin.about.key_scope == :source
-      create(collection_id: source.collection_id, kind: source.kind, scope_source_id: scope, key:, **described(given, source.kind))
+      kind  = source.kind
+      create(collection_id: source.collection_id, kind:, scope_source_id: scope, key:, **described(given, kind))
         .tap { Version.receive(it, given.text) }
     end
 

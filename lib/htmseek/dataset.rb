@@ -19,8 +19,7 @@ module Htmseek
     extend Forwardable
     extend Keeping
 
-    # kinds: Array<String>, of the sources that the articles are from
-    attr_reader :graph, :read_at, :kinds
+    attr_reader :graph, :read_at
 
     # entity: one merged into another gives that one; nil when there is none
     def_delegators :@index, :rows, :topics, :entity
@@ -31,8 +30,6 @@ module Htmseek
       @once    = Once.new
       @graph   = Graph.build(rows).then { |graph| graph.merge(Clusters.build(graph)) }.freeze
       @index   = Index.build(rows, @graph)
-      @kinds   = articles.map(&:kind).uniq
-      @pieces  = articles.any? { it.node_ids.size > 1 }
     end
 
     def articles     = @index.articles.values
@@ -60,7 +57,10 @@ module Htmseek
     # @return [Article, nil] the first of them
     def article_of(node_id) = articles_of(node_id).first
 
+    # @return [Array<String>] the kinds of sources that the articles are from
+    def kinds = keep(:kinds) { articles.map(&:kind).uniq }
+
     # @return [Boolean] whether some text is in several memories
-    def pieces? = @pieces
+    def pieces? = keep(:pieces) { articles.any? { it.node_ids.size > 1 } }
   end
 end

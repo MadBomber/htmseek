@@ -35,12 +35,15 @@ module Htmseek
   class Once
     # One of them, with a lock of its own
     class Slot
-      def initialize = @guard = Monitor.new
+      def initialize
+        @guard = Monitor.new
+        @found = [] # the value, once there is one; it may be nil
+      end
 
       def value
         @guard.synchronize do
-          @value = yield unless defined?(@value)
-          @value
+          @found << yield if @found.empty?
+          @found.first
         end
       end
     end
