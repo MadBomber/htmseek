@@ -43,8 +43,15 @@ class RefusingTest < Minitest::Test
 
   def refusing(&) = Contracts.refusing([ [ Way, :open ] ], "the way", &)
 
+  def quiet_thread
+    Thread.new do
+      Thread.current.report_on_exception = false
+      yield
+    end
+  end
+
   def test_what_the_block_does_is_refused_also_in_a_thread_of_its_own_and_when_it_hides_it
-    [ -> { Way.open("a") }, -> { Thread.new { Way.open("a") rescue nil }.join }, -> { Way.open("a") rescue nil } ].each do |block| # rubocop:disable Style/RescueModifier
+    [ -> { Way.open("a") }, -> { quiet_thread { Way.open("a") rescue nil }.join }, -> { Way.open("a") rescue nil } ].each do |block| # rubocop:disable Style/RescueModifier
       assert_equal "it used the way", assert_raises(Contracts::Forbidden) { refusing { block.call } }.message
     end
   end

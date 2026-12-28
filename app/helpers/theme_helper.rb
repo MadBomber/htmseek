@@ -6,12 +6,10 @@ module ThemeHelper
   SYSTEM = "system"
   FIRST  = "dark" # painted before anybody knows what the system has
 
-  # @return [String] what was chosen, or else what the settings say; the first of the two that there is
-  def theme_choice = theme_there(cookies[:theme]) || theme_there(Htmseek::Settings.get("core", "default_theme")) || FIRST
-
-  # @param name [String, nil]
-  # @return [String, nil] nil when no theme has the name, such as one whose plugin is gone
-  def theme_there(name) = (name if name == SYSTEM || Htmseek.registry.theme(name))
+  # @return [String] what was chosen, or else what the settings say. One that is not there, as its plugin is gone, is passed over.
+  def theme_choice
+    [ cookies[:theme], Htmseek::Settings.get("core", "default_theme") ].find { it == SYSTEM || Htmseek.registry.theme(it) } || FIRST
+  end
 
   # What the switch offers: every registered theme, so that a plugin's is there
   # by being registered, and the choice to do as the system does
