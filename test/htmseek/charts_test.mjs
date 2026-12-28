@@ -55,7 +55,7 @@ test('the words are those of the collection, the titles those of the counts', ()
   assert.deepEqual(chartsOf({ total: 0, years, grid: null, groups: [] }, read('')), []);
 });
 
-const { load } = await import('../../public/js/search/tabs/charts.js');
+const { load, hold } = await import('../../public/js/search/tabs/charts.js');
 const { asView } = await import('../../public/js/observatory/extension.js');
 const { carried, restore } = await import('../../public/js/observatory/figure.js');
 const { leadsNowhere, yearsChart } = await import('../../public/js/observatory/years.js');
@@ -122,4 +122,26 @@ test('a drag that is let go outside the plot is over', () => {
   outside();
   events.mouseup({ year: 2003, these: 1 }, context);
   assert.deepEqual(told, []);
+});
+
+const { Figure } = await import('../../public/js/observatory/figure.js');
+
+test('focus is given back once what holds the chart is released', () => {
+  const holder = new EventTarget();
+  let held = holder, focused = 0;
+  const figure = Object.assign(Object.create(Figure.prototype), { root: { closest: () => held }, toggle: { focus: () => { focused += 1; } }, table: null });
+  figure.refocus('hall');
+  assert.equal(focused, 0);
+  held = null;
+  holder.dispatchEvent(new Event('released'));
+  assert.equal(focused, 1);
+});
+
+test('the tab says when it releases the charts of plugins', async () => {
+  const others = Object.assign(new EventTarget(), element()), released = [];
+  others.addEventListener('released', () => released.push(others.inert));
+  const mine = { element: element(), panels: element(), others, status: {}, figures: [], turn: 0, signal: { aborted: false }, state: { ask: async () => { throw Object.assign(new Error('stopped'), { name: 'AbortError' }); } } };
+  hold(mine, true);
+  hold(mine, false);
+  assert.deepEqual(released, [false]);
 });

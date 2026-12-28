@@ -63,7 +63,7 @@ export function carried(figures) {
 export function restore(figures, { tables, focus }) {
   for (const figure of figures) {
     if (tables.has(figure.chart.name)) figure.flip();
-    if (focus?.name === figure.chart.name && unfocused()) figure.refocus(focus.key);
+    if (focus?.name === figure.chart.name) figure.refocus(focus.key);
   }
 }
 
@@ -122,10 +122,14 @@ export class Figure {
     return active === this.toggle ? TOGGLE : keyOf(active);
   }
 
-  /** The same button of the table again, or the Table button */
+  /** The same button of the table again, or the Table button, unless the reader is elsewhere by now */
   refocus(key) {
+    // what is inert takes no focus: the tab says when it lets go of a chart of a plugin
+    const held = this.root.closest?.('[inert]');
+    if (held) return held.addEventListener('released', () => this.refocus(key), { once: true });
+    if (!unfocused()) return undefined;
     const same = key !== TOGGLE && this.table && [...this.table.querySelectorAll('button')].find(one => keyOf(one) === key);
-    (same || this.toggle).focus({ preventScroll: true });
+    return (same || this.toggle).focus({ preventScroll: true });
   }
 
   async draw() {

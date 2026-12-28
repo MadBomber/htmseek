@@ -86,12 +86,13 @@ export async function load(mine, query) {
   }
 }
 
-function hold(mine, on) {
+export function hold(mine, on) {
   mine.waiting = on;
   mine.panels.inert = mine.others.inert = on;
   for (const [name, value] of [['data-waiting', ''], ['aria-busy', 'true']]) {
     if (on) mine.element.setAttribute(name, value); else mine.element.removeAttribute(name);
   }
+  if (!on) mine.others.dispatchEvent?.(new Event('released'));
 }
 
 function settled(mine) {

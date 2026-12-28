@@ -42,7 +42,7 @@ export function asView(chart, address, make = (of, context) => new Figure(of, co
 
   function release(one) {
     one.figure.root.inert = false;
-    if (one.focus && (!document.activeElement || document.activeElement === document.body)) one.figure.refocus(one.focus);
+    if (one.focus) one.figure.refocus(one.focus);
     one.focus = null;
   }
 
