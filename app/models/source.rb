@@ -7,6 +7,8 @@ class Source < HtmseekRecord
   include Timed
   include Looking
   include Beginning
+  include Failing
+  include Questions
 
   LONGEST = 80 # characters of a name
 

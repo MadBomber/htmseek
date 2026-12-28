@@ -55,7 +55,7 @@ detectors:
       - "Htmseek::Crew::Tools::Verdict#execute"
       # ── step 6.2, batch A: reading ──
       # A contract is mixed into a test, which calls this as its own
-      - "Htmseek::Contracts::Reading#read_twice"
+      - "Htmseek::Contracts::Reading#read_in_turn"
 
   Attribute:
     exclude:

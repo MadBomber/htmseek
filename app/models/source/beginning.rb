@@ -1,12 +1,14 @@
 # Begins to read a source, or notes why it could not
 module Source::Beginning
-  # Starts reading it, unless that is going on already or its plugin is gone
+  # Starts reading it, unless that is going on already or its plugin is gone. When a person
+  # wants it, what went wrong before does not count any more.
   #
   # @param trigger [String] "schedule" or "manual"
   # @return [Reading, nil]
   def check(trigger: "schedule")
     return unless installed?
 
+    recover if trigger == "manual"
     db.transaction do
       lock!
       readings_dataset.going_on.first || begin_reading(trigger)
@@ -26,7 +28,11 @@ module Source::Beginning
     # @return [Reading]
     def begin_reading(trigger)
       update(next_read_at: interval.minutes.from_now)
-      add_reading(trigger:).tap { |reading| self.class.after_commit { send_for(reading) } }
+      reading = add_reading(trigger:)
+      return reading.fail_with(Reading::Hanging::ADVICE) if Reading::Hanging.in?(self)
+
+      self.class.after_commit { send_for(reading) }
+      reading
     end
 
     # The queue is another database, which may not take the job. Then the reading

@@ -87,7 +87,7 @@ module Htmseek
       def test_source_listed_twice_has_nothing_to_read_again
         listing, again = Array.new(2) { listing_now }
         entries = listing.entries
-        plan    = Htmseek::Reading::Plan.for(listing: again, known: remembered(entries), limit: nil)
+        plan    = Htmseek::Reading::Plan.for(listing: again, known: remembered(entries))
 
         assert entries.filter_map(&:stamp).all?(String), "stamps must be texts"
         assert_empty plan.changed.select(&:stamp), "equal documents must have equal stamps"
@@ -152,7 +152,7 @@ module Htmseek
         before    = sample
         documents = fetched(before)
         edit!
-        changed = Htmseek::Reading::Plan.for(listing: listing_now, known: remembered(before), limit: nil).changed
+        changed = Htmseek::Reading::Plan.for(listing: listing_now, known: remembered(before)).changed
 
         refute_empty changed, "an edited document must have another stamp, or none"
         refute_empty fetched(changed) - documents, "an edited document must be fetched as it is now"

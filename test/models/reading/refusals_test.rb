@@ -63,10 +63,10 @@ class ReadingRefusalsTest < ActiveSupport::TestCase
   test "fifty that are refused do not keep the fifty-first from being read" do
     @source.update(limit: 50)
     bad = (1..50).to_h { [ :"bad#{it}", ArgumentError.new("odd") ] }
-    assert_equal [ 51, 0, 50, 1 ], read({ **bad, good: "Text." }).first.then { [ it.found, it.added, it.failed, it.left_over ] }
+    assert_equal [ 51, 1, 50, 0 ], read({ **bad, good: "Text." }).first.then { [ it.found, it.added, it.failed, it.left_over ] }
 
-    reading, asked = read({ **bad, good: "Text." })
-    assert_equal [ 1, 50, 0, %w[good] ], [ reading.added, reading.skipped, reading.left_over, asked ]
+    reading, asked = read({ **bad, good: "Text.", better: "Text." })
+    assert_equal [ 1, 50, 0, %w[better] ], [ reading.added, reading.skipped, reading.left_over, asked ]
   end
 
   test "a known document that is skipped now is neither failed nor gone, and keeps its text" do
@@ -111,10 +111,10 @@ class ReadingRefusalsTest < ActiveSupport::TestCase
 
   test "a page that was never read and is gone takes no place either" do
     @source.update(limit: 1)
-    read({ dead: GONE, good: "Text." })
     reading, asked = read({ dead: GONE, good: "Text." })
+    assert_equal [ [ 1, 1, 0, 0, 0, 0 ], %w[dead good] ], [ counts(reading), asked ]
 
-    assert_equal [ [ 1, 1, 0, 0, 0, 0 ], %w[good] ], [ counts(reading), asked ]
+    assert_empty read({ dead: GONE, good: "Text." }).last
   end
 
   test "of a listing with a doubt only what is missing is gone" do
@@ -195,6 +195,6 @@ class ReadingRefusalsTest < ActiveSupport::TestCase
     scans, files = (1..200).to_h { [ :"scan#{it}", SKIP ] }, (1..450).to_h { [ :"file#{it}", "Text #{it}." ] }
     came = Array.new(4) { read({ **scans, **files }).first.then { [ it.added, it.skipped, it.left_over ] } }
 
-    assert_equal [ [ 0, 200, 450 ], [ 200, 200, 250 ], [ 200, 200, 50 ], [ 50, 200, 0 ] ], came
+    assert_equal [ [ 200, 200, 250 ], [ 200, 200, 50 ], [ 50, 200, 0 ], [ 0, 200, 0 ] ], came
   end
 end

@@ -12,6 +12,7 @@ class CreateHtmseekRefusals < HTM::Migration
       String  :stamp,  text: true
       String  :what,   text: true, null: false
       String  :reason, text: true, null: false
+      String  :asked_with, text: true # the settings and the version of the plugin then, as a digest
       Integer :tries,  null: false, default: 1
       column :next_try_at, :timestamptz
       column :created_at,  :timestamptz, null: false, default: Sequel::CURRENT_TIMESTAMP

@@ -72,4 +72,52 @@ class TwoReadingsTest < ActiveSupport::TestCase
     end
     assert_empty asked
   end
+
+  # @yieldparam entry [Htmseek::Entry] of the ferns; what comes back takes its place
+  def about_ferns(&change)
+    Class.new(Shelf::Source) { define_method(:list) { super().then { |all| all.with(entries: all.entries.map { it.key == "ferns" ? change.call(it) : it }) } } }.new(attached(where: "main"))
+  end
+
+  test "a doubt, a refusal and their reasons are told, reading after reading" do
+    said  = nil
+    ferns = about_ferns { said ? it.with(doubt: said) : it }
+    came  = read_in_turn(ferns, -> { said = "it was slow" }, -> { said = nil })
+
+    assert_equal [ {}, { "ferns" => [ "doubt", "it was slow" ] }, {} ], came.map(&:refused)
+    assert_equal [ %w[ferns slugs] ] * 3, came.map(&:keys)
+  end
+
+  test "losses that a person has to look at are told, until they are back" do
+    ten  = (1..10).to_h { [ "book#{it}", { title: "Book #{it}", text: "Text #{it}." } ] }
+    Shelf.items.replace(ten)
+    came = read_in_turn(source(limit: 50), -> { Shelf.items.replace(ten.first(3).to_h) }, -> { nil }, -> { Shelf.items.replace(ten) })
+
+    assert_equal [ false, true, true, false ], came.map(&:held)
+    assert_equal [ 0, 7, 7, 0 ], came.map { it.missing.size }
+    assert_equal [ 10 ], came.map { it.keys.size }.uniq
+  end
+
+  test "a source that goes away part-way through stores nothing, and is read when it is back" do
+    down  = true
+    mine  = Class.new(Shelf::Source) { define_method(:fetch) { |entry| entry.key == "slugs" && down ? raise(Htmseek::Unavailable, "It went away") : super(entry) } }
+    broken, whole = read_twice(mine.new(attached(where: "main"))) { down = false }
+
+    assert_equal [ "failed", "It went away", [] ], [ broken.state, broken.error, broken.keys ]
+    assert_equal [ "finished", 2 ], [ whole.state, whole.added ]
+  end
+
+  test "its place is checked before every reading, as the application does" do
+    problem = nil
+    mine    = Class.new(Shelf::Source) { define_singleton_method(:check) { |where| [ *problem ] } }
+    _, second, third = read_in_turn(mine.new(attached(where: "main")), -> { problem = "There is no such shelf" }, -> { problem = nil })
+
+    assert_equal [ "failed", "finished" ], [ second.state, third.state ]
+    assert_match(/There is no such shelf/, second.error)
+  end
+
+  test "a document that is forgotten and comes back asks no model either" do
+    ferns = Shelf.items["ferns"]
+    came  = read_in_turn(source, -> { Shelf.items.delete("ferns") }, -> { Shelf.items["ferns"] = ferns })
+    assert_equal [ %w[ferns slugs], %w[slugs], %w[ferns slugs] ], came.map(&:keys)
+  end
 end

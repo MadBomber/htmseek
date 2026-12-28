@@ -25,5 +25,5 @@ module Source::Timed
   #
   # @param now [Time] at which a reading was over
   # @return [void]
-  def rest(now = Time.current) = this.where { next_read_at < now }.update(next_read_at: now + interval.minutes)
+  def rest(now = Time.current) = this.where { next_read_at <= now }.update(next_read_at: now + interval.minutes)
 end

@@ -41,22 +41,24 @@ class TickJobTest < ActiveSupport::TestCase
     end
   end
 
-  test "one that cannot even be begun is a failed reading, once an interval, and the import goes on" do
+  test "one that cannot be begun is one failed reading, at its own interval, and the other and the import go on" do
     make_document(1, source: @good)
-    broken = ->(*) { raise IOError, "odd" }
-    Source.stub(:due, -> { Source.where(id: [ @lost.id, @good.id ]).order(:id) }) do
-      ReadSourceJob.stub(:perform_later, broken) { TickJob.perform_now }
-    end
+    lost  = @lost.id
+    whole = Source.instance_method(:begin_reading)
+    Source.define_method(:begin_reading) { |trigger| id == lost ? raise(IOError, "odd") : whole.bind_call(self, trigger) }
+    2.times { TickJob.perform_now }
 
-    assert_equal %w[failed failed], [ @lost, @good ].map { it.last_reading.state }
-    assert_enqueued_jobs 1, only: ImportNextDocumentJob
+    assert_equal [ [ "failed", "It could not be begun: odd" ] ], @lost.readings_dataset.select_map(%i[state error])
+    assert_equal %w[queued], @good.readings_dataset.select_map(:state)
+    assert_empty Source.due
+    assert_enqueued_with job: ImportNextDocumentJob
+  ensure
+    Source.define_method(:begin_reading, whole)
+    Source.send(:private, :begin_reading)
   end
 
-  test "an error before its reading is there is noted too, and it is not tried every minute" do
-    @lost.define_singleton_method(:check) { |**| raise IOError, "odd" }
-    @lost.check_in_turn
-
-    assert_equal [ "failed", "It could not be begun: odd" ], @lost.last_reading.values.values_at(:state, :error)
-    assert_equal [ @good.id ], Source.due.select_map(:id)
+  test "when the queue does not take the jobs, each source has a failed reading" do
+    ReadSourceJob.stub(:perform_later, ->(*) { raise IOError, "odd" }) { TickJob.perform_now }
+    assert_equal %w[failed failed], [ @lost, @good ].map { it.last_reading.state }
   end
 end

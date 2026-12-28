@@ -6,15 +6,16 @@ class Reading::Taking
   # then is lost, also when the listing is not complete, but not if too much is
   # missing altogether.
   #
-  # @param source [Source]
+  # @param reading [Reading]
   # @param listing [Htmseek::Listing]
-  # @param known [Array<Htmseek::Reading::Known>]
   # @param reader [Htmseek::Source]
   # @return [Reading::Taking]
   # @raise [Htmseek::Unavailable]
-  def self.fetch(source, listing:, known:, reader:, now: Time.current)
-    refusals = Reading::Refusals.new(source, now:)
-    new(source, Reading::Found.ask(source, listing, reader:, known:, refused: refusals.all, now:), refusals)
+  def self.fetch(reading, listing, reader:, now: Time.current)
+    source   = reading.source
+    refusals = Reading::Refusals.new(source, source.asks_with(reading.read_with), now:)
+    before   = Reading::Found::Before.new(known: reading.known, refusals:, wary: source.wary_of?(reading), now:)
+    new(source, Reading::Found.ask(source, listing, reader:, before:), refusals)
   end
 
   # @param source [Source]
@@ -44,8 +45,9 @@ class Reading::Taking
     #
     # @return [Integer]
     def receive
-      here = ids(@plan.new.map(&:key))
-      @found.arrivals.store(@plan.new.reject { here.key?(it.key) }) { |entry, given| Document.receive(@source, entry.key, given) }
+      wanted = @plan.new + @plan.again
+      here   = ids(wanted.map(&:key))
+      @found.arrivals.store(wanted.reject { here.key?(it.key) }) { |entry, given| Document.receive(@source, entry.key, given) }
     end
 
     # Writes down what is listed now. A document has its new stamp when its text
@@ -55,7 +57,7 @@ class Reading::Taking
     def note
       before = @source.listings_dataset.select_hash(:document_id, %i[stamp gone_at])
       later  = (@plan.changed + @plan.returned).map(&:key) + @source.candidates.kept_away.select_map(:key)
-      stamps = [ *@plan.new, *@plan.seen ].to_h { [ it.key, it.stamp ] }.except(*later)
+      stamps = [ *@plan.new, *@plan.again, *@plan.seen ].to_h { [ it.key, it.stamp ] }.except(*later)
       now    = ids(@found.listed).to_h { |key, id| [ id, stamps.fetch(key) { before[id]&.first } ] }
       Listing.note(@source.id, now)
       store.annotate(now.keys - before.reject { |_, (_, gone_at)| gone_at }.keys) # they have one more source

@@ -31,9 +31,8 @@ class ReadSourceJob < CollectionJob
       return unless reading.start
 
       source = reading.source
-      source.check_place
       reader = source.reader
-      reading.take(reader.list, reader:)
+      reading.take(source.budget.listing { source.check_place || reader.list }, reader:)
       ImportNextDocumentJob.perform_later if reading.brought_work?
     end
 end

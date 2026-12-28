@@ -9,15 +9,18 @@ class Reading::Arrivals
   # @return [Array<Htmseek::Entry>] for which there was no time or room left
   attr_reader :unasked
 
-  # @param entries [Array<Htmseek::Entry>]
-  def initialize(entries)
-    @entries  = entries
+  # @param plan [Htmseek::Reading::Plan]
+  # @param limit [Integer, nil] how many new documents may arrive, and as many again of those that were refused; nil: all
+  def initialize(plan, limit)
+    @entries  = plan.to_fetch
+    @places   = [ plan.new, plan.again ].map { Places.new(it, limit) }
     @given    = {}
     @troubles = {}
     @unasked  = []
   end
 
-  # Asks for the documents that the listing did not bring. That may take a while.
+  # Asks for the documents that the listing did not bring. That may take a while. What brings
+  # no document takes no place, so that those behind it are asked for as long as there is time.
   #
   # @param reader [Htmseek::Source]
   # @param budget [Reading::Budget]
@@ -26,12 +29,15 @@ class Reading::Arrivals
   def fetch(reader, budget)
     @entries.each do |entry|
       given = entry.document
-      next @unasked << entry if !given && budget.spent?
+      next @unasked << entry if @places.any? { it.full_for?(entry) } || (!given && budget.spent?)
 
-      attempt(entry) { @given[entry] = given || budget.spend(reader.fetch(entry)) }
+      attempt(entry) { arrive(entry, given || budget.fetch { reader.fetch(entry) }) }
     end
     self
   end
+
+  # @return [Array<String>] keys of the documents that are here
+  def here = @given.keys.map(&:key)
 
   # Stores those of some entries that could be fetched, each by itself
   #
@@ -56,6 +62,11 @@ class Reading::Arrivals
   def failures = @troubles.filter_map { |entry, (what, reason)| "#{entry.key}: #{reason}" if what == "failed" }
 
   private
+    def arrive(entry, given)
+      @given[entry] = given
+      @places.each { it.take(entry) }
+    end
+
     # @return [Object, nil] of the block; nil when it could not be done
     def attempt(entry)
       yield

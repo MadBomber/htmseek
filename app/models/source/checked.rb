@@ -11,7 +11,7 @@ module Source::Checked
   def before_save
     self.overrides = Htmseek::Settings::Overrides.kept(Htmseek::Settings.find(kind), overrides.to_h) if installed? && (new? || column_changed?(:overrides))
     self[:every_hours] = (every_minutes / 60r).ceil # only an earlier version reads it
-    self.read_with ||= "" if last_read_at && looks_changed? # it is not known what that was, but it is another now
+    look_again if last_read_at && looks_changed?
     super
   end
 
@@ -32,6 +32,13 @@ module Source::Checked
     # What was a place once may be none now, as a disk that is not mounted. That is
     # for its next reading to say, and nothing that is only paused has to be refused for it
     def place_changed? = new? || %i[kind where].any? { column_changed?(it) }
+
+    # It is not known what an earlier version read it with, but it is another now. And what went wrong there may go well here
+    def look_again
+      self.read_with  ||= ""
+      self.next_read_at = Time.current if failures.positive?
+      self.failures     = 0
+    end
 
     def looks_changed? = !new? && %i[where overrides].any? { column_changed?(it) }
 

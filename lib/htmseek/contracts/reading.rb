@@ -20,76 +20,19 @@ module Htmseek
     module Reading
       # What one reading came to
       #
-      # state - "finished", or "failed" with the error, as when the source is down
-      # keys  - Array of the keys of all documents that the collection has now, but for forgotten ones
-      Came = Data.define(:state, :found, :added, :changed, :gone, :left_over, :skipped, :failed, :held, :error, :keys) do
+      # state   - "finished", or "failed" with the error, as when the source is down or its place is none. A
+      #           reading that broke off stored nothing
+      # found, added, changed, gone, left_over, skipped, failed - how many documents
+      # held    - whether so much was missing that nothing was taken for gone
+      # keys    - Array of the keys of all documents that the collection has now, but for forgotten ones
+      # missing - Array of the keys that a person is asked about, whether they are gone
+      # refused - Hash: key => [ what, reason ] of what was listed and is not taken. what is "skip", "withdrawn",
+      #           "gone", "failed" or, for an entry in doubt, "doubt"
+      Came = Data.define(:state, :found, :added, :changed, :gone, :left_over, :skipped, :failed, :held, :error, :keys, :missing, :refused) do
         # @param row [::Reading]
-        # @param keys [Array<String>]
+        # @param about [Hash] keys:, missing: and refused:
         # @return [Came]
-        def self.of(row, keys) = new(keys:, **row.values.slice(*members))
-      end
-
-      # A source that is attached to a new collection of its own
-      class Attachment
-        # @param source [Htmseek::Source]
-        def initialize(source)
-          @attached = source.attached
-          @reader   = source.class
-        end
-
-        # @return [Came] of a reading now
-        def read
-          reading = row.add_reading({})
-          carry_out(reading)
-          store_what_waits
-          Came.of(reading.refresh, keys)
-        end
-
-        # @yield between the two
-        # @return [Array(Came, Came)]
-        def read_twice
-          first = read
-          yield
-          [ first, read ]
-        end
-
-        private
-
-        # @return [::Source] as the application has it
-        def row
-          @row ||= begin
-            home = ::Collection.create(name: "Contract #{SecureRandom.hex(4)}", domain: "general", public: true)
-            ::Source.create(collection_id: home.id, kind:, name: @attached.name, where: @attached.where, every_hours: 24, overrides: own_settings)
-          end
-        end
-
-        def kind = @reader.about.kind
-
-        # A setting that nobody could save, such as no wait at all, is only the reader's
-        def own_settings
-          section   = Htmseek::Settings.find(kind)
-          overrides = Htmseek::Settings::Overrides
-          overrides.kept(section, @attached.settings).reject { |key, value| overrides.problem(section.setting(key), value) }
-        end
-
-        # The class is the test's, which may have a client of its own
-        def carry_out(reading)
-          reading.start
-          reader = @reader.new(@attached.with(id: row.id, last_read_at: row.last_read_at))
-          reading.take(reader.list, reader:)
-        rescue Unavailable => e
-          reading.fail_with(e.message)
-        end
-
-        def store_what_waits
-          HTM::JobAdapter.stub(:enqueue, nil) do
-            HTM::JobAdapter.stub(:enqueue_parallel, nil) do
-              Htmseek::Memory::Steps.stub(:request, 0) { row.documents_dataset.live.waiting.all.each(&:import) }
-            end
-          end
-        end
-
-        def keys = ::Document.live.where(collection_id: row.collection_id).select_order_map(:key)
+        def self.of(row, **about) = new(**about, **row.values.slice(*members))
       end
 
       include Attaching
@@ -97,8 +40,14 @@ module Htmseek
       # @param source [Htmseek::Source]
       # @yield between the two: change what the source reads
       # @return [Array(Came, Came)]
-      def read_twice(source, &)
-        Attachment.new(source).read_twice(&)
+      def read_twice(source, &between) = read_in_turn(source, between || -> { })
+
+      # @param source [Htmseek::Source]
+      # @param changes [Array<#call>] done one after the other, with a reading after each
+      # @return [Array<Came>] of the reading before all changes, and of those after each
+      def read_in_turn(source, *changes)
+        attachment = ReadingAttachment.new(source)
+        [ attachment.read, *changes.map { |change| change.call.then { attachment.read } } ]
       end
     end
   end

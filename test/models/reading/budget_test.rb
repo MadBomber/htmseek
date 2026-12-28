@@ -37,7 +37,7 @@ class ReadingBudgetTest < ActiveSupport::TestCase
     now    = 0
     budget = Reading::Budget.new(minutes: 1, megabytes: 1, clock: -> { now })
     refute_predicate budget, :spent?
-    budget.spend(Htmseek::Document.new(title: "Ä", text: "ä" * (MEGABYTE / 2)))
+    budget.fetch { Htmseek::Document.new(title: "Ä", text: "ä" * (MEGABYTE / 2)) }
     assert_predicate budget, :spent?
 
     budget = Reading::Budget.new(minutes: 1, megabytes: 1, clock: -> { now })

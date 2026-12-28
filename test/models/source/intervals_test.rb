@@ -83,7 +83,7 @@ class SourceIntervalsTest < ActiveSupport::TestCase
       assert_equal 6.hours.from_now, source.refresh.next_read_at
       source.update(next_read_at: 1.minute.ago)
       source.add_reading({}).fail_with("no")
-      assert_equal 6.hours.from_now, source.refresh.next_read_at
+      assert_equal 12.hours.from_now, source.refresh.next_read_at
     end
   end
 
@@ -91,8 +91,9 @@ class SourceIntervalsTest < ActiveSupport::TestCase
     source = attach.save
     other  = attach(name: "Other", where: "other").save
     over   = ->(ago, state: "finished", of: source, **counts) { of.add_reading(state:, finished_at: ago.ago, **counts).id }
-    kept   = [ over.(3.days, added: 1), over.(3.days, changed: 1), over.(3.days, gone: 1), over.(3.days, failed: 1), over.(3.days, held: true),
-               over.(3.days, state: "failed"), over.(3.days, of: other) ]
+    kept   = [ over.(3.days, added: 1), over.(3.days, changed: 1), over.(3.days, gone: 1), over.(3.days, failed: 1), over.(3.days, held: true, decision: "kept"),
+               over.(3.days, of: other) ]
+    over.(3.days, state: "failed")
     300.times { over.(2.days, skipped: 4) }
     kept << over.(2.hours)
     source.add_reading({}).take(Htmseek::Listing.new(entries: [], complete: true))

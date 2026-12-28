@@ -10,33 +10,22 @@ class Reading < HtmseekRecord
   dataset_module do
     def going_on = where(state: %w[queued running])
 
-    # That found nothing to tell: a source that is read every five minutes has 288 of them a day
-    def quiet = finished.where(held: false, added: 0, changed: 0, gone: 0, failed: 0)
+    def over     = where(state: %w[finished failed])
 
-    # Of one source. The last one that came to an end stays, as it says how things are
+    # That found nothing to tell, or could not be read: a source that is read every five minutes has 288 of them a day
+    def quiet = finished.where(held: false, added: 0, changed: 0, gone: 0, failed: 0).or(state: "failed")
+
+    # Of one source. The last one that was finished stays, as it says how things are, and so does the last one of all
     #
     # @return [Integer] how many were cleared
     def clear_quiet(now = Time.current)
       yesterday = now - 1.day
-      last      = finished.unordered.max(:id)
-      unordered.quiet.where { finished_at < yesterday }.where { id < last }.delete
+      last      = [ finished, over ].filter_map { it.unordered.max(:id) }
+      unordered.where(id: unordered.quiet.select(:id)).where { finished_at < yesterday }.exclude(id: last).delete
     end
   end
 
-  class << self
-    # @return [ActiveSupport::Duration] after which the job of a reading does not come any more
-    def lost_after = Htmseek::Settings.get("core", "reading_lost_minutes").minutes
-
-    # After a restart: nobody reads these any more
-    def release_interrupted = running.all.each { it.fail_with("Interrupted by a restart") }
-
-    # Those whose job never came: it could not be stored, or somebody deleted it.
-    # Until they are over, their source is not read.
-    def release_lost(now = Time.current)
-      since = now - lost_after # outside the block, where a bare name is a column
-      queued.where { created_at < since }.all.each { it.fail_with("The job that should read it never came") }
-    end
-  end
+  extend Lost
 
   def open? = queued? || running?
 
@@ -49,29 +38,52 @@ class Reading < HtmseekRecord
   # @return [self]
   # @raise [Htmseek::Unavailable] then nothing was written
   def take(listing, reader: source.reader)
-    finish(read_with: source.looks_for, **Taking.fetch(source, listing:, known:, reader:).call)
+    self.read_with ||= source.looks_for
+    taking = Taking.fetch(self, listing, reader:)
+    return refresh unless self.class.failed.where(id:).empty? # it was given up while the source did not answer
+
+    finish(**taking.call)
   end
 
   # Lets its job go on, if it still waits for that. A source is read once at a
   # time: what two readings find would contradict each other.
   #
-  # @return [Boolean] false when it was given up meanwhile, or another is going on
+  # @return [Boolean] false when it was given up meanwhile, or another is going on. What it is read with is noted
+  #   before the source is asked: what somebody changes from then on is for the next reading
   def start
     db.transaction do
       next false unless Source.where(id: source_id).for_update.first # it was removed
-      next false if other_running? && fail_with("Another reading of this source was going on")
+      next false if other_running? && break_off("Another reading of this source was going on")
 
-      started = this.where(state: "queued").update(state: "running") == 1
+      started = this.where(state: "queued").update(state: "running", started_at: Time.current, read_with: source.looks_for) == 1
       refresh
       started
     end
   end
 
-  def fail_with(message)
-    now = Time.current
-    source&.rest(now)
-    update(state: "failed", error: self.class.short(message), finished_at: now)
+  # The source could not be read
+  #
+  # @return [self]
+  def fail_with(message, now: Time.current)
+    end_with(message, now) { it.note_failure(now) }
   end
+
+  # The same, when that is no fault of the source
+  #
+  # @return [self]
+  def break_off(message, now: Time.current)
+    end_with(message, now) { it.rest(now) }
+  end
+
+  # @return [ActiveSupport::Duration] that it may take, from the time when its job began it
+  def patience = Budget::TIMES * Htmseek::Settings.section(source.kind, source:).fetch("reading_minutes", 60).minutes
+
+  # @param now [Time]
+  # @return [Boolean]
+  def overdue?(now) = !started_at.nil? && now >= started_at + patience
+
+  # @return [Boolean] whether it left nothing open: it asked for everything, all of it answered, and nothing was missing
+  def settled? = !held && left_over.zero? && failed.zero? && source.refusals_dataset.where(what: "doubt").empty?
 
   # @return [Array<Htmseek::Reading::Known>] the documents of the collection that the source could mean
   def known
@@ -85,13 +97,22 @@ class Reading < HtmseekRecord
   private
     def other_running? = queued? && !Reading.running.where(source_id:).exclude(id:).empty?
 
+    # @yieldparam source [Source] unless it was removed
+    def end_with(message, now)
+      update(state: "failed", error: self.class.short(message), finished_at: now)
+      source&.tap { yield it }&.readings_dataset&.clear_quiet(now)
+      self
+    end
+
     # @return [self]
     def finish(**counts)
       now = Time.current
-      source.update(last_read_at: now)
-      source.rest(now)
       update(**counts, state: "finished", finished_at: now)
+      source.update(last_read_at: now)
+      source.recover(now)
+      source.rest(now)
       source.settle_after(self)
+      source.keep_one_question(self)
       source.readings_dataset.clear_quiet(now)
       self
     end

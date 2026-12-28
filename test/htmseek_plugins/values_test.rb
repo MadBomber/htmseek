@@ -172,7 +172,7 @@ class FrozenValuesTest < Minitest::Test
       Htmseek::Theme.new(name: +"a", title: "b", scheme: :dark, tokens: { "x" => +"y" }, palette: [ +"z" ]),
       Htmseek::Extension.new(name: +"a", title: +"b"), Htmseek::Tables.new(prefix: +"a", migrations: Pathname("b")),
       Htmseek::Reading::Known.new(key: +"a", forgotten_by: +"b"),
-      Htmseek::Reading::Plan.for(listing: Htmseek::Listing.new(entries: [ Htmseek::Entry.new(key: "a") ], complete: true), known: [], limit: nil) ]
+      Htmseek::Reading::Plan.for(listing: Htmseek::Listing.new(entries: [ Htmseek::Entry.new(key: "a") ], complete: true), known: []) ]
   end
 
   # Everything in it that Ruby lets one change

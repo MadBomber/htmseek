@@ -29,16 +29,11 @@ class Source::Overview
   def going_on?(source) = busy.include?(source.id)
 
   # @return [Reading, nil] as Source#held_reading
-  def held_reading(source)
-    reading = finished[source.id]
-    return unless reading && source.installed? && reading.undecided?
-
-    reading.tap { it.associations[:source] = source }
-  end
+  def held_reading(source) = asking.include?(source.id) ? source.held_reading : nil
 
   private
     def newest   = @newest ||= last_of(Reading.dataset)
-    def finished = @finished ||= last_of(Reading.finished)
+    def asking   = @asking ||= Reading.finished.where(source_id: @ids, held: true, decision: nil).select_map(:source_id).to_set
     def busy     = @busy ||= Reading.going_on.where(source_id: @ids).select_map(:source_id).to_set
 
     # @return [Hash{Integer => Reading}] number of a source => the last of its readings among these

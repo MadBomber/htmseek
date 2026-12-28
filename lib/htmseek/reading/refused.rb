@@ -15,6 +15,7 @@ module Htmseek
       STEADY  = %w[skip withdrawn].freeze
       FIRST   = 60 * 60           # seconds until the second try; twice as long after each
       LONGEST = 30 * 24 * 60 * 60 # seconds after which everything is tried again, whatever its stamp says
+      DAY     = 24 * 60 * 60      # the same for what failed: a fault of the source's plugin may be mended by then
 
       # @param entry [Entry]
       # @param what [String]
@@ -36,7 +37,15 @@ module Htmseek
       # stamp nobody can tell, and what failed may work the next time.
       #
       # @return [Integer] seconds
-      def wait = steady? ? LONGEST : [ FIRST * (2**(tries - 1)), LONGEST ].min
+      def wait
+        return LONGEST if steady?
+
+        [ FIRST * (2**(tries - 1)), what == "failed" ? DAY : LONGEST ].min
+      end
+
+      # @param now [Time]
+      # @return [Refused] as if it had never been asked for, when it would be asked for in another way now
+      def ended(now) = next_try_at ? with(next_try_at: now, tries: 0) : self
 
       # @param stamp [String, nil]
       # @return [Boolean] whether it was asked for with that stamp, in vain

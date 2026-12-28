@@ -32,6 +32,15 @@ module Htmseek
         before ? again(entry, before) : first(entry)
       end
 
+      # @param entries [Array<Entry>] of known documents
+      # @return [Array<Entry>] those first that were asked for longest ago: else those without a stamp, which are
+      #   asked for every time, would use up what one reading may take before the others
+      def longest_ago(entries) = entries.each_with_index.sort_by { |entry, at| [ before(entry).asked_at.to_f, at ] }.map(&:first)
+
+      # @param entries [Array<Entry>] that were refused
+      # @return [Array<Entry>] those first that might have been asked for longest since
+      def longest_refused(entries) = entries.sort_by { refusal(it).next_try_at }
+
       private
 
       def in_doubt(before) = before && !before.expected? ? :absent : :doubtful
