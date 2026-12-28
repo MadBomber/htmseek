@@ -4,59 +4,62 @@ require "test_helper"
 class CheckAndImportJobsTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
 
-  setup { @feed = make_feed }
-
-  def waiting(pmid)
-    Article.create!(pmid: pmid.to_s, title: "T", content: "C").tap { @feed.feed_articles.create!(article: it) }
-  end
+  setup { @source = make_source }
 
   def import_raising(error)
-    PubmedImport.stub(:check_models!, nil) do
-      PubmedImport.stub(:new, ->(_) { Object.new.tap { |one| one.define_singleton_method(:call) { raise error } } }) { ImportNextArticleJob.perform_now }
+    DocumentImport.stub(:check_models!, nil) do
+      DocumentImport.stub(:new, ->(_) { Object.new.tap { |one| one.define_singleton_method(:call) { raise error } } }) { ImportNextArticleJob.perform_now }
     end
   end
 
-  test "a failure that is no matter of the feed is noted and raised again" do
-    run = @feed.runs.create!
+  test "a failure that is no matter of the source is noted and raised again" do
+    reading = @source.add_reading({})
 
-    PubmedFeed.stub(:fetch, ->(_) { raise ArgumentError, "odd" }) do
-      assert_raises(ArgumentError) { CheckFeedJob.new.perform(run) }
+    Htmseek::Pubmed::Feed.stub(:fetch, ->(_) { raise ArgumentError, "odd" }) do
+      assert_raises(ArgumentError) { CheckFeedJob.new.perform(@source.collection_id, reading.id) }
     end
-    assert_equal [ "failed", "ArgumentError: odd" ], run.reload.then { [ it.state, it.error ] }
-    assert_not_nil run.started_at
+    assert_equal [ "failed", "ArgumentError: odd" ], reading.refresh.then { [ it.state, it.error ] }
   end
 
   test "a reading with nothing new asks for no import" do
-    run = @feed.runs.create!
+    reading = @source.add_reading({})
 
-    PubmedFeed.stub(:fetch, feed_xml) { CheckFeedJob.perform_now(run) }
-    assert_predicate run.reload, :finished?
+    Htmseek::Pubmed::Feed.stub(:fetch, feed_xml) { CheckFeedJob.perform_now(@source.collection_id, reading.id) }
+    assert_predicate reading.refresh, :finished?
     assert_no_enqueued_jobs only: ImportNextArticleJob
   end
 
-  test "an outage holds the queue after the article is put back" do
-    article = waiting(1)
+  test "an outage holds the queue after the document is put back" do
+    document = make_document(1)
 
     HTM::Jobs::Failure.stub(:outage?, true) do
       HTM::Jobs::Failure.stub(:temporary?, true) { import_raising(RuntimeError.new("the model is gone")) }
     end
-    assert_equal [ "waiting", 1, "the model is gone" ], article.reload.then { [ it.state, it.attempts, it.error ] }
+    assert_equal [ "waiting", 1, "the model is gone" ], document.refresh.then { [ it.state, it.attempts, it.error ] }
     assert_equal "the model is gone", ImportQueue.current.trouble
   end
 
-  test "a failed last article still changes the memory, and PubMed is still asked for more" do
-    article = waiting(1)
+  test "after a failed last document PubMed is still asked for more" do
+    document = make_document(1)
 
     import_raising(ArgumentError.new("bad"))
-    assert_equal [ "failed", "ArgumentError: bad" ], article.reload.then { [ it.state, it.error ] }
-    assert_equal 1, ImportQueue.revision
+    assert_equal [ "failed", "ArgumentError: bad" ], document.refresh.then { [ it.state, it.error ] }
     assert_enqueued_with(job: TagWithMeshJob)
     assert_enqueued_with(job: AddAffiliationsJob)
     assert_no_enqueued_jobs only: ImportNextArticleJob
   end
 
+  test "a document whose source was removed during the import is no trouble" do
+    document = make_document(1)
+    DocumentImport.stub(:check_models!, nil) do
+      DocumentImport.stub(:new, ->(_) { Object.new.tap { |one| one.define_singleton_method(:call) { document.this.delete; raise Sequel::NoExistingObject, "gone" } } }) { ImportNextArticleJob.perform_now }
+    end
+
+    assert_enqueued_with(job: TagWithMeshJob)
+  end
+
   test "nothing to import asks no model" do
-    PubmedImport.stub(:check_models!, -> { flunk "the models were asked" }) { ImportNextArticleJob.perform_now }
+    DocumentImport.stub(:check_models!, -> { flunk "the models were asked" }) { ImportNextArticleJob.perform_now }
 
     assert_no_enqueued_jobs
   end

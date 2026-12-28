@@ -38,7 +38,7 @@ Click the remark for the reason. Statements that didn't hold up at all are taken
 !!! warning "Supported is not the same as true"
     The check compares a statement with the abstract it cites. It doesn't judge whether the study was good, or whether other studies disagree.
 
-**The memory has no answer to this** is a normal result. It means that your collection doesn't cover the question; what comes nearest is listed. Another [feed](../managing/feeds.md) may help.
+**The memory has no answer to this** is a normal result. It means that your collection doesn't cover the question; what comes nearest is listed. Another [source](../managing/sources.md) may help.
 
 ## Good questions
 

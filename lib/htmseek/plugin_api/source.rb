@@ -54,6 +54,7 @@ module Htmseek
   #
   #   .about -> SourceInfo              the same every time
   #   .check(where) -> Array<String>    what is wrong with a place, in words; no network
+  #   .place(where) -> String           only when one place may be written in several ways
   #   #list -> Listing                  what is there now
   #   #fetch(entry) -> Document         not asked for an entry that brings its document
   #
@@ -64,6 +65,13 @@ module Htmseek
     CLASS_METHODS    = %i[check].freeze
     INSTANCE_METHODS = %i[list fetch].freeze
     INFO             = SourceInfo
+
+    # What tells two places apart. A source whose addresses may be written in
+    # several ways has its own, so that nobody attaches the same place twice.
+    #
+    # @param where [String]
+    # @return [String]
+    def self.place(where) = where.to_s.strip
 
     # @return [Attached]
     attr_reader :attached

@@ -15,7 +15,10 @@ class Api::HtmseekController < Api::BaseController
   end
 
   # Reads the database again, after something else changed it
-  def reload = json(read_at: Htmseek::Dataset.reload!.read_at.iso8601)
+  def reload
+    collection.changed!
+    json(read_at: Htmseek::Dataset.reload!(collection).read_at.iso8601)
+  end
 
   def overview = json(Htmseek::Overview.build(data))
 

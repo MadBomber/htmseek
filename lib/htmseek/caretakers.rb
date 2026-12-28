@@ -6,12 +6,13 @@ require_relative "caretakers_rehearsal"
 require_relative "caretakers_queue"
 require_relative "caretakers_cases"
 require_relative "caretakers_proposals"
-%w[account kinds sides].each { require_relative "caretakers/#{it}" }
+%w[account kinds sides office].each { require_relative "caretakers/#{it}" }
 
 module Htmseek
   # HTM's six robot teams, which look after the memory, seen one case at a
   # time. By themselves they act at once. Here a robot is asked and answers
   # with a proposal (Rehearsal); a person applies it or not (Proposals).
+  # Each collection has an Office of its own; the settings are the same for all.
   module Caretakers
     # Said to the robot on top of its team's instructions: someone reads along
     EXPLAIN = "Before you call the tool, write one or two plain sentences for the person who reads along: what you decide, and why. " \
@@ -23,28 +24,18 @@ module Htmseek
         @settings ||= HTM::Robots.settings.merge(provider: :lms, model: ENV["HTMSEEK_MODEL"] || "qwen4-35b-a3b-mlx")
       end
 
-      def queue = @queue ||= Queue.new(HTM::Robots.team_classes.transform_values { it.new(settings:) })
-      def proposals = @proposals ||= Proposals.new(queue:, settings:)
+      # @param collection [#id, #namespace]
+      # @return [Office]
+      def for(collection) = offices[collection]
 
-      # One page of a team's cases. What is gone meanwhile leaves the list, so that the next page starts in the right place.
-      #
-      # @return [Array<Hash>] see Cases#show, and proposal: the id of an open one
-      def cases(slug, offset, limit, dataset)
-        loop do
-          pairs = queue.page(slug, offset, limit)
-          shown = Cases.new(dataset).show(slug, pairs)
-          gone  = pairs.map(&:first) - shown.map { it[:key] }
-          return with_proposals(shown) if gone.empty?
-
-          queue.drop(slug) { |key, _kase| gone.include?(key) }
-        end
-      end
+      # @return [PerCollection] of Office
+      def offices = @offices ||= PerCollection.new { Office.new(it.namespace) }
 
       # The team's own tools, which only rehearse
       def tools(team) = [ *team.tool_classes, HTM::Robots::Tools::Pass ].map { it.new(team).extend(Rehearsal::Tool) }
 
       # Forgets all that was found and proposed; for tests
-      def reset! = @queue = @proposals = @settings = nil
+      def reset! = @offices = @settings = nil
 
       # The robot for one case, as HTM::Robots::Team builds it, except that its
       # tools rehearse and that it is told to say why
@@ -64,11 +55,6 @@ module Htmseek
       end
 
       private
-
-      def with_proposals(cases)
-        open = proposals.open_ids
-        cases.map { { **it, proposal: open[it[:key]] } }
-      end
 
       def tell_chunk(chunk)
         content, thinking = chunk.content, chunk.thinking

@@ -13,7 +13,6 @@ module Htmseek
       # Whom each waits for. The librarian, the cataloguer and the analyst start together.
       AFTER   = { planner: :none, librarian: %i[planner], cataloguer: %i[planner], analyst: %i[planner],
                   writer: %i[librarian cataloguer analyst], skeptic: %i[writer] }.freeze
-      NAME    = "atlas_crew"
 
       # @param run [Run]
       # @param desk [Desk] of the run
@@ -44,8 +43,9 @@ module Htmseek
 
       def assemble
         # In threads, not fibers: a database connection belongs to a thread
-        network = RobotLab::Network.new(name: NAME, concurrency: :threads, memory: RobotLab::Memory.new(network_name: NAME, backend: :hash))
-        MEMBERS.each { |name, kind| network.task(name, kind.new(name, @run, @model), depends_on: AFTER.fetch(name)) }
+        name    = @run.crew
+        network = RobotLab::Network.new(name:, concurrency: :threads, memory: RobotLab::Memory.new(network_name: name, backend: :hash))
+        MEMBERS.each { |member, kind| network.task(member, kind.new(member, @run, @model), depends_on: AFTER.fetch(member)) }
         RunLog.listen(network)
         network
       end

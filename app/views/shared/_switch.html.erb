@@ -1,0 +1,7 @@
+<details class="switch">
+  <summary aria-label="Collection"><%= open_collection&.name || "Collections" %></summary>
+  <ul>
+    <% Collection.open_to(Current.user).by_name.each do |one| %><li><%= link_to one.name, collection_path(one), "aria-current": ("page" if one == open_collection), data: { turbo: false } %></li><% end %>
+    <li><%= link_to "All collections", collections_path, data: { turbo: false } %></li>
+  </ul>
+</details>

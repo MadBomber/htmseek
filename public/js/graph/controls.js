@@ -1,6 +1,7 @@
 // The panel, the tools above the graph and the card with a chain. They only
 // show the settings and say what was asked for; views/graph.js acts on it.
 import { h, s, mark, thing, count, plural, segmented, shorten, KINDS } from '../ui.js';
+import { scoped } from '../api.js';
 import { LAYERS, RAMP, caption, reading } from './model.js';
 
 const stroke = color => s('svg', { class: 'kind', viewBox: '0 0 10 10', 'aria-hidden': 'true' }, s('path', { d: 'M0 5h10', stroke: color, 'stroke-width': 2 }));
@@ -76,7 +77,7 @@ export function panel(model, find, settings, act) {
     section('Lines', true, Object.values(layers).map(({ row }) => row),
       slider('Similar text, at least', { value: settings.threshold || least, min: least, max: 1, step: 0.01, disabled: !weights.length }, value => value.toFixed(2), act.threshold),
       slider('Line thickness', { value: settings.thickness, min: 0.25, max: 6, step: 0.25 }, value => `${value} px`, act.thickness)),
-    h('a.save', { href: '/export/graph.html', download: '' }, 'Save as a page of its own'));
+    h('a.save', { href: scoped('/export/graph.html'), download: '' }, 'Save as a page of its own'));
 
   return {
     el,

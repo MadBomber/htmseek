@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "per_collection"
 require_relative "dataset/records"
 require_relative "dataset/keeping"
 require_relative "dataset/links"
@@ -12,13 +13,13 @@ module Htmseek
   # Ids are database ids throughout, except a topic's, which is its position.
   class Dataset
     extend Keeping
-    @guard = Mutex.new
 
     attr_reader :graph, :read_at
 
     # @param rows [Hash{Symbol => Array<Hash>}] see Graph.rows
     def initialize(rows)
       @read_at = Time.now
+      @once    = Once.new
       @graph   = Graph.build(rows).then { |graph| graph.merge(Clusters.build(graph)) }.freeze
       @index   = Index.build(rows, @graph)
     end
@@ -30,8 +31,15 @@ module Htmseek
     def tags         = @index.tags.values
     def topics       = @index.topics
 
+    # What is worked out from it once, and is gone with it
+    #
+    # @param name [Symbol]
+    # @yieldreturn [Object]
+    # @return [Object]
+    def keep(name, &) = @once.keep(name, &)
+
     # @return [Authors] made on first use
-    def authors = @authors ||= Authors.new(self)
+    def authors = keep(:authors) { Authors.new(self) }
 
     # @return [Article, nil]; the same goes for the others
     def article(id)     = @index.articles[id.to_i]

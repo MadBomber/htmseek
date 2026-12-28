@@ -188,13 +188,14 @@ class HtmseekObservatoryRouteTest < Minitest::Test
   include HtmseekRequests
 
   def test_the_charts_take_the_filters
-    Htmseek::Dataset.stub(:current, HtmseekTestRows.dataset) do
-      get "/api/observatory/charts", from: "2022", topic: "", type: "" # an empty choice is none
-      body = JSON.parse(last_response.body)
+    shelve(HtmseekTestRows.dataset)
+    get at("/api/observatory/charts"), from: "2022", topic: "", type: "" # an empty choice is none
+    body = JSON.parse(last_response.body)
 
-      assert_equal 200, last_response.status
-      assert_equal 1, body["slice"]["articles"]
-      assert_equal %w[change entities facts journals mesh names ring slice teams time topics], body.keys.sort
-    end
+    assert_equal 200, last_response.status
+    assert_equal 1, body["slice"]["articles"]
+    assert_equal %w[change entities facts journals mesh names ring slice teams time topics], body.keys.sort
+  ensure
+    forget_shelves
   end
 end

@@ -7,7 +7,7 @@
 //
 // ctx.params  the address's query (#/graph?topic=3)    ctx.signal  aborted when the view is left
 // ctx.on      bus.on that stops by itself              ctx.after(fn)  run fn when the view is left
-import { get, refresh, signedIn } from './api.js';
+import { get, manifest, refresh, scoped, signedIn } from './api.js';
 import { state, on, focus, select } from './bus.js';
 import { h, mark, plural, shorten } from './ui.js';
 import { openPalette } from './components/palette.js';
@@ -52,7 +52,7 @@ async function show() {
   if (covers.matches) drawer.hidden = true;
   const mine = current = { controller: new AbortController(), left: [] };
   for (const link of document.querySelectorAll('#rail a.view')) link.toggleAttribute('aria-current', link.id === `rail-${name}`);
-  document.title = `${VIEWS[name].name} · HTMseek`;
+  document.title = [VIEWS[name].name, manifest.collection?.name, 'HTMseek'].filter(Boolean).join(' · ');
   const root = h(`div.view.view-${name}`);
   stage.replaceChildren(root);
   stage.scrollTop = 0;
@@ -75,9 +75,9 @@ async function show() {
 
 // The first visit of all: there is no article to draw
 function welcome(root) {
-  root.replaceChildren(h('div.empty', h('h2', 'HTMseek is empty'),
-    h('p', signedIn ? 'Add a PubMed search as a feed. Its articles appear here as they are read, about one a minute.' : 'Its articles come from PubMed searches. Sign in to add the first one.'),
-    h('a.btn.primary', { href: '/feeds' }, signedIn ? 'Go to the feeds' : 'Sign in')));
+  root.replaceChildren(h('div.empty', h('h2', 'There is nothing here yet'),
+    h('p', signedIn ? 'Add a source. Its documents appear here as they are read, about one a minute.' : 'Its documents come from sources. Sign in to add the first one.'),
+    h('a.btn.primary', { href: scoped('/sources') }, signedIn ? 'Go to the sources' : 'Sign in')));
 }
 
 function style(name) {
@@ -125,7 +125,7 @@ export const status = get('/api/status', { keep: true });
 export const reread = async () => { refresh(); await show(); };
 
 // ── a reload in this tab brings back what was lit and what was open ──
-const KEPT = 'htmseek-kept';
+const KEPT = `htmseek-kept-${manifest.collection?.slug}`;
 function keep() {
   const { selection, focus: lit } = state;
   try { sessionStorage.setItem(KEPT, JSON.stringify({ selection, focus: lit && { ids: [...lit.ids], label: lit.label } })); } catch { /* private mode: nothing is kept */ }

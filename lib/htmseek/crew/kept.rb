@@ -14,12 +14,15 @@ module Htmseek
     end
 
     # The answers someone chose to keep: HTM memories of status "inferred" in
-    # HTMseek's own namespace, read and written with robot_lab-durable's adapter.
+    # the collection's other namespace, read and written with robot_lab-durable's adapter.
     #
     # HTM links no memory to one in another namespace, so an answer names the
     # memories and articles it rests on in its metadata, and not as evidence.
     class Kept
       ROBOT = "Atlas Crew"
+
+      # @param namespace [String] see ::Collection#answers_namespace
+      def initialize(namespace) = @namespace = namespace
 
       # Keeps the statements that held up, and only those
       #
@@ -57,7 +60,7 @@ module Htmseek
       private
 
       def adapter
-        Memory.with(ROBOT, namespace: NAMESPACE) { |_htm| HTM.with_namespace(NAMESPACE) { yield @adapter ||= connect } }
+        Memory.with(ROBOT, namespace: @namespace) { |_htm| HTM.with_namespace(@namespace) { yield @adapter ||= connect } }
       end
 
       # Goes on the crew's own HTM instance: a new memory gets its embedding and nothing else

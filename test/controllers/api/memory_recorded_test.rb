@@ -23,19 +23,20 @@ module CaretakersAtWork
     def at_work(slug, needs_robot: true, &script)
       settings = Htmseek::Caretakers.settings
       team     = HTM::Robots.team_classes.fetch(slug).new(settings:)
-      queue    = Htmseek::Caretakers::Queue.new({ slug => team }).look.finish
-      found    = queue.page(slug, 0, 500).find { |_key, kase| team.needs_robot?(kase) == needs_robot }
+      queue    = Htmseek::Caretakers::Queue.new({ slug => team }, namespace: collection.namespace).look.finish
+      found    = collection.within { queue.page(slug, 0, 500).find { |_key, kase| team.needs_robot?(kase) == needs_robot } }
       robots   = ->(asked, **, &tell) { Robot.new(asked, script.call(asked.kase), tell) }
-      Htmseek::Caretakers.instance_variable_set(:@queue, queue)
-      Htmseek::Caretakers.instance_variable_set(:@proposals, Htmseek::Caretakers::Proposals.new(queue:, settings:, robots:))
+      open_office(queue, proposals: Htmseek::Caretakers::Proposals.new(queue:, settings:, robots:))
       found
     end
+
+    def open_office(queue, **) = Htmseek::Caretakers.offices[collection] = Htmseek::Caretakers::Office.new(collection.namespace, queue:, **)
 
     def ask(slug, key) = post_json("/api/memory/ask", { team: slug, case: key })
 
     # @return [Hash] see Recording: a proposal's id is made by chance
     def proposal_name = proposal_id ? { proposal_id => "<proposal>" } : {}
-    def proposal_id   = %w[open applied].flat_map { Htmseek::Caretakers.proposals.list(it) }.first&.fetch(:id)
+    def proposal_id   = %w[open applied].flat_map { caretakers.proposals.list(it) }.first&.fetch(:id)
 end
 
 # The Memory view as it is opened
@@ -111,13 +112,13 @@ class MemoryRecordedTest < RecordedTest
   private
     # Looking takes the caretakers a second, and it changes nothing: once for all tests here
     def looked
-      Htmseek::Caretakers.instance_variable_set(:@queue, @@queue ||= Htmseek::Caretakers.queue.look.finish)
+      open_office(@@queue ||= caretakers.queue.look.finish)
       sign_in
     end
 
     # As the page finds it when nobody has looked yet
     def before_looking(&)
-      queue = Htmseek::Caretakers.queue
+      queue = caretakers.queue
       queue.stub(:look, queue, &)
     end
 end
@@ -163,7 +164,7 @@ class MemoryChangesRecordedTest < RecordedTest
   end
 
   test "a note is forgotten and restored" do
-    note = HTM.db[:nodes].where(namespace: Htmseek::NAMESPACE, deleted_at: nil).min(:id)
+    note = HTM.db[:nodes].where(namespace: collection.answers_namespace, deleted_at: nil).min(:id)
     post_json "/api/memory/notes/#{note}/forget"
     assert_recorded "memory/forget"
     get "/api/memory/notes"

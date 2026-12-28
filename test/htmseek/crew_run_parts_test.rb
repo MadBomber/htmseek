@@ -321,7 +321,7 @@ class CrewDoorPartsTest < Minitest::Test
   def test_letting_go_of_a_page_that_was_not_kept_changes_nothing
     page = { id: "p" }
 
-    assert_nil Crew.send(:let_go, page)
+    assert_nil Crew::Office.new("x", "atlas").send(:let_go, page)
     assert_equal({ id: "p" }, page)
   end
 
@@ -351,7 +351,7 @@ class CrewDoorPartsTest < Minitest::Test
 
   def test_what_goes_with_a_kept_answer
     page = { id: "p", asked: "Why?", answer: { article_ids: [ 1 ], counts: { stated: 2, removed: 0 } } }
-    data = Crew::Kept.new.send(:metadata, page, [ { cites: [ 5, 5 ] } ])
+    data = Crew::Kept.new("atlas").send(:metadata, page, [ { cites: [ 5, 5 ] } ])
 
     assert_equal [ "Why?", "p", [ 1 ], [ 5 ] ], data.values_at("question", "page", "article_ids", "memory_ids")
     assert_match "These 1 of its 2 statements", data["reasoning"]

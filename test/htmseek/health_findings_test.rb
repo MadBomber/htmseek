@@ -70,16 +70,16 @@ class HealthFindingsTest < Minitest::Test
 
   def test_a_fresh_report_reads_the_numbers_again
     health = Htmseek::Health
-    kept   = health.instance_variable_get(:@report)
+    place  = Data.define(:id, :namespace, :answers_namespace, :revision).new(id: 0, namespace: "n", answers_namespace: "a", revision: 1)
     builds = 0
     health.stub(:build, ->(_) { builds += 1 }) do
       health::Numbers.stub(:new, Data.define(:read).new(read: {})) do
-        health.fresh_report
+        health.fresh_report(place)
 
-        assert_equal [ 1, 2 ], [ health.report, health.fresh_report ]
+        assert_equal [ 1, 1, 2 ], [ health.report(place), health.report(place), health.fresh_report(place) ]
       end
     end
   ensure
-    health.instance_variable_set(:@report, kept)
+    health.reset!
   end
 end

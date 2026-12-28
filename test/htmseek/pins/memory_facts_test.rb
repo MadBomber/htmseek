@@ -89,7 +89,7 @@ class MemoryFactsPinTest < Minitest::Test
     cleared = []
     htm = ->(name) { Data.define(:long_term_memory).new(Object.new.tap { |one| one.define_singleton_method(:clear_cache!) { cleared << name } }) }
     was = Htmseek::Memory.instance_variable_get(:@instances)
-    Htmseek::Memory.instance_variable_set(:@instances, { [ "A", nil ] => htm.("A"), [ "B", "n" ] => htm.("B") })
+    Htmseek::Memory.instance_variable_set(:@instances, { [ "A", "default" ] => htm.("A"), [ "B", "n" ] => htm.("B") })
 
     Htmseek::Memory.forget_recalls
 
@@ -98,40 +98,31 @@ class MemoryFactsPinTest < Minitest::Test
     Htmseek::Memory.instance_variable_set(:@instances, was)
   end
 
-  # Dataset with its own reading, and as it was found afterwards
-  def datasets(revisions, *reads)
-    kept = %i[@current @seen @reader].to_h { [ it, Htmseek::Dataset.instance_variable_get(it) ] }
-    was  = Htmseek::Dataset.revision
-    kept.each_key { Htmseek::Dataset.instance_variable_set(it, nil) }
-    Htmseek::Dataset.revision = -> { revisions.shift || :last }
-    Htmseek::Dataset.stub(:read, -> { reads.shift.then { it.is_a?(Exception) ? raise(it) : it } }) { yield }
-  ensure
-    Htmseek::Dataset.revision = was
-    kept.each { Htmseek::Dataset.instance_variable_set(_1, _2) }
+  # A shelf whose readings are these, one after the other
+  def shelf(*reads)
+    Htmseek::Dataset::Shelf.new("n", read: ->(_) { reads.shift.then { it.is_a?(Exception) ? raise(it) : it } })
   end
 
   def test_the_old_one_is_given_until_the_new_one_is_read
-    datasets([ 1, 2 ], :old, :new) do
-      assert_equal :old, Htmseek::Dataset.current
-      Htmseek::Memory.stub(:forget_recalls, nil) do
-        Htmseek::Dataset.current
-        Htmseek::Dataset.settle
-      end
-      assert_equal :new, Htmseek::Dataset.instance_variable_get(:@current)
+    shelf = shelf(:old, :new)
+
+    assert_equal [ :old, :old ], [ shelf.current(1), shelf.current(1) ]
+    Htmseek::Memory.stub(:forget_recalls, nil) do
+      assert_equal :old, shelf.current(2)
+      shelf.settle
     end
+    assert_equal :new, shelf.current(2)
   end
 
   def test_a_reading_that_fails_keeps_the_old_one
-    datasets([ 1, 2 ], :old, RuntimeError.new("down")) do
-      Htmseek::Dataset.current
-      Htmseek::Dataset.current
-      Htmseek::Dataset.settle
+    shelf = shelf(:old, RuntimeError.new("down"), :new)
+    2.times { shelf.current(it) }
+    shelf.settle
 
-      assert_equal :old, Htmseek::Dataset.instance_variable_get(:@current)
-    end
+    assert_equal :old, shelf.current(0)
   end
 
   def test_reload_reads_at_once
-    datasets([ 1 ], :fresh) { assert_equal :fresh, Htmseek::Dataset.reload! }
+    assert_equal :fresh, shelf(:fresh).reload!(1)
   end
 end

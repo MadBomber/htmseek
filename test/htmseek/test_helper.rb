@@ -11,12 +11,33 @@ module HtmseekRequests
 
   def app = Rails.application
 
+  # @return [Collection] the fixture's
+  def collection = Collection.first(slug: MemoryFixture::SLUG)
+
+  # @param path [String] such as "/api/names"
+  # @return [String] where the collection has it
+  def at(path) = "/c/#{collection.slug}#{path}"
+
+  # What the collection answers from, until its memory changes
+  #
+  # @param dataset [Htmseek::Dataset]
+  def shelve(dataset) = Htmseek::Dataset.shelves[collection].keep(dataset, collection.revision)
+
+  # The next test reads the memory itself
+  def forget_shelves = Htmseek::Dataset.shelves.clear
+
   # Most endpoints of Ask and all of Memory are for who has an account
   def sign_in
-      Rails.cache.clear # where failed and repeated logins are counted
+    Rails.cache.clear # where failed and repeated logins are counted
     User.find_or_create_by!(email_address: "htmseek@example.org") { it.password = "long enough" }
     post "/session", email_address: "htmseek@example.org", password: "long enough"
   end
+end
+
+# Runs each test of a class within the fixture's collection, as a job does: with
+# its namespace and the names and relations of its domain
+module InTheCollection
+  def run = Collection.first(slug: MemoryFixture::SLUG).within { super }
 end
 
 # A small world: two articles, three propositions, three entities (one merged away), three tags

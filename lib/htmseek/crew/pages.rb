@@ -4,7 +4,7 @@ require "fileutils"
 
 module Htmseek
   module Crew
-    # The pages the crew wrote, one JSON file each. They are not memories: an
+    # The pages the crew wrote about a collection, one JSON file each. They are not memories: an
     # answer goes to HTM only when someone keeps it.
     class Pages
       FOLDER = File.join(STORAGE, "pages")
@@ -18,8 +18,20 @@ module Htmseek
         answer.merge(counts: { stated:, supported: 0, corrected: 0, partly: 0, unchecked: stated, removed: answer[:removed].to_a.size })
       end
 
+      # Pages from before there were collections lay in the folder itself. They become those of one.
+      #
+      # @param slug [String] of the collection
+      # @return [Integer] how many were moved
+      def self.move_into(slug, folder: FOLDER)
+        loose = Dir[File.join(folder, "*.json")]
+        place = File.join(folder, slug)
+        FileUtils.mkdir_p(place)
+        FileUtils.mv(loose, place)
+        loose.size
+      end
+
       # @param folder [String]
-      def initialize(folder = FOLDER) = @folder = folder
+      def initialize(folder) = @folder = folder
 
       # @param page [Hash] see Run#page
       # @return [Hash] the page

@@ -6,7 +6,8 @@ module Htmseek
   # What HTMseek brings itself, registered as a plugin does it: there is no
   # second way for what is built in.
   module Core
-    SETTINGS = Plugins::APP_ROOT.join("config/settings.yml")
+    SETTINGS   = Plugins::APP_ROOT.join("config/settings.yml")
+    MIGRATIONS = Plugins::APP_ROOT.join("db/htmseek")
 
     # HTM's own profile "general": any document, no reference lists
     GENERAL = Domain.new(
@@ -35,6 +36,7 @@ module Htmseek
         THEMES.each { core.theme it }
         core.facets SOURCE
         core.settings SETTINGS
+        core.tables prefix: Tables::RESERVED, migrations: MIGRATIONS
       end
       registry
     end

@@ -115,12 +115,11 @@ class KnowledgeGraphPinTest < Minitest::Test
 
   def test_the_graph_is_built_once_for_a_dataset_and_again_for_another
     HTM::SequelConfig.establish_connection! unless HTM::SequelConfig.db
-    empty = -> { World.new(entities: [], articles: [], topics: [], propositions: []) }
+    empty = -> { PinWorld.dataset(articles: []) }
     first = empty.()
     built = Htmseek::Knowledge.for(first)
 
     assert_same built, Htmseek::Knowledge.for(first)
-    Htmseek::Knowledge.for(empty.())
-    refute_same built, Htmseek::Knowledge.for(first)
+    refute_same built, Htmseek::Knowledge.for(empty.())
   end
 end

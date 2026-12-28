@@ -7,6 +7,13 @@ require_relative "htm"
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
+# The plugins, before the application is initialized: Rails has to see their engines.
+# HTMSEEK_PLUGINS names other folders than plugins/. The tests have two more there.
+require_relative "../lib/htmseek/plugin_api"
+ENV["HTMSEEK_PLUGINS"] ||= "plugins:test/fixtures/plugins" if Rails.env.test?
+Htmseek::Plugins.load(Htmseek::Plugins.paths)
+Htmseek.registry.check!
+
 module Htmseek
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
@@ -16,6 +23,9 @@ module Htmseek
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks htmseek htmseek.rb])
+
+    # What a page asks for by number and is not there
+    config.action_dispatch.rescue_responses["Sequel::NoMatchingRow"] = :not_found
 
     config.active_storage.variant_processor = :disabled # no pictures are uploaded
 

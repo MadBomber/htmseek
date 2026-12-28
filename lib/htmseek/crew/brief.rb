@@ -8,14 +8,15 @@ module Htmseek
   module Crew
     # What a run starts from, and does not change
     #
+    # crew: what the network of robots is called in RunLog;
     # parent: the page the question follows up on, or nil; finished: gets the page at the end;
     # at: the time of day it began; started: the same on the clock that is never set
-    Brief = Data.define(:id, :question, :data, :library, :model, :parent, :finished, :at, :started) do
+    Brief = Data.define(:id, :crew, :question, :data, :library, :model, :parent, :finished, :at, :started) do
       def self.clock = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
       def initialize(**given)
         now = Time.now
-        super(id: "#{now.strftime('%Y%m%d-%H%M%S')}-#{SecureRandom.hex(3)}", at: now, started: self.class.clock, parent: nil, finished: ->(_page) { }, **given)
+        super(id: "#{now.strftime('%Y%m%d-%H%M%S')}-#{SecureRandom.hex(3)}", at: now, started: self.class.clock, crew: "crew", parent: nil, finished: ->(_page) { }, **given)
       end
 
       # For error messages: not all that it holds

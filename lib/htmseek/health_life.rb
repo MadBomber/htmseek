@@ -11,13 +11,13 @@ module Htmseek
 
       # Kinds in the order the page draws them, and where their times are
       LANES = {
-        article: [ "Articles", "SELECT created_at AS at FROM nodes WHERE namespace = :default AND epistemic_status = 'asserted'" ],
-        proposition: [ "Propositions", "SELECT created_at AS at FROM nodes WHERE namespace = :default AND epistemic_status = 'extracted'" ],
-        entity: [ "Entities", "SELECT created_at AS at FROM entities WHERE namespace = :default" ],
-        tag: [ "Tags", "SELECT created_at AS at FROM tags WHERE namespace = :default AND vocabulary_term_id IS NULL" ],
-        mesh: [ "MeSH terms", "SELECT created_at AS at FROM tags WHERE namespace = :default AND vocabulary_term_id IS NOT NULL" ],
+        article: [ "Articles", "SELECT created_at AS at FROM nodes WHERE namespace = :home AND epistemic_status = 'asserted'" ],
+        proposition: [ "Propositions", "SELECT created_at AS at FROM nodes WHERE namespace = :home AND epistemic_status = 'extracted'" ],
+        entity: [ "Entities", "SELECT created_at AS at FROM entities WHERE namespace = :home" ],
+        tag: [ "Tags", "SELECT created_at AS at FROM tags WHERE namespace = :home AND vocabulary_term_id IS NULL" ],
+        mesh: [ "MeSH terms", "SELECT created_at AS at FROM tags WHERE namespace = :home AND vocabulary_term_id IS NOT NULL" ],
         note: [ "Robot notes", "SELECT created_at AS at FROM nodes WHERE namespace = :own" ],
-        recall: [ "Recalls", "SELECT created_at AS at FROM recall_logs WHERE namespace = :default" ]
+        recall: [ "Recalls", "SELECT created_at AS at FROM recall_logs WHERE namespace = :home" ]
       }.freeze
 
       # How often memories were asked for, in groups
@@ -25,11 +25,12 @@ module Htmseek
 
       module_function
 
+      # @param own [String] the namespace of the robots' notes
       # @return [Hash] stretches: [{ from:, until: }], lanes: [{ kind:, name:, total:, bins: [{ at:, count: }] }]
-      def timeline(db = HTM.db)
+      def timeline(own, db = HTM.db)
         lanes = LANES.map do |kind, (name, sql)|
           rows = db.fetch("SELECT floor(extract(epoch FROM at) / #{BIN})::bigint * #{BIN} AS at, count(*) AS count FROM (#{sql}) t GROUP BY 1 ORDER BY 1",
-                          default: HTM.config.namespace, own: NAMESPACE).all
+                          home: HTM::Namespace.home, own:).all
           { kind: kind.to_s, name:, total: rows.sum { it[:count] }, bins: rows.map { it.slice(:at, :count) } }
         end
         lanes.reject! { it[:total].zero? }
@@ -79,7 +80,7 @@ module Htmseek
       #
       # @return [Hash] groups: [{ name:, count: }], most: [Hash], coldest_at:
       def heat(dataset, db = HTM.db)
-        nodes  = db[:nodes].where(deleted_at: nil, namespace: HTM.config.namespace)
+        nodes  = db[:nodes].where(deleted_at: nil, namespace: HTM::Namespace.home)
         counts = nodes.group_and_count(:access_count).to_hash(:access_count, :count)
         most   = nodes.where { access_count > 0 }.reverse(:access_count, :last_accessed).limit(8).select_map(%i[id access_count last_accessed])
         { groups: HEAT.map { |name, times| { name:, count: asked_for(counts, times) } },

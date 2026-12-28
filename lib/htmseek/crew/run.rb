@@ -16,7 +16,7 @@ module Htmseek
     class Run
       extend Forwardable
 
-      def_delegators :@brief, :id, :question, :parent, :data, :library, :about, :earlier
+      def_delegators :@brief, :id, :crew, :question, :parent, :data, :library, :about, :earlier
       def_delegators :@events, :follow
       def_delegators :@robots, :stopped?, :over?, :during, :trouble, :trouble!
       def_delegators :@desk, :look_again, :look_again!, :pool, :plan, :charts, :answer, :network, :state, :verdicts, :verdict!, :unanswered!, :judge!, :chart_facts

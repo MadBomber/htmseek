@@ -1,0 +1,41 @@
+<% content_for :title, @source.name %>
+<% content_for :here, "sources" %>
+<% content_for :crumb do %> <span aria-hidden="true">/</span> <span><%= @source.name %></span><% end %>
+<div data-controller="refresh" data-refresh-every-value="<%= @queue.busy? ? 4 : 30 %>">
+  <header>
+    <div>
+      <h1><%= @source.name %></h1>
+      <p>Read <%= @source.interval_name %><% if @source.limit %>, at most <%= pluralize(@source.limit, "new document") %> each time<% end %>. Next: <%= next_reading(@source) %>.</p>
+    </div>
+    <%= render "actions", source: @source %>
+    <%= link_to "Change", edit_collection_source_path(collection, @source), class: "btn" %>
+  </header>
+
+  <section class="panel">
+    <h2><%= pluralize(@documents.size, "document") %>, the newest first</h2>
+    <% if @documents.any? %>
+      <div class="strip"><% @documents.each do |document| %><%= band(document) %><% end %></div>
+      <ul class="legend"><% SourcesHelper::STATES.each do |state, words| %><li><i class="band <%= state %>"></i><%= words %>: <span class="num"><%= @documents.count { it.state == state } %></span></li><% end %></ul>
+    <% else %>
+      <p class="quiet">Nothing yet. The documents appear here once the source has been read.</p>
+    <% end %>
+  </section>
+
+  <% if @failed.any? %>
+    <section class="panel">
+      <header class="inline"><h2><%= pluralize(@failed.size, "document") %> failed</h2><%= button_to "Try them again", collection_source_retry_path(collection, @source), class: "btn" %></header>
+      <table class="data"><thead><tr><th>Document</th><th>What went wrong</th></tr></thead><tbody>
+        <% @failed.each do |document| %><tr><td><%= link_to document.title, document.web_address, target: "_blank", rel: "noopener" %></td><td><%= document.error %></td></tr><% end %>
+      </tbody></table>
+    </section>
+  <% end %>
+
+  <section class="panel">
+    <h2>Readings</h2>
+    <% if @readings.empty? %><p class="quiet">This source has not been read yet.</p><% else %>
+      <table class="data"><thead><tr><th>When</th><th>Started</th><th>Result</th></tr></thead><tbody>
+        <% @readings.each do |reading| %><tr><td><%= ago(reading.created_at) %></td><td><%= reading.trigger == "manual" ? "by hand" : "on schedule" %></td><td class="<%= "bad" if reading.failed? %>"><%= reading_result(reading) %></td></tr><% end %>
+      </tbody></table>
+    <% end %>
+  </section>
+</div>

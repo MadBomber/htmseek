@@ -129,12 +129,12 @@ end
 class HtmseekSearchRouteTest < Minitest::Test
   include HtmseekRequests
 
-  def setup = Htmseek::Dataset.instance_variable_set(:@current, HtmseekTestRows.dataset)
-  def teardown = Htmseek::Dataset.instance_variable_set(:@current, nil)
+  def setup = shelve(HtmseekTestRows.dataset)
+  def teardown = forget_shelves
 
   def test_a_bad_question_is_answered_with_what_is_wrong
     [ "{}", "[]", "nonsense", '{"q":"sleep","timeframe":"flurb"}' ].each do |body|
-      post "/api/search", body, "CONTENT_TYPE" => "application/json"
+      post at("/api/search"), body, "CONTENT_TYPE" => "application/json"
 
       assert_equal 400, last_response.status, body
       refute_empty JSON.parse(last_response.body)["error"]

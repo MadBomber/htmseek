@@ -47,6 +47,8 @@ end
 # Tagging stored articles, with the MeSH of the test database. Everything
 # happens in a transaction that is rolled back.
 class PubmedMeshTaggingTest < Minitest::Test
+  include InTheCollection
+
   MARK = { "source" => "pubmed_mesh_test" }.freeze
 
   def in_memory
@@ -54,7 +56,7 @@ class PubmedMeshTaggingTest < Minitest::Test
     HTM.db.transaction(rollback: :always) do
       skip "MeSH is not in htmseek_test" unless PubmedMesh.imported?
       @first, @second = %w[1 2].map do |pmid|
-        id = HTM.db[:nodes].insert(content: "invented article #{pmid}", metadata: Sequel.pg_jsonb({ **MARK, "pmid" => pmid }), occurred_at: Time.now)
+        id = HTM.db[:nodes].insert(namespace: HTM::Namespace.home, content: "invented article #{pmid}", metadata: Sequel.pg_jsonb({ **MARK, "pmid" => pmid }), occurred_at: Time.now)
         HTM::Models::Node[id]
       end
       yield

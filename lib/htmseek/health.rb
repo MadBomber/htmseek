@@ -16,16 +16,37 @@ module Htmseek
 
     LEVELS = %w[act know good].freeze
 
-    @guard = Mutex.new
+    # A collection's report, until its revision is another
+    Kept = Data.define(:revision, :report)
+
+    @guard   = Mutex.new
+    @reports = {}
 
     class << self
+      # @param collection [#id, #namespace, #answers_namespace, #revision]
       # @return [Hash] findings:, coverage:, storage:, read_at:
-      def report = @guard.synchronize { @report ||= build(Numbers.new.read) }
+      def report(collection)
+        id, revision = collection.id, collection.revision
+        @guard.synchronize do
+          kept = @reports[id]
+          kept = @reports[id] = Kept.new(revision:, report: read(collection)) unless kept&.revision == revision
+          kept.report
+        end
+      end
 
       # The same, after reading the database again
-      def fresh_report
-        @guard.synchronize { @report = nil }
-        report
+      def fresh_report(collection)
+        @guard.synchronize { @reports.delete(collection.id) }
+        report(collection)
+      end
+
+      # Forgets all reports; for tests
+      def reset! = @reports.clear
+
+      # @return [Hash]
+      def read(collection)
+        spaces = [ collection.namespace, collection.answers_namespace ]
+        HTM.with_namespace(spaces.first) { build(Numbers.new(spaces:).read) }
       end
 
       # @param numbers [Hash] see Numbers#read

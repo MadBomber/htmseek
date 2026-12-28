@@ -2,58 +2,77 @@
 
 module Htmseek
   class Dataset
-    # Keeps the dataset that was read last and reads it again when the memory
-    # has changed. Dataset itself is extended with it, so it is Dataset.current.
-    module Keeping
-      # Says which state the memory is in: a number that another process raises
-      # when it has stored something. nil: nobody else writes.
-      # @return [#call, nil]
-      attr_accessor :revision
+    # The dataset of one collection that was read last. It is read again when
+    # the collection's revision is another: a number that is raised by whoever
+    # has stored something there, also in another process.
+    class Shelf
+      # @param namespace [String]
+      # @param read [#call] gets the namespace, gives a Dataset; a test seam
+      def initialize(namespace, read: Dataset.method(:read))
+        @read   = -> { read.call(namespace) }
+        @guard  = Mutex.new
+        @kept   = nil # a dataset, and the revision it was read at
+        @reader = nil
+      end
 
       # Read on first use. When the memory has changed since, the old one is
       # given until the new one has been read, so that nobody waits for it.
       #
+      # @param revision [Integer] of the collection, now
       # @return [Dataset]
-      def current
-        now = revision&.call
+      def current(revision)
         @guard.synchronize do
-          @current ||= read.tap { @seen = now }
-          @reader = Thread.new { catch_up(now) } if now != @seen && !@reader&.alive?
-          @current
+          @kept ||= [ @read.call, revision ]
+          dataset, seen = @kept
+          @reader = Thread.new { catch_up(revision) } if revision != seen && !@reader&.alive?
+          dataset
         end
       end
 
       # Reads the database again
+      #
       # @return [Dataset]
-      def reload!
-        now = revision&.call
-        keep(read, now)
+      def reload!(revision) = keep(@read.call, revision)
+
+      # @param dataset [Dataset]
+      # @param revision [Integer] what it was read at, or a later one
+      # @return [Dataset]
+      def keep(dataset, revision)
+        @guard.synchronize { @kept = [ dataset, revision ] }
+        dataset
       end
 
       # Waits for a reading that is going on; for tests
       def settle = @reader&.join
 
-      # @return [Dataset]
-      def read(db = HTM.db) = new(Graph.rows(db))
-
       private
 
-      # @param now [Object] the revision +fresh+ was read at, or a later one
-      # @return [Dataset]
-      def keep(fresh, now)
-        @guard.synchronize do
-          @seen    = now
-          @current = fresh
-        end
-      end
-
-      def catch_up(now)
-        fresh = read
+      def catch_up(revision)
+        fresh = @read.call
         Memory.forget_recalls
-        keep(fresh, now)
+        keep(fresh, revision)
       rescue StandardError => e
         HTM.logger.error "HTMseek: the memory could not be read again: #{e.class}: #{e.message}"
       end
+    end
+
+    # Dataset itself is extended with this
+    module Keeping
+      # @return [PerCollection] of Shelf
+      SHELVES = PerCollection.new { Shelf.new(it.namespace) }
+
+      # @param collection [#id, #namespace, #revision]
+      # @return [Dataset] see Shelf#current
+      def for(collection) = shelves[collection].current(collection.revision)
+
+      # @return [Dataset] read just now
+      def reload!(collection) = shelves[collection].reload!(collection.revision)
+
+      # @param namespace [String]
+      # @return [Dataset]
+      def read(namespace, db = HTM.db) = new(HTM.with_namespace(namespace) { Graph.rows(db) })
+
+      def shelves = SHELVES
     end
   end
 end

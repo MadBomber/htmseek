@@ -30,6 +30,8 @@ end
 # Rows in the test memory database, in a transaction that is rolled back and a
 # namespace of its own, so that nothing else in the database matters
 module PinDatabase
+  include InTheCollection
+
   def in_memory
     HTM::Jobs::Runner.connect!
     @namespace = "pins-#{SecureRandom.hex(4)}"

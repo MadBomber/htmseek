@@ -144,14 +144,14 @@ class HtmseekReaderRouteTest < Minitest::Test
   include HtmseekRequests
 
   def setup
-    Htmseek::Dataset.instance_variable_set(:@current, HtmseekTestRows.dataset)
+    shelve(HtmseekTestRows.dataset)
   end
 
-  def teardown = Htmseek::Dataset.instance_variable_set(:@current, nil)
+  def teardown = forget_shelves
 
   def test_something_that_is_not_there
     %w[/api/articles/999 /api/topics/x /api/entities/-1].each do |path|
-      get path
+      get at(path)
 
       assert_equal 404, last_response.status, path
       assert JSON.parse(last_response.body)["error"]
@@ -159,7 +159,7 @@ class HtmseekReaderRouteTest < Minitest::Test
   end
 
   def test_a_topic
-    get "/api/topics/0"
+    get at("/api/topics/0")
 
     assert_equal 200, last_response.status
     assert_equal "topic", JSON.parse(last_response.body)["kind"]

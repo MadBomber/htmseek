@@ -9,6 +9,7 @@ module Htmseek
     # robot_lab-audit's log of every run, robot and tool call, in storage/htmseek/audit.db
     module RunLog
       PATH = File.join(STORAGE, "audit.db")
+      FAR  = 2000 # runs, of all collections, that are looked at for those of one
 
       # The log knows a run by a value of the current thread. The librarians
       # work in threads of their own, so each task is told.
@@ -44,13 +45,14 @@ module Htmseek
       # @return [RobotLab::Audit::EventLog]
       def log = @guard.synchronize { RobotLab::Audit::Hook.event_log ||= FileUtils.mkdir_p(STORAGE) && RobotLab::Audit::EventLog.new(db_path: PATH) }
 
+      # @param crew [String] see Brief: only its runs
       # @param log [RobotLab::Audit::EventLog]
       # @param pages [Array<Hash>] see Pages#list; they know the tokens, and what became of the run
       # @return [Array<Hash>] run_id:, page: id or nil, question:, state:, error:, started_at:, ms:,
       #   robots: [{ name:, ms:, tokens_in:, tokens_out:, error: }], tools: [{ robot:, name:, arguments:, result:, ms:, error: }]; the newest first
-      def runs(limit: 50, log: self.log, pages: [])
+      def runs(crew, limit: 50, log: self.log, pages: [])
         by_run = pages.to_h { [ it[:run_id], it ] }
-        log.network_runs(limit:).map do |run|
+        log.network_runs(limit: FAR).select { it[:network_name] == crew }.first(limit).map do |run|
           id = run[:run_id]
           entry(run, by_run[id], log.events_for(id))
         end

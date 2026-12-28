@@ -6,6 +6,7 @@ require_relative "crew/model"
 require_relative "crew/run"
 require_relative "crew/run_log"
 require_relative "crew/pages"
+require_relative "crew/office"
 
 module Htmseek
   # A network of six robots (robot_lab) that answers a question from the
@@ -15,6 +16,9 @@ module Htmseek
   #
   # What must be right is not left to them. Ruby counts, draws, checks that a
   # cited memory was found, and compares numbers.
+  #
+  # There is one crew, and one question at a time, as there is one model. Each
+  # collection has an Office of its own, with the pages that were written there.
   module Crew
     LONGEST = 500 # characters of a question
 
@@ -26,31 +30,39 @@ module Htmseek
     @guard = Mutex.new
 
     class << self
-      attr_writer :model, :pages, :kept
+      attr_writer :model
 
       def model = @model ||= Model.new
-      def pages = @pages ||= Pages.new
-      def kept  = @kept ||= Kept.new
 
-      # @return [Run, nil] the one at work
+      # @param collection [#id, #slug, #answers_namespace]
+      # @return [Office]
+      def for(collection) = offices[collection]
+
+      # @return [PerCollection] of Office
+      def offices = @offices ||= PerCollection.new { Office.new(it.slug, it.answers_namespace) }
+
+      # @return [Run, nil] the one at work, wherever it was asked for
       def current = @guard.synchronize { @run }
 
       # Puts the crew to work, in a thread of its own
       #
-      # @param question [String]
-      # @param after [String, nil] id of the page the question follows up on
+      # @yieldreturn [Run]
       # @return [Run]
-      # @raise [Refused, Busy]
-      def ask(question, data:, after: nil)
-        question = askable(question)
+      # @raise [Busy]
+      def start
         @guard.synchronize do
-          raise Busy, "The crew is still working on “#{@run.question}”. Wait for it, or stop it first." if @run
+          raise Busy, "The crew is still working on a question in another collection. Wait for it, or stop it first." if @run
 
-          @run = Run.new(question, data:, model:, library: Library.new(data, kept:), parent: after && pages.find(after), finished: method(:finished))
+          @run = yield
           Thread.new(@run) { work(it) }
           @run
         end
       end
+
+      # The crew can be asked again
+      #
+      # @param run [Run] unless another is at work by now
+      def free(run) = @guard.synchronize { @run = nil if @run.equal?(run) }
 
       # @return [String] the question as it is asked
       # @raise [Refused]
@@ -62,40 +74,7 @@ module Htmseek
         question
       end
 
-      # Keeps an answer as a memory, or lets it go again
-      #
-      # @param page [Hash]
-      # @return [Hash] the page, with kept: the id of the memory or nil
-      def keep(page, keep: true)
-        keep ? keep!(page) : let_go(page)
-        pages.save(page)
-      end
-
-      # Removes a page, and the memory that was made of it: without the page
-      # nobody could let go of that any more
-      #
-      # @param id [String]
-      # @return [Boolean] whether there was such a page
-      def remove(id)
-        page = pages.find(id) or return false
-        let_go(page)
-        pages.remove(id)
-      end
-
       private
-      # @raise [Refused] when nothing on the page may become a memory
-      def keep!(page)
-        raise Refused, "There is no answer to keep on this page." unless page[:state] == "answered"
-        raise Refused, "Nothing on this page was checked and supported, so there is nothing to keep." if Kept.sound(page[:answer]).empty?
-
-        page[:kept] ||= kept.keep(page)
-      end
-
-      def let_go(page)
-        node = page[:kept] or return
-        kept.let_go(node)
-        page[:kept] = nil
-      end
 
       # Whatever goes wrong, the crew is free afterwards
       def work(run)
@@ -103,14 +82,7 @@ module Htmseek
       rescue StandardError => e
         HTM.logger.error "HTMseek crew: #{e.class}: #{e.message}\n#{e.backtrace.first(8).join("\n")}"
       ensure
-        @guard.synchronize { @run = nil if @run.equal?(run) }
-      end
-
-      # The page is written before the crew is free, so that a follow-up finds it
-      def finished(page)
-        pages.save(page)
-      ensure
-        @guard.synchronize { @run = nil }
+        free(run)
       end
     end
   end

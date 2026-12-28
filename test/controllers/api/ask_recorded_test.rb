@@ -15,7 +15,6 @@ class AskRecordedTest < RecordedTest
   TEXT
   PAGES    = %w[20261230-120000-aaaaaa 20261230-120001-bbbbbb 20261230-120002-cccccc].freeze
 
-  setup    { Htmseek::Crew.kept = nil }
   teardown { RobotLab::Audit::Hook.event_log = nil }
 
   test "a question is answered, with a chart, and everything is checked" do
@@ -64,7 +63,7 @@ class AskRecordedTest < RecordedTest
 
   test "a run is followed, is in nobody else's way, and is stopped" do
     Htmseek::Crew.model = CrewFakes::Model.new(planner: ->(_) { { silent: true } })
-    run   = Htmseek::Crew.ask(LEUKEMIA, data:)
+    run   = crew.ask(LEUKEMIA, data:)
     names = { run.id => "<page>" }
     get "/api/ask/current"
     assert_recorded("ask/current-of-somebody-else", names:)
@@ -77,7 +76,7 @@ class AskRecordedTest < RecordedTest
     assert_recorded("ask/current", names:)
     post_json "/api/ask", { question: EXERCISE }
     assert_recorded("ask/busy", names:)
-    stopping = Thread.new { sleep(0.005) until run.page[:crew].any? || robot_at_work?(run); run.stop! }
+    stopping = stop_when_followed(run)
     post_json "/api/ask/follow"
     stopping.join
     assert_recorded("ask/follow-stopped", names:) { by_robot(it) }
@@ -86,7 +85,7 @@ class AskRecordedTest < RecordedTest
   test "somebody stops their run" do
     Htmseek::Crew.model = CrewFakes::Model.new(planner: ->(_) { { silent: true } })
     sign_in
-    Htmseek::Crew.ask(LEUKEMIA, data:)
+    crew.ask(LEUKEMIA, data:)
     post_json "/api/ask/stop"
     assert_recorded "ask/stop"
     50.times { Htmseek::Crew.current ? sleep(0.02) : break }
@@ -120,8 +119,20 @@ class AskRecordedTest < RecordedTest
 
   private
     def ask(question, **more) = FakeModels.new(fixture).during { post_json "/api/ask", { question:, **more } }
-    def run_id                = Htmseek::Crew.pages.list.first[:id]
+    def run_id                = crew.pages.list.first[:id]
     def run_name              = { run_id => "<page>" }
+
+    # Not before: a run that is over is followed by nobody, and the answer says so
+    def stop_when_followed(run)
+      followed = Queue.new
+      run.define_singleton_method(:follow) { |&told| followed.push(true) && super(&told) }
+      Thread.new do
+        followed.pop(timeout: 10)
+        sleep(0.005) until robot_at_work?(run)
+        run.stop!
+      end
+    end
+
     def robot_at_work?(run)   = run.instance_variable_get(:@robots).any?
 
     # Three robots work side by side, so only the order of what one of them does means something
@@ -131,7 +142,7 @@ class AskRecordedTest < RecordedTest
       claim = ->(verdict, id) { { text: "It helps [#{id}].", verdict:, cites: [ id ] } }
       PAGES.zip([ {}, { kept: 7 }, { counts: nil } ]).each do |id, more|
         counts = more.key?(:counts) ? {} : { counts: { stated: 1, supported: 1, corrected: 0, partly: 0, unchecked: 0, removed: 0 } }
-        Htmseek::Crew.pages.save({ id:, question: "Does it help?", asked: "Does it help?", state: "answered", at: "2026-12-30T12:00:00Z", seconds: 9.5, run_id: "run-#{id}",
+        crew.pages.save({ id:, question: "Does it help?", asked: "Does it help?", state: "answered", at: "2026-12-30T12:00:00Z", seconds: 9.5, run_id: "run-#{id}",
                                  crew: [ { robot: "writer", state: "done", tokens_in: 7, tokens_out: 3 } ],
                                  answer: { blocks: [ { type: "p", claims: [ claim.call("supported", article("28400376")) ] } ], article_ids: [ article("28400376") ], **counts },
                                  **more.slice(:kept) })
@@ -157,7 +168,7 @@ class KeepRecordedTest < RecordedTest
   test "an answer is kept, found among the notes, and let go again" do
     id = "20261230-120000-aaaaaa"
     source = data.articles.first.id
-    Htmseek::Crew.pages.save({ id:, question: "Does it help?", asked: "Does it help?", state: "answered", at: "2026-12-30T12:00:00Z",
+    crew.pages.save({ id:, question: "Does it help?", asked: "Does it help?", state: "answered", at: "2026-12-30T12:00:00Z",
                              answer: { blocks: [ { type: "p", claims: [ { text: "It helps [#{source}].", verdict: "supported", cites: [ source ] } ] } ], article_ids: [ source ],
                                        counts: { stated: 1, supported: 1, corrected: 0, partly: 0, unchecked: 0, removed: 0 } } })
     sign_in

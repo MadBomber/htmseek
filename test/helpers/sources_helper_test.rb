@@ -1,0 +1,28 @@
+require "test_helper"
+
+class SourcesHelperTest < ActionView::TestCase
+  test "a band says the document and its state" do
+    assert_dom_equal %(<i class="band failed" title="Knee (failed)"></i>), band(Document.new(title: "Knee", state: "failed"))
+    assert_includes band(Document.new(title: "x" * 200, state: "imported")), "#{"x" * 117}... (in HTMseek)"
+  end
+
+  test "ago says how long ago or how soon, with the exact time" do
+    freeze_time do
+      assert_match %r{<time datetime="[^"]+" title="[^"]+">3 minutes ago</time>}, ago(3.minutes.ago)
+      assert_includes ago(2.hours.from_now), ">in about 2 hours</time>"
+    end
+    assert_equal "never", ago(nil)
+    assert_equal "-", ago(nil, none: "-")
+  end
+
+  test "what one reading came to" do
+    assert_equal "Waits to be read", reading_result(Reading.new(state: "queued"))
+    assert_equal "Being read", reading_result(Reading.new(state: "running"))
+    assert_equal "no", reading_result(Reading.new(state: "failed", error: "no"))
+    assert_equal "1 document: nothing new, 1 already here", reading_result(Reading.new(state: "finished", found: 1, added: 0, left_over: 0, failed: 0))
+    assert_equal "9 documents: 5 new, 1 already here, 3 left for the next time",
+                 reading_result(Reading.new(state: "finished", found: 9, added: 5, left_over: 3, failed: 0))
+    assert_equal "4 documents: 1 new, 1 already here, 1 of them changed, 2 could not be read (7: odd)",
+                 reading_result(Reading.new(state: "finished", found: 4, added: 1, changed: 1, left_over: 0, failed: 2, error: "7: odd"))
+  end
+end

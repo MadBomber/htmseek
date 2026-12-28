@@ -15,14 +15,14 @@ class Api::MemoryController < Api::BaseController
          teams: Htmseek::Caretakers::Words::TEAMS.map { |slug, words| { slug:, **words, **status[slug] } })
   end
 
-  def look  = json(ready: Htmseek::Caretakers.queue.look_again.ready?)
-  def cases = json(cases: Htmseek::Caretakers.cases(team(params[:team]), integer_param(:offset, 0, 0..100_000), integer_param(:limit, 12, 1..60), data))
+  def look  = json(ready: office.queue.look_again.ready?)
+  def cases = json(cases: office.cases(team(params[:team]), integer_param(:offset, 0, 0..100_000), integer_param(:limit, 12, 1..60), data))
 
   def ask
     name, key = body_json.values_at("team", "case")
     team(name)
     events do |send|
-      proposal = Htmseek::Caretakers.proposals.ask(name, key.to_s, &send)
+      proposal = office.proposals.ask(name, key.to_s, data, &send)
       proposal ? send.call(:proposal, proposal) : send.call(:undecided, {})
     rescue Htmseek::Caretakers::Proposals::Busy, Htmseek::Caretakers::Proposals::Gone => e
       send.call(:refusal, { error: e.message })
@@ -30,16 +30,16 @@ class Api::MemoryController < Api::BaseController
   end
 
   def proposals
-    open, applied = %w[open applied].map { Htmseek::Caretakers.proposals.list(it) }
+    open, applied = %w[open applied].map { office.proposals.list(it) }
     json(open:, applied:)
   end
 
-  def apply     = json(reread(Htmseek::Caretakers.proposals.apply(params[:id])))
-  def dismiss   = json(Htmseek::Caretakers.proposals.dismiss(params[:id]))
-  def undo      = json(reread(Htmseek::Caretakers.proposals.undo(params[:id])))
+  def apply     = json(reread(office.proposals.apply(params[:id])))
+  def dismiss   = json(office.proposals.dismiss(params[:id]))
+  def undo      = json(reread(office.proposals.undo(params[:id])))
 
-  def health = json(params[:again] == "1" ? Htmseek::Health.fresh_report : Htmseek::Health.report)
-  def life   = json(timeline: Htmseek::Health::Life.timeline, heat: Htmseek::Health::Life.heat(data), **Htmseek::Health::Life.recalls(data))
+  def health = json(params[:again] == "1" ? Htmseek::Health.fresh_report(collection) : Htmseek::Health.report(collection))
+  def life   = json(timeline: Htmseek::Health::Life.timeline(collection.answers_namespace), heat: Htmseek::Health::Life.heat(data), **Htmseek::Health::Life.recalls(data))
 
   def closeness
     json(state: queue.status["consolidator"][:state], limit: Htmseek::Caretakers.settings.dig(:consolidator, :max_distance).to_f,
@@ -47,15 +47,19 @@ class Api::MemoryController < Api::BaseController
   end
 
   private
+    # @return [Htmseek::Caretakers::Office]
+    def office = Htmseek::Caretakers.for(collection)
+
     # The cases; looks for them the first time
-    def queue = Htmseek::Caretakers.queue.look
+    def queue = office.queue.look
 
     def team(name) = HTM::Robots.team_classes.key?(name) ? name : refuse(404, "There is no such team.")
 
     # The searches have results, and the page has names, from before the change
     def reread(result)
       Htmseek::Memory.forget_recalls
-      Htmseek::Dataset.reload!
+      collection.changed!
+      Htmseek::Dataset.reload!(collection)
       result
     end
 end

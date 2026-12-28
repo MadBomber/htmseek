@@ -19,12 +19,16 @@ Tag
 Topic
 :   A group of articles that belong together, because they name the same things, share tags and have similar text. Topics are worked out, not stored: when articles arrive, they are worked out again. A topic can then change its number, its name, or some of its articles.
 
+## Collections
+
+Everything belongs to a **collection**: its sources, its articles, and what was read in them. What is in one is never found, linked or counted in another. The box at the top left names the open one and leads to the others. A **private** collection is seen only by who is signed in; to everybody else it does not exist.
+
 ## How an article gets in
 
 ![From a PubMed search to HTMseek](images/import.svg)
 
-1. A **feed** is a PubMed search that is read on a schedule.
-2. Articles that are already there are skipped, whichever feed brought them.
+1. A **source** is a PubMed search that is read on a schedule.
+2. Articles that the collection has already are skipped, whichever source brought them.
 3. Models on your computer read each new article, one at a time. This takes about a minute.
 4. PubMed is asked for the MeSH headings. A new article often has none for some weeks, so HTMseek asks again every night.
 

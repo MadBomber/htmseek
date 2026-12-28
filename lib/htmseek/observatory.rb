@@ -24,13 +24,8 @@ module Htmseek
     #
     # @return [Observatory::Layout::Field]
     def self.field(dataset, db = HTM.db)
-      @guard.synchronize do
-        @fields.delete_if { |known, _field| !known.equal?(dataset) }
-        @fields[dataset] ||= Layout.field(Layout.vectors(db, dataset.articles.map(&:id)))
-      end
+      dataset.keep(:field) { Layout.field(Layout.vectors(db, dataset.articles.map(&:id))) }
     end
-    @guard  = Mutex.new
-    @fields = {}.compare_by_identity
 
     # @!method articles
     #   @return [Array<Dataset::Article>]

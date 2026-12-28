@@ -1,8 +1,0 @@
-<div class="row">
-  <%= button_to "Read now", feed_runs_path(feed), class: "btn", disabled: feed.runs.any?(&:open?) %>
-  <% if feed.paused? %>
-    <%= button_to "Go on", feed_pause_path(feed), method: :delete, class: "btn primary" %>
-  <% else %>
-    <%= button_to "Pause", feed_pause_path(feed), class: "btn" %>
-  <% end %>
-</div>

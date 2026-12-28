@@ -77,7 +77,7 @@ class CrewLibraryPinTest < Minitest::Test
   # ── kept answers ──
 
   def kept_with(durable)
-    Kept.new.tap { |kept| kept.define_singleton_method(:adapter) { |&block| block.call(durable) } }
+    Kept.new("atlas").tap { |kept| kept.define_singleton_method(:adapter) { |&block| block.call(durable) } }
   end
 
   def page

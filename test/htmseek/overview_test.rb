@@ -81,11 +81,14 @@ class HtmseekOverviewTest < Minitest::Test
 
   def test_the_endpoint_brings_every_part
     world_data = data
-    Htmseek::Dataset.stub(:current, world_data) { get "/api/overview" }
+    shelve(world_data)
+    get at("/api/overview")
     body = JSON.parse(last_response.body)
 
     assert_equal 200, last_response.status
     assert_equal %w[articles counts entities growing lines newest probes questions split topics], body.keys.sort
     assert_equal [ 2, 1 ], body["articles"].map { it["id"] }
+  ensure
+    forget_shelves
   end
 end

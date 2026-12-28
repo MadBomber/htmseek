@@ -16,6 +16,6 @@ A database copied from one that has MeSH has it already.
 
 ## Then it goes by itself
 
-After each import, and every night, HTMseek asks PubMed for the headings of articles that have none. PubMed adds them some weeks after an article appears, so new ones stay without for a while. The box on the Feeds page tells the state: *2 of 5 articles without headings got them.*
+After each import, and every night, HTMseek asks PubMed for the headings of articles that have none. PubMed adds them some weeks after an article appears, so new ones stay without for a while. The box on the Sources page tells the state: *2 of 5 articles without headings got them.*
 
-Without the vocabulary everything else works, and the Feeds page says that MeSH is missing.
+Without the vocabulary everything else works, and the Sources page says that MeSH is missing.

@@ -11,24 +11,23 @@ module Htmseek
       # Finds a case for the robot
       class Lookup
         # @param queue [Queue]
-        # @param dataset [#call]
-        def initialize(queue, dataset)
-          @queue   = queue
-          @dataset = dataset
-        end
+        def initialize(queue) = @queue = queue
 
         # @return [Look]
         # @raise [Gone]
-        def fresh(slug, key)
+        def fresh(slug, key, dataset)
           kase = @queue.case(slug, key) or raise Gone, "This case is not on the list any more. Look again."
           seen  = Kinds.of(slug, kase).stored
-          shown = Cases.new(@dataset.call).show(slug, [ [ key, kase ] ]).first or raise Gone, "One of the two is gone. Look again."
+          shown = Cases.new(dataset).show(slug, [ [ key, kase ] ]).first or raise Gone, "One of the two is gone. Look again."
           Look.new(team: slug, key:, case: kase, seen:, sides: shown[:sides])
         end
       end
 
       # Asks a team's robot about a case. Changes nothing (see Rehearsal).
       class Asker
+        # One robot thinks at a time, whatever the collection: there is one model
+        TURN = Mutex.new
+
         # @param lookup [Lookup]
         # @param settings [Hash] see Caretakers.settings
         # @param robots [#call] see Proposals
@@ -36,18 +35,17 @@ module Htmseek
           @lookup   = lookup
           @settings = settings
           @robots   = robots
-          @turn     = Mutex.new
         end
 
         # @return [Proposal, nil]
         # @raise [Busy, Gone]
-        def ask(slug, key, &tell)
-          raise Busy, "A robot is already thinking about a case. Wait until it has decided." unless @turn.try_lock
+        def ask(slug, key, dataset, &tell)
+          raise Busy, "A robot is already thinking about a case. Wait until it has decided." unless TURN.try_lock
 
           begin
-            propose(@lookup.fresh(slug, key), &tell)
+            propose(@lookup.fresh(slug, key, dataset), &tell)
           ensure
-            @turn.unlock
+            TURN.unlock
           end
         end
 

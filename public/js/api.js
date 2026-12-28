@@ -3,6 +3,14 @@
 const kept = new Map();
 const meta = name => globalThis.document?.querySelector(`meta[name="${name}"]`)?.content;
 
+/** What the server says about the collection and what is installed (lib/htmseek/manifest.rb):
+ *  collection, views, facets, kinds, vocabularies, themes, wording. */
+export const manifest = JSON.parse(globalThis.document?.getElementById('htmseek')?.textContent || '{}');
+
+/** The address of something of this collection: scoped('/api/graph') is '/c/sleep/api/graph'.
+ *  The functions below do it themselves. */
+export const scoped = path => `${manifest.collection?.path ?? ''}${path}`;
+
 /** Whether someone is signed in. Only the server decides what is allowed; this hides what would be refused. */
 export const signedIn = meta('signed-in') === 'true';
 
@@ -12,14 +20,14 @@ async function answer(response) {
   return body;
 }
 
-const send = (url, method, body, signal) => fetch(url, {
+const send = (url, method, body, signal) => fetch(scoped(url), {
   method, signal, headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': meta('csrf-token') ?? '' }, body: JSON.stringify(body ?? {})
 }).catch(error => { throw error.name === 'AbortError' ? error : new Error('The HTMseek server does not answer. Is it still running?'); });
 
-/** GET JSON. With {keep: true} the answer is kept until refresh(). */
+/** GET JSON of the collection: get('/api/names'). With {keep: true} the answer is kept until refresh(). */
 export function get(url, { keep = false, signal } = {}) {
   if (keep && kept.has(url)) return kept.get(url);
-  const asked = fetch(url, { signal })
+  const asked = fetch(scoped(url), { signal })
     .catch(error => { throw error.name === 'AbortError' ? error : new Error('The HTMseek server does not answer. Is it still running?'); })
     .then(answer);
   if (keep) { kept.set(url, asked); asked.catch(() => kept.delete(url)); }
