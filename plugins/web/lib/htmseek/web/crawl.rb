@@ -1,0 +1,60 @@
+# frozen_string_literal: true
+
+module Htmseek
+  module Web
+    # Finds the pages of a site by following its links from the starting address,
+    # the nearest first. Each page has to be read for that, so its document comes along
+    class Crawl
+      # @param site [Site]
+      # @param depth [Integer] links away from the start
+      # @param least [Integer] letters that a page must have
+      def initialize(site, depth:, least:)
+        @site  = site
+        @trail = Trail.new(site.start, depth)
+        @finds = Finds.new(least)
+      end
+
+      # @return [Hash{String => StandardError}] pages that could not be read, and why
+      def failures = @finds.failures
+
+      # @param most [Integer] pages to ask for
+      # @return [Htmseek::Listing]
+      # @raise [Htmseek::Unavailable] when the starting address cannot be read
+      def listing(most:)
+        most.times do
+          address, distance = @trail.next
+          break unless address
+
+          visit(address, distance)
+        end
+        @finds.listing(@trail.walked?)
+      end
+
+      private
+
+      # One page may be odd in ways that nobody thought of. That is no reason to lose the others
+      def visit(address, distance)
+        page = @site.page(address)
+        arrive(address, page)
+        @trail.add(readable([ page.other ].compact), distance)
+        @trail.add(readable(page.links), distance + 1)
+      rescue Unavailable
+        raise
+      rescue StandardError => e
+        raise Unavailable, e.message if address == @site.start
+
+        @finds.miss(address, e)
+      end
+
+      # @param address [String] what was asked for. The page may have come from another one
+      def arrive(address, page)
+        found = page.address
+        @finds.miss(address, Unsure.new("#{address} leads to #{found} for now")) unless page.lasting?
+        @finds.keep(page) if found == address || !@trail.seen?(found)
+        @trail.see(found)
+      end
+
+      def readable(addresses) = addresses.select { @site.page?(it) }
+    end
+  end
+end
