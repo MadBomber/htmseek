@@ -1,7 +1,7 @@
 # Glossary
 
 Article
-:   The title and abstract of one PubMed record.
+:   One document of a collection. From PubMed: the title and abstract of a record.
 
 Caretaker
 :   One of six robot teams that propose how to tidy the memory. See [Memory](../managing/memory.md).
@@ -58,7 +58,7 @@ Tag
 :   A subject label: a MeSH heading, or one made up by a model.
 
 Source
-:   A place a collection is filled from: a PubMed search that is read on a schedule.
+:   A place a collection is filled from, read on a schedule, such as a PubMed search.
 
 Topic
 :   A group of articles that belong together, worked out by HTMseek.
