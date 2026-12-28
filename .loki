@@ -2,3 +2,8 @@
 # PubMed Atlas tasks. Run `asgard help`.
 
 import_up "repo_dev.loki"
+
+class Tasks
+  # The structural gates (Flog, Flay, Reek, Fasterer) read the Rails part too
+  @@quality_dirs = %w[app lib].freeze
+end

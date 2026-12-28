@@ -19,5 +19,5 @@ stimulat = "stimulat"
 memor = "memor"
 # regist(ry, ered, ration) in lib/atlas/crew/evidence.rb
 regist = "regist"
-# "HSA", Homo sapiens chromosome (HSA21), in lib/atlas/crew/text.rb
+# "HSA", Homo sapiens chromosome (HSA21), in lib/atlas/crew/numbers.rb
 hsa = "hsa"
