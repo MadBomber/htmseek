@@ -13,7 +13,7 @@ Collections of medical texts have this picture. Those of other domains begin wit
 - The **waist** is the same date for all pairs. Articles above it are older, those below are newer. Long below the waist means a young topic.
 - The **spots** show the probe, explained next.
 
-Click a pair to light up its articles and open the topic. Click a band to open the article.
+Click a pair to light up its articles and open the topic. ++esc++ closes the topic, and once more puts the light out. Click a band to open the article.
 
 ## The probe
 

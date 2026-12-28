@@ -1,0 +1,70 @@
+// What the search page says of a query and of an answer
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+class Element extends EventTarget {
+  children = []; style = { setProperty() {} }; dataset = {};
+  append(...all) { this.children.push(...all); }
+  replaceChildren(...all) { this.children = all; }
+  remove() {} setAttribute() {}
+}
+const told = { facets: [{ key: 'room', label: 'Room' }], wording: { documents: 'garden notes' } };
+globalThis.location = { hash: '#/search/results' };
+globalThis.Node = Element;
+globalThis.document = {
+  getElementById: id => id === 'htmseek' ? { textContent: JSON.stringify(told) } : null, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [],
+  createElement: () => new Element(), createElementNS: () => new Element(), body: new Element(), documentElement: { dataset: {} },
+};
+const { read } = await import('../../public/js/query.js');
+const { called, chips, names, span, steps } = await import('../../public/js/search/trail.js');
+const { howMany, remarks } = await import('../../public/js/views/search.js');
+const { add } = await import('../../public/js/components/extensions.js');
+
+const query = read('q=deep+shade&f=facet.room.hall&f=term..beds%3Anorth-side&f=only..3-4&y=2001-2005&m=1');
+const answer = { total: 57, exact: true, of: 4710, unknown: [], meaning: { trouble: null }, limits: { listed: 1000 },
+  counts: { facets: [{ label: 'Room', values: [{ text: 'Great hall', filter: 'facet.room.hall', on: true }, { text: 'Attic', filter: 'facet.room.attic', on: false }] }],
+    terms: [{ label: 'Beds', values: [{ text: 'North side', filter: 'term..beds:north-side', on: true }] }] } };
+
+test('every step of the trail is said, and takes itself away', () => {
+  const said = steps(query);
+  assert.deepEqual(said.map(step => step.text), ['“deep shade”', 'Room: hall', 'North side', 'Only 2 documents', '2001 to 2005', 'With what is close in meaning']);
+  assert.equal(said[1].without.toString(), 'q=deep+shade&f=term..beds%3Anorth-side&f=only..3-4&y=2001-2005&m=1');
+  assert.equal(said[0].without.meaning, false);
+  assert.deepEqual(steps(read('')), []);
+});
+
+test('an answer has better names, and they stay while the next is on its way', () => {
+  assert.deepEqual(names(answer), { 'facet.room.hall': 'Room: Great hall', 'term..beds:north-side': 'North side' });
+  const texts = given => chips(query, given, {}).slice(0, 2).map(chip => chip.children[0]);
+  assert.deepEqual(texts(answer), ['“deep shade”', 'Room: Great hall']);
+  assert.deepEqual(texts(null), ['“deep shade”', 'Room: Great hall']);
+});
+
+test('filters without an answer', () => {
+  assert.deepEqual(['facet.wall.a.b', 'name.plant.fern', 'like..7', 'only..7'].map(filter => called(filter)), ['Wall: a.b', 'fern', 'Like one document', 'Only one document']);
+  assert.deepEqual([[2001, 2001], [null, 2001], [2001, null]].map(span), ['2001', 'Until 2001', 'Since 2001']);
+});
+
+test('how many there are, and what has to be said of it', () => {
+  const words = parts => parts.map(part => part.children?.[0] ?? part).join('');
+  assert.equal(words(howMany(answer)), '57 of 4,710 garden notes');
+  assert.equal(words(howMany({ ...answer, exact: false })), '57 or more of 4,710 garden notes');
+  assert.deepEqual(remarks(answer), []);
+  assert.deepEqual(remarks(null), []);
+  assert.match(remarks({ ...answer, total: 4212 })[0], /first 1,000/);
+  assert.match(remarks({ ...answer, unknown: ['facet.x.y'] })[0], /not known/);
+});
+
+test('a view that can be told is told, and another is mounted again', async () => {
+  globalThis.seen = [];
+  const script = more => `data:text/javascript,${encodeURIComponent(`export const mount = (el, c) => { seen.push(['mount', c.query.words]); }; export const unmount = () => seen.push(['unmount']); ${more}`)}`;
+  const given = words => ({ query: read(`q=${words}`), answer: null });
+  for (const more of ['export const update = (el, c) => { seen.push(["update", c.query.words]); };', '']) {
+    const view = add({ title: 'A', script: script(more) }, new Element(), null, given('a'));
+    await view.ready;
+    view.update(null, given('b'));
+    await view.ready; await new Promise(done => setTimeout(done, 5));
+    view.leave();
+  }
+  assert.deepEqual(globalThis.seen, [['mount', 'a'], ['update', 'b'], ['unmount'], ['mount', 'a'], ['unmount'], ['mount', 'b'], ['unmount']]);
+});

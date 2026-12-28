@@ -1,0 +1,45 @@
+.view-search { container-type: inline-size; min-height: 100%; }
+.view-search .search { display: grid; grid-template-columns: 290px minmax(0, 1fr); min-height: 100%; }
+.view-search .main { min-width: 0; padding: var(--s5) var(--s5) var(--s8); }
+.view-search h3 { margin-bottom: 6px; }
+
+/* what narrows */
+.view-search .side { padding: var(--s5) var(--s4) var(--s7); border-right: 1px solid var(--line); background: color-mix(in oklab, var(--panel) 55%, var(--field)); }
+.view-search .side section { margin-bottom: var(--s5); }
+.view-search .value { display: flex; justify-content: space-between; gap: var(--s3); width: 100%; min-height: 28px; padding: 3px 8px; background: none; border: 0; border-radius: 4px; text-align: left; overflow-wrap: anywhere; }
+.view-search .value:hover { background: var(--hover); } .view-search .value .num { color: var(--ink-2); }
+.view-search .value[aria-pressed=true] { background: color-mix(in oklab, var(--document) 22%, var(--field)); font-weight: 560; }
+.view-search .side .more { padding: 0 8px; color: var(--ink-2); }
+.view-search .span { display: flex; gap: 6px; margin-top: 6px; } .view-search .span .field { flex: 1; min-width: 0; width: 0; }
+
+.view-search .words { display: flex; gap: var(--s2); max-width: 900px; } .view-search .words .field { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; font-size: 17px; background: var(--panel); }
+.view-search .words .btn { min-width: 96px; justify-content: center; }
+.view-search .trail { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 32px; margin: var(--s3) 0 var(--s2); }
+.view-search .chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 3px 4px 3px 12px; border: 1px solid var(--document); border-radius: 99px; background: color-mix(in oklab, var(--document) 16%, var(--field)); overflow-wrap: anywhere; }
+.view-search .chip button { min-width: 24px; min-height: 24px; padding: 0; background: none; border: 0; border-radius: 99px; line-height: 1; } .view-search .chip button:hover { background: var(--hover); }
+.view-search .total { min-height: 32px; color: var(--ink-2); } .view-search .total b { color: var(--ink); font-size: 22px; font-weight: 620; font-stretch: 110%; }
+.view-search .said { color: var(--ink-2); max-width: 80ch; } .view-search .said:empty { display: none; }
+.view-search .sug { padding: 2px 10px; background: none; border: 1px solid var(--line-strong); border-radius: 99px; font-size: 13px; } .view-search .sug:hover { background: var(--hover); } .view-search .sug .num { margin-left: 6px; color: var(--ink-2); }
+.view-search .examples, .view-search .further, .view-search .marks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .view-search .examples { margin-top: var(--s2); color: var(--ink-2); }
+
+.view-search .tabs { display: flex; gap: 4px; margin: var(--s4) 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.view-search .tabs a { padding: 8px 14px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--ink-2); text-decoration: none; white-space: nowrap; } .view-search .tabs a:hover { color: var(--ink); }
+.view-search .tabs a[aria-current] { color: var(--ink); border-color: var(--document); font-weight: 600; } .view-search .tabs a:focus-visible { outline-offset: -2px; }
+
+/* the results */
+.view-search .sorts { display: flex; flex-wrap: wrap; gap: var(--s4); margin-top: var(--s2); font-size: 13px; } .view-search .sorts a[aria-current] { color: var(--ink); text-decoration: none; font-weight: 560; }
+.view-search .hit { padding: 14px 0; border-bottom: 1px solid var(--line); } .view-search .hit h3 { margin: 0; font-size: 16px; } .view-search .hit h3 a { text-decoration: none; } .view-search .hit h3 a:hover { text-decoration: underline; }
+.view-search .about { margin: 2px 0 4px; font-size: 13px; color: var(--ink-2); } .view-search .passage { max-width: 80ch; white-space: pre-line; overflow-wrap: anywhere; } .view-search .marks { margin-top: 8px; }
+.view-search .passage mark { padding: 0 2px; border-radius: 2px; background: color-mix(in oklab, var(--document) 30%, var(--field)); color: var(--ink); }
+.view-search .pages { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s4); }
+.view-search .close { margin-top: var(--s7); } .view-search .close header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
+.view-search .foot { margin-top: var(--s6); font-size: 13px; }
+
+/* an answer is on its way: what is chosen stays, what was counted fades */
+.view-search .num, .view-search .tab { transition: opacity .15s; }
+.view-search[data-waiting] .value .num, .view-search[data-waiting] .total, .view-search[data-waiting] .tab { opacity: .45; }
+
+@container (max-width: 760px) {
+  .view-search .search { grid-template-columns: minmax(0, 1fr); } .view-search .main { padding: var(--s4); }
+  .view-search .side { order: 1; border: 0; border-top: 1px solid var(--line); }
+}

@@ -1,6 +1,30 @@
 # Search
 
-One question, looked up in three ways side by side.
+Type words, or narrow all articles down without any. Both at once works too.
+
+## Narrowing it down
+
+The column on the left counts what the articles found are about: their years, what their sources say of them, the headings they are filed under, and the names in their text. **The number beside a line is how many are left when you click it.** Click it again to take it back. **More** shows the lines that did not fit.
+
+Above the results is everything that narrows the search, in the order you added it. The × takes one step away, **Start over** all of them. The browser's Back button undoes the last step.
+
+Two values of the same list, such as two headings, mean articles that have both. Two values of something an article has only one of mean either.
+
+The address holds the whole search. Copy it to share it or to keep it.
+
+## The results
+
+The best come first, and without words the newest. The passage shows where your words are. The small buttons below it are names and headings of that article; each narrows the search. **Narrow further** suggests what would divide a long list well.
+
+At most 1,000 articles are listed, however many there are. The counts are of all of them.
+
+## Close in meaning
+
+Below the results are up to ten articles that say something similar without having your words. A model on your computer looks for them, so they come a moment later. **Take them in** makes them part of the search. A setting switches this off.
+
+## Compare what each way to search finds
+
+The link at the foot of the page leads to an older view that looks one question up in three ways side by side.
 
 ![One question, three searches](../images/search.webp)
 
@@ -14,9 +38,9 @@ Words and meaning come at once. *Both together* takes some seconds more, because
 
 Lines join the same memory in two columns, so you see where the searches agree. Results are articles (blue dot) and single propositions (grey dot). Click one to open it.
 
-**Light up** lights the articles found in every view; **See them in the graph** also goes there.
+**Only these**, when there are up to 100 articles, opens the search with just them.
 
-## Narrowing it down
+### Its filters
 
 Look in
 :   Everything, articles only, or propositions only. Propositions give short, single facts.
@@ -36,7 +60,7 @@ A changed filter searches again at once.
 
 ## By author or institution
 
-Press **Author or institution** above the search field and type a name or a place of work: `Ptomey`, `Espinosa JM`, `Crnic`, `University of Kansas`. Capital letters and accents don't matter.
+Press **Author or institution** in the column on the left, below the counts, and type a name or a place of work: `Ptomey`, `Espinosa JM`, `Crnic`, `University of Kansas`. Capital letters and accents don't matter.
 
 You get the **articles**, and the **interests**: the topics, named things and headings those articles have and others seldom do. For an institution you also see its authors. When several authors fit, choose one in the list on the left.
 
@@ -63,3 +87,4 @@ A long document is kept in several parts. It comes once, at the place of its bes
 - Nothing at all: a filter is too narrow.
 
 Without an account you can search 20 times in five minutes, unless the [settings](../running/settings.md) say otherwise.
+

@@ -1,13 +1,15 @@
-// Search: one question, HTM's three ways to look, side by side. Words are on
+// Compare: one question, HTM's three ways to look, side by side. It was the search view, and goes
+// in step 4.7. Words are on
 // the left, meaning on the right, and the hybrid search that joins them is
 // between, so the lines run towards what they become.
 import { get, events, manifest } from '../api.js';
-import { focus, select, state } from '../bus.js';
+import { select, state } from '../bus.js';
 import { h, s, mark, count, day, plural, typeName } from '../ui.js';
+import { onlyThese } from '../drawer/parts.js';
 import { sole } from '../vocabularies.js';
 import { hints, mount as mountPanel, switcher } from '../search/panels.js';
 
-export const title = 'Search';
+export const title = 'Compare searches';
 
 // In the order they stand on the page
 const COLUMNS = {
@@ -39,7 +41,7 @@ export async function mount(root, ctx) {
   const board = h('div.board'), plan = h('div.plan', { 'aria-live': 'polite' });
   const form = searchForm(asked, ask);
   let stop = null, wires = null;
-  root.append(h('div.page', h('header', h('h1', 'Search'), h('p', 'One question to the memory (HTM), looked up by words, by meaning, and by both together.')), switcher(null, () => form.input.value.trim()) ?? '', form.element, plan, board));
+  root.append(h('div.page', h('header', h('h1', 'Compare searches'), h('p', 'One question to the memory (HTM), looked up by words, by meaning, and by both together.')), switcher(null, () => form.input.value.trim()) ?? '', form.element, plan, board));
   ctx.after(() => { stop?.abort(); wires?.stop(); });
   ctx.on('selection', () => markSelected(board));
   get('/api/search/choices', { keep: true }).then(form.offer, () => {});
@@ -84,7 +86,7 @@ export async function mount(root, ctx) {
   }
 }
 
-const address = request => `#/search?${new URLSearchParams(Object.entries(request).filter(([, value]) => value))}`;
+const address = request => `#/compare?${new URLSearchParams(Object.entries(request).filter(([, value]) => value))}`;
 
 // ── the question ──
 function searchForm(asked, ask) {
@@ -159,7 +161,6 @@ function showPlan(el, { plan, columns: got, hints: known }) {
   const all = Object.values(got).flatMap(column => column.found), articles = [...new Set(all.map(one => one.article_id))];
   const both = got.fulltext && got.vector && !got.fulltext.error && !got.vector.error ? got.fulltext.found.filter(one => got.vector.found.some(other => keyOf(other) === keyOf(one))).length : null;
   const span = plan.from && `${day(plan.from)} to ${day(plan.to)}`;
-  const label = `search “${plan.query}”`;
   el.replaceChildren(
     h('p', known.map(({ href, text }) => [h('a', { href }, text), '. ']), span && [plan.searched !== plan.query ? ['HTM searched for ', h('strong', plan.searched), ' from '] : 'From ', h('strong', span), '. '],
       plan.unknown_entity && [h('strong', `No entity here is called “${plan.unknown_entity}”`), ', so nothing can match. '],
@@ -167,8 +168,7 @@ function showPlan(el, { plan, columns: got, hints: known }) {
       plan.narrowed && 'HTM has no filter for tags, so the first 100 are read and those outside the branch are left out. ',
       plan.relevance && 'With a preferred branch HTM orders by relevance (meaning, tags, age and use). The hybrid search then starts from the same memories as meaning and joins nothing.'),
     h('div.do', articles.length > 0 && [
-      h('button.btn', { type: 'button', onclick: () => focus(articles, label) }, mark('article'), `Light up ${plural(articles.length, 'article')}`),
-      h('a.btn', { href: '#/graph?focus=1', onclick: () => { select(null); focus(articles, label); } }, 'See them in the graph')],
+      onlyThese(articles)],
       h('details.call', h('summary', 'As Ruby code'), h('code.mono', plan.call))));
 }
 

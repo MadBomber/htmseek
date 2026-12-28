@@ -1,6 +1,5 @@
 // The memory's life so far: when it was filled, what was asked, what comes back.
 import { get } from '../api.js';
-import { state, focus } from '../bus.js';
 import { draw } from '../charts.js';
 import { h, KINDS, loading, thing, count, plural } from '../ui.js';
 
@@ -15,11 +14,6 @@ export async function life(root, ctx) {
   const answer = await loading(root, get('/api/memory/life', { signal: ctx.signal }), () => life(root, ctx));
   const chart = h('div.lanes');
   root.replaceChildren(chart, h('div.asked', recalls(answer), h('div', heat(answer.heat), returned(answer))));
-  const light = () => { // what found none of the lit articles goes dark
-    for (const asked of root.querySelectorAll('.recalls li')) asked.classList.toggle('dark', Boolean(state.focus) && !asked.dataset.articles.split(' ').some(id => state.focus.ids.has(Number(id))));
-  };
-  ctx.on('focus', light);
-  light();
   await timeline(chart, answer.timeline, ctx);
 }
 
@@ -72,9 +66,8 @@ async function timeline(el, { bin, stretches, lanes }, ctx) {
 
 function recalls({ total, recalls: all }) {
   if (!total) return h('section', h('h3', 'What was asked'), h('div.empty', h('p', 'Nothing yet. Each search and each question you put to the memory is listed here.'), h('a.btn', { href: '#/search' }, 'Search the memory')));
-  const list = h('ol.recalls', all.map(recall => h('li', { 'data-articles': recall.articles.join(' ') },
-    h('div.asked-for', h('a', { href: `#/search?q=${encodeURIComponent(recall.query)}` }, recall.query),
-      recall.articles.length ? h('button.btn.bare', { type: 'button', title: 'Light these articles up in every view', onclick: () => focus(recall.articles, `found by “${recall.query}”`) }, `Light up ${plural(recall.articles.length, 'article')}`) : null),
+  const list = h('ol.recalls', all.map(recall => h('li',
+    h('div.asked-for', h('a', { href: `#/search?q=${encodeURIComponent(recall.query)}` }, recall.query)),
     h('p.quiet', `${recall.robot || 'A robot'} searched ${STRATEGIES[recall.strategy] || recall.strategy}, ${when(recall.at)}, and got ${plural(recall.count, 'memory', 'memories')}.`),
     recall.found.length ? h('p.first', thing(recall.found[0].kind, recall.found[0].id, recall.found[0].name)) : null)));
   return h('section', h('h3', 'What was asked'), list);
