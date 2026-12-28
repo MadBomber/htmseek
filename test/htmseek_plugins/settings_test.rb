@@ -3,6 +3,8 @@
 require_relative "plugin_helper"
 
 class SettingTest < Minitest::Test
+  include PluginFixtures
+
   Invalid = Htmseek::Settings::Invalid
 
   def setting(type, default, **) = Htmseek::Setting.new(key: "it", type:, default:, **)
@@ -44,6 +46,19 @@ class SettingTest < Minitest::Test
   def test_a_setting_is_in_use_unless_it_says_not
     assert_equal [ true, false ], [ setting("integer", 1), setting("integer", 1, wired: false) ].map(&:wired)
     assert_equal [ "it has a wired that is neither true nor false" ], setting("integer", 1, wired: "no").problems
+  end
+
+  def test_a_setting_may_have_a_title
+    assert_equal [ nil, "Pages at most" ], [ setting("integer", 1), setting("integer", 1, title: "Pages at most") ].map(&:title)
+    [ "", " ", 5 ].each { assert_equal [ "it has a title that is no text" ], setting("integer", 1, title: it).problems, it.inspect }
+    file_with("section: a\ntitle: A\ngroup: Core\nkeys: { x: { type: integer, default: 1, title: Most } }\n") { assert_equal "Most", Htmseek::Section.load(it).setting("x").title }
+  end
+
+  # Step 6.2 wires it
+  def test_the_intranet_is_closed_and_nothing_reads_that_yet
+    setting = Htmseek::Section.load(Htmseek::Core::SETTINGS).setting("allow_intranet")
+
+    assert_equal [ "boolean", false, false, false ], setting.to_h.values_at(:type, :default, :per_source, :wired)
   end
 
   def test_a_definition_that_does_not_hold_together

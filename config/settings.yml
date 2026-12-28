@@ -146,6 +146,11 @@ keys:
     min: 5
     max: 200
     help: Jobs listed at once on the Jobs page.
+  allow_intranet:
+    type: boolean
+    default: false
+    wired: false
+    help: Whether sources may read addresses of the network that this server is in, such as an intranet.
   default_theme:
     type: string
     default: dark
