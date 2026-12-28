@@ -97,7 +97,16 @@ module Atlas
           found   = library.kept(query)
           run.earlier!(found)
           run.collect(library.memories(found.flat_map(&:memory_ids).uniq), weight: 0.3)
-          found.empty? ? "No answer that was kept is about this." : "Found #{Text.plural(found.size, 'kept answer')}: #{found.map(&:question).join(' / ')}"
+          told(found)
+        end
+
+        private
+
+        # @param found [Array<Earlier>]
+        def told(found)
+          return "No answer that was kept is about this." if found.empty?
+
+          "Found #{Text.plural(found.size, 'kept answer')}: #{found.map(&:question).join(' / ')}"
         end
       end
 
@@ -143,20 +152,12 @@ module Atlas
           run.collect(found.filter_map { it[:evidence] }, weight: 0.8)
           # A list to answer from; where the question is about numbers, the analyst draws the one chart
           draw(about, type) unless run.plan[:chart]
-          halt "Found #{found.size} #{kind} in articles about #{about}: #{first_of(found)}."
+          halt "Found #{found.size} #{kind} in articles about #{about}: #{Text.some(found.map { it[:entity].name }, 5)}."
         end
 
         private
 
         def draw(about, type) = run.draw { |number| Chart.build(run.data, shows: "entities", about:, type:, number:, by: "cataloguer") }
-
-        # @param found [Array<Hash>] see Library#entities
-        # @return [String] the names of five, and how many more there are
-        def first_of(found)
-          shown = found.first(5)
-          more  = found.size - shown.size
-          "#{shown.map { it[:entity].name }.join(', ')}#{" and #{more} more" if more.positive?}"
-        end
       end
 
       # The analyst's. The model says what to count; Chart counts.

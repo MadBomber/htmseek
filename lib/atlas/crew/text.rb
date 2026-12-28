@@ -89,6 +89,13 @@ module Atlas
 
       def shorten(text, max) = text.length > max ? "#{text[0, max - 1].rstrip}…" : text
       def list(items) = items.size < 2 ? items.join : "#{items[..-2].join(', ')} and #{items.last}"
+
+      # @return [String] the first +most+ of some names, and how many more there are
+      def some(names, most)
+        more = names.size - most
+        "#{names.first(most).join(', ')}#{" and #{more} more" if more.positive?}"
+      end
+
       def plural(number, one, many = "#{one}s") = "#{number} #{number == 1 ? one : many}"
     end
   end
