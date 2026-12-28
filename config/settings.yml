@@ -72,7 +72,6 @@ keys:
     max: 100000
     help: Characters up to which a document is kept in one piece. A longer one is cut. Applies to what is stored from then on.
   import_tries:
-    wired: false
     type: integer
     default: 3
     min: 1
@@ -99,21 +98,18 @@ keys:
     restart: true
     help: Jobs that analyse documents at once. One keeps the models free for questions.
   readings_shown:
-    wired: false
     type: integer
     default: 15
     min: 1
     max: 200
     help: Readings listed on the page of a source.
   failures_shown:
-    wired: false
     type: integer
     default: 50
     min: 1
     max: 500
     help: Documents that failed, listed on the page of a source.
   latest_documents_shown:
-    wired: false
     type: integer
     default: 6
     min: 0

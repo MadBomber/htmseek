@@ -43,6 +43,8 @@ bin/rails htmseek:database   # brings the memory's tables up to date and adds th
 bin/rails htmseek:adopt      # feeds and articles become the collection "Down syndrome research"
 ```
 
+If you did this with an earlier version, run both commands once more, before the jobs are started: `adopt` puts right what that version left otherwise, and says what. It takes nothing over twice.
+
 `htmseek:adopt` only reads the SQLite file and can be run again: what is there already is left alone. It says how many it took over, and names the articles that share a memory or have none any more.
 
 ### MeSH headings
@@ -57,10 +59,11 @@ HTM_DATABASE__URL=postgresql://localhost/htmseek_development \
 
 ## How the import works
 
-1. Every minute `TickJob` looks which sources are due. `CheckFeedJob` reads the source and notes the articles that are new, up to its limit. The rest come with the next reading.
-2. An article is known by its PubMed number. If the collection has it already, from any source, it is only linked to this source as well.
-3. `ImportNextArticleJob` gives one article at a time to the models: embedding, tags, propositions, entities. That takes about a minute.
-4. `TagWithMeshJob` then asks PubMed for the headings, and again every night, because PubMed adds them weeks after an article appears.
+1. Every minute `TickJob` looks which sources are due. `ReadSourceJob` has the plugin of the source list what is there. New documents are stored, up to the source's limit; the rest come with the next reading. Changed ones are fetched and compared.
+2. A document is known by its key, such as the PubMed number. If the collection has it already, from any source, it is only linked to this source as well.
+3. What becomes of a changed document (*keep a version* or *replace*) and of a deleted one (*keep* or *forget*) is a setting of each source. If more than half of a source's documents are missing at once, or all, nothing is taken for gone until a person says so on the Sources page. What a person forgot is never brought back by a source.
+4. `ImportNextDocumentJob` gives one document at a time to the models: embedding, tags, propositions, entities. That takes about a minute.
+5. `FindEnrichingJob` then looks what the enrichers of the plugins have still to do, and again every hour; an `EnrichJob` asks about one batch. PubMed adds headings weeks after an article appears, so it is asked again every day.
 
 What can go wrong:
 

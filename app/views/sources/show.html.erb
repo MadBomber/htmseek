@@ -6,10 +6,13 @@
     <div>
       <h1><%= @source.name %></h1>
       <p>Read <%= @source.interval_name %><% if @source.limit %>, at most <%= pluralize(@source.limit, "new document") %> each time<% end %>. Next: <%= next_reading(@source) %>.</p>
+      <p class="quiet">When a document changes: <%= render("policy", source: @source, key: "when_changed") %>. When one is deleted: <%= render("policy", source: @source, key: "when_deleted") %>.</p>
     </div>
     <%= render "actions", source: @source %>
-    <%= link_to "Change", edit_collection_source_path(collection, @source), class: "btn" %>
+    <% if Current.user.admin? %><%= link_to "Change", edit_collection_source_path(collection, @source), class: "btn" %><% end %>
   </header>
+
+  <% if (reading = @source.held_reading) %><%= render "held", source: @source, reading: %><% end %>
 
   <section class="panel">
     <h2><%= pluralize(@documents.size, "document") %>, the newest first</h2>
@@ -23,7 +26,7 @@
 
   <% if @failed.any? %>
     <section class="panel">
-      <header class="inline"><h2><%= pluralize(@failed.size, "document") %> failed</h2><%= button_to "Try them again", collection_source_retry_path(collection, @source), class: "btn" %></header>
+      <header class="inline"><h2><%= pluralize(@documents.count(&:failed?), "document") %> failed</h2><%= button_to "Try them again", collection_source_retry_path(collection, @source), class: "btn" %></header>
       <table class="data"><thead><tr><th>Document</th><th>What went wrong</th></tr></thead><tbody>
         <% @failed.each do |document| %><tr><td><%= link_to document.title, document.web_address, target: "_blank", rel: "noopener" %></td><td><%= document.error %></td></tr><% end %>
       </tbody></table>

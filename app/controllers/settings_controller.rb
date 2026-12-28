@@ -1,6 +1,8 @@
 # The settings of the application and its plugins, a section to a page. For administrators.
 # What a section has that is no longer installed stays in the table and is not shown.
 class SettingsController < ApplicationController
+  include ForAdministrators
+
   before_action :require_administrator
   before_action :set_section
 
@@ -29,10 +31,6 @@ class SettingsController < ApplicationController
   end
 
   private
-    def require_administrator
-      render "forbidden", status: :forbidden unless Current.user.admin?
-    end
-
     def set_section
       @sections = Htmseek.registry.settings
       name      = params[:section]

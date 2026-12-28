@@ -18,5 +18,6 @@
     <% end %>
   </div>
   <% if setting %><p class="quiet" id="limit-help"><%= setting.help %></p><% end %>
+  <%= render "settings/overrides", source: %>
   <div class="row"><%= form.submit source.new? ? "Add and read it" : "Save", class: "btn primary" %><%= link_to "Cancel", source.new? ? collection_sources_path(collection) : [ collection, source ], class: "btn bare" %></div>
 <% end %>

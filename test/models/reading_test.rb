@@ -78,10 +78,10 @@ class ReadingTest < ActiveSupport::TestCase
     assert_raises(Htmseek::Unavailable) { fetch_all(make_source, a: Htmseek::Unavailable.new("away")) }
   end
 
-  test "documents with another stamp are counted" do
+  test "documents with another stamp and another text are counted" do
     source = make_source
     take(source, 1, 2)
-    entries = %w[1 2].map { |key| Htmseek::Entry.new(key:, stamp: key) }
+    entries = %w[1 2].map { |key| Htmseek::Entry.new(key:, stamp: key, document: Htmseek::Document.new(title: "New #{key}", text: "Other.")) }
 
     assert_equal 1, source.add_reading({}).take(Htmseek::Listing.new(entries:, complete: true)).changed
   end
@@ -100,5 +100,29 @@ class ReadingTest < ActiveSupport::TestCase
 
     assert_equal [ "failed", "Interrupted by a restart" ], running.refresh.then { [ it.state, it.error ] }
     assert_predicate queued.refresh, :queued?
+  end
+
+  test "a reading is begun once, and not when it was given up" do
+    reading, given_up = make_source.then { [ it.add_reading({}), it.add_reading(created_at: 2.hours.ago) ] }
+    Reading.release_lost
+
+    assert_equal [ true, false, false ], [ reading.start, reading.start, given_up.start ]
+    assert_equal %w[running failed], [ reading, given_up ].map { it.refresh.state }
+  end
+
+  test "while one reading goes on no other of the source begins" do
+    one, two = make_source.then { [ it.add_reading({}), it.add_reading({}) ] }
+    one.start
+
+    assert_not two.start
+    assert_equal [ "failed", "Another reading of this source was going on" ], two.refresh.then { [ it.state, it.error ] }
+    assert make_source("b").add_reading({}).start
+  end
+
+  test "a reading whose source was removed is not begun" do
+    reading = make_source.add_reading({})
+    HTM.db[:htmseek_sources].where(id: reading.source_id).delete
+
+    assert_not reading.start
   end
 end

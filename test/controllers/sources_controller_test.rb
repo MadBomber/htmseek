@@ -1,7 +1,9 @@
 require "test_helper"
+require "support/shelves"
 
 class SourcesControllerTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
+  include Shelves
 
   URL = "https://pubmed.ncbi.nlm.nih.gov/rss/search/abc/?limit=100"
 
@@ -15,7 +17,7 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a new source is read at once" do
-    assert_enqueued_with(job: CheckFeedJob) { add }
+    assert_enqueued_with(job: ReadSourceJob) { add }
     follow_redirect!
     assert_select "h1", "Naps"
     assert_select "td", /Waits to be read/
@@ -106,12 +108,126 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
     end
     get collection_sources_path(@collection)
     assert_select ".bad", "plugin not installed"
-    assert_no_enqueued_jobs(only: CheckFeedJob) do
+    assert_no_enqueued_jobs(only: ReadSourceJob) do
       TickJob.perform_now
       post collection_source_readings_path(@collection, source)
     end
     assert_empty source.readings_dataset.all
     delete collection_source_path(@collection, source)
     assert_empty @collection.sources_dataset.all
+  end
+
+  test "a source has a choice of its own of what becomes of documents, or goes by the settings" do
+    @source = attach_shelf
+    patch collection_source_path(@collection, @source), params: { source: { own_settings: { when_deleted: "keep", when_changed: "" } } }
+    assert_equal [ "keep", nil ], @source.refresh.overrides.to_h.values_at("when_deleted", "when_changed")
+    get collection_sources_path(@collection)
+    assert_select "td", /keep\s+set here/
+    get edit_collection_source_path(@collection, @source)
+    assert_select "select[name='source[own_settings][when_deleted]'] option[selected]", "keep"
+    patch collection_source_path(@collection, @source), params: { source: { own_settings: { when_deleted: "burn" } } }
+    assert_response :unprocessable_content
+  end
+
+  test "a held reading asks, and is decided once" do
+    @source = attach_shelf
+    put(ferns: "Shade.", hostas: "Slugs.")
+    read
+    books.clear
+    held = read
+    [ collection_sources_path(@collection), collection_source_path(@collection, @source) ].each do |path|
+      get path
+      assert_select ".notice", /2 documents of Shelf main were not listed/
+    end
+    delete collection_source_loss_path(@collection, @source), params: { reading: held.id - 1 }
+    assert_match(/newer reading/, flash[:notice])
+    delete collection_source_loss_path(@collection, @source), params: { reading: held.id }
+    assert_equal "kept", held.refresh.decision
+
+    post collection_source_loss_path(@collection, @source), params: { reading: read.id }
+    assert_equal "2 documents taken for gone.", flash[:notice]
+    assert_predicate book("ferns"), :forgotten?
+    post collection_source_loss_path(@collection, @source), params: { reading: held.id }
+    assert_match(/newer reading/, flash[:notice])
+  end
+
+  test "each enricher is shown with what it covers and why it runs, and can be asked again" do
+    garden  = @collection = make_collection("Beds", domain: "garden")
+    @source = attach_shelf
+    put(ferns: "Shade.")
+    read
+    get collection_sources_path(garden)
+    assert_select "#enricher-watering", /0 of 1 document, 1 waiting.*Runs here because/m
+    assert_enqueued_with(job: FindEnrichingJob) { patch collection_enricher_path(garden, "watering") }
+    patch collection_enricher_path(garden, "nothing")
+    assert_response :not_found
+  end
+
+  test "where no enricher runs the page says so" do
+    Htmseek::Enriching.stub(:all, []) { get collection_sources_path(@collection) }
+    assert_select "#enrichers", /None runs in this collection/
+  end
+
+  test "how much the pages list is a setting" do
+    @source = make_source
+    2.times { |n| make_document(n, state: "failed", error: "why") && @source.add_reading({}).fail_with("no") }
+    { latest_documents_shown: 0, readings_shown: 1, failures_shown: 1 }.each { |key, count| Htmseek::Settings.set("core", key.to_s, count, by: "ann@example.org") }
+    get collection_sources_path(@collection)
+    assert_select ".latest li", 0
+    get collection_source_path(@collection, @source)
+    assert_select "td.bad", 1
+    assert_select "td", { text: "why", count: 1 }
+    assert_select "h2", "2 documents failed"
+  end
+
+  # @return [Array<Array(Symbol, String)>] what only an administrator may do with the source
+  def reserved
+    own = collection_source_path(@collection, @source)
+    [ [ :get, new_collection_source_path(@collection) ], [ :post, collection_sources_path(@collection) ], [ :get, "#{own}/edit" ], [ :patch, own ], [ :delete, own ],
+      [ :post, "#{own}/loss" ], [ :delete, "#{own}/loss" ] ]
+  end
+
+  def sign_in_as_somebody
+    delete session_path
+    User.create!(email_address: "other@example.org", password: "long enough", admin: false)
+    post session_path, params: { email_address: "other@example.org", password: "long enough" }
+  end
+
+  test "who is no administrator reads, pauses and goes on, but changes no source" do
+    @source = attach_shelf
+    put(ferns: "Shade.", hostas: "Slugs.")
+    read
+    books.clear
+    held = read
+    sign_in_as_somebody
+    reserved.each do |verb, path|
+      process verb, path, params: { reading: held.id, source: { name: "Mine" } }
+      assert_response :forbidden, "#{verb} #{path}"
+      assert_select ".empty h2", "For administrators"
+    end
+    assert_equal [ "Shelf main", nil, 1 ], [ @source.refresh.name, held.refresh.decision, @collection.sources_dataset.count ]
+
+    [ collection_sources_path(@collection), collection_source_path(@collection, @source) ].each do |path|
+      get path
+      assert_response :success
+      assert_select "a[href$='/new'], a[href$='/edit'], form[action$='/loss']", 0
+      assert_select ".notice", /An administrator can say/
+    end
+    post collection_source_pause_path(@collection, @source)
+    assert_predicate @source.refresh, :paused?
+    delete collection_source_pause_path(@collection, @source)
+    assert_not @source.refresh.paused?
+    assert_enqueued_with(job: ReadSourceJob) { post collection_source_readings_path(@collection, @source) }
+  end
+
+  test "a visitor may do nothing of it" do
+    @source = attach_shelf
+    delete session_path
+    own = collection_source_path(@collection, @source)
+    [ *reserved, [ :get, own ], [ :post, "#{own}/readings" ], [ :post, "#{own}/pause" ], [ :delete, "#{own}/pause" ] ].each do |verb, path|
+      process verb, path
+      assert_redirected_to new_session_path, "#{verb} #{path}"
+    end
+    assert_empty @source.readings_dataset.all
   end
 end

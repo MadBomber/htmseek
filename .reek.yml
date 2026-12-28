@@ -120,7 +120,10 @@ detectors:
   FeatureEnvy:
     exclude:
       # A job is about the record it is given: it notes on the document what went wrong
-      - "ImportNextArticleJob#settle"
+      - "ImportNextDocumentJob#settle"
       # A page and a row are Hashes, which have no methods of their own
       - "Htmseek::Crew::Office#let_go"
       - "Htmseek::Health::Notes#note"
+      # ── step 2.3: reading and enriching ──
+      # The store does with a document what it is told to: it only sees to the lock and the order
+      - "Htmseek::Memory::Revising#revise"

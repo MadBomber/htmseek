@@ -40,12 +40,15 @@ module Htmseek
       # What Dataset, the drawer and the searches read of an article until step
       # 2.4 has them read the document
       def legacy
-        { "source" => @document.kind, "title" => @document.title, "url" => @document.address, "authors" => @document.people.map { it["name"] } }.compact
+        people = @document.people
+        places = people.to_h { it.values_at("name", "places") }.reject { |_, own| own.blank? }
+        { "source" => @document.kind, "title" => @document.title, "url" => @document.address, "authors" => people.map { it["name"] },
+          "affiliations" => places.presence }.compact
       end
 
       # @return [Array<String>] the tags of the document's terms, of vocabularies that HTM has
       def tags
-        terms = @document.details["terms"].to_a.map { it.values_at("code", "vocabulary") }
+        terms = @document.terms.map { it.values_at("code", "vocabulary") }
         terms.filter_map { |code, vocabulary| HTM::TagVocabulary.heading(code, vocabulary)&.path }
       end
 

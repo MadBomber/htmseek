@@ -1,0 +1,17 @@
+<section class="panel" id="enrichers">
+  <h2>Enrichers</h2>
+  <p class="quiet">Extras that a plugin adds to documents that are in the memory.</p>
+  <% if works.empty? %><p>None runs in this collection. An enricher says which domain it needs, and is skipped elsewhere.</p><% end %>
+  <% works.each do |work| %>
+    <% about, coverage = work.about, work.coverage %>
+    <article id="enricher-<%= about.name %>">
+      <header class="inline"><h3><%= about.title %></h3><span class="num"><%= coverage.percent %>%</span><%= button_to "Ask again", collection_enricher_path(collection, about.name), method: :patch, class: "btn bare", form: { data: { turbo_confirm: "Ask about every document again?" } } %></header>
+      <div class="share" role="img" aria-label="<%= coverage %>">
+        <% { "imported" => coverage.done, "waiting" => coverage.waiting, "failed" => coverage.failed }.each do |look, count| %><% if count.positive? %><i class="<%= look %>" style="flex-grow: <%= count %>"></i><% end %><% end %>
+      </div>
+      <p><%= coverage %></p>
+      <p class="quiet"><%= about.description %>. Runs here because <%= work.reason %>.</p>
+      <% if coverage.said %><p class="bad"><%= coverage.said %></p><% end %>
+    </article>
+  <% end %>
+</section>

@@ -1,5 +1,7 @@
 # One reading of a source: what it had, what was new
 class Reading < HtmseekRecord
+  include Held
+
   many_to_one :source
 
   states :queued, :running, :finished, :failed
@@ -28,26 +30,37 @@ class Reading < HtmseekRecord
   # @return [Integer] documents it listed that the collection had already
   def present = found - added - left_over - failed
 
-  # @return [Hash{Symbol => Integer}] what is only worth a word when there is any
-  def leftovers = values.slice(:changed, :left_over, :failed).select { |_, count| count.to_i.positive? }
+  # @return [Boolean] whether there is something for the import to do
+  def brought_work? = added.positive? || changed.positive?
 
-  # Takes note of what the source lists. A document that is known already, from
-  # this source or another, is not imported again; of the rest, as many as the
-  # source allows begin to wait. That others have changed is only counted, until
-  # step 2.3 reads them again.
+  # @return [Hash{Symbol => Integer}] what is only worth a word when there is any
+  def leftovers = values.slice(:changed, :gone, :left_over, :failed).select { |_, count| count.to_i.positive? }
+
+  # Does what follows from what the source lists: what is new is stored, what has
+  # changed is read again, and what is gone is kept or forgotten, as the settings
+  # of the source say. Htmseek::Reading::Plan tells which is which.
   #
   # @param listing [Htmseek::Listing]
   # @param reader [Htmseek::Source] fetches what the listing does not bring
   # @return [self]
+  # @raise [Htmseek::Unavailable] then nothing was written
   def take(listing, reader: source.reader)
-    plan     = Htmseek::Reading::Plan.for(listing:, known: known, limit: source.limit)
-    arrivals = Arrivals.new(plan.new).fetch(reader)
+    finish(**Taking.fetch(source, listing:, known:, reader:).call)
+  end
+
+  # Lets its job go on, if it still waits for that. A source is read once at a
+  # time: what two readings find would contradict each other.
+  #
+  # @return [Boolean] false when it was given up meanwhile, or another is going on
+  def start
     db.transaction do
-      added = arrivals.store(source)
-      note(plan)
-      finish(arrivals, found: listing.entries.size - arrivals.gone, added:, changed: plan.changed.size, left_over: plan.left_over.size)
+      next false unless Source.where(id: source_id).for_update.first # it was removed
+      next false if other_running? && fail_with("Another reading of this source was going on")
+
+      started = this.where(state: "queued").update(state: "running") == 1
+      refresh
+      started
     end
-    self
   end
 
   def fail_with(message) = update(state: "failed", error: self.class.short(message), finished_at: Time.current)
@@ -55,39 +68,19 @@ class Reading < HtmseekRecord
   # @return [Array<Htmseek::Reading::Known>] the documents of the collection that the source could mean
   def known
     stamps = source.listings_dataset.select_hash(:document_id, %i[stamp gone_at])
-    documents.select_map(%i[id key forgotten_by]).map do |id, key, forgotten_by|
+    source.candidates.select_map(%i[id key forgotten_by]).map do |id, key, forgotten_by|
       stamp, gone_at = stamps[id]
       Htmseek::Reading::Known.new(key:, stamp:, listed: stamps.key?(id), gone: !gone_at.nil?, forgotten_by:)
     end
   end
 
   private
-    # @return [Sequel::Dataset]
-    def documents
-      own = source.plugin.about.key_scope == :source
-      Document.where(collection_id: source.collection_id, kind: source.kind, scope_source_id: (source.id if own))
-    end
+    def other_running? = queued? && !Reading.running.where(source_id:).exclude(id:).empty?
 
-    # The documents that are listed now. A changed one keeps the stamp it had, so
-    # that it is still taken for changed when changes are read.
-    #
-    # @param plan [Htmseek::Reading::Plan]
-    def note(plan)
-      others  = plan.changed
-      changed = others.map(&:key)
-      entries = [ *plan.new, *others, *plan.seen ]
-      stamps  = entries.to_h { [ it.key, it.stamp ] }
-      ids     = documents.where(key: stamps.keys).select_hash(:key, :id)
-      before  = source.listings_dataset.select_hash(:document_id, :stamp)
-      Listing.note(source_id, ids.to_h { |key, id| [ id, changed.include?(key) ? before[id] : stamps[key] ] })
-    end
-
-    # @param arrivals [Reading::Arrivals]
-    # @param counts [Hash]
-    def finish(arrivals, **counts)
-      now      = Time.current
-      problems = arrivals.problems
-      update(**counts, failed: problems.size, state: "finished", error: problems.first&.then { self.class.short(it) }, finished_at: now)
+    # @return [self]
+    def finish(**counts)
+      now = Time.current
       source.update(last_read_at: now)
+      update(**counts, state: "finished", finished_at: now)
     end
 end
