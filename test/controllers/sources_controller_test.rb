@@ -179,4 +179,55 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
     assert_select "td", { text: "why", count: 1 }
     assert_select "h2", "2 documents failed"
   end
+
+  # @return [Array<Array(Symbol, String)>] what only an administrator may do with the source
+  def reserved
+    own = collection_source_path(@collection, @source)
+    [ [ :get, new_collection_source_path(@collection) ], [ :post, collection_sources_path(@collection) ], [ :get, "#{own}/edit" ], [ :patch, own ], [ :delete, own ],
+      [ :post, "#{own}/loss" ], [ :delete, "#{own}/loss" ] ]
+  end
+
+  def sign_in_as_somebody
+    delete session_path
+    User.create!(email_address: "other@example.org", password: "long enough", admin: false)
+    post session_path, params: { email_address: "other@example.org", password: "long enough" }
+  end
+
+  test "who is no administrator reads, pauses and goes on, but changes no source" do
+    @source = attach_shelf
+    put(ferns: "Shade.", hostas: "Slugs.")
+    read
+    books.clear
+    held = read
+    sign_in_as_somebody
+    reserved.each do |verb, path|
+      process verb, path, params: { reading: held.id, source: { name: "Mine" } }
+      assert_response :forbidden, "#{verb} #{path}"
+      assert_select ".empty h2", "For administrators"
+    end
+    assert_equal [ "Shelf main", nil, 1 ], [ @source.refresh.name, held.refresh.decision, @collection.sources_dataset.count ]
+
+    [ collection_sources_path(@collection), collection_source_path(@collection, @source) ].each do |path|
+      get path
+      assert_response :success
+      assert_select "a[href$='/new'], a[href$='/edit'], form[action$='/loss']", 0
+      assert_select ".notice", /An administrator can say/
+    end
+    post collection_source_pause_path(@collection, @source)
+    assert_predicate @source.refresh, :paused?
+    delete collection_source_pause_path(@collection, @source)
+    assert_not @source.refresh.paused?
+    assert_enqueued_with(job: ReadSourceJob) { post collection_source_readings_path(@collection, @source) }
+  end
+
+  test "a visitor may do nothing of it" do
+    @source = attach_shelf
+    delete session_path
+    own = collection_source_path(@collection, @source)
+    [ *reserved, [ :get, own ], [ :post, "#{own}/readings" ], [ :post, "#{own}/pause" ], [ :delete, "#{own}/pause" ] ].each do |verb, path|
+      process verb, path
+      assert_redirected_to new_session_path, "#{verb} #{path}"
+    end
+    assert_empty @source.readings_dataset.all
+  end
 end

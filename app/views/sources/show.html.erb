@@ -9,7 +9,7 @@
       <p class="quiet">When a document changes: <%= render("policy", source: @source, key: "when_changed") %>. When one is deleted: <%= render("policy", source: @source, key: "when_deleted") %>.</p>
     </div>
     <%= render "actions", source: @source %>
-    <%= link_to "Change", edit_collection_source_path(collection, @source), class: "btn" %>
+    <% if Current.user.admin? %><%= link_to "Change", edit_collection_source_path(collection, @source), class: "btn" %><% end %>
   </header>
 
   <% if (reading = @source.held_reading) %><%= render "held", source: @source, reading: %><% end %>

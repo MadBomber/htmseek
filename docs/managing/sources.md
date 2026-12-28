@@ -1,6 +1,6 @@
 # Sources
 
-A source is a PubMed search that HTMseek reads on a schedule. A collection can have several; together they fill it. This page needs an [account](accounts.md).
+A source is a PubMed search that HTMseek reads on a schedule. A collection can have several; together they fill it. This page needs an [account](accounts.md). Everybody with one can read a source now, pause it and let it go on; attaching, changing and removing sources, and deciding about a reading that missed too much, is for administrators.
 
 ![The Sources page](../images/feeds.webp)
 

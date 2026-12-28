@@ -1,5 +1,9 @@
 # Says of the documents that a held reading missed whether they are gone
 class Sources::LossesController < Sources::BaseController
+  include ForAdministrators
+
+  before_action :require_administrator
+
   # They are
   def create
     decide { |reading, by| "#{helpers.pluralize(reading.confirm(by:), "document")} taken for gone." }

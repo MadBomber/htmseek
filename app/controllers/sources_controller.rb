@@ -1,9 +1,11 @@
 # The places a collection is filled from
 class SourcesController < ApplicationController
   include CollectionScoped
+  include ForAdministrators
 
   FIELDS = [ :name, :where, :every_hours, :limit, { own_settings: {} } ].freeze
 
+  before_action :require_administrator, except: %i[index show]
   before_action :set_source, only: %i[show edit update destroy]
 
   def index

@@ -1,5 +1,5 @@
 <section class="panel">
-  <header class="inline"><h2>Attached sources</h2><%= link_to "Attach a source", new_collection_source_path(collection), class: "btn primary" %></header>
+  <header class="inline"><h2>Attached sources</h2><% if Current.user.admin? %><%= link_to "Attach a source", new_collection_source_path(collection), class: "btn primary" %><% end %></header>
   <% if sources.empty? %>
     <p class="empty">No sources yet. Documents appear here once there is a place to read them from.</p>
   <% else %>
