@@ -52,6 +52,17 @@ class SettlingTest < ActiveSupport::TestCase
     assert_equal 0, settle
   end
 
+  test "a memory that has another date than its document gets that one" do
+    Document.where(id: named(:mint).id).update(date: Date.new(1971, 3, 1))
+    nodes.where(id: named(:ivies).node_id).update(metadata: Sequel.lit("metadata - 'dated'"), occurred_at: Time.new(1950, 1, 1))
+    nodes.where(id: named(:thyme).node_id).update(occurred_until: Time.new(2020, 1, 1))
+
+    assert_equal 3, settle
+    assert_equal [ Date.new(1971, 3, 1).to_time, nil ], nodes.where(id: named(:mint).node_id).get(%i[occurred_at occurred_until])
+    assert_equal [ ids(:mint), ids(:ivies, :ferns, :leeks).sort, [], [] ], %w[y=1971 y=1998 y=1950 y=2020].map { total_and_listed(@shelf, it).last.sort }
+    assert_equal 0, settle
+  end
+
   test "HTM's lock is let go after some memories each" do
     held = []
     nodes.update(metadata: Sequel.lit("metadata - 'source_ids'"))
@@ -63,12 +74,5 @@ class SettlingTest < ActiveSupport::TestCase
 
     assert_equal 4, held.size # 11 at 5 each, and the one that has to be given to its book
     assert_equal 0, settle
-  end
-
-  test "of all collections, those that were not in line are named" do
-    fill_attic
-    nodes.update(metadata: Sequel.lit("metadata - 'source_ids'"))
-
-    assert_equal({ "Garden shelf" => BOOKS.size }, Htmseek::Memory::Settling.all.slice("Garden shelf", "Attic"))
   end
 end

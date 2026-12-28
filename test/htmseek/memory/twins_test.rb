@@ -127,6 +127,20 @@ class TwinsTest < ActiveSupport::TestCase
     assert_equal %w[beds:north], tags(node_of(first))
   end
 
+  # HTM stretches the time of a memory over those that it merges into it
+  { "forgotten" => ->(test) { test.store.forget(test.first, by: "ann@example.org") },
+    "removed"   => ->(test) { test.store.discard(Document.where(id: test.first.id)) },
+    "changed"   => ->(test) { test.without_models { test.store.store(test.first, Version.receive(test.first, "Something else.")) } },
+    "dated anew" => ->(test) { test.store.change { Htmseek::Memory::Annotation.new(test.first).call { test.first.this.update(date: Date.new(2015, 1, 1)) && nil } } } }.each do |how, go|
+    test "a document whose memory has taken in another one can be #{how}" do
+      shelve_first && read(@main)
+      node = node_of(first)
+      HTM.db[:nodes].where(id: node).update(occurred_until: Time.new(2010, 6, 1))
+      go.call(self)
+      assert_nil HTM.db[:nodes].where(id: node).get(:occurred_until)
+    end
+  end
+
   test "what HTM wrote on a memory stays when it goes to the other" do
     twins
     HTM.db[:nodes].where(id: node_of(first)).update(metadata: Sequel.lit("metadata || '{\"enrichment\": {\"tags\": \"x\"}}'"))

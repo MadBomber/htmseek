@@ -70,13 +70,15 @@ module Htmseek
         end
       end
 
+      # Its time ends when it began: HTM stretches that of a memory over those it merges into it
+      #
       # @param holder [Hash, nil] of first; nil: nobody
       # @param kept [Object] SQL, what stays of its metadata. A memory that no document has had, as one
       #   from before there were documents, keeps all it has; else only what HTM wrote stays.
       def write(node_id, holder, kept)
         document_id, version_id, position = holder&.values_at(:document_id, :version_id, :position)
         draft = @drafts[[ document_id, version_id ]] if holder
-        HTM::Models::Node.where(id: node_id).update(metadata: Sequel.lit("? || ?::jsonb", kept, JSON.generate(draft&.metadata(position).to_h)), occurred_at: draft&.time || :created_at)
+        HTM::Models::Node.where(id: node_id).update(metadata: Sequel.lit("? || ?::jsonb", kept, JSON.generate(draft&.metadata(position).to_h)), occurred_at: draft&.time || :created_at, occurred_until: nil)
       end
 
       def of_htm = Sequel.lit("(SELECT coalesce(jsonb_object_agg(key, value), '{}') FROM jsonb_each(metadata) WHERE key = ANY (?))", Sequel.pg_array(Facet::OF_HTM, :text))

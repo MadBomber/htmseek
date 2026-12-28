@@ -2,6 +2,7 @@
 
 require_relative "holding"
 require_relative "settling"
+require_relative "leftovers"
 
 module Htmseek
   module Memory
@@ -45,9 +46,10 @@ module Htmseek
       def describe(lost)
         Holding.new(pieces.keys).settle
         draft = Draft.new(@document, @version)
+        dated = { occurred_at: draft.time, occurred_until: nil } if @document.date
         pieces.each do |node_id, position|
           metadata = Sequel.lit("(metadata - ?::text[]) || ?::jsonb", Sequel.pg_array(lost, :text), JSON.generate(draft.metadata(position)))
-          wanted   = { metadata:, occurred_at: draft.time }.compact
+          wanted   = { metadata:, **dated.to_h }
           own(node_id).exclude(wanted).update(wanted)
         end
       end

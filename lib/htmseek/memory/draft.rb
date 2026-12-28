@@ -12,6 +12,10 @@ module Htmseek
         def enrich(*, **) = nil
       end
 
+      # @param date [Date, nil] of a document
+      # @return [Time, nil] of its memories: HTM has times only
+      def self.time_of(date) = date&.to_time
+
       # @param document [::Document]
       # @param version [::Version] whose text it is
       def initialize(document, version)
@@ -51,7 +55,7 @@ module Htmseek
       end
 
       # @return [Time, nil] of its memories; nil: when they were stored
-      def time = @document.date&.to_time
+      def time = self.class.time_of(@document.date)
 
       # @return [String] the robot that reads such documents, known by the kind of source
       def reader = "#{Htmseek.registry.source(@document.kind)&.about&.title || "Document"} Reader"
