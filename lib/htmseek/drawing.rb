@@ -34,7 +34,7 @@ module Htmseek
     # @return [Array<ResultSet::Suggestion>] filters that leave few enough to be drawn; when there are none, those that narrow well
     def narrower
       shown   = @set.counts
-      counted = Counted.new(facets: narrowing(shown.facets), terms: shown.terms, names: every_name)
+      counted = ResultSet::Suggestions::Counted.new(facets: @set.narrowing(shown.facets), terms: shown.terms, names: every_name)
       # Suggestions takes what has at most SHARE of the total it is given
       within = suggested(counted, @limit.fdiv(ResultSet::Suggestions::SHARE).ceil)
       total  = @set.total
@@ -42,9 +42,6 @@ module Htmseek
 
       suggested(counted.with(names: shown.names), total)
     end
-
-    # What Suggestions chooses from
-    Counted = Data.define(:facets, :terms, :names)
 
     private
 
@@ -57,15 +54,6 @@ module Htmseek
     end
 
     def suggested(counted, total) = ResultSet::Suggestions.new(counted, total).to_a
-
-    # A second value of a facet with a single value widens the search. So the others of such a facet are counted
-    # as if none was chosen, which is not what a click on one of them gives
-    #
-    # @return [Array<ResultSet::Counts::Group>] those where choosing a value narrows
-    def narrowing(groups)
-      open = @set.asked.open_columns.map { "facet.#{it.facet.key}" }
-      groups.reject { open.include?(it.of) }
-    end
 
     # The counts beside the results list only the most frequent names. Those that leave few enough are further
     # down, among the ones HTM was asked for anyway
@@ -84,7 +72,8 @@ module Htmseek
       rows   = rows_of(pieces.keys)
       found  = ids.filter_map { rows[it] }
       drawn  = shared(pieces.slice(*rows.keys))
-      { documents: found.map { document(it) }, shared: drawn.first(MOST), left_out: [ drawn.size - MOST, 0 ].max }
+      shown  = drawn.reject { it[:unasked] }.first(MOST)
+      { documents: found.map { document(it) }, shared: shown, left_out: drawn.size - shown.size }
     end
 
     # @param pieces [Hash{Integer => Array<Integer>}] the memories of each document

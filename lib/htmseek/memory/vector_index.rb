@@ -6,15 +6,18 @@ module Htmseek
     # entered at one point, and that point may be cut off from the rest: by many
     # memories with one vector, also those of a transaction that was taken back, or by
     # many changes of one memory. A question then finds little or nothing, whatever
-    # hnsw.ef_search and hnsw.iterative_scan are, and nothing says so. It also finds too
-    # little of a small collection beside large ones, as it gives up after
-    # hnsw.max_scan_tuples. VACUUM mends the graph when the many are gone.
+    # hnsw.ef_search and hnsw.iterative_scan are, and nothing says so. VACUUM mends the
+    # graph when the many are gone. The index is one for all collections, and the
+    # collection is chosen afterwards: so it also finds too few of a collection beside
+    # another whose memories are alike, with nothing torn, and nothing mends that. It
+    # was measured with 30 memories beside 3,000, far below hnsw.max_scan_tuples; the
+    # reasons are known in part only (DECISIONS.md).
     module VectorIndex
       NEAR  = 25  # for each memory: itself, and those of its own document that a comparison leaves out, are among them
       QUIET = 300 # seconds in which the log is not told again
       BLIND = "HTMseek: the index of the vectors finds less than there is, and was not used, which takes longer. " \
               "After many memories were changed or taken back, VACUUM nodes mends it; if this stays, REINDEX INDEX CONCURRENTLY idx_nodes_embedding. " \
-              "For a small collection beside large ones it is no fault, and what was found is right."
+              "For a small collection beside another whose memories are alike it is no fault, and what was found is right."
 
       # The memories for which the index finds fewer than there are. Without a sort
       # only the index can answer.

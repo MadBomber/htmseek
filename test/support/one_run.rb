@@ -1,0 +1,75 @@
+require "fileutils"
+require "pg"
+
+# One test run at a time for what runs share. Each empties the tables and fills them again
+# as it begins, and brings the collection in line with its own plugins: another run that is
+# under way then finds other rows than it wrote, or none, or "database is locked". It fails
+# in tests that have nothing to do with it, and passes the next time.
+#
+# Neither lock is left behind: PostgreSQL and the operating system let go of them when the
+# process ends, however that is.
+class OneRun
+  class Taken < StandardError; end
+
+  # Both are held until the process ends. One that nobody refers to would be closed by the garbage collector
+  #
+  # @param url [String] of HTM's database
+  # @param checkout [Pathname]
+  # @return [Array<Database, Checkout>]
+  # @raise [Taken] when another run has one of them
+  def self.claim!(url, checkout:) = @held = [ Checkout.new(checkout.join("tmp/test_run.lock")), Database.new(url) ].each(&:claim!)
+
+  # @param what [String] that is shared
+  # @param who [String, nil] the number of the other process
+  def self.refuse(what, who)
+    raise Taken, "Another test run (process #{who || "unknown"}) uses #{what}. Two would spoil each other's rows, so this one did not begin. " \
+                 "Wait for it, or work in a worktree of your own with an HTMSEEK_SERVICE_NAME of its own."
+  end
+
+  # HTM's database, whatever checkout it is used from: an advisory lock, on a connection of its own
+  class Database
+    KEY  = 4_867_736_335 # any number, the same for all
+    NAME = "htmseek tests, process "
+
+    def initialize(url) = @url = url
+
+    def claim!
+      @connection = PG.connect(@url, application_name: "#{NAME}#{Process.pid}")
+      return if @connection.exec("SELECT pg_try_advisory_lock(#{KEY})").getvalue(0, 0) == "t"
+
+      name, other = @connection.db, holder
+      release
+      OneRun.refuse("the database #{name}", other)
+    end
+
+    def release = @connection.close
+
+    private
+      # @return [String, nil]
+      def holder
+        @connection.exec(<<~SQL).values.dig(0, 0)&.delete_prefix(NAME)
+          SELECT application_name FROM pg_stat_activity JOIN pg_locks USING (pid)
+          WHERE locktype = 'advisory' AND granted AND database = (SELECT oid FROM pg_database WHERE datname = current_database())
+            AND (classid::bigint << 32) + objid::bigint = #{KEY}
+        SQL
+      end
+  end
+
+  # The SQLite files of the checkout, which are the same whatever HTMSEEK_SERVICE_NAME says, so PostgreSQL
+  # cannot tell. The file stays, the lock on it does not
+  class Checkout
+    def initialize(path) = @path = path.to_s
+
+    def claim!
+      FileUtils.mkdir_p(File.dirname(@path))
+      @file = File.open(@path, File::RDWR | File::CREAT)
+      OneRun.refuse("this checkout", @file.read.presence) unless @file.flock(File::LOCK_EX | File::LOCK_NB)
+
+      @file.truncate(0)
+      @file.write(Process.pid)
+      @file.flush
+    end
+
+    def release = @file.close
+  end
+end

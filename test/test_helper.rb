@@ -11,12 +11,18 @@ require "rails/test_help"
 require "minitest/mock"
 require "webmock/minitest"
 require_relative "support/failure_log"
+require_relative "support/one_run"
 require_relative "support/memory_fixture"
 require_relative "support/collections"
 
 WebMock.disable_net_connect! # no test asks PubMed or a model
 Minitest.register_plugin(FailureLog)
 
+begin
+  OneRun.claim!(ENV.fetch("HTM_DATABASE__URL"), checkout: Rails.root)
+rescue OneRun::Taken => e
+  abort e.message
+end
 
 # Every run starts with the filled memory. One that holds something else is
 # left as it is; the recordings then fail and say what to do.

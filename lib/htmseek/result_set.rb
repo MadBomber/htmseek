@@ -77,7 +77,21 @@ module Htmseek
     def counts = @counts ||= Counts.new(self, @place)
 
     # @return [Array<Suggestion>] filters that would narrow it well; none while it is small enough to be drawn
-    def suggestions = total > @place.settings["graph_limit"] ? Suggestions.new(counts, total).to_a : []
+    def suggestions
+      return [] unless total > @place.settings["graph_limit"]
+
+      Suggestions.new(Suggestions::Counted.new(facets: narrowing(counts.facets), terms: counts.terms, names: counts.names), total).to_a
+    end
+
+    # A second value of a facet with a single value widens the search. So the others of such a facet are counted
+    # as if none was chosen, which is not what a click on one of them gives
+    #
+    # @param groups [Array<Counts::Group>]
+    # @return [Array<Counts::Group>] those where choosing a value narrows
+    def narrowing(groups)
+      open = asked.open_columns.map { "facet.#{it.facet.key}" }
+      groups.reject { open.include?(it.of) }
+    end
 
     # @return [Array<Query::Filter>] those that mean nothing in this collection
     def unknown = asked.unknown
