@@ -30,7 +30,9 @@ module Atlas
       # @param path [String] '' for the top
       # @return [Array<Dataset::Tag>] those with the most articles first
       def used_below(path)
-        most_used(nearest(@tags.select { TagPath.below?(it.name, path) }, path))
+        below = tags_below(path)
+        names = below.to_set(&:name)
+        most_used(below.reject { names.intersect?(TagPath.between(it.name, path)) })
       end
 
       private
@@ -47,12 +49,7 @@ module Atlas
         (used_below(path) - [ tag ]).map { { **Briefs.branch(it, path), articles: articles_under(it.name) } }
       end
 
-      # @param tags [Array<Dataset::Tag>] all below +path+
-      # @return [Array<Dataset::Tag>] without those below another of them
-      def nearest(tags, path)
-        names = tags.to_set(&:name)
-        tags.reject { names.intersect?(TagPath.between(it.name, path)) }
-      end
+      def tags_below(path) = @tags.select { TagPath.below?(it.name, path) }
 
       def most_used(tags) = tags.sort_by { [ -it.article_ids.size, it.name ] }
 
