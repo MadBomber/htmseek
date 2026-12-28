@@ -42,26 +42,27 @@ class Pipeline::Memories
       end
 
       # Of many propositions the few that matter here
-      def unfinished = HTM::Models::Node.where(Sequel.expr(embedding: nil) | Sequel.~(id: Htmseek::Memory::Relations.found)).select(:id)
+      def unfinished = HTM::Models::Node.where(Sequel.expr(embedding: nil) | Sequel.~(related)).select(:id)
 
       def level(step)
-        return related if step == :relationships
-
-        Pipeline::Step.level(done: Sequel.~(needs(step)), failed: failed(step))
+        Pipeline::Step.level(done: Sequel.~(needs(step)), failed: failed(step), none: (never_related if step == :relationships))
       end
 
       # A proposition gets an embedding and relations only: the rest it has from its source
       def needs(step)
+        return Sequel.~(related) if step == :relationships
+
         open = HTM::StepFailures.not_done(step)
-        step == :embedding ? open : open & Sequel.~(NODE => HTM::Models::NodeLink.proposition_ids)
+        step == :embedding ? open : open & Sequel.~(proposition)
       end
 
       # Relations are looked for once there is an embedding, so never when that failed
-      def related
-        never = Sequel.expr(Sequel[:nodes][:embedding] => nil) & failed(:embedding)
-        Pipeline::Step.level(done: Sequel.expr(NODE => Htmseek::Memory::Relations.found), failed: failed(:relationships), none: never)
-      end
+      def never_related = Sequel.expr(Sequel[:nodes][:embedding] => nil) & failed(:embedding)
 
+      # Asked for each memory by itself: a list of all would be gone through for each of them once it no longer
+      # fits into PostgreSQL's working memory
+      def related     = Htmseek::Memory::Relations.found.where(node_id: NODE).exists
+      def proposition = HTM::Models::NodeLink.proposition_ids.where(from_node_id: NODE).exists
       def failed(step) = HTM.db[:step_failures].where(node_id: NODE, step: step.to_s).select(1).exists
   end
 end

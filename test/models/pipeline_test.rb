@@ -1,6 +1,7 @@
 require "test_helper"
 require "support/scripted_models"
 require "support/shelves"
+require "support/first_pipeline"
 
 # How far documents are, as it is worked out from what the steps left behind
 class PipelineTest < ActiveSupport::TestCase
@@ -119,5 +120,45 @@ class PipelineTest < ActiveSupport::TestCase
     failures.retry
     assert_equal [ 0, "waiting" ], [ pipeline.failed(@collection.documents_dataset).size, Enrichment.first(document_id: book("ferns").id).state ]
     [ ImportNextDocumentJob, FindEnrichingJob ].each { assert_enqueued_with(job: it) }
+  end
+
+  # A document in every state, one that two sources have, and propositions that wait, failed and have no relations
+  def fill_with_everything
+    fill(ferns: "Shade.", hostas: "Slugs.", moss: "Rain.", sage: "Sun.", fir: "Cold.")
+    work
+    Listing.note(attach_shelf(where: "second").id, { book("ferns").id => nil })
+    make_document("ivy", now: :failed)
+    make_document("oak", now: :storing)
+    propositions = @collection.within { HTM::Models::Node.extracted_propositions.order(:id).select_map(:id) }
+    HTM.db[:nodes].where(id: propositions.first(2), namespace: @collection.namespace).update(embedding: nil)
+    @collection.within { HTM::StepFailures.record([ propositions.first ], :embedding, HTM::EmbeddingError.new("too long")) }
+    HTM.db[:htmseek_relations].where(node_id: propositions[3]).delete
+    @collection.within { HTM::EnrichmentStamp.clear(book("sage").node_id, :tags) }
+    fail_step("sage", :tags)
+    Enrichment.create(document_id: book("moss").id, enricher: "watering", state: "failed", error: "dry")
+  end
+
+  test "the numbers are those of the queries that were there first, and take one statement" do
+    with_models { fill_with_everything }
+    first      = FirstPipeline.answers(@collection)
+    report     = Pipeline::Report.new(@collection)
+    statements = statements_of { [ report.counts, report.steps, report.counts_by_source, report.steps_by_source ] }
+
+    assert_equal 1, statements.grep(/MATERIALIZED/).size
+    assert_empty statements.grep(/step_failures/).grep_v(/MATERIALIZED/)
+    assert_equal first[:whole], report.instance_variable_get(:@pipeline).send(:counted)[nil].except(:source_id)
+    assert_equal first[:by_source], report.instance_variable_get(:@pipeline).send(:counted).except(nil)
+    assert_equal %w[done failed waiting], report.counts.select { |_, count| count.positive? }.keys.sort
+    assert_equal 2, report.steps_by_source.size
+  end
+
+  # @return [Array<String>] what the block asks HTM's database
+  def statements_of
+    log = StringIO.new
+    HTM.db.loggers << (logger = Logger.new(log))
+    yield
+    log.string.lines
+  ensure
+    HTM.db.loggers.delete(logger)
   end
 end
