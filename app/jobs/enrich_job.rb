@@ -9,6 +9,13 @@ class EnrichJob < CollectionJob
   def perform(_collection_id, enricher, document_ids)
     work  = Htmseek::Enriching.find(collection, enricher) or return # its plugin or the source is gone
     error = Htmseek::Enriching::Batch.new(work, document_ids).call or return
+    self.trouble = error
     logger.error "The enricher #{enricher}: #{ErrorReport.new(error).summary}"
+  end
+
+  # @return [Hash] see CollectionJob
+  def notes
+    _, enricher, documents = arguments
+    { **super, step: "enricher:#{enricher}", about: { documents: } }
   end
 end

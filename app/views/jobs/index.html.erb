@@ -1,0 +1,33 @@
+<% content_for :title, "Jobs" %>
+<% content_for :here, "jobs" %>
+<% content_for :head do %><link rel="stylesheet" href="/css/jobs.css"><% end %>
+<div class="jobs" data-controller="refresh" data-refresh-every-value="<%= @board.busy? ? 4 : 30 %>">
+  <header>
+    <div><h1>Jobs</h1><p>What is done in the background. How far the documents are, and what failed, is of one collection; the rest is of all of them.</p></div>
+    <nav class="spans" aria-label="Time">
+      <% { "24h" => "Last 24 hours", "7d" => "Last 7 days" }.each do |span, words| %><%= link_to words, board_path(@board, span:, mark: nil), "aria-current": ("true" if @board.span.name == span) %><% end %>
+    </nav>
+    <%= link_to "Job lists", jobs_list_path, class: "btn" %>
+    <% if Current.user.admin? && !@board.queue.held_by %><%= button_to "Hold the work of the models", jobs_hold_path, class: "btn", data: { turbo_confirm: "Hold it for all collections? Nothing is stored or worked on, and no question is answered, until somebody lets it go on." } %><% end %>
+  </header>
+
+  <% if @all.many? %>
+    <%= form_with url: jobs_path, method: :get, class: "of" do |form| %>
+      <%= form.label :collection, "Collection" %>
+      <%= form.select :collection, @all.map { [ it.name, it.slug ] }, { selected: @board.collection.slug }, class: "field" %>
+      <%= hidden_field_tag :span, @board.span.name, id: nil %>
+      <%= form.submit "Show", name: nil, class: "btn" %>
+    <% end %>
+  <% end %>
+
+  <%= render "held", queue: @board.queue %>
+  <%= render "tiles", board: @board, now: @board.now %>
+  <%= render "steps", board: @board %>
+  <div class="pairs">
+    <%= render "runs", board: @board %>
+    <%= render "times", times: @board.times %>
+    <%= render "errors", board: @board %>
+    <%= render "tasks", tasks: @board.tasks %>
+    <%= render "processes", board: @board, now: @board.now %>
+  </div>
+</div>

@@ -1,4 +1,9 @@
-# What is being done in the background. The page comes with step 5.1.
+# What is being done in the background
 class JobsController < ApplicationController
-  def index = render("shared/to_come", status: :not_implemented, locals: { title: "Jobs" })
+  include OneCollection
+
+  def index
+    @board = JobBoard.new(set_collection, span: params[:span], mark: params[:mark])
+    @all   = Collection.open_to(Current.user).by_name.all
+  end
 end
