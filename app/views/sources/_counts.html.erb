@@ -1,2 +1,2 @@
-<span class="num"><%= number_with_delimiter(counts.values.sum) %></span>
+<span class="num"><%= documents_link(counts.values.sum, collection, source:) %></span>
 <% %w[waiting failed].each do |state| %><% if counts[state].to_i.positive? %><div class="<%= state == "failed" ? "bad" : "quiet" %>"><%= number_with_delimiter(counts[state]) %> <%= state %></div><% end %><% end %>
