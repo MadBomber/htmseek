@@ -98,6 +98,7 @@ class AccessTest < ActionDispatch::IntegrationTest
                knowledge/meta knowledge/graph knowledge/relations knowledge/leads knowledge/matrix]
     [ *paths, "articles/#{id}", "topics/0" ].each { get(at("/api/#{it}")) && assert_response(:success, it) }
     sign_in
+    Htmseek::Caretakers.for(fixture_collection).queue.look.finish # else its thread outlives the test
     %w[ask/runs memory/caretakers memory/health memory/closeness memory/life memory/notes memory/proposals].each { get(at("/api/#{it}")) && assert_response(:success, it) }
   end
 

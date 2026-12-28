@@ -30,9 +30,6 @@ class MissingDomainTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # They look in a thread of their own, which must not outlive the test
-  def caretakers_done(place) = Timeout.timeout(20) { sleep 0.05 until Htmseek::Caretakers.for(place).queue.ready? }
-
   def types  = @place.within { HTM::Domain.active.type_names }
   def stamps = HTM.db[:nodes].where(namespace: @place.namespace).order(:id).select_map(:metadata)
 
@@ -47,7 +44,7 @@ class MissingDomainTest < ActionDispatch::IntegrationTest
         get at("/api/#{path}", @place)
         assert_response :success, path
       end
-      caretakers_done(@place)
+      Htmseek::Caretakers.for(@place).queue.finish # else its thread outlives the test
       assert_empty Htmseek::Caretakers.for(@place).queue.status.values.map { it[:error] }.compact
       get at("/api/knowledge/meta", @place)
       assert_includes JSON.parse(response.body)["predicates"].map { it["name"] }, "works_for"
