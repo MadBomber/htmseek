@@ -203,8 +203,8 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "of very many documents the newest 500 are drawn, and all are counted" do
-    @source = make_source
-    documents = 600.times.map { { collection_id: @collection.id, kind: "pubmed", key: it.to_s, title: "Article #{it}", created_at: Time.current, updated_at: Time.current } }
+    @source = attach_shelf
+    documents = 600.times.map { { collection_id: @collection.id, kind: "shelf", key: it.to_s, title: "Book #{it}", created_at: Time.current, updated_at: Time.current } }
     ids = HTM.db[:htmseek_documents].returning(:id).multi_insert(documents, return: :primary_key)
     HTM.db[:htmseek_listings].multi_insert(ids.map { { source_id: @source.id, document_id: it, last_seen_at: Time.current } })
     get collection_source_path(@collection, @source)

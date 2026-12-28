@@ -1,6 +1,9 @@
 require "test_helper"
+require "support/shelves"
 
 class CollectionSummariesTest < ActiveSupport::TestCase
+  include Shelves
+
   test "the sources in words, a kind that is gone by its name" do
     said = ->(sources, kinds) { Collection::Summaries::Summary.new(documents: 0, sources:, kinds:).sources_in_words }
     assert_equal "none", said.call(0, [])
@@ -9,14 +12,16 @@ class CollectionSummariesTest < ActiveSupport::TestCase
 
   test "documents that are not forgotten, sources and their kinds, for each" do
     one, other = make_collection, make_collection
-    source = make_source("a", collection: one)
-    make_source("b", collection: one)
-    Source.create(collection_id: one.id, kind: "shelf", name: "Shelf", where: "main", every_hours: 24)
-    make_document(1, source:)
-    make_document(2, source:).update(forgotten_at: Time.current, forgotten_by: "ann@example.org")
+    @source = attach_shelf(collection: one)
+    attach_shelf(collection: one, where: "attic")
+    gone = attach_shelf(collection: one, where: "cellar")
+    HTM.db[:htmseek_sources].where(id: gone.id).update(kind: "waves")
+    put(ferns: "Shade.", hostas: "Slugs.")
+    read
+    book("hostas").update(forgotten_at: Time.current, forgotten_by: "ann@example.org")
     summaries = Collection::Summaries.new([ one, other ])
 
-    assert_equal [ 1, 3, %w[pubmed shelf] ], summaries.of(one).to_h.values
+    assert_equal [ 1, 3, %w[shelf waves] ], summaries.of(one).to_h.values
     assert_equal [ 0, 0, [] ], summaries.of(other).to_h.values
   end
 end

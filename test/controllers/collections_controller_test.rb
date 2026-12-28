@@ -1,8 +1,10 @@
 require "test_helper"
 require "support/queries"
+require "support/shelves"
 
 class CollectionsControllerTest < ActionDispatch::IntegrationTest
   include Queries
+  include Shelves
 
   test "the address of HTMseek leads to the collection of the last visit, else to the first" do
     make_collection("Aardvarks")
@@ -74,13 +76,14 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
 
   test "the list says of each its domain, sources, documents and readers" do
     garden = make_collection("Beds", domain: "garden", public: false)
-    source = make_source("a", collection: garden)
-    make_source("b", collection: garden)
-    make_document(1, source:, now: :stored)
+    @source = attach_shelf(collection: garden)
+    attach_shelf(collection: garden, where: "attic")
+    put(ferns: "Shade.")
+    read
     sign_in
     get collection_path(garden)
     get collections_path
-    assert_equal [ "Beds you are here", "Garden", "2 · PubMed", "1", "Signed in only", "Change" ], css_select("#collection_#{garden.id} td").map { it.text.squish }
+    assert_equal [ "Beds you are here", "Garden", "2 · Shelf", "1", "Signed in only", "Change" ], css_select("#collection_#{garden.id} td").map { it.text.squish }
     assert_select "aside form.form input[type=submit][value='Create, then attach sources']"
   end
 
@@ -144,7 +147,9 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
 
   test "to open one to visitors is asked for first" do
     mine = make_collection("Mine", public: false)
-    make_document(1, source: make_source(collection: mine))
+    @source = attach_shelf(collection: mine)
+    put(ferns: "Shade.")
+    read
     sign_in
     patch change_collection_path(mine), params: { collection: { name: "Mine", public: "true" } }
     assert_response :unprocessable_content
@@ -179,15 +184,15 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
     sign_in
     get collection_sources_path(make_collection("Beds", domain: "garden", public: false))
     assert_equal %w[garden private], css_select("#bar .of-collection span").map(&:text)
-    get collection_path(fixture_collection)
-    assert_equal %w[biomedical public], css_select("#bar .of-collection span").map(&:text)
+    get collection_path(make_collection("Open"))
+    assert_equal %w[general public], css_select("#bar .of-collection span").map(&:text)
     get collections_path
     assert_select ".of-collection", 0
   end
 
   test "the list asks as much for ten collections as for one" do
     sign_in
-    add = ->(name) { make_document(1, source: make_source(name, collection: make_collection(name))) }
+    add = ->(name) { attach_shelf(collection: make_collection(name)) }
     one = queries { get collections_path }.size
     10.times { add.call("c#{it}") }
     assert_equal one, queries { get collections_path }.size
