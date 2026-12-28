@@ -34,6 +34,15 @@ class PluginsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".notice.bad", /the domain garden is not installed/
   end
 
+  test "two plugins that describe one vocabulary differently are told of, and everything else is there" do
+    torn = Htmseek::Registry.new.tap { Htmseek::Core.register(it) }
+    %w[Plants Herbs].each { |title| torn.register("htmseek-#{title.downcase}", title:) { it.vocabularies Htmseek::Vocabulary.new(name: "plants", title:) } }
+    sign_in
+    Htmseek.stub(:registry, torn.check!) { get plugins_path }
+    assert_response :success
+    assert_select ".notice:not(.bad)", /The vocabulary "plants" is described differently by htmseek-plants and htmseek-herbs/
+  end
+
   test "a visitor is asked to sign in" do
     get plugins_path
     assert_redirected_to new_session_path

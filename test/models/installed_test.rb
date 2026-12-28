@@ -21,7 +21,7 @@ class InstalledTest < ActiveSupport::TestCase
     groups = installed.groups
 
     assert_equal [ "Sources", "Domains", "Themes", "Extensions", "Also installed" ], groups.keys
-    assert_equal [ "Shelf" ], groups["Sources"].map(&:title)
+    assert_equal [ "Shelf", "Catalogue" ], groups["Sources"].map(&:title)
     assert_equal [ "General", "Garden" ], groups["Domains"].map(&:title)
     assert_equal registry.themes.map(&:title).sort, groups["Themes"].flat_map { it.facts["Themes"].split(", ").map { |one| one[/\A(.*) \(/, 1] } }.sort
     assert_equal [ "Stickers" ], groups["Extensions"].map(&:title)

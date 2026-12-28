@@ -46,7 +46,7 @@ class TwoCollectionsTest < ActionDispatch::IntegrationTest
     sign_in
     { @ferns => [ @fern, @sea ], @seas => [ @sea, @fern ] }.each do |collection, (own, other)|
       get at("/api/graph", collection)
-      assert_equal [ own.title, "PubMed Reader" ], body["labels"]
+      assert_equal [ own.title, "Catalogue Reader" ], body["labels"]
       get at("/api/articles/#{own.id}", collection)
       assert_response :success
       get at("/api/articles/#{other.id}", collection)

@@ -102,3 +102,7 @@ jobs:
       # The service's database is empty: htmseek:fixture:load puts the articles in, or says why it cannot
       - name: Run tests
         run: bin/rails db:test:prepare htmseek:database htmseek:fixture:load test
+
+      # The core without the real plugins, then the pages without any
+      - name: Run the core's tests alone
+        run: bin/rails htmseek:test:core

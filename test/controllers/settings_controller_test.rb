@@ -121,7 +121,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
       "name" => { "type" => "string", "default" => "x", "help" => "h" }
     })
     ENV.update("ODD_FLAG" => "maybe", "ODD_WHICH" => "z")
-    Htmseek.registry.stub(:settings, [ broken ]) do
+    Htmseek.registry.stub(:settings, [ *Htmseek.registry.settings, broken ]) do
       was = shown("odd")
       assert_equal({ flag: "", which: "", name: "x" }, was)
       assert_select "#setting-flag select option[selected][value='']"

@@ -33,14 +33,14 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
   test "a new one is made with a name and a domain, private unless one says otherwise" do
     sign_in
     get new_collection_path
-    assert_select "option[value=biomedical]"
+    assert_select "option[value=ward]"
     assert_select "input[type=radio][value=false][checked]"
-    post collections_path, params: { collection: { name: "Sleep", domain: "biomedical", public: "false" } }
+    post collections_path, params: { collection: { name: "Sleep", domain: "ward", public: "false" } }
     assert_redirected_to "/c/sleep/sources"
     follow_redirect!
     assert_select "h1", "Sources"
     assert_select "details.switch summary", "Sleep"
-    assert_equal [ "biomedical", false ], Collection.first(slug: "sleep").then { [ it.domain, it.public ] }
+    assert_equal [ "ward", false ], Collection.first(slug: "sleep").then { [ it.domain, it.public ] }
   end
 
   test "what is wrong is said" do
@@ -62,7 +62,7 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
 
   test "the page carries what its scripts have to know" do
     get collection_path(fixture_collection)
-    assert_equal({ "slug" => "down-syndrome-research", "name" => "Down syndrome research", "domain" => "biomedical", "public" => true, "path" => "/c/down-syndrome-research" }, manifest["collection"])
+    assert_equal({ "slug" => "down-syndrome-research", "name" => "Down syndrome research", "domain" => fixture_collection.domain, "public" => true, "path" => "/c/down-syndrome-research", "answers" => "atlas" }, manifest["collection"])
     assert_equal %w[collection facets kinds longest_question themes views vocabularies wording], manifest.keys.sort
     assert_equal 1, manifest["kinds"].find { it["type"] == "disease" }["place"]
   end

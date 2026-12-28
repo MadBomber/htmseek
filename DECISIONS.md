@@ -4,20 +4,32 @@ Each says what, why, and what else was possible. The first part is about this ap
 
 ## Chosen by the owner
 
-- **Several feeds, one atlas.** An article that is here already is skipped and linked to both feeds.
+- **Several sources, one collection.** A document that is here already is skipped and linked to both sources.
 - **It started as a copy of `htm_pubmed`**, which stays as it was.
 - **Everyone may read; managing needs an account.**
-- **New articles are imported by themselves**, up to the feed's limit for one reading.
+- **New articles are imported by themselves**, up to the source's limit for one reading.
 
 ## The application
 
 - **The Atlas is a copy, not shared with demo 15.** An improvement here does not reach the demo, nor the other way. Alternative: a gem for both.
-- **Two databases:** feeds, accounts and jobs in SQLite, the memory in PostgreSQL. Alternative: everything in PostgreSQL.
-- **The pages of the Atlas stay plain JavaScript modules** in `public/`; only Feeds and the sign-in use Hotwire.
+- **Two databases:** accounts and jobs in SQLite, the memory with its collections, sources and settings in PostgreSQL. Alternative: everything in PostgreSQL.
+- **The pages of the Atlas stay plain JavaScript modules** in `public/`; only the pages that manage something (collections, sources, settings, sign-in) use Hotwire.
 - **The whole Memory view needs an account**, also for looking, because looking for cases is slow and its buttons change the memory.
 - **Without an account: 5 questions an hour and 20 searches in 5 minutes** for each address, as they keep LM Studio busy. A visitor sees only their own answers and those that were kept.
 - **Accounts are made on the command line.** There is no sign-up and no forgotten-password mail.
 - **One web process.** Runs of the crew and proposals of the caretakers live in its memory.
+- **The robots keep the names they have in HTM ("Atlas Search", "Atlas Crew", "Atlas Reader")** until the last phase of the plan. Memories and searches are stored under them, so another name needs the old rows renamed with it.
+
+## The core and the plugins
+
+- **The core knows nothing of PubMed or medicine.** Sources, enrichers, domains, facets, themes and views come from `plugins/`. A test (`core_words_test.rb`) looks for such words in the core's code.
+- **The core's tests also run with made-up plugins only** (`bin/rails htmseek:test:core`), and the pages without any. The quality gate and the CI run it after the whole suite, not beside it, as two runs cannot share a test database. The fixture stays the 43 real articles; without the biomedical plugin its collection gets the tests' domain "ward".
+- **What the endpoints answer is recorded with all plugins**, so those tests are in `test/plugins/recorded`.
+- **Two plugins that describe a vocabulary differently are a warning**, in the log at the start and on the Plugins page. What a collection shows is decided anyway: its domain's description, else its first source's.
+- **The documents of the test memory are files, not made by the adoption at each run.** One test holds them against what the adoption makes of the same articles.
+- **A test run opens 8 connections to PostgreSQL, everything else 24.** HTM opens its whole pool at once, and four suites at a time came near the server's 100.
+- **A plugin's source and enrichers never see the database.** The contract tests (`lib/htmseek/contracts.rb`) refuse them HTM's and the application's, in other threads too, by the drivers themselves, and through a pool or connection that was taken before.
+- **A query without HTM's models names its namespace, or is listed with the reason** in `test/htmseek/raw_queries`.
 
 ## The import
 
@@ -30,7 +42,7 @@ Each says what, why, and what else was possible. The first part is about this ap
 - **The jobs run in threads, not forks**, as a fork with open PostgreSQL connections crashes on macOS.
 - **Propositions take the article's tags.** Tags of their own would be one more model call for each.
 - **The pages show a new article when it is stored and when its last step is done**, not after each step, and every five seconds at most, because topics and layout are worked out anew each time.
-- **Changed articles are not read again.** An abstract that PubMed corrects later stays as it was first read.
+- **What becomes of a changed or deleted document is a setting of its source**: a new version beside the old one or in its place, and kept or forgotten.
 - **The limit is for a reading, not a day:** "Read now" takes the next batch.
 
 ## Overview
@@ -116,7 +128,7 @@ Each says what, why, and what else was possible. The first part is about this ap
 - **The skeptic is now sometimes too strict**: it can remove a true opening, so that an answer starts with a bullet, and some sentences it corrects read stiffly.
 - **"The memory does not answer this" is a normal answer**, followed by what comes nearest.
 - **The question's tags are matched by name in Ruby**, because HTM asks a model for them at 5 to 7 seconds a search. Better: an option in HTM's `recall`.
-- **Only answers you keep become memories** (namespace `atlas`, status inferred). They name their articles in their metadata, not as evidence links, as HTM keeps namespaces apart. All answers are JSON files in `storage/htmseek`.
+- **Only answers you keep become memories** (the collection's namespace for answers, status inferred). They name their articles in their metadata, not as evidence links, as HTM keeps namespaces apart. All answers are JSON files in `storage/htmseek`.
 - **One model call at a time**; `HTMSEEK_PARALLEL=2` to 4 allows more.
 - **Local model only**: `qwen4-35b-a3b-mlx` through LM Studio; `HTMSEEK_MODEL` names another.
 

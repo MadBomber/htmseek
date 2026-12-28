@@ -172,7 +172,7 @@ class CrewRunPartsTest < Minitest::Test
   # ── what the skeptic works with ──
 
   Answered = Data.define(:answer, :verdicts, :pool, :chart_facts, :asked) do
-    def words = Words.new(Htmseek::Biomedical::DOMAIN)
+    def words = Words.new(Htmseek::Ward::DOMAIN)
   end
 
   def docket(text, verdicts: {}, facts: {}) = Docket.new(Answered.new(Answer.new(text, pool:, charts: facts.keys), verdicts, pool, facts, "Does it?"))

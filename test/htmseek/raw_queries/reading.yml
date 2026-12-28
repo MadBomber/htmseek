@@ -4,6 +4,8 @@ plugins/pubmed/lib/htmseek/pubmed/old_tables.rb NAMES: the SQLite file from befo
 app/models/pipeline/memories.rb htmseek_pieces: of documents of the collection
 app/models/pipeline/memories.rb node_links: of memories of these pieces, to propositions that were read within the namespace
 app/models/pipeline/memories.rb step_failures: of a memory of the query around it, which keeps to the namespace
-lib/htmseek/memory/relations.rb nodes: one memory, by the number that HTM's own job has of it
+lib/htmseek/memory/relations.rb nodes note: one memory, by the number that HTM's own job has of it
+lib/htmseek/memory/relations.rb nodes deleted_at: one memory, by the number that HTM's own job has of it
 lib/htmseek/memory/relations.rb htmseek_relations: by numbers of memories, or within a query that keeps to the namespace
 lib/htmseek/memory/tries.rb htmseek_tries: by numbers of memories that were read within the namespace
+app/models/pipeline/levels.rb from: the documents of a collection, or those that the caller has of it

@@ -1,8 +1,10 @@
 require "test_helper"
+require "support/shelves"
 
 # What the reading and importing jobs do when things go wrong in other ways
 class CheckAndImportJobsTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
+  include Shelves
 
   setup { @source = make_source }
 
@@ -13,7 +15,7 @@ class CheckAndImportJobsTest < ActiveSupport::TestCase
   test "a failure that is no matter of the source is noted and raised again" do
     reading = @source.add_reading({})
 
-    Htmseek::Pubmed::Feed.stub(:fetch, ->(_) { raise ArgumentError, "odd" }) do
+    Htmseek::Shelf.stub(:reach!, -> { raise ArgumentError, "odd" }) do
       assert_raises(ArgumentError) { ReadSourceJob.new.perform(@source.collection_id, reading.id) }
     end
     assert_equal [ "failed", "ArgumentError: odd" ], reading.refresh.then { [ it.state, it.error ] }
@@ -22,7 +24,7 @@ class CheckAndImportJobsTest < ActiveSupport::TestCase
   test "a reading with nothing new asks for no import" do
     reading = @source.add_reading({})
 
-    Htmseek::Pubmed::Feed.stub(:fetch, feed_xml) { ReadSourceJob.perform_now(@source.collection_id, reading.id) }
+    ReadSourceJob.perform_now(@source.collection_id, reading.id)
     assert_predicate reading.refresh, :finished?
     assert_no_enqueued_jobs only: ImportNextDocumentJob
   end
@@ -63,7 +65,7 @@ class CheckAndImportJobsTest < ActiveSupport::TestCase
     reading = @source.add_reading(created_at: 2.hours.ago)
     Reading.release_lost
 
-    Htmseek::Pubmed::Feed.stub(:fetch, ->(_) { flunk "it was read" }) { ReadSourceJob.perform_now(@source.collection_id, reading.id) }
+    Htmseek::Shelf.stub(:reach!, -> { flunk "it was read" }) { ReadSourceJob.perform_now(@source.collection_id, reading.id) }
     assert_equal [ "failed", "The job that should read it never came" ], reading.refresh.then { [ it.state, it.error ] }
   end
 end

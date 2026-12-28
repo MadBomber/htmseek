@@ -33,7 +33,7 @@ module Htmseek
       # @param about [String, nil] nil or blank: all articles
       # @return [Array<Dataset::Article>] in the order of their dates
       def articles(about = nil)
-        words = Text.words(about)
+        words = words_of(about)
         found = @data.articles
         found = found.select { |article| words.all? { haystack(article).include?(it) } } if words.any?
         found.sort_by { [ it.date.to_s, it.id ] }
@@ -46,7 +46,7 @@ module Htmseek
       # @return [Array<Mentioned>]
       def entities(about = nil, type: nil)
         ids = articles(about).map(&:id)
-        candidates(Text.words(about), type).filter_map { Mentioned.of(it, ids) }.sort_by(&:rank)
+        candidates(words_of(about), type).filter_map { Mentioned.of(it, ids) }.sort_by(&:rank)
       end
 
       # The proposition of an entity that says most about something
@@ -56,7 +56,7 @@ module Htmseek
         facts = entity.proposition_ids.map { @data.proposition(it) }.select { article_ids.include?(it.article_id) }
         facts.max_by do |fact|
           text = fact.text
-          [ Text.shared(text, about), text.size, -fact.id ]
+          [ Text.shared(text, about, ignored), text.size, -fact.id ]
         end
       end
 
@@ -65,7 +65,7 @@ module Htmseek
       #
       # @return [Dataset::Entity, nil]
       def entity(name)
-        wanted = Text.words(name)
+        wanted = words_of(name)
         return if wanted.empty?
 
         found = named { it == wanted }
@@ -75,21 +75,26 @@ module Htmseek
 
       private
 
+      def ignored = @ignored ||= @data.domain.briefing.ignored
+
+      # @return [Array<String>] the words of a text that matter in the domain
+      def words_of(text) = Text.words(text, ignored)
+
       # The entities of a type, without the subject itself
       #
       # @param words [Array<String>] of the subject
       def candidates(words, type)
         found = @data.entities
         found = found.select { it.type == type } if type
-        found.reject { Text.within?(words, Text.words(it.name)) }
+        found.reject { Text.within?(words, words_of(it.name)) }
       end
 
       # @yieldparam words [Array<String>] of one name that an entity goes by
       # @return [Array<Dataset::Entity>] those with a name the block accepts
-      def named(&) = @data.entities.select { |entity| [ entity.name, *entity.aliases ].map { Text.words(it) }.any?(&) }
+      def named(&) = @data.entities.select { |entity| [ entity.name, *entity.aliases ].map { words_of(it) }.any?(&) }
 
       # @return [Hash{String => true}] the words an article is found by
-      def haystack(article) = (@haystacks ||= {})[article.id] ||= Text.words(all_said_of(article)).to_h { [ it, true ] }
+      def haystack(article) = (@haystacks ||= {})[article.id] ||= words_of(all_said_of(article)).to_h { [ it, true ] }
 
       def all_said_of(article)
         entities = article.entity_ids.filter_map { @data.entity(it)&.name }

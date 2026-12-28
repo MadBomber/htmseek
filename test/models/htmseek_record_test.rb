@@ -24,7 +24,7 @@ class HtmseekRecordTest < ActionView::TestCase
   end
 
   test "a form for a new one makes it, and shows again what was typed" do
-    page = form(Source.new(kind: "pubmed", name: "Typed", every_hours: "24"))
+    page = form(Source.new(kind: "catalogue", name: "Typed", every_hours: "24"))
 
     assert_nil page.at("[name=_method]")
     assert_equal [ "Typed", "Create Source" ], [ page.at("[name='source[name]']")["value"], page.at("[type=submit]")["value"] ]

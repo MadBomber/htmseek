@@ -41,6 +41,9 @@ class Installed
   # @return [Array<Missing>] the sources and collections whose plugin is gone
   def missing = lacking(:source, @usage.sources) { @registry.source(it) } + lacking(:domain, @usage.domains) { @registry.domain(it) }
 
+  # @return [Array<String>] what does not go together quite, see Htmseek::Registry#warnings
+  def warnings = @registry.warnings
+
   private
     def bundles = @bundles ||= @registry.plugins.map { Bundle.new(it, @usage) }
 

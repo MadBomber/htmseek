@@ -3,13 +3,13 @@ import { select } from '../bus.js';
 import { add, viewsOf } from '../components/extensions.js';
 import { termsOf, vocabulary } from '../vocabularies.js';
 import { facetsOf } from './facets.js';
+import { said } from './people.js';
 import { versions } from './versions.js';
 import { entityThing, facts, go, onlyThese, list, marked, memoryPart, name, paragraphs, section, typeColor, typesOf, upper } from './parts.js';
 
 const out = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
 
-// The authors extension says who wrote it, with links; without it the names are said here
-const people = names => names.length > 0 && !viewsOf('drawer').some(view => view.id === 'authors.names') && h('p.people', names.join(', '));
+const people = names => { const who = said(names, viewsOf('drawer')); return who && h('p.people', who); };
 
 /** What plugins add about an article, each in a place of its own: [{ place, leave }] */
 const added = it => viewsOf('drawer').map(view => { const place = h('div.added'); return { place, leave: add(view, place, it).leave }; });

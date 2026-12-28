@@ -156,7 +156,7 @@ class CrewTest < Minitest::Test
     assert_includes text, "- Exercise cures it [2]. **(only partly supported: Strength only)**"
     assert_includes text, "- It is old [1]. **(not checked)**"
     assert_includes text, "1 of 3 statements were checked against the sources and supported, 1 only in part, 1 not checked."
-    assert_includes text, "1. Trisomy and leukemia. Blood, 2024. https://pubmed.ncbi.nlm.nih.gov/1/\n2. Trisomy and exercise"
+    assert_includes text, "1. Trisomy and leukemia. Hall, 2024. https://books.example/1\n2. Trisomy and exercise"
   end
 
   # ── what the skeptic wrote ──

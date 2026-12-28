@@ -42,7 +42,7 @@ module Htmseek
       # @return [Hash{Symbol => String}]
       def fields
         corpus, subject = @origin.corpus, @wording.subject
-        { documents:, noun:, source_documents: [ corpus, corpus ? noun : documents ].compact.join(" "), text: with_article(@origin.text),
+        { documents:, noun:, source_documents: [ corpus, corpus ? noun : documents ].compact.join(" "), text: with_article(text),
           reader: with_article(@wording.reader), on_subject: (" about #{subject}" if subject).to_s, topic: @briefing.topic, act: @briefing.act,
           kinds: sought.join(", "), leading: sought.first, listing: @briefing.listing&.then { " #{it}" }.to_s,
           beyond: (", not in all of #{corpus}" if corpus).to_s, beyond_all: (", not all of #{corpus}" if corpus).to_s }
@@ -53,8 +53,11 @@ module Htmseek
       # The same in one word: "articles"
       def noun = @wording.noun
 
+      # What the text of one is called: "abstract"
+      def text = @origin.text
+
       # @return [String] what the texts are that an answer was written from: "library notes"
-      def texts = [ @origin.corpus, "#{@origin.text}s" ].compact.join(" ")
+      def texts = [ @origin.corpus, "#{text}s" ].compact.join(" ")
 
       # @return [Hash{String => String}] type of each kind a question can ask for => what those are called
       def types = @domain.placed.to_h { [ it.type, it.asked ] }
@@ -91,8 +94,12 @@ module Htmseek
       # @return [Array<String>] as from Text.words
       def everything
         own = [ *named.keys, *named.values, *sought, *@briefing.types.keys, *@origin.corpus, *terms&.item, *venue&.key ]
-        Text.words([ "all everything any topic entity year", *own.grep_v(/[_\s]/) ].join(" "))
+        words_in([ "all everything any topic entity year", *own.grep_v(/[_\s]/) ].join(" "))
       end
+
+      # @param text [String, nil]
+      # @return [Array<String>] those of its words that matter in the domain
+      def words_in(text) = Text.words(text, briefing.ignored)
 
       # @return [Htmseek::Vocabulary, nil] whose terms are counted in a chart
       def terms = @vocabularies.first

@@ -46,7 +46,7 @@ module Htmseek
       # "The most common diseases" are counted in all articles, not in those with the word "disease"
       def self.subject(about, words)
         about = about.to_s
-        (Text.words(about.tr("_", " ")) - words.everything).empty? ? "" : about.strip
+        (words.words_in(about.tr("_", " ")) - words.everything).empty? ? "" : about.strip
       end
       private_class_method :subject
 
@@ -151,8 +151,8 @@ module Htmseek
 
       # @return [Array<String>] its terms of the vocabulary, without the subject itself
       def terms_of(article)
-        subject, name = Text.words(about), @words.terms.name
-        article.tag_ids.filter_map { @data.tag(it) }.select { it.vocabulary == name }.map(&:label).reject { Text.words(it) == subject }.uniq
+        subject, name = @words.words_in(about), @words.terms.name
+        article.tag_ids.filter_map { @data.tag(it) }.select { it.vocabulary == name }.map(&:label).reject { @words.words_in(it) == subject }.uniq
       end
 
       def bars(shows, what, all, color = Vega::BLUE)
@@ -166,7 +166,7 @@ module Htmseek
       # @param note [String, nil] in front of the caption
       # @param drawn [Hash] shows:, title:, facts:, spec:
       def chart(article_ids, note: nil, **drawn)
-        basis = "Counted in this memory: #{article_ids.size} of its #{@data.articles.size} articles#{', by title, abstract, entities and tags' unless about.empty?}."
+        basis = "Counted in this memory: #{article_ids.size} of its #{@data.articles.size} articles#{", by title, #{@words.text}, entities and tags" unless about.empty?}."
         Chart.new(number: @order.number, by: @order.by, article_ids:, caption: [ note, basis ].compact.join(" "), **drawn)
       end
     end
