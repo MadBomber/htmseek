@@ -11,6 +11,10 @@ detectors:
     exclude:
       # Slice A. A public keyword API: what to count, and who signs the chart
       - "Htmseek::Crew::Chart#self.build"
+      # Step 2.6. The signatures of the design (section, key, source: or by:), and after them
+      # where to look, which only tests say otherwise
+      - "Htmseek::Settings#get"
+      - "Htmseek::Settings#set"
 
   # Short methods, but not five-statement methods.
   TooManyStatements:
@@ -76,13 +80,11 @@ detectors:
       - "Htmseek::Crew::Office#keep"
       # nil is a visitor, for whom there are fewer collections
       - "Collection#open_to"
+      # Step 2.6. A source's own values are of the section of its kind, and of no other
+      - "Htmseek::Settings::Layers#self.own_of"
 
   UnusedParameters:
     exclude:
-      # source: has no effect until step 2.6 gives attached sources values of their own.
-      # It is there already, so that those who call it are not rewritten then
-      - "Htmseek::Settings#get"
-      - "Htmseek::Settings#section"
       # claim: is in the tool's schema for the trace and the log, which record the arguments
       - "Htmseek::Crew::Tools::Verdict#execute"
 
@@ -105,6 +107,8 @@ detectors:
       # Rails hands a view its data as the controller's instance variables, set by a before_action
       - "SourcesController"
       - "CollectionsController"
+      # Step 2.6. The same
+      - "SettingsController"
 
   TooManyInstanceVariables:
     exclude:

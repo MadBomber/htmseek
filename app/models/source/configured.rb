@@ -13,7 +13,7 @@ module Source::Configured
   def reader = plugin.new(attached)
 
   # @return [Hash{String => Object}] the settings of its kind, with its own in their place
-  def settings = Htmseek::Settings.section(kind, source: self).merge(overrides.to_h)
+  def settings = Htmseek::Settings.section(kind, source: self)
 
   POLICIES = %w[when_changed when_deleted].freeze
 
@@ -40,5 +40,14 @@ module Source::Configured
   def limit=(number)
     key = plugin&.about&.limit_setting or return
     self.overrides = overrides.to_h.merge(key => Integer(number, exception: false) || number)
+  end
+
+  # What a form gives of this source's own settings, see Htmseek::Settings::Overrides.
+  #
+  # @param given [Hash] key => text; empty: as the installation has it
+  def own_settings=(given)
+    return unless installed?
+
+    self.overrides = Htmseek::Settings::Overrides.merge(Htmseek::Settings.find(kind), overrides.to_h, given.to_h.stringify_keys)
   end
 end

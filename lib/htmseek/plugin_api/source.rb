@@ -36,9 +36,13 @@ module Htmseek
     # @param section [Section] the settings of this kind
     # @return [Array<String>] what keeps the limit from being read there, in words
     def limit_problems(section)
-      return [] if limit_setting.nil? || section.setting(limit_setting)&.type == "integer"
+      return [] if limit_setting.nil?
 
-      [ "The source #{kind.inspect}: limit_setting #{limit_setting.inspect} is no integer among its settings" ]
+      setting = section.setting(limit_setting)
+      lacking = if setting&.type != "integer" then "is no integer among its settings"
+      elsif !setting.per_source then "is not per_source, so no source could have its own"
+      end
+      lacking ? [ "The source #{kind.inspect}: limit_setting #{limit_setting.inspect} #{lacking}" ] : []
     end
 
     # @param settings [Hash] of this kind, for the source that is read

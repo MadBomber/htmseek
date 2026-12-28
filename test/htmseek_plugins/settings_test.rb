@@ -41,6 +41,11 @@ class SettingTest < Minitest::Test
     assert_equal 5, setting("integer", 5).value_in({ "IT" => "7" })
   end
 
+  def test_a_setting_is_in_use_unless_it_says_not
+    assert_equal [ true, false ], [ setting("integer", 1), setting("integer", 1, wired: false) ].map(&:wired)
+    assert_equal [ "it has a wired that is neither true nor false" ], setting("integer", 1, wired: "no").problems
+  end
+
   def test_a_definition_that_does_not_hold_together
     assert_equal [ 'it has the unknown type "float"' ], setting("float", 1).problems
     assert_equal [ "it needs choices, a list of texts" ], setting("choice", "a").problems
@@ -101,21 +106,19 @@ class SettingsTest < Minitest::Test
     assert_equal({ "limit" => 5, "dusty" => false, "order" => "title", "when_changed" => "replace", "when_deleted" => "forget" }, Settings.section("shelf"))
   end
 
-  def test_a_source_may_be_named_already
-    assert_equal 5, Settings.get("shelf", "limit", source: 7)
-    assert_equal Settings.section("shelf"), Settings.section("shelf", source: 7)
+  def test_without_the_application_nothing_is_saved
+    none = Settings::Store::None.new
+
+    assert_match(/shelf limit.*8.*me@example.org/, assert_raises(Settings::Unsaved) { Settings.set("shelf", "limit", "8", by: "me@example.org", store: none) }.message)
+    assert_match(/shelf limit cannot be reset/, assert_raises(Settings::Unsaved) { Settings.reset("shelf", "limit", store: none) }.message)
+    assert_equal 5, Settings.get("shelf", "limit", store: none)
   end
 
-  def test_nothing_is_saved_yet
-    assert_match(/shelf limit.*8.*me@example.org/, assert_raises(Settings::Unsaved) { Settings.set("shelf", "limit", "8", by: "me@example.org") }.message)
-    assert_raises(Settings::Unsaved) { Settings.reset("shelf", "limit") }
-    assert_operator Settings::Unsaved, :<, NotImplementedError
-  end
-
-  def test_what_can_never_be_saved_is_refused_already
+  def test_what_can_never_be_saved_is_refused
     assert_raises(Settings::Invalid) { Settings.set("shelf", "limit", "many", by: "me@example.org") }
     assert_raises(Settings::Unknown) { Settings.set("shelf", "colour", "red", by: "me@example.org") }
     assert_raises(Settings::Unknown) { Settings.reset("shelf", "colour") }
+    assert_match(/named by an email address, not "me"/, assert_raises(Settings::Invalid) { Settings.set("shelf", "limit", "8", by: "me") }.message)
   end
 
   def test_the_environment_answers_first
