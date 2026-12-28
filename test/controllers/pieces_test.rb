@@ -33,7 +33,7 @@ class PiecesTest < ActionDispatch::IntegrationTest
 
   test "what the crew finds in two pieces is one source with both passages" do
     data  = @place.within { Htmseek::Dataset.read(@place.namespace) }
-    found = @place.within { Htmseek::Crew::Library.new(data, kept: nil).search_words("hostas") }
+    found = @place.within { Htmseek::Crew::Library.new(Htmseek::Crew::Reach.whole(data), kept: nil).search_words("hostas") }
     assert_equal [ [ "Hostas like shade.", "Notes\n\nSlugs eat hostas." ] ], found.map { it.passages.sort }
   end
 end

@@ -10,6 +10,7 @@
 //
 // The search has more in its address, and is told of each change by state.js instead of being mounted again.
 import { get, manifest, refresh, scoped, signedIn } from './api.js';
+import { moved } from './ask/moved.js';
 import { choose, state, on, select } from './bus.js';
 import { forget, now as address, watch } from './state.js';
 import { h } from './ui.js';
@@ -21,7 +22,6 @@ const VIEWS = {
   knowledge: { name: 'Knowledge' },
   search: { name: 'Search' },
   compare: { name: 'Compare searches' },
-  ask: { name: 'Ask' },
   memory: { name: 'Memory' },
   forgotten: { name: 'Forgotten documents' }
 };
@@ -53,6 +53,7 @@ async function show() {
   // Where the ways to search of plugins were
   if (view === 'search' && new URLSearchParams(query).has('in')) { location.replace(`#/compare?${query}`); return; }
   if (view === 'observatory') { location.replace('#/search/charts'); return; } // where the charts were
+  if (view === 'ask') { location.replace(moved(query)); return; } // a tab of the search now
   const name = VIEWS[view] ? view : 'start';
   leave();
   arriving = new URLSearchParams(query);

@@ -37,6 +37,7 @@ class CrewDeskTest < Minitest::Test
   end
 
   def data   = HtmseekTestRows.dataset
+  def reach  = Htmseek::Crew::Reach.whole(data)
   def office = Htmseek::Crew.for(collection)
   def silent = CrewFakes::Model.new(planner: ->(_) { { silent: true } })
   def send_json(path, body = {}) = post(path, JSON.generate(body), "CONTENT_TYPE" => "application/json")
@@ -51,23 +52,23 @@ class CrewDeskTest < Minitest::Test
 
   def test_one_question_at_a_time
     Htmseek::Crew.model = silent
-    run = office.ask("What treats leukemia?", data:)
+    run = office.ask("What treats leukemia?") { reach }
 
-    assert_raises(Htmseek::Crew::Busy) { office.ask("Another?", data:) }
+    assert_raises(Htmseek::Crew::Busy) { office.ask("Another?") { flunk "It is read for nothing." } }
     run.follow { |name, payload| run.stop! if name == :robot && payload[:state] == "working" }
     assert_nil Htmseek::Crew.current
     assert_equal "stopped", office.pages.find(run.id)[:state]
   end
 
   def test_a_question_must_be_one
-    assert_raises(Htmseek::Crew::Refused) { office.ask("  \n", data: nil) }
-    assert_raises(Htmseek::Crew::Refused) { office.ask("a" * 501, data: nil) }
+    assert_raises(Htmseek::Crew::Refused) { office.ask("  \n") { flunk "It is read for nothing." } }
+    assert_raises(Htmseek::Crew::Refused) { office.ask("a" * 501) { flunk "It is read for nothing." } }
   end
 
   def test_the_crew_is_free_again_when_a_page_cannot_be_saved
     Htmseek::Crew.model = CrewFakes::Model.new(gone: "No model")
     office.pages.define_singleton_method(:save) { |_| raise Errno::ENOSPC }
-    office.ask("What treats leukemia?", data:).follow { |_, _| nil }
+    office.ask("What treats leukemia?") { reach }.follow { |_, _| nil }
     20.times { Htmseek::Crew.current ? sleep(0.05) : break }
 
     assert_nil Htmseek::Crew.current
@@ -82,9 +83,9 @@ class CrewDeskTest < Minitest::Test
     refute answer["stopped"]
 
     Htmseek::Crew.model = silent
-    run = office.ask("What treats leukemia?", data:)
+    run = office.ask("What treats leukemia?") { reach }
     get at("/api/ask/current")
-    assert_equal({ "id" => run.id, "question" => "What treats leukemia?" }, answer)
+    assert_equal({ "id" => run.id, "question" => "What treats leukemia?", "query" => "" }, answer)
     send_json at("/api/ask"), question: "Another?"
     assert_equal 409, last_response.status
     assert_match "still working", answer["error"]
@@ -102,7 +103,7 @@ class CrewDeskTest < Minitest::Test
   # On a real server: Rack::Test does not wait for the rest of a stream
   def test_a_run_is_followed_to_its_end
     Htmseek::Crew.model = silent
-    run    = office.ask("What treats leukemia?", data:)
+    run    = office.ask("What treats leukemia?") { reach }
     cookie = rack_mock_session.cookie_jar.for(URI("http://example.org/"))
     answer = on_a_server do |port|
       Thread.new { sleep(0.3) && run.stop! }
@@ -191,7 +192,7 @@ class CrewDeskTest < Minitest::Test
         script = way == :silent ? ->(_) { { silent: true } } : ->(_) { raise Faraday::ConnectionFailed, "refused" }
         model  = CrewFakes::Model.new(planner: ->(_) { { tools: CrewFakes::PLAN } }, writer: ->(_) { { text: "Cytarabine treats leukemia [11]." } }, member => script)
         log    = RobotLab::Audit::Hook.event_log = RobotLab::Audit::EventLog.new(db_path: File.join(@folder, "audit.db"))
-        run    = Htmseek::Crew::Run.new("What treats leukemia?", data:, library: CrewFakes::Library.new(data), model:)
+        run    = Htmseek::Crew::Run.new("What treats leukemia?", reach: Htmseek::Crew::Reach.whole(data), library: CrewFakes::Library.new(data), model:)
         thread = Thread.new { run.go }
         sleep 0.01 until model.asked[member].any?
         run.stop! if way == :silent
