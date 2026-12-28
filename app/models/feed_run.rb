@@ -24,7 +24,8 @@ class FeedRun < ApplicationRecord
       fresh = found.reject { known.key?(it.pmid) }
       added = fresh.first(feed.article_limit).map { Article.from_feed(it, run: self) }
       note(known.values + added)
-      update!(found: found.size, present: known.size, added: added.size, left_over: fresh.size - added.size,
+      new_here = added.size
+      update!(found: found.size, present: known.size, added: new_here, left_over: fresh.size - new_here,
               state: "finished", error: nil, finished_at: Time.current)
     end
     self

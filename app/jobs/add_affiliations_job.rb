@@ -8,6 +8,6 @@ class AddAffiliationsJob < ApplicationJob
     rows = PubmedAffiliations.missing({ "source" => "pubmed" })
     ImportQueue.changed! if rows.any? && PubmedAffiliations.add(rows).positive?
   rescue *PubmedMesh::ERRORS => e
-    logger.error "PubMed could not be asked for affiliations: #{e.class}: #{e.message.lines.first&.strip}"
+    logger.error "PubMed could not be asked for affiliations: #{e.class}: #{ErrorReport.new(e).first_line}"
   end
 end

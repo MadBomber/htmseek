@@ -1,3 +1,4 @@
+# Who is signed in, by a signed cookie with the number of their session
 module Authentication
   extend ActiveSupport::Concern
 
@@ -26,7 +27,8 @@ module Authentication
     end
 
     def find_session_by_cookie
-      Session.find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
+      id = cookies.signed[:session_id]
+      Session.find_by(id:) if id
     end
 
     def request_authentication

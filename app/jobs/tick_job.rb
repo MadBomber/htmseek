@@ -5,6 +5,9 @@ class TickJob < ApplicationJob
 
   def perform
     Feed.due.find_each(&:check)
-    ImportNextArticleJob.perform_later if Article.importable.exists? && Article.importing.none? && !ImportQueue.current.held?
+    ImportNextArticleJob.perform_later if import_stands_still?
   end
+
+  private
+    def import_stands_still? = Article.importable.exists? && Article.importing.none? && !ImportQueue.current.held?
 end

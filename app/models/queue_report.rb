@@ -12,14 +12,17 @@ class QueueReport
   def busy? = working_on.present? || reading.positive? || (importable.positive? && !state.held?)
 
   # Whether a process is there to do the work
-  def running? = SolidQueue::Process.where(last_heartbeat_at: 5.minutes.ago..).exists?
+  def running? = @running ||= SolidQueue::Process.where(last_heartbeat_at: 5.minutes.ago..).exists?
 
   # @return [Float, nil] seconds an article takes, the median of the last ones
   def pace
-    times = Article.imported.where.not(started_at: nil).order(imported_at: :desc).limit(RECENT).pluck(:started_at, :imported_at).map { _2 - _1 }.sort
-    times[times.size / 2]
+    @pace ||= median(Article.imported.where.not(started_at: nil).order(imported_at: :desc).limit(RECENT).pluck(:started_at, :imported_at).map { _2 - _1 })
   end
 
   # @return [Float, nil] seconds until all that waits is imported
   def left = (pace * importable if pace && importable.positive?)
+
+  private
+    # @return [Float, nil]
+    def median(times) = times.sort[times.size / 2]
 end

@@ -1,13 +1,16 @@
+# Pauses a feed, and lets it go on
 class Feeds::PausesController < ApplicationController
-  before_action { @feed = Feed.find(params[:feed_id]) }
-
   def create
-    @feed.pause
-    redirect_back_or_to @feed, notice: "#{@feed.name} is paused. An article at work is finished first.", status: :see_other
+    feed.pause
+    go_back "#{feed.name} is paused. An article at work is finished first."
   end
 
   def destroy
-    @feed.resume
-    redirect_back_or_to @feed, notice: "#{@feed.name} goes on.", status: :see_other
+    feed.resume
+    go_back "#{feed.name} goes on."
   end
+
+  private
+    def feed            = @feed ||= Feed.find(params[:feed_id])
+    def go_back(notice) = redirect_back_or_to(feed, notice:, status: :see_other)
 end

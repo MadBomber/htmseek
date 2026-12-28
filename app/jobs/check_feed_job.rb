@@ -10,9 +10,9 @@ class CheckFeedJob < ApplicationJob
     run.take(PubmedFeed.parse(PubmedFeed.fetch(run.feed.url)))
     ImportNextArticleJob.perform_later if run.added.positive?
   rescue *PROBLEMS => e
-    run.fail_with("PubMed could not be read: #{e.message.lines.first&.strip}")
+    run.fail_with("PubMed could not be read: #{ErrorReport.new(e).first_line}")
   rescue StandardError => e
-    run.fail_with("#{e.class}: #{e.message}")
+    run.fail_with(ErrorReport.new(e).summary)
     raise
   end
 end

@@ -5,23 +5,28 @@ class TagWithMeshJob < ApplicationJob
 
   def perform
     HTM::Jobs::Runner.connect!
-    note = tag
-    ImportQueue.current.update!(mesh_checked_at: Time.current, mesh_note: note)
+    said = tag
+    note(mesh_checked_at: Time.current, mesh_note: said)
   rescue *PubmedMesh::ERRORS => e
-    ImportQueue.current.update!(mesh_note: "PubMed could not be asked for the headings: #{e.message.lines.first&.strip}".truncate(250))
+    note(mesh_note: "PubMed could not be asked for the headings: #{ErrorReport.new(e).first_line}".truncate(250))
   end
 
   private
+    def note(**facts) = ImportQueue.current.update!(**facts)
+
     # @return [String] what was done
     def tag
       return "MeSH is not in this database. README.md says how to import it." unless PubmedMesh.imported?
 
-      nodes = PubmedMesh.untagged({ "source" => "pubmed" })
-      return "Every article has its headings." if nodes.empty?
+      tag_these(PubmedMesh.untagged({ "source" => "pubmed" }))
+    end
 
-      tagged = PubmedMesh.tag_all(nodes).size
+    # PubMed is not asked when there is nothing to ask about
+    def tag_these(nodes)
+      asked  = nodes.size
+      tagged = asked.zero? ? 0 : PubmedMesh.tag_all(nodes).size
       ImportQueue.changed! if tagged.positive?
-      report(tagged, nodes.size)
+      report(tagged, asked)
     end
 
     def report(tagged, asked)

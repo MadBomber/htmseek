@@ -51,12 +51,13 @@ Rails.application.routes.draw do
     end
 
     scope "memory", controller: :memory do
-      %i[caretakers proposals health closeness life notes].each { get it }
+      %i[caretakers proposals health closeness life].each { get it }
       post :look
       post :ask
       get  "cases/:team"             => "memory#cases"
       %i[apply dismiss undo].each  { |change| post "proposals/:id/#{change}" => "memory##{change}" }
-      %i[forget restore].each      { |change| post "notes/:id/#{change}" => "memory##{change}" }
+      get "notes"                  => "notes#index"
+      %i[forget restore].each      { |change| post "notes/:id/#{change}" => "notes##{change}" }
     end
 
     match "*path" => "missing#show", via: :all

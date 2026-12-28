@@ -1,3 +1,4 @@
+# Every page needs a login, unless its controller says otherwise
 class ApplicationController < ActionController::Base
   include Authentication
 
