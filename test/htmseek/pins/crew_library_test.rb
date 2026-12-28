@@ -66,7 +66,7 @@ class CrewLibraryPinTest < Minitest::Test
   end
 
   def test_memories_that_are_gone_are_left_out_and_kept_answers_are_asked_for
-    kept    = Object.new.tap { |one| one.define_singleton_method(:recall) { [ "about #{it}" ] } }
+    kept    = Object.new.tap { |one| one.define_singleton_method(:recall) { |question, **| [ "about #{question}" ] } }
     library = Library.new(data, kept:)
 
     assert_equal [ 1 ], library.memories([ 1, 99 ]).map(&:id)

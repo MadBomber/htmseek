@@ -18,7 +18,7 @@ class CrewDeskTest < Minitest::Test
     def initialize = (@kept, @gone = [], [])
     def keep(page) = @kept.push(page[:id]).size
     def let_go(id) = @gone << id
-    def recall(_question) = []
+    def recall(_question, **) = []
   end
 
   def setup

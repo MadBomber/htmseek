@@ -4,12 +4,13 @@
 # it, through public/js/theme.js.
 module ThemeHelper
   SYSTEM = "system"
-  USUAL  = "dark" # until somebody chooses
+  FIRST  = "dark" # painted before anybody knows what the system has
 
-  # @return [String] what was chosen, if there is such a theme
+  # The settings are asked only when the browser chose nothing, and once for a page
+  #
+  # @return [String] what was chosen, or else what the settings say. One that is not there, as its plugin is gone, is passed over.
   def theme_choice
-    wanted = cookies[:theme]
-    wanted == SYSTEM || Htmseek.registry.theme(wanted) ? wanted : USUAL
+    @theme_choice ||= [ -> { cookies[:theme] }, -> { Htmseek::Settings.get("core", "default_theme") } ].lazy.map(&:call).find { it == SYSTEM || Htmseek.registry.theme(it) } || FIRST
   end
 
   # What the switch offers: every registered theme, so that a plugin's is there
@@ -20,7 +21,7 @@ module ThemeHelper
 
   # For the root element, so that the page never appears in another theme first.
   # What the system has only the browser knows: public/js/theme.js puts that in.
-  def theme_attributes = tag.attributes(data: { theme: theme_choice.then { it == SYSTEM ? USUAL : it }, theme_choice: })
+  def theme_attributes = tag.attributes(data: { theme: theme_choice.then { it == SYSTEM ? FIRST : it }, theme_choice: })
 
   # The style sheet with the themes, which goes after tokens.css, and the script
   # that runs before anything is painted

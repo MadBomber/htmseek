@@ -149,9 +149,6 @@ detectors:
       # ── step 2.3: reading and enriching ──
       # The store does with a document what it is told to: it only sees to the lock and the order
       - "Htmseek::Memory::Revising#revise"
-      # ── step 2.5: domains ──
-      # A question is made of what an offer says
-      - "Htmseek::Overview::Question#firsts"
 
   TooManyMethods:
     exclude:

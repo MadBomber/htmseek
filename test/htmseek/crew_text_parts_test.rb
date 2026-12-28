@@ -37,6 +37,14 @@ class CrewTextPartsTest < Minitest::Test
     assert_equal 0, Text.nearness("Sleep was poor.", "balance")
   end
 
+  # "Patients" tells no medical text from another, but it is a word elsewhere
+  def test_the_domain_says_which_words_tell_nothing
+    assert_equal %w[patient slept], Text.words("The patients slept")
+    assert_equal %w[slept], Text.words("The patients slept", %w[patients])
+    assert_equal [ 0.5, 1.0 ], [ [], %w[patients] ].map { Text.shared("Children slept", "patients slept", it) }
+    assert_equal [ %w[slept], %w[patient slept] ], %w[ward general].map { Crew::Words.new(Htmseek.registry.domain(it)).words_in("patients slept") }
+  end
+
   def test_words_within_others
     assert Text.within?(%w[a], %w[a b])
     refute Text.within?(%w[a c], %w[a b])
@@ -50,7 +58,7 @@ class CrewTextPartsTest < Minitest::Test
 
   # ── evidence ──
 
-  def article(text, title: "On knees") = Crew::Evidence.new(id: 1, kind: "article", status: "asserted", title:, article_id: 1, year: 2020, text: "#{title}. #{text}", briefing: Htmseek::Biomedical::DOMAIN.briefing)
+  def article(text, title: "On knees") = Crew::Evidence.new(id: 1, kind: "article", status: "asserted", title:, article_id: 1, year: 2020, text: "#{title}. #{text}", briefing: Htmseek::Ward::DOMAIN.briefing)
 
   def test_the_whole_of_a_memory_is_its_text_unless_it_is_from_an_article
     fact = Crew::Evidence.new(id: 5, kind: "proposition", status: "extracted", text: "A fact.")

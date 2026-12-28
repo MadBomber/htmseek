@@ -1,8 +1,10 @@
 require "test_helper"
+require "support/shelves"
 
-# Reading feeds and importing articles, without PubMed, a model or a memory
+# Reading sources and importing documents, without a model or a memory
 class ImportTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
+  include Shelves
 
   setup do
     @source   = make_source
@@ -58,25 +60,22 @@ class ImportTest < ActiveSupport::TestCase
     assert_equal "failed", state_of(@document)
   end
 
-  test "a feed is read and its articles queued" do
-    stub_request(:get, @source.where).to_return(body: feed_xml(1, 2))
+  test "a source is read and its documents queued" do
+    %w[1 2].each { Htmseek::Shelf.items(@source.where)[it] = { title: "Book #{it}", text: "About #{it}." } }
     reading = @source.check
     perform_enqueued_jobs(only: ReadSourceJob)
     assert_equal [ "finished", 1, 1 ], reading.refresh.then { [ it.state, it.present, it.added ] }
     assert_enqueued_with(job: ImportNextDocumentJob)
   end
 
-  test "a feed that cannot be read says so" do
-    [ { status: 500 }, { body: "<html><p>no" } ].each do |answer|
-      stub_request(:get, @source.where).to_return(**answer)
-      reading = @source.check
-      perform_enqueued_jobs(only: ReadSourceJob)
-      assert_predicate reading.refresh, :failed?
-      assert_match "PubMed could not be read", reading.error
-    end
+  test "a source that cannot be read says so" do
+    Htmseek::Shelf.down!
+    reading = @source.check
+    perform_enqueued_jobs(only: ReadSourceJob)
+    assert_equal [ true, "The shelf cannot be reached" ], reading.refresh.then { [ it.failed?, it.error ] }
   end
 
-  test "every minute the feeds that are due are read and a stalled import goes on" do
+  test "every minute the sources that are due are read and a stalled import goes on" do
     @source.update(next_read_at: 1.minute.ago)
     TickJob.perform_now
     assert_enqueued_with(job: ReadSourceJob)

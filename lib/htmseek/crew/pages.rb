@@ -18,18 +18,6 @@ module Htmseek
         answer.merge(counts: { stated:, supported: 0, corrected: 0, partly: 0, unchecked: stated, removed: answer[:removed].to_a.size })
       end
 
-      # Pages from before there were collections lay in the folder itself. They become those of one.
-      #
-      # @param slug [String] of the collection
-      # @return [Integer] how many were moved
-      def self.move_into(slug, folder: FOLDER)
-        loose = Dir[File.join(folder, "*.json")]
-        place = File.join(folder, slug)
-        FileUtils.mkdir_p(place)
-        FileUtils.mv(loose, place)
-        loose.size
-      end
-
       # @param folder [String]
       def initialize(folder) = @folder = folder
 

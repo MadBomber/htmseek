@@ -57,13 +57,13 @@ module Collections
   # @return [String] the address of that of a collection
   def at(path, collection = fixture_collection) = "/c/#{collection.slug}#{path}"
 
-  # A saved PubMed search
+  # A source of the tests' own, from which documents come one by one
   #
   # @param token [String] what tells it from others
   # @return [Source]
   def make_source(token = "abc", collection: @collection ||= make_collection, **)
-    Source.create(collection_id: collection.id, kind: "pubmed", name: "Feed #{token}", every_hours: 24,
-                  where: "https://pubmed.ncbi.nlm.nih.gov/rss/search/#{token}/?limit=100", **)
+    Source.create(collection_id: collection.id, kind: "catalogue", name: "Feed #{token}", every_hours: 24,
+                  where: token, **)
   end
 
   # A document as a reading leaves it: it waits, and the source lists it
@@ -73,7 +73,7 @@ module Collections
   # @param source [Source, nil] nil: no source has it
   # @return [Document]
   def make_document(key, source: @source ||= make_source, collection: source&.collection || @collection, title: "Article #{key}", text: "About #{key}.", now: :waiting, **)
-    document = Document.create(collection_id: collection.id, kind: "pubmed", key: key.to_s, title:, **)
+    document = Document.create(collection_id: collection.id, kind: "catalogue", key: key.to_s, title:, **)
     version  = Version.receive(document, text)
     version.current! if now == :stored
     document.update(HOW_FAR.fetch(now).call)

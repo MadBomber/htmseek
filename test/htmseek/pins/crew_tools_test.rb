@@ -12,7 +12,7 @@ class CrewToolsPinTest < Minitest::Test
   class Run
     attr_reader :collected, :plan, :data, :library, :asked, :charts
 
-    def words = Htmseek::Crew::Words.new(Htmseek::Biomedical::DOMAIN)
+    def words = Htmseek::Crew::Words.new(Htmseek::Ward::DOMAIN)
 
     def initialize(data: nil, library: nil, plan: { chart: false })
       @data, @library, @plan, @asked = data, library, plan, "Which drugs help in leukemia?"
@@ -84,7 +84,7 @@ class CrewToolsPinTest < Minitest::Test
     run = Run.new(data:)
 
     assert_equal "Drew “Drugs and chemicals in articles in the memory”, 1 article.", said(Tools::DrawChart.new(run), shows: "entities", type: "chemical")
-    assert_equal "There is nothing to count about zebra.", said(Tools::DrawChart.new(Run.new(data:)), shows: "journals", about: "zebra")
+    assert_equal "There is nothing to count about zebra.", said(Tools::DrawChart.new(Run.new(data:)), shows: "rooms", about: "zebra")
     assert_match(/\AThere is no chart "pie"/, said(Tools::DrawChart.new(run), shows: "pie"))
   end
 

@@ -33,7 +33,7 @@ class EmptyRecordedTest < RecordedTest
   private
     # The chart of the journals is there for a collection that reads PubMed, also before the first article
     def reading_pubmed
-      source = make_source("empty", collection:)
+      source = make_source("empty", collection:, kind: "pubmed", where: "https://pubmed.ncbi.nlm.nih.gov/rss/search/empty/")
       yield
     ensure
       source&.destroy

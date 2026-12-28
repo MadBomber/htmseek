@@ -1,5 +1,5 @@
 // Health: findings in sentences, and the few numbers that carry them.
-import { get } from '../api.js';
+import { get, manifest } from '../api.js';
 import { draw } from '../charts.js';
 import { h, loading, count } from '../ui.js';
 
@@ -65,6 +65,6 @@ function stored(rows, namespaces) {
   const most = Math.max(...rows.map(row => row.bytes)), all = rows.reduce((sum, row) => sum + row.bytes, 0);
   const shown = rows.filter(row => row.bytes > all / 200);
   return h('section', h('h3', `${size(all)} on disk`), h('p.quiet', namespaces.map(({ name, memories }) =>
-    name === 'atlas' || name.endsWith('/answers') ? `${count(memories)} memories are in the namespace ${name}: what the robots wrote.` : `${count(memories)} memories are in the namespace ${name}: the articles and what was read in them.`).join(' ')),
+    name === manifest.collection.answers ? `${count(memories)} memories are in the namespace ${name}: what the robots wrote.` : `${count(memories)} memories are in the namespace ${name}: the articles and what was read in them.`).join(' ')),
     h('ul.disk', shown.map(row => h('li', h('span', row.name), h('span.track', h('span', { style: { width: `${100 * row.bytes / most}%` } })), h('span.num', size(row.bytes))))));
 }

@@ -1,3 +1,4 @@
 # Raw queries of whoever changes the rest: collections, memory, settings, themes.
-# "file table", or "file fetch": why it cannot bring what is of another collection.
-{}
+# "file table", or "file fetch", and a word of the line where there are more: why it cannot bring what is of another collection.
+plugins/pubmed/lib/htmseek/pubmed/adoption.rb get: the next number of a document, in no collection
+plugins/pubmed/lib/tasks/adopt.rake get: the name of the database

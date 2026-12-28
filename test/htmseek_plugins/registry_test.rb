@@ -117,7 +117,7 @@ class RegisteredPluginTest < Minitest::Test
   def plugin(name) = Htmseek.registry.plugins.find { it.name == name }
 
   def test_a_plugin_says_what_it_does
-    assert_equal({ "Fetches" => "shelves", "Enriches" => "Watering, Stickers", "Facets" => "Room, Year, Keywords, Authors, ISBN, Has a sticker", "Shows" => "On the shelf", "Settings" => "Shelf" },
+    assert_equal({ "Fetches" => "shelves, catalogues", "Enriches" => "Watering, Stickers", "Facets" => "Room, Year, Keywords, Authors, ISBN, Has a sticker", "Shows" => "On the shelf", "Settings" => "Shelf, Catalogue" },
                  plugin("shelf").hooks)
     assert_equal({ "Reads as" => "Garden", "Looks" => "Moss", "Extends" => "Stickers", "Vocabularies" => "Beds" }, plugin("garden").hooks)
   end
@@ -189,6 +189,15 @@ class RegistryCheckTest < Minitest::Test
   def test_one_facet_with_two_types
     assert_both_named refusal(one: -> { it.facets facet("year", :number) }, two: -> { it.facets facet("year") }), "year", "number in one", "text in two"
     registry(one: -> { it.facets facet("year") }, two: -> { it.facets facet("year", label: "Jahr") }).check!
+  end
+
+  def test_one_vocabulary_with_two_meanings
+    plants = ->(title) { -> { it.vocabularies Htmseek::Vocabulary.new(name: "plants", title:, item: "plant") } }
+
+    torn   = registry(one: plants["Plants"], two: plants["Herbs"]).check!
+
+    assert_both_named torn.warnings.sole, 'vocabulary "plants"'
+    assert_empty registry(one: plants["Plants"], two: plants["Plants"]).check!.warnings
   end
 
   def test_a_facet_the_core_writes

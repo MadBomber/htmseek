@@ -3,17 +3,17 @@ require "test_helper"
 class SourceTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
 
-  test "the same search is one source of a collection, whatever follows it" do
+  test "a place is one source of a collection" do
     make_source("abc")
-    again = { kind: "pubmed", name: "again", every_hours: 24, where: "https://pubmed.ncbi.nlm.nih.gov/rss/search/abc/?limit=5&fc=9" }
+    again = { kind: "catalogue", name: "again", every_hours: 24, where: "abc" }
 
     assert_equal [ "Where belongs to a source that is already here" ], Source.new(collection_id: @collection.id, **again).tap(&:valid?).errors.full_messages
     assert_predicate Source.new(collection_id: make_collection.id, **again), :valid?
   end
 
   test "what is no place for its kind, and a kind without a plugin, are refused" do
-    one = Source.new(collection_id: make_collection.id, kind: "pubmed", name: "x", every_hours: 24, where: "https://evil.example/")
-    assert_match(/\AWhere must be a PubMed search feed/, one.tap(&:valid?).errors.full_messages.sole)
+    one = Source.new(collection_id: make_collection.id, kind: "catalogue", name: "x", every_hours: 24, where: "https://evil.example/")
+    assert_equal [ "Where The name of a shelf is one word" ], one.tap(&:valid?).errors.full_messages
 
     one.kind = "waves"
     assert_equal [ "Kind is not installed" ], one.tap(&:valid?).errors.full_messages

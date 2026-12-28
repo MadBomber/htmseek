@@ -47,10 +47,11 @@ module Htmseek
       end
 
       # @param question [String]
+      # @param ignored [Array<String>] see Briefing
       # @return [Array<Earlier>] at most two, and only those that share half of the question's words
-      def recall(question)
+      def recall(question, ignored: Text::NONE)
         adapter do |durable|
-          durable.recall(query: question, limit: 6, strategy: :hybrid).select { Text.shared(it.content, question) >= 0.5 }.first(2).map { earlier(it) }
+          durable.recall(query: question, limit: 6, strategy: :hybrid).select { Text.shared(it.content, question, ignored) >= 0.5 }.first(2).map { earlier(it) }
         end
       rescue StandardError => e
         HTM.logger.warn "HTMseek: kept answers: #{e.class}: #{e.message}"

@@ -44,6 +44,10 @@ module Htmseek
         # @return [Words]
         def words = run.words
 
+        # @param subject [String]
+        # @return [String] in no more words than the question has
+        def as_asked(subject) = Text.as_asked(subject, run.asked, words.briefing.ignored)
+
         # @param shape [Hash] JSON schema
         # @return [Hash] as RubyLLM hands one over that a class declares
         def schema(shape) = SchemaDefinition.new(schema: shape).json_schema
@@ -169,7 +173,7 @@ module Htmseek
         def execute(about:, type:)
           kind = words.types[type] or return halt("There is no type #{type}.")
 
-          about = Text.as_asked(about, run.asked)
+          about = as_asked(about)
           found = run.library.entities(about:, type:)
           return halt("No #{kind} in articles about #{about}.") if found.empty?
 
@@ -196,7 +200,7 @@ module Htmseek
         end
 
         def execute(shows:, about: "", type: nil)
-          about = as_asked(about)
+          about = each_as_asked(about)
           chart = run.draw { |number| Chart.build(run.data, shows:, about:, type: (type unless type.to_s.empty?), number:) }
           return halt("There is nothing to count about #{about}.") unless chart
 
@@ -222,8 +226,8 @@ module Htmseek
 
         # @param about [String, nil] one subject, or some: "exercise vs leukemia"
         # @return [String] each in no more words than the question has
-        def as_asked(about)
-          about.to_s.split(/(\s+(?:vs\.?|versus|and)\s+|\s*[,;]\s*)/i).each_slice(2).map { |name, joint| "#{Text.as_asked(name, run.asked)}#{joint}" }.join
+        def each_as_asked(about)
+          about.to_s.split(/(\s+(?:vs\.?|versus|and)\s+|\s*[,;]\s*)/i).each_slice(2).map { |name, joint| "#{as_asked(name)}#{joint}" }.join
         end
       end
 
