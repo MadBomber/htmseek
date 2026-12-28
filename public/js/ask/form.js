@@ -11,10 +11,10 @@ const EXAMPLES = (manifest.wording?.examples ?? []).filter(text => text.endsWith
 /** What the crew will read. answer: of api/results, null while it is on its way */
 export function reads(query, answer) {
   if (!answer) return '';
-  const { total, listed } = answer;
+  const { total, listed, exact, sort } = answer;
   if (!total) return 'Nothing matches, so there is nothing to ask about. Take something away above.';
   return query.isEmpty ? `The crew reads the whole collection, ${count(total)} ${DOCUMENTS}.`
-    : `The crew reads only ${many({ total, read: listed })} that match${total === 1 ? 'es' : ''} ${within(query.toString())}.`;
+    : `The crew reads only ${many({ total, read: listed, exact, sort })} that match${total === 1 && exact !== false ? 'es' : ''} ${within(query.toString())}.`;
 }
 
 /** What is offered: made of what the documents name; the domain's own examples are about the whole collection */

@@ -40,7 +40,8 @@ test('a page says what it was asked of, with a link to it', () => {
   const state = { href }, link = askedOf({ query: SHADE, total: 57, read: 57 }, state);
   assert.equal(words(link), 'Asked of the 57 garden notes that match “shade”, Room: hall.');
   assert.equal(link[1].href, '#/search/results?q=shade&f=facet.room.hall');
-  assert.equal(words(askedOf({ query: SHADE, total: 1200, read: 1000 }, state)), 'Asked of the first 1,000 of the 1,200 garden notes that match “shade”, Room: hall.');
+  assert.equal(words(askedOf({ query: SHADE, total: 1200, exact: true, read: 1000, sort: 'newest' }, state)), 'Asked of the 1,000 newest of the 1,200 garden notes that match “shade”, Room: hall.');
+  assert.equal(words(askedOf({ query: SHADE, total: 1000, exact: false, read: 1000, sort: 'best' }, state)), 'Asked of the 1,000 best matches of at least 1,000 garden notes that match “shade”, Room: hall.');
   assert.equal(words(askedOf({ query: '', total: 471 }, state)), 'Asked of the whole collection, 471 garden notes.');
   assert.equal(words(askedOf({}, state)), 'Asked of the whole collection.'); // from before there was a query
   assert.equal(many({ total: 1, read: 1 }), 'the only one of the garden notes');
@@ -56,7 +57,7 @@ test('some of its documents are a narrower search of the same', () => {
 
 test('before a question it is said what will be read', () => {
   assert.equal(reads(read(''), { total: 471, listed: 471 }), 'The crew reads the whole collection, 471 garden notes.');
-  assert.equal(reads(read(SHADE), { total: 1200, listed: 1000 }), 'The crew reads only the first 1,000 of the 1,200 garden notes that match “shade”, Room: hall.');
+  assert.equal(reads(read(SHADE), { total: 1200, exact: true, listed: 1000, sort: 'newest' }), 'The crew reads only the 1,000 newest of the 1,200 garden notes that match “shade”, Room: hall.');
   assert.match(reads(read(SHADE), { total: 0, listed: 0 }), /nothing to ask/);
   assert.equal(reads(read(SHADE), null), '');
 });

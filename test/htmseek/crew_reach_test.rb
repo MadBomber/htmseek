@@ -250,7 +250,7 @@ class CrewReachTest < ActiveSupport::TestCase
       assert_not_same all, Crew::Reach.of(set.("", true)).data
       assert_not_same all, Crew::Reach.of(set.("q=shade", false)).data
     end
-    assert_equal({ query: "q=shade", total: 6, read: 6 }, Crew::Reach.of(result("q=shade&p=2")).card)
+    assert_equal({ query: "q=shade", total: 6, exact: true, read: 6, sort: :best }, Crew::Reach.of(result("q=shade&p=2")).card)
   end
 
   private

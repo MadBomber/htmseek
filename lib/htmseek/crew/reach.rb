@@ -41,7 +41,7 @@ module Htmseek
       def read = data.articles.size
 
       # @return [Hash] for the page
-      def card = { query:, total:, read: }
+      def card = { query:, total:, exact:, read:, sort: }
 
       # @param node_id [Integer] a memory's
       # @param known [Hash] see Evidence.of
