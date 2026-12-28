@@ -101,6 +101,13 @@ test('the year with the most is one of those chosen', () => {
   assert.equal(chart.says({ years, chosen: [2002, 2003] })[0], '2003 has the most, 1.');
 });
 
+test('one without a date is one', () => {
+  const chart = yearsChart('books');
+  assert.equal(chart.says({ years, chosen: null })[1], ' 1 without a date is not shown.');
+  assert.equal(chart.says({ years: { ...years, undated: 1200 }, chosen: null })[1], ' 1,200 without a date are not shown.');
+  assert.equal(chart.says({ years: { ...years, undated: 0 }, chosen: null })[1], '');
+});
+
 test('a year in which there is nothing is not chosen', () => {
   assert.equal(leadsNowhere(read('y=2001'), 2002, 2002, 0), true);
   assert.equal(leadsNowhere(read(''), 2002, 2002, 0), true);

@@ -1,6 +1,6 @@
 // The documents over the years, before those of the whole collection. A bar is
 // chosen with a click, several with a drag over them.
-import { count, h } from '../ui.js';
+import { count, h, plural } from '../ui.js';
 import { ARTICLE, SPAN, DIM } from './parts.js';
 
 const covers = (chosen, year) => !chosen || (chosen[0] ?? year) <= year && year <= (chosen[1] ?? year);
@@ -37,7 +37,7 @@ export function yearsChart(documents) {
       // these are counted without the chosen years, so that the bars beside them stay
       const within = years.now.filter(([year]) => covers(chosen, year));
       const most = (within.length ? within : years.now).reduce((a, b) => b[1] > a[1] ? b : a);
-      return [`${most[0]} has the most, ${count(most[1])}.`, years.undated ? ` ${count(years.undated)} without a date are not shown.` : ''];
+      return [`${most[0]} has the most, ${count(most[1])}.`, years.undated ? ` ${plural(years.undated, 'without a date is', 'without a date are')} not shown.` : ''];
     },
     spec({ data, width }) {
       const rows = yearRows(data.years, data.chosen), most = Math.max(...rows.map(r => r.all));
