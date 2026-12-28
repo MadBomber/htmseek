@@ -103,10 +103,11 @@ class RecordedTest < ActionDispatch::IntegrationTest
     end
 
     # @param names [Hash] see Recording
+    # @param shape [#call] nil: the answer is compared as it is
     # @yieldparam body [Object] the response, to bring what has no order of its own into one
-    def assert_recorded(name, names: {}, &arrange)
+    def assert_recorded(name, names: {}, shape: RecordedShape.method(:old), &arrange)
       recording = Recording.new(name, names: { HTM.config.actual_database_name => "<database>", **names })
-      answer    = { "request" => JSON.parse(JSON.generate(asked)), "status" => response.status, "type" => response.media_type, "body" => RecordedShape.old(body_of(response)).then { arrange ? arrange.call(it) : it } }
+      answer    = { "request" => JSON.parse(JSON.generate(asked)), "status" => response.status, "type" => response.media_type, "body" => (shape ? shape.call(body_of(response)) : body_of(response)).then { arrange ? arrange.call(it) : it } }
       return recording.write(answer) && pass if ENV["RECORD"] == "1"
 
       assert recording.there?, "#{name} was never recorded. See test/recordings/README.md."

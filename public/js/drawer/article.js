@@ -11,8 +11,8 @@ const out = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, 
 // The authors extension says who wrote it, with links; without it the names are said here
 const people = names => names.length > 0 && !viewsOf('drawer').some(view => view.id === 'authors.names') && h('p.people', names.join(', '));
 
-/** What plugins add about an article, each in a place of its own */
-const added = it => viewsOf('drawer').map(view => { const place = h('div.added'); add(view, place, it); return place; });
+/** What plugins add about an article, each in a place of its own: [{ place, leave }] */
+const added = it => viewsOf('drawer').map(view => { const place = h('div.added'); return { place, leave: add(view, place, it).leave }; });
 
 const isWeb = address => /^https?:\/\//.test(address ?? '');
 const links = (it, given) => given.flatMap(facet => facet.values.map(value => h('a', { href: value.address, target: '_blank', rel: 'noopener', title: value.text }, facet.values.length > 1 ? `${facet.label} ${value.text}` : facet.label)))
@@ -27,15 +27,17 @@ const tagRow = tag => h('div.tag-row', thing('tag', tag.id, tag.name), h('small.
   h('span.path', tag.path.map(upper).join(' › ')));
 
 export function article(it) {
+  const more = added(it);
   const types = typesOf(it.entities);
   const free = it.tags.filter(tag => !tag.vocabulary), facets = facetsOf(it);
   return {
+    leave: () => more.forEach(one => one.leave()),
     before: [
       people(it.people),
       h('p.quiet', [it.venue, day(it.date)].filter(Boolean).join(', ')),
       h('p.links', links(it, facets.links)),
       facets.said.length > 0 && facts(facets.said),
-      added(it)
+      more.map(one => one.place)
     ],
     actions: [lightUp([it.id], it.name), it.similar.length > 0 && lightUp([it.id, ...it.similar.map(other => other.id)], `like “${it.name}”`, 'With similar ones'), go(`#/graph?article=${it.id}`, 'Show in graph')],
     parts: [

@@ -33,6 +33,7 @@ export function asView(chart, address) {
     if (asked.signal.aborted) return;
     figure.fill(chart.read ? chart.read(answer) : answer);
     await figure.draw();
+    if (asked.signal.aborted) return;
     watcher.observe(figure.el);
   }
 

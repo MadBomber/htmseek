@@ -23,9 +23,9 @@ export async function mount(root, ctx) {
   if (!view) throw new Error('This way to search is not installed here.');
   const place = h('div');
   root.append(h('div.page', h('header', h('h1', 'Search')), switcher(id, () => place.querySelector('input')?.value.trim() ?? q), place));
-  const leave = add(view, place, { q, params: Object.fromEntries(ctx.params), address: (words, more) => panelAddress(id, words, more) });
-  ctx.after(() => leave.then(run => run()));
-  await leave;
+  const { leave, ready } = add(view, place, { q, params: Object.fromEntries(ctx.params), address: (words, more) => panelAddress(id, words, more) });
+  ctx.after(leave);
+  await ready;
 }
 
 /** What the panels know of a question that was asked as text: their script may export

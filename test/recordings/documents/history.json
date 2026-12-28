@@ -2,5 +2,5 @@
   "request": {"method":"GET","path":"/api/documents/3901/history"},
   "status": 200,
   "type": "application/json",
-  "body": {"id":3901,"sources":[],"versions":[{"number":1,"read_at":"2026-12-26T10:30:12+00:00","state":"current","characters":1670}],"forget":true}
+  "body": {"id":3901,"sources":[],"versions":[{"number":1,"read_at":"2026-12-26T10:30:12+00:00","state":"current","characters":1670}],"notes":[],"forget":true}
 }

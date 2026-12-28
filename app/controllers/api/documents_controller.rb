@@ -29,8 +29,8 @@ class Api::DocumentsController < Api::BaseController
     # The searches have results, and the page has names, from before the change
     def changed(document)
       yield document
-      Htmseek::Memory.forget_recalls
       Htmseek::Dataset.reload!(collection.refresh)
+      Htmseek::Memory.forget_recalls
       json(id: document.id, title: document.title, forgotten: document.forgotten?)
     end
 end

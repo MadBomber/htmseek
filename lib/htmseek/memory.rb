@@ -9,6 +9,7 @@ module Htmseek
     READER = "Atlas Reader"
 
     @instances = {}
+    @stale     = {} # those that have to forget their recalls before they are used again
     @locks     = Hash.new { |hash, name| hash[name] = Monitor.new }
     @guard     = Monitor.new
 
@@ -25,19 +26,28 @@ module Htmseek
       namespace ||= HTM::Namespace.home
       key  = [ robot_name, namespace ]
       lock = @guard.synchronize { @locks[key] }
-      lock.synchronize { yield(@instances[key] ||= HTM.new(robot_name:, namespace:)) }
+      lock.synchronize { yield(fresh(key) { @instances[key] ||= HTM.new(robot_name:, namespace:) }) }
+    end
+
+    # @param key [Array(String, String)] robot and namespace; its lock is held
+    # @yieldreturn [HTM]
+    # @return [HTM] without recalls from before the last change
+    def fresh(key)
+      stale = @guard.synchronize { @stale.delete(key) }
+      yield.tap { it.long_term_memory.clear_cache! if stale }
     end
 
     # Forgets every instance: each has a robot in the database, and that is gone
     # when a test takes back what it wrote
-    def reset! = @guard.synchronize { @instances.clear }
+    def reset! = @guard.synchronize { [ @instances, @stale ].each(&:clear) }
 
     # Makes every instance search again. Each keeps the results of its recalls
-    # for some minutes and does not notice what another one changed.
+    # for some minutes and does not notice what another one changed. It is done when
+    # the instance is used next, so that nobody waits for one that is busy.
     #
     # @return [void]
     def forget_recalls
-      @guard.synchronize { @instances.keys }.each { |name, namespace| with(name, namespace:) { it.long_term_memory.clear_cache! } }
+      @guard.synchronize { @instances.each_key { @stale[it] = true } }
     end
   end
 end

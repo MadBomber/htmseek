@@ -65,6 +65,16 @@ class DocumentTest < ActiveSupport::TestCase
     assert_empty one.node_ids
   end
 
+  test "a facet that is not of its type is not stored, and the document says so" do
+    source = make_source
+    given  = Htmseek::Document.new(title: "Sleep", text: "They slept.", facets: { "journal" => "Cell", "doi" => { "no" => 1 } })
+    one    = Document.receive(source, "1", given).refresh
+
+    assert_equal({ "journal" => "Cell" }, one.facets.to_h)
+    assert_match(/DOI was left out/, one.facet_notes.join)
+    assert_empty Document.receive(source, "2", given.with(facets: {})).refresh.facet_notes
+  end
+
   test "only a web address is a link, whatever the source said" do
     assert_equal "https://pubmed.ncbi.nlm.nih.gov/12/", Document.new(address: "https://pubmed.ncbi.nlm.nih.gov/12/").web_address
     assert_equal %w[# # #], [ "javascript:alert(1)", "x\nhttps://example.org", nil ].map { Document.new(address: it).web_address }

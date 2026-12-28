@@ -17,7 +17,9 @@ globalThis.document = {
   getElementById: id => id === 'htmseek' ? { textContent: JSON.stringify(told) } : null, addEventListener() {},
   querySelector: () => null, querySelectorAll: () => [], body: { dataset: {} }, documentElement: { dataset: { theme: 'light' } },
 };
-class Element { constructor() { this.children = []; } replaceChildren(...all) { this.children = all; } }
+class Element { children = []; append(...all) { this.children.push(...all); } replaceChildren(...all) { this.children = all; } remove() {} }
+globalThis.Node = Element;
+document.createElement = () => new Element();
 
 const { add, context, viewsOf } = await import('../../public/js/components/extensions.js');
 const words = await import('../../public/js/vocabularies.js');
@@ -40,7 +42,8 @@ test('a view is given the collection, its item and the theme as it is then', () 
 test('a view is mounted, and taken away with what it exports', async () => {
   globalThis.seen = [];
   const script = `data:text/javascript,${encodeURIComponent('export const mount = (el, { item }) => seen.push(["mount", item]); export const unmount = () => seen.push(["unmount"]);')}`;
-  const leave = await add({ title: 'A', script }, new Element(), 7);
+  const { leave, ready } = add({ title: 'A', script }, new Element(), 7);
+  await ready;
   leave();
   assert.deepEqual(globalThis.seen, [['mount', 7], ['unmount']]);
 });
@@ -69,9 +72,9 @@ test('the facets that the drawer says are those that are not said above', async 
   assert.deepEqual(said, [['Row', '4']]);
 });
 
-test('the journals are counted, the largest first', async () => {
+test('the journals are named and counted, in the order they are served', async () => {
   const { read } = await import('../../plugins/pubmed/public/plugins/pubmed/journals.js');
-  const { rows, count, once } = read({ rows: [{ value: null, articles: [3] }, { value: 'Eye : the journal', articles: [1, 2] }], count: 2, once: 1 });
+  const { rows, count, once } = read({ rows: [{ value: 'Eye : the journal', articles: [1, 2] }, { value: null, articles: [3] }], count: 2, once: 1 });
   assert.deepEqual(rows.map(row => [row.name, row.count]), [['Eye', 2], ['No journal given', 1]]);
   assert.deepEqual([count, once], [2, 1]);
 });

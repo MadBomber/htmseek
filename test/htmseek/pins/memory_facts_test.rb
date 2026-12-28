@@ -100,6 +100,10 @@ class MemoryFactsPinTest < Minitest::Test
     Htmseek::Memory.instance_variable_set(:@instances, { [ "A", "default" ] => htm.("A"), [ "B", "n" ] => htm.("B") })
 
     Htmseek::Memory.forget_recalls
+    2.times { Htmseek::Memory.with("A", namespace: "default") { nil } }
+
+    assert_equal %w[A], cleared, "each when it is used again, and once"
+    Htmseek::Memory.with("B", namespace: "n") { nil }
 
     assert_equal %w[A B], cleared
   ensure

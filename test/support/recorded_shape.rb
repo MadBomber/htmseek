@@ -36,22 +36,34 @@ module RecordedShape
     end
   end
 
-  # An article's facets were fields of its own, and nobody said in how many pieces it is
+  # The facets that were fields of an article
+  FACETS = %w[pmid doi pmcid journal].freeze
+
+  # An article's facets were fields of its own, and nobody said in how many
+  # pieces it is. What is said twice now has to be the same both times, and what
+  # was not said then stays, so that it is seen as new.
   #
   # @return [Hash] any other answer as it is
   def fields_of(answer)
     return answer unless answer["kind"] == "article" && answer.key?("facets")
 
-    facets = answer["facets"].to_h { |facet| [ facet["key"], facet["values"].first["text"] ] }
-    { **answer.slice("kind", "name", "id"), "pmid" => facets["pmid"], "doi" => facets["doi"], "pmcid" => facets["pmcid"], "url" => answer["url"],
-      "authors" => answer["people"], "journal" => facets["journal"], **answer.except("kind", "name", "id", "url", "venue", "people", "facets", "pieces") }
+    facets = answer["facets"].to_h { |facet| [ facet["key"], only(facet["values"].map { it["text"] }) ] }
+    said   = { "journal" => answer["venue"], "authors" => only(answer["people"]) }
+    twice  = said.reject { |key, value| facets[key] == value || (value == [] && !facets.key?(key)) }
+    more   = { "twice" => twice, "facets" => facets.except(*FACETS, "authors"), "pieces" => answer["pieces"] }.reject { |key, value| value == (key == "pieces" ? 1 : {}) }
+    { **answer.slice("kind", "name", "id"), **FACETS.first(3).to_h { [ it, facets[it] ] }, "url" => answer["url"], "authors" => answer["people"], "journal" => facets["journal"],
+      **answer.except("kind", "name", "id", "url", "venue", "people", "facets", "pieces"), **more }
   end
 
-  # @return [Object] as it was: a tag was of MeSH or not, and a row stood for memories
+  # @return [Object] the value itself when there is one, all of them otherwise
+  def only(values) = values.one? ? values.first : values
+
+  # @return [Object] as it was: a tag was of MeSH or not, and a row stood for
+  #   memories. Another vocabulary than MeSH stays, and is seen.
   def old_value(name, value)
     case name
-    when "vocabulary" then !value.nil?
-    when "stands_for" then value.map { it["id"] }
+    when "vocabulary" then { "mesh" => true, nil => false }.fetch(value, value)
+    when "stands_for" then value.map { it["kind"] == "proposition" || it["kind"] == "article" ? it["id"] : it }
     else value
     end
   end

@@ -28,15 +28,18 @@ class Document < HtmseekRecord
     # @return [Document]
     def receive(source, key, given)
       scope = source.id if source.plugin.about.key_scope == :source
-      create(collection_id: source.collection_id, kind: source.kind, scope_source_id: scope, key:, **described(given))
+      create(collection_id: source.collection_id, kind: source.kind, scope_source_id: scope, key:, **described(given, source.kind))
         .tap { Version.receive(it, given.text) }
     end
 
+    # A facet that is not of its type is left out, which is noted among the details
+    #
     # @param given [Htmseek::Document]
+    # @param kind [String] of its source
     # @return [Hash] all of it but the text
-    def described(given)
-      facets = given.facets.transform_values { Htmseek::Facet.stored(it) }
-      more   = { people: given.people, terms: given.terms, links: given.links }.transform_values { |list| list.map(&:to_h) }
+    def described(given, kind)
+      facets, notes = Htmseek::Described.new.received(kind, given.facets)
+      more = { people: given.people, terms: given.terms, links: given.links }.transform_values { |list| list.map(&:to_h) }.merge(facet_notes: notes)
       { title: given.title, address: given.address, date: given.date, facets:, details: { **given.details, **more.reject { |_, list| list.empty? } } }
     end
   end
@@ -62,6 +65,9 @@ class Document < HtmseekRecord
 
   # @return [Array<Hash>] who made it: { "name" => ..., "places" => [...] }
   def people = details.to_h["people"].to_a
+
+  # @return [Array<String>] what its source said and was left out
+  def facet_notes = details.to_h["facet_notes"].to_a
 
   def validate
     super

@@ -29,6 +29,7 @@ export function versions(article) {
   const place = h('div.history');
   get(`/api/documents/${article.id}/history`).then(it => place.replaceChildren(...[
     section('Versions', it.sources.join(', '), h('ul.versions', it.versions.map(one => version(it.id, one)))),
+    it.notes.length > 0 && h('div', it.notes.map(note => h('p.quiet', note))),
     it.forget && h('div.forget',
       h('button.btn.danger', { type: 'button', title: 'It can be restored from the list of the forgotten', onclick: told(() => forget({ id: it.id, title: article.name })) }, 'Forget this document'),
       h('button.btn.bare', { type: 'button', onclick: told(forgotten) }, 'Forgotten documents'))

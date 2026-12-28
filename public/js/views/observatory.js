@@ -122,18 +122,17 @@ export async function mount(root, ctx) {
     });
     first.catch(() => {}); second.catch(() => {});
     await first.catch(error => fail(all, error));
-    await Promise.all([first.then(() => around(mine), () => {}), settle(by('charts')), second.then(() => settle(by('meaning')), error => fail(by('meaning'), error))]);
+    await Promise.all([first.then(() => { if (mine === round && !ctx.signal.aborted) return around(); }, () => {}), settle(by('charts')), second.then(() => settle(by('meaning')), error => fail(by('meaning'), error))]);
   }
   ctx.after(() => asked?.abort());
   // Those of plugins ask for their own numbers. The place keeps its height, so that the page does not jump.
-  const around = mine => Promise.all(extras.map(async extra => {
-    extra.leave?.();
-    extra.leave = null;
+  const around = () => Promise.all(extras.map(async extra => {
     extra.root.style.minHeight = `${extra.root.offsetHeight}px`;
-    const leave = await add(extra.view, extra.root, { filters: { ...filters }, query: query({}) });
-    if (mine !== round || ctx.signal.aborted) { leave(); return; }
+    extra.leave?.();
+    const { ready, leave } = add(extra.view, extra.root, { filters: { ...filters }, query: query({}) });
     extra.leave = leave;
-    extra.root.style.minHeight = '';
+    await ready;
+    if (extra.leave === leave) extra.root.style.minHeight = '';
   }));
   function changed(name) {
     if (filters.from && filters.to && Number(filters.from) > Number(filters.to)) { const other = name === 'from' ? 'to' : 'from'; filters[other] = filters[name]; selects[other].value = filters[name]; }

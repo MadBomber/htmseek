@@ -7,16 +7,18 @@ module MovedAnswers
     # @param query [String] of the charts, with its ?
     # @return [Hash] "journals" and "teams" as they were
     def moved_charts(query)
-      get "/api/observatory/facets/journal#{query.presence&.then { "#{it}&" } || "?"}limit=1000"
-      journals = response.status == 200 ? journals_of(response.parsed_body) : { "rows" => [], "count" => 0, "once" => 0 }
+      get "/api/observatory/facets/journal#{query.presence&.then { "#{it}&" } || "?"}limit=12"
+      assert_response :success
+      journals = journals_of(response.parsed_body)
       get "/api/x/authors/teams#{query}"
+      assert_response :success
       { "journals" => journals, "teams" => response.parsed_body }
     end
 
-    # The names, their order and how many there are is the PubMed plugin's now: journals.js
+    # The rows as they are served. Only the name is the plugin's: see journals.js
     def journals_of(table)
       rows = table["rows"].map { |row| (row["value"] || "No journal given").then { |full| { "name" => full.split(" : ").first, "full" => full, "articles" => row["articles"] } } }
-      { "rows" => rows.sort_by { [ -it["articles"].size, it["name"].downcase ] }.first(12), "count" => table["count"], "once" => table["once"] }
+      { **table, "rows" => rows }
     end
 
     # @param charts [Hash] as the core answers now

@@ -360,6 +360,19 @@ class HtmseekCaretakersTest < Minitest::Test
     end
   end
 
+  # An import holds its instance for about a minute
+  def test_forgetting_the_recalls_waits_for_nobody
+    stand_in(Htmseek::Memory, :@instances, {}) do
+      begun, go_on = Queue.new, Queue.new
+      busy = HTM.stub(:new, Object.new) { Thread.new { Htmseek::Memory.with("Test busy", namespace: "elsewhere") { (begun << true) && go_on.pop } }.tap { begun.pop } }
+
+      Timeout.timeout(2) { Htmseek::Memory.forget_recalls }
+    ensure
+      go_on << true
+      busy.join
+    end
+  end
+
   def stand_in(object, variable, value)
     old = object.instance_variable_get(variable)
     object.instance_variable_set(variable, value)

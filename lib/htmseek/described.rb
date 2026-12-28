@@ -8,6 +8,9 @@ module Htmseek
     # What the views do not list: it has numbers of sources, not names
     UNSAID = %w[source].freeze
 
+    # What a value of each type is called when it is none
+    NAMES = { text: "text", list: "list", number: "number", date: "date", boolean: "yes or no" }.freeze
+
     # What a stored document need not say
     UNKNOWN = { key: nil, text: "", address: nil, date: nil, facets: {}, details: {}, source_ids: [] }.freeze
 
@@ -33,10 +36,9 @@ module Htmseek
       # @return [Array<Term, Link>]
       def made(key, type) = details[key].to_a.map { type.new(**it.transform_keys(&:to_sym)) }
 
-      # @param dates [Array<String>] keys of the facets that are dates, which JSON has as text
+      # @param given [Hash] its facets, each of its type: JSON has dates as text
       # @return [Document] as its source gave it, and with the core's source_ids
-      def document(dates: [])
-        given = facets.to_h { |key, value| [ key, dates.include?(key) && value ? Date.iso8601(value) : value ] }
+      def document(given = facets)
         Document.new(title:, text:, address:, date:, facets: { **given, "source_ids" => source_ids }, people:,
                      terms: made("terms", Term), links: made("links", Link), details:)
       end
@@ -54,6 +56,7 @@ module Htmseek
 
     # @param registry [Registry]
     def initialize(registry: Htmseek.registry)
+      @told     = Set.new
       @declared = Hash.new { |known, kind| known[kind] = registry.facets_for(kinds: [ kind ]) }
     end
 
@@ -61,14 +64,29 @@ module Htmseek
     # @return [Array<Facet>] those that its documents may have
     def declared(kind) = @declared[kind]
 
+    # Every facet that has a value, as it is stored: those the source gave, and
+    # those that are worked out. What is no value of its type counts as none, so
+    # that one of them does not take a whole collection from the views.
+    #
     # @param row [Row]
-    # @return [Hash{String => Object}] every facet that has a value, as it is stored: those the source
-    #   gave, and those that are worked out
+    # @return [Hash{String => Object}]
     def facets(row)
-      declared = declared(row.kind)
-      document = row.document(dates: declared.select { it.type == :date }.map(&:key))
-      found    = declared.to_h { [ it.key, Facet.stored(it.value(document)) ] }
-      { **row.facets, **found }.reject { |_key, value| value.nil? || value == [] }
+      declared, given = declared(row.kind), row.facets
+      document = row.document(declared.reduce(given) { |all, facet| all.key?(facet.key) ? { **all, facet.key => facet.cast(all[facet.key]) } : all })
+      declared.to_h { [ it.key, Facet.stored(value(it, document)) ] }.reject { |_key, value| value.nil? || value == [] }
+    end
+
+    # The facets that a source or an enricher brings, to be stored
+    #
+    # @param kind [String]
+    # @param given [Hash{String => Object}]
+    # @return [Array(Hash, Array<String>)] those that are what they are declared to be, or can be made
+    #   into it, and those that nobody declared; and what was left out, in words
+    def received(kind, given)
+      declared = declared(kind).to_h { [ it.key, it ] }
+      made     = given.to_h { |key, value| [ key, declared.key?(key) ? declared[key].cast(value) : value ] }
+      odd      = given.keys.select { made[it].nil? && !given[it].nil? }
+      [ made.except(*odd).transform_values { Facet.stored(it) }, odd.map { left_out(declared[it], given[it]) } ]
     end
 
     # Where a document appeared, in one word beside its title: a court, a
@@ -91,6 +109,17 @@ module Htmseek
     end
 
     private
+
+    # A plugin's own code; what breaks in it is told once for each facet
+    def value(facet, document)
+      facet.cast(facet.value(document))
+    rescue StandardError => e
+      key = facet.key
+      HTM.logger.warn "HTMseek: the facet #{key} could not be worked out: #{e.class}: #{e.message}" if @told.add?(key)
+      nil
+    end
+
+    def left_out(facet, value) = "#{facet.label} was left out: #{value.inspect.truncate(80)} is no #{NAMES.fetch(facet.type)}."
 
     def words(value) = { true => "yes", false => "no" }.fetch(value, value).to_s
 

@@ -201,6 +201,21 @@ class FacetTest < Minitest::Test
     assert facet("x", :number).fits?(nil)
   end
 
+  def test_a_value_is_made_into_its_type_or_is_none
+    day = Date.new(2026, 1, 2)
+    { text: [ [ 5, "5" ], [ :a, "a" ], [ [ "a" ], nil ] ], list: [ [ "a", %w[a] ], [ [ 1, "b" ], %w[1 b] ], [ [ nil ], nil ], [ { "a" => 1 }, nil ] ],
+      number: [ [ "5", 5 ], [ "1.5", 1.5 ], [ "many", nil ], [ Float::NAN, nil ] ], boolean: [ [ "false", false ], [ 1, nil ] ],
+      date: [ [ "2026-01-02", day ], [ Time.utc(2026, 1, 2, 9), day ], [ DateTime.new(2026, 1, 2), day ], [ "2024-13", nil ], [ "2024-02-30", nil ], [ 2024, nil ] ] }.each do |type, pairs|
+      pairs.each { |given, made| made.nil? ? assert_nil(facet("x", type).cast(given), given.inspect) : assert_equal(made, facet("x", type).cast(given)) }
+      assert_nil facet("x", type).cast(nil)
+    end
+  end
+
+  # HTM keeps its own beside the facets
+  def test_what_htm_writes_into_the_metadata_is_reserved
+    assert_empty %w[enrichment write_gate robot_review cursor speaker].reject { facet(it).reserved? }
+  end
+
   def test_a_value_is_read_from_the_facets_or_worked_out
     document = Htmseek::Document.new(title: "A", text: "a", facets: { "room" => "hall" }, people: [ Htmseek::Person.new(name: "Ann") ])
 

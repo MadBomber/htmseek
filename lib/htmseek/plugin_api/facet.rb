@@ -19,8 +19,20 @@ module Htmseek
       boolean: ->(value) { [ true, false ].include?(value) }
     }.freeze
 
+    # What values of other types are made into; nil: that is no such value
+    CASTS = {
+      text:    ->(value) { value.to_s if value.is_a?(Numeric) || value.is_a?(Symbol) },
+      list:    ->(value) { [ value ].flatten(1).map { it.is_a?(Numeric) || it.is_a?(Symbol) ? it.to_s : it } unless value.is_a?(Hash) },
+      number:  ->(value) { Integer(value, 10, exception: false) || Float(value, exception: false) if value.is_a?(String) },
+      date:    ->(value) { value.is_a?(String) ? Date.iso8601(value) : value.to_date if value.is_a?(String) || value.respond_to?(:to_date) },
+      boolean: ->(value) { { "true" => true, "false" => false }[value] }
+    }.freeze
+
     # Written by the core on every piece of a document
-    RESERVED = %w[document_id piece kind source_ids].freeze
+    OF_THE_CORE = %w[document_id piece kind source_ids].freeze
+    # Written by HTM into the metadata of a memory
+    OF_HTM = %w[enrichment write_gate robot_review cursor speaker].freeze
+    RESERVED = [ *OF_THE_CORE, *OF_HTM ].freeze
 
     # @param document [Document]
     # @return [Object, nil] nil when the document has none
@@ -29,6 +41,17 @@ module Htmseek
     # @param value [Object]
     # @return [Boolean] whether it is of the facet's type; nil is no value, and fits
     def fits?(value) = value.nil? || TYPES.fetch(type).call(value)
+
+    # @param value [Object]
+    # @return [Object, nil] of the facet's type; nil when it cannot be made into one
+    def cast(value)
+      return value if fits?(value)
+
+      made = CASTS.fetch(type).call(value)
+      made if fits?(made)
+    rescue Date::Error
+      nil
+    end
 
     # @param value [Object] one that fits its facet
     # @return [Object, nil] as it is stored, a plain JSON value

@@ -10,9 +10,10 @@ module Htmseek
         @document = document
       end
 
-      # @return [Hash] sources: names, versions: the newest first
+      # @return [Hash] sources: names, versions: the newest first, notes: what was left out of it
       def to_h
-        { id: @document.id, sources: @document.sources_dataset.where(gone_at: nil).order(:name).select_map(:name), versions: versions.map { brief(it) } }
+        { id: @document.id, sources: @document.sources_dataset.where(gone_at: nil).order(:name).select_map(:name), versions: versions.map { brief(it) },
+          notes: @document.facet_notes }
       end
 
       # @param number [Integer]
