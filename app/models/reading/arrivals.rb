@@ -6,17 +6,12 @@ class Reading::Arrivals
   #   instead, one of "skip", "withdrawn", "failed" and "gone", and why in words
   attr_reader :troubles
 
-  # @return [Array<Htmseek::Entry>] for which there was no time or room left
-  attr_reader :unasked
-
   # @param plan [Htmseek::Reading::Plan]
   # @param limit [Integer, nil] how many new documents may arrive, and as many again of those that were refused; nil: all
   def initialize(plan, limit)
     @entries  = plan.to_fetch
     @places   = [ plan.new, plan.again ].map { Places.new(it, limit) }
-    @given    = {}
-    @troubles = {}
-    @unasked  = []
+    @given, @troubles = Array.new(2) { {}.compare_by_identity } # an entry may bring a long text
   end
 
   # Asks for the documents that the listing did not bring. That may take a while. What brings
@@ -29,12 +24,15 @@ class Reading::Arrivals
   def fetch(reader, budget)
     @entries.each do |entry|
       given = entry.document
-      next @unasked << entry if @places.any? { it.full_for?(entry) } || (!given && budget.spent?)
+      next if @places.any? { it.full_for?(entry) } || (!given && budget.spent?)
 
       attempt(entry) { arrive(entry, given || budget.fetch { reader.fetch(entry) }) }
     end
     self
   end
+
+  # @return [Array<Htmseek::Entry>] for which there was no time or room left
+  def unasked = @entries.reject { @given.key?(it) || @troubles.key?(it) }
 
   # @return [Array<String>] keys of the documents that are here
   def here = @given.keys.map(&:key)

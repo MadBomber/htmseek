@@ -32,25 +32,22 @@ class Reading::Found
   # @param odd [Reading::OddEntries]
   # @param before [Before]
   def initialize(plan, arrivals, odd, before)
+    listing   = odd.listing
     @arrivals = arrivals
     @odd      = odd
-    @before   = before
-    @away     = arrivals.away(keys(plan.changed))
-    @there    = keys(plan.seen) + arrivals.here
-    @plan     = plan.with(**losses(plan).to_h)
+    @learned  = Reading::Learned.new(plan, arrivals, before)
+    losses    = Htmseek::Reading::Losses.of(listing, before.known, @learned.answers)
+    @plan     = plan.with(**(before.wary ? losses.doubted : losses).to_h)
   end
 
   # @return [Boolean] whether the source listed all it has
   def complete = @odd.listing.complete
 
-  # What was gone before is there again only when it was seen or has arrived, and what said in an earlier
-  # reading that it is gone is not there for being listed
-  #
   # @return [Array<String>] keys of all that is there
-  def listed = all - @away - (@before.gone - @there) - said_before
+  def listed = @learned.confirmed(all)
 
   # @return [Array<String>] keys of the documents that a source had forgotten, and that are there
-  def returned = keys(@plan.returned) & @there
+  def returned = keys(@plan.returned) & @learned.there
 
   # @return [Array<String>] keys of those that were asked for
   def asked = keys(@plan.to_fetch) - keys(@arrivals.unasked)
@@ -64,7 +61,7 @@ class Reading::Found
   end
 
   # @return [Hash] numbers, as the columns of the reading's row
-  def counts = { found: (all - @away).size, left_over: @arrivals.unasked.size, skipped:, failed: problems.size }
+  def counts = { found: (all - @learned.away).size, left_over: @arrivals.unasked.size, skipped:, failed: problems.size }
 
   # @return [Array<String>] what was wrong with documents, each with its key
   def problems = @arrivals.failures + @odd.problems.values
@@ -75,21 +72,9 @@ class Reading::Found
     # @return [Array<String>] keys of all that the source lists as there
     def all = keys(@plan.to_fetch, @plan.seen, @plan.refused, @plan.doubtful)
 
-    # @return [Array<String>] keys that were gone in an earlier reading, and of which this one knows nothing new
-    def said_before = @said_before ||= @before.refusals.lost - @there - keys(@arrivals.troubles.keys)
-
-    # @return [Htmseek::Reading::Losses]
-    def losses(plan)
-      changed = keys(plan.changed)
-      cut     = keys(@arrivals.unasked).intersect?(changed)
-      answers = Htmseek::Reading::Losses::Answers.new(asked: changed - keys(@arrivals.unasked), away: @away, before: said_before, cut:)
-      losses  = Htmseek::Reading::Losses.of(@odd.listing, @before.known, answers)
-      @before.wary ? losses.doubted : losses
-    end
-
     # @return [Integer] those that are there, and of which nothing was taken
     def skipped
-      now = @arrivals.keys("skip", "withdrawn") - @away
+      now = @arrivals.keys("skip", "withdrawn") - @learned.away
       now.size + @plan.refused.size + @plan.doubtful.size - @odd.problems.size
     end
 

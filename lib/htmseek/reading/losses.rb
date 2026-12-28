@@ -48,7 +48,7 @@ module Htmseek
         listing.complete ? expected - there : gone - there
       end
 
-      def self.half?(missing, expected) = expected.size >= ENOUGH && missing.size * 2 > expected.size
+      def self.half?(missing, expected) = expected.size.then { |all| all >= ENOUGH && missing.size * 2 > all }
       private_class_method :unlisted, :half?
 
       # @return [Losses] when a person has to look at whatever is gone

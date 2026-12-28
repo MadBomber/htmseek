@@ -2,6 +2,7 @@
 class Reading < HtmseekRecord
   include Held
   include Counts
+  include Ending
 
   many_to_one :source
 
@@ -26,6 +27,9 @@ class Reading < HtmseekRecord
   end
 
   extend Lost
+
+  # @return [ActiveSupport::Duration] after which somebody looks whether the job of a reading is still there
+  def self.lost_after = Htmseek::Settings.get("core", "reading_lost_minutes").minutes
 
   def open? = queued? || running?
 
@@ -61,30 +65,6 @@ class Reading < HtmseekRecord
     end
   end
 
-  # The source could not be read
-  #
-  # @return [self]
-  def fail_with(message, now: Time.current)
-    end_with(message, now) { it.note_failure(now) }
-  end
-
-  # The same, when that is no fault of the source
-  #
-  # @return [self]
-  def break_off(message, now: Time.current)
-    end_with(message, now) { it.rest(now) }
-  end
-
-  # @return [ActiveSupport::Duration] that it may take, from the time when its job began it
-  def patience = Budget::TIMES * Htmseek::Settings.section(source.kind, source:).fetch("reading_minutes", 60).minutes
-
-  # @param now [Time]
-  # @return [Boolean]
-  def overdue?(now) = !started_at.nil? && now >= started_at + patience
-
-  # @return [Boolean] whether it left nothing open: it asked for everything, all of it answered, and nothing was missing
-  def settled? = !held && left_over.zero? && failed.zero? && source.refusals_dataset.where(what: "doubt").empty?
-
   # @return [Array<Htmseek::Reading::Known>] the documents of the collection that the source could mean
   def known
     stamps = source.listings_dataset.select_hash(:document_id, %i[stamp gone_at asked_at])
@@ -96,24 +76,4 @@ class Reading < HtmseekRecord
 
   private
     def other_running? = queued? && !Reading.running.where(source_id:).exclude(id:).empty?
-
-    # @yieldparam source [Source] unless it was removed
-    def end_with(message, now)
-      update(state: "failed", error: self.class.short(message), finished_at: now)
-      source&.tap { yield it }&.readings_dataset&.clear_quiet(now)
-      self
-    end
-
-    # @return [self]
-    def finish(**counts)
-      now = Time.current
-      update(**counts, state: "finished", finished_at: now)
-      source.update(last_read_at: now)
-      source.recover(now)
-      source.rest(now)
-      source.settle_after(self)
-      source.keep_one_question(self)
-      source.readings_dataset.clear_quiet(now)
-      self
-    end
 end

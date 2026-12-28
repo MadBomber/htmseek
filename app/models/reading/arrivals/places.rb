@@ -4,7 +4,7 @@ class Reading::Arrivals::Places
   # @param limit [Integer, nil] nil: all
   def initialize(entries, limit)
     @keys = entries.map(&:key).to_set
-    @left = limit || @keys.size
+    @left = [ limit, @keys.size ].compact.min
   end
 
   # @return [Boolean] whether it is one of them, and there is no place for it

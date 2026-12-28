@@ -1,9 +1,6 @@
 # Readings that nobody works on any more: their job never came, the process died, or
 # the source does not answer. Until they are over, their source is not read.
 module Reading::Lost
-  # @return [ActiveSupport::Duration] after which somebody looks whether the job of a reading is still there
-  def lost_after = Htmseek::Settings.get("core", "reading_lost_minutes").minutes
-
   # After a restart: nobody reads these any more
   def release_interrupted = running.all.each { it.break_off("Interrupted by a restart") }
 
@@ -20,6 +17,6 @@ module Reading::Lost
 
   # Those whose source does not answer. The thread may still hang, see Reading::Hanging.
   def release_overdue(now = Time.current)
-    running.all.select { it.overdue?(now) }.each { it.fail_with("The source did not answer for #{it.patience.in_minutes.round} minutes, so this reading was given up", now:) }
+    running.all.select { it.overdue?(now) }.each { it.fail_with("The source did not answer for #{it.patience.in_minutes.round} minutes, so this reading was given up") }
   end
 end

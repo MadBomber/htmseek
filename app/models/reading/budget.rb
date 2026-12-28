@@ -50,9 +50,8 @@ class Reading::Budget
     # @param seconds [Numeric]
     # @param reason [String]
     def wait(seconds, reason, &)
-      over = @clock.call + seconds
-      Timeout.timeout(seconds, &)
+      Timeout.timeout(seconds, nil, reason, &)
     rescue Timeout::Error => e # the source may have one of its own
-      raise @clock.call < over ? e : Overdue.new(reason)
+      raise e.message == reason ? Overdue.new(reason) : e
     end
 end

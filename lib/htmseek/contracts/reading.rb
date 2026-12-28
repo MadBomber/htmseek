@@ -40,14 +40,14 @@ module Htmseek
       # @param source [Htmseek::Source]
       # @yield between the two: change what the source reads
       # @return [Array(Came, Came)]
-      def read_twice(source, &between) = read_in_turn(source, between || -> { })
+      def read_twice(source) = read_in_turn(source, -> { yield })
 
       # @param source [Htmseek::Source]
       # @param changes [Array<#call>] done one after the other, with a reading after each
       # @return [Array<Came>] of the reading before all changes, and of those after each
       def read_in_turn(source, *changes)
         attachment = ReadingAttachment.new(source)
-        [ attachment.read, *changes.map { |change| change.call.then { attachment.read } } ]
+        [ -> { }, *changes ].map { |change| change.call.then { attachment.read } }
       end
     end
   end
