@@ -208,3 +208,16 @@ The first empty query after a change stays at about 1 second. It is one question
 - **"Only these" in the drawer takes up to 100 documents**; with more there is no button.
 - **The web server and the jobs note their time zones in `storage`** and warn in the log when they differ.
 - **The numbers of documents under Collections and Sources lead to the search.** That of a source includes documents that still wait or failed, and both of two with the same text, so the search may find fewer.
+
+## Step 4.4: the Graph tab
+
+- **`GET api/drawing`** (`Htmseek::Drawing`): the documents of the result and what they share, or `too_many` with suggestions. It is read from the result's documents, their memories and no more. No migration.
+- **What is shared** is what two or more of the drawn documents have, and not all of them unless there are fewer than four, at most 28, the most shared first: names, terms, and every facet that is offered beside the results or is a list (so authors, though their facet is not yet `narrow`). What the search is already narrowed by is left out. `left_out` says how many are not drawn.
+- **The number of a shared thing is what choosing it gives.** So a term joins also what is filed below it.
+- **Facet values are read from the memories' metadata**, which is what HTM counts and narrows by.
+- **Above the limit** the suggestions are those values that leave the limit or fewer; only when there is none, the ones of the result set.
+- **Of two documents with the same text** only the one that is found is drawn.
+- **Links between documents** (a source's `links`) are not read. They would be a `links:` list of pairs of document ids in `Drawing#picture`, and a fourth layer in `public/js/graph/model.js`.
+- **`#/graph` leads to `#/search/graph`**, one that names an article to that article, so that older links work. The rail has no Graph entry any more. `topic=`, `tag=` and `entity=` of old links are dropped.
+- **Gone** with the old page: lighting, time slider, lasso, chains between two points, colouring by year or evidence, topics. `/export/graph.html` stays, linked below the picture; it draws the whole collection until the export takes a query.
+- **The layout** runs in a worker of each picture's own. It is stopped while an answer is on its way, when the tab or the page is not looked at, and ended with its picture.

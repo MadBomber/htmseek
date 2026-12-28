@@ -1,8 +1,6 @@
-# Every point and line, and the same as a page to take away
+# Every point and line of the collection as a page to take away
 class Api::GraphsController < Api::BaseController
   allow_unauthenticated_access
-
-  def show = json(Htmseek::Export.columns(data.graph))
 
   # An attachment: the page has its script in it, which the policy of this
   # site does not let run

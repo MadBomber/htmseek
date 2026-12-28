@@ -1,55 +1,23 @@
 # Graph
 
-Everything in HTMseek as points and lines. Things that have much to do with each other pull each other close.
+The **Graph** tab of a search draws the documents that the search finds, and what two or more of them have: names, terms, sources, authors and the like. Documents that have much in common lie close together.
 
-![The whole graph, topics kept together](../images/graph.webp)
+It is drawn for 60 documents or fewer (the setting `graph_limit`). Above that the tab says how many there are and offers filters that lead to few enough. A click takes one, and the browser's Back button undoes it.
 
-## Moving around
+## In the picture
 
-Scroll to zoom, drag the background to move, and double-click to zoom in. **Fit** shows everything again. Drag a point to move it. All keys are in [Keys and gestures](../reference/keys.md).
-
-**Pause** stops the movement; **Shake up** lets the points find places anew.
-
-## The tools
-
-**Select**
-:   Click a point to open it. A topic's outline is clickable too.
-
-**Lasso**
-:   Draw around some points to light up their articles. Holding ++shift++ while dragging from an empty place does the same.
-
-**Path**
-:   Click two points to see how they are connected. A card lists each step in words. **Most telling** avoids points that everything is connected to; **Fewest steps** takes the shortest way. It uses only the points and lines that are switched on.
-
-## Seeing less
-
-The whole graph is a lot. Three ways to thin it out:
-
-- Select a point, then **1 step** or **2 steps** beside **Show**. Only its surroundings are drawn.
-- Switch off kinds of points under **Points**. Without propositions the picture is much calmer.
-- Switch off kinds of lines, or move **Similar text, at least** to the right.
-
-| Line | Means |
+| Gesture | Does |
 |---|---|
-| Derived from | a proposition and the article it was read from |
-| Mentions | an article or proposition names an entity |
-| Tagged | it has this tag |
-| Same entities | two articles name the same things |
-| Similar text | two texts read alike |
-| Remembered by | which robot stored it; off at first |
+| Point at something | it and what it is joined to stand out, the rest steps back |
+| Click a name, a term or another shared thing | narrows the search by it |
+| Click a document | opens it in the drawer |
+| Drag | moves the picture |
+| Pinch, or ++ctrl++ or ++cmd++ and scroll | zooms; **+**, **−** and **Fit** do the same |
 
-## Colours
+At most 28 shared things are drawn, the most shared first. What all the documents have is left out, as it says nothing about them, unless there are fewer than four.
 
-**Colour articles by** changes only the articles:
-
-- **Kind**: all blue, the usual.
-- **Year**: when they were published.
-- **Evidence**: how many propositions were read from them.
-
-## Through time
-
-The strip at the bottom shows when the articles were published. Press ▶ to watch the collection grow, or drag the handle. **Light up** then carries the articles up to that month to the other views. The × shows all times again.
+Below the picture the same is written out: what each sign stands for, what is shared, and the documents. All of it works with the keyboard.
 
 ## Taking it with you
 
-**Save as a page of its own** at the end of the controls downloads the graph as one HTML file. It opens in any browser, without HTMseek. It contains the data of the graph, so share it only with people who may see that.
+**Save the graph of the whole collection as a page of its own** downloads every article, name and tag of the collection as one HTML file. It opens in any browser, without HTMseek. It contains the data, so share it only with people who may see that.

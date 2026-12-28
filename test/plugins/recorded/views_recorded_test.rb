@@ -14,20 +14,18 @@ class ViewsRecordedTest < RecordedTest
   recorded "htmseek/overview", "/api/overview"
   recorded "htmseek/nothing-here", "/api/nothing"
 
-  # The graph, and the page made of it
-  recorded "graph/show", "/api/graph"
+  # The drawing of a search: of few enough to be drawn, and of too many
+  recorded "drawing/some", "/api/drawing?f=name.disease.Down+syndrome&y=-2005"
+  recorded "drawing/too-many", "/api/drawing"
 
-  test "the graph to take away holds the same data as the graph" do
+  test "the graph to take away holds the data of the whole collection" do
+
     get "/export/graph.html"
     assert_equal [ 200, "text/html" ], [ response.status, response.media_type ]
     inside = response.body[%r{<script[^>]*type="application/json"[^>]*>(.*?)</script>}m, 1]
     graph  = JSON.parse(inside)
     assert_equal JSON.parse(JSON.generate({ **data.graph, title: collection.name, database: HTM.config.actual_database_name })), graph
   end
-
-  # The drawing of a search: of few enough to be drawn, and of too many
-  recorded "drawing/some", "/api/drawing?f=name.disease.Down+syndrome&y=-2005"
-  recorded "drawing/too-many", "/api/drawing"
 
   # The drawer
   recorded("things/article") { get "/api/articles/#{article("28400376")}" }
