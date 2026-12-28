@@ -156,19 +156,3 @@ class HtmseekObservatoryTest < Minitest::Test
     assert_includes [ [ 1, 2, 8, 9 ], [ 9, 8, 2, 1 ] ], order
   end
 end
-
-class HtmseekObservatoryRouteTest < Minitest::Test
-  include HtmseekRequests
-
-  def test_the_charts_take_the_filters
-    shelve(HtmseekTestRows.dataset)
-    get at("/api/observatory/charts"), from: "2022", topic: "", type: "" # an empty choice is none
-    body = JSON.parse(last_response.body)
-
-    assert_equal 200, last_response.status
-    assert_equal 1, body["slice"]["articles"]
-    assert_equal %w[change entities facts headings names ring slice time topics], body.keys.sort
-  ensure
-    forget_shelves
-  end
-end

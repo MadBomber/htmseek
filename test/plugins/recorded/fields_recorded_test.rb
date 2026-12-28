@@ -9,7 +9,6 @@ class FieldsRecordedTest < RecordedTest
   recorded("fields/article-without-anything", shape: nil) { get "/api/articles/#{article("43130875")}" }
   recorded("fields/tag", shape: nil) { get "/api/tags/#{filed.id}" }
   recorded("fields/proposition", shape: nil) { get "/api/propositions/#{data.article(article("28400376")).proposition_ids[2]}" }
-  recorded("fields/facet", shape: nil) { get "/api/observatory/facets/journal?limit=12" }
   recorded("fields/search", shape: nil) { FakeModels.new(fixture).during { post_json "/api/search", { q: "cytarabine", limit: 5 } } }
 
   test "a tag says of which vocabulary it is, by name" do

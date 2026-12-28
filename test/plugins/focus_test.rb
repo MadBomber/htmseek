@@ -8,7 +8,6 @@ class PluginsFocusTest < ActiveSupport::TestCase
   include Lights
 
   OWED = {
-    "4.3" => %w[plugins/authors/public/plugins/authors/teams.js plugins/pubmed/public/plugins/pubmed/journals.js],
     "4.6" => %w[plugins/authors/public/plugins/authors/people.js]
   }.freeze
 

@@ -133,20 +133,28 @@ Each says what, why, and what else was possible. The first part is about this ap
   | Second run | 65 | 64 |
 
   The two wrong ones: that too much of the precursor protein is itself "a major upstream pathway" to Alzheimer's (the abstract says that of the amyloid made from it), and that vitamin E "produced deterioration" (both groups got worse, with no difference). An answer took 92 and 90 seconds on average, while tests ran beside it. Two questions were also asked of the 40 articles that match "leukemia": all that was found, cited and counted was among the 40. Asked there about exercise, the crew says that the memory does not answer it.
-- **Measured on narrowed searches (step 4.5).** Five questions, twice, read in the same way. The numbers are statements that were shown as supported, and how many of them really were:
+- **Measured on narrowed searches (step 4.5).** Five questions, twice. The numbers are statements that were shown as supported, how many of them were right, and how many of the right ones were weak:
 
-  | Narrowed by | Articles | First run | Right | Second run | Right |
-  |---|---|---|---|---|---|
-  | words: exercise | 38 | 4 | 4 | 11 | 11 |
-  | a term: Prenatal Diagnosis | 29 | 6 | 6 | 4 | 4 |
-  | a name: Alzheimer's disease | 27 | 5 | 4 | 5 | 5 |
-  | years: 2010 to 2019 | 118 | 6 | 6 | 6 | 5 |
-  | an author: Lauren T Ptomey | 9 | 7 | 7 | 4 | 4 |
-  | Together | | 28 | 27 | 30 | 29 |
+  | Narrowed by | Articles | First run | Right | Weak | Second run | Right | Weak |
+  |---|---|---|---|---|---|---|---|
+  | words: exercise | 38 | 4 | 4 | 1 | 11 | 11 | 1 |
+  | a term: Prenatal Diagnosis | 29 | 6 | 6 | 2 | 4 | 4 | 1 |
+  | a name: Alzheimer's disease | 27 | 5 | 4 | 2 | 5 | 5 | 2 |
+  | years: 2010 to 2019 | 118 | 6 | 5 | 3 | 6 | 3 | 3 |
+  | an author: Lauren T Ptomey | 9 | 7 | 7 | 0 | 4 | 4 | 1 |
+  | Together | | 28 | 26 | 8 | 30 | 27 | 8 |
 
-  That is 56 of 58 (97 %), against 126 of 128 (98 %) for the whole collection: too few to tell the two apart. All evidence, all cited articles and all that the two charts counted were inside the search, every time. No author has 20 articles here; this one has the most.
+  That is 53 of 58 (91 %). All evidence, all cited articles and all that the two charts counted were inside the search, every time. No author has 20 articles here; this one has the most.
 
-  The two wrong ones: that "two treatments have been tested", where the same answer names a third, and that a pilot study "was designed to test" prevention, when it tested whether such a trial can be done. Not counted as wrong, but weak: some statements give the better half of a result. One says that leucovorin helped by the per-protocol analysis, and not that the analysis of all patients showed nothing. One answer began with "The memory does not answer this" and then answered in part.
+  How it was counted, by the building agent alone, against the whole abstracts:
+
+  - **Shown as supported:** the skeptic's verdict is "supported" or "corrected". "Partly" does not count, nor does "The memory does not answer this".
+  - **Wrong:** a part of the statement is not in the abstracts it cites or contradicts them, or the rest of the same answer does. Also wrong: it tells of an effect, and leaves out that the analysis of all patients found none.
+  - **Weak:** all of it is right, but it says only that something was tested and not what came of it, or leaves out a result or a limit that a reader would want.
+
+  The five wrong ones: that "two treatments have been tested", where the same answer names a third; that a pilot study "was designed to test" prevention, when it tested whether such a trial can be done; and three times that leucovorin helped. That trial found nothing among all 113 patients, and an effect only among the 87 that its protocol was kept for. Two of the three repeat the authors' own conclusion, "at least in some subgroups".
+
+  This was first counted as 56 of 58, with leucovorin as right. With only the statement about the per-protocol analysis as wrong it is 55. **The 126 of 128 for the whole collection were counted before the rule was written down**, and not again, so the two shares cannot be compared.
 - **The skeptic is now sometimes too strict**: it can remove a true opening, so that an answer starts with a bullet, and some sentences it corrects read stiffly.
 - **"The memory does not answer this" is a normal answer**, followed by what comes nearest.
 - **The question's tags are matched by name in Ruby**, because HTM asks a model for them at 5 to 7 seconds a search. Better: an option in HTM's `recall`.
@@ -205,13 +213,13 @@ What had been left for Phase 5:
 - **One place decides what the crew may see** (`Crew::Reach`). Every tool reads through it, and it adds a condition to HTM's own SQL: only memories of these documents. That holds for the parts of a document and its propositions, which do not name the document themselves. Alternative: filter what HTM found, which would lose results when few documents match.
 - **An empty search is the whole collection, however large.** Of a search that narrows, the crew reads at most 1,000 documents, as every view does. The page says which ones, such as "the 1,000 newest of the 1,200", and "at least" where the search stopped counting.
 - **Of two documents with the same text the crew cites the first**, as the search finds only that one.
-- **A kept answer is shown only if all it rests on is among the documents asked about.** Of a narrowed search 50 kept answers are looked at instead of 6, as most may rest on something else. A question that asks more about an answer is given that answer under the same rule, and otherwise only the question before, as the visitor wrote it.
-- **An answer that rests on a chart holds for the same search only.** A chart counts all documents that were asked about, so its numbers are wrong for fewer and for more of them. The same goes for a kept answer whose question the planner put in other words. A kept answer now says what it was asked of; one from before counts as asked of the whole collection, and appears only there.
+- **A kept answer is shown only if all it rests on is among the documents asked about.** 50 kept answers are looked at, as most may not hold, and they are searched anew each time: one that was forgotten in another process would come back for five minutes. A question that asks more about an answer is given that answer under the same rule, and otherwise only the question before, as the visitor wrote it.
+- **An answer that rests on a chart holds for the same search only.** A chart counts all documents that were asked about, so its numbers are wrong for fewer and for more of them. They are also wrong once the collection has changed, so such an answer holds only at the revision it was asked at. A digest of the documents would hold longer, but would not notice names that are found later in the same documents. A kept answer whose question the planner put in other words holds for the same search, too, at any revision. A kept answer now says what it was asked of. One from before counts as asked of the whole collection, and appears only there; its page says whether it cites a chart.
 - **Names that occur together are counted in the documents asked about**, no longer by HTM, which knows only the whole collection.
 - **The answer that is read is in the address** (`r=`), beside the search it was asked with. Opening an earlier answer brings its search back. Another search starts with an empty form, and a crew at work goes on.
 - **The old addresses lead to the tab.** `#/ask?q=` still asks at once, of the whole collection.
 - **A question counts for a visitor twice:** as a question, and as something that asks a model, with the searches by meaning.
-- **Whose question it is stands in a cookie of its own**, encrypted, and sent only when a question was accepted. In the session it could get lost: every request that looks into the session sends it back, and one that ended just after a question took away whose it was. Visitors lose sight of the questions they asked before this change.
+- **Whose question it is stands in a cookie of its own**, encrypted, and sent only when a question was accepted. In the session it could get lost: every request that looks into the session sends it back, and one that ended just after a question took away whose it was. Visitors lose sight of the questions they asked before this change. At most 80 are remembered, as a cookie has 4,096 bytes; where more than 80 were set, the default of 20 counts. A question that cannot be noted is stopped.
 - **"What treats …?" is offered for the names that the most documents have**, up to three for each form of question, the forms in turn. The domain's own examples are offered only for the whole collection.
 
 
@@ -307,7 +315,9 @@ The first empty query after a change stays at about 1 second. It is one question
 - **A source says why its search finds fewer than it has**: waiting, failed, or the same text as another. Only when the source is the whole search, as with words nobody can say.
 - **A search by meaning that was cut short says that there may be more**, no longer that the first 1,000 are listed.
 - **The first terms of a vocabulary come with the most documents first**, also when it has no prefix of its own. They came in the order of its table, so the column could leave out the largest.
-- **Documents without a date come last** in a list by date, whether the order was asked for or not. HTM takes them for as new as their import, and lists 1,000 at most. Of more documents than that, some of which have no date, the page does not call the list "Newest first" and says that there are too many to sort; "The newest" on the start page are then asked for with a span of years, which only dated documents are in.
+- **Documents without a date come last** in a list by date, whether the order was asked for or not. HTM takes them for as new as their import, and lists 1,000 at most. Of more documents than that, some of which have no date, the page does not call the list "Newest first" and says that there are too many to sort; "The newest" on the start page are then asked for with a span of years, which only dated documents are in. When no document has a date, the panel lists the last ones that arrived and says so.
+- **A tag that only a forgotten document has is not there**, nor below or beside another tag. HTM keeps it for the day the document is restored.
+- **"Show in graph" of a document leads to that document**, open, and that of a topic to as many of its first as a graph is drawn for (`graph_limit`, at most 100), which the button says.
 
 ## Step 6.2, step 0
 
@@ -340,3 +350,23 @@ The names that the plugins get in step 6.2, declared before anything acts on the
 - **What it does not notice**: an index that finds enough memories of the collection, but not the nearest ones. That can also be memories that belong to no document, which "documents like this" leaves out.
 - **Nothing runs VACUUM by itself.** That is for the owner of the database; PostgreSQL's autovacuum does it when a fifth of the rows are dead. It does not help when the memories with one vector are still there.
 - **HTM's own searches by vector are not covered.** They ask the same index, and that has to be mended in HTM.
+
+## Step 4.3: Distributions
+
+- **The counts of a chart are those of the column.** `api/charts` asks the same objects that answer `api/results` and `api/values`, so a bar and a line beside the results agree. A test compares them.
+- **A bar chart shows 12 values**, and always the chosen ones. The column shows `column_values`.
+- **The grid has the nine names that most documents have, and at most eight spans of years** of one length, within the years that are chosen. It asks HTM once for each name (its dated documents, counted by year), so a square counts exactly what narrowing to its name and years finds.
+- **The charts of an empty search are counted once per revision**, as its results are.
+- **A click on a chosen value lets it go**, as in the column. A click on a square adds its name and replaces the years, in one step. A drag over the years chooses a span.
+- **A click on a year in which these documents have nothing does nothing**, on the drawing and in the table, unless it is the chosen year, which it lets go. It could only end in no result.
+- **Nothing can be clicked while another search is counted**: the old marks are `inert` until the new ones are drawn, as a second click would undo the first. A table stays a table and keeps the focus.
+- **Where a second value widens** (a facet with one value per document), the chart says its numbers are counted as if none were chosen, and no number is called part of the total.
+- **Keyboard and screen readers use "Table"**, where what narrows is a button: the marks of a drawing cannot be reached.
+- **Gone with the lighting**: the map of meaning, topics by year and their likeness, the grid of entities by topic, the ring of entities, the icicle of headings, rise and fall, propositions by length, and recurring entities. The approved design has none of them. `lib/htmseek/observatory/**` stays, unlinked, for a later map.
+- **The chart of the journals of the PubMed plugin is gone**: `journal` is a facet that narrows, so it has a chart without it.
+- **Teams are of the documents of the query**: of more than 1,000 the first 1,000, and the chart says so. Only the date, title and authors are read, by one statement, and the teams of the last 8 searches of a collection are kept until it changes. Of a document with more than 50 authors the first 50 are paired, and the chart says so.
+- **Names are compared within small groups**: those of one surname by first initial and last given name, at most 50 of a group. Where more share them, a short name stays as written, also in the drawer of authors. Without the limit the names of 1,000 documents took seconds.
+- **A collection that grows past 50 names in a group can split a person** who was one before, and a saved filter on the author then finds fewer documents.
+- **The years of the whole collection are counted once per revision**, and a model that did not answer is not asked again in the same request.
+- **A team narrows to all of its documents (`only..`) or not at all.** One filter names at most 100 documents in 500 characters (about 83 with 5-digit numbers, 62 with 7). A larger team cannot be clicked and says why: naming its most frequent author instead gave other documents, and fewer for a person with several spellings.
+- **`#/observatory` leads to `#/search/charts`.**

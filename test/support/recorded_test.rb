@@ -77,6 +77,8 @@ class RecordedTest < ActionDispatch::IntegrationTest
     def forget_everything
       Htmseek::Memory.instance_variable_get(:@instances).clear
       Htmseek::Health.reset!
+      Htmseek::ResultSet::Asking.reset! # what was counted of one memory is not of the next, at the same revision
+      Htmseek::Dataset.parts.clear
       Htmseek::Caretakers.offices.values.each { it.queue.finish }
       Htmseek::Caretakers.reset!
       Htmseek::Crew.offices.clear

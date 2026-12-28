@@ -20,6 +20,20 @@ class DrawingsControllerTest < ActionDispatch::IntegrationTest
     assert_nil thing(answer, "facet.room.hall"), "what is chosen joins nothing"
   end
 
+  # What "Show in graph" asks for (public/js/drawer/parts.js)
+  test "a document alone is drawn, and as many as the page may ask for" do
+    fern = ids(:ferns).first
+    assert_equal [ fern ], ask_with("f=only..#{fern}")["documents"].pluck("id")
+
+    Htmseek::Settings.set("core", "graph_limit", 10, by: "me@example.org")
+    get "/c/#{@shelf.slug}"
+    most = JSON.parse(css_select("script#htmseek").first.text)["graph_limit"]
+    first = ids(*BOOKS.keys).first(most)
+    answer = ask_with("f=only..#{first.join("-")}")
+
+    assert_equal [ 10, false, first.sort ], [ most, answer["too_many"], answer["documents"].pluck("id").sort ]
+  end
+
   test "the sources are named" do
     listed = thing(ask_with("q=shade"), "facet.source.#{@main.id}")
 

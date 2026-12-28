@@ -8,7 +8,7 @@ class AccessTest < ActionDispatch::IntegrationTest
     htmseek#show htmseek#vendor sessions#new sessions#create
     api/htmseek#names api/htmseek#status api/htmseek#overview api/drawings#show api/graphs#export api/things#show api/documents#history api/documents#version api/documents#unfound api/finds#show
     api/results#index api/results#close api/results#values
-    api/observatory#charts api/observatory#meaning api/observatory#facet
+    api/charts#index
     api/knowledge#meta api/knowledge#graph_view api/knowledge#relations api/knowledge#leads api/knowledge#ego api/knowledge#edge api/knowledge#matrix
     api/searches#choices api/searches#create
     api/questions#create api/questions#follow api/questions#stop api/questions#current api/questions#index api/questions#show api/starters#index
@@ -85,7 +85,7 @@ class AccessTest < ActionDispatch::IntegrationTest
 
   test "every view gets its data" do
     id = Htmseek::Dataset.for(fixture_collection).articles.first.id
-    paths = %w[names status overview drawing observatory/charts observatory/meaning search/choices ask/current ask/pages
+    paths = %w[names status overview drawing charts search/choices ask/current ask/pages
                knowledge/meta knowledge/graph knowledge/relations knowledge/leads knowledge/matrix]
     [ *paths, "articles/#{id}", "topics/0" ].each { get(at("/api/#{it}")) && assert_response(:success, it) }
     sign_in

@@ -467,7 +467,7 @@ class CrewTest < Minitest::Test
 
   def test_an_earlier_answer_is_shown_beside_the_page_and_is_no_source
     library = CrewFakes::Library.new(data)
-    library.define_singleton_method(:kept) { |_| [ Earlier.new(id: 900, question: "What helps?", text: "Vitamin C.", page: "p", footing: Footing.new(documents: [ 2 ], memories: [ 21, 777 ], query: "", bound: false)) ] }
+    library.define_singleton_method(:kept) { |_| [ Earlier.new(id: 900, question: "What helps?", text: "Vitamin C.", page: "p", footing: Footing.new(documents: [ 2 ], memories: [ 21, 777 ], query: "", bound: false, charts: false, revision: nil)) ] }
     model = CrewFakes::Model.new(**scripts(writer: ->(_) { { text: "Vitamin C helps [900]." } }))
     page  = Run.new("What treats leukemia?", reach: Htmseek::Crew::Reach.whole(data), library:, model:).go.page
 

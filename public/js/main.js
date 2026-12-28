@@ -20,7 +20,6 @@ import { openPalette } from './components/palette.js';
 const VIEWS = {
   start: { name: 'Start' },
   knowledge: { name: 'Knowledge' },
-  observatory: { name: 'Charts' },
   search: { name: 'Search' },
   compare: { name: 'Compare searches' },
   memory: { name: 'Memory' },
@@ -53,6 +52,7 @@ async function show() {
   const { view } = address(), query = location.hash.split(/\?(.*)/s)[1];
   // Where the ways to search of plugins were
   if (view === 'search' && new URLSearchParams(query).has('in')) { location.replace(`#/compare?${query}`); return; }
+  if (view === 'observatory') { location.replace('#/search/charts'); return; } // where the charts were
   // Links to the graph of all of them, which is now a tab of the search
   if (view === 'graph') { location.replace(searchFor(new URLSearchParams(query))); return; }
   if (view === 'ask') { location.replace(moved(query)); return; } // a tab of the search now

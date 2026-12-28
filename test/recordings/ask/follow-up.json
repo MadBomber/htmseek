@@ -435,6 +435,7 @@
           "exact": true,
           "read": 43,
           "sort": "newest",
+          "revision": "<varies>",
           "parent": {"id":"<first page>","question":"Does resistance training make people with Down syndrome stronger?"},
           "seconds": "<varies>",
           "state": "answered",
