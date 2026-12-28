@@ -51,12 +51,5 @@ class ViewsRecordedTest < RecordedTest
   recorded("errors/broken") { sign_in && broken { get "/api/charts" } }
 
   private
-    # The map is made in hundreds of steps, each from the last: another machine's
-    # logarithm, different in the last bit, leads to another map, as good as this one
-    def without_places(answer)
-      map = answer["map"] or return answer
-      answer.merge("map" => map.merge("faithful" => Recording::VARIES, "points" => map["points"].map { it.merge("x" => Recording::VARIES, "y" => Recording::VARIES) }))
-    end
-
     def broken(&) = Htmseek::Charts.stub(:new, ->(*, **) { raise "it broke" }, &)
 end

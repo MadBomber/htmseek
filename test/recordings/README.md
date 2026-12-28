@@ -31,7 +31,6 @@ One line in one of the tests, then record: `recorded "folder/name", "/api/path?w
 
 - `ms`, `seconds`, `at` of the crew's events (seconds since the start), and `bytes` and `indexes` of the tables: they are recorded as `<varies>`.
 - The names of pages and proposals that are made by chance, and the database's name: `<page>`, `<proposal>`, `<database>`.
-- The places on the map of meanings, `x` and `y`, and how `faithful` it is. A last bit that differs, as between macOS and Linux, leads to another map. A test of its own looks at them.
 - Two decimal numbers are the same when they are not more than 0.0011 apart.
 
 The database has to order names as a dictionary does (`en_US.UTF-8`, the default of PostgreSQL's images and of Homebrew), not by their bytes (`C`).

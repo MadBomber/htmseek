@@ -24,7 +24,6 @@ class CoreWordsTest < Minitest::Test
     "lib/htmseek/reader.rb"            => /:?abstract/,
     "lib/htmseek/crew/evidence.rb"     => /article\.abstract/,
     "lib/htmseek/crew/mentions.rb"     => /article\.abstract/,
-    "lib/htmseek/observatory/tables.rb" => /\.abstract/,
     "public/js/drawer/article.js"      => /it\.abstract/,
     "public/js/drawer/versions.js"     => /abstract/,
     "public/css/drawer.css"            => /\.abstract/
