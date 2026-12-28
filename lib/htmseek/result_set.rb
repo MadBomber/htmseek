@@ -61,10 +61,10 @@ module Htmseek
     # @return [Symbol, nil] the order that ids are in: :best, :newest or :oldest. nil: HTM listed as many as it does and
     #   took documents without a date for new ones, so these are the newest of nothing
     def sort
-      return query.sort || (Order.ranked?(query) ? :best : :newest) if complete?
-      return :best if Order.ranked?(query)
+      wanted = Order.ranked?(query) ? :best : :newest
+      return query.sort || wanted if complete?
 
-      :newest if counts.years.undated.zero?
+      wanted if wanted == :best || counts.years.undated.zero?
     end
 
     # @return [Counts]
