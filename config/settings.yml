@@ -1,0 +1,16 @@
+# The settings of the core and their defaults. What a key may say:
+# lib/htmseek/plugin_api/setting.rb
+section: core
+title: HTMseek
+group: Core
+keys:
+  offer_forget:
+    type: boolean
+    default: true
+    help: Whether a person who has signed in is offered to forget the document on display.
+  whole_up_to:
+    type: integer
+    default: 8000
+    min: 1000
+    max: 100000
+    help: Characters up to which a document is kept in one piece. A longer one is cut. Applies to what is stored from then on.

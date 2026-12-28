@@ -1,0 +1,219 @@
+# frozen_string_literal: true
+
+require_relative "plugin_helper"
+require_relative "../../lib/htmseek/knowledge/extractor"
+
+class PluginValuesTest < Minitest::Test
+  include PluginFixtures
+
+  def test_a_document_needs_a_title_and_a_text_only
+    document = Htmseek::Document.new(title: "A", text: "a")
+
+    assert_equal [ nil, nil, {}, [], [], [], {} ], document.to_h.except(:title, :text).values
+    assert_raises(ArgumentError) { Htmseek::Document.new(title: "A") }
+    assert_raises(ArgumentError) { Htmseek::Document.new(title: "A", text: "a", pmid: 1) }
+  end
+
+  def test_what_is_left_out_has_a_harmless_value
+    assert_equal [ nil, nil, false ], Htmseek::Entry.new(key: "a").to_h.values.drop(1)
+    assert_equal [ nil ], Htmseek::Enrichment.new.to_h.values.uniq
+    assert_equal [], Htmseek::Person.new(name: "Ann").places
+  end
+
+  def test_a_source_that_says_too_little_about_itself
+    info = Htmseek::SourceInfo.new(kind: "Pub Med", title: " ", description: "x", noun: "x", where_label: "x", key_scope: :world, every: 0)
+
+    assert_equal [ "kind must be lower case letters, digits and _", "title is empty", "key_scope must be one of collection, source", "every must be more than 0 hours" ],
+                 info.problems
+  end
+
+  def test_an_enricher_that_says_something_impossible_about_itself
+    info = Htmseek::EnricherInfo.new(name: "x", title: "", description: "x", kinds: [], batch: 0, every: 0)
+
+    assert_equal 4, info.problems.size
+    assert_empty enricher_class("x").about.problems
+  end
+
+  def test_an_enricher_is_needed_unless_it_says_otherwise = assert(enricher_class("x").new.needs?(nil))
+
+  def test_a_domain_of_three_words_has_neutral_wording_and_no_relations
+    plain = Htmseek::Domain.new(name: "a", title: "A", profiles: %w[a])
+
+    assert_equal "documents", plain.wording.documents
+    assert_empty plain.relations.cues
+    assert_equal [ [], nil, nil ], [ plain.files, plain.wording.subject, plain.wording.corpus ]
+  end
+
+  def test_a_view_that_cannot_be_placed
+    problems = view("noplugin", slot: :attic, kinds: []).with(script: "x.js", title: "").problems
+
+    assert_equal 5, problems.size
+    assert_match(/has the unknown slot :attic/, problems.join)
+    assert_empty view("a.b").problems
+  end
+
+  def test_a_source_says_which_setting_is_its_limit
+    about = source_class("x").about.with(limit_setting: "limit")
+
+    assert_equal 5, about.limit({ "limit" => 5 })
+    assert_nil source_class("x").about.limit({ "limit" => 5 })
+    assert_equal [ "limit_setting must be the key of a setting" ], about.with(limit_setting: :limit).problems
+  end
+
+  def test_a_view_suits_a_collection_by_domain_and_kinds
+    assert view("a.b").suits?("sea", [])
+    refute view("a.b", domain: "land").suits?("sea", [])
+    refute view("a.b", kinds: %w[waves]).suits?("sea", %w[shelf])
+  end
+end
+
+class FrozenValuesTest < Minitest::Test
+  # A value of every kind, with something mutable wherever it takes one
+  def values
+    lists = ->(*names) { names.to_h { [ it, [ +"x" ] ] } }
+    [ Htmseek::Attached.new(id: 1, name: +"a", where: +"b", settings: { "x" => [ +"y" ] }),
+      Htmseek::Entry.new(key: +"a", stamp: +"b"), Htmseek::Listing.new(entries: [], complete: true),
+      Htmseek::Document.new(title: +"a", text: +"b", facets: { "x" => [ +"y" ] }, details: { "x" => { "y" => [ +"z" ] } }, **lists[:people, :terms, :links]),
+      Htmseek::Person.new(name: +"a", places: [ +"b" ]), Htmseek::Term.new(vocabulary: +"a", code: +"b", name: +"c"), Htmseek::Link.new(to: +"a"),
+      Htmseek::Enrichment.new(facets: { "x" => +"y" }, **lists[:terms, :people]), Htmseek::Stored.new(id: 1, kind: "a", key: "b", title: +"c", text: +"d", details: { "x" => +"y" }),
+      Htmseek::SourceInfo.new(kind: +"a", title: +"b", description: "c", noun: "d", where_label: "e"),
+      Htmseek::EnricherInfo.new(name: +"a", title: "b", description: "c", kinds: [ +"d" ]),
+      Htmseek::EntityKind.new(type: +"a", label: +"b", plural: +"c"), Htmseek::Cue.new(predicate: +"a", pattern: /b/),
+      Htmseek::Relations.new(cues: []), Htmseek::Wording.new(examples: [ +"a" ]), Htmseek::Vocabulary.new(name: +"a", title: +"b"),
+      Htmseek::QuestionForm.new(pattern: /(?<name>a)/, asks: +"b", answers: +"c", text: +"d"),
+      Htmseek::Domain.new(name: +"a", title: +"b", profiles: [ +"c" ], authorities: { "x" => +"y" }),
+      Htmseek::Facet.new(key: +"a", label: +"b", type: :text), Htmseek::View.new(id: +"a", slot: :page, title: +"b", script: +"c", kinds: [ +"d" ]),
+      Htmseek::Setting.new(key: +"a", type: "choice", default: +"b", choices: [ +"b" ]), Htmseek::Section.new(name: +"a", title: "b", group: "Core", keys: []),
+      Htmseek::Theme.new(name: +"a", title: "b", scheme: :dark, tokens: { "x" => +"y" }, palette: [ +"z" ]),
+      Htmseek::Extension.new(name: +"a", title: +"b"), Htmseek::Tables.new(prefix: +"a", migrations: Pathname("b")),
+      Htmseek::Reading::Known.new(key: +"a", forgotten_by: +"b"),
+      Htmseek::Reading::Plan.for(listing: Htmseek::Listing.new(entries: [ Htmseek::Entry.new(key: "a") ], complete: true), known: [], limit: nil) ]
+  end
+
+  # Everything in it that Ruby lets one change
+  def loose(thing)
+    case thing
+    when Hash, Array then (thing.frozen? ? [] : [ thing ]) + [ *(thing.is_a?(Hash) ? thing.keys + thing.values : thing) ].flat_map { loose(it) }
+    when String then thing.frozen? ? [] : [ thing ]
+    when Data   then thing.to_h.values.flat_map { loose(it) }
+    else []
+    end
+  end
+
+  def test_nothing_in_any_value_can_be_changed
+    values.each { |value| assert_empty value.to_h.values.flat_map { loose(it) }, "in #{value.class}" }
+  end
+
+  def test_changing_what_was_supplied_raises
+    document = Htmseek::Document.new(title: "A", text: "a", facets: { "keywords" => [ +"x" ] }, details: { "a" => {} })
+
+    assert_raises(FrozenError) { document.facets["source_ids"] = [ 1 ] }
+    assert_raises(FrozenError) { document.facets["keywords"] << "y" }
+    assert_raises(FrozenError) { document.facets["keywords"].first << "y" }
+    assert_raises(FrozenError) { document.details["a"]["b"] = 1 }
+  end
+
+  def test_changing_a_default_raises
+    document = Htmseek::Document.new(title: "A", text: "a")
+
+    assert_raises(FrozenError) { document.facets["x"] = 1 }
+    assert_raises(FrozenError) { document.people << 1 }
+    assert_raises(FrozenError) { Htmseek::Wording.new.examples << "x" }
+    assert_raises(FrozenError) { Htmseek::Person.new(name: "Ann").places << "Oslo" }
+  end
+
+  def test_with_freezes_too = assert_raises(FrozenError) { Htmseek::Document.new(title: "A", text: "a").with(facets: { "x" => [] }).facets["x"] << 1 }
+
+  def test_what_the_plugin_gave_stays_its_own
+    facets = { "keywords" => [ +"x" ] }
+    document = Htmseek::Document.new(title: "A", text: "a", facets:)
+    facets["keywords"] << "y"
+    facets["room"] = "hall"
+
+    assert_equal({ "keywords" => %w[x] }, document.facets)
+  end
+
+  def test_the_settings_of_an_enricher_are_frozen = assert_raises(FrozenError) { Htmseek::Enricher.new({ "a" => 1 }).settings["a"] = 2 }
+end
+
+class RelationsTest < Minitest::Test
+  Rules = Htmseek::Knowledge::Rules
+
+  # The table of today, as a domain would bring it
+  def relations = Htmseek::Relations.new(cues: Rules::CUES.map { Htmseek::Cue.new(**it.to_h) }, cohort: Rules::COHORT, skip_subject: Htmseek::Knowledge::Extractor::SKIP_SUBJECT)
+
+  def test_the_present_rules_can_be_written_without_loss
+    assert_equal Rules::CUES.map(&:to_h), relations.cues.map { it.to_h.slice(:predicate, :direction, :pattern) }
+    assert_equal [ Rules::COHORT, Htmseek::Knowledge::Extractor::SKIP_SUBJECT ], [ relations.cohort, relations.skip_subject ]
+    assert_empty relations.problems
+  end
+
+  def test_they_have_what_one_pattern_for_a_predicate_would_lose
+    both = relations.cues.group_by(&:predicate).select { |_, cues| cues.map(&:direction).uniq.size == 2 }.keys
+
+    assert_equal %i[causes biomarker_for gene_associated_with_condition treats has_phenotype expressed_in], both
+  end
+
+  def test_they_read_every_wording_as_today
+    [ "treats", "was treated with", "is caused by", "leads to", "had elevated", "is a biomarker for", "linked to", "is expressed in", "and" ].each do |between|
+      read = relations.cues.select { it.pattern.match?(between) }.map { [ it.predicate, it.direction == :forward ? :first : :second ] }
+
+      assert_equal Rules.read(between).map { [ it.predicate, it.subject ] }, read, between
+    end
+  end
+
+  def test_a_cue_is_forward_unless_it_says_otherwise = assert_equal(:forward, Htmseek::Cue.new(predicate: "eats", pattern: /eats/).direction)
+
+  def test_a_cue_that_cannot_be_used
+    wrong = Htmseek::Relations.new(cues: [ Htmseek::Cue.new(predicate: "", pattern: "eats", direction: :sideways) ], cohort: "people").problems
+
+    assert_equal [ 'the cue "" has no predicate', 'the cue "" has a pattern that is no Regexp', 'the cue "" must be forward or reverse', "cohort is no Regexp" ], wrong
+  end
+end
+
+class QuestionFormTest < Minitest::Test
+  def question(**) = Htmseek::QuestionForm.new(pattern: /\Awhat eats (?<name>.+)\?\z/i, asks: "plant", answers: "pest", text: "What eats %s?", **)
+
+  def test_the_name_is_captured
+    assert_equal "hosta", question.name_in("what eats hosta?")
+    assert_nil question.name_in("Who eats hosta?")
+    assert_empty question.problems
+  end
+
+  def test_what_is_not_possible
+    assert_match(/no named capture "name"/, question(pattern: /what eats (.+)/).problems.join)
+    assert_match(/no named capture "name"/, question(pattern: "what").problems.join)
+    assert_match(/without %s/, question(text: "What eats it?").problems.join)
+    assert_match(/does not recognise its own text/, question(text: "Who eats %s?").problems.join)
+  end
+end
+
+class FacetTest < Minitest::Test
+  include PluginFixtures
+
+  FITTING = { text: "x", list: %w[x], number: 2.5, date: Date.new(2024, 5, 1), boolean: false }.freeze
+  UNFIT   = { text: 1, list: [ 1 ], number: "2024", date: "2024-05-01", boolean: "true" }.freeze
+
+  def test_values_fit_their_type
+    assert(FITTING.all? { |type, value| facet("x", type).fits?(value) })
+    assert(UNFIT.none? { |type, value| facet("x", type).fits?(value) })
+    refute facet("x", :number).fits?(Float::NAN)
+    assert facet("x", :number).fits?(nil)
+  end
+
+  def test_a_value_is_read_from_the_facets_or_worked_out
+    document = Htmseek::Document.new(title: "A", text: "a", facets: { "room" => "hall" }, people: [ Htmseek::Person.new(name: "Ann") ])
+
+    assert_equal "hall", facet("room").value(document)
+    assert_equal [ "Ann" ], facet("authors", :list, read: -> { it.people.map(&:name) }).value(document)
+  end
+
+  def test_a_date_is_stored_as_text = assert_equal([ "2024-05-01", 3 ], [ Htmseek::Facet.stored(FITTING[:date]), Htmseek::Facet.stored(3) ])
+
+  def test_what_is_not_possible
+    assert_match(/reserved/, facet("kind").problems.join)
+    assert_match(/unknown type/, facet("x", :colour).problems.join)
+    assert_match(/without %s/, facet("x", address: "https://a.example").problems.join)
+    assert_match(/not lower case/, facet("Key X").problems.join)
+  end
+end

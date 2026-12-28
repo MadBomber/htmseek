@@ -85,8 +85,18 @@ detectors:
 
   UnusedParameters:
     exclude:
+      # source: has no effect until step 2.6 gives attached sources values of their own.
+      # It is there already, so that those who call it are not rewritten then
+      - "Htmseek::Settings#get"
+      - "Htmseek::Settings#section"
       # claim: is in the tool's schema for the trace and the log, which record the arguments
       - "Htmseek::Crew::Tools::Verdict#execute"
+
+  DataClump:
+    exclude:
+      # A setting is named by its section and its key, in get, set and reset alike: the
+      # signatures of the approved design (2.1, Settings)
+      - "Htmseek::Settings"
 
   # ── slice C: the rest of lib/htmseek, and app/ ──
   ManualDispatch:
