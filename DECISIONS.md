@@ -248,9 +248,9 @@ The first empty query after a change stays at about 1 second. It is one question
 
 - **The start page takes the place of the overview**, at the bare address of a collection. An old address `#/overview` leads there too. The karyogram was drawn in the overview only: it stays in the biomedical plugin, and the slot `overview` stays, but nothing draws them now.
 - **The address of HTMseek leads to a collection only when it is the one visited last or the only one to see.** Of several it shows the list; before, it was the first by name. Alternative: keep the first by name.
-- **Whoever has signed in may forget and restore a document**, not administrators only, as before. The setting *offer_forget* takes it away for all. A visitor can do neither, nor see the list.
+- **Whoever has signed in may forget and restore a document**, not administrators only, as before. The setting *offer_forget* takes forgetting away for all; what was forgotten can be restored all the same. A visitor can do neither, nor see the list.
 - **Forgetting asks once more, and "Undo" stays.** After it, going back does not open the document again.
-- **The drawer reads only what it shows.** With 4,000 documents an article takes half a second and the worst name 2 seconds, where a server just started took two minutes. A name or a term lists its newest 100 documents and counts all; "Narrow to it" finds them all.
+- **The drawer reads only what it shows.** With 4,000 documents an article takes half a second and the worst name 2 seconds, where a server just started took two minutes. A name or a term lists its first 100 documents and counts all; "Narrow to it" finds them all. What a name stands beside is counted in the first 1,000 sentences that have it, and the drawer says so. A visitor may open as many things in five minutes as he may take steps in a search, counted apart.
 - **The drawer of a document does not name its topic any more**, because topics need the whole collection. The topic's own page is left for the old views.
 - **The palette asks the server** for up to 8 names, 8 terms and 8 documents, and finds no topics. Visitors have a limit for it of their own.
 - **A source says why its search finds fewer than it has**: waiting, failed, or the same text as another. Only when the source is the whole search, as with words nobody can say.

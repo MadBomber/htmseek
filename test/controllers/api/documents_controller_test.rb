@@ -166,6 +166,25 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ 200, 429, 200, 429 ], asked
   end
 
+  test "a visitor may open so many things in the drawer, counted by themselves" do
+    Htmseek::Settings.set("core", "visitor_steps", 1, by: "me@example.org")
+    asked = [ "articles/#{@fern.id}", "tags/0", "results", "find?q=f" ].map { get at("/api/#{it}", @collection) }
+    assert_equal [ 200, 429, 200, 200 ], asked
+
+    sign_in
+    assert_equal [ 200, 200 ], Array.new(2) { get at("/api/articles/#{@fern.id}", @collection) }
+  end
+
+  test "where forgetting is not offered, what was forgotten can still be restored" do
+    sign_in
+    tell "#{@fern.id}/forget"
+    Htmseek::Settings.set("core", "offer_forget", false, by: "me@example.org")
+    tell "#{@fern.id}/restore"
+    assert_response :success
+    tell "#{@fern.id}/forget"
+    assert_response :forbidden
+  end
+
   test "who forgot it may have been its source" do
     sign_in
     Htmseek::Memory::Store.new(@collection).forget(@fern, by: "source:#{@source.id}")

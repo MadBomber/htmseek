@@ -26,6 +26,17 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to collections_path, "who is signed in sees the private ones too"
   end
 
+  test "who signed out is not led to the private one of the last visit" do
+    hidden = make_collection("Hidden", public: false)
+    sign_in
+    get collection_path(hidden)
+    get root_path
+    assert_redirected_to collection_path(hidden)
+    delete session_path
+    get root_path
+    assert_redirected_to collection_path(fixture_collection)
+  end
+
   test "without any collection it leads to the list, which says what comes next" do
     Collection.dataset.update(public: false)
     get root_path
