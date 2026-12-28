@@ -61,7 +61,7 @@ export async function mount(root, ctx) {
       root.removeAttribute('aria-busy');
       total.replaceChildren();
       said.textContent = '';
-      stage.replaceChildren(h('div.empty', { role: 'alert' }, h('p', error.message), h('button.btn', { type: 'button', onclick: () => { tab.leave(); refresh(); } }, 'Try again')));
+      tab.fail(error.message, () => refresh());
     }
   });
 
@@ -136,6 +136,12 @@ export function opener(stage, signal, load = name => import(`../search/tabs/${na
   const leave = () => { open?.module?.unmount?.(); open = null; stage.replaceChildren(); };
   return {
     leave,
+    /** Says in place of the tab that the search failed. The tab is left, so that the next answer, after
+     *  "Try again" or after any other step, is drawn in one that is on the page */
+    fail(message, again) {
+      leave();
+      stage.replaceChildren(h('div.empty', { role: 'alert' }, h('p', message), h('button.btn', { type: 'button', onclick: again }, 'Try again')));
+    },
     async update(given) {
       if (open?.name === given.tab) open.given = given; // it may still be loading, and then takes the latest
       else {
