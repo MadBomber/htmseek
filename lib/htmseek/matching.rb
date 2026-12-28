@@ -57,14 +57,23 @@ module Htmseek
     # @param facets [Array<Facet>] those that are declared for the collection
     # @param found [Hash{Query::Filter => Object}] what was looked up: the documents of a "like" and of a facet that
     #   finds them itself, and the number or the text of a name. nil, or not there: nobody knows it
-    def initialize(query, facets: [], found: {})
+    # @param meaning [Hash] strategy:, sources: and min_similarity: when a model has to be asked
+    def initialize(query, facets: [], found: {}, meaning: {})
       @query   = query
+      @meaning = meaning
       @columns = facets.to_h { [ it.key, Column.new(it) ] }
       @senses  = query.filters.to_h { [ it, [ found[it], itself(it), column_of(it)&.value(it.value) ].compact.first ] }
     end
 
-    # @return [Array(String, Hash)] the words, or nil, and the options of HTM#facets and HTM#recall
-    def to_a = [ query.words, options ]
+    # @return [Array(String, Hash)] the words, or nil, and the options of HTM#facets. HTM#recall takes them but for min_similarity:
+    def to_a = [ query.words, { **options, **@meaning } ]
+
+    # @return [Boolean] whether a model is asked
+    def model? = @meaning.any?
+
+    # @param meaning [Hash] as for new
+    # @return [Matching] the same filters
+    def by_meaning(**meaning) = dup.tap { it.instance_variable_set(:@meaning, meaning) }
 
     # @return [Array<Query::Filter>] those that mean nothing here
     def unknown = query.filters.select { sense(it).nil? }

@@ -5,6 +5,8 @@ module Htmseek
     # What has to be known about a collection to count in it. Looked up once for a
     # request, so that all of an answer is about the same revision.
     class Place
+      READ = %w[results_shown column_values graph_limit search_by_meaning meaning_from].freeze # settings that change an answer
+
       attr_reader :collection, :revision
 
       # @param collection [::Collection]
@@ -19,6 +21,11 @@ module Htmseek
 
       # @return [Hash{String => Object}] those of the core
       def settings = @settings ||= Settings.section("core")
+
+      # What an answer depends on beside the query and the documents
+      #
+      # @return [Array]
+      def digest = [ collection.id, revision, settings.values_at(*READ), sources, @registry.digest ]
 
       # @return [Hash{Integer => String}] the names of the attached sources
       def sources = rows.to_h { it.values_at(:id, :name) }

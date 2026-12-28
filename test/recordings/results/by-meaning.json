@@ -1,0 +1,894 @@
+{
+  "request": {"method":"GET","path":"/api/results?q=sleep+apnea&m=1"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "query": "q=sleep+apnea&m=1",
+    "total": 24,
+    "exact": true,
+    "of": 43,
+    "page": 1,
+    "pages": 1,
+    "size": 25,
+    "sort": "best",
+    "unknown": [],
+    "meaning": {"asked":true,"offered":false,"trouble":null},
+    "hits": [
+      {
+        "id": 9319,
+        "title": "Positional Obstructive Sleep Apnea in Children With Down Syndrome: Prevalence, Clinical Characteristics, and Polysomnographic Features",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/43005816/",
+        "date": "2026-11-10",
+        "year": 2026,
+        "venue": "Cureus",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["sleep",true],
+          [" ",false],
+          ["apnea",true],
+          [" (POSA), defined as obstructive events that occur predominantly in the supine position, is considered a phenotype of obstructive ",false],
+          ["sleep",true],
+          [" ",false],
+          ["apnea",true],
+          [" (OSA) that requires a special diagnostic and therapeutic…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {"text":"obstructive sleep apnea","of":"disease","filter":"name.disease.obstructive sleep apnea"},
+          {"text":"Apnea","of":"disease","filter":"name.disease.Apnea"},
+          {"text":"Non-positional Obstructive Sleep Apnea","of":"disease","filter":"name.disease.Non-positional Obstructive Sleep Apnea"},
+          {"text":"Positional Obstructive Sleep Apnea","of":"disease","filter":"name.disease.Positional Obstructive Sleep Apnea"},
+          {"text":"Snoring","of":"disease","filter":"name.disease.Snoring"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 1424,
+        "title": "The combination of atomoxetine and oxybutynin for the treatment of obstructive sleep apnea in children with Down syndrome",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/37555595/",
+        "date": "2023-08-09",
+        "year": 2023,
+        "venue": "Journal of clinical sleep medicine : JCSM : official publication of the American Academy of Sleep Medicine",
+        "kind": "pubmed",
+        "passage": [
+          ["…Edgin J, Hsu C-H, et al. The combination of atomoxetine and oxybutynin for the treatment of obstructive ",false],
+          ["sleep",true],
+          [" ",false],
+          ["apnea",true],
+          [" in children with Down syndrome. J Clin ",false],
+          ["Sleep",true],
+          [" Med. 2023;19(12):2065-2073.",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"obstructive sleep apnea","of":"disease","filter":"name.disease.obstructive sleep apnea"},
+          {"text":"Treatment Outcome","of":"mesh","filter":"term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:prognosis:treatment-outcome"},
+          {
+            "text": "Sleep Apnea, Obstructive",
+            "of": "mesh",
+            "filter": "term..diseases:respiratory-tract-diseases:respiration-disorders:apnea:sleep-apnea-syndromes:sleep-apnea-obstructive"
+          },
+          {"text":"atomoxetine","of":"chemical","filter":"name.chemical.atomoxetine"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 9570,
+        "title": "Long-term benefits of early obstructive sleep apnea treatment in infants with Down syndrome",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/42986502/",
+        "date": "2026-11-05",
+        "year": 2026,
+        "venue": "Journal of clinical sleep medicine : JCSM : official publication of the American Academy of Sleep Medicine",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["sleep",true],
+          [" ",false],
+          ["apnea",true],
+          [" (OSA) diagnosis and treatment is associated with improved neurocognitive and behavioral outcomes in infants with Down syndrome (DS) followed from 6 to 36 months of age (screened group…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"obstructive sleep apnea","of":"disease","filter":"name.disease.obstructive sleep apnea"},
+          {"text":"Child, Preschool","of":"mesh","filter":"term..named-groups:persons:age-groups:child:child-preschool"},
+          {"text":"Treatment Outcome","of":"mesh","filter":"term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:prognosis:treatment-outcome"},
+          {
+            "text": "Follow-Up Studies",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:cohort-studies:follow-up-studies"
+          }
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 7325,
+        "title": "Correction: Long-term benefits of early obstructive sleep apnea treatment in infants with Down syndrome",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/43130875/",
+        "date": "2026-12-03",
+        "year": 2026,
+        "venue": "Journal of clinical sleep medicine : JCSM : official publication of the American Academy of Sleep Medicine",
+        "kind": "pubmed",
+        "passage": [["NO ABSTRACT",false]],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {"text":"obstructive sleep apnea","of":"disease","filter":"name.disease.obstructive sleep apnea"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 9049,
+        "title": "Parents' experiences of supporting their child with down syndrome and obstructive sleep apnea syndrome undergoing non-invasive ventilation",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/43019882/",
+        "date": "2026-11-12",
+        "year": 2026,
+        "venue": "Sleep medicine",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["Sleep",true],
+          [" ",false],
+          ["Apnea",true],
+          [" Syndrome (OSAS) in children with Down Syndrome (DS). Implementation and adherence can be difficult. The aim of this study was to conduct a qualitative exploration of parental experiences…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"obstructive sleep apnea","of":"disease","filter":"name.disease.obstructive sleep apnea"},
+          {"text":"Child, Preschool","of":"mesh","filter":"term..named-groups:persons:age-groups:child:child-preschool"},
+          {
+            "text": "Sleep Apnea, Obstructive",
+            "of": "mesh",
+            "filter": "term..diseases:respiratory-tract-diseases:respiration-disorders:apnea:sleep-apnea-syndromes:sleep-apnea-obstructive"
+          },
+          {"text":"non-invasive ventilation","of":"biological_process","filter":"name.biological_process.non-invasive ventilation"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 5453,
+        "title": "Oxidative stress and metabolism at rest and during exercise in persons with Down syndrome",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/18277183/",
+        "date": "2008-02-16",
+        "year": 2008,
+        "venue": "European journal of cardiovascular prevention and rehabilitation : official journal of the European Society of Cardiology, Working Groups on Epidemiology & Prevention and Cardiac Rehabilitation and Exercise Physiology",
+        "kind": "pubmed",
+        "passage": [
+          ["BACKGROUND: Down syndrome (DS) is a risk factor for metabolic syndrome and cardiovascular disease. The greater oxidative stress described in DS can increase this risk owing to its potential deleterious…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Exercise","of":"mesh","filter":"term..anthropology-education-sociology-and-social-phenomena:human-activities:exercise"},
+          {
+            "text": "Polysomnography",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-techniques-and-procedures:monitoring-physiologic:polysomnography"
+          },
+          {"text":"Cardiovascular disease","of":"disease","filter":"name.disease.Cardiovascular disease"},
+          {"text":"insulin resistance","of":"biological_process","filter":"name.biological_process.insulin resistance"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 5603,
+        "title": "A prospective study of the natural history of transient leukemia (TL) in neonates with Down syndrome (DS): Children's Oncology Group (COG) study POG-9481",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/16469874/",
+        "date": "2006-02-14",
+        "year": 2006,
+        "venue": "Blood",
+        "kind": "pubmed",
+        "passage": [
+          ["A unique transient leukemia (TL) has been described in newborns with Down syndrome (DS; or trisomy 21 mosaics). This leukemia has a high incidence of spontaneous remission; however, early death…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {
+            "text": "Follow-Up Studies",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:cohort-studies:follow-up-studies"
+          },
+          {
+            "text": "Prospective Studies",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:cohort-studies:prospective-studies"
+          },
+          {"text":"Infant, Newborn","of":"mesh","filter":"term..named-groups:persons:age-groups:infant:infant-newborn"},
+          {"text":"Leukocyte Count","of":"mesh","filter":"term..phenomena-and-processes:cell-physiological-phenomena:cell-count:blood-cell-count:leukocyte-count"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 4978,
+        "title": "Myelosuppression and infectious complications in children with Down syndrome and acute lymphoblastic leukemia",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/22106003/",
+        "date": "2011-11-23",
+        "year": 2011,
+        "venue": "Pediatric blood & cancer",
+        "kind": "pubmed",
+        "passage": [
+          ["Children with Down syndrome (DS) bear an increased risk of acute lymphoblastic leukemia (ALL) and treatment complications. We compared blood counts and toxicities in 22 DS and 44 non-DS…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Child, Preschool","of":"mesh","filter":"term..named-groups:persons:age-groups:child:child-preschool"},
+          {
+            "text": "Antineoplastic Combined Chemotherapy Protocols",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:clinical-protocols:antineoplastic-protocols:antineoplastic-combined-chemotherapy-protocols"
+          },
+          {"text":"Leukocyte Count","of":"mesh","filter":"term..phenomena-and-processes:cell-physiological-phenomena:cell-count:blood-cell-count:leukocyte-count"},
+          {"text":"acute lymphocytic leukemia","of":"disease","filter":"name.disease.acute lymphocytic leukemia"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 5237,
+        "title": "A study protocol of a randomised controlled trial to investigate if a community based strength training programme improves work task performance in young adults with Down syndrome",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/20334692/",
+        "date": "2010-03-26",
+        "year": 2010,
+        "venue": "BMC pediatrics",
+        "kind": "pubmed",
+        "passage": [
+          ["BACKGROUND: Muscle strength is important for young people with Down syndrome as they make the transition to adulthood, because their workplace activities typically emphasise physical rather than cognitive skills. Muscle…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {
+            "text": "Resistance Training",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:physical-therapy-modalities:exercise-therapy:resistance-training"
+          },
+          {"text":"Young Adult","of":"mesh","filter":"term..named-groups:persons:age-groups:adult:young-adult"},
+          {"text":"Treatment Outcome","of":"mesh","filter":"term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:prognosis:treatment-outcome"},
+          {
+            "text": "Follow-Up Studies",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:cohort-studies:follow-up-studies"
+          }
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 2344,
+        "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/33532037/",
+        "date": "2021-02-03",
+        "year": 2021,
+        "venue": "Oxidative medicine and cellular longevity",
+        "kind": "pubmed",
+        "passage": [
+          ["Previous studies have found aerobic training improved oxidative damage in people with Down syndrome (DS). However, there is a lack of information regarding the influence of resistance training on redox…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {
+            "text": "Resistance Training",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:physical-therapy-modalities:exercise-therapy:resistance-training"
+          },
+          {"text":"Young Adult","of":"mesh","filter":"term..named-groups:persons:age-groups:adult:young-adult"},
+          {"text":"circuit resistance training","of":"biological_process","filter":"name.biological_process.circuit resistance training"},
+          {"text":"resistance training","of":"biological_process","filter":"name.biological_process.resistance training"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 4888,
+        "title": "A 21-week bone deposition promoting exercise programme increases bone mass in young people with Down syndrome",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/22409634/",
+        "date": "2012-03-14",
+        "year": 2012,
+        "venue": "Developmental medicine and child neurology",
+        "kind": "pubmed",
+        "passage": [
+          ["AIM: To determine whether the bone mass of young people with Down syndrome may increase, following a 21-week conditioning training programme including plyometric jumps.\n\nMETHOD: Twenty-eight participants with…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Young Adult","of":"mesh","filter":"term..named-groups:persons:age-groups:adult:young-adult"},
+          {
+            "text": "Follow-Up Studies",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:cohort-studies:follow-up-studies"
+          },
+          {
+            "text": "Exercise Therapy",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:physical-therapy-modalities:exercise-therapy"
+          },
+          {"text":"Body Composition","of":"mesh","filter":"term..phenomena-and-processes:metabolism:body-composition"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 10074,
+        "title": "Fragile X Syndrome",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/29083768/",
+        "date": "2026-12-27",
+        "year": 2026,
+        "venue": "StatPearls",
+        "kind": "pubmed",
+        "passage": [
+          ["Fragile X syndrome (FXS), formerly known as Martin-Bell syndrome, is a non-Mendelian trinucleotide repeat disorder. FXS is the most prevalent inherited cause of mild-to-severe intellectual disability…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {"text":"intellectual disability","of":"disease","filter":"name.disease.intellectual disability"},
+          {"text":"ataxia","of":"disease","filter":"name.disease.ataxia"},
+          {"text":"Autism Spectrum Disorder","of":"disease","filter":"name.disease.Autism Spectrum Disorder"},
+          {"text":"CGG repeat expansion","of":"variant","filter":"name.variant.CGG repeat expansion"},
+          {"text":"FMR1","of":"gene","filter":"name.gene.FMR1"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 5202,
+        "title": "A student-led progressive resistance training program increases lower limb muscle strength in adolescents with Down syndrome: a randomised controlled trial",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/20795925/",
+        "date": "2010-08-28",
+        "year": 2010,
+        "venue": "Journal of physiotherapy",
+        "kind": "pubmed",
+        "passage": [
+          ["QUESTION: Does progressive resistance training improve muscle strength and physical function in adolescents with Down syndrome?\n\nDESIGN: Randomised controlled trial with concealed allocation, assessor blinding, and intention-to-treat analysis…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {
+            "text": "Resistance Training",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:physical-therapy-modalities:exercise-therapy:resistance-training"
+          },
+          {"text":"Treatment Outcome","of":"mesh","filter":"term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:prognosis:treatment-outcome"},
+          {
+            "text": "Muscle Strength",
+            "of": "mesh",
+            "filter": "term..phenomena-and-processes:musculoskeletal-and-neural-physiological-phenomena:musculoskeletal-physiological-phenomena:muscle-strength"
+          },
+          {"text":"Muscle, Skeletal","of":"mesh","filter":"term..anatomy:musculoskeletal-system:muscles:muscle-skeletal"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 3488,
+        "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
+        "date": "2018-07-01",
+        "year": 2018,
+        "venue": "Blood advances",
+        "kind": "pubmed",
+        "passage": [
+          ["Approximately 5% to 10% of children with Down syndrome (DS) are diagnosed with transient myeloproliferative disorder (TMD). Approximately 20% of these patients die within 6 months (early death), and another…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Cytarabine","of":"mesh","filter":"term..chemicals-and-drugs:nucleic-acids-nucleotides-and-nucleosides:nucleosides:arabinonucleosides:cytarabine"},
+          {"text":"Leukemia, Myeloid","of":"mesh","filter":"term..diseases:neoplasms:neoplasms-by-histologic-type:leukemia:leukemia-myeloid"},
+          {"text":"cytarabine","of":"chemical","filter":"name.chemical.cytarabine"},
+          {"text":"myeloid leukemia","of":"disease","filter":"name.disease.myeloid leukemia"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 2130,
+        "title": "Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/34501582/",
+        "date": "2021-09-10",
+        "year": 2021,
+        "venue": "International journal of environmental research and public health",
+        "kind": "pubmed",
+        "passage": [
+          ["Recent studies have emphasized that regular exercise should be encouraged as a key part of care and support for people with Down syndrome (DS). However, muscle hypotonia has traditionally been…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {
+            "text": "Resistance Training",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:physical-therapy-modalities:exercise-therapy:resistance-training"
+          },
+          {"text":"Young Adult","of":"mesh","filter":"term..named-groups:persons:age-groups:adult:young-adult"},
+          {"text":"Exercise","of":"mesh","filter":"term..anthropology-education-sociology-and-social-phenomena:human-activities:exercise"},
+          {"text":"Body Composition","of":"mesh","filter":"term..phenomena-and-processes:metabolism:body-composition"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 4608,
+        "title": "Salivary testosterone and immunoglobulin A were increased by resistance training in adults with Down syndrome",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/24714816/",
+        "date": "2014-04-10",
+        "year": 2014,
+        "venue": "Brazilian journal of medical and biological research = Revista brasileira de pesquisas medicas e biologicas",
+        "kind": "pubmed",
+        "passage": [
+          ["This study was designed to assess the influence of resistance training on salivary immunoglobulin A (IgA) levels and hormone profile in sedentary adults with Down syndrome (DS). A total of…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {
+            "text": "Resistance Training",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:physical-therapy-modalities:exercise-therapy:resistance-training"
+          },
+          {
+            "text": "Body Mass Index",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:anthropometry:body-weights-and-measures:body-mass-index"
+          },
+          {
+            "text": "Enzyme-Linked Immunosorbent Assay",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:immunologic-techniques:immunoassay:immunoenzyme-techniques:enzyme-linked-immunosorbent-assay"
+          },
+          {"text":"Sedentary Behavior","of":"mesh","filter":"term..psychiatry-and-psychology:behavior-and-behavior-mechanisms:behavior:sedentary-behavior"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 4661,
+        "title": "Resistance circuit training reduced inflammatory cytokines in a cohort of male adults with Down syndrome",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/24196521/",
+        "date": "2013-11-08",
+        "year": 2013,
+        "venue": "Medical science monitor : international medical journal of experimental and clinical research",
+        "kind": "pubmed",
+        "passage": [
+          ["BACKGROUND: It is widely accepted that muscle strength plays a key role on functional tasks of daily living and employability in individuals with Down syndrome (DS). Recent studies have also…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {
+            "text": "Resistance Training",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:physical-therapy-modalities:exercise-therapy:resistance-training"
+          },
+          {"text":"intellectual disability","of":"disease","filter":"name.disease.intellectual disability"},
+          {"text":"Body Composition","of":"mesh","filter":"term..phenomena-and-processes:metabolism:body-composition"},
+          {
+            "text": "Enzyme-Linked Immunosorbent Assay",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:immunologic-techniques:immunoassay:immunoenzyme-techniques:enzyme-linked-immunosorbent-assay"
+          }
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 5978,
+        "title": "Screening of maternal serum for fetal Down's syndrome in the first trimester",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/9521983/",
+        "date": "1998-04-02",
+        "year": 1998,
+        "venue": "The New England journal of medicine",
+        "kind": "pubmed",
+        "passage": [
+          ["BACKGROUND: Screening of maternal serum to identify fetuses with Down's syndrome is now routinely offered during the second trimester of pregnancy. Prenatal screening by means of serum assays or…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {
+            "text": "Prospective Studies",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:cohort-studies:prospective-studies"
+          },
+          {"text":"alpha-fetoprotein","of":"chemical","filter":"name.chemical.alpha-fetoprotein"},
+          {"text":"human chorionic gonadotropin","of":"chemical","filter":"name.chemical.human chorionic gonadotropin"},
+          {"text":"unconjugated estriol","of":"chemical","filter":"name.chemical.unconjugated estriol"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 5626,
+        "title": "First-trimester or second-trimester screening, or both, for Down's syndrome",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/16282175/",
+        "date": "2005-11-12",
+        "year": 2005,
+        "venue": "The New England journal of medicine",
+        "kind": "pubmed",
+        "passage": [
+          ["BACKGROUND: It is uncertain how best to screen pregnant women for the presence of fetal Down's syndrome: to perform first-trimester screening, to perform second-trimester screening, or to…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {
+            "text": "Prospective Studies",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:cohort-studies:prospective-studies"
+          },
+          {"text":"alpha-fetoprotein","of":"chemical","filter":"name.chemical.alpha-fetoprotein"},
+          {"text":"human chorionic gonadotropin","of":"chemical","filter":"name.chemical.human chorionic gonadotropin"},
+          {"text":"unconjugated estriol","of":"chemical","filter":"name.chemical.unconjugated estriol"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 460,
+        "title": "Outcomes of an Exercise Intervention in Adults With Down Syndrome and Congenital Heart Disease: A Secondary Analysis",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/41633577/",
+        "date": "2026-02-03",
+        "year": 2026,
+        "venue": "Journal of intellectual disability research : JIDR",
+        "kind": "pubmed",
+        "passage": [
+          ["BACKGROUND: Adults with Down syndrome (DS) are less physically active than those without DS. Among adults with DS, those with congenital heart disease (CHD) have lower physical activity than those…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Young Adult","of":"mesh","filter":"term..named-groups:persons:age-groups:adult:young-adult"},
+          {"text":"Exercise","of":"mesh","filter":"term..anthropology-education-sociology-and-social-phenomena:human-activities:exercise"},
+          {
+            "text": "Exercise Therapy",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:physical-therapy-modalities:exercise-therapy"
+          },
+          {
+            "text": "Outcome Assessment, Health Care",
+            "of": "mesh",
+            "filter": "term..health-care:health-services-administration:quality-of-health-care:outcome-and-process-assessment-health-care:outcome-assessment-health-care"
+          }
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 3901,
+        "title": "Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/28400376/",
+        "date": "2017-04-13",
+        "year": 2017,
+        "venue": "Blood",
+        "kind": "pubmed",
+        "passage": [
+          ["Children with myeloid leukemia associated with Down syndrome (ML-DS) have superior outcome compared with non-DS patients, but suffer from higher constitutional cytotoxic drug susceptibility. We analyzed the outcome…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Child, Preschool","of":"mesh","filter":"term..named-groups:persons:age-groups:child:child-preschool"},
+          {
+            "text": "Prospective Studies",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:cohort-studies:prospective-studies"
+          },
+          {
+            "text": "Antineoplastic Combined Chemotherapy Protocols",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:clinical-protocols:antineoplastic-protocols:antineoplastic-combined-chemotherapy-protocols"
+          },
+          {"text":"Cytarabine","of":"mesh","filter":"term..chemicals-and-drugs:nucleic-acids-nucleotides-and-nucleosides:nucleosides:arabinonucleosides:cytarabine"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 1568,
+        "title": "The effect of a telehealth exercise intervention on balance in adults with Down syndrome",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/36585748/",
+        "date": "2022-12-30",
+        "year": 2022,
+        "venue": "Journal of applied research in intellectual disabilities : JARID",
+        "kind": "pubmed",
+        "passage": [
+          ["BACKGROUND: People with Down syndrome often present with balance deficits, which compromise safety during daily activity. While evidence shows that exercise can improve balance in the Down syndrome population, it…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Exercise","of":"mesh","filter":"term..anthropology-education-sociology-and-social-phenomena:human-activities:exercise"},
+          {
+            "text": "Exercise Therapy",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:physical-therapy-modalities:exercise-therapy"
+          },
+          {"text":"hip muscle","of":"anatomy","filter":"name.anatomy.hip muscle"},
+          {"text":"Telemedicine","of":"mesh","filter":"term..disciplines-and-occupations:health-occupations:medicine:telemedicine"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 4906,
+        "title": "Favorable survival maintained in children who have myeloid leukemia associated with Down syndrome using reduced-dose chemotherapy on Children's Oncology Group trial A2971: a report from the Children's Oncology Group",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/22392565/",
+        "date": "2012-03-07",
+        "year": 2012,
+        "venue": "Cancer",
+        "kind": "pubmed",
+        "passage": [
+          ["BACKGROUND: Children who are treated for myeloid leukemia associated with Down syndrome (DS) experience superior survival compared with children who have myeloid leukemia without DS. To maintain excellent outcomes while…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Child, Preschool","of":"mesh","filter":"term..named-groups:persons:age-groups:child:child-preschool"},
+          {
+            "text": "Antineoplastic Combined Chemotherapy Protocols",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:clinical-protocols:antineoplastic-protocols:antineoplastic-combined-chemotherapy-protocols"
+          },
+          {"text":"Cytarabine","of":"mesh","filter":"term..chemicals-and-drugs:nucleic-acids-nucleotides-and-nucleosides:nucleosides:arabinonucleosides:cytarabine"},
+          {"text":"Leukemia, Myeloid","of":"mesh","filter":"term..diseases:neoplasms:neoplasms-by-histologic-type:leukemia:leukemia-myeloid"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 203,
+        "title": "The impact of a 12-month randomized exercise intervention on cognitive function and brain volume in adults with down syndrome",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/42532804/",
+        "date": "2026-07-30",
+        "year": 2026,
+        "venue": "Disability and health journal",
+        "kind": "pubmed",
+        "passage": [
+          ["BACKGROUND: Adults with Down syndrome (DS) have a high risk for Alzheimer's disease (AD). While exercise improves cognition and brain health in the general population, few long-term studies…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Young Adult","of":"mesh","filter":"term..named-groups:persons:age-groups:adult:young-adult"},
+          {"text":"Exercise","of":"mesh","filter":"term..anthropology-education-sociology-and-social-phenomena:human-activities:exercise"},
+          {
+            "text": "Exercise Therapy",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:physical-therapy-modalities:exercise-therapy"
+          },
+          {
+            "text": "Neuropsychological Tests",
+            "of": "mesh",
+            "filter": "term..psychiatry-and-psychology:behavioral-disciplines-and-activities:psychological-tests:neuropsychological-tests"
+          }
+        ],
+        "pieces": 1
+      }
+    ],
+    "counts": {
+      "years": {
+        "now": [[1998,1],[2005,1],[2006,1],[2008,1],[2010,2],[2011,1],[2012,2],[2013,1],[2014,1],[2017,1],[2018,1],[2021,2],[2022,1],[2023,1],[2026,7]],
+        "all": [
+          [1998,1],
+          [1999,1],
+          [2005,1],
+          [2006,1],
+          [2008,1],
+          [2009,2],
+          [2010,2],
+          [2011,1],
+          [2012,3],
+          [2013,2],
+          [2014,2],
+          [2016,1],
+          [2017,3],
+          [2018,4],
+          [2021,2],
+          [2022,1],
+          [2023,2],
+          [2025,3],
+          [2026,10]
+        ],
+        "undated": 0
+      },
+      "facets": [],
+      "terms": [
+        {
+          "vocabulary": "mesh",
+          "under": null,
+          "label": "MeSH",
+          "of": "term.mesh.",
+          "more": true,
+          "values": [
+            {"text":"anatomy","count":7,"filter":"term..anatomy","on":false,"below":true},
+            {"text":"phenomena and processes","count":14,"filter":"term..phenomena-and-processes","on":false,"below":true},
+            {
+              "text": "analytical diagnostic and therapeutic techniques and equipment",
+              "count": 21,
+              "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment",
+              "on": false,
+              "below": true
+            },
+            {"text":"geographicals","count":2,"filter":"term..geographicals","on":false,"below":true},
+            {
+              "text": "anthropology education sociology and social phenomena",
+              "count": 8,
+              "filter": "term..anthropology-education-sociology-and-social-phenomena",
+              "on": false,
+              "below": true
+            },
+            {"text":"chemicals and drugs","count":11,"filter":"term..chemicals-and-drugs","on":false,"below":true}
+          ]
+        }
+      ],
+      "names": [
+        {
+          "type": "disease",
+          "label": "Diseases",
+          "of": "name.disease",
+          "more": true,
+          "values": [
+            {"text":"Down syndrome","count":24,"filter":"name.disease.Down syndrome","on":false},
+            {"text":"obstructive sleep apnea","count":5,"filter":"name.disease.obstructive sleep apnea","on":false},
+            {"text":"intellectual disability","count":3,"filter":"name.disease.intellectual disability","on":false},
+            {"text":"myeloid leukemia","count":2,"filter":"name.disease.myeloid leukemia","on":false},
+            {"text":"myeloid leukemia of Down syndrome","count":2,"filter":"name.disease.myeloid leukemia of Down syndrome","on":false},
+            {"text":"Alzheimer's disease","count":1,"filter":"name.disease.Alzheimer's disease","on":false}
+          ]
+        },
+        {
+          "type": "chemical",
+          "label": "Chemicals",
+          "of": "name.chemical",
+          "more": true,
+          "values": [
+            {"text":"alpha-fetoprotein","count":2,"filter":"name.chemical.alpha-fetoprotein","on":false},
+            {"text":"cytarabine","count":2,"filter":"name.chemical.cytarabine","on":false},
+            {"text":"etoposide","count":2,"filter":"name.chemical.etoposide","on":false},
+            {"text":"human chorionic gonadotropin","count":2,"filter":"name.chemical.human chorionic gonadotropin","on":false},
+            {"text":"unconjugated estriol","count":2,"filter":"name.chemical.unconjugated estriol","on":false},
+            {"text":"Adiponectin","count":1,"filter":"name.chemical.Adiponectin","on":false}
+          ]
+        },
+        {
+          "type": "gene",
+          "label": "Genes",
+          "of": "name.gene",
+          "more": false,
+          "values": [
+            {"text":"FMR1","count":1,"filter":"name.gene.FMR1","on":false},
+            {"text":"glutathione reductase","count":1,"filter":"name.gene.glutathione reductase","on":false}
+          ]
+        },
+        {
+          "type": "biological_process",
+          "label": "Biological processes",
+          "of": "name.biological_process",
+          "more": true,
+          "values": [
+            {"text":"circuit resistance training","count":2,"filter":"name.biological_process.circuit resistance training","on":false},
+            {"text":"resistance training","count":2,"filter":"name.biological_process.resistance training","on":false},
+            {"text":"aerobic training","count":1,"filter":"name.biological_process.aerobic training","on":false},
+            {"text":"amniocentesis","count":1,"filter":"name.biological_process.amniocentesis","on":false},
+            {"text":"antioxidant defence system","count":1,"filter":"name.biological_process.antioxidant defence system","on":false},
+            {"text":"bone deposition","count":1,"filter":"name.biological_process.bone deposition","on":false}
+          ]
+        },
+        {
+          "type": "anatomy",
+          "label": "Anatomy",
+          "of": "name.anatomy",
+          "more": true,
+          "values": [
+            {"text":"bone marrow","count":1,"filter":"name.anatomy.bone marrow","on":false},
+            {"text":"bone mass","count":1,"filter":"name.anatomy.bone mass","on":false},
+            {"text":"brain","count":1,"filter":"name.anatomy.brain","on":false},
+            {"text":"central nervous system","count":1,"filter":"name.anatomy.central nervous system","on":false},
+            {"text":"grey matter","count":1,"filter":"name.anatomy.grey matter","on":false},
+            {"text":"hip","count":1,"filter":"name.anatomy.hip","on":false}
+          ]
+        },
+        {
+          "type": "cell_type",
+          "label": "Cell types",
+          "of": "name.cell_type",
+          "more": false,
+          "values": [
+            {"text":"Monocytes","count":1,"filter":"name.cell_type.Monocytes","on":false},
+            {"text":"Neutrophils","count":1,"filter":"name.cell_type.Neutrophils","on":false},
+            {"text":"blast cell","count":1,"filter":"name.cell_type.blast cell","on":false},
+            {"text":"erythrocyte","count":1,"filter":"name.cell_type.erythrocyte","on":false}
+          ]
+        },
+        {
+          "type": "variant",
+          "label": "Variants",
+          "of": "name.variant",
+          "more": false,
+          "values": [
+            {"text":"CGG repeat expansion","count":1,"filter":"name.variant.CGG repeat expansion","on":false},
+            {"text":"gain of chromosome 8","count":1,"filter":"name.variant.gain of chromosome 8","on":false},
+            {"text":"trisomy 21","count":1,"filter":"name.variant.trisomy 21","on":false},
+            {"text":"trisomy 8","count":1,"filter":"name.variant.trisomy 8","on":false}
+          ]
+        }
+      ]
+    },
+    "suggestions": [],
+    "limits": {"graph":60,"listed":1000}
+  }
+}

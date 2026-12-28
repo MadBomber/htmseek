@@ -1,0 +1,510 @@
+{
+  "request": {"method":"GET","path":"/api/results?q=leukemia"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "query": "q=leukemia",
+    "total": 11,
+    "exact": true,
+    "of": 43,
+    "page": 1,
+    "pages": 1,
+    "size": 25,
+    "sort": "best",
+    "unknown": [],
+    "meaning": {"asked":false,"offered":true,"trouble":null},
+    "hits": [
+      {
+        "id": 5603,
+        "title": "A prospective study of the natural history of transient leukemia (TL) in neonates with Down syndrome (DS): Children's Oncology Group (COG) study POG-9481",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/16469874/",
+        "date": "2006-02-14",
+        "year": 2006,
+        "venue": "Blood",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["leukemia",true],
+          [" (TL) has been described in newborns with Down syndrome (DS; or trisomy 21 mosaics). This ",false],
+          ["leukemia",true],
+          [" has a high incidence of spontaneous remission; however, early death and subsequent development…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"trisomy 21","of":"variant","filter":"name.variant.trisomy 21"},
+          {"text":"Infant, Newborn","of":"mesh","filter":"term..named-groups:persons:age-groups:infant:infant-newborn"},
+          {"text":"leukemia","of":"disease","filter":"name.disease.leukemia"},
+          {
+            "text": "Follow-Up Studies",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:cohort-studies:follow-up-studies"
+          }
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 4906,
+        "title": "Favorable survival maintained in children who have myeloid leukemia associated with Down syndrome using reduced-dose chemotherapy on Children's Oncology Group trial A2971: a report from the Children's Oncology Group",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/22392565/",
+        "date": "2012-03-07",
+        "year": 2012,
+        "venue": "Cancer",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["leukemia",true],
+          [" associated with Down syndrome (DS) experience superior survival compared with children who have myeloid ",false],
+          ["leukemia",true],
+          [" without DS. To maintain excellent outcomes while avoiding toxicity, the Children's Oncology Group…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Child, Preschool","of":"mesh","filter":"term..named-groups:persons:age-groups:child:child-preschool"},
+          {"text":"myeloid leukemia of Down syndrome","of":"disease","filter":"name.disease.myeloid leukemia of Down syndrome"},
+          {
+            "text": "Antineoplastic Combined Chemotherapy Protocols",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:clinical-protocols:antineoplastic-protocols:antineoplastic-combined-chemotherapy-protocols"
+          },
+          {"text":"Cytarabine","of":"mesh","filter":"term..chemicals-and-drugs:nucleic-acids-nucleotides-and-nucleosides:nucleosides:arabinonucleosides:cytarabine"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 4716,
+        "title": "Normal karyotype is a poor prognostic factor in myeloid leukemia of Down syndrome: a retrospective, international study",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/23935021/",
+        "date": "2013-08-13",
+        "year": 2013,
+        "venue": "Haematologica",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["leukemia",true],
+          [" of Down syndrome has a better prognosis than sporadic pediatric acute myeloid ",false],
+          ["leukemia",true],
+          [". Most cases of myeloid ",false],
+          ["leukemia",true],
+          [" of Down syndrome are characterized by additional cytogenetic changes besides the constitutional…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Child, Preschool","of":"mesh","filter":"term..named-groups:persons:age-groups:child:child-preschool"},
+          {"text":"myeloid leukemia of Down syndrome","of":"disease","filter":"name.disease.myeloid leukemia of Down syndrome"},
+          {"text":"Leukemia, Myeloid","of":"mesh","filter":"term..diseases:neoplasms:neoplasms-by-histologic-type:leukemia:leukemia-myeloid"},
+          {"text":"acute myeloid leukemia","of":"disease","filter":"name.disease.acute myeloid leukemia"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 6757,
+        "title": "Developmental origins and clinical translation in myeloid leukemia of Down syndrome: a framework for prioritizing therapeutic vulnerabilities",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/43184848/",
+        "date": "2026-12-14",
+        "year": 2026,
+        "venue": "Blood research",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["leukemia",true],
+          [" of Down syndrome (ML-DS) is a developmental malignancy in which the intrinsic chemosensitivity of leukemic blasts coexists with marked host vulnerability to treatment-related toxicity. This clinical duality…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {"text":"myeloid leukemia of Down syndrome","of":"disease","filter":"name.disease.myeloid leukemia of Down syndrome"},
+          {"text":"acute myeloid leukemia","of":"disease","filter":"name.disease.acute myeloid leukemia"},
+          {"text":"trisomy 21","of":"variant","filter":"name.variant.trisomy 21"},
+          {"text":"CPX-351","of":"chemical","filter":"name.chemical.CPX-351"},
+          {"text":"GATA1","of":"gene","filter":"name.gene.GATA1"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 3924,
+        "title": "Improved outcomes for myeloid leukemia of Down syndrome: a report from the Children's Oncology Group AAML0431 trial",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/28389462/",
+        "date": "2017-04-09",
+        "year": 2017,
+        "venue": "Blood",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["leukemia",true],
+          [" of Down syndrome (ML-DS) have favorable event-free survival (EFS), but experience significant treatment-related morbidity and mortality. ML-DS blast cells ex vivo have increased sensitivity to cytarabine…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Child, Preschool","of":"mesh","filter":"term..named-groups:persons:age-groups:child:child-preschool"},
+          {"text":"myeloid leukemia of Down syndrome","of":"disease","filter":"name.disease.myeloid leukemia of Down syndrome"},
+          {
+            "text": "Antineoplastic Combined Chemotherapy Protocols",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:clinical-protocols:antineoplastic-protocols:antineoplastic-combined-chemotherapy-protocols"
+          },
+          {"text":"Cytarabine","of":"mesh","filter":"term..chemicals-and-drugs:nucleic-acids-nucleotides-and-nucleosides:nucleosides:arabinonucleosides:cytarabine"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 3901,
+        "title": "Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/28400376/",
+        "date": "2017-04-13",
+        "year": 2017,
+        "venue": "Blood",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["leukemia",true],
+          [" associated with Down syndrome (ML-DS) have superior outcome compared with non-DS patients, but suffer from higher constitutional cytotoxic drug susceptibility. We analyzed the outcome of 170 pediatric…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Child, Preschool","of":"mesh","filter":"term..named-groups:persons:age-groups:child:child-preschool"},
+          {"text":"myeloid leukemia of Down syndrome","of":"disease","filter":"name.disease.myeloid leukemia of Down syndrome"},
+          {
+            "text": "Antineoplastic Combined Chemotherapy Protocols",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:clinical-protocols:antineoplastic-protocols:antineoplastic-combined-chemotherapy-protocols"
+          },
+          {"text":"Cytarabine","of":"mesh","filter":"term..chemicals-and-drugs:nucleic-acids-nucleotides-and-nucleosides:nucleosides:arabinonucleosides:cytarabine"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 4978,
+        "title": "Myelosuppression and infectious complications in children with Down syndrome and acute lymphoblastic leukemia",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/22106003/",
+        "date": "2011-11-23",
+        "year": 2011,
+        "venue": "Pediatric blood & cancer",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["leukemia",true],
+          [" (ALL) and treatment complications. We compared blood counts and toxicities in 22 DS and 44 non-DS ALL patients. Patients with DS had deeper, longer neutrophil and monocyte count…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Child, Preschool","of":"mesh","filter":"term..named-groups:persons:age-groups:child:child-preschool"},
+          {
+            "text": "Antineoplastic Combined Chemotherapy Protocols",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:clinical-protocols:antineoplastic-protocols:antineoplastic-combined-chemotherapy-protocols"
+          },
+          {
+            "text": "Precursor Cell Lymphoblastic Leukemia-Lymphoma",
+            "of": "mesh",
+            "filter": "term..diseases:neoplasms:neoplasms-by-histologic-type:leukemia:leukemia-lymphoid:precursor-cell-lymphoblastic-leukemia-lymphoma"
+          },
+          {"text":"Leukocyte Count","of":"mesh","filter":"term..phenomena-and-processes:cell-physiological-phenomena:cell-count:blood-cell-count:leukocyte-count"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 4542,
+        "title": "Infection-related mortality in children with acute lymphoblastic leukemia: an analysis of infectious deaths on UKALL2003",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/24904116/",
+        "date": "2014-06-07",
+        "year": 2014,
+        "venue": "Blood",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["leukemia",true],
+          [", factors associated with infection-related mortality (IRM) are poorly understood. To address this, we report an analysis of all 75 cases of IRM in the United Kingdom Childhood Acute…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Child, Preschool","of":"mesh","filter":"term..named-groups:persons:age-groups:child:child-preschool"},
+          {
+            "text": "Retrospective Studies",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:case-control-studies:retrospective-studies"
+          },
+          {
+            "text": "Precursor Cell Lymphoblastic Leukemia-Lymphoma",
+            "of": "mesh",
+            "filter": "term..diseases:neoplasms:neoplasms-by-histologic-type:leukemia:leukemia-lymphoid:precursor-cell-lymphoblastic-leukemia-lymphoma"
+          },
+          {"text":"Survival Rate","of":"mesh","filter":"term..health-care:population-characteristics:demography:vital-statistics:mortality:survival-rate"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 4275,
+        "title": "Infectious complications in children with acute myeloid leukemia: decreased mortality in multicenter trial AML-BFM 2004",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/26771808/",
+        "date": "2016-01-16",
+        "year": 2016,
+        "venue": "Blood cancer journal",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["leukemia",true],
+          [" (AML). We therefore characterized infectious complications in children treated according to the trial AML-BFM 2004. Patients with Down syndrome were excluded from the analysis. Data were gathered from…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {"text":"Child, Preschool","of":"mesh","filter":"term..named-groups:persons:age-groups:child:child-preschool"},
+          {
+            "text": "Antineoplastic Combined Chemotherapy Protocols",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:clinical-protocols:antineoplastic-protocols:antineoplastic-combined-chemotherapy-protocols"
+          },
+          {"text":"acute myeloid leukemia","of":"disease","filter":"name.disease.acute myeloid leukemia"},
+          {"text":"Infant, Newborn","of":"mesh","filter":"term..named-groups:persons:age-groups:infant:infant-newborn"},
+          {
+            "text": "Leukemia, Myeloid, Acute",
+            "of": "mesh",
+            "filter": "term..diseases:neoplasms:neoplasms-by-histologic-type:leukemia:leukemia-myeloid:leukemia-myeloid-acute"
+          }
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 3488,
+        "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
+        "date": "2018-07-01",
+        "year": 2018,
+        "venue": "Blood advances",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["leukemia",true],
+          [" (ML-DS) within their first 4 years of life. The aim of the multicenter, nonrandomized, historically controlled TMD Prevention 2007 trial was to evaluate the impact of low-dose…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Cytarabine","of":"mesh","filter":"term..chemicals-and-drugs:nucleic-acids-nucleotides-and-nucleosides:nucleosides:arabinonucleosides:cytarabine"},
+          {"text":"Leukemia, Myeloid","of":"mesh","filter":"term..diseases:neoplasms:neoplasms-by-histologic-type:leukemia:leukemia-myeloid"},
+          {"text":"cytarabine","of":"chemical","filter":"name.chemical.cytarabine"},
+          {"text":"Infant, Newborn","of":"mesh","filter":"term..named-groups:persons:age-groups:infant:infant-newborn"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 552,
+        "title": "CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/41118594/",
+        "date": "2025-10-21",
+        "year": 2025,
+        "venue": "Blood",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["leukemia",true],
+          [" of Down syndrome (ML-DS) is associated with an excellent prognosis but high treatment-related toxicity and mortality. The Phase 3 Clinical Trial for CPX-351 in ML-DS 2018 aimed…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Child, Preschool","of":"mesh","filter":"term..named-groups:persons:age-groups:child:child-preschool"},
+          {"text":"myeloid leukemia of Down syndrome","of":"disease","filter":"name.disease.myeloid leukemia of Down syndrome"},
+          {
+            "text": "Antineoplastic Combined Chemotherapy Protocols",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:clinical-protocols:antineoplastic-protocols:antineoplastic-combined-chemotherapy-protocols"
+          },
+          {"text":"Cytarabine","of":"mesh","filter":"term..chemicals-and-drugs:nucleic-acids-nucleotides-and-nucleosides:nucleosides:arabinonucleosides:cytarabine"}
+        ],
+        "pieces": 1
+      }
+    ],
+    "counts": {
+      "years": {
+        "now": [[2006,1],[2011,1],[2012,1],[2013,1],[2014,1],[2016,1],[2017,2],[2018,1],[2025,1],[2026,1]],
+        "all": [
+          [1998,1],
+          [1999,1],
+          [2005,1],
+          [2006,1],
+          [2008,1],
+          [2009,2],
+          [2010,2],
+          [2011,1],
+          [2012,3],
+          [2013,2],
+          [2014,2],
+          [2016,1],
+          [2017,3],
+          [2018,4],
+          [2021,2],
+          [2022,1],
+          [2023,2],
+          [2025,3],
+          [2026,10]
+        ],
+        "undated": 0
+      },
+      "facets": [],
+      "terms": [
+        {
+          "vocabulary": "mesh",
+          "under": null,
+          "label": "MeSH",
+          "of": "term.mesh.",
+          "more": true,
+          "values": [
+            {"text":"anatomy","count":3,"filter":"term..anatomy","on":false,"below":true},
+            {"text":"phenomena and processes","count":4,"filter":"term..phenomena-and-processes","on":false,"below":true},
+            {
+              "text": "analytical diagnostic and therapeutic techniques and equipment",
+              "count": 11,
+              "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment",
+              "on": false,
+              "below": true
+            },
+            {"text":"chemicals and drugs","count":7,"filter":"term..chemicals-and-drugs","on":false,"below":true},
+            {"text":"named groups","count":10,"filter":"term..named-groups","on":false,"below":true},
+            {"text":"health care","count":3,"filter":"term..health-care","on":false,"below":true}
+          ]
+        }
+      ],
+      "names": [
+        {
+          "type": "disease",
+          "label": "Diseases",
+          "of": "name.disease",
+          "more": true,
+          "values": [
+            {"text":"Down syndrome","count":11,"filter":"name.disease.Down syndrome","on":false},
+            {"text":"myeloid leukemia of Down syndrome","count":6,"filter":"name.disease.myeloid leukemia of Down syndrome","on":false},
+            {"text":"acute myeloid leukemia","count":4,"filter":"name.disease.acute myeloid leukemia","on":false},
+            {"text":"leukemia","count":2,"filter":"name.disease.leukemia","on":false},
+            {"text":"myeloid leukemia","count":2,"filter":"name.disease.myeloid leukemia","on":false},
+            {"text":"Bacterial Infections","count":1,"filter":"name.disease.Bacterial Infections","on":false}
+          ]
+        },
+        {
+          "type": "chemical",
+          "label": "Chemicals",
+          "of": "name.chemical",
+          "more": true,
+          "values": [
+            {"text":"cytarabine","count":4,"filter":"name.chemical.cytarabine","on":false},
+            {"text":"etoposide","count":3,"filter":"name.chemical.etoposide","on":false},
+            {"text":"CPX-351","count":2,"filter":"name.chemical.CPX-351","on":false},
+            {"text":"daunorubicin","count":2,"filter":"name.chemical.daunorubicin","on":false},
+            {"text":"Fenretinide","count":1,"filter":"name.chemical.Fenretinide","on":false},
+            {"text":"Thioguanine","count":1,"filter":"name.chemical.Thioguanine","on":false}
+          ]
+        },
+        {
+          "type": "gene",
+          "label": "Genes",
+          "of": "name.gene",
+          "more": false,
+          "values": [
+            {"text":"GATA1","count":2,"filter":"name.gene.GATA1","on":false},
+            {"text":"DLK1","count":1,"filter":"name.gene.DLK1","on":false},
+            {"text":"GATA1s","count":1,"filter":"name.gene.GATA1s","on":false}
+          ]
+        },
+        {
+          "type": "biological_process",
+          "label": "Biological processes",
+          "of": "name.biological_process",
+          "more": false,
+          "values": [
+            {"text":"GATA1s-DLK1 axis","count":1,"filter":"name.biological_process.GATA1s-DLK1 axis","on":false},
+            {"text":"fetal liver hematopoiesis","count":1,"filter":"name.biological_process.fetal liver hematopoiesis","on":false},
+            {"text":"lineage skewing","count":1,"filter":"name.biological_process.lineage skewing","on":false}
+          ]
+        },
+        {
+          "type": "anatomy",
+          "label": "Anatomy",
+          "of": "name.anatomy",
+          "more": false,
+          "values": [
+            {"text":"bone marrow","count":1,"filter":"name.anatomy.bone marrow","on":false},
+            {"text":"central nervous system","count":1,"filter":"name.anatomy.central nervous system","on":false},
+            {"text":"fetal liver","count":1,"filter":"name.anatomy.fetal liver","on":false}
+          ]
+        },
+        {
+          "type": "cell_type",
+          "label": "Cell types",
+          "of": "name.cell_type",
+          "more": false,
+          "values": [
+            {"text":"leukemic blast","count":2,"filter":"name.cell_type.leukemic blast","on":false},
+            {"text":"Monocytes","count":1,"filter":"name.cell_type.Monocytes","on":false},
+            {"text":"Neutrophils","count":1,"filter":"name.cell_type.Neutrophils","on":false},
+            {"text":"blast cell","count":1,"filter":"name.cell_type.blast cell","on":false}
+          ]
+        },
+        {
+          "type": "variant",
+          "label": "Variants",
+          "of": "name.variant",
+          "more": false,
+          "values": [
+            {"text":"trisomy 21","count":3,"filter":"name.variant.trisomy 21","on":false},
+            {"text":"trisomy 8","count":2,"filter":"name.variant.trisomy 8","on":false},
+            {"text":"gain of chromosome 8","count":1,"filter":"name.variant.gain of chromosome 8","on":false},
+            {"text":"truncating GATA1 mutation","count":1,"filter":"name.variant.truncating GATA1 mutation","on":false}
+          ]
+        },
+        {
+          "type": "species",
+          "label": "Species",
+          "of": "name.species",
+          "more": false,
+          "values": [
+            {"text":"Gram-Negative Bacteria","count":1,"filter":"name.species.Gram-Negative Bacteria","on":false},
+            {"text":"viridans group streptococci","count":1,"filter":"name.species.viridans group streptococci","on":false}
+          ]
+        }
+      ]
+    },
+    "suggestions": [],
+    "limits": {"graph":60,"listed":1000}
+  }
+}

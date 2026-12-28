@@ -17,9 +17,13 @@ module Htmseek
   class ResultSet
     KEPT = 1_000 # HTM lists no more ids than this
 
-    %w[place asking likeness found counts suggestions hits trouble].each { require_relative "result_set/#{it}" }
+    # A model does not answer
+    SILENT = [ HTM::EmbeddingError, HTM::CircuitBreakerOpenError ].freeze
 
-    attr_reader :query
+    %w[place asking likeness found counts suggestions hits meaning trouble answer].each { require_relative "result_set/#{it}" }
+
+    # trouble - what is wrong when the model did not answer, nil before it was asked. The set is then that of the words alone
+    attr_reader :query, :trouble
 
     # @param query [Query]
     # @param collection [::Collection]
@@ -67,7 +71,18 @@ module Htmseek
     def unknown = asked.unknown
 
     # @return [Array<Hit>] the page
-    def hits = @hits ||= Hits.new(self, @place, @asking).to_a
+    def hits = @hits ||= attempt { Hits.new(self, @place, @asking).to_a }
+
+    # Asks a model, which takes a while
+    #
+    # @return [Array<Hit>] what is close to the words in meaning, but not in the set
+    def close
+      @close ||= @place.within { Meaning.new(self, @place, @asking).hits }
+    rescue *SILENT => e
+      @trouble = Trouble.words(e)
+      @close   = []
+    end
+
 
     # @return [Array<Integer>] the documents of the page
     def page_ids = ids.drop((query.page - 1) * size).first(size)
@@ -82,7 +97,7 @@ module Htmseek
     #
     # @param by [Hash] as for HTM#facets, and except: too
     # @return [Hash] as HTM#facets gives it, of documents
-    def facets(by:, except: []) = @place.within { @asking.facets(asked, by:, except:) }
+    def facets(by:, except: []) = attempt { @place.within { @asking.facets(asked, by:, except:) } }
 
     # The set of another query of this collection, such as the same one in other years
     #
@@ -106,12 +121,30 @@ module Htmseek
     def dataset(limit: KEPT) = Dataset.part(collection, ids.first(limit), revision:)
 
     # @return [Matching]
-    def asked = @asked ||= Matching.new(query, facets: @place.facets, found: @place.within { found.to_h })
+    def asked
+      @asked ||= Matching.new(query, facets: @place.facets, found: @place.within { found.to_h }, meaning: @trouble ? {} : Meaning.options(query, @place.settings))
+    end
 
     # @return [Hash] what HTM says to the first question, which is for most of what is shown
-    def first = @first ||= @place.within { @asking.facets(asked, by: Counts.first_question(self, @place), except: %i[time], ids: true) }
+    def first
+      @first ||= attempt { @place.within { @asking.facets(asked, by: Counts.first_question(self, @place), except: %i[time], ids: true) } }
+    end
+
+    # @return [Array] another one whenever an answer about this set would be
+    def digest = [ *@place.digest, query.fingerprint, query.page ]
 
     private
+
+    # When the model does not answer, the words alone have to do
+    def attempt
+      yield
+    rescue *SILENT => e
+      raise unless asked.model?
+
+      @trouble = Trouble.words(e)
+      @asked = @first = @ids = nil
+      yield
+    end
 
     def found = @found ||= Found.new(query, @place)
   end

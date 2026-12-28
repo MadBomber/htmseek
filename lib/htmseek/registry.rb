@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "digest"
 require_relative "registry/plugin"
 require_relative "registry/catalogue"
 require_relative "registry/ground"
@@ -57,6 +58,9 @@ module Htmseek
     # @param kinds [Array<String>]
     # @return [Origin] corpus: and text:, see SourceInfo
     def origin_of(kinds:) = ground(domain: nil, kinds:).origin
+
+    # @return [String] another one when a plugin comes or goes, or declares something else to count by
+    def digest = Digest::SHA256.hexdigest(plugins.map(&:countable).inspect)
 
     # @param slot [Symbol] one of View::SLOTS
     # @param collection [Hash] domain: String and kinds: Array<String>

@@ -28,6 +28,9 @@ module Htmseek
         "p" => [ :page, ->(text) { text[/\A[1-9]\d{0,5}\z/]&.to_i || raise(Malformed, "There is no page \"#{text[0, 20]}\".") } ]
       }.freeze
 
+      # All names that a query has in an address
+      NAMES = [ "f", *FIELDS.keys ].freeze
+
       # @param text [String] "2005-2010", "2005-", "-2010" or "2005"
       # @return [Range<Integer>, nil] nil when it says no years
       def self.years(text)

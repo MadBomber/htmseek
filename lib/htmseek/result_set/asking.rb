@@ -6,6 +6,8 @@ module Htmseek
     # takes longest and is the same for everybody, so it is kept until the collection changes.
     class Asking
       ROBOT = "Atlas Results"
+      # A robot serves one caller at a time, and a model must not hold up the words of somebody else
+      SLOW  = "Atlas Meaning"
 
       # What was worked out about a collection at one revision
       class Kept
@@ -43,7 +45,7 @@ module Htmseek
         return nothing(by) if matching.nothing?
 
         words, options = matching.to_a
-        ask = -> { with_memory { |htm| htm.facets(words, by:, **asked, **options) } }
+        ask = -> { with_memory(matching) { |htm| htm.facets(words, by:, **asked, **options) } }
         matching.query.empty? ? keep([ by, asked ], &ask) : ask.call
       end
 
@@ -51,9 +53,17 @@ module Htmseek
       # @param documents [Array<Integer>] of those that match
       # @return [Array<Integer>] the memory in each that matches best
       def best_pieces(matching, documents)
-        words, options = matching.to_a
-        options = { **options, metadata: { **options[:metadata], Matching::DOCUMENT => documents } }
-        with_memory { |htm| htm.recall(words, raw: true, observe: false, limit: documents.size, **options) }.map { it["id"] }
+        words, options = within(matching, documents)
+        options = options.except(:min_similarity)
+        with_memory(matching) { |htm| htm.recall(words, raw: true, observe: false, limit: documents.size, **options) }.map { it["id"] }
+      end
+
+      # @param matching [Matching]
+      # @param documents [Array<Integer>] that pass its filters
+      # @return [Array<Integer>] those that match
+      def among(matching, documents)
+        words, options = within(matching, documents)
+        with_memory(matching) { |htm| htm.facets(words, ids: true, **options) }[:ids]
       end
 
       # @param name [Object] of what is worked out
@@ -62,10 +72,16 @@ module Htmseek
 
       private
 
-      def with_memory(&)
+      # @return [Array(String, Hash)] what HTM is asked about these documents only
+      def within(matching, documents)
+        words, options = matching.to_a
+        [ words, { **options, metadata: { **options[:metadata], Matching::DOCUMENT => documents } } ]
+      end
+
+      def with_memory(matching, &)
         return @memory.call(&) if @memory
 
-        Memory.with(ROBOT, namespace: @place.collection.namespace, revision: @place.revision, &)
+        Memory.with(matching.model? ? SLOW : ROBOT, namespace: @place.collection.namespace, revision: @place.revision, &)
       end
 
       # @return [Hash] what HTM would say when nothing matches

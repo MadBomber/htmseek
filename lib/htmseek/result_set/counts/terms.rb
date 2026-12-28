@@ -41,8 +41,11 @@ module Htmseek
         # @param listing [Listing]
         # @return [Group, nil]
         def all(name, path, listing)
+          first  = path.empty?
+          return unless first || HTM::InputValidator::TAG_FORMAT.match?(path)
+
           lister = self.class.new(@set, @place, listing)
-          level  = path.empty? ? @place.vocabularies.find { it.name == name }&.then { lister.roots(it) } : lister.level(path)
+          level  = first ? @place.vocabularies.find { it.name == name }&.then { lister.roots(it) } : lister.level(path)
           lister.named([ *level ]).first
         end
 

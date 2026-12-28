@@ -26,11 +26,13 @@ module Htmseek
       # @param place [Place]
       # @param asking [Asking]
       # @param ids [Array<Integer>] the documents; those of the query's page unless others are given
-      def initialize(set, place, asking, ids: set.page_ids)
+      # @param matching [Matching] what tells which piece is the best
+      def initialize(set, place, asking, ids: set.page_ids, matching: set.asked)
         @set    = set
         @place  = place
         @asking = asking
         @ids    = ids
+        @matching = matching
       end
 
       # @return [Array<Hit>] in the order of the ids
@@ -57,7 +59,7 @@ module Htmseek
 
       def described = @described ||= Described.new
 
-      def passages = @passages ||= Passages.new(@set.asked, @asking, pieces)
+      def passages = @passages ||= Passages.new(@matching, @asking, pieces)
 
       # @return [Hash{Integer => Hash}]
       def rows

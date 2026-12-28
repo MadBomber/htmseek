@@ -1,6 +1,10 @@
 # What the views of a collection ask for: /c/:collection/api/...
 #
 # A new route needs a recording (test/controllers/api/recordings_test.rb).
+get  "results"  => "results#index"
+get  "close"    => "results#close"
+get  "values"   => "results#values"
+
 get  "names"    => "htmseek#names"
 get  "status"   => "htmseek#status"
 get  "overview" => "htmseek#overview"

@@ -107,6 +107,9 @@ detectors:
       - "Htmseek::Crew"
       # A pair's roles and the predicate become a Triple only once the domain allows them
       - "Htmseek::Knowledge::Extractor"
+      # ── step 4.1: narrowing ──
+      # What is asked, and of which documents
+      - "Htmseek::ResultSet::Asking"
 
   # ── slice C: the rest of lib/htmseek, and app/ ──
   ManualDispatch:
@@ -138,6 +141,11 @@ detectors:
       - "Htmseek::Crew::Heard"
       - "Htmseek::Crew::Words"
       - "Htmseek::Dataset"
+      # ── step 4.1: narrowing ──
+      # Each thing is asked once and kept
+      - "Htmseek::ResultSet"
+      # What it is given, and what it looked up
+      - "Htmseek::ResultSet::Hits"
 
   FeatureEnvy:
     exclude:
@@ -200,6 +208,9 @@ detectors:
     exclude:
       # The rules of reading, each under its name
       - "Htmseek::Biomedical::Reading"
+      # ── step 4.1: narrowing ──
+      # The grammar of an address, all in one place
+      - "Htmseek::Query::Reading"
 
   NestedIterators:
     exclude:
