@@ -4,7 +4,6 @@ require_relative "../../support/recorded_test"
 # What everybody may read: the overview, the palette, the graph, the drawer,
 # the charts, and the knowledge views
 class ViewsRecordedTest < RecordedTest
-
   # Every view
   recorded "htmseek/status", "/api/status"
   recorded "htmseek/names", "/api/names"

@@ -30,9 +30,10 @@ module Htmseek
     end
 
     def count
-      years = @set.counts.years
+      counts = @set.counts
+      years  = counts.years
       { years: { now: years.now.to_a, all: years.all.to_a, undated: years.undated },
-        groups: Bars.new(@set.counts).to_a, grid: Grid.new(@set, @place).to_h }
+        groups: Bars.new(counts).to_a, grid: Grid.new(@set, @place).to_h }
     end
   end
 end

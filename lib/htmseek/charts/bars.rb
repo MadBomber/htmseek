@@ -26,7 +26,7 @@ module Htmseek
         shown  = values.first(@rows) | values.select(&:on)
         return if shown.empty?
 
-        { of: group.of, label: group.label, under: group.about[:under], more: all.more || values.size > shown.size, values: shown.map { bar(it) } }
+        { of: all.of, label: group.label, under: group.about[:under], more: all.more || values.size > shown.size, values: shown.map { bar(it) } }
       end
 
       private

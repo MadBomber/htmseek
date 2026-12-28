@@ -51,15 +51,16 @@ module Htmseek
       private
 
       def row(group, value)
-        type = group.about[:type]
-        { text: value.text, label: group.label, place: @place.domain.kind(type)&.place, filter: value.filter, on: value.on, total: value.count }
+        text, filter, on, total = value.to_h.values_at(:text, :filter, :on, :count)
+        { text:, label: group.label, place: @place.domain.kind(group.about[:type])&.place, filter:, on:, total: }
       end
 
       # A name that was not counted is in no document, unless the list was full, or it was chosen under another spelling
       def absent(set, name, listed)
-        return 0 unless name[:on] || listed >= ResultSet::KEPT
+        chosen, filter = name.values_at(:on, :filter)
+        return 0 unless chosen || listed >= ResultSet::KEPT
 
-        set.narrowed { it.with(Query::Filter.read(name[:filter])) }.total
+        set.narrowed { it.with(Query::Filter.read(filter)) }.total
       end
     end
   end
