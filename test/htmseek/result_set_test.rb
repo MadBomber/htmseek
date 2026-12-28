@@ -168,6 +168,16 @@ class ResultSetTest < ActiveSupport::TestCase
     assert_equal 9, result.counts.all_of("term.beds.", like: "row").values.size
   end
 
+  test "the first levels of a vocabulary without a prefix of its own come with the most documents first too" do
+    vocabulary = Htmseek::Vocabulary.new(name: "trees", title: "Trees", item: "tree")
+    place = Data.define(:vocabularies, :settings).new([ vocabulary ], { "column_values" => 6 })
+    set   = Data.define(:query, :first).new(Query.new, { tags: { "oaks" => 9, "made-by-htm" => 7, "ashes" => 3 } })
+
+    Htmseek::ResultSet::Counts::Tags.stub(:roots, %w[ashes elms oaks]) do
+      assert_equal({ "oaks" => 9, "ashes" => 3 }.to_a, Htmseek::ResultSet::Counts::Terms.new(set, place).roots(vocabulary).counts.to_a)
+    end
+  end
+
   test "of the whole collection only the first answer is kept, whatever a visitor asks for" do
     Htmseek::ResultSet::Asking.reset!
     paths = (1..30).map { "term..beds:no-#{it}" }
@@ -218,6 +228,22 @@ class ResultSetTest < ActiveSupport::TestCase
     assert_equal [ :mint, :notes ], keys(newest.ids).values_at(0, -1)
     assert_equal [ :newest, :best, :newest ], [ newest.sort, result("q=shade").sort, result.sort ]
     assert_equal [ 1998, nil ], result("q=shade&s=oldest").hits.values_at(0, -1).map(&:year)
+  end
+
+  test "what has no date comes last also when no order is asked for" do
+    assert_equal [ 2005, :notes ], [ result.hits.first.year, keys(result.ids).last ]
+    assert_equal result("s=newest").ids, result.ids
+  end
+
+  # HTM lists the first thousand, for which a document without a date is as new as its import
+  test "when not all are listed, they are the newest only if each has a date" do
+    { "s=newest" => nil, "s=oldest" => nil, "" => nil, "y=1990-2020" => :newest, "q=shade&s=newest" => :best }.each do |query, order|
+      set = result(query)
+      set.stub(:complete?, false) do
+        order.nil? ? assert_nil(set.sort, query) : assert_equal(order, set.sort, query)
+        assert_equal :notes, keys(set.ids).last, query if order.nil?
+      end
+    end
   end
 
   test "like another one, the nearest first, and not that one itself" do

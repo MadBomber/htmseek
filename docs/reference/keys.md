@@ -4,7 +4,7 @@
 
 | Key | Does |
 |---|---|
-| ++cmd+k++, ++ctrl+k++ or ++slash++ | find an article, entity, tag or topic |
+| ++cmd+k++, ++ctrl+k++ or ++slash++ | find a document, a name or a term |
 | ++esc++ | close what is open |
 
 ## Graph

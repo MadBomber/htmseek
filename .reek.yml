@@ -182,6 +182,9 @@ detectors:
       - "Htmseek::ResultSet::Order#dated"
       # A collection says which documents, a dataset what is in them
       - "Htmseek::Dataset::Keeping#part"
+      # ── step 4.2: results and drawer ──
+      # What the drawer shows of a document, put together
+      - "Htmseek::Reader#article"
 
   TooManyMethods:
     exclude:
@@ -221,3 +224,6 @@ detectors:
       # A list for each document
       - "Htmseek::ResultSet::Hits::Marks#to_h"
       - "Htmseek::ResultSet::Hits::Passages#beginnings"
+      # ── step 4.2: results and drawer ──
+      # The documents of each piece
+      - "Htmseek::Reader::Likeness#close_articles"

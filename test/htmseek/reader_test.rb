@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "test_helper"
+require_relative "../support/narrowing"
 
 class HtmseekMentionsTest < Minitest::Test
   def split(text, names) = Htmseek::Mentions.split(text, names)
@@ -40,85 +41,23 @@ class HtmseekMentionsTest < Minitest::Test
   end
 end
 
+# The parts that need no database
 class HtmseekReaderTest < Minitest::Test
   # Stands in for the database
-  Facts = Data.define(:near, :found, :known) do
-    def initialize(near: {}, found: [], known: {}) = super
-    def memory(id) = { id: }
-    def surfaces(_id) = found
-    def neighbours(_id) = near
-    def related(_id) = []
+  Facts = Data.define(:known) do
+    def initialize(known: {}) = super
     def terms(paths, _vocabulary = nil) = known.slice(*paths)
   end
 
   def data = @data ||= HtmseekTestRows.dataset
-  def tree(world) = Htmseek::Reader::Tree.new(world, Facts.new)
-  def reader(world = data, **) = Htmseek::Reader.new(world, facts: Facts.new(**))
-
-  def test_what_is_not_there_is_nil
-    %i[article proposition entity tag topic].each { assert_nil reader.public_send(it, 999), it }
-  end
-
-  def test_an_article_comes_with_what_belongs_to_it
-    article = reader.article(1)
-
-    assert_equal "Trisomy and leukemia", article[:name]
-    assert_includes article[:abstract], [ "leukemia", 1 ]
-    assert_equal [ 11, 12 ], article[:propositions].map { it[:id] }
-    assert_equal({ "leukemia" => 2, "cytarabine" => 1, "GATA1" => 1 }, article[:entities].to_h { [ it[:name], it[:propositions] ] })
-    assert(article[:tags].all? { it[:vocabulary] == "mesh" })
-    assert_equal [ "diseases", "neoplasms", "leukemia" ], article[:tags].find { it[:id] == 1 }[:path]
-  end
-
-  def test_a_name_htm_found_in_the_text_is_marked_as_the_entity_it_went_into
-    article = reader(found: [ [ "Trisomy", 4 ] ]).article(1)
-
-    assert_includes article[:abstract], [ "Trisomy", 1 ]
-  end
-
-  def test_similar_articles_say_why
-    rows  = HtmseekTestRows.rows(documents: [ [ 1, "Trisomy and leukemia" ], [ 2, "Trisomy and exercise" ], [ 3, "More on leukemia" ] ].map { HtmseekTestRows.article(*it) })
-    rows[:mentions] << { node_id: 3, entity_id: 1 }
-    found = reader(HtmseekTestRows.dataset(**rows), near: { 2 => 0.8, 3 => 0.7 }).article(1)[:similar]
-
-    assert_equal [ 3, 2 ], found.map { it[:id] }, "both close in text and sharing an entity comes first"
-    assert_equal [ "leukemia" ], found.first[:shared].map { it[:name] }
-    assert_in_delta 0.8, found.last[:text]
-    assert_empty found.last[:shared]
-  end
-
-  def test_a_proposition_knows_its_place
-    place = reader.proposition(12)[:place]
-
-    assert_equal({ at: 2, of: 2, before: 11, after: nil }, place)
-    assert_nil reader.proposition(11)[:place][:before]
-  end
-
-  def test_similar_propositions_come_from_htms_links_in_either_direction
-    links = [ { source_id: 21, target_id: 11, origin: "embedding_similarity", weight: 0.9 }, { source_id: 11, target_id: 12, origin: "embedding_similarity", weight: 0.75 },
-             { source_id: 11, target_id: 21, origin: "embedding_similarity", weight: 0.9 }, { source_id: 11, target_id: 12, origin: "entity_cooccurrence", weight: 1.0 } ]
-    similar = reader(HtmseekTestRows.dataset(relationships: links)).proposition(11)[:similar]
-
-    assert_equal [ [ 21, 0.9 ], [ 12, 0.75 ] ], similar.map { it.values_at(:id, :weight) }
-  end
-
-  def test_an_entity_says_what_it_is_named_with
-    entity = reader.entity(4)
-
-    assert_equal 1, entity[:id], "a merged entity gives the one it went into"
-    assert_equal [ "blood cancer" ], entity[:aliases]
-    assert_equal({ "chemical" => 1, "gene" => 1 }, entity[:goes_with].to_h { [ it[:type], it[:sentences] ] })
-    assert_equal [ 2020, 2024 ], entity[:years].map(&:first).minmax
-    assert_equal 1, entity[:years].to_h[2024]
-  end
+  def tree(world, **) = Htmseek::Reader::Tree.new(world.tags, Facts.new(**))
 
   def test_a_tags_place_in_the_tree
-    tag = reader(known: { "diseases:down-syndrome" => { label: "Down Syndrome", code: "D004314", synonyms: [], elsewhere: [] } }).tag(3)
+    place = tree(data, known: { "diseases:down-syndrome" => { label: "Down Syndrome", code: "D004314", synonyms: [], elsewhere: [] } }).place(data.tag(3))
 
-    assert_equal "Down Syndrome", tag[:name]
-    assert_equal [ [ "diseases", nil, 2 ], [ "Down Syndrome", 3, 2 ] ], tag[:path].map { it.values_at(:label, :id, :articles) }
-    assert_equal [ [ 1, [ "neoplasms" ] ] ], tag[:siblings].map { it.values_at(:id, :via) }
-    assert_equal "D004314", tag[:term][:code]
+    assert_equal [ [ "diseases", nil, 2 ], [ "Down Syndrome", 3, 2 ] ], place[:path].map { it.values_at(:label, :id, :articles) }
+    assert_equal [ [ 1, [ "neoplasms" ] ] ], place[:siblings].map { it.values_at(:id, :via) }
+    assert_equal "D004314", place[:term][:code]
   end
 
   def test_only_the_nearest_used_tags_are_below
@@ -162,5 +101,188 @@ class HtmseekReaderRouteTest < Minitest::Test
 
     assert_equal 200, last_response.status
     assert_equal "topic", JSON.parse(last_response.body)["kind"]
+  end
+end
+
+# What is read of one thing, on two shelves of books. Nothing here asks a model
+class ReaderOfShelvesTest < ActiveSupport::TestCase
+  include Narrowing
+
+  setup do
+    fill_shelves
+    fill_attic
+  end
+
+  def reader = Htmseek::Reader.new(@shelf)
+  def read_one(kind, id) = @shelf.within { reader.public_send(kind, id) }
+  def number_of(name) = @shelf.within { HTM::Models::Entity.first(name:).id }
+  def tag_of(path) = HTM.db[:tags].where(namespace: @shelf.namespace, name: path).get(:id)
+
+  # A sentence that was taken from a book
+  def say(key, text, **names)
+    @shelf.within do
+      id = HTM.db[:nodes].returning(:id).insert(content: text, token_count: 5, content_hash: SecureRandom.hex, namespace: @shelf.namespace).first[:id]
+      HTM.db[:node_links].insert(from_node_id: id, to_node_id: named(key).node_id, kind: "derived_from")
+      mention(id, names.transform_keys(&:to_s))
+      id
+    end
+  end
+
+  def alike(one, other, weight, **) = HTM.db[:node_relationships].insert(source_id: one, target_id: other, weight:, **)
+
+  test "nothing reads the whole collection" do
+    ferns = named(:ferns).id
+    Htmseek::Dataset.stub(:for, ->(*) { flunk "It reads all of it." }) do
+      assert_equal "Ferns", read_one(:article, ferns)[:name]
+      assert_equal "fern", read_one(:entity, number_of("fern"))[:name]
+      assert_equal "North bed", read_one(:tag, tag_of("beds:north"))[:name]
+    end
+  end
+
+  test "a document comes with what belongs to it" do
+    article = read_one(:article, named(:ferns).id)
+
+    assert_equal "1998-04-01", article[:date]
+    assert_equal [ %w[fern plant], %w[slug pest] ], article[:entities].map { it.values_at(:name, :type) }.sort
+    assert_includes article[:abstract].map(&:first), "slug"
+    assert_equal [ [ "North bed", 4 ] ], article[:tags].map { it.values_at(:name, :articles) }, "with those below it, as a search counts"
+    assert_not_includes article[:facets].pluck(:key), "source"
+  end
+
+  test "a sentence of a document names more of it" do
+    id = say(:ferns, "Ferns rot in loam.", loam: "soil")
+
+    assert_equal [ [ "Ferns rot in " ], [ "loam", number_of("loam") ], [ "." ] ], read_one(:article, named(:ferns).id)[:propositions].sole[:text]
+    assert_equal [ 1, 1 ], read_one(:proposition, id)[:place].values_at(:at, :of)
+    assert_equal "Ferns", read_one(:proposition, id)[:article][:name]
+    assert_nil read_one(:proposition, named(:ferns).node_id), "a text is not a sentence"
+  end
+
+  test "documents are alike in their text and in the names they share" do
+    BOOKS.each_key { mean(it, 9 => 1.0) }
+    { ferns: 1.0, clover: 0.9, thyme: 0.5 }.each { |key, near| mean(key, 1 => near, 2 => Math.sqrt(1 - (near**2))) }
+    similar = read_one(:article, named(:ferns).id)[:similar]
+    found   = similar.to_h { [ it[:name], it ] }
+
+    assert_equal %w[slug], found["Hostas"][:shared].pluck(:name)
+    assert_in_delta 0.9, found["Clover"][:text]
+    assert_equal 6, similar.size
+    assert_not_includes similar.pluck(:id), named(:ferns).id
+  end
+
+  test "sentences are alike by HTM's links in either direction, and only sentences" do
+    one, two, three = %w[one two three].map { say(:ferns, "It is #{it}.") }
+    alike(two, one, 0.9)
+    alike(one, three, 0.95)
+    alike(one, named(:mint).node_id, 0.99)
+
+    assert_equal [ [ three, 0.95 ], [ two, 0.9 ] ], read_one(:proposition, one)[:similar].map { it.values_at(:id, :weight) }
+  end
+
+  test "a name says how many documents a search for it finds, and which" do
+    slug = read_one(:entity, number_of("slug"))
+
+    assert_equal [ "name.pest.slug", 2 ], slug.values_at(:filter, :total)
+    assert_equal result("f=name.pest.slug").ids, slug[:articles].pluck(:id)
+    assert_equal [ [ 1998, 1 ], [ 1999, 0 ], [ 2005, 0 ] ], slug[:years].values_at(0, 1, -1)
+  end
+
+  test "a name has the sentences that name it, and what is named beside it" do
+    say(:ferns, "A slug eats a fern.", slug: "pest", fern: "plant")
+    say(:hostas, "A slug hides in loam.", slug: "pest", loam: "soil")
+    slug = read_one(:entity, number_of("slug"))
+
+    assert_equal [ 2, [ "A slug eats a fern.", "A slug hides in loam." ] ], [ slug[:sentences], slug[:propositions].pluck(:text) ]
+    assert_equal({ "plant" => %w[fern], "soil" => %w[loam] }, slug[:goes_with].to_h { [ it[:type], it[:top].pluck(:name) ] })
+  end
+
+  test "of a name in very many sentences all are counted, though not all are read" do
+    3.times { |number| say(:ferns, "Slug #{number} eats a fern.", slug: "pest", fern: "plant") }
+    slug = stub_const(Htmseek::Reader::Lookup, :SENTENCES, 2) { read_one(:entity, number_of("slug")) }
+
+    assert_equal [ 3, 2, 2 ], [ slug[:sentences], slug[:sentences_read], slug[:goes_with].sum { it[:sentences] } ]
+  end
+
+  test "what was merged into another name gives that one, with both ways to write it" do
+    id = number_of("slug")
+    @shelf.within do
+      other = HTM::Models::Entity.create(name: "slugs", entity_type: "pest")
+      HTM.db[:entity_aliases].insert(entity_id: id, alias: "garden slug")
+      HTM.db[:entity_aliases].insert(entity_id: other.id, alias: "field slug")
+      other.update(merged_into_id: id)
+      @merged = other.id
+    end
+
+    assert_equal [ id, [ "garden slug", "field slug" ] ], read_one(:entity, @merged).values_at(:id, :aliases)
+  end
+
+  test "a term has its place, and counts what is below it" do
+    north = read_one(:tag, tag_of("beds:north"))
+
+    assert_equal [ "term..beds:north", 4 ], north.values_at(:filter, :total)
+    assert_equal [ [ "beds", 7 ], [ "North bed", 4 ] ], north[:path].map { it.values_at(:label, :articles) }
+    assert_equal [ [ "east", 2 ] ], north[:children].map { it.values_at(:name, :articles) }
+    assert_equal [ [ "south", 3 ] ], north[:siblings].map { it.values_at(:name, :articles) }
+    assert_equal "N", north[:term][:code]
+  end
+
+  test "nothing of another collection is there, nor what is not there" do
+    fern = @attic.within { HTM.db[:entities].returning(:id).insert(name: "zinnia", entity_type: "plant", namespace: @attic.namespace).first[:id] }
+    attic = Document.first(collection_id: @attic.id)
+    beds  = HTM.db[:tags].where(namespace: @attic.namespace).get(:id)
+
+    { article: attic.id, entity: fern, tag: beds, proposition: attic.node_id }.each do |kind, id|
+      assert_nil read_one(kind, id), kind
+      assert_nil read_one(kind, 0), kind
+    end
+  end
+
+  test "what was forgotten is in no list" do
+    Htmseek::Memory::Store.new(@shelf).forget(named(:hostas), by: "me@example.org")
+    gone = named(:hostas).id
+
+    assert_nil read_one(:article, gone)
+    assert_equal [ 1, [ "Ferns" ] ], read_one(:entity, number_of("slug")).then { [ it[:total], it[:articles].pluck(:name) ] }
+    assert_equal 3, read_one(:tag, tag_of("beds:north"))[:total]
+    assert_not_includes read_one(:article, named(:ferns).id)[:similar].pluck(:id), gone
+
+    @shelf.within { mention(named(:mint).node_id, "peppermint" => "plant") }
+    assert_equal "peppermint", read_one(:entity, number_of("peppermint"))[:name]
+    Htmseek::Memory::Store.new(@shelf).forget(named(:mint), by: "me@example.org")
+    assert_nil read_one(:entity, number_of("peppermint")), "only a forgotten document names it"
+  end
+
+  # ── the palette ──
+
+  def called(text) = @shelf.within { Htmseek::Reader::Finder.new(text, titles: { "beds" => "Beds" }).to_a.map { it.values_at(:kind, :name, :note) } }
+
+  test "documents, names and terms are found by a part of what they are called" do
+    assert_equal [ %w[entity fern plant], %w[article Ferns 1998] ], called("FER")
+    assert_equal [ [ "tag", "North bed", "Beds, in beds" ] ], called("bed nor")
+    assert_equal [ %w[article Ferns 1998] ], called("ferns")
+    named(:ferns).update(key: "X-17")
+    assert_equal [ %w[article Ferns 1998] ], called("x-17"), "by what its source calls it"
+    assert_empty called("x-1")
+    assert_empty called("zinnia")
+  end
+
+  test "signs of a pattern are only signs, and nothing finds nothing" do
+    [ "%", "_", "\\", "", " ", "\u0000", "f%n" ].each { assert_empty called(it), it.inspect }
+  end
+
+  test "an alias finds the name" do
+    HTM.db[:entity_aliases].insert(entity_id: number_of("slug"), alias: "gastropod")
+    assert_equal [ %w[entity slug pest] ], called("gastro")
+  end
+
+  # ── what no search finds ──
+
+  test "how many of a source are not in the memory yet, or never will be" do
+    make_document("late", source: @main)
+    make_document("bad", source: @main, now: :failed)
+    make_document("gone", source: @main).update(forgotten_at: Time.current)
+
+    assert_equal({ listed: 11, failed: 1, waiting: 1, twins: 0 }, Htmseek::Reader::Unfound.new(@shelf, @main.id).to_h)
+    assert_nil Htmseek::Reader::Unfound.new(@attic, @main.id).to_h
   end
 end

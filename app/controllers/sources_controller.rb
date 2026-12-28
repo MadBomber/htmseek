@@ -16,7 +16,7 @@ class SourcesController < ApplicationController
     @report    = Pipeline::Report.new(collection)
     @works     = Htmseek::Enriching.all(collection)
     @latest    = with_states(first_of(collection.documents_dataset.live.stored.reverse(:updated_at), "latest_documents"))
-    @forgotten = Htmseek::Reader::Forgotten.new(collection).to_h
+    @forgotten = Htmseek::Reader::Forgotten.new(collection, limit: 3).to_h
   end
 
   def show
