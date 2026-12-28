@@ -17,7 +17,7 @@ module QueueRows
 
   # @return [SolidQueue::Process]
   def worker(queues: "*", heard: Time.current)
-    SolidQueue::Process.create!(kind: "Worker", name: "worker #{SecureRandom.hex(3)}", pid: 1, last_heartbeat_at: heard, metadata: { queues:, thread_pool_size: 2 })
+    SolidQueue::Process.create!(kind: "Worker", name: "worker #{SecureRandom.hex(3)}", pid: 1, last_heartbeat_at: heard, metadata: { queues:, pool_size: 2 })
   end
 
   # A document in the memory of which a step failed

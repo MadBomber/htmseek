@@ -45,7 +45,9 @@ Until the memory is up to date, importing an article fails. The jobs that still 
 
 The **web server** shows the pages. The **jobs** read sources and articles. `bin/dev` starts both, and stopping one stops the other. Separately they are `bin/rails server` and `bin/jobs`.
 
-You can stop at any time. Nothing is lost, even when the jobs are killed: ten minutes after they start again, and once a day, HTMseek looks for steps that were not done and does them.
+You can stop at any time. Nothing is lost, even when the jobs are killed: ten minutes after they start again, and once a day, HTMseek looks for steps that were not done and does them. A step whose job is lost again after three more tries is given up and shows as failed on the page [Jobs](jobs.md), as it may be what kills the jobs.
+
+Before HTMseek kept a record of failed steps, a search for relations could fail without a trace. Such a document cannot be told from one that has no relations, so nothing finds it, and "Run again" does not either.
 
 ## Production
 

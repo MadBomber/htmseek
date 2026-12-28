@@ -71,7 +71,7 @@ module JobsHelper
   def works_on(process, tasks)
     kind, about = process.values_at(:kind, :metadata)
     case kind
-    when "Worker"     then "#{about["queues"].to_s.split(",").to_sentence}, #{pluralize(about["thread_pool_size"].to_i, "thread")}"
+    when "Worker"     then "#{about["queues"].to_s.split(",").to_sentence}, #{pluralize(about["pool_size"].to_i, "thread")}"
     when "Dispatcher" then "jobs that wait for a time"
     when "Scheduler"  then pluralize(tasks, "task")
     else "the other processes"
