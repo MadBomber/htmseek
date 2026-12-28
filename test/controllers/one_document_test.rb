@@ -107,4 +107,32 @@ class OneDocumentTest < ActionDispatch::IntegrationTest
       assert_equal [ own.id ], found(here).pluck("id")
     end
   end
+
+  # Both documents mean the same, and exactly what is asked: a search that looked beyond its
+  # collection would find the other one first as often as its own
+  test "a search by meaning finds what is in the collection it is asked in, and nothing of another" do
+    garden, general = %w[garden general].map { make_collection("#{it.capitalize} one", domain: it) }
+    fern  = shelve(garden, text: "Ferns like shade.")
+    other = shelve(general, text: "Ferns like shade, and so do hostas.")
+    HTM.db[:nodes].where(id: fern.node_ids + other.node_ids).update(embedding: "{1:1.0}/2000")
+
+    { garden => fern, general => other }.each do |here, own|
+      close, taken_in = [ "close?q=moss", "results?q=moss&m=1" ].map { |path| meaning("moss") { ask(path, here) } }
+
+      assert_equal [ [ own.id ], nil ], [ close["hits"].pluck("id"), close["trouble"] ]
+      assert_equal [ [ own.id ], 1, true ], [ taken_in["hits"].pluck("id"), taken_in["total"], taken_in["meaning"]["asked"] ]
+      assert_empty ask("results?q=moss", here)["hits"], "the words alone find neither"
+    end
+  end
+
+  private
+    # A model that reads the question as what both documents mean
+    def meaning(question)
+      before = HTM.config.embedding_generator
+      HTM.config.embedding_generator = ->(text) { text.include?(question) ? [ 1.0, *Array.new(1999, 0.0) ] : flunk("It was asked “#{text}”.") }
+      yield
+    ensure
+      HTM.config.embedding_generator = before
+      HTM::EmbeddingService.reset_circuit_breaker!
+    end
 end
