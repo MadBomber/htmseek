@@ -22,5 +22,4 @@ module MovedAnswers
 
     # @param charts [Hash] as the core answers now
     def with_moved_charts(charts, moved) = charts.flat_map { |name, chart| name == "change" ? [ [ name, chart ], *moved ] : [ [ name, chart ] ] }.to_h
-
 end

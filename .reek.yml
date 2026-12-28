@@ -175,6 +175,9 @@ detectors:
       - "Htmseek::ResultSet::Order#dated"
       # A collection says which documents, a dataset what is in them
       - "Htmseek::Dataset::Keeping#part"
+      # ── step 4.6: people ──
+      # What was typed is checked, and is all the method is about
+      - "Htmseek::Authors::PeopleController#sought"
 
   TooManyMethods:
     exclude:
