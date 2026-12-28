@@ -8,7 +8,7 @@ module Htmseek
     # copy has no colours, and the references are the articles.
     class Markdown
       # @param answer [Answer]
-      # @param texts [String] what it was written from: "PubMed abstracts"
+      # @param texts [String] what it was written from: "garden notes"
       def initialize(answer, texts)
         @answer  = answer
         @texts   = texts

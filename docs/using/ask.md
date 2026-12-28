@@ -14,12 +14,14 @@ Type the question and press ++enter++. It takes one to two minutes, and you can 
 |---|---|
 | Planner | turns the question into searches |
 | Librarian | finds texts and chooses what the writer reads |
-| Cataloguer | looks up diseases, drugs and genes |
+| Cataloguer | looks up the named things: diseases, drugs and genes in medical texts |
 | Analyst | draws a chart when numbers help |
 | Writer | answers from what was found, and cites it |
 | Skeptic | holds each statement against its source |
 
-They know only what is in HTMseek.
+They know only what is in HTMseek. How they speak, and what they look up, comes from the domain of the collection.
+
+A long document counts as one source. The crew reads the passages that were found in it, and never more than about 8,000 characters of it at once.
 
 ## Reading an answer
 
@@ -36,7 +38,7 @@ A statement without a remark was found to be supported. Others say so:
 Click the remark for the reason. Statements that didn't hold up at all are taken out; you find them struck through at the end of the answer.
 
 !!! warning "Supported is not the same as true"
-    The check compares a statement with the abstract it cites. It doesn't judge whether the study was good, or whether other studies disagree.
+    The check compares a statement with the text it cites. It doesn't judge whether the study was good, or whether other studies disagree.
 
 **The memory has no answer to this** is a normal result. It means that your collection doesn't cover the question; what comes nearest is listed. Another [source](../managing/sources.md) may help.
 
@@ -57,4 +59,4 @@ To go on, use **Ask more about this** below the answer. The crew then knows what
 
 ## Limits
 
-The crew takes one question at a time. If it is busy with one of yours, you can watch it or stop it. If it is busy with someone else's, try again in a minute or two; with an account you can stop that too. Without an account you have five questions an hour, and you see only your own answers and those that were kept.
+The crew takes one question at a time. If it is busy with one of yours, you can watch it or stop it. If it is busy with someone else's, try again in a minute or two; with an account you can stop that too. Without an account you have five questions an hour, unless the [settings](../running/settings.md) say otherwise, and you see only your own answers and those that were kept.

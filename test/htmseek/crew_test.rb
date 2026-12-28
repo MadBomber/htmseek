@@ -315,6 +315,20 @@ class CrewTest < Minitest::Test
     assert_equal 1, page[:answer][:removed].size
   end
 
+  # A model that writes nothing, or only a space, leaves the answer as it was
+  def test_a_skeptic_who_writes_no_opening_leaves_the_answer_without_one
+    [ "", " \n " ].each do |nothing|
+      page = page_of("Exercise cures leukemia [21].\n\n- Cytarabine treats leukemia [11].", lambda do |message|
+        next { text: nothing } if message.start_with?("Question:")
+
+        message.include?("cures") ? { text: "cure | 21 | | no\nverdict | unsupported\nproblem | Not said" } : APPROVES[message]
+      end)
+
+      assert_includes %w[answered unknown], page[:state]
+      assert_includes shown(page).map { it[:text] }, "Cytarabine treats leukemia [11]."
+    end
+  end
+
   def test_an_opening_without_a_source_is_held_against_all_and_gets_the_one_it_has
     page = page_of("Cytarabine treats leukemia.\n\n- GATA1 variants cause leukemia [12].\n- It treats it [11].", lambda do |message|
       claim = message[/^(?:Claim|Sentence): (.*)/, 1]

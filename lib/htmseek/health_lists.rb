@@ -19,7 +19,7 @@ module Htmseek
       # @return [Array<String>]
       def names = vocabularies.map(&:name)
 
-      # @return [String, nil] "MeSH", or several joined
+      # @return [String, nil] "Beds", or several joined
       def title = vocabularies.map(&:title).then { it.join(" and ") if it.any? }
     end
   end

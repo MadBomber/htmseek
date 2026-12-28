@@ -38,7 +38,7 @@ module Htmseek
       end
 
       # @param stored [Hash{String => Integer}] records of each authority, by its title
-      # @return [String] such as "MeSH (12 records), HGNC genes (1 record)"
+      # @return [String] such as "Plants of Europe (12 records), Pests (1 record)"
       def authorities(stored)
         stored.map { |title, count| "#{title} (#{plural(count, "record")})" }.join(", ")
       end

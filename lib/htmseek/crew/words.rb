@@ -8,7 +8,7 @@ module Htmseek
     # the collection's domain, put so that they fit into the instructions. A
     # sentence that needs a word the domain does not have is left out.
     class Words
-      # A name that the pages narrow by, such as the journal: what a chart counts by, and its title
+      # A name that the pages narrow by, such as where a text appeared: what a chart counts by, and its title
       Venue = Data.define(:key, :title)
 
       # @param domain [Htmseek::Domain]
@@ -48,7 +48,7 @@ module Htmseek
       # The same in one word: "articles"
       def noun = @wording.noun
 
-      # @return [String] what the texts are that an answer was written from: "PubMed abstracts"
+      # @return [String] what the texts are that an answer was written from: "garden notes"
       def texts = [ @wording.corpus, "#{@briefing.text}s" ].compact.join(" ")
 
       # @return [Hash{String => String}] type of each kind a question can ask for => what those are called

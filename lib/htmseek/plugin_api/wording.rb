@@ -9,7 +9,7 @@ module Htmseek
   # mentions  - what is named in them, in the plural: "genes, diseases and drugs"
   # examples  - Array of searches and questions to try
   # subject   - what a question may be about: "medicine"; nil: anything
-  # corpus    - what the documents are only a part of: "PubMed"; nil: nothing that has a name
+  # corpus    - what the documents are only a part of, such as the library they are from; nil: nothing that has a name
   class Wording < Value.define(reader: "reader", documents: "documents", mentions: "names", examples: [], subject: nil, corpus: nil)
     # @return [String] what is read in one word, in the plural: "articles"
     def noun = documents.split.last

@@ -1,0 +1,110 @@
+require "test_helper"
+require_relative "../htmseek/crew_fakes"
+
+# Three collections with the same document, each of another domain: what is
+# looked for in a text, what it is called and what the robots are told is of the
+# collection's own domain, and nothing is of the others
+class ThreeDomainsTest < ActionDispatch::IntegrationTest
+  TEXT = "Slugs eat hostas. Cytarabine treats leukemia. The Rhine flows through Basel."
+  # Names in the text, as the reader of each domain would find them
+  NAMED = { "garden" => { "slugs" => "pest", "hostas" => "plant" }, "biomedical" => { "cytarabine" => "chemical", "leukemia" => "disease" },
+            "general" => { "Rhine" => "location", "Basel" => "location" } }.freeze
+
+  setup do
+    @places = NAMED.keys.to_h { |domain| [ domain, make_collection("Of #{domain}", domain:) ] }
+    @places.each { |domain, place| name_things(fact(place), NAMED[domain]) }
+    @source = nil
+    [ Htmseek::Dataset.shelves, Htmseek::Crew.offices, Htmseek::Caretakers.offices ].each(&:clear)
+  end
+
+  teardown { [ Htmseek::Dataset.shelves, Htmseek::Crew.offices, Htmseek::Caretakers.offices ].each(&:clear) }
+
+  def body = JSON.parse(response.body)
+  def ask(path, domain) = get(at("/api/#{path}", @places[domain])) && body
+
+  # The document, and one fact from it with the whole text
+  #
+  # @return [Integer] the memory of the fact
+  def fact(place)
+    source   = Source.create(collection_id: place.id, kind: "shelf", name: "Shelf", where: "main", every_hours: 24)
+    document = remember_document("one", collection: place, source:, kind: "shelf", title: "Notes", text: TEXT)
+    HTM.db[:nodes].insert(namespace: place.namespace, content: TEXT, content_hash: SecureRandom.hex(32), epistemic_status: "extracted").tap do |node|
+      HTM.db[:node_links].insert(from_node_id: node, to_node_id: document.node_id, kind: "derived_from")
+      @namespace = place.namespace
+    end
+  end
+
+  def name_things(node, named)
+    named.each do |name, entity_type|
+      entity = HTM.db[:entities].insert(namespace: @namespace, name:, entity_type:)
+      HTM.db[:node_entities].insert(node_id: node, entity_id: entity, surface_text: TEXT[/#{name}/i], start_offset: TEXT.index(/#{name}/i))
+    end
+  end
+
+  test "HTM looks for the things of the collection's domain" do
+    types = @places.transform_values { |place| place.within { HTM::Domain.entity_types.map(&:name) } }
+
+    assert_includes types["garden"], "pest"
+    assert_includes types["biomedical"], "gene"
+    assert_includes types["general"], "person"
+    assert_not_includes types["garden"], "gene"
+    assert_not_includes types["general"], "gene"
+  end
+
+  test "relations are read with the rules of the domain, and called what it calls them" do
+    known = NAMED.keys.to_h { |domain| [ domain, ask("knowledge/relations", domain)["relations"].map { it.values_at("subject_name", "predicate", "object_name") } ] }
+    assert_equal({ "garden" => [ %w[slugs eats hostas] ], "biomedical" => [ %w[cytarabine treats leukemia] ], "general" => [] }, known)
+
+    metas = NAMED.keys.to_h { |domain| [ domain, ask("knowledge/meta", domain) ] }
+    assert_equal "feeds on", metas["garden"]["predicates"].find { it["name"] == "eats" }["label"]
+    assert_not_includes metas["garden"].to_s, "treats"
+    assert_equal [ true, true, false ], metas.values.map { it["precision"]["readable"] }
+    assert_nil metas["garden"]["precision"]["tried"], "nobody has tried the rules of the garden"
+  end
+
+  test "the matrix begins with the two kinds that the domain is most about" do
+    assert_equal [ %w[slugs], %w[hostas] ], ask("knowledge/matrix", "garden").values_at("rows", "cols").map { |ends| ends.map { it["name"] } }
+    assert_equal [ %w[cytarabine], %w[leukemia] ], ask("knowledge/matrix", "biomedical").values_at("rows", "cols").map { |ends| ends.map { it["name"] } }
+    ask("knowledge/matrix", "general")
+    assert_response :success
+  end
+
+  test "the page of each names its own kinds, and only the biomedical one draws chromosomes" do
+    pages = NAMED.keys.to_h { |domain| [ domain, get(collection_path(@places[domain])) && JSON.parse(css_select("script#htmseek").first.text) ] }
+
+    assert_equal [ [], %w[biomedical.karyogram], [] ], pages.values.map { |manifest| manifest["views"]["overview"].map { it["id"] } }
+    assert_equal [ nil, "PubMed", nil ], pages.values.map { it["wording"]["corpus"] }
+    assert_equal %w[plant pest soil], pages["garden"]["kinds"].map { it["type"] }
+  end
+
+  test "health speaks of the published lists of the domain only" do
+    sign_in
+    HTM.db[:authority_records].insert(authority: "hgnc", external_id: "HGNC:1", entity_type: "gene", name: "GATA1")
+    reports = NAMED.keys.to_h { |domain| [ domain, ask("memory/health", domain) ] }
+
+    assert_match(/HGNC/, reports["biomedical"]["findings"].to_s)
+    %w[garden general].each { assert_no_match(/HGNC|MeSH|gene\b/i, reports[it].to_s) }
+    assert_equal [ "Beds terms", "MeSH terms", nil ], reports.values.map { |report| report["coverage"].find { it["id"] == "filed" }&.fetch("name") }
+  end
+
+  test "the robots are told of the domain's own things, and never see the other collections" do
+    told = NAMED.keys.to_h do |domain|
+      data  = Htmseek::Dataset.for(@places[domain].refresh)
+      words = Htmseek::Crew::Words.of(data)
+      assert_equal NAMED[domain].keys.sort, data.entities.map(&:name).sort
+      [ domain, words.put(Htmseek::Crew::Writer::PROMPT) ]
+    end
+
+    assert_match(/for a gardener.*the same plant/m, told["garden"])
+    assert_match(/for a medical researcher.*the same disease/m, told["biomedical"])
+    assert_no_match(/disease|gardener|plant/, told["general"])
+  end
+
+  # A domain whose plugin is not installed any more
+  test "without its domain a collection is read as a general one" do
+    @places["garden"].this.update(domain: "gone")
+    Htmseek::Dataset.shelves.clear
+    [ "knowledge/meta", "knowledge/matrix", "overview", "graph" ].each { ask(it, "garden") && assert_response(:success, it) }
+    assert_equal "general", Htmseek::Dataset.for(@places["garden"].refresh).domain.name
+  end
+end

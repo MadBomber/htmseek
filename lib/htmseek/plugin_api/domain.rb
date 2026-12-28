@@ -15,7 +15,7 @@ module Htmseek
     def placeable? = place.nil? || (place.is_a?(Integer) && PLACES.cover?(place))
   end
 
-  # A list of terms that somebody else keeps: MeSH
+  # A list of terms that somebody else keeps, such as the headings of a library
   #
   # item    - what one of them is called: "heading"
   # address - where a code is explained, %s being the code; nil: nowhere
