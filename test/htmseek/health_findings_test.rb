@@ -5,7 +5,7 @@ require "minitest/mock"
 
 # The sentences of each finding, and the small steps behind the numbers
 class HealthFindingsTest < Minitest::Test
-  Findings = Atlas::Health::Findings
+  Findings = Htmseek::Health::Findings
 
   def test_authorities_are_named_with_their_records
     assert_equal "MeSH (12 records), own (1 record)", Findings.authorities({ "mesh" => 12, "own" => 1 })
@@ -53,23 +53,23 @@ class HealthFindingsTest < Minitest::Test
   end
 
   def test_a_table_is_counted_under_its_heap
-    storage = Atlas::Health::Storage
+    storage = Htmseek::Health::Storage
 
     assert_equal [ "Tags", "Everything else" ], %w[node_tags schema_info].map { storage.heap(it) }
     assert_equal({ bytes: 3, indexes: 1 }, storage.weight([ { bytes: 1, indexes: 0 }, { bytes: 2, indexes: 1 } ]))
   end
 
   def test_coverage_of_a_kind_that_is_not_there_is_nothing
-    assert_equal({ have: 0, of: 0 }, Atlas::Health::Coverage.having(nil, :tags))
-    assert_equal({ have: 2, of: 5 }, Atlas::Health::Coverage.having({ every: 5, tags: 2 }, :tags))
+    assert_equal({ have: 0, of: 0 }, Htmseek::Health::Coverage.having(nil, :tags))
+    assert_equal({ have: 2, of: 5 }, Htmseek::Health::Coverage.having({ every: 5, tags: 2 }, :tags))
   end
 
   def test_how_often_memories_were_asked_for
-    assert_equal 5, Atlas::Health::Life.asked_for({ 0 => 9, 2 => 4, 7 => 1 }, 2..)
+    assert_equal 5, Htmseek::Health::Life.asked_for({ 0 => 9, 2 => 4, 7 => 1 }, 2..)
   end
 
   def test_a_fresh_report_reads_the_numbers_again
-    health = Atlas::Health
+    health = Htmseek::Health
     kept   = health.instance_variable_get(:@report)
     builds = 0
     health.stub(:build, ->(_) { builds += 1 }) do

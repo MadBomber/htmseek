@@ -4,7 +4,7 @@ require "securerandom"
 require_relative "kept"
 require_relative "text"
 
-module Atlas
+module Htmseek
   module Crew
     # What a run starts from, and does not change
     #

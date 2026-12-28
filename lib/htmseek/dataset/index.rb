@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Dataset
     # Everything of a dataset by its id; topics in their order.
-    # merged: see PubmedGraph.merges
+    # merged: see Graph.merges
     Index = Data.define(:rows, :merged, :propositions, :articles, :entities, :tags, :topics) do
-      # @param rows [Hash{Symbol => Array<Hash>}] see PubmedGraph.rows
-      # @param graph [Hash] with its clusters, see PubmedClusters.build
+      # @param rows [Hash{Symbol => Array<Hash>}] see Graph.rows
+      # @param graph [Hash] with its clusters, see Clusters.build
       # @return [Index]
       def self.build(rows, graph)
         memories     = rows[:memories]
-        merged       = PubmedGraph.merges(rows[:entities])
+        merged       = Graph.merges(rows[:entities])
         links        = Links.new(rows, merged)
         propositions = Indexing.propositions(memories, links)
         articles     = Indexing.articles(memories, links, Indexing.topic_of_articles(graph), propositions)
@@ -21,7 +21,7 @@ module Atlas
 
       # @param id [Integer] one merged into another entity gives that one
       # @return [Entity, nil]
-      def entity(id) = entities[PubmedGraph.survivor(id.to_i, merged)]
+      def entity(id) = entities[Graph.survivor(id.to_i, merged)]
     end
 
     # Makes the records of an Index out of the rows of the database
@@ -77,7 +77,7 @@ module Atlas
       end
 
       # @return [Hash{Integer => Array<String>}] other names of each entity
-      def aliases(rows, merged) = Links.grouped(rows.map { [ PubmedGraph.survivor(it[:entity_id], merged), it[:alias] ] })
+      def aliases(rows, merged) = Links.grouped(rows.map { [ Graph.survivor(it[:entity_id], merged), it[:alias] ] })
 
       # @return [Hash{Integer => Tag}]
       def tags(rows, links)

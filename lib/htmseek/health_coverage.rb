@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Health
     # What the memories have: a vector, tags, entities and so on
     module Coverage

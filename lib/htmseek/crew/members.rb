@@ -8,7 +8,7 @@ require "robot_lab/web/stream_hook"
 require_relative "tools"
 require_relative "citations"
 
-module Atlas
+module Htmseek
   module Crew
     # One robot of the crew, and a step of the network (it answers #call as a
     # RobotLab::Robot does). A member prepares what its robot reads, runs it,
@@ -62,7 +62,7 @@ module Atlas
         return report("stopped", started) if run.stopped?
 
         reason = error.message
-        HTM.logger.error "Atlas crew: #{name}: #{error.class}: #{reason}\n#{error.backtrace.first(5).join("\n")}"
+        HTM.logger.error "HTMseek crew: #{name}: #{error.class}: #{reason}\n#{error.backtrace.first(5).join("\n")}"
         report("failed", started, note: Text.shorten(reason, 300))
         run.trouble!(error)
       end

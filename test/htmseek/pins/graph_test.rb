@@ -2,7 +2,7 @@
 
 require_relative "pins_helper"
 
-# PubmedGraph.rows and .build
+# Htmseek::Graph.rows and .build
 class GraphPinTest < Minitest::Test
   include PinDatabase
 
@@ -36,14 +36,14 @@ class GraphPinTest < Minitest::Test
                  { id: 4, kind: "robot", label: "" } ],
         layers: { derived: [ 0, 3 ], mentions: [ 0, 2 ], tagged: [ 3, 1 ], shared: [ 3, 4 ], similar: [ 3, 4 ], robot: [ 5, 3 ] },
         weights: [ 0.5 ] },
-      PubmedGraph.build(rows)
+      Htmseek::Graph.build(rows)
     )
   end
 
   def test_the_graph_of_nothing
     empty = rows.transform_values { [] }
 
-    assert_equal({ points: [], layers: { derived: [], mentions: [], tagged: [], shared: [], similar: [], robot: [] }, weights: [] }, PubmedGraph.build(empty))
+    assert_equal({ points: [], layers: { derived: [], mentions: [], tagged: [], shared: [], similar: [], robot: [] }, weights: [] }, Htmseek::Graph.build(empty))
   end
 
   # ── rows from a database ──
@@ -69,7 +69,7 @@ class GraphPinTest < Minitest::Test
   def test_rows_of_one_namespace_without_what_was_deleted
     in_memory do
       seed
-      found = PubmedGraph.rows(HTM.db, namespace: @namespace)
+      found = Htmseek::Graph.rows(HTM.db, namespace: @namespace)
 
       assert_equal %i[memories entities aliases tags robots links mentions taggings relationships robot_nodes], found.keys
       assert_equal [ { id: @kept, content: "kept", metadata: { "source" => "pubmed" }, occurred_at: Time.new(2024, 1, 1) } ],

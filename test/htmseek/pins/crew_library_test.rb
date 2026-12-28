@@ -3,12 +3,12 @@
 require_relative "pins_helper"
 require "minitest/mock"
 
-# Atlas::Crew::Library and Kept, with an HTM that only answers
+# Htmseek::Crew::Library and Kept, with an HTM that only answers
 class CrewLibraryPinTest < Minitest::Test
   include PinWorld
 
-  Library = Atlas::Crew::Library
-  Kept    = Atlas::Crew::Kept
+  Library = Htmseek::Crew::Library
+  Kept    = Htmseek::Crew::Kept
 
   def data
     @data ||= PinWorld.dataset(articles: [ 1 ], propositions: [ 11, 12 ], links: { 11 => 1, 12 => 1 },
@@ -16,7 +16,7 @@ class CrewLibraryPinTest < Minitest::Test
   end
 
   # Memory.with gives +htm+ for the time of the block
-  def with_htm(htm, &) = Atlas::Memory.stub(:with, ->(*, **, &block) { block.call(htm) }, &)
+  def with_htm(htm, &) = Htmseek::Memory.stub(:with, ->(*, **, &block) { block.call(htm) }, &)
 
   class Store
     def initialize = @x = nil
@@ -71,7 +71,7 @@ class CrewLibraryPinTest < Minitest::Test
 
     assert_equal [ 1 ], library.memories([ 1, 99 ]).map(&:id)
     assert_equal [ "about q" ], library.kept("q")
-    assert_equal "#<Atlas::Crew::Library>", library.inspect
+    assert_equal "#<Htmseek::Crew::Library>", library.inspect
   end
 
   # ── kept answers ──

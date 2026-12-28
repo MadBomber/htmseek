@@ -3,7 +3,7 @@
 require_relative "mentions"
 require_relative "tag_path"
 
-module Atlas
+module Htmseek
   # What the drawer shows of one thing: its own facts and what it is connected
   # with. Links come from the Dataset, what HTM knows about a memory from Facts.
   class Reader

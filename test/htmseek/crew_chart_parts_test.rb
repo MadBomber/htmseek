@@ -2,11 +2,11 @@
 
 require_relative "pins/pins_helper"
 
-# The parts a chart of Atlas::Crew is made of
+# The parts a chart of Htmseek::Crew is made of
 class CrewChartPartsTest < Minitest::Test
   include PinWorld
 
-  Crew = Atlas::Crew
+  Crew = Htmseek::Crew
 
   Article = Data.define(:id, :year)
 

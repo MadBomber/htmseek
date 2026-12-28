@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Search
     # What the filters offer
     module Choices

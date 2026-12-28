@@ -5,12 +5,12 @@ require_relative "../../support/recorded_test"
 # the charts, and the knowledge views
 class ViewsRecordedTest < RecordedTest
   # Every view
-  recorded "atlas/status", "/api/status"
-  recorded "atlas/names", "/api/names"
-  recorded("atlas/reload-visitor") { post_json "/api/reload" }
-  recorded("atlas/reload") { sign_in && post_json("/api/reload") }
-  recorded "atlas/overview", "/api/overview"
-  recorded "atlas/nothing-here", "/api/nothing"
+  recorded "htmseek/status", "/api/status"
+  recorded "htmseek/names", "/api/names"
+  recorded("htmseek/reload-visitor") { post_json "/api/reload" }
+  recorded("htmseek/reload") { sign_in && post_json("/api/reload") }
+  recorded "htmseek/overview", "/api/overview"
+  recorded "htmseek/nothing-here", "/api/nothing"
 
   # The graph, and the page made of it
   recorded "graph/show", "/api/graph"
@@ -52,7 +52,7 @@ class ViewsRecordedTest < RecordedTest
 
   test "the map of meanings has its articles on the page, near those that mean the same" do
     first, second = Array.new(2) do
-      Atlas::Observatory.instance_variable_get(:@fields).clear # drawn anew
+      Htmseek::Observatory.instance_variable_get(:@fields).clear # drawn anew
       get "/api/observatory/meaning"
       response.parsed_body["map"]
     end
@@ -102,6 +102,6 @@ class ViewsRecordedTest < RecordedTest
       answer.merge("map" => map.merge("faithful" => Recording::VARIES, "points" => map["points"].map { it.merge("x" => Recording::VARIES, "y" => Recording::VARIES) }))
     end
 
-    def relation = Atlas::Knowledge.for(data).relations.max_by { [ it[:evidence], -it[:subject], -it[:object] ] }
-    def broken(&) = Atlas::Overview.stub(:build, ->(_) { raise "it broke" }, &)
+    def relation = Htmseek::Knowledge.for(data).relations.max_by { [ it[:evidence], -it[:subject], -it[:object] ] }
+    def broken(&) = Htmseek::Overview.stub(:build, ->(_) { raise "it broke" }, &)
 end

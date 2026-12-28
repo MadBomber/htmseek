@@ -39,6 +39,6 @@ class PubmedAffiliationsTest < Minitest::Test
       assert_equal [ "1", [ "Paris" ] ], [ kept["pmid"], kept["affiliations"]["Study Group"] ]
     end
   rescue Sequel::DatabaseConnectionError
-    skip "pubmed_atlas_test is not there"
+    skip "htmseek_test is not there"
   end
 end

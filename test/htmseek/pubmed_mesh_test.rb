@@ -52,7 +52,7 @@ class PubmedMeshTaggingTest < Minitest::Test
   def in_memory
     HTM::Jobs::Runner.connect!
     HTM.db.transaction(rollback: :always) do
-      skip "MeSH is not in pubmed_atlas_test" unless PubmedMesh.imported?
+      skip "MeSH is not in htmseek_test" unless PubmedMesh.imported?
       @first, @second = %w[1 2].map do |pmid|
         id = HTM.db[:nodes].insert(content: "invented article #{pmid}", metadata: Sequel.pg_jsonb({ **MARK, "pmid" => pmid }), occurred_at: Time.now)
         HTM::Models::Node[id]
@@ -60,7 +60,7 @@ class PubmedMeshTaggingTest < Minitest::Test
       yield
     end
   rescue Sequel::DatabaseConnectionError
-    skip "pubmed_atlas_test is not there"
+    skip "htmseek_test is not there"
   end
 
   def mesh_labels(node) = HTM::Models::VocabularyTerm.of("mesh").where(id: node.tags_dataset.select(:vocabulary_term_id)).select_map(:label)

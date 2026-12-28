@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Caretakers
     # Lets a real team robot decide a case without changing anything.
     #

@@ -3,9 +3,9 @@
 require_relative "pins_helper"
 require "minitest/mock"
 
-# Atlas::Observatory::Layout.forces and .refine
+# Htmseek::Observatory::Layout.forces and .refine
 class LayoutPinTest < Minitest::Test
-  Layout = Atlas::Observatory::Layout
+  Layout = Htmseek::Observatory::Layout
 
   XS = [ 0.0, 1.0, -0.5, 0.25 ].freeze
   YS = [ 0.0, 0.5, 2.0, -1.0 ].freeze

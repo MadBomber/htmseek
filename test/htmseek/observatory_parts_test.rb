@@ -2,16 +2,16 @@
 
 require_relative "pins/pins_helper"
 
-# The slice and the charts of Atlas::Observatory, each on its own
-class AtlasObservatoryPartsTest < Minitest::Test
+# The slice and the charts of Htmseek::Observatory, each on its own
+class HtmseekObservatoryPartsTest < Minitest::Test
   include PinWorld
 
-  Charts  = Atlas::Observatory
+  Charts  = Htmseek::Observatory
   Article = Data.define(:id, :topic, :year)
   Entity  = Data.define(:id, :name, :type)
 
   def filter(from: nil, to: nil, topic: nil, type: nil) = Charts::Filter.new(from:, to:, topic:, type:)
-  def slice(data = AtlasTestRows.dataset, **)           = Charts::Slice.new(data, filter(**))
+  def slice(data = HtmseekTestRows.dataset, **)           = Charts::Slice.new(data, filter(**))
   def naming(id, *articles, name: "n#{id}")             = Charts::Naming.new(entity: Entity.new(id, name, "gene"), articles:)
   def article(id, topic = 0, year = 2020)               = Article.new(id, topic, year)
 
@@ -126,7 +126,7 @@ class AtlasObservatoryPartsTest < Minitest::Test
   end
 
   def test_change_over_sixteen_articles
-    articles = (1..16).map { AtlasTestRows.article(it, "Article #{it}", occurred_at: Time.new(2000 + it, 1, 2)) }
+    articles = (1..16).map { HtmseekTestRows.article(it, "Article #{it}", occurred_at: Time.new(2000 + it, 1, 2)) }
     data     = PinWorld.dataset(articles:, entities: [ entity(1, "new") ], mentions: (9..16).to_h { [ it, [ 1 ] ] }, tags: [ tag(5, "a:b") ], taggings: { 1 => [ 5 ] })
     change   = Charts::Change.of(slice(data))
 
@@ -178,7 +178,7 @@ class AtlasObservatoryPartsTest < Minitest::Test
 
   # ── meaning ──
   def test_agreement_is_the_share_whose_nearest_has_their_topic
-    data   = AtlasTestRows.dataset
+    data   = HtmseekTestRows.dataset
     field  = Data.define(:spots, :near, :faithful) { def nearest(id, among:) = (near & among).find { it != id } }.new({ 1 => [ 0, 0 ], 2 => [ 1, 1 ] }, [ 1, 2 ], 1.0)
     topics = data.articles.map(&:topic)
 

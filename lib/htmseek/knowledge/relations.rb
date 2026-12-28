@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Knowledge
     # The typed relations that readings add up to, as rows for the view:
     # subject:, predicate:, object:, evidence: (how many articles), propositions:,

@@ -3,16 +3,16 @@
 require_relative "pins_helper"
 require "minitest/mock"
 
-# Atlas::Caretakers: the module over the teams
+# Htmseek::Caretakers: the module over the teams
 class CaretakersPinTest < Minitest::Test
-  Caretakers = Atlas::Caretakers
+  Caretakers = Htmseek::Caretakers
 
   def teardown = Caretakers.reset!
 
-  def test_settings_are_the_teams_with_the_model_of_the_atlas
+  def test_settings_are_the_teams_with_the_model_of_htmseek
     Caretakers.reset!
 
-    assert_equal [ :lms, ENV["ATLAS_MODEL"] || "qwen4-35b-a3b-mlx" ], Caretakers.settings.values_at(:provider, :model)
+    assert_equal [ :lms, ENV["HTMSEEK_MODEL"] || "qwen4-35b-a3b-mlx" ], Caretakers.settings.values_at(:provider, :model)
     assert_same Caretakers.settings, Caretakers.settings
   end
 

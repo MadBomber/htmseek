@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   # Finds the names of entities in a text. The page makes elements of the
   # pieces, so no markup is made here.
   module Mentions

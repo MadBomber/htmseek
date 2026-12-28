@@ -40,7 +40,7 @@ class FeedsController < ApplicationController
 
   def destroy
     @feed.remove
-    redirect_to feeds_path, notice: "#{@feed.name} was removed. Its articles stay in the atlas.", status: :see_other
+    redirect_to feeds_path, notice: "#{@feed.name} was removed. Its articles stay in HTMseek.", status: :see_other
   end
 
   private

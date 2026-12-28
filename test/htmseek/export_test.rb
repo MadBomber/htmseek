@@ -4,11 +4,11 @@ require_relative "test_helper"
 require "open3"
 
 # What the server sends of the graph, and the page to take away
-class AtlasGraphTest < Minitest::Test
-  include AtlasRequests
+class HtmseekExportTest < Minitest::Test
+  include HtmseekRequests
 
-  def graph   = @graph ||= AtlasTestRows.dataset.graph
-  def columns = Atlas::Export.columns(graph)
+  def graph   = @graph ||= HtmseekTestRows.dataset.graph
+  def columns = Htmseek::Export.columns(graph)
 
   def test_there_is_one_id_label_and_topic_for_each_point
     size = graph[:points].size
@@ -28,30 +28,30 @@ class AtlasGraphTest < Minitest::Test
   end
 
   def test_runs
-    assert_equal [ [ "a", 2 ], [ "b", 1 ], [ "a", 1 ] ], Atlas::Export.runs(%w[a a b a])
-    assert_empty Atlas::Export.runs([])
+    assert_equal [ [ "a", 2 ], [ "b", 1 ], [ "a", 1 ] ], Htmseek::Export.runs(%w[a a b a])
+    assert_empty Htmseek::Export.runs([])
   end
 
   def test_the_page_has_the_data_and_the_name_of_the_database
-    page = Atlas::Export.page(graph, database: "somewhere", template: "<script>#{PubmedGraph::PLACEHOLDER}</script>")
+    page = Htmseek::Export.page(graph, database: "somewhere", template: "<script>#{Htmseek::Graph::PLACEHOLDER}</script>")
 
     assert_equal "somewhere", JSON.parse(page[%r{<script>(.*)</script>}, 1])["database"]
     refute graph.key?(:database), "the kept graph is not changed"
   end
 
   def test_the_view_gets_json
-    Atlas::Dataset.stub(:current, AtlasTestRows.dataset) { get "/api/graph" }
+    Htmseek::Dataset.stub(:current, HtmseekTestRows.dataset) { get "/api/graph" }
 
     assert_predicate last_response, :ok?
     assert_equal %w[aliases clusters dates ids kinds labels layers membership types weights], JSON.parse(last_response.body).keys.sort
   end
 
   def test_the_page_is_a_download
-    Atlas::Dataset.stub(:current, AtlasTestRows.dataset) { get "/export/graph.html" }
+    Htmseek::Dataset.stub(:current, HtmseekTestRows.dataset) { get "/export/graph.html" }
 
     assert_predicate last_response, :ok?
     assert_match(/\Aattachment; filename="pubmed_graph.html"/, last_response["content-disposition"])
-    refute_includes last_response.body, PubmedGraph::PLACEHOLDER
+    refute_includes last_response.body, Htmseek::Graph::PLACEHOLDER
   end
 
   def test_the_scripts

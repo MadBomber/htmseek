@@ -3,12 +3,12 @@
 require "net/http"
 require "robot_lab"
 
-module Atlas
+module Htmseek
   module Crew
     # Makes the robots, all on one model
     class Model
-      NAME     = ENV["ATLAS_MODEL"] || "qwen4-35b-a3b-mlx"
-      PROVIDER = (ENV["ATLAS_PROVIDER"] || "lms").to_sym
+      NAME     = ENV["HTMSEEK_MODEL"] || "qwen4-35b-a3b-mlx"
+      PROVIDER = (ENV["HTMSEEK_PROVIDER"] || "lms").to_sym
 
       # Qwen thinks before it speaks, 500 to 2,000 tokens of it, and LM Studio
       # has no switch that this model obeys. An empty thought put in its mouth
@@ -35,7 +35,7 @@ module Atlas
         @name     = name
         @provider = provider
         # How many robots may ask the model at once
-        @turns    = Thread::SizedQueue.new((ENV["ATLAS_PARALLEL"] || 1).to_i.clamp(1, 4))
+        @turns    = Thread::SizedQueue.new((ENV["HTMSEEK_PARALLEL"] || 1).to_i.clamp(1, 4))
       end
 
       # @param name [String] who it is; the run log and the page call it that
@@ -71,7 +71,7 @@ module Atlas
       # @param setting [String] where another model is named, for the advice
       # @return [void]
       # @raise [Unreachable] with what to do about it
-      def check!(setting: "ATLAS_MODEL")
+      def check!(setting: "HTMSEEK_MODEL")
         return unless @provider == :lms
 
         raise Unreachable, "LM Studio does not have the model #{@name}. Download it there, or name another one in #{setting}." unless loaded.include?(@name)

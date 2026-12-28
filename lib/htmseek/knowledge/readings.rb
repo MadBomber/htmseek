@@ -2,13 +2,13 @@
 
 require_relative "extractor"
 
-module Atlas
+module Htmseek
   module Knowledge
     # A triple plus where it was read, kept for evidence.
     # spans: surface and offset of the subject and of the object
     Reading = Data.define(:subject_id, :object_id, :predicate, :negated, :proposition_id, :article_id, :spans) do
       # @param triple [Extractor::Triple]
-      # @param proposition [Atlas::Dataset::Proposition]
+      # @param proposition [Htmseek::Dataset::Proposition]
       # @param spans [Hash{Integer => Hash}] of each entity the proposition names
       # @return [Reading]
       def self.of(triple, proposition, spans)
@@ -19,7 +19,7 @@ module Atlas
       # @return [Array] what it says, whoever says it: subject, predicate, object
       def relation = [ subject_id, predicate, object_id ]
 
-      # @param dataset [Atlas::Dataset]
+      # @param dataset [Htmseek::Dataset]
       # @return [Hash] the sentence with the two mentions marked, and its article
       def sentence(dataset)
         subject, object = spans
@@ -29,7 +29,7 @@ module Atlas
 
     # Reads the propositions of a dataset
     class Readings
-      # @param dataset [Atlas::Dataset]
+      # @param dataset [Htmseek::Dataset]
       # @return [Array<Reading>] all there are, in the order of the propositions
       def self.of(dataset) = new(dataset, mention_rows(HTM.db, dataset.propositions.map(&:id))).all
 

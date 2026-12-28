@@ -1,4 +1,4 @@
-namespace :atlas do
+namespace :htmseek do
   desc "Create the memory's PostgreSQL database, empty, if it is not there, and bring its tables up to date"
   task database: :environment do
     config = HTM::Database.default_config
@@ -12,10 +12,10 @@ namespace :atlas do
     server&.close
   end
 
-  desc "Create an account, or change its password: bin/rails atlas:account EMAIL=you@example.org (asks for the password)"
+  desc "Create an account, or change its password: bin/rails htmseek:account EMAIL=you@example.org (asks for the password)"
   task account: :environment do
     require "io/console"
-    email    = ENV["EMAIL"].presence || abort("Name the account: bin/rails atlas:account EMAIL=you@example.org")
+    email    = ENV["EMAIL"].presence || abort("Name the account: bin/rails htmseek:account EMAIL=you@example.org")
     password = ENV["PASSWORD"].presence || $stdin.getpass("Password (10 characters or more): ")
     user     = User.find_or_initialize_by(email_address: email)
     user.password = password

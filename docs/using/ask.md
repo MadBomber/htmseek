@@ -1,6 +1,6 @@
 # Ask
 
-Ask a question in plain language. Six robots look in the atlas, write an answer with sources, and check it.
+Ask a question in plain language. Six robots look in HTMseek, write an answer with sources, and check it.
 
 ![An answer and what it rests on](../images/ask.webp)
 
@@ -19,7 +19,7 @@ Type the question and press ++enter++. It takes one to two minutes, and you can 
 | Writer | answers from what was found, and cites it |
 | Skeptic | holds each statement against its source |
 
-They know only what is in the atlas.
+They know only what is in HTMseek.
 
 ## Reading an answer
 

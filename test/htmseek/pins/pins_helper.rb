@@ -13,9 +13,9 @@ module PinWorld
   # @param taggings [Hash{Integer => Array<Integer>}] memory => its tags
   # @param links [Hash{Integer => Integer}] proposition => its article
   def dataset(articles: [ 1, 2 ], propositions: [], entities: [], tags: [], mentions: {}, taggings: {}, links: {}, aliases: [])
-    Atlas::Dataset.new(
-      memories: articles.map { it.is_a?(Hash) ? it : AtlasTestRows.article(it, "Article #{it}", occurred_at: Time.new(2020, 1, 1)) } +
-                propositions.map { AtlasTestRows.proposition(it, "Fact #{it}.") },
+    Htmseek::Dataset.new(
+      memories: articles.map { it.is_a?(Hash) ? it : HtmseekTestRows.article(it, "Article #{it}", occurred_at: Time.new(2020, 1, 1)) } +
+                propositions.map { HtmseekTestRows.proposition(it, "Fact #{it}.") },
       entities:, aliases:, tags:, robots: [], relationships: [], robot_nodes: [],
       links: links.map { |from, to| { from_node_id: from, to_node_id: to } },
       mentions: mentions.flat_map { |node, ids| ids.map { { node_id: node, entity_id: it } } },

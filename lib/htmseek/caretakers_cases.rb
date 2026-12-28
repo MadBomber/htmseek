@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Caretakers
     # A team's cases as the page shows them: the things side by side (Sides),
     # with what a person needs to decide. A case one of whose things is gone

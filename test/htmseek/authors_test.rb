@@ -2,15 +2,15 @@
 
 require_relative "test_helper"
 
-class AtlasAuthorsTest < Minitest::Test
+class HtmseekAuthorsTest < Minitest::Test
   CRNIC = "Linda Crnic Institute, University of Colorado, Aurora, USA"
 
   def data
-    @data ||= AtlasTestRows.rows.then do |rows|
+    @data ||= HtmseekTestRows.rows.then do |rows|
       memories = rows[:memories].reject { [ 1, 2 ].include?(it[:id]) }
-      Atlas::Dataset.new(rows.merge(memories: [
-        AtlasTestRows.article(1, "Trisomy and leukemia", authors: [ "Joaquín M Espinosa", "Bo Li" ], affiliations: { "Joaquín M Espinosa" => [ CRNIC ], "Bo Li" => [ "University of Oslo, Norway" ] }),
-        AtlasTestRows.article(2, "Trisomy and exercise", occurred_at: Time.new(2020, 1, 2), authors: [ "J M Espinosa", "Bo Li", "Cy Lindgren" ]), *memories
+      Htmseek::Dataset.new(rows.merge(memories: [
+        HtmseekTestRows.article(1, "Trisomy and leukemia", authors: [ "Joaquín M Espinosa", "Bo Li" ], affiliations: { "Joaquín M Espinosa" => [ CRNIC ], "Bo Li" => [ "University of Oslo, Norway" ] }),
+        HtmseekTestRows.article(2, "Trisomy and exercise", occurred_at: Time.new(2020, 1, 2), authors: [ "J M Espinosa", "Bo Li", "Cy Lindgren" ]), *memories
       ]))
     end
   end
@@ -69,11 +69,11 @@ class AtlasAuthorsTest < Minitest::Test
   end
 end
 
-class AtlasAuthorsRouteTest < Minitest::Test
-  include AtlasRequests
+class HtmseekAuthorsRouteTest < Minitest::Test
+  include HtmseekRequests
 
-  def setup = Atlas::Dataset.instance_variable_set(:@current, AtlasTestRows.dataset)
-  def teardown = Atlas::Dataset.instance_variable_set(:@current, nil)
+  def setup = Htmseek::Dataset.instance_variable_set(:@current, HtmseekTestRows.dataset)
+  def teardown = Htmseek::Dataset.instance_variable_set(:@current, nil)
 
   def test_everybody_may_search_by_author
     get "/api/authors?q=Ann%20Lee"

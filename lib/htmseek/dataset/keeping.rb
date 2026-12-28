@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Dataset
     # Keeps the dataset that was read last and reads it again when the memory
     # has changed. Dataset itself is extended with it, so it is Dataset.current.
@@ -34,7 +34,7 @@ module Atlas
       def settle = @reader&.join
 
       # @return [Dataset]
-      def read(db = HTM.db) = new(PubmedGraph.rows(db))
+      def read(db = HTM.db) = new(Graph.rows(db))
 
       private
 
@@ -52,7 +52,7 @@ module Atlas
         Memory.forget_recalls
         keep(fresh, now)
       rescue StandardError => e
-        HTM.logger.error "Atlas: the memory could not be read again: #{e.class}: #{e.message}"
+        HTM.logger.error "HTMseek: the memory could not be read again: #{e.class}: #{e.message}"
       end
     end
   end

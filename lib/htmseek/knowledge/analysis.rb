@@ -2,7 +2,7 @@
 
 require_relative "shortest_paths"
 
-module Atlas
+module Htmseek
   module Knowledge
     # What makes the graph interesting, read from an undirected adjacency of
     # entity ids: communities (label propagation), bridges (betweenness, Brandes)

@@ -1,6 +1,6 @@
 Rails.application.routes.draw do
-  root "atlas#show"
-  get "vendor/:file" => "atlas#vendor", constraints: { file: /[\w.-]+/ }, format: false
+  root "htmseek#show"
+  get "vendor/:file" => "htmseek#vendor", constraints: { file: /[\w.-]+/ }, format: false
   get "export/graph.html" => "api/graphs#export", format: false
 
   resource :session, only: %i[new create destroy]
@@ -14,10 +14,10 @@ Rails.application.routes.draw do
   end
 
   namespace :api, format: false do
-    get  "names"    => "atlas#names"
-    get  "status"   => "atlas#status"
-    get  "overview" => "atlas#overview"
-    post "reload"   => "atlas#reload"
+    get  "names"    => "htmseek#names"
+    get  "status"   => "htmseek#status"
+    get  "overview" => "htmseek#overview"
+    post "reload"   => "htmseek#reload"
     get  "graph"    => "graphs#show"
 
     { articles: "article", propositions: "proposition", entities: "entity", tags: "tag", topics: "topic" }.each do |plural, kind|

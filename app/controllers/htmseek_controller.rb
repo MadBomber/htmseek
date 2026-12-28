@@ -1,5 +1,5 @@
 # The page the seven views live in, and Vega from its gem
-class AtlasController < ApplicationController
+class HtmseekController < ApplicationController
   VEGA = File.join(Gem::Specification.find_by_name("vega").full_gem_path, "vendor/assets/javascripts")
   FILES = %w[vega.js vega-lite.js vega-embed.js].freeze
 

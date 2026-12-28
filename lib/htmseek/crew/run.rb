@@ -8,7 +8,7 @@ require_relative "heard"
 require_relative "desk"
 require_relative "course"
 
-module Atlas
+module Htmseek
   module Crew
     # One question on its way through the crew: what was planned, found, drawn
     # and written so far, and the events about it. It goes on by itself in a

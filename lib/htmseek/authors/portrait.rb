@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Authors
     # An author as the page shows one, and articles with what they are about
     class Portrait

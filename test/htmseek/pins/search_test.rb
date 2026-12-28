@@ -2,11 +2,11 @@
 
 require_relative "pins_helper"
 
-# Atlas::Search: Request.from, .choices, .branches and what becomes of a row
+# Htmseek::Search: Request.from, .choices, .branches and what becomes of a row
 class SearchPinTest < Minitest::Test
   include PinWorld
 
-  Request = Atlas::Search::Request
+  Request = Htmseek::Search::Request
 
   def test_a_request_with_only_the_question
     assert_equal({ query: "knees", scope: "everything", limit: 10, timeframe: nil, now: nil, entity: nil, entity_type: nil, branch: nil, prefer: false,
@@ -42,7 +42,7 @@ class SearchPinTest < Minitest::Test
       { "q" => "x" * 1001 } => "That is too long to search for. Shorten it to 1,000 characters.",
       { "entity" => 5 } => '"entity" is not text.',
       { "q" => "x", "status" => [], "now" => 1 } => '"now" is not text.' }.each do |given, words|
-      assert_equal words, assert_raises(Atlas::Search::Refused) { Request.from(given) }.message
+      assert_equal words, assert_raises(Htmseek::Search::Refused) { Request.from(given) }.message
     end
   end
 
@@ -58,8 +58,8 @@ class SearchPinTest < Minitest::Test
 
   def test_branches_are_the_first_two_levels_that_three_articles_are_in
     assert_equal [ { path: "diseases", label: "Diseases", level: 1, articles: 3 }, { path: "diseases:eye-pain", label: "Eye pain", level: 2, articles: 3 } ],
-                 Atlas::Search.branches(data)
-    assert_equal %w[diseases diseases:blood diseases:eye-pain], Atlas::Search.branches(data, least: 2).map { it[:path] }
+                 Htmseek::Search.branches(data)
+    assert_equal %w[diseases diseases:blood diseases:eye-pain], Htmseek::Search.branches(data, least: 2).map { it[:path] }
   end
 
   Config = Data.define(:rerank_enabled, :reranker, :rerank, :embedding, :tag)
@@ -75,7 +75,7 @@ class SearchPinTest < Minitest::Test
     assert_equal({ entity_types: [ [ "disease", 2 ], [ "gene", 1 ] ],
                    branches: [ { path: "diseases", label: "Diseases [C]", level: 1, articles: 3 }, { path: "diseases:eye-pain", label: "Eye pain", level: 2, articles: 3 } ],
                    entities: %w[zeta Beta alpha], rerank: { on: false, scorer: true, bound: 0.1 }, embedding: "embed", tag_model: "tagger" },
-                 Atlas::Search.choices(data, config:, labels:))
+                 Htmseek::Search.choices(data, config:, labels:))
     assert_equal %w[diseases diseases:eye-pain], asked
   end
 
@@ -83,7 +83,7 @@ class SearchPinTest < Minitest::Test
 
   def present(*rows, **given)
     HTM::SequelConfig.establish_connection! unless HTM::SequelConfig.db
-    search = Atlas::Search.new({ "q" => "knees" }.merge(given.transform_keys(&:to_s)), world, memory: nil)
+    search = Htmseek::Search.new({ "q" => "knees" }.merge(given.transform_keys(&:to_s)), world, memory: nil)
     search.present(rows)
   end
 

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Health
     # One method for each finding. All take the numbers (see Numbers#read) and
     # give a Finding, or nil when there is nothing to say.

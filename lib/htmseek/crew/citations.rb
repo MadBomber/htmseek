@@ -8,7 +8,7 @@ require_relative "citing"
 require_relative "references"
 require_relative "markdown"
 
-module Atlas
+module Htmseek
   module Crew
     # Verdicts of a claim that its sources say
     HELD = %w[supported corrected].freeze
@@ -66,7 +66,7 @@ module Atlas
       class << self
         extend Forwardable
 
-        def_delegators "Atlas::Crew::Talk", :rambling?, :sober
+        def_delegators "Htmseek::Crew::Talk", :rambling?, :sober
       end
 
       attr_reader :blocks, :removed

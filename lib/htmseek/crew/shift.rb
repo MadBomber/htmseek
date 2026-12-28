@@ -2,7 +2,7 @@
 
 require_relative "tools"
 
-module Atlas
+module Htmseek
   module Crew
     # The robots that are at work now, and whether the rest of them need to begin
     class Shift

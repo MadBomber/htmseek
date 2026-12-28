@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Crew
     # A paragraph (p), a line of a list (li) or a heading (h)
     Block = Data.define(:type, :claims) do

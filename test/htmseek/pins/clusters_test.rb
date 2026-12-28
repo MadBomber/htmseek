@@ -2,12 +2,12 @@
 
 require_relative "pins_helper"
 
-# PubmedClusters.settle and .build
+# Htmseek::Clusters.settle and .build
 class ClustersPinTest < Minitest::Test
   # Two triangles with one weak tie between them
   EDGES = [ [ 0, 1, 1.0 ], [ 1, 2, 1.0 ], [ 0, 2, 1.0 ], [ 3, 4, 1.0 ], [ 4, 5, 1.0 ], [ 3, 5, 1.0 ], [ 2, 3, 0.1 ] ].freeze
 
-  def settle(size, edges, resolution = 1.0) = PubmedClusters.settle(size, edges, resolution)
+  def settle(size, edges, resolution = 1.0) = Htmseek::Clusters.settle(size, edges, resolution)
 
   def test_each_member_ends_with_the_label_of_a_member_of_its_group
     assert_equal [ 1, 1, 1, 5, 5, 5 ], settle(6, EDGES)
@@ -47,18 +47,18 @@ class ClustersPinTest < Minitest::Test
 
   def test_build_puts_the_largest_first_and_every_point_somewhere_or_nowhere
     assert_equal({ clusters: [ { name: "eye", articles: 3 }, { name: "knee", articles: 2 } ], membership: [ 1, 1, 0, 0, 0, 1, 0, 0, -1, -1 ] },
-                 PubmedClusters.build(graph, resolution: 1.0))
+                 Htmseek::Clusters.build(graph, resolution: 1.0))
   end
 
   # At the default resolution the three articles of "eye" are each on their own,
   # and are named after their titles
   def test_build_at_the_default_resolution
     assert_equal({ clusters: [ { name: "knee", articles: 2 } ] + ([ { name: "An article", articles: 1 } ] * 3), membership: [ 0, 0, 1, 2, 3, 0, -1, 2, -1, -1 ] },
-                 PubmedClusters.build(graph))
+                 Htmseek::Clusters.build(graph))
   end
 
   def test_build_takes_how_many_ties_are_kept_and_the_resolution
-    assert_equal 5, PubmedClusters.build(graph, resolution: 100.0)[:clusters].size
-    assert_equal 5, PubmedClusters.build(graph, keep: 0)[:clusters].size
+    assert_equal 5, Htmseek::Clusters.build(graph, resolution: 100.0)[:clusters].size
+    assert_equal 5, Htmseek::Clusters.build(graph, keep: 0)[:clusters].size
   end
 end

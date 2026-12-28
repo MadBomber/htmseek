@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Observatory
     module Layout
       # How much each pair of points belongs together: the same total for every

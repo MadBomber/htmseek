@@ -2,7 +2,7 @@
 
 require "htm/node_view"
 
-module Atlas
+module Htmseek
   class Reader
     # What the Reader asks the database: HTM's own knowledge of a memory
     module Facts

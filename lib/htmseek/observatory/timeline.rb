@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Observatory
     # How many articles each year and each topic has
     module Timeline

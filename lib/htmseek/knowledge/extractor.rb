@@ -3,7 +3,7 @@
 require_relative "rules"
 require_relative "pair"
 
-module Atlas
+module Htmseek
   module Knowledge
     # Turns one proposition into typed triples. For each pair of entities it
     # names, it reads the wording between their mentions (Rules), decides which

@@ -10,7 +10,7 @@ export const title = 'Memory';
 
 export async function mount(root, ctx) {
 if (!signedIn) {
-  root.append(h('div.empty', h('h2', 'Sign in to look after the memory'), h('p', 'This view changes what the atlas remembers and shows what was searched for.'), h('a.btn.primary', { href: '/session/new' }, 'Sign in')));
+  root.append(h('div.empty', h('h2', 'Sign in to look after the memory'), h('p', 'This view changes what HTMseek remembers and shows what was searched for.'), h('a.btn.primary', { href: '/session/new' }, 'Sign in')));
   return;
 }
   const lead = h('p', 'HTM has six robot teams that keep a memory tidy. Left alone they act at once. Here each one only proposes, and nothing changes until you apply it.');

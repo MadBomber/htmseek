@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Knowledge
     # Order rows and columns so filled cells gather into blocks: put each row
     # next to its heaviest column and each column next to its heaviest row

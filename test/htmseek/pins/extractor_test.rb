@@ -2,9 +2,9 @@
 
 require_relative "pins_helper"
 
-# Atlas::Knowledge::Extractor#read_pair, through #triples
+# Htmseek::Knowledge::Extractor#read_pair, through #triples
 class ExtractorPinTest < Minitest::Test
-  Extractor = Atlas::Knowledge::Extractor
+  Extractor = Htmseek::Knowledge::Extractor
   Triple    = Extractor::Triple
 
   # @param specs [Array(String, String)] surface and type, the entity's id being its position from 1

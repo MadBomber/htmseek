@@ -4,12 +4,12 @@ require_relative "pins_helper"
 require_relative "../crew_fakes"
 require "minitest/mock"
 
-# Atlas::Crew::Run#heard: what robot_lab's hooks report, in the page's words
+# Htmseek::Crew::Run#heard: what robot_lab's hooks report, in the page's words
 class RunHeardPinTest < Minitest::Test
   Event = Data.define(:role, :content, :tool_name)
 
   def heard(role, content = nil, tool: nil)
-    run = Atlas::Crew::Run.new("Why?", data: nil, library: nil, model: nil)
+    run = Htmseek::Crew::Run.new("Why?", data: nil, library: nil, model: nil)
     [].tap do |events|
       run.stub(:emit, ->(name, payload = {}) { events << [ name, payload ] }) { run.heard(:librarian, Event.new(role:, content:, tool_name: tool)) }
     end

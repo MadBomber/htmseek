@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Authors
     # What articles are about: what they name often and others seldom
     class Interests

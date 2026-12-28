@@ -2,7 +2,7 @@
 
 require_relative "pins_helper"
 
-# Atlas::Overview.question
+# Htmseek::Overview.question
 class OverviewQuestionPinTest < Minitest::Test
   include PinWorld
 
@@ -13,7 +13,7 @@ class OverviewQuestionPinTest < Minitest::Test
   end
 
   def ask(data, name: "sleep, apnea", articles: [ 1, 2, 3 ])
-    Atlas::Overview.question(Atlas::Dataset::Topic.new(id: 4, name:, article_ids: articles), data)
+    Htmseek::Overview.question(Htmseek::Dataset::Topic.new(id: 4, name:, article_ids: articles), data)
   end
 
   def disease = entity(1, "obesity")

@@ -3,7 +3,7 @@
 require "robot_lab"
 require_relative "chart"
 
-module Atlas
+module Htmseek
   module Crew
     # Someone pressed Stop
     class Stopped < StandardError; end

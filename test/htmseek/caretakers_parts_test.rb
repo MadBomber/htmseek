@@ -4,11 +4,11 @@ require_relative "test_helper"
 
 # What the caretakers are made of. None of it needs the database.
 class CaretakersPartsTest < Minitest::Test
-  Kinds     = Atlas::Caretakers::Kinds
-  Proposals = Atlas::Caretakers::Proposals
-  Board     = Atlas::Caretakers::Queue::Board
-  Found     = Atlas::Caretakers::Queue::Found
-  Decision  = Atlas::Caretakers::Rehearsal::Decision
+  Kinds     = Htmseek::Caretakers::Kinds
+  Proposals = Htmseek::Caretakers::Proposals
+  Board     = Htmseek::Caretakers::Queue::Board
+  Found     = Htmseek::Caretakers::Queue::Found
+  Decision  = Htmseek::Caretakers::Rehearsal::Decision
 
   # ── kinds of cases ──
 
@@ -41,7 +41,7 @@ class CaretakersPartsTest < Minitest::Test
 
   # ── what a decision is called ──
 
-  def account(action, arguments, result, sides) = Atlas::Caretakers::Words.describe(Decision.new(action:, tool: action.to_s, arguments:, result:), sides)
+  def account(action, arguments, result, sides) = Htmseek::Caretakers::Words.describe(Decision.new(action:, tool: action.to_s, arguments:, result:), sides)
   def side(id, kind = "entity") = { id:, kind:, name: "name #{id}", text: "text #{id}", facts: [ "Gene", "in 3 articles" ] }
 
   def test_a_side_is_called_by_its_name_or_by_what_it_says
@@ -61,7 +61,7 @@ class CaretakersPartsTest < Minitest::Test
   # ── the memories a decision names ──
 
   def test_what_an_action_keeps_and_retires
-    memories = Atlas::Caretakers::Bounds::MEMORIES
+    memories = Htmseek::Caretakers::Bounds::MEMORIES
 
     assert_equal [ [ 1 ], [ 2, 3 ] ], memories[:merge_nodes].call({ keep_id: "1", drop_ids: "2, 3" })
     assert_equal [ [], [ 0 ] ], memories[:supersede_node].call({})

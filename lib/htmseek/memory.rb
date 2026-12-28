@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   # The HTM instances the application uses. An instance has working memory,
   # which is not made for several threads, so each is used under a lock.
   module Memory
@@ -18,7 +18,7 @@ module Atlas
     # @return [Object] the block's value
     #
     # @example
-    #   Atlas::Memory.with { |htm| htm.recall('leukemia', strategy: :hybrid, raw: true) }
+    #   Htmseek::Memory.with { |htm| htm.recall('leukemia', strategy: :hybrid, raw: true) }
     def with(robot_name = READER, namespace: nil)
       key  = [ robot_name, namespace ]
       lock = @guard.synchronize { @locks[key] }

@@ -5,7 +5,7 @@ require_relative "dataset/keeping"
 require_relative "dataset/links"
 require_relative "dataset/index"
 
-module Atlas
+module Htmseek
   # Everything the views show, read once and kept: articles, propositions,
   # entities, tags and topics, linked by id. Nothing here changes the database.
   #
@@ -16,10 +16,10 @@ module Atlas
 
     attr_reader :graph, :read_at
 
-    # @param rows [Hash{Symbol => Array<Hash>}] see PubmedGraph.rows
+    # @param rows [Hash{Symbol => Array<Hash>}] see Graph.rows
     def initialize(rows)
       @read_at = Time.now
-      @graph   = PubmedGraph.build(rows).then { |graph| graph.merge(PubmedClusters.build(graph)) }.freeze
+      @graph   = Graph.build(rows).then { |graph| graph.merge(Clusters.build(graph)) }.freeze
       @index   = Index.build(rows, @graph)
     end
 

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Observatory
     # Who wrote the articles together. PubMed gives one person several names
     # ("L T Ptomey", "Lauren T Ptomey"). Two names are taken for one person when

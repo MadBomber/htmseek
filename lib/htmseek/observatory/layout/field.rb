@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Observatory
     module Layout
       # Where each article is on the plane, and how close any two are in meaning.

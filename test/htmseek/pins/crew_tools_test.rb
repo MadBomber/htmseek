@@ -7,7 +7,7 @@ require "minitest/mock"
 class CrewToolsPinTest < Minitest::Test
   include PinWorld
 
-  Tools = Atlas::Crew::Tools
+  Tools = Htmseek::Crew::Tools
 
   class Run
     attr_reader :collected, :plan, :data, :library, :asked, :charts

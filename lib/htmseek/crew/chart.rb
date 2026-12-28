@@ -4,7 +4,7 @@ require_relative "mentions"
 require_relative "timeline"
 require_relative "vega"
 
-module Atlas
+module Htmseek
   module Crew
     # Words that name everything, and no subject
     ALL = %w[all everything any disease drug chemical gene treatment topic journal pubmed entity heading year].freeze

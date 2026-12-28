@@ -14,13 +14,13 @@ async function answer(response) {
 
 const send = (url, method, body, signal) => fetch(url, {
   method, signal, headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': meta('csrf-token') ?? '' }, body: JSON.stringify(body ?? {})
-}).catch(error => { throw error.name === 'AbortError' ? error : new Error('The Atlas server does not answer. Is it still running?'); });
+}).catch(error => { throw error.name === 'AbortError' ? error : new Error('The HTMseek server does not answer. Is it still running?'); });
 
 /** GET JSON. With {keep: true} the answer is kept until refresh(). */
 export function get(url, { keep = false, signal } = {}) {
   if (keep && kept.has(url)) return kept.get(url);
   const asked = fetch(url, { signal })
-    .catch(error => { throw error.name === 'AbortError' ? error : new Error('The Atlas server does not answer. Is it still running?'); })
+    .catch(error => { throw error.name === 'AbortError' ? error : new Error('The HTMseek server does not answer. Is it still running?'); })
     .then(answer);
   if (keep) { kept.set(url, asked); asked.catch(() => kept.delete(url)); }
   return asked;

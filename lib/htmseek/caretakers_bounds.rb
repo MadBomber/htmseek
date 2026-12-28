@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Caretakers
     # What a decision may touch: the things of its case and nothing else.
     # HTM checks that for entities and profiles, but takes any memory and any
@@ -36,7 +36,7 @@ module Atlas
         keep_sources!(retired)
       end
 
-      # Memories that propositions were taken from. The Atlas shows a
+      # Memories that propositions were taken from. HTMseek shows a
       # proposition under its article, so with the article it would be gone too.
       #
       # @param ids [Array<Integer>]

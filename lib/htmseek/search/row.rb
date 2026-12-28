@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Search
     # One row of a recall, as the page needs it
     class Row

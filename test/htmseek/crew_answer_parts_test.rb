@@ -2,9 +2,9 @@
 
 require_relative "test_helper"
 
-# The parts Atlas::Crew takes an answer apart into, and the skeptic's table
+# The parts Htmseek::Crew takes an answer apart into, and the skeptic's table
 class CrewAnswerPartsTest < Minitest::Test
-  include Atlas::Crew
+  include Htmseek::Crew
 
   def pool
     @pool ||= Pool.new.tap do |all|

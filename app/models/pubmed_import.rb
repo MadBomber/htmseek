@@ -26,10 +26,10 @@ class PubmedImport
 
   # Whether LM Studio is there with the model that reads the articles
   #
-  # @raise [Atlas::Crew::Model::Unreachable]
+  # @raise [Htmseek::Crew::Model::Unreachable]
   def self.check_models!
     entity = HTM.config.entity
-    Atlas::Crew::Model.new(name: entity.model, provider: entity.provider.to_sym).check!(setting: "config/models.yml")
+    Htmseek::Crew::Model.new(name: entity.model, provider: entity.provider.to_sym).check!(setting: "config/models.yml")
   end
 
   attr_reader :article

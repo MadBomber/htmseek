@@ -1,8 +1,8 @@
-# PubMed Atlas
+# HTMseek
 
 ![Atlas, his body a chromosome, carries a globe of linked knowledge](images/logo.svg){ width="200" align=right }
 
-PubMed Atlas reads the articles that your PubMed searches find and draws a map of them. You give it one or more searches. It fetches the new articles by itself, works out what each one says and names, and shows how they hang together.
+HTMseek reads the articles that your PubMed searches find and draws a map of them. You give it one or more searches. It fetches the new articles by itself, works out what each one says and names, and shows how they hang together.
 
 ![The Overview: each pair of chromosomes is a topic](images/overview.webp)
 
@@ -23,12 +23,12 @@ New here? Take [the first tour](tour.md); it takes about ten minutes. To set up 
 
 ## Two things to know first
 
-**It knows only what is in it.** The atlas holds the abstracts that your searches found, not all of PubMed and not the full texts. Few articles about something means that your searches found few, not that few exist.
+**It knows only what is in it.** HTMseek holds the abstracts that your searches found, not all of PubMed and not the full texts. Few articles about something means that your searches found few, not that few exist.
 
 **Models did the reading.** Facts, names and answers come from language models that run on your own computer. They are mostly right and sometimes wrong. Everything leads back to its article, so check the source before you rely on a statement.
 
 !!! warning "Not medical advice"
-    The atlas helps you find and read research. It does not replace a professional's judgement.
+    HTMseek helps you find and read research. It does not replace a professional's judgement.
 
 ## Who may do what
 

@@ -130,7 +130,7 @@ class MemorySlice
 
     # One byte for each number: a tenth of the size, and cosines differ in the third place only
     def packed(sparse)
-      numbers = Atlas::Observatory::Layout.parse(sparse)
+      numbers = Htmseek::Observatory::Layout.parse(sparse)
       largest = numbers.map(&:abs).max
       MemoryFixture.pack(numbers.map { (it / largest * 127).round })
     end
@@ -143,7 +143,7 @@ class MemorySlice
         proof = base.rotate(at * 40).first(2)
         text  = "#{question}\n\n#{answer}"
         proof.first.merge("id" => nodes.last["id"] + at + 1, "content" => text, "content_hash" => Digest::SHA256.hexdigest(text), "token_count" => text.split.size,
-                          "namespace" => Atlas::NAMESPACE, "epistemic_status" => "inferred", "confidence" => 0.8, "time_source" => "recorded",
+                          "namespace" => Htmseek::NAMESPACE, "epistemic_status" => "inferred", "confidence" => 0.8, "time_source" => "recorded",
                           "occurred_at" => FIRST.iso8601, "deleted_at" => (FIRST.iso8601 if forgotten),
                           "metadata" => { "source" => "atlas_crew", "question" => question, "reasoning" => "Two statements were checked.", "page" => "20261226-1200#{10 + at}-abcdef",
                                           "memory_ids" => proof.map { it["id"] } })

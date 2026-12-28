@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Knowledge
     # What the entities look like as a network. Only typed relations and strong
     # "mentioned together" edges count as ties.

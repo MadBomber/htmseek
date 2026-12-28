@@ -2,7 +2,7 @@
 
 require_relative "overview/question"
 
-module Atlas
+module Htmseek
   # What the landing view says and draws, worked out from a Dataset.
   #
   # The karyogram borrows two ideas from the laboratory. Chromosomes are lined
@@ -19,7 +19,7 @@ module Atlas
 
     module_function
 
-    # @param data [Atlas::Dataset]
+    # @param data [Htmseek::Dataset]
     # @return [Hash] see the methods below for the parts
     def build(data)
       articles = data.articles
@@ -36,7 +36,7 @@ module Atlas
     # @return [Hash{Symbol => Integer}] how much there is of everything
     def counts(data) = %i[articles propositions entities tags].to_h { [ it, data.public_send(it).size ] }
 
-    # @param one [Atlas::Dataset::Article]
+    # @param one [Htmseek::Dataset::Article]
     def article(one)
       { id: one.id, title: one.title, date: one.date&.iso8601, journal: one.journal, topic: one.topic, entities: one.entity_ids.size }
     end
@@ -61,7 +61,7 @@ module Atlas
       pairs.sort_by { [ -(it[:found] | it[:mesh]).size, it[:name] ] }.first(limit)
     end
 
-    # @param tags [Array<Atlas::Dataset::Tag>, nil] the places of the heading that has the entity's name
+    # @param tags [Array<Htmseek::Dataset::Tag>, nil] the places of the heading that has the entity's name
     # @return [Hash, nil]
     def probe(entity, tags)
       { name: entity.name, entity: entity.id, found: entity.article_ids, mesh: tags.flat_map(&:article_ids).uniq } if tags
@@ -92,7 +92,7 @@ module Atlas
       [ since.fdiv(all), all ]
     end
 
-    # @return [Array<Atlas::Dataset::Article>]
+    # @return [Array<Htmseek::Dataset::Article>]
     def newest(articles, limit: NEWEST) = articles.select(&:date).max_by(limit) { [ it.date, it.id ] }
 
     # The entities in the most articles, by type; the type with most entities first
@@ -123,7 +123,7 @@ module Atlas
 
     # For the small graph: the closest texts of each article
     #
-    # @param graph [Hash] see PubmedGraph.build; its similar lines are in descending order of weight
+    # @param graph [Hash] see Graph.build; its similar lines are in descending order of weight
     # @return [Array<Array(Integer, Integer)>] ids of two articles
     def lines(graph, each: NEIGHBOURS)
       drawn = Hash.new(0)

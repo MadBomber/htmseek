@@ -20,7 +20,7 @@ class PubmedImportPartsTest < ActiveSupport::TestCase
     model = Object.new.tap { |one| one.define_singleton_method(:check!) { |setting:| asked = setting } }
     made  = ->(name:, provider:) { assert_equal [ config.entity.model, config.entity.provider.to_sym ], [ name, provider ] and model }
 
-    Atlas::Crew::Model.stub(:new, made) { PubmedImport.check_models! }
+    Htmseek::Crew::Model.stub(:new, made) { PubmedImport.check_models! }
     assert_equal "config/models.yml", asked
   end
 

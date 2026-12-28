@@ -3,7 +3,7 @@
 require_relative "text"
 require_relative "vega"
 
-module Atlas
+module Htmseek
   module Crew
     # Some years of a timeline: how many articles are about its subject, and how many there are
     Span = Data.define(:years, :number, :of) do

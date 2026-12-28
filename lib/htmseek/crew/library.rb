@@ -3,7 +3,7 @@
 require_relative "evidence"
 require_relative "mentions"
 
-module Atlas
+module Htmseek
   module Crew
     # What the librarians look things up in: HTM's searches and entities, the
     # counts of the dataset, and the answers that were kept. Everything comes

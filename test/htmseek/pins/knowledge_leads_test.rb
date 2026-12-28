@@ -2,7 +2,7 @@
 
 require_relative "pins_helper"
 
-# Atlas::Knowledge::Graph#rank_leads, through the leads of a built graph
+# Htmseek::Knowledge::Graph#rank_leads, through the leads of a built graph
 class KnowledgeLeadsPinTest < Minitest::Test
   Entity = Data.define(:id, :name, :type, :article_ids, :proposition_ids)
   Topic  = Data.define(:id, :article_ids)
@@ -18,7 +18,7 @@ class KnowledgeLeadsPinTest < Minitest::Test
   def graph(named, topics: (1..40).map { [ it ] })
     HTM::SequelConfig.establish_connection! unless HTM::SequelConfig.db
     entities = named.each_with_index.map { |(name, ids), i| Entity.new(id: i + 1, name:, type: "disease", article_ids: ids, proposition_ids: []) }
-    Atlas::Knowledge::Graph.build(World.new(entities:, articles: (1..40).to_a, topics: topics.each_with_index.map { |ids, i| Topic.new(id: i, article_ids: ids) }))
+    Htmseek::Knowledge::Graph.build(World.new(entities:, articles: (1..40).to_a, topics: topics.each_with_index.map { |ids, i| Topic.new(id: i, article_ids: ids) }))
   end
 
   # alpha and omega never meet; "rare" (4 articles) and "common" (6) each join them

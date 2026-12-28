@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Knowledge
     # The "mentioned together" relation: how much two entities appear in the
     # same articles beyond chance. Normalised pointwise mutual information (nPMI,

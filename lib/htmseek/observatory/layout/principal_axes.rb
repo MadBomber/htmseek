@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Observatory
     module Layout
       # The two main directions in which the embeddings differ (PCA), from the

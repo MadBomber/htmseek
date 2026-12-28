@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Observatory
     module Layout
       # What moves the points of the map in one round (the gradient of t-SNE).

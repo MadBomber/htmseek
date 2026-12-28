@@ -2,7 +2,7 @@
 
 require_relative "text"
 
-module Atlas
+module Htmseek
   module Crew
     # An answer to copy. What is not certain is said beside the sentence, since a
     # copy has no colours, and the references are the articles.

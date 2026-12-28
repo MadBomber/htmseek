@@ -1,4 +1,4 @@
-# What the Atlas's views ask for, as JSON. Reading is open to everybody; an
+# What HTMseek's views ask for, as JSON. Reading is open to everybody; an
 # action that is not listed in allow_unauthenticated_access needs a login.
 class Api::BaseController < ApplicationController
   LARGEST_BODY = 256.kilobytes
@@ -21,8 +21,8 @@ class Api::BaseController < ApplicationController
   before_action :refuse_impossible_numbers
 
   private
-    # @return [Atlas::Dataset]
-    def data = Atlas::Dataset.current
+    # @return [Htmseek::Dataset]
+    def data = Htmseek::Dataset.current
 
     # Either one value or the fields of an object: json(list), json(ready: true)
     def json(value = nil, status: 200, **fields) = render(json: JSON.generate([ value, fields ].compact.first), status:)

@@ -3,7 +3,7 @@
 require "robot_lab/durable"
 require_relative "text"
 
-module Atlas
+module Htmseek
   module Crew
     # An answer that was kept, found again for a later question. The crew wrote
     # it itself, so it proves nothing: it is shown beside the page, and only
@@ -14,7 +14,7 @@ module Atlas
     end
 
     # The answers someone chose to keep: HTM memories of status "inferred" in
-    # the Atlas's own namespace, read and written with robot_lab-durable's adapter.
+    # HTMseek's own namespace, read and written with robot_lab-durable's adapter.
     #
     # HTM links no memory to one in another namespace, so an answer names the
     # memories and articles it rests on in its metadata, and not as evidence.
@@ -50,7 +50,7 @@ module Atlas
           durable.recall(query: question, limit: 6, strategy: :hybrid).select { Text.shared(it.content, question) >= 0.5 }.first(2).map { earlier(it) }
         end
       rescue StandardError => e
-        HTM.logger.warn "Atlas: kept answers: #{e.class}: #{e.message}"
+        HTM.logger.warn "HTMseek: kept answers: #{e.class}: #{e.message}"
         []
       end
 

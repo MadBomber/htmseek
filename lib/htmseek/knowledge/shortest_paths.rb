@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Knowledge
     # The shortest paths from one node to all it can reach, and how much each
     # node carries of them: one pass of Brandes' betweenness (2001) on an

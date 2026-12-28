@@ -2,7 +2,7 @@
 
 require_relative "test_helper"
 
-class AtlasSearchTest < Minitest::Test
+class HtmseekSearchTest < Minitest::Test
   # Remembers what it was asked and gives the rows, or raises them
   class FakeHtm
     attr_reader :asked
@@ -15,11 +15,11 @@ class AtlasSearchTest < Minitest::Test
     end
   end
 
-  def data = @data ||= AtlasTestRows.dataset
+  def data = @data ||= HtmseekTestRows.dataset
 
   def search(rows = [], **given)
     @htm = FakeHtm.new(rows)
-    Atlas::Search.new({ "q" => "leukemia" }.merge(given.transform_keys(&:to_s)), data, memory: ->(_strategy, &block) { block.call(@htm) })
+    Htmseek::Search.new({ "q" => "leukemia" }.merge(given.transform_keys(&:to_s)), data, memory: ->(_strategy, &block) { block.call(@htm) })
   end
 
   def options(strategy = :hybrid, **given)
@@ -30,19 +30,19 @@ class AtlasSearchTest < Minitest::Test
   def row(id, **more) = { "id" => id, "explain" => { "searches" => {}, "rrf_score" => nil } }.merge(more.transform_keys(&:to_s))
 
   def test_a_question_is_needed
-    [ nil, "", "  " ].each { |q| assert_raises(Atlas::Search::Refused) { search(q:) } }
-    assert_raises(Atlas::Search::Refused) { search(q: "a" * 1001) }
+    [ nil, "", "  " ].each { |q| assert_raises(Htmseek::Search::Refused) { search(q:) } }
+    assert_raises(Htmseek::Search::Refused) { search(q: "a" * 1001) }
   end
 
   def test_what_htm_cannot_read_is_refused_before_anything_is_asked
     { timeframe: "flurb", status: "sure", min_confidence: "high", now: "soonish" }.each do |name, value|
-      assert_raises(Atlas::Search::Refused, name.to_s) { search(name => value) }
+      assert_raises(Htmseek::Search::Refused, name.to_s) { search(name => value) }
     end
     assert_empty @htm.asked
   end
 
   def test_a_name_that_is_not_text_is_refused
-    assert_raises(Atlas::Search::Refused) { search(entity: 5) }
+    assert_raises(Htmseek::Search::Refused) { search(entity: 5) }
   end
 
   def test_nothing_but_the_question_gives_no_filters
@@ -71,7 +71,7 @@ class AtlasSearchTest < Minitest::Test
   def test_one_branch_is_kept_by_reading_more_and_leaving_out_the_rest
     found = search([ row(2), row(1), row(11) ], branch: "diseases:neoplasms").column(:fulltext)[:found]
 
-    assert_equal Atlas::Search::WIDE, @htm.asked.last.last[:limit]
+    assert_equal Htmseek::Search::WIDE, @htm.asked.last.last[:limit]
     assert_equal [ 1, 11 ], found.map { it[:id] }
   end
 
@@ -118,19 +118,19 @@ class AtlasSearchTest < Minitest::Test
   end
 
   def test_the_branches_offered_are_those_in_use
-    branches = Atlas::Search.branches(data, least: 1)
+    branches = Htmseek::Search.branches(data, least: 1)
 
     assert_equal [ "diseases", "diseases:down-syndrome", "diseases:neoplasms" ], branches.map { it[:path] }
     assert_equal 2, branches.first[:articles]
-    assert_equal "Neoplasms", Atlas::Search.named(branches, ->(_) { { "diseases:down-syndrome" => { label: "Down Syndrome" } } }).last[:label]
+    assert_equal "Neoplasms", Htmseek::Search.named(branches, ->(_) { { "diseases:down-syndrome" => { label: "Down Syndrome" } } }).last[:label]
   end
 end
 
-class AtlasSearchRouteTest < Minitest::Test
-  include AtlasRequests
+class HtmseekSearchRouteTest < Minitest::Test
+  include HtmseekRequests
 
-  def setup = Atlas::Dataset.instance_variable_set(:@current, AtlasTestRows.dataset)
-  def teardown = Atlas::Dataset.instance_variable_set(:@current, nil)
+  def setup = Htmseek::Dataset.instance_variable_set(:@current, HtmseekTestRows.dataset)
+  def teardown = Htmseek::Dataset.instance_variable_set(:@current, nil)
 
   def test_a_bad_question_is_answered_with_what_is_wrong
     [ "{}", "[]", "nonsense", '{"q":"sleep","timeframe":"flurb"}' ].each do |body|

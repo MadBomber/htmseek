@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Observatory
     # Entities that articles name together, for a ring grouped by type
     module Ring

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Caretakers
     # The things of a case side by side. A side: { kind:, id:, name:, text:,
     # facts: [String], ... }. text is what the page compares word for word.

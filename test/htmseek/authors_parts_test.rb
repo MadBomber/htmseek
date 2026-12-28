@@ -4,7 +4,7 @@ require_relative "test_helper"
 
 # The small objects behind the search by author
 class AuthorsPartsTest < Minitest::Test
-  Authors = Atlas::Authors
+  Authors = Htmseek::Authors
   Person  = Authors::Person
   Found   = Authors::Found
 

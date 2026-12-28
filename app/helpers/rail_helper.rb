@@ -1,6 +1,6 @@
-# The rail on the left: the Atlas's views, then the feeds
+# The rail on the left: HTMseek's views, then the feeds
 module RailHelper
-  # Name and icon (SVG paths, 24 by 24) of each view of the Atlas
+  # Name and icon (SVG paths, 24 by 24) of each view of HTMseek
   VIEWS = {
     overview: [ "Overview", [ "M8 3c0 5 3 6 3 9s-3 4-3 9", "M16 3c0 5-3 6-3 9s3 4 3 9" ] ],
     graph: [ "Graph", [ "M6 6m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0", "M18 8m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0", "M10 18m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0", "M8.4 6.6l7.2 1", "M7 8.3l2.2 7.3", "M16.5 10l-4.8 6.200" ] ],

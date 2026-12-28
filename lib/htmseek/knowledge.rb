@@ -15,7 +15,7 @@ require_relative "knowledge/relations"
 require_relative "knowledge/rules"
 require_relative "knowledge/seriation"
 
-module Atlas
+module Htmseek
   # The knowledge graph: how the entities of the corpus relate, with evidence.
   #
   # Typed relations are read from the wording of each proposition by rules (see
@@ -43,8 +43,8 @@ module Atlas
 
     # The graph for a dataset, built once and kept.
     #
-    # @param dataset [Atlas::Dataset]
-    # @return [Atlas::Knowledge::Graph]
+    # @param dataset [Htmseek::Dataset]
+    # @return [Htmseek::Knowledge::Graph]
     def for(dataset)
       key = dataset.object_id
       @guard.synchronize do

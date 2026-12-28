@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Search
     # A request that cannot be searched for. Its message is for the page.
     class Refused < StandardError; end

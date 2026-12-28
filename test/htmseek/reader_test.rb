@@ -2,8 +2,8 @@
 
 require_relative "test_helper"
 
-class AtlasMentionsTest < Minitest::Test
-  def split(text, names) = Atlas::Mentions.split(text, names)
+class HtmseekMentionsTest < Minitest::Test
+  def split(text, names) = Htmseek::Mentions.split(text, names)
 
   def test_names_are_cut_out_of_the_text
     assert_equal [ [ "Cytarabine treats " ], [ "Leukemia", 1 ], [ "." ] ], split("Cytarabine treats Leukemia.", { "leukemia" => 1 })
@@ -40,7 +40,7 @@ class AtlasMentionsTest < Minitest::Test
   end
 end
 
-class AtlasReaderTest < Minitest::Test
+class HtmseekReaderTest < Minitest::Test
   # Stands in for the database
   Facts = Data.define(:near, :found, :known) do
     def initialize(near: {}, found: [], known: {}) = super
@@ -51,9 +51,9 @@ class AtlasReaderTest < Minitest::Test
     def terms(paths) = known.slice(*paths)
   end
 
-  def data = @data ||= AtlasTestRows.dataset
-  def tree(world) = Atlas::Reader::Tree.new(world, Facts.new)
-  def reader(world = data, **) = Atlas::Reader.new(world, facts: Facts.new(**))
+  def data = @data ||= HtmseekTestRows.dataset
+  def tree(world) = Htmseek::Reader::Tree.new(world, Facts.new)
+  def reader(world = data, **) = Htmseek::Reader.new(world, facts: Facts.new(**))
 
   def test_what_is_not_there_is_nil
     %i[article proposition entity tag topic].each { assert_nil reader.public_send(it, 999), it }
@@ -77,10 +77,10 @@ class AtlasReaderTest < Minitest::Test
   end
 
   def test_similar_articles_say_why
-    rows  = AtlasTestRows.rows
-    rows[:memories] << AtlasTestRows.article(3, "More on leukemia")
+    rows  = HtmseekTestRows.rows
+    rows[:memories] << HtmseekTestRows.article(3, "More on leukemia")
     rows[:mentions] << { node_id: 3, entity_id: 1 }
-    found = reader(AtlasTestRows.dataset(**rows), near: { 2 => 0.8, 3 => 0.7 }).article(1)[:similar]
+    found = reader(HtmseekTestRows.dataset(**rows), near: { 2 => 0.8, 3 => 0.7 }).article(1)[:similar]
 
     assert_equal [ 3, 2 ], found.map { it[:id] }, "both close in text and sharing an entity comes first"
     assert_equal [ "leukemia" ], found.first[:shared].map { it[:name] }
@@ -98,7 +98,7 @@ class AtlasReaderTest < Minitest::Test
   def test_similar_propositions_come_from_htms_links_in_either_direction
     links = [ { source_id: 21, target_id: 11, origin: "embedding_similarity", weight: 0.9 }, { source_id: 11, target_id: 12, origin: "embedding_similarity", weight: 0.75 },
              { source_id: 11, target_id: 21, origin: "embedding_similarity", weight: 0.9 }, { source_id: 11, target_id: 12, origin: "entity_cooccurrence", weight: 1.0 } ]
-    similar = reader(AtlasTestRows.dataset(relationships: links)).proposition(11)[:similar]
+    similar = reader(HtmseekTestRows.dataset(relationships: links)).proposition(11)[:similar]
 
     assert_equal [ [ 21, 0.9 ], [ 12, 0.75 ] ], similar.map { it.values_at(:id, :weight) }
   end
@@ -124,7 +124,7 @@ class AtlasReaderTest < Minitest::Test
 
   def test_only_the_nearest_used_tags_are_below
     tags  = %w[a:b a:b:c a:d:e].each_with_index.map { |name, i| { id: i + 1, name:, vocabulary_term_id: 1 } }
-    world = AtlasTestRows.dataset(tags:, taggings: [])
+    world = HtmseekTestRows.dataset(tags:, taggings: [])
 
     assert_equal %w[a:b a:d:e], tree(world).used_below("a").map(&:name).sort
     assert_equal %w[a:b:c], tree(world).used_below("a:b").map(&:name)
@@ -132,7 +132,7 @@ class AtlasReaderTest < Minitest::Test
   end
 
   def test_what_sets_articles_apart_is_what_the_others_lack
-    here = Atlas::Reader::Contrast.new(data.articles).distinctive([ data.article(1) ], :tag_ids)
+    here = Htmseek::Reader::Contrast.new(data.articles).distinctive([ data.article(1) ], :tag_ids)
 
     assert_equal [ 1 ], here.map(&:first), "the tag both articles have says nothing"
     assert_equal({ here: 1, there: 0, here_of: 1, there_of: 1 }, here.first.last)
@@ -140,14 +140,14 @@ class AtlasReaderTest < Minitest::Test
 end
 
 # The endpoints, on rows made here
-class AtlasReaderRouteTest < Minitest::Test
-  include AtlasRequests
+class HtmseekReaderRouteTest < Minitest::Test
+  include HtmseekRequests
 
   def setup
-    Atlas::Dataset.instance_variable_set(:@current, AtlasTestRows.dataset)
+    Htmseek::Dataset.instance_variable_set(:@current, HtmseekTestRows.dataset)
   end
 
-  def teardown = Atlas::Dataset.instance_variable_set(:@current, nil)
+  def teardown = Htmseek::Dataset.instance_variable_set(:@current, nil)
 
   def test_something_that_is_not_there
     %w[/api/articles/999 /api/topics/x /api/entities/-1].each do |path|

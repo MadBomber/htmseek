@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Reader
     # What sets some articles apart from the others
     class Contrast

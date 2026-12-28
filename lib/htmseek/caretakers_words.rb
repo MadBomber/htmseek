@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Caretakers
     # What the teams and their decisions are called in plain English
     module Words

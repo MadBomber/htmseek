@@ -2,7 +2,7 @@
 
 All that was read is kept in a memory called HTM. Models make small mistakes: two tags for one idea, one disease under two names. This view helps you find and mend them. It needs an [account](accounts.md).
 
-You don't have to do anything here. The atlas works without it; tidying makes it better.
+You don't have to do anything here. HTMseek works without it; tidying makes it better.
 
 ## Caretakers
 

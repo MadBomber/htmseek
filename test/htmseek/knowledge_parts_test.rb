@@ -2,9 +2,9 @@
 
 require_relative "test_helper"
 
-# What Atlas::Knowledge::Graph is put together from, each part on its own
-class AtlasKnowledgePartsTest < Minitest::Test
-  include Atlas::Knowledge
+# What Htmseek::Knowledge::Graph is put together from, each part on its own
+class HtmseekKnowledgePartsTest < Minitest::Test
+  include Htmseek::Knowledge
 
   Entity      = Data.define(:id, :name, :type, :article_ids)
   Proposition = Data.define(:id, :text, :article_id, :entity_ids)

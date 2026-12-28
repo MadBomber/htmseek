@@ -3,13 +3,13 @@
 require_relative "test_helper"
 require "minitest/mock"
 
-class AtlasObservatoryTest < Minitest::Test
-  Charts  = Atlas::Observatory
+class HtmseekObservatoryTest < Minitest::Test
+  Charts  = Htmseek::Observatory
   Article = Data.define(:id, :date, :title, :authors)
 
-  def charts(**) = Charts.new(@data ||= AtlasTestRows.dataset, **)
+  def charts(**) = Charts.new(@data ||= HtmseekTestRows.dataset, **)
 
-  def field(data = AtlasTestRows.dataset)
+  def field(data = HtmseekTestRows.dataset)
     Charts::Layout.field(data.articles.to_h { [ it.id, it.id == 1 ? [ 1.0, 0.0 ] : [ 0.6, 0.8 ] ] })
   end
 
@@ -76,7 +76,7 @@ class AtlasObservatoryTest < Minitest::Test
 
   # ── headings ──
   def test_an_article_counts_once_in_a_branch
-    tag  = ->(id, name) { Atlas::Dataset::Tag.new(id:, name:, mesh: true, article_ids: []) }
+    tag  = ->(id, name) { Htmseek::Dataset::Tag.new(id:, name:, mesh: true, article_ids: []) }
     tree = Charts::Headings.tree(tag.(1, "a:b:c") => [ 1, 2 ], tag.(2, "a:b:d") => [ 2, 3 ], tag.(3, "a:b") => [ 4 ], tag.(4, "e") => [ 1 ])
                            .to_h { [ it[:id], it ] }
 
@@ -184,11 +184,11 @@ class AtlasObservatoryTest < Minitest::Test
   end
 end
 
-class AtlasObservatoryRouteTest < Minitest::Test
-  include AtlasRequests
+class HtmseekObservatoryRouteTest < Minitest::Test
+  include HtmseekRequests
 
   def test_the_charts_take_the_filters
-    Atlas::Dataset.stub(:current, AtlasTestRows.dataset) do
+    Htmseek::Dataset.stub(:current, HtmseekTestRows.dataset) do
       get "/api/observatory/charts", from: "2022", topic: "", type: "" # an empty choice is none
       body = JSON.parse(last_response.body)
 

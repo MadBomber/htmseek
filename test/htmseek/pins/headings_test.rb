@@ -2,11 +2,11 @@
 
 require_relative "pins_helper"
 
-# Atlas::Observatory::Headings.tree and .place
+# Htmseek::Observatory::Headings.tree and .place
 class HeadingsPinTest < Minitest::Test
-  Headings = Atlas::Observatory::Headings
+  Headings = Htmseek::Observatory::Headings
 
-  def tag(id, name) = Atlas::Dataset::Tag.new(id:, name:, mesh: true, article_ids: [])
+  def tag(id, name) = Htmseek::Dataset::Tag.new(id:, name:, mesh: true, article_ids: [])
 
   def node(id, up, name, depth, tag, articles, children, from, to) = { id:, up:, name:, depth:, tag:, articles:, children:, from:, to: }
 

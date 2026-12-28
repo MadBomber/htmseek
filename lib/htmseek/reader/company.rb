@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Reader
     # The entities that propositions name, and what they are named with
     class Company

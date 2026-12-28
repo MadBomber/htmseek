@@ -2,7 +2,7 @@
 
 require_relative "text"
 
-module Atlas
+module Htmseek
   module Crew
     # What the skeptic wrote about one claim, read by a program. The skeptic
     # takes the claim apart and copies, for each part, the words of the source

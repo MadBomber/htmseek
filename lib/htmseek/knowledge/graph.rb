@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Knowledge
     # The built graph and the questions the view asks of it. Everything is kept
     # as plain arrays and hashes of ids, ready to turn into JSON in the route.
@@ -8,7 +8,7 @@ module Atlas
       # What a graph is made of. readings: Array<Reading>; relations: see
       # Relations.of; cooccurrence: Array<Cooccurrence::Edge>, strongest first
       Parts = Data.define(:corpus, :readings, :relations, :cooccurrence) do
-        # @param dataset [Atlas::Dataset]
+        # @param dataset [Htmseek::Dataset]
         # @return [Parts]
         def self.of(dataset)
           corpus   = Corpus.new(dataset)
@@ -27,7 +27,7 @@ module Atlas
       # @return [Array<Hash>] see Leads
       attr_reader :leads
 
-      # @param dataset [Atlas::Dataset]
+      # @param dataset [Htmseek::Dataset]
       # @return [Graph]
       def self.build(dataset) = new(Parts.of(dataset))
 

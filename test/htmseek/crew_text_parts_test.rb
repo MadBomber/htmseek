@@ -2,11 +2,11 @@
 
 require_relative "pins/pins_helper"
 
-# The small methods of Atlas::Crew that read text, evidence and entities
+# The small methods of Htmseek::Crew that read text, evidence and entities
 class CrewTextPartsTest < Minitest::Test
   include PinWorld
 
-  Crew    = Atlas::Crew
+  Crew    = Htmseek::Crew
   Text    = Crew::Text
   Numbers = Crew::Numbers
 

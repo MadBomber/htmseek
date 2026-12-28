@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   # HTM opens its database when it is first needed, without a lock. Two
   # threads that need it at the same moment would open two, and HTM's models
   # could then use another one than HTM.db: what they write would be outside

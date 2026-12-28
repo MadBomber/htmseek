@@ -2,9 +2,9 @@
 
 require_relative "pins_helper"
 
-# What Atlas::Crew::RunLog makes of its entries
+# What Htmseek::Crew::RunLog makes of its entries
 class RunLogPinTest < Minitest::Test
-  RunLog = Atlas::Crew::RunLog
+  RunLog = Htmseek::Crew::RunLog
 
   def event(**) = { robot_name: "writer", tool_name: "t", input: '{"a":1}', output: nil, duration_ms: 1.6, error_message: nil, ** }
 

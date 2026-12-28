@@ -2,9 +2,9 @@
 
 require_relative "pins_helper"
 
-# Atlas::Knowledge::Analysis.accumulate: one pass of Brandes from one node
+# Htmseek::Knowledge::Analysis.accumulate: one pass of Brandes from one node
 class AnalysisPinTest < Minitest::Test
-  Analysis = Atlas::Knowledge::Analysis
+  Analysis = Htmseek::Knowledge::Analysis
 
   def passed(source, adjacency, score = adjacency.keys.to_h { [ it, 0.0 ] })
     Analysis.accumulate(source, adjacency, score)

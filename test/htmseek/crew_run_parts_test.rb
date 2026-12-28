@@ -4,11 +4,11 @@ require_relative "test_helper"
 require_relative "crew_fakes"
 require "minitest/mock"
 
-# The parts Atlas::Crew::Run is made of, and those of the skeptic
+# The parts Htmseek::Crew::Run is made of, and those of the skeptic
 class CrewRunPartsTest < Minitest::Test
-  include Atlas::Crew
+  include Htmseek::Crew
 
-  def data = @data ||= AtlasTestRows.dataset
+  def data = @data ||= HtmseekTestRows.dataset
 
   def brief(question = "Which of these help?", **) = Brief.new(question:, data:, library: nil, model: nil, **)
 
@@ -308,9 +308,9 @@ class CrewRunPartsTest < Minitest::Test
   end
 end
 
-# The rest of what Atlas::Crew does in parts: its door, the log, the model and the pages
+# The rest of what Htmseek::Crew does in parts: its door, the log, the model and the pages
 class CrewDoorPartsTest < Minitest::Test
-  Crew = Atlas::Crew
+  Crew = Htmseek::Crew
 
   def test_a_question_is_trimmed_before_it_is_asked
     assert_equal "a b", Crew.askable("  a   b\n")

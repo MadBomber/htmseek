@@ -4,7 +4,7 @@ require_relative "members"
 require_relative "skeptic"
 require_relative "run_log"
 
-module Atlas
+module Htmseek
   module Crew
     # The way of a question through the crew, from the first robot to how it ended
     class Course
@@ -36,7 +36,7 @@ module Atlas
       rescue Model::Unreachable => e
         offline(e.message)
       rescue StandardError => e
-        HTM.logger.error "Atlas crew: #{e.class}: #{e.message}\n#{e.backtrace.first(8).join("\n")}"
+        HTM.logger.error "HTMseek crew: #{e.class}: #{e.message}\n#{e.backtrace.first(8).join("\n")}"
         offline("The crew came to a halt: #{e.message}")
       end
 
@@ -70,7 +70,7 @@ module Atlas
       def search_words
         @run.collect(@run.library.search_words(@run.question))
       rescue StandardError => e
-        HTM.logger.error "Atlas crew: #{e.class}: #{e.message}"
+        HTM.logger.error "HTMseek crew: #{e.class}: #{e.message}"
       end
 
       def unchecked(error) = "The skeptic could not finish. What it did not check is marked. #{explain(error)}"

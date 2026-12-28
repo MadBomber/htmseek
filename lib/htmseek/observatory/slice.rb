@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Observatory
     # What the filters are set to; nil leaves one out.
     # from, to: years; topic: id; type: of an entity

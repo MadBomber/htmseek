@@ -3,7 +3,7 @@
 require "monitor"
 require_relative "tools"
 
-module Atlas
+module Htmseek
   module Crew
     # All that happened in a run, in order. Who follows it later gets it from the start.
     #

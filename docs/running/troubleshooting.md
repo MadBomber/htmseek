@@ -6,7 +6,7 @@
 :   The jobs aren't running. Start everything with `bin/dev`, or only the jobs with `bin/jobs`.
 
 **"The models do not answer"**
-:   The page names the reason. Start the server in LM Studio (`lms server start`) and check that the model it names is there. The atlas tries again every five minutes by itself.
+:   The page names the reason. Start the server in LM Studio (`lms server start`) and check that the model it names is there. HTMseek tries again every five minutes by itself.
 
 **Articles wait, and nothing happens**
 :   Is the feed paused? Waiting articles of a paused feed are left alone. Otherwise the next one starts within a minute.
@@ -22,7 +22,7 @@
 
 ## In the views
 
-**"The atlas is empty"**
+**"HTMseek is empty"**
 :   No article has been read yet. Add a feed and wait a minute or two.
 
 **New articles don't show**
@@ -46,15 +46,15 @@
 :   The crew takes one at a time. Try again in a minute or two.
 
 **No answer in memory**
-:   The atlas has nothing on it. Try other words, or look with [Search](../using/search.md).
+:   HTMseek has nothing on it. Try other words, or look with [Search](../using/search.md).
 
 ## On the command line
 
 **A database name "does not match expected"**
-:   HTM wants `<service>_<environment>`, the service being `pubmed_atlas` unless `ATLAS_SERVICE_NAME` names another. Name it so in `ATLAS_DATABASE_URL`.
+:   HTM wants `<service>_<environment>`, the service being `htmseek` unless `HTMSEEK_SERVICE_NAME` names another. Name it so in `HTMSEEK_DATABASE_URL`.
 
 **"server does not support SSL, but SSL was required"**
-:   Add `?sslmode=prefer` to `ATLAS_DATABASE_URL`.
+:   Add `?sslmode=prefer` to `HTMSEEK_DATABASE_URL`.
 
 **The copy of a database is refused: "being accessed by other users"**
 :   Close everything that is connected to the original.

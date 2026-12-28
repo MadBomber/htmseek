@@ -2,7 +2,7 @@
 
 require_relative "rules"
 
-module Atlas
+module Htmseek
   module Knowledge
     # Where an entity is named in a proposition, and what type it is.
     # at: character offset

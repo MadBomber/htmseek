@@ -2,12 +2,12 @@
 
 require_relative "pins/pins_helper"
 
-# The steps of Atlas::Overview, each on its own
-class AtlasOverviewPartsTest < Minitest::Test
+# The steps of Htmseek::Overview, each on its own
+class HtmseekOverviewPartsTest < Minitest::Test
   include PinWorld
 
-  Overview = Atlas::Overview
-  Topic    = Atlas::Dataset::Topic
+  Overview = Htmseek::Overview
+  Topic    = Htmseek::Dataset::Topic
 
   # Two articles about sleep apnea and exercise; placebo and donepezil were given
   def data

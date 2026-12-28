@@ -3,7 +3,7 @@
 require_relative "check"
 require_relative "citations"
 
-module Atlas
+module Htmseek
   module Crew
     # A claim before the skeptic, with all it is held against
     #

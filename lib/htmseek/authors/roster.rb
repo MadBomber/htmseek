@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Authors
     # spellings: every form of the name. places: article id => affiliations given there
     Person = Data.define(:name, :spellings, :article_ids, :places) do

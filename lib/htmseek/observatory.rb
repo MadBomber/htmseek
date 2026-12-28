@@ -12,7 +12,7 @@ require_relative "observatory/ring"
 require_relative "observatory/tables"
 require_relative "observatory/timeline"
 
-module Atlas
+module Htmseek
   # The numbers behind the charts of the Observatory view. All of them are about
   # one slice of the articles: those of some years, of one topic, and that name
   # an entity of one type. A row of every chart says which articles it counts,

@@ -13,15 +13,15 @@ class ScriptedRobot
   end
 
   def run(_brief, **)
-    tools = Atlas::Caretakers.tools(@team).to_h { [ it.name.split("--").last, it ] }
+    tools = Htmseek::Caretakers.tools(@team).to_h { [ it.name.split("--").last, it ] }
     @calls.each { |name, arguments| @answers << tools.fetch(name).call(**arguments) }
   end
 end
 
 # The list of cases, with the cases a test puts there
-class HandmadeQueue < Atlas::Caretakers::Queue
+class HandmadeQueue < Htmseek::Caretakers::Queue
   def initialize(slug, *cases)
-    super(HTM::Robots.team_classes.transform_values { it.new(settings: Atlas::Caretakers.settings) })
+    super(HTM::Robots.team_classes.transform_values { it.new(settings: Htmseek::Caretakers.settings) })
     @found[slug] = Found.none("ready").with(cases: cases.to_h { [ self.class.key(slug, it), it ] })
   end
 
@@ -31,8 +31,8 @@ end
 # The caretakers on a real database. Everything, the proposals that are
 # applied included, happens in a transaction that is rolled back, in a
 # namespace of its own.
-class AtlasCaretakersTest < Minitest::Test
-  NAMESPACE = "atlas-test"
+class HtmseekCaretakersTest < Minitest::Test
+  NAMESPACE = "htmseek-test"
 
   def around
     HTM::SequelConfig.establish_connection! unless HTM::SequelConfig.db
@@ -46,8 +46,8 @@ class AtlasCaretakersTest < Minitest::Test
   # What is read in here is of this namespace and of rows that are rolled back:
   # no later test may be given it
   def forget_what_was_read
-    Atlas::Dataset.settle
-    Atlas::Dataset.instance_variable_set(:@current, nil)
+    Htmseek::Dataset.settle
+    Htmseek::Dataset.instance_variable_set(:@current, nil)
   end
 
   def with_world = around { make_world; yield }
@@ -67,9 +67,9 @@ class AtlasCaretakersTest < Minitest::Test
 
   def proposals(slug, kase, *calls)
     @queue = HandmadeQueue.new(slug, kase)
-    dataset = AtlasTestRows.dataset
+    dataset = HtmseekTestRows.dataset
     @robots = []
-    Atlas::Caretakers::Proposals.new(queue: @queue, settings: Atlas::Caretakers.settings, dataset: -> { dataset },
+    Htmseek::Caretakers::Proposals.new(queue: @queue, settings: Htmseek::Caretakers.settings, dataset: -> { dataset },
                                      robots: ->(team, **, &_tell) { ScriptedRobot.new(team, calls).tap { @robots << it } })
   end
 
@@ -134,7 +134,7 @@ class AtlasCaretakersTest < Minitest::Test
       refute_nil HTM.db[:tags].where(id: @tags.first).get(:deleted_at)
       assert_equal 0, @queue.status["tag_curator"][:waiting]
       assert_equal [ "applied" ], all.list("applied").map { it[:state] }
-      assert_raises(Atlas::Caretakers::Proposals::Gone) { all.apply(proposal[:id]) }
+      assert_raises(Htmseek::Caretakers::Proposals::Gone) { all.apply(proposal[:id]) }
     end
   end
 
@@ -192,7 +192,7 @@ class AtlasCaretakersTest < Minitest::Test
       proposal = ask(all, "consolidator")
       HTM.db[:nodes].where(id: @memory[1]).update(content: "Something else.")
 
-      assert_raises(Atlas::Caretakers::Proposals::Gone) { all.apply(proposal[:id]) }
+      assert_raises(Htmseek::Caretakers::Proposals::Gone) { all.apply(proposal[:id]) }
       assert_nil HTM.db[:nodes].where(id: @memory[1]).get(:deleted_at)
     end
   end
@@ -238,8 +238,8 @@ class AtlasCaretakersTest < Minitest::Test
     with_world do
       beyond.each do |slug, kase, action, arguments|
         before   = quick_fingerprint
-        decision = Atlas::Caretakers::Rehearsal::Decision.new(action:, tool: action.to_s, arguments:, result: {})
-        team     = HTM::Robots.team_class(slug).new(settings: Atlas::Caretakers.settings).extend(Atlas::Caretakers::Rehearsal::Doing)
+        decision = Htmseek::Caretakers::Rehearsal::Decision.new(action:, tool: action.to_s, arguments:, result: {})
+        team     = HTM::Robots.team_class(slug).new(settings: Htmseek::Caretakers.settings).extend(Htmseek::Caretakers::Rehearsal::Doing)
 
         assert_match(/not part of this case/, assert_raises(ArgumentError) { team.carry_out(kase, decision) }.message)
         assert_equal before, quick_fingerprint
@@ -249,18 +249,18 @@ class AtlasCaretakersTest < Minitest::Test
 
   def test_an_article_that_changed_in_the_database_is_noticed_though_the_page_has_the_old_one
     with_world do
-      rows    = AtlasTestRows.rows(memories: [ AtlasTestRows.article(@memory[0], "Exercise", occurred_at: Time.now), AtlasTestRows.article(@memory[1], "Balance", occurred_at: Time.now) ],
+      rows    = HtmseekTestRows.rows(memories: [ HtmseekTestRows.article(@memory[0], "Exercise", occurred_at: Time.now), HtmseekTestRows.article(@memory[1], "Balance", occurred_at: Time.now) ],
                                    entities: [], aliases: [], tags: [], links: [], mentions: [], taggings: [], relationships: [], robot_nodes: [])
-      dataset = Atlas::Dataset.new(rows)
+      dataset = Htmseek::Dataset.new(rows)
       queue   = HandmadeQueue.new("consolidator", pair)
-      all     = Atlas::Caretakers::Proposals.new(queue:, settings: Atlas::Caretakers.settings, dataset: -> { dataset },
+      all     = Htmseek::Caretakers::Proposals.new(queue:, settings: Htmseek::Caretakers.settings, dataset: -> { dataset },
                                                  robots: ->(team, **, &_) { ScriptedRobot.new(team, [ [ "merge_nodes", { keep_id: @memory[0], drop_ids: @memory[1].to_s } ] ]) })
       proposal = all.ask("consolidator", queue.key("consolidator")) { |_name, _payload| nil }
 
       assert_equal(%w[article article], proposal[:sides].map { it[:kind] })
       HTM.db[:nodes].where(id: @memory[0]).update(content: "Balance is not improved.", content_hash: "n" * 64)
 
-      assert_raises(Atlas::Caretakers::Proposals::Gone) { all.apply(proposal[:id]) }
+      assert_raises(Htmseek::Caretakers::Proposals::Gone) { all.apply(proposal[:id]) }
       assert_nil HTM.db[:nodes].where(id: @memory[1]).get(:deleted_at)
     end
   end
@@ -270,7 +270,7 @@ class AtlasCaretakersTest < Minitest::Test
       child = insert(:nodes, content: "Drawn from it.", content_hash: "c" * 64, epistemic_status: "extracted")
       HTM.db[:node_links].insert(from_node_id: child, to_node_id: @memory[1], kind: "derived_from", process: "proposition_job")
 
-      assert_equal Set[@memory[1]], Atlas::Caretakers::Bounds.sources(@memory)
+      assert_equal Set[@memory[1]], Htmseek::Caretakers::Bounds.sources(@memory)
       all = proposals("consolidator", pair, [ "merge_nodes", { keep_id: @memory[0], drop_ids: @memory[1].to_s } ], [ "merge_nodes", { keep_id: @memory[1], drop_ids: @memory[0].to_s } ])
 
       assert_equal @memory[1], ask(all, "consolidator")[:arguments][:keep_id]
@@ -307,7 +307,7 @@ class AtlasCaretakersTest < Minitest::Test
 
       assert_nil gone.call
       assert_equal 1, HTM.db[:node_tags].where(node_id: @memory[0], deleted_at: nil).count
-      assert_raises(Atlas::Caretakers::Proposals::Gone) { all.undo(proposal[:id]) }
+      assert_raises(Htmseek::Caretakers::Proposals::Gone) { all.undo(proposal[:id]) }
     end
   end
 
@@ -340,24 +340,24 @@ class AtlasCaretakersTest < Minitest::Test
   def test_health_counts_the_articles_namespace_only
     with_world do
       before = health_counts
-      HTM.db[:tags].insert(namespace: Atlas::NAMESPACE, name: "atlas:test:one")
-      HTM.db[:entities].insert(namespace: Atlas::NAMESPACE, name: "elsewhere", entity_type: "disease")
-      HTM.db[:recall_logs].insert(namespace: Atlas::NAMESPACE, query: "elsewhere", strategy: "vector")
+      HTM.db[:tags].insert(namespace: Htmseek::NAMESPACE, name: "htmseek:test:one")
+      HTM.db[:entities].insert(namespace: Htmseek::NAMESPACE, name: "elsewhere", entity_type: "disease")
+      HTM.db[:recall_logs].insert(namespace: Htmseek::NAMESPACE, query: "elsewhere", strategy: "vector")
 
       assert_equal before, health_counts
-      HTM.db[:tags].insert(namespace: HTM.config.namespace, name: "atlas:test:one")
+      HTM.db[:tags].insert(namespace: HTM.config.namespace, name: "htmseek:test:one")
 
       assert_equal before.first + 1, health_counts.first
     end
   end
 
-  def health_counts = [ Atlas::Health::Numbers.new.vocabulary[:own], Atlas::Health::Life.timeline.to_json ]
+  def health_counts = [ Htmseek::Health::Numbers.new.vocabulary[:own], Htmseek::Health::Life.timeline.to_json ]
 
   # As Apply and Undo answer: the helper forgets what the searches keep
   def test_after_a_change_every_instance_searches_again
     with_world do
-      stand_in(Atlas::Memory, :@instances, {}) do
-        look = -> { %w[one two].map { |name| Atlas::Memory.with("Test #{name}", namespace: NAMESPACE) { |htm| htm.recall("balance", strategy: :fulltext, raw: true).map { it["id"] } } } }
+      stand_in(Htmseek::Memory, :@instances, {}) do
+        look = -> { %w[one two].map { |name| Htmseek::Memory.with("Test #{name}", namespace: NAMESPACE) { |htm| htm.recall("balance", strategy: :fulltext, raw: true).map { it["id"] } } } }
 
         assert(look.call.all? { it.include?(@memory[0]) })
         HTM.db[:nodes].where(id: @memory[0]).update(deleted_at: Time.now)
@@ -380,21 +380,21 @@ class AtlasCaretakersTest < Minitest::Test
 
   def test_notes_are_forgotten_and_restored_in_their_own_namespace_only
     with_world do
-      note = HTM.db[:nodes].insert(namespace: Atlas::NAMESPACE, content: "A note", content_hash: "x" * 64, epistemic_status: "inferred")
+      note = HTM.db[:nodes].insert(namespace: Htmseek::NAMESPACE, content: "A note", content_hash: "x" * 64, epistemic_status: "inferred")
       gone = -> { !HTM.db[:nodes].where(id: note).get(:deleted_at).nil? }
-      Atlas::Health::Notes.forget(note)
+      Htmseek::Health::Notes.forget(note)
 
       assert gone.call
-      Atlas::Health::Notes.restore(note)
+      Htmseek::Health::Notes.restore(note)
 
       refute gone.call
-      assert_raises(HTM::NotFoundError) { Atlas::Health::Notes.forget(@memory.first) }
+      assert_raises(HTM::NotFoundError) { Htmseek::Health::Notes.forget(@memory.first) }
     end
   end
 end
 
-class AtlasCaretakersQueueTest < Minitest::Test
-  Queue = Atlas::Caretakers::Queue
+class HtmseekCaretakersQueueTest < Minitest::Test
+  Queue = Htmseek::Caretakers::Queue
 
   # Finds what it is given; cases with need: false need no robot
   Finder = Struct.new(:slug, :rows) do
@@ -447,8 +447,8 @@ class AtlasCaretakersQueueTest < Minitest::Test
   end
 end
 
-class AtlasHealthTest < Minitest::Test
-  Health = Atlas::Health
+class HtmseekHealthTest < Minitest::Test
+  Health = Htmseek::Health
 
   def numbers(**changes)
     { hygiene: { scanned: 10, noise: 0, secrets: 0 }, identifiers: { entities: 8, known: 0, could: 3, records: 100 }, authorities: { "hgnc" => 100 },
@@ -491,14 +491,14 @@ class AtlasHealthTest < Minitest::Test
   def test_a_note_names_what_it_rests_on_and_not_its_question_twice
     row  = { id: 9, content: "Why?\n\nBecause.", metadata: { "question" => "Why?", "memory_ids" => [ 11 ], "article_ids" => [ 1, 999 ] }, epistemic_status: "inferred",
              confidence: 0.7, created_at: Time.now, deleted_at: nil }
-    note = Health::Notes.note(row, [], AtlasTestRows.dataset)
+    note = Health::Notes.note(row, [], HtmseekTestRows.dataset)
 
     assert_equal [ "Because.", "inferred", false ], note.values_at(:text, :status, :forgotten)
     assert_equal([ [ "proposition", 11 ], [ "article", 1 ] ], note[:evidence].map { it.values_at(:kind, :id) })
   end
 end
 
-class AtlasShareTest < Minitest::Test
+class HtmseekShareTest < Minitest::Test
   HEALTH = File.expand_path("../../public/js/memory/health.js", __dir__)
 
   def test_all_means_all
@@ -509,11 +509,11 @@ class AtlasShareTest < Minitest::Test
   end
 
   def test_the_findings_do_not_round_up_to_all_either
-    assert_equal [ "99%", "100%", "50%" ], [ [ 3923, 3924 ], [ 3924, 3924 ], [ 1, 2 ] ].map { Atlas::Health::Findings.share(*it) }
+    assert_equal [ "99%", "100%", "50%" ], [ [ 3923, 3924 ], [ 3924, 3924 ], [ 1, 2 ] ].map { Htmseek::Health::Findings.share(*it) }
   end
 end
 
-class AtlasWordDiffTest < Minitest::Test
+class HtmseekWordDiffTest < Minitest::Test
   DIFF = File.expand_path("../../public/js/memory/diff.js", __dir__)
 
   def diff(one, two)

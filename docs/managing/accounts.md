@@ -1,6 +1,6 @@
 # Accounts
 
-Looking around needs no account. An account is for people who look after the atlas.
+Looking around needs no account. An account is for people who look after HTMseek.
 
 | | Without | With an account |
 |---|---|---|
@@ -19,10 +19,10 @@ All accounts may do the same; there are no roles.
 
 ## Making an account
 
-Accounts are made on the computer that runs the atlas:
+Accounts are made on the computer that runs HTMseek:
 
 ```bash
-bin/rails atlas:account EMAIL=you@example.org
+bin/rails htmseek:account EMAIL=you@example.org
 ```
 
 It asks for a password of at least ten characters.

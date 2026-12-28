@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Reader
     # A thing in a few words, for the lists in the drawer
     module Briefs

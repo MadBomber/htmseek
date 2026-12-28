@@ -4,7 +4,7 @@ require "did_you_mean"
 require_relative "observatory/people"
 %w[found interests portrait roster].each { require_relative "authors/#{it}" }
 
-module Atlas
+module Htmseek
   # Finds articles by who wrote them or where the authors work, and says what
   # those articles are about. It works on names alone, without HTM or a model.
   #

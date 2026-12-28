@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Observatory
     # What the newer half of the articles names more or less often than the older
     # half. Halves, and not years, so that both have as many articles.

@@ -7,7 +7,7 @@ require_relative "layout/forces"
 require_relative "layout/descent"
 require_relative "layout/chains"
 
-module Atlas
+module Htmseek
   class Observatory
     # Puts articles on a plane by what they say: those with close embeddings end
     # up close. It starts from the two directions in which the embeddings differ

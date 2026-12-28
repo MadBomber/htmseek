@@ -2,7 +2,7 @@
 
 require_relative "pins_helper"
 
-# What Atlas::Knowledge::Graph answers, from rows made here
+# What Htmseek::Knowledge::Graph answers, from rows made here
 class KnowledgeGraphPinTest < Minitest::Test
   include PinDatabase
 
@@ -22,7 +22,7 @@ class KnowledgeGraphPinTest < Minitest::Test
         [ name, insert(:entities, name: "#{name} #{@namespace}", entity_type: type, namespace: @namespace) ]
       end
       @facts = [ fact("Cytarabine treats leukemia.", 1, %w[cytarabine leukemia]), fact("Cytarabine treats leukemia in children.", 2, %w[cytarabine leukemia]) ]
-      @graph = Atlas::Knowledge::Graph.build(world)
+      @graph = Htmseek::Knowledge::Graph.build(world)
       yield
     end
   end
@@ -48,7 +48,7 @@ class KnowledgeGraphPinTest < Minitest::Test
     with_graph do
       assert_equal [ { subject: id("cytarabine"), predicate: "treats", object: id("leukemia"), evidence: 2, propositions: @facts.map(&:id), articles: [ 1, 2 ], negated: false } ],
                    @graph.relations
-      assert_equal({ note: Atlas::Knowledge::METHOD_NOTE, typed: 2, relations: 1 }, @graph.precision)
+      assert_equal({ note: Htmseek::Knowledge::METHOD_NOTE, typed: 2, relations: 1 }, @graph.precision)
       assert_equal 1, @graph.predicates.find { it[:name] == :treats || it[:name].to_s == "treats" }[:count]
     end
   end
@@ -117,10 +117,10 @@ class KnowledgeGraphPinTest < Minitest::Test
     HTM::SequelConfig.establish_connection! unless HTM::SequelConfig.db
     empty = -> { World.new(entities: [], articles: [], topics: [], propositions: []) }
     first = empty.()
-    built = Atlas::Knowledge.for(first)
+    built = Htmseek::Knowledge.for(first)
 
-    assert_same built, Atlas::Knowledge.for(first)
-    Atlas::Knowledge.for(empty.())
-    refute_same built, Atlas::Knowledge.for(first)
+    assert_same built, Htmseek::Knowledge.for(first)
+    Htmseek::Knowledge.for(empty.())
+    refute_same built, Htmseek::Knowledge.for(first)
   end
 end

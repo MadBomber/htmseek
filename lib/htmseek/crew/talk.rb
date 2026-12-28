@@ -2,7 +2,7 @@
 
 require_relative "text"
 
-module Atlas
+module Htmseek
   module Crew
     # A model that is kept from thinking sometimes does it aloud: "Let me write", "Pick 5."
     module Talk

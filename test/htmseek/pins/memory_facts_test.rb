@@ -8,7 +8,7 @@ require "minitest/mock"
 class MemoryFactsPinTest < Minitest::Test
   include PinDatabase
 
-  Facts = Atlas::Reader::Facts
+  Facts = Htmseek::Reader::Facts
 
   def test_surfaces_are_the_mentions_of_a_memory_the_surest_first
     in_memory do
@@ -88,50 +88,50 @@ class MemoryFactsPinTest < Minitest::Test
   def test_every_instance_forgets_its_recalls
     cleared = []
     htm = ->(name) { Data.define(:long_term_memory).new(Object.new.tap { |one| one.define_singleton_method(:clear_cache!) { cleared << name } }) }
-    was = Atlas::Memory.instance_variable_get(:@instances)
-    Atlas::Memory.instance_variable_set(:@instances, { [ "A", nil ] => htm.("A"), [ "B", "n" ] => htm.("B") })
+    was = Htmseek::Memory.instance_variable_get(:@instances)
+    Htmseek::Memory.instance_variable_set(:@instances, { [ "A", nil ] => htm.("A"), [ "B", "n" ] => htm.("B") })
 
-    Atlas::Memory.forget_recalls
+    Htmseek::Memory.forget_recalls
 
     assert_equal %w[A B], cleared
   ensure
-    Atlas::Memory.instance_variable_set(:@instances, was)
+    Htmseek::Memory.instance_variable_set(:@instances, was)
   end
 
   # Dataset with its own reading, and as it was found afterwards
   def datasets(revisions, *reads)
-    kept = %i[@current @seen @reader].to_h { [ it, Atlas::Dataset.instance_variable_get(it) ] }
-    was  = Atlas::Dataset.revision
-    kept.each_key { Atlas::Dataset.instance_variable_set(it, nil) }
-    Atlas::Dataset.revision = -> { revisions.shift || :last }
-    Atlas::Dataset.stub(:read, -> { reads.shift.then { it.is_a?(Exception) ? raise(it) : it } }) { yield }
+    kept = %i[@current @seen @reader].to_h { [ it, Htmseek::Dataset.instance_variable_get(it) ] }
+    was  = Htmseek::Dataset.revision
+    kept.each_key { Htmseek::Dataset.instance_variable_set(it, nil) }
+    Htmseek::Dataset.revision = -> { revisions.shift || :last }
+    Htmseek::Dataset.stub(:read, -> { reads.shift.then { it.is_a?(Exception) ? raise(it) : it } }) { yield }
   ensure
-    Atlas::Dataset.revision = was
-    kept.each { Atlas::Dataset.instance_variable_set(_1, _2) }
+    Htmseek::Dataset.revision = was
+    kept.each { Htmseek::Dataset.instance_variable_set(_1, _2) }
   end
 
   def test_the_old_one_is_given_until_the_new_one_is_read
     datasets([ 1, 2 ], :old, :new) do
-      assert_equal :old, Atlas::Dataset.current
-      Atlas::Memory.stub(:forget_recalls, nil) do
-        Atlas::Dataset.current
-        Atlas::Dataset.settle
+      assert_equal :old, Htmseek::Dataset.current
+      Htmseek::Memory.stub(:forget_recalls, nil) do
+        Htmseek::Dataset.current
+        Htmseek::Dataset.settle
       end
-      assert_equal :new, Atlas::Dataset.instance_variable_get(:@current)
+      assert_equal :new, Htmseek::Dataset.instance_variable_get(:@current)
     end
   end
 
   def test_a_reading_that_fails_keeps_the_old_one
     datasets([ 1, 2 ], :old, RuntimeError.new("down")) do
-      Atlas::Dataset.current
-      Atlas::Dataset.current
-      Atlas::Dataset.settle
+      Htmseek::Dataset.current
+      Htmseek::Dataset.current
+      Htmseek::Dataset.settle
 
-      assert_equal :old, Atlas::Dataset.instance_variable_get(:@current)
+      assert_equal :old, Htmseek::Dataset.instance_variable_get(:@current)
     end
   end
 
   def test_reload_reads_at_once
-    datasets([ 1 ], :fresh) { assert_equal :fresh, Atlas::Dataset.reload! }
+    datasets([ 1 ], :fresh) { assert_equal :fresh, Htmseek::Dataset.reload! }
   end
 end

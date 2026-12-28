@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Dataset
     # Which memory belongs to which article, and what each names and is tagged
     # with. What a proposition has, its article has too.
@@ -15,11 +15,11 @@ module Atlas
       # @return [Hash{Object => Array}] distinct values of each key
       def self.grouped(pairs) = pairs.group_by(&:first).transform_values { |list| list.map(&:last).uniq }
 
-      # @param rows [Hash{Symbol => Array<Hash>}] see PubmedGraph.rows
-      # @param merged [Hash] see PubmedGraph.merges
+      # @param rows [Hash{Symbol => Array<Hash>}] see Graph.rows
+      # @param merged [Hash] see Graph.merges
       def initialize(rows, merged)
         @owners   = owners_of(rows)
-        @mentions = rows[:mentions].map { [ it[:node_id], PubmedGraph.survivor(it[:entity_id], merged) ] }.uniq
+        @mentions = rows[:mentions].map { [ it[:node_id], Graph.survivor(it[:entity_id], merged) ] }.uniq
         @taggings = rows[:taggings].map { it.values_at(:node_id, :tag_id) }
       end
 

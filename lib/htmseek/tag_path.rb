@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   # A tag's name is its path in a tree: "diseases:neoplasms:blood-cancer"
   module TagPath
     module_function

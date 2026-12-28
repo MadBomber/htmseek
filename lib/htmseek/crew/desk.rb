@@ -3,7 +3,7 @@
 require_relative "citations"
 require_relative "evidence"
 
-module Atlas
+module Htmseek
   module Crew
     # What the crew has made of a question so far
     #

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Knowledge
     # Swanson ABC leads over the RAW co-mention graph. Two entities are a
     # candidate only when they never share an article (see Corpus). The

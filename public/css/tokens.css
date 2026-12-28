@@ -1,4 +1,4 @@
-/* The Atlas looks through a fluorescence microscope: a dark field, and probes
+/* HTMseek looks through a fluorescence microscope: a dark field, and probes
    that glow in it. Colour means the kind of thing and nothing else does. */
 @font-face { font-family: Archivo; src: url(/fonts/Archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 @font-face { font-family: "Martian Mono"; src: url(/fonts/MartianMono.woff2) format("woff2"); font-weight: 100 800; font-stretch: 75% 112.5%; font-display: swap; }

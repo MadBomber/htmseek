@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Observatory
     module Layout
       # Puts alike items side by side: joins the two most alike chains at their

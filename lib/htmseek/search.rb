@@ -6,13 +6,13 @@ require_relative "search/choices"
 require_relative "search/request"
 require_relative "search/row"
 
-module Atlas
+module Htmseek
   # One question asked of HTM three ways, with the reason for each place in
   # the answers. The page draws the three side by side.
   class Search
     extend SingleForwardable
 
-    def_delegators "Atlas::Search::Choices", :choices, :branches, :named
+    def_delegators "Htmseek::Search::Choices", :choices, :branches, :named
 
     # The quick ones first: hybrid search has a model read the question for tags
     STRATEGIES = %i[fulltext vector hybrid].freeze
@@ -65,7 +65,7 @@ module Atlas
         { strategy:, ms: elapsed(started), found: present(rows) }
       end
     rescue StandardError => e
-      HTM.logger.warn "Atlas: #{strategy} search: #{e.class}: #{e.message}"
+      HTM.logger.warn "HTMseek: #{strategy} search: #{e.class}: #{e.message}"
       { strategy:, ms: nil, found: [], error: self.class.trouble(e) }
     end
 

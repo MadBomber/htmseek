@@ -42,7 +42,7 @@ class Feed < ApplicationRecord
     ImportNextArticleJob.perform_later
   end
 
-  # The articles stay in the atlas. Those that wait and that no other feed has are given up.
+  # The articles stay in HTMseek. Those that wait and that no other feed has are given up.
   def remove
     transaction do
       Article.waiting.where(id: feed_articles.select(:article_id))

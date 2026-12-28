@@ -2,8 +2,8 @@
 
 require_relative "test_helper"
 
-class AtlasDatasetTest < Minitest::Test
-  def data = @data ||= AtlasTestRows.dataset
+class HtmseekDatasetTest < Minitest::Test
+  def data = @data ||= HtmseekTestRows.dataset
 
   def test_an_article_has_what_its_propositions_have
     article = data.article(1)

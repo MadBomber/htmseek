@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Observatory
     # The entities most articles name, each beside the topic that names it most
     module EntityGrid

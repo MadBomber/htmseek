@@ -5,7 +5,7 @@ require "forwardable"
 require "json"
 require_relative "caretakers/board"
 
-module Atlas
+module Htmseek
   module Caretakers
     # The cases waiting for each team. Finding them takes seconds (SQL only,
     # no model), so a thread does it, team after team, and the page asks how
@@ -115,7 +115,7 @@ module Atlas
         cases, ticked = cases_of(slug)
         @found[slug] = Found.new(state: "ready", cases:, ticked:, seconds: (now - started).round(1), error: nil)
       rescue StandardError => e
-        HTM.logger.error "Atlas: #{slug}: #{e.class}: #{e.message}"
+        HTM.logger.error "HTMseek: #{slug}: #{e.class}: #{e.message}"
         @found[slug] = Found.none("failed").with(error: e.message)
       end
 

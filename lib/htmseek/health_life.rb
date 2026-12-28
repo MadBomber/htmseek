@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Health
     # What happened to the memory: when it was filled, what was asked of it,
     # and what comes back. Reads only.
@@ -16,7 +16,7 @@ module Atlas
         entity: [ "Entities", "SELECT created_at AS at FROM entities WHERE namespace = :default" ],
         tag: [ "Tags", "SELECT created_at AS at FROM tags WHERE namespace = :default AND vocabulary_term_id IS NULL" ],
         mesh: [ "MeSH terms", "SELECT created_at AS at FROM tags WHERE namespace = :default AND vocabulary_term_id IS NOT NULL" ],
-        note: [ "Robot notes", "SELECT created_at AS at FROM nodes WHERE namespace = :atlas" ],
+        note: [ "Robot notes", "SELECT created_at AS at FROM nodes WHERE namespace = :own" ],
         recall: [ "Recalls", "SELECT created_at AS at FROM recall_logs WHERE namespace = :default" ]
       }.freeze
 
@@ -29,7 +29,7 @@ module Atlas
       def timeline(db = HTM.db)
         lanes = LANES.map do |kind, (name, sql)|
           rows = db.fetch("SELECT floor(extract(epoch FROM at) / #{BIN})::bigint * #{BIN} AS at, count(*) AS count FROM (#{sql}) t GROUP BY 1 ORDER BY 1",
-                          default: HTM.config.namespace, atlas: NAMESPACE).all
+                          default: HTM.config.namespace, own: NAMESPACE).all
           { kind: kind.to_s, name:, total: rows.sum { it[:count] }, bins: rows.map { it.slice(:at, :count) } }
         end
         lanes.reject! { it[:total].zero? }

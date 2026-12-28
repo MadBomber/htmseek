@@ -9,7 +9,7 @@ require "tmpdir"
 
 # What the page asks the server for: runs, pages, keeping, and the log
 class CrewDeskTest < Minitest::Test
-  include AtlasRequests
+  include HtmseekRequests
 
   # Notes what it is asked to keep and forget
   class Shelf
@@ -24,54 +24,54 @@ class CrewDeskTest < Minitest::Test
   def setup
     sign_in
     @folder = Dir.mktmpdir
-    @before = [ Atlas::Crew.pages, Atlas::Crew.kept ]
-    Atlas::Crew.pages = Atlas::Crew::Pages.new(@folder)
-    Atlas::Crew.kept  = @shelf = Shelf.new
+    @before = [ Htmseek::Crew.pages, Htmseek::Crew.kept ]
+    Htmseek::Crew.pages = Htmseek::Crew::Pages.new(@folder)
+    Htmseek::Crew.kept  = @shelf = Shelf.new
   end
 
   def teardown
-    Atlas::Crew.current&.stop!
-    50.times { Atlas::Crew.current ? sleep(0.02) : break }
-    Atlas::Crew.pages, Atlas::Crew.kept = @before
-    Atlas::Crew.model = nil
+    Htmseek::Crew.current&.stop!
+    50.times { Htmseek::Crew.current ? sleep(0.02) : break }
+    Htmseek::Crew.pages, Htmseek::Crew.kept = @before
+    Htmseek::Crew.model = nil
     RobotLab::Audit::Hook.event_log = nil
     FileUtils.remove_entry(@folder)
   end
 
-  def data = AtlasTestRows.dataset
+  def data = HtmseekTestRows.dataset
   def silent = CrewFakes::Model.new(planner: ->(_) { { silent: true } })
   def send_json(path, body = {}) = post(path, JSON.generate(body), "CONTENT_TYPE" => "application/json")
   def answer = JSON.parse(last_response.body)
 
   def page(id = "20260101-120000-abcdef", verdict: "supported", counts: { stated: 1 }, **more)
     claims = [ { text: "It helps [1].", verdict:, cites: [ 1 ] } ]
-    Atlas::Crew.pages.save({ id:, question: "Q", asked: "Q", state: "answered", at: "2026-01-01T12:00:00Z", answer: { blocks: [ { type: "p", claims: } ], article_ids: [ 1 ], counts: } }.compact.merge(more))
+    Htmseek::Crew.pages.save({ id:, question: "Q", asked: "Q", state: "answered", at: "2026-01-01T12:00:00Z", answer: { blocks: [ { type: "p", claims: } ], article_ids: [ 1 ], counts: } }.compact.merge(more))
   end
 
   # ── one crew ──
 
   def test_one_question_at_a_time
-    Atlas::Crew.model = silent
-    run = Atlas::Crew.ask("What treats leukemia?", data:)
+    Htmseek::Crew.model = silent
+    run = Htmseek::Crew.ask("What treats leukemia?", data:)
 
-    assert_raises(Atlas::Crew::Busy) { Atlas::Crew.ask("Another?", data:) }
+    assert_raises(Htmseek::Crew::Busy) { Htmseek::Crew.ask("Another?", data:) }
     run.follow { |name, payload| run.stop! if name == :robot && payload[:state] == "working" }
-    assert_nil Atlas::Crew.current
-    assert_equal "stopped", Atlas::Crew.pages.find(run.id)[:state]
+    assert_nil Htmseek::Crew.current
+    assert_equal "stopped", Htmseek::Crew.pages.find(run.id)[:state]
   end
 
   def test_a_question_must_be_one
-    assert_raises(Atlas::Crew::Refused) { Atlas::Crew.ask("  \n", data: nil) }
-    assert_raises(Atlas::Crew::Refused) { Atlas::Crew.ask("a" * 501, data: nil) }
+    assert_raises(Htmseek::Crew::Refused) { Htmseek::Crew.ask("  \n", data: nil) }
+    assert_raises(Htmseek::Crew::Refused) { Htmseek::Crew.ask("a" * 501, data: nil) }
   end
 
   def test_the_crew_is_free_again_when_a_page_cannot_be_saved
-    Atlas::Crew.model = CrewFakes::Model.new(gone: "No model")
-    Atlas::Crew.pages.define_singleton_method(:save) { |_| raise Errno::ENOSPC }
-    Atlas::Crew.ask("What treats leukemia?", data:).follow { |_, _| nil }
-    20.times { Atlas::Crew.current ? sleep(0.05) : break }
+    Htmseek::Crew.model = CrewFakes::Model.new(gone: "No model")
+    Htmseek::Crew.pages.define_singleton_method(:save) { |_| raise Errno::ENOSPC }
+    Htmseek::Crew.ask("What treats leukemia?", data:).follow { |_, _| nil }
+    20.times { Htmseek::Crew.current ? sleep(0.05) : break }
 
-    assert_nil Atlas::Crew.current
+    assert_nil Htmseek::Crew.current
   end
 
   # ── routes ──
@@ -82,8 +82,8 @@ class CrewDeskTest < Minitest::Test
     send_json "/api/ask/stop"
     refute answer["stopped"]
 
-    Atlas::Crew.model = silent
-    run = Atlas::Crew.ask("What treats leukemia?", data:)
+    Htmseek::Crew.model = silent
+    run = Htmseek::Crew.ask("What treats leukemia?", data:)
     get "/api/ask/current"
     assert_equal({ "id" => run.id, "question" => "What treats leukemia?" }, answer)
     send_json "/api/ask", question: "Another?"
@@ -102,8 +102,8 @@ class CrewDeskTest < Minitest::Test
 
   # On a real server: Rack::Test does not wait for the rest of a stream
   def test_a_run_is_followed_to_its_end
-    Atlas::Crew.model = silent
-    run    = Atlas::Crew.ask("What treats leukemia?", data:)
+    Htmseek::Crew.model = silent
+    run    = Htmseek::Crew.ask("What treats leukemia?", data:)
     cookie = rack_mock_session.cookie_jar.for(URI("http://example.org/"))
     answer = on_a_server do |port|
       Thread.new { sleep(0.3) && run.stop! }
@@ -144,16 +144,16 @@ class CrewDeskTest < Minitest::Test
   def test_pages_are_found_by_an_id_and_by_nothing_else
     page
 
-    assert_nil Atlas::Crew.pages.find("../../Gemfile")
-    refute Atlas::Crew.pages.remove("../../Gemfile")
+    assert_nil Htmseek::Crew.pages.find("../../Gemfile")
+    refute Htmseek::Crew.pages.remove("../../Gemfile")
   end
 
   def test_what_an_older_page_calls_supported_is_not_checked
     page(counts: nil)
-    found = Atlas::Crew.pages.find("20260101-120000-abcdef")
+    found = Htmseek::Crew.pages.find("20260101-120000-abcdef")
 
     assert_equal [ 1, 0, 1 ], found[:answer][:counts].values_at(:stated, :supported, :unchecked)
-    assert_empty Atlas::Crew::Kept.sound(found[:answer])
+    assert_empty Htmseek::Crew::Kept.sound(found[:answer])
   end
 
   def test_keep_and_let_go
@@ -192,7 +192,7 @@ class CrewDeskTest < Minitest::Test
         script = way == :silent ? ->(_) { { silent: true } } : ->(_) { raise Faraday::ConnectionFailed, "refused" }
         model  = CrewFakes::Model.new(planner: ->(_) { { tools: CrewFakes::PLAN } }, writer: ->(_) { { text: "Cytarabine treats leukemia [11]." } }, member => script)
         log    = RobotLab::Audit::Hook.event_log = RobotLab::Audit::EventLog.new(db_path: File.join(@folder, "audit.db"))
-        run    = Atlas::Crew::Run.new("What treats leukemia?", data:, library: CrewFakes::Library.new(data), model:)
+        run    = Htmseek::Crew::Run.new("What treats leukemia?", data:, library: CrewFakes::Library.new(data), model:)
         thread = Thread.new { run.go }
         sleep 0.01 until model.asked[member].any?
         run.stop! if way == :silent
@@ -211,7 +211,7 @@ class CrewDeskTest < Minitest::Test
     log.record_network_run(run_id: "r", network_name: "atlas_crew", input: '"What helps?"', result: nil, **at)
     log.record_event(run_id: "r", event_type: "robot_run", robot_name: "writer", tool_name: nil, input: nil, output: nil, **at)
     log.record_event(run_id: "r", event_type: "tool_call", robot_name: "librarian", tool_name: "search_memory", input: '{"query":"x"}', output: "\"Found 2.\\nmore\"", **at)
-    run = Atlas::Crew::RunLog.runs(log:, pages: [ { id: "p", run_id: "r", state: "answered", crew: [ { robot: "writer", tokens_in: 7, tokens_out: 3 } ] } ]).first
+    run = Htmseek::Crew::RunLog.runs(log:, pages: [ { id: "p", run_id: "r", state: "answered", crew: [ { robot: "writer", tokens_in: 7, tokens_out: 3 } ] } ]).first
 
     assert_equal [ "p", "What helps?", "answered", 1000 ], run.values_at(:page, :question, :state, :ms)
     assert_equal [ [ "writer", 7, 3 ] ], run[:robots].map { it.values_at(:name, :tokens_in, :tokens_out) }
@@ -239,7 +239,7 @@ class KeptTest < Minitest::Test
     def enrich(_result, **) = raise("the model would make tags")
   end
 
-  def kept(durable) = Atlas::Crew::Kept.new.tap { |kept| kept.define_singleton_method(:adapter) { |&block| block.call(durable) } }
+  def kept(durable) = Htmseek::Crew::Kept.new.tap { |kept| kept.define_singleton_method(:adapter) { |&block| block.call(durable) } }
 
   def claim(text, verdict, *cites) = { text:, verdict:, cites: }
 
@@ -257,7 +257,7 @@ class KeptTest < Minitest::Test
 
   def test_a_kept_answer_gets_an_embedding_and_no_tags
     jobs = []
-    HTM::JobAdapter.stub(:enqueue, ->(job, **given) { jobs << [ job, given ] }) { Enriching.new.extend(Atlas::Crew::Kept::NoTags).store({ node_id: 5, is_new: true }) }
+    HTM::JobAdapter.stub(:enqueue, ->(job, **given) { jobs << [ job, given ] }) { Enriching.new.extend(Htmseek::Crew::Kept::NoTags).store({ node_id: 5, is_new: true }) }
 
     assert_equal [ [ HTM::Jobs::GenerateEmbeddingJob, { node_id: 5 } ] ], jobs
   end

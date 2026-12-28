@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Knowledge
     # The entities of a dataset and the articles they are in. An entity is in an
     # article that names it itself or in one of its propositions, merges
@@ -10,7 +10,7 @@ module Atlas
 
       attr_reader :dataset
 
-      # @param dataset [Atlas::Dataset]
+      # @param dataset [Htmseek::Dataset]
       def initialize(dataset)
         @dataset  = dataset
         @by_id    = dataset.entities.to_h { [ it.id, it ] }
@@ -20,7 +20,7 @@ module Atlas
       # @return [Array<Integer>] of all entities
       def ids = @by_id.keys
 
-      # @return [Atlas::Dataset::Entity, nil]
+      # @return [Htmseek::Dataset::Entity, nil]
       def entity(id) = @by_id[id]
 
       # @return [Hash{Integer => Array<Integer>}] articles of each entity

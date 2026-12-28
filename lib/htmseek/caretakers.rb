@@ -8,7 +8,7 @@ require_relative "caretakers_cases"
 require_relative "caretakers_proposals"
 %w[account kinds sides].each { require_relative "caretakers/#{it}" }
 
-module Atlas
+module Htmseek
   # HTM's six robot teams, which look after the memory, seen one case at a
   # time. By themselves they act at once. Here a robot is asked and answers
   # with a proposal (Rehearsal); a person applies it or not (Proposals).
@@ -18,9 +18,9 @@ module Atlas
               "Name the things themselves, not their ids."
 
     class << self
-      # @return [Hash] as the teams have it, with the model the Atlas uses
+      # @return [Hash] as the teams have it, with the model HTMseek uses
       def settings
-        @settings ||= HTM::Robots.settings.merge(provider: :lms, model: ENV["ATLAS_MODEL"] || "qwen4-35b-a3b-mlx")
+        @settings ||= HTM::Robots.settings.merge(provider: :lms, model: ENV["HTMSEEK_MODEL"] || "qwen4-35b-a3b-mlx")
       end
 
       def queue = @queue ||= Queue.new(HTM::Robots.team_classes.transform_values { it.new(settings:) })

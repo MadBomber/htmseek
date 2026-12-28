@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Observatory
     # The charts that are lists: journals, teams, how much each article says,
     # and how often the entities of each type are named

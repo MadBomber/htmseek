@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Caretakers
     class Queue
       # What is known of one team's cases. state: waiting, looking, ready or failed.

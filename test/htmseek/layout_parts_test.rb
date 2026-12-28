@@ -2,9 +2,9 @@
 
 require_relative "test_helper"
 
-# The steps of Atlas::Observatory::Layout, each on its own
-class AtlasLayoutPartsTest < Minitest::Test
-  Layout = Atlas::Observatory::Layout
+# The steps of Htmseek::Observatory::Layout, each on its own
+class HtmseekLayoutPartsTest < Minitest::Test
+  Layout = Htmseek::Observatory::Layout
 
   # The forces in one loop over all pairs, the order of the operations being the
   # one every map has been drawn with

@@ -50,7 +50,7 @@ module CrewFakes
     end
   end
 
-  # Stands in for Atlas::Crew::Model
+  # Stands in for Htmseek::Crew::Model
   class Model
     attr_reader :asked
 
@@ -62,7 +62,7 @@ module CrewFakes
 
     def name   = "fake"
     def turn   = yield
-    def check! = (raise Atlas::Crew::Model::Unreachable, @gone if @gone)
+    def check! = (raise Htmseek::Crew::Model::Unreachable, @gone if @gone)
 
     def robot(name:, tools: [], **)
       script = @scripts.fetch(name.to_sym) { ->(_) { {} } }
@@ -71,12 +71,12 @@ module CrewFakes
   end
 
   # Finds what the dataset has by its words, without a database
-  class Library < Atlas::Crew::Library
+  class Library < Htmseek::Crew::Library
     def initialize(data) = super(data, kept: nil)
 
     def search(query, limit: 10)
       ids = @data.articles.map(&:id) + [ 11, 12, 21 ]
-      ids.filter_map { Atlas::Crew::Evidence.of(it, @data) }.select { Atlas::Crew::Text.shared(it.text, query).positive? }.first(limit)
+      ids.filter_map { Htmseek::Crew::Evidence.of(it, @data) }.select { Htmseek::Crew::Text.shared(it.text, query).positive? }.first(limit)
     end
 
     def search_words(query, **) = search(query)

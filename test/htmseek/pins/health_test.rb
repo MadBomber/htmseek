@@ -3,14 +3,14 @@
 require_relative "pins_helper"
 require "minitest/mock"
 
-# Atlas::Health: Numbers, Life and Notes, on rows made here
+# Htmseek::Health: Numbers, Life and Notes, on rows made here
 class HealthPinTest < Minitest::Test
   include PinDatabase
   include PinWorld
 
-  Numbers = Atlas::Health::Numbers
-  Life    = Atlas::Health::Life
-  Notes   = Atlas::Health::Notes
+  Numbers = Htmseek::Health::Numbers
+  Life    = Htmseek::Health::Life
+  Notes   = Htmseek::Health::Notes
 
   # The memory's namespace is the test's own while it runs
   def alone
@@ -154,10 +154,10 @@ class HealthPinTest < Minitest::Test
     assert_equal HTM::Epistemics::WORDS.fetch("inferred"), note[:status]
   end
 
-  def test_the_notes_are_those_of_the_atlas_newest_first_forgotten_ones_too
+  def test_the_notes_are_those_of_htmseek_newest_first_forgotten_ones_too
     in_memory do
-      old = insert_node("old", namespace: Atlas::NAMESPACE, created_at: Time.now + 10, epistemic_status: "inferred", deleted_at: Time.now)
-      new = insert_node("new", namespace: Atlas::NAMESPACE, created_at: Time.now + 20, epistemic_status: "inferred")
+      old = insert_node("old", namespace: Htmseek::NAMESPACE, created_at: Time.now + 10, epistemic_status: "inferred", deleted_at: Time.now)
+      new = insert_node("new", namespace: Htmseek::NAMESPACE, created_at: Time.now + 20, epistemic_status: "inferred")
       about = insert_node("about")
       insert(:node_links, from_node_id: new, to_node_id: about, kind: "derived_from")
       found = Notes.all(data, HTM.db).select { [ old, new ].include?(it[:id]) }
@@ -167,7 +167,7 @@ class HealthPinTest < Minitest::Test
     end
   end
 
-  def test_forget_and_restore_go_to_the_memory_of_the_atlas
+  def test_forget_and_restore_go_to_the_memory_of_htmseek
     asked = []
     htm   = Object.new
     htm.define_singleton_method(:forget) { asked << [ :forget, it ] }
@@ -177,8 +177,8 @@ class HealthPinTest < Minitest::Test
       block.call(htm)
     end
 
-    Atlas::Memory.stub(:with, with) { [ Notes.forget(3), Notes.restore(3) ] }
+    Htmseek::Memory.stub(:with, with) { [ Notes.forget(3), Notes.restore(3) ] }
 
-    assert_equal [ Atlas::NAMESPACE, [ :forget, 3 ], Atlas::NAMESPACE, [ :restore, 3 ] ], asked
+    assert_equal [ Htmseek::NAMESPACE, [ :forget, 3 ], Htmseek::NAMESPACE, [ :restore, 3 ] ], asked
   end
 end

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Caretakers
     # What the robots proposed, and what was done with it. Kept in memory:
     # a proposal is as old as the look at the case it came from.

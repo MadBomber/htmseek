@@ -3,7 +3,7 @@
 require_relative "health_coverage"
 require_relative "health_storage"
 
-module Atlas
+module Htmseek
   module Health
     # The numbers behind the findings, all about the namespace the articles
     # are in, except storage and namespaces. Reads only.

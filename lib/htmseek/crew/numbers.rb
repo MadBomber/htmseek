@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Crew
     # The numbers in a text, however they are written
     module Numbers

@@ -2,7 +2,7 @@
 
 require "securerandom"
 
-module Atlas
+module Htmseek
   module Caretakers
     class Proposals
       # A case and what it is about, as it is now

@@ -4,7 +4,7 @@ require_relative "caretakers_words"
 require_relative "health_findings"
 require_relative "health_numbers"
 
-module Atlas
+module Htmseek
   # How the memory is doing, as findings: what was seen, what it means and
   # what one could do about it. Numbers reads the database; Findings turns
   # them into sentences, so each finding can be tested with numbers made up.

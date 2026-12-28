@@ -2,7 +2,7 @@
 
 require_relative "numbers"
 
-module Atlas
+module Htmseek
   module Crew
     # Reading text without a model: its sentences, the words that carry the
     # meaning, its numbers, and which sentence is closest to a claim.

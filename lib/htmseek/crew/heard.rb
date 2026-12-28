@@ -3,7 +3,7 @@
 require "robot_lab"
 require_relative "mentions"
 
-module Atlas
+module Htmseek
   module Crew
     # What robot_lab's hooks report of a robot, as an event for the page
     class Heard

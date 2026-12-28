@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Knowledge
     # A heatmap of the strongest entities of two types: value is the evidence
     # for a typed relation between the pair, else their shared-article count.

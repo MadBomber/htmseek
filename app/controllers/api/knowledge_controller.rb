@@ -1,4 +1,4 @@
-# The knowledge graph Atlas::Knowledge builds once per dataset
+# The knowledge graph Htmseek::Knowledge builds once per dataset
 class Api::KnowledgeController < Api::BaseController
   LARGEST_ID = 2_000_000_000
 
@@ -29,7 +29,7 @@ class Api::KnowledgeController < Api::BaseController
   def matrix = json(graph.matrix(params[:rows] || "chemical", params[:cols] || "disease", n: integer_param(:n, 14, 4..30)))
 
   private
-    def graph          = Atlas::Knowledge.for(data)
+    def graph          = Htmseek::Knowledge.for(data)
     def predicate      = params[:predicate].presence
     def id_param(name) = integer_param(name, 0, 0..LARGEST_ID)
 

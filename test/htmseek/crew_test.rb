@@ -4,7 +4,7 @@ require_relative "test_helper"
 require_relative "crew_fakes"
 
 class CrewTest < Minitest::Test
-  include Atlas::Crew
+  include Htmseek::Crew
 
   PLAN    = CrewFakes::PLAN
   ANSWER  = "Cytarabine treats leukemia [11].\n\n- GATA1 variants cause it [12][999].\n- It cures 90 percent [11]."
@@ -12,9 +12,9 @@ class CrewTest < Minitest::Test
   # Articles whose abstracts say what the facts taken from them say
   def data
     @data ||= begin
-      memories = AtlasTestRows.rows[:memories]
+      memories = HtmseekTestRows.rows[:memories]
       facts    = { 1 => "Cytarabine treats leukemia. GATA1 variants cause leukemia.", 2 => "Exercise improves strength." }
-      AtlasTestRows.dataset(memories: memories.map { |row| facts[row[:id]] ? row.merge(content: "#{row[:content]} #{facts[row[:id]]}") : row })
+      HtmseekTestRows.dataset(memories: memories.map { |row| facts[row[:id]] ? row.merge(content: "#{row[:content]} #{facts[row[:id]]}") : row })
     end
   end
 
@@ -48,7 +48,7 @@ class CrewTest < Minitest::Test
 
   # ── citations ──
   def test_a_percentage_is_the_same_with_and_without_a_zero_after_the_point
-    assert_equal %w[75 100 0.05 1093 10.2], Atlas::Crew::Text.numbers("75.0% of 100, p = 0.050, 1,093 and 10.20")
+    assert_equal %w[75 100 0.05 1093 10.2], Htmseek::Crew::Text.numbers("75.0% of 100, p = 0.050, 1,093 and 10.20")
   end
 
   def test_a_citation_nobody_found_is_dropped_and_reported
@@ -232,7 +232,7 @@ class CrewTest < Minitest::Test
 
   def test_a_long_list_says_what_it_leaves_out
     entities = (1..15).map { { id: it, name: "drug#{it.to_s.rjust(2, '0')}", entity_type: "chemical", merged_into_id: nil } }
-    many     = AtlasTestRows.dataset(entities:, aliases: [], mentions: entities.map { { node_id: 1, entity_id: it[:id] } })
+    many     = HtmseekTestRows.dataset(entities:, aliases: [], mentions: entities.map { { node_id: 1, entity_id: it[:id] } })
     chart    = Chart.build(many, shows: "entities", type: "chemical")
 
     assert_includes chart.caption, "The 12 in the most articles, of 15."
@@ -241,8 +241,8 @@ class CrewTest < Minitest::Test
   end
 
   def test_ruby_says_how_something_changed
-    articles = [ 2016, 2016, 2017, 2018, 2019, 2019 ].each_with_index.map { |year, i| AtlasTestRows.article(i + 1, i < 4 ? "On leukemia" : "On exercise", occurred_at: Time.new(year, 2, 2)) }
-    facts    = Chart.build(AtlasTestRows.dataset(memories: articles, entities: [], aliases: [], mentions: [], tags: []), shows: "articles_by_year", about: "exercise").facts
+    articles = [ 2016, 2016, 2017, 2018, 2019, 2019 ].each_with_index.map { |year, i| HtmseekTestRows.article(i + 1, i < 4 ? "On leukemia" : "On exercise", occurred_at: Time.new(year, 2, 2)) }
+    facts    = Chart.build(HtmseekTestRows.dataset(memories: articles, entities: [], aliases: [], mentions: [], tags: []), shows: "articles_by_year", about: "exercise").facts
 
     assert_includes facts, "the share of articles about exercise rose, from 0% (0 of the 3 articles of 2016 to 2017) to 67% (2 of the 3 of 2018 to 2019)"
     assert_includes facts, "Most in one year: 2, in 2019. Fewest: 0, in 2016, 2017 and 2018."

@@ -1,5 +1,5 @@
 # What every view needs: names for the palette, and how much there is
-class Api::AtlasController < Api::BaseController
+class Api::HtmseekController < Api::BaseController
   allow_unauthenticated_access except: :reload
 
   # Everything that has a name. weight: articles it is in.
@@ -15,9 +15,9 @@ class Api::AtlasController < Api::BaseController
   end
 
   # Reads the database again, after something else changed it
-  def reload = json(read_at: Atlas::Dataset.reload!.read_at.iso8601)
+  def reload = json(read_at: Htmseek::Dataset.reload!.read_at.iso8601)
 
-  def overview = json(Atlas::Overview.build(data))
+  def overview = json(Htmseek::Overview.build(data))
 
   private
     def topics

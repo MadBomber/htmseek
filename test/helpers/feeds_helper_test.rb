@@ -8,7 +8,7 @@ class FeedsHelperTest < ActionView::TestCase
 
   test "a band says the article and its state" do
     assert_dom_equal %(<i class="band failed" title="Knee (failed)"></i>), band(Article.new(title: "Knee", state: "failed"))
-    assert_includes band(Article.new(title: "x" * 200, state: "imported")), "#{"x" * 117}... (in the atlas)"
+    assert_includes band(Article.new(title: "x" * 200, state: "imported")), "#{"x" * 117}... (in HTMseek)"
   end
 
   test "ago says how long ago or how soon, with the exact time" do

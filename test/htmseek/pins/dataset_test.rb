@@ -2,7 +2,7 @@
 
 require_relative "pins_helper"
 
-# Atlas::Dataset#index_articles, through Dataset.new
+# Htmseek::Dataset#index_articles, through Dataset.new
 class DatasetPinTest < Minitest::Test
   include PinWorld
 

@@ -1,6 +1,6 @@
 # Feeds
 
-A feed is a PubMed search that the atlas reads on a schedule. You can have several; together they fill one atlas. This page needs an [account](accounts.md).
+A feed is a PubMed search that HTMseek reads on a schedule. You can have several; together they fill HTMseek. This page needs an [account](accounts.md).
 
 ![The Feeds page](../images/feeds.webp)
 
@@ -8,13 +8,13 @@ A feed is a PubMed search that the atlas reads on a schedule. You can have sever
 
 1. On [PubMed](https://pubmed.ncbi.nlm.nih.gov), search for your subject. Refine it until the results are what you want: everything it finds will be read.
 2. Under the search box choose **Create RSS**. Set **Number of items displayed** to 100, then press **Create RSS** and copy the link.
-3. In the atlas, open **Feeds**, press **Add a feed**, and paste the link.
+3. In HTMseek, open **Feeds**, press **Add a feed**, and paste the link.
 4. Choose how often to read it and how many new articles to take each time. Press **Add and read it**.
 
 ![Adding a feed](../images/feed-new.webp)
 
 !!! tip "The number of items matters"
-    PubMed's feed holds only the newest items, up to the number you set. Older articles of the search never reach the atlas. A busy search with few items can also lose articles between two readings. Rather set it too high. PubMed's form stops at 100, but you can raise the number in the link by hand, such as `limit=200`.
+    PubMed's feed holds only the newest items, up to the number you set. Older articles of the search never reach HTMseek. A busy search with few items can also lose articles between two readings. Rather set it too high. PubMed's form stops at 100, but you can raise the number in the link by hand, such as `limit=200`.
 
 ### Which limit?
 
@@ -34,7 +34,7 @@ Click a feed's name for its details: every article as a band, coloured by its st
 
 | State | Means |
 |---|---|
-| in the atlas | done, visible in all views |
+| in HTMseek | done, visible in all views |
 | being read | the models are working on it |
 | waiting | its turn will come |
 | failed | tried and given up; the reason is listed |
@@ -53,7 +53,7 @@ New articles show up in the views after every tenth one, and when all are done.
 :   Name, link, schedule and limit.
 
 **Remove the feed**
-:   At the bottom of *Change*. Its articles **stay in the atlas**; only those still waiting, and that no other feed has, are given up.
+:   At the bottom of *Change*. Its articles **stay in HTMseek**; only those still waiting, and that no other feed has, are given up.
 
 There is no button to take a single article out.
 
@@ -63,6 +63,6 @@ There is no button to take a single article out.
 
 **The feed could not be read.** PubMed may be down for a moment. The next reading tries again, or press **Read now**.
 
-**The models do not answer.** LM Studio isn't running or lacks a model. Nothing is lost: the articles wait, and the atlas tries again every five minutes.
+**The models do not answer.** LM Studio isn't running or lacks a model. Nothing is lost: the articles wait, and HTMseek tries again every five minutes.
 
 **Nothing runs the imports.** The background jobs are not running. See [Troubleshooting](../running/troubleshooting.md).

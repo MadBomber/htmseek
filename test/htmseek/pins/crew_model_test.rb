@@ -3,11 +3,11 @@
 require_relative "pins_helper"
 require "minitest/mock"
 
-# Atlas::Crew::Model without a model
+# Htmseek::Crew::Model without a model
 class CrewModelPinTest < Minitest::Test
   include WebMock::API
 
-  Model = Atlas::Crew::Model
+  Model = Htmseek::Crew::Model
 
   def teardown = WebMock.reset!
 
@@ -25,7 +25,7 @@ class CrewModelPinTest < Minitest::Test
   end
 
   def test_check_says_that_the_model_is_missing_and_where_to_name_another
-    message = "LM Studio does not have the model m. Download it there, or name another one in ATLAS_MODEL."
+    message = "LM Studio does not have the model m. Download it there, or name another one in HTMSEEK_MODEL."
 
     assert_equal message, refusal(body: '{"data":[{"id":"other"}]}')
     assert_equal message, refusal(body: "{}")

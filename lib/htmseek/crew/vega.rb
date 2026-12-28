@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Crew
     # The drawing of a chart in Vega-Lite. A row has the ids of its articles, so
     # that a click on its mark lights them up.

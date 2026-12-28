@@ -1,6 +1,6 @@
-# What is in the atlas
+# What is in HTMseek
 
-Five kinds of things make up the atlas.
+Five kinds of things make up HTMseek.
 
 ![An article gives propositions, entities and tags; topics group articles](images/concepts.svg)
 
@@ -21,12 +21,12 @@ Topic
 
 ## How an article gets in
 
-![From a PubMed search to the atlas](images/import.svg)
+![From a PubMed search to HTMseek](images/import.svg)
 
 1. A **feed** is a PubMed search that is read on a schedule.
 2. Articles that are already there are skipped, whichever feed brought them.
 3. Models on your computer read each new article, one at a time. This takes about a minute.
-4. PubMed is asked for the MeSH headings. A new article often has none for some weeks, so the atlas asks again every night.
+4. PubMed is asked for the MeSH headings. A new article often has none for some weeks, so HTMseek asks again every night.
 
 ## Lit and selected
 

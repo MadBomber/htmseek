@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
-# For the tests of lib/atlas and its endpoints. They need no model. The database
+# For the tests of lib/htmseek and its endpoints. They need no model. The database
 # is filled with the fixture, see test/fixtures/memory/README.md.
 require_relative "../test_helper"
 require "rack/test"
 
-# Requests as the Atlas's page makes them. Rack::Test's words, on the whole application.
-module AtlasRequests
+# Requests as HTMseek's page makes them. Rack::Test's words, on the whole application.
+module HtmseekRequests
   include Rack::Test::Methods
 
   def app = Rails.application
@@ -14,13 +14,13 @@ module AtlasRequests
   # Most endpoints of Ask and all of Memory are for who has an account
   def sign_in
       Rails.cache.clear # where failed and repeated logins are counted
-    User.find_or_create_by!(email_address: "atlas@example.org") { it.password = "long enough" }
-    post "/session", email_address: "atlas@example.org", password: "long enough"
+    User.find_or_create_by!(email_address: "htmseek@example.org") { it.password = "long enough" }
+    post "/session", email_address: "htmseek@example.org", password: "long enough"
   end
 end
 
 # A small world: two articles, three propositions, three entities (one merged away), three tags
-module AtlasTestRows
+module HtmseekTestRows
   module_function
 
   def article(id, title, occurred_at: Time.new(2024, 3, id), **metadata)
@@ -53,6 +53,6 @@ module AtlasTestRows
     }.merge(changes)
   end
 
-  # @return [Atlas::Dataset]
-  def dataset(**) = Atlas::Dataset.new(rows(**))
+  # @return [Htmseek::Dataset]
+  def dataset(**) = Htmseek::Dataset.new(rows(**))
 end

@@ -2,13 +2,13 @@
 
 require_relative "test_helper"
 
-# What Atlas::Dataset is put together from
-class AtlasDatasetPartsTest < Minitest::Test
-  Links    = Atlas::Dataset::Links
-  Indexing = Atlas::Dataset::Indexing
+# What Htmseek::Dataset is put together from
+class HtmseekDatasetPartsTest < Minitest::Test
+  Links    = Htmseek::Dataset::Links
+  Indexing = Htmseek::Dataset::Indexing
 
-  def rows(**) = AtlasTestRows.rows(**)
-  def links(rows = self.rows) = Links.new(rows, PubmedGraph.merges(rows[:entities]))
+  def rows(**) = HtmseekTestRows.rows(**)
+  def links(rows = self.rows) = Links.new(rows, Htmseek::Graph.merges(rows[:entities]))
 
   # ── links ──
   def test_a_proposition_belongs_to_its_article_and_only_to_an_article
@@ -64,7 +64,7 @@ class AtlasDatasetPartsTest < Minitest::Test
   end
 
   def test_a_proposition_of_no_article_is_left_out
-    found = Indexing.propositions(rows[:memories] + [ AtlasTestRows.proposition(30, "Alone.") ], links)
+    found = Indexing.propositions(rows[:memories] + [ HtmseekTestRows.proposition(30, "Alone.") ], links)
 
     assert_equal [ 11, 12, 21 ], found.keys
     assert_equal [ 2, 1 ], found[11].entity_ids

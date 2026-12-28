@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Dataset
     # One article of PubMed, with the ids of what it and its propositions name.
     # affiliations: { author's name => where they work }

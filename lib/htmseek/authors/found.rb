@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Authors
     # What a search found. words: those looked for, corrected when nothing had the typed ones;
     # places: person, article id and affiliation

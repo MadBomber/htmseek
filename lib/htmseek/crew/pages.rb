@@ -2,7 +2,7 @@
 
 require "fileutils"
 
-module Atlas
+module Htmseek
   module Crew
     # The pages the crew wrote, one JSON file each. They are not memories: an
     # answer goes to HTM only when someone keeps it.

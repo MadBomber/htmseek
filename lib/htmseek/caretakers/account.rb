@@ -3,7 +3,7 @@
 require_relative "account_of_memories"
 require_relative "account_of_entities"
 
-module Atlas
+module Htmseek
   module Caretakers
     # What a decision would do, in plain English. There is one method for each
     # action a robot can take, named after it. Each gives

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Caretakers
     class Proposals
       # state: open, applied, dismissed or undone. seen: the case's things as they were stored when the robot was asked.

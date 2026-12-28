@@ -3,7 +3,7 @@
 require_relative "test_helper"
 
 # Turning an HTM database's rows into a graph page, without a database
-class PubmedGraphTest < Minitest::Test
+class HtmseekGraphTest < Minitest::Test
   ARTICLE = { id: 1, content: "Trisomy\n\nAn abstract.", occurred_at: Time.new(2026, 12, 3),
               metadata: { "source" => "pubmed", "title" => "Trisomy", "pmid" => "7", "enrichment" => {} } }.freeze
 
@@ -25,7 +25,7 @@ class PubmedGraphTest < Minitest::Test
 
   def relationship(source_id, target_id, weight, origin = "embedding_similarity") = { source_id:, target_id:, weight:, origin: }
 
-  def graph = @graph ||= PubmedGraph.build(rows)
+  def graph = @graph ||= Htmseek::Graph.build(rows)
 
   def ends(layer) = graph[:layers][layer].each_slice(2).map { |pair| pair.map { graph[:points][it][:label] } }
 
@@ -36,7 +36,7 @@ class PubmedGraphTest < Minitest::Test
   end
 
   def test_an_article_has_its_abstract_without_the_title
-    article = PubmedGraph.article_point(ARTICLE)
+    article = Htmseek::Graph.article_point(ARTICLE)
 
     assert_equal [ "Trisomy", "An abstract.", "2026-12-03", "7" ], article.values_at(:label, :text, :date, :pmid)
     refute article.key?(:enrichment)
@@ -67,38 +67,38 @@ class PubmedGraphTest < Minitest::Test
 
   def test_similar_lines_are_strongest_first
     memories = [ 1, 2, 3 ].map { { id: it, content: it.to_s, metadata: {}, occurred_at: nil } }
-    built    = PubmedGraph.build(rows(memories:, relationships: [ relationship(1, 2, 0.7), relationship(2, 3, 0.9) ]))
+    built    = Htmseek::Graph.build(rows(memories:, relationships: [ relationship(1, 2, 0.7), relationship(2, 3, 0.9) ]))
 
     assert_equal [ 0.9, 0.7 ], built[:weights]
     assert_equal [ 1, 2, 0, 1 ], built[:layers][:similar]
   end
 
   def test_survivor_follows_merges_and_stops_at_a_loop
-    assert_equal 3, PubmedGraph.survivor(1, { 1 => 2, 2 => 3 })
-    assert_includes [ 1, 2 ], PubmedGraph.survivor(1, { 1 => 2, 2 => 1 })
+    assert_equal 3, Htmseek::Graph.survivor(1, { 1 => 2, 2 => 3 })
+    assert_includes [ 1, 2 ], Htmseek::Graph.survivor(1, { 1 => 2, 2 => 1 })
   end
 
   def test_keys_name_the_points_a_row_joins
-    assert_equal [ [ [ :memory, 1 ], [ :tag, 2 ] ] ], PubmedGraph.keys([ { node_id: 1, tag_id: 2 } ], %i[memory node_id], %i[tag tag_id])
+    assert_equal [ [ [ :memory, 1 ], [ :tag, 2 ] ] ], Htmseek::Graph.keys([ { node_id: 1, tag_id: 2 } ], %i[memory node_id], %i[tag tag_id])
   end
 
   def test_a_point_without_a_name_is_labelled_with_nothing
-    assert_equal({ key: [ :robot, 1 ], kind: "robot", label: "" }, PubmedGraph.robot_point({ id: 1, name: nil }))
+    assert_equal({ key: [ :robot, 1 ], kind: "robot", label: "" }, Htmseek::Graph.robot_point({ id: 1, name: nil }))
   end
 
   def test_a_tag_says_whether_it_is_a_mesh_heading
-    assert PubmedGraph.tag_point({ id: 1, name: "a", vocabulary_term_id: 4 })[:mesh]
-    refute PubmedGraph.tag_point({ id: 1, name: "a", vocabulary_term_id: nil })[:mesh]
+    assert Htmseek::Graph.tag_point({ id: 1, name: "a", vocabulary_term_id: 4 })[:mesh]
+    refute Htmseek::Graph.tag_point({ id: 1, name: "a", vocabulary_term_id: nil })[:mesh]
   end
 
   def test_data_cannot_end_the_script_element
-    page = PubmedGraph.page({ label: '</script>\\0' }, "<script>#{PubmedGraph::PLACEHOLDER}</script>")
+    page = Htmseek::Graph.page({ label: '</script>\\0' }, "<script>#{Htmseek::Graph::PLACEHOLDER}</script>")
 
     assert_equal 1, page.scan("</script>").size
     assert_equal({ "label" => '</script>\\0' }, JSON.parse(page[%r{<script>(.*)</script>}, 1]))
   end
 
   def test_the_template_has_the_placeholder_once
-    assert_equal 1, File.read(PubmedGraph::TEMPLATE).scan(PubmedGraph::PLACEHOLDER).size
+    assert_equal 1, File.read(Htmseek::Graph::TEMPLATE).scan(Htmseek::Graph::PLACEHOLDER).size
   end
 end

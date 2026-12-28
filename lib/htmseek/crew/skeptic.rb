@@ -3,7 +3,7 @@
 require_relative "members"
 require_relative "docket"
 
-module Atlas
+module Htmseek
   module Crew
     # Holds every claim against its source, one at a time. The opening, which is
     # what people read, has to answer the question as well. It may think first:

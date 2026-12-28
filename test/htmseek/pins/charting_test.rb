@@ -2,16 +2,16 @@
 
 require_relative "pins_helper"
 
-# Atlas::Crew::Charting#articles_by_year, through Chart.build
+# Htmseek::Crew::Charting#articles_by_year, through Chart.build
 class ChartingPinTest < Minitest::Test
   # 2018: knee; 2020: knee and hip, eye
   def data
     @data ||= PinWorld.dataset(articles: [ [ 1, "Knee", 2018 ], [ 2, "Knee and hip", 2020 ], [ 3, "Eye", 2020 ] ].map do |id, title, year|
-      AtlasTestRows.article(id, title, occurred_at: Time.new(year, 5, 5))
+      HtmseekTestRows.article(id, title, occurred_at: Time.new(year, 5, 5))
     end)
   end
 
-  def chart(about = nil, from: data) = Atlas::Crew::Chart.build(from, shows: "articles_by_year", about:, number: 3, by: "cataloguer")
+  def chart(about = nil, from: data) = Htmseek::Crew::Chart.build(from, shows: "articles_by_year", about:, number: 3, by: "cataloguer")
 
   def rows(chart) = chart.spec[:data][:values]
 
@@ -55,6 +55,6 @@ class ChartingPinTest < Minitest::Test
   def test_nothing_to_count
     assert_nil chart("zebra")
     assert_nil chart(nil, from: PinWorld.dataset(articles: []))
-    assert_nil chart(nil, from: PinWorld.dataset(articles: [ AtlasTestRows.article(1, "Undated", occurred_at: nil) ]))
+    assert_nil chart(nil, from: PinWorld.dataset(articles: [ HtmseekTestRows.article(1, "Undated", occurred_at: nil) ]))
   end
 end

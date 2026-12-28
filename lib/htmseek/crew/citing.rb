@@ -2,7 +2,7 @@
 
 require_relative "evidence"
 
-module Atlas
+module Htmseek
   module Crew
     # A citation in a sentence: the number of a memory, or of a chart
     Mark = Data.define(:id, :chart) do

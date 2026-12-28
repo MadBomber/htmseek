@@ -4,8 +4,8 @@ require "test_helper"
 class AccessTest < ActionDispatch::IntegrationTest
   # Every other route must ask for a login, so a new one is closed until it is listed here
   OPEN = %w[
-    atlas#show atlas#vendor sessions#new sessions#create
-    api/atlas#names api/atlas#status api/atlas#overview api/graphs#show api/graphs#export api/things#show
+    htmseek#show htmseek#vendor sessions#new sessions#create
+    api/htmseek#names api/htmseek#status api/htmseek#overview api/graphs#show api/graphs#export api/things#show
     api/observatory#charts api/observatory#meaning
     api/knowledge#meta api/knowledge#graph_view api/knowledge#relations api/knowledge#leads api/knowledge#ego api/knowledge#edge api/knowledge#matrix
     api/authors#index
@@ -27,7 +27,7 @@ class AccessTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the atlas opens without a login, with Memory and Feeds hidden" do
+  test "HTMseek opens without a login, with Memory and Feeds hidden" do
     get root_path
     assert_response :success
     assert_select "#rail-graph"
@@ -50,10 +50,10 @@ class AccessTest < ActionDispatch::IntegrationTest
 
   test "a visitor sees their own questions and the kept ones only" do
     Dir.mktmpdir do |folder|
-      before, Atlas::Crew.pages = Atlas::Crew.pages, Atlas::Crew::Pages.new(folder)
+      before, Htmseek::Crew.pages = Htmseek::Crew.pages, Htmseek::Crew::Pages.new(folder)
       ids = %w[20260101-120000-aaaaaa 20260101-120001-bbbbbb]
-      Atlas::Crew.pages.save({ id: ids[0], question: "Private?", state: "answered" })
-      Atlas::Crew.pages.save({ id: ids[1], question: "Kept?", state: "answered", kept: 7 })
+      Htmseek::Crew.pages.save({ id: ids[0], question: "Private?", state: "answered" })
+      Htmseek::Crew.pages.save({ id: ids[1], question: "Kept?", state: "answered", kept: 7 })
       get "/api/ask/pages"
       assert_equal [ "Kept?" ], response.parsed_body.map { it["question"] }
       get "/api/ask/pages/#{ids[0]}"
@@ -62,7 +62,7 @@ class AccessTest < ActionDispatch::IntegrationTest
       get "/api/ask/pages"
       assert_equal 2, response.parsed_body.size
     ensure
-      Atlas::Crew.pages = before
+      Htmseek::Crew.pages = before
     end
   end
 
@@ -80,9 +80,9 @@ class AccessTest < ActionDispatch::IntegrationTest
   end
 
   test "every view gets its data" do
-    skip "pubmed_atlas_test is not there or empty" if (Atlas::Dataset.current.articles.empty? rescue true)
+    skip "htmseek_test is not there or empty" if (Htmseek::Dataset.current.articles.empty? rescue true)
 
-    id = Atlas::Dataset.current.articles.first.id
+    id = Htmseek::Dataset.current.articles.first.id
     paths = %w[names status overview graph observatory/charts observatory/meaning search/choices ask/current ask/pages
                knowledge/meta knowledge/graph knowledge/relations knowledge/leads knowledge/matrix]
     [ *paths, "articles/#{id}", "topics/0" ].each { get("/api/#{it}") && assert_response(:success, it) }

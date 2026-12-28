@@ -2,9 +2,9 @@
 
 require_relative "pins_helper"
 
-# Atlas::Crew::Reading#read, through Check.read
+# Htmseek::Crew::Reading#read, through Check.read
 class ReadingPinTest < Minitest::Test
-  Check   = Atlas::Crew::Check
+  Check   = Htmseek::Crew::Check
   SOURCES = { 5 => "Forty children with DS improved in balance.", 6 => "Sleep was poor." }.freeze
 
   def read(*lines) = Check.read(lines.join("\n"), SOURCES)

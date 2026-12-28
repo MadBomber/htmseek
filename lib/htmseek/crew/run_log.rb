@@ -4,16 +4,16 @@ require "fileutils"
 require "robot_lab"
 require "robot_lab/audit"
 
-module Atlas
+module Htmseek
   module Crew
-    # robot_lab-audit's log of every run, robot and tool call, in storage/atlas/audit.db
+    # robot_lab-audit's log of every run, robot and tool call, in storage/htmseek/audit.db
     module RunLog
       PATH = File.join(STORAGE, "audit.db")
 
       # The log knows a run by a value of the current thread. The librarians
       # work in threads of their own, so each task is told.
       class Thread < RobotLab::Hook
-        self.namespace = :atlas_run
+        self.namespace = :htmseek_run
 
         class << self
           def before_network_run(context) = context.memory.set(:run_id, ::Thread.current[:robot_lab_audit_run_id])
@@ -29,12 +29,12 @@ module Atlas
 
       module_function
 
-      # Only this network's robots are logged, not those of the rest of the Atlas
+      # Only this network's robots are logged, not those of the rest of HTMseek
       #
       # @param network [RobotLab::Network]
       def listen(network)
         network.on(RobotLab::Web::StreamHook)
-        return if ENV["ATLAS_ENV"] == "test" && RobotLab::Audit::Hook.event_log.nil? # a test that wants a log sets one
+        return if ENV["HTMSEEK_ENV"] == "test" && RobotLab::Audit::Hook.event_log.nil? # a test that wants a log sets one
 
         log
         network.on(RobotLab::Audit::Hook)

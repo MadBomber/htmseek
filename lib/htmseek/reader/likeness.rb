@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Reader
     # What is most like an article or a proposition
     class Likeness

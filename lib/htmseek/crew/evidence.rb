@@ -2,7 +2,7 @@
 
 require_relative "text"
 
-module Atlas
+module Htmseek
   module Crew
     # One memory the crew may cite
     #

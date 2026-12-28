@@ -2,7 +2,7 @@
 
 require_relative "pins_helper"
 
-# Atlas::Observatory#ring and #map
+# Htmseek::Observatory#ring and #map
 class ObservatoryPinTest < Minitest::Test
   include PinWorld
 
@@ -10,7 +10,7 @@ class ObservatoryPinTest < Minitest::Test
   def charts(named, articles:, types: {})
     entities = named.keys.each_with_index.map { |name, i| entity(i + 1, name, types.fetch(name, "disease")) }
     mentions = (1..articles).to_h { |id| [ id, named.values.each_index.select { named.values[it].include?(id) }.map { it + 1 } ] }
-    Atlas::Observatory.new(PinWorld.dataset(articles: (1..articles).to_a, entities:, mentions:))
+    Htmseek::Observatory.new(PinWorld.dataset(articles: (1..articles).to_a, entities:, mentions:))
   end
 
   # "all" is in more than a third of nine articles; "lone" shares only one
@@ -78,8 +78,8 @@ class ObservatoryPinTest < Minitest::Test
   end
 
   def test_the_nearest_is_looked_for_among_all_articles_of_the_dataset_not_only_the_slice
-    data = PinWorld.dataset(articles: [ 1, 2 ].map { AtlasTestRows.article(it, "Article #{it}", occurred_at: Time.new(2018 + it, 1, 1)) })
-    map  = Atlas::Observatory.new(data, from: 2020).map(FakeField.new(spots: { 2 => [ 0.5, 0.5 ] }, near: { 2 => 1 }, faithful: 1.0))
+    data = PinWorld.dataset(articles: [ 1, 2 ].map { HtmseekTestRows.article(it, "Article #{it}", occurred_at: Time.new(2018 + it, 1, 1)) })
+    map  = Htmseek::Observatory.new(data, from: 2020).map(FakeField.new(spots: { 2 => [ 0.5, 0.5 ] }, near: { 2 => 1 }, faithful: 1.0))
 
     assert_equal [ 2 ], map[:points].map { it[:article] }
     refute_nil map[:agree]

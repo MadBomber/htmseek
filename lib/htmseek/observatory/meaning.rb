@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Observatory
     # The charts about what the articles say, which need their embeddings
     class Meaning

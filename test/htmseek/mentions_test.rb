@@ -5,7 +5,7 @@ require_relative "test_helper"
 class MentionsTest < Minitest::Test
   def mentions(*names)
     entities = names.each_with_index.map { |name, i| { id: i + 1, name:, entity_type: "chemical", merged_into_id: nil } }
-    Atlas::Crew::Mentions.new(AtlasTestRows.dataset(entities:, aliases: [], mentions: entities.map { { node_id: 1, entity_id: it[:id] } }))
+    Htmseek::Crew::Mentions.new(HtmseekTestRows.dataset(entities:, aliases: [], mentions: entities.map { { node_id: 1, entity_id: it[:id] } }))
   end
 
   def test_the_whole_name_comes_before_a_longer_one

@@ -2,7 +2,7 @@
 
 require_relative "text"
 
-module Atlas
+module Htmseek
   module Crew
     # An entity in the articles about something: which of them have it
     Mentioned = Data.define(:entity, :article_ids) do

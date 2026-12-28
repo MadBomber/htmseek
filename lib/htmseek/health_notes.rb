@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Health
-    # What the robots wrote down: the memories in the Atlas's own namespace
+    # What the robots wrote down: the memories in HTMseek's own namespace
     module Notes
       # Where a note's metadata may name what it rests on. Links between
       # memories stay within a namespace, and the articles are in another.
@@ -43,7 +43,7 @@ module Atlas
 
       # A soft delete; .restore undoes it
       #
-      # @raise [HTM::NotFoundError] when it is no note of the Atlas's
+      # @raise [HTM::NotFoundError] when it is no note of HTMseek's
       def forget(id)  = own { it.forget(id) }
       def restore(id) = own { it.restore(id) }
 

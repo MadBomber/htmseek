@@ -6,8 +6,8 @@ require_relative "test_helper"
 # their own, with sentences made here and no database. Extractor takes a small
 # allows() so the domain profile is not needed either; one test checks the real
 # HTM::Domain is wired in.
-class AtlasKnowledgeTest < Minitest::Test
-  include Atlas::Knowledge
+class HtmseekKnowledgeTest < Minitest::Test
+  include Htmseek::Knowledge
 
   # A permissive domain for most tests: it allows the pairs these sentences use.
   ALLOW = lambda do |subject, predicate, object|
@@ -226,8 +226,8 @@ class AtlasKnowledgeTest < Minitest::Test
     return @live_graph if defined?(@live_graph)
 
     @live_graph = begin
-      data = Atlas::Dataset.current
-      Atlas::Knowledge.for(data) if data.articles.any?
+      data = Htmseek::Dataset.current
+      Htmseek::Knowledge.for(data) if data.articles.any?
     rescue Sequel::Error
       nil
     end
@@ -243,7 +243,7 @@ class AtlasKnowledgeTest < Minitest::Test
 
   def test_no_lead_pair_shares_an_article
     graph = live
-    data = Atlas::Dataset.current
+    data = Htmseek::Dataset.current
     offenders = graph.leads.select do |lead|
       a = data.entity(lead[:a][:id]).article_ids.to_set
       c = data.entity(lead[:c][:id]).article_ids.to_set
@@ -261,7 +261,7 @@ class AtlasKnowledgeTest < Minitest::Test
 
   def test_ego_has_neighbours_whenever_a_raw_co_mention_exists
     graph = live
-    data = Atlas::Dataset.current
+    data = Htmseek::Dataset.current
     sets = data.entities.to_h { [ it.id, it.article_ids.to_set ] }
     empties = data.entities.select do |entity|
       has_co = data.entities.any? { it.id != entity.id && sets[it.id].intersect?(sets[entity.id]) }

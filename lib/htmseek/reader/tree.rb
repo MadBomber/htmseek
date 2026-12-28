@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   class Reader
     # The tags as the tree their names make
     class Tree

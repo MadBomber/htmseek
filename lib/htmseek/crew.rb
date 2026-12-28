@@ -7,7 +7,7 @@ require_relative "crew/run"
 require_relative "crew/run_log"
 require_relative "crew/pages"
 
-module Atlas
+module Htmseek
   # A network of six robots (robot_lab) that answers a question from the
   # memory: the planner makes searches of it, the librarian and the cataloguer
   # look things up, the analyst draws a chart if one helps, the writer writes
@@ -101,7 +101,7 @@ module Atlas
       def work(run)
         run.go
       rescue StandardError => e
-        HTM.logger.error "Atlas crew: #{e.class}: #{e.message}\n#{e.backtrace.first(8).join("\n")}"
+        HTM.logger.error "HTMseek crew: #{e.class}: #{e.message}\n#{e.backtrace.first(8).join("\n")}"
       ensure
         @guard.synchronize { @run = nil if @run.equal?(run) }
       end

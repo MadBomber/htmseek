@@ -122,7 +122,7 @@ class MemoryFixture
 
     def foreign
       "#{name} holds memories that are not the fixture's, and they were left alone. " \
-        "Name an empty database with ATLAS_SERVICE_NAME, or replace what is in this one: RAILS_ENV=test bin/rails atlas:fixture:load REPLACE=1"
+        "Name an empty database with HTMSEEK_SERVICE_NAME, or replace what is in this one: RAILS_ENV=test bin/rails htmseek:fixture:load REPLACE=1"
     end
 
     # To build the index of the embeddings at once takes a tenth of the time

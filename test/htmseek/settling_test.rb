@@ -2,11 +2,11 @@
 
 require_relative "test_helper"
 
-# One round of the Louvain method. test/atlas/pins/clusters_test.rb has whole rounds
-class PubmedSettlingTest < Minitest::Test
-  Network = PubmedSettling::Network
+# One round of the Louvain method. test/htmseek/pins/clusters_test.rb has whole rounds
+class HtmseekSettlingTest < Minitest::Test
+  Network = Htmseek::Clusters::Settling::Network
 
-  def settling(size, edges, resolution = 1.0) = PubmedSettling.new(Network.of(size, edges), resolution)
+  def settling(size, edges, resolution = 1.0) = Htmseek::Clusters::Settling.new(Network.of(size, edges), resolution)
 
   def test_a_network_knows_its_ties_from_both_ends
     network = Network.of(3, [ [ 0, 1, 2.0 ], [ 1, 1, 0.5 ] ])

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Knowledge
     # Reads a predicate from the wording between two entity mentions. No model:
     # a cue phrase and its direction decide the predicate, and HTM::Domain says

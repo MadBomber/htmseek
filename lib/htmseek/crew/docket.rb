@@ -2,7 +2,7 @@
 
 require_relative "exhibit"
 
-module Atlas
+module Htmseek
   module Crew
     # What there is to check in the answer of a run, and what it is held against
     class Docket

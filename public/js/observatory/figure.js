@@ -47,8 +47,8 @@ export class Figure {
     const act = work => async event => { event.currentTarget.closest('details').open = false; try { await work(); } catch (error) { toast(error.message, true); } };
     this.menu = h('details.menu', { onkeydown: event => { if (event.key === 'Escape' && this.menu.open) { event.stopPropagation(); this.menu.open = false; this.menu.firstChild.focus(); } } },
       h('summary.btn.bare', { 'aria-label': `Save “${chart.title}”` }, 'Save'), h('div',
-        h('button', { type: 'button', onclick: act(() => picture(this.live, `atlas-${chart.name}`, 'svg')) }, 'Save as SVG'),
-        h('button', { type: 'button', onclick: act(() => picture(this.live, `atlas-${chart.name}`, 'png')) }, 'Save as PNG'),
+        h('button', { type: 'button', onclick: act(() => picture(this.live, `htmseek-${chart.name}`, 'svg')) }, 'Save as SVG'),
+        h('button', { type: 'button', onclick: act(() => picture(this.live, `htmseek-${chart.name}`, 'png')) }, 'Save as PNG'),
         h('button', { type: 'button', onclick: act(() => showSpec(chart.title, this.spec)) }, 'Show the Vega spec')));
     this.root = h('section', { id: `chart-${chart.name}`, 'aria-label': chart.title },
       h('header', h('h2', chart.title), this.says, h('div.tools', this.toggle, this.menu)),

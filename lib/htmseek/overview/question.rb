@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Overview
     # What a topic lets us ask. A treatment comes first, else a substance, else
     # the topic's first term, together with the disease that is most often in
@@ -10,8 +10,8 @@ module Atlas
       TREATMENT    = /(?:therapy|training|exercise|rehabilitation|vaccination)\z/i
       NOT_A_REMEDY = /\Aplacebo\z/i
 
-      # @param topic [Atlas::Dataset::Topic]
-      # @param data [Atlas::Dataset]
+      # @param topic [Htmseek::Dataset::Topic]
+      # @param data [Htmseek::Dataset]
       def initialize(topic, data)
         @topic    = topic
         @data     = data

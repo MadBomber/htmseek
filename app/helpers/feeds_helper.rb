@@ -3,7 +3,7 @@ module FeedsHelper
   # The article on PubMed. Its number is made a number, whatever the feed said.
   def pubmed_link(article) = "https://pubmed.ncbi.nlm.nih.gov/#{article.pmid.to_i}/"
 
-  STATES = { "imported" => "in the atlas", "importing" => "being read", "waiting" => "waiting", "failed" => "failed" }.freeze
+  STATES = { "imported" => "in HTMseek", "importing" => "being read", "waiting" => "waiting", "failed" => "failed" }.freeze
 
   # An article as a band, the way the Overview draws one
   def band(article)

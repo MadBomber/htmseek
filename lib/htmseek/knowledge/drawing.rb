@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Atlas
+module Htmseek
   module Knowledge
     # What the main graph and the ego view draw: typed relations, and quietly
     # behind them the pairs that are only mentioned together.
