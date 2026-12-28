@@ -116,6 +116,10 @@ module Htmseek
         end
       end
 
+      def test_source_gives_notes_and_doubts_that_can_be_kept
+        assert_empty [ *listing_now.entries, *fetched ].flat_map(&:problems)
+      end
+
       def test_source_fills_only_declared_facets_with_values_of_their_type
         assert_declared_facets fetched.map(&:facets)
       end
