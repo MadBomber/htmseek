@@ -31,14 +31,14 @@ class MissingDomainTest < ActionDispatch::IntegrationTest
   test "every page that asks HTM answers, and as for a general one" do
     sign_in
     without("garden") do
-      %w[knowledge/meta knowledge/matrix overview drawing memory/health memory/caretakers].each do |path|
+      %w[overview drawing memory/health memory/caretakers].each do |path|
         get at("/api/#{path}", @place)
         assert_response :success, path
       end
       Htmseek::Caretakers.for(@place).queue.finish # else its thread outlives the test
       assert_empty Htmseek::Caretakers.for(@place).queue.status.values.map { it[:error] }.compact
-      get at("/api/knowledge/meta", @place)
-      assert_includes JSON.parse(response.body)["predicates"].map { it["name"] }, "works_for"
+      known = @place.within { Htmseek::Knowledge.for(Htmseek::Dataset.for(@place.refresh)).predicates }
+      assert_includes known.pluck(:name), "works_for"
       assert_equal "general", Htmseek::Dataset.for(@place.refresh).domain.name
     end
   end

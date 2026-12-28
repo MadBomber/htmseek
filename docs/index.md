@@ -12,7 +12,6 @@ HTMseek reads documents from the sources you give it and draws a map of them. A 
 |---|---|
 | see what the collection is about at a glance | [Start](using/start.md) |
 | see what the documents of a search share | [Graph](using/graph.md) |
-| see which drug, gene or disease is tied to which | [Knowledge](using/knowledge.md) |
 | see how what you found spreads over years, journals and names | [Distributions](using/charts.md) |
 | find articles, also when you don't know their words | [Search](using/search.md) |
 | get an answer with sources | [Ask](using/ask.md) |

@@ -13,7 +13,7 @@ class EmptyRecordedTest < RecordedTest
 
   test "an empty memory answers every view" do
     %w[names status overview drawing charts ask/current ask/pages
-       knowledge/meta knowledge/graph knowledge/relations knowledge/leads knowledge/matrix articles/1 topics/0].each { |path| recorded_empty(path) }
+       articles/1 topics/0].each { |path| recorded_empty(path) }
   end
 
   test "an empty memory has a Memory view" do

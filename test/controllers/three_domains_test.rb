@@ -20,7 +20,11 @@ class ThreeDomainsTest < ActionDispatch::IntegrationTest
   teardown { [ Htmseek::Dataset.shelves, Htmseek::Crew.offices, Htmseek::Caretakers.offices ].each(&:clear) }
 
   def body = JSON.parse(response.body)
+  # @return [Object] what the block finds out of the relations between the names of a collection
+  def known(domain, &) = @places[domain].then { |place| place.within { yield Htmseek::Knowledge.for(Htmseek::Dataset.for(place)) } }
   def ask(path, domain) = get(at("/api/#{path}", @places[domain])) && body
+
+  def called(entity) = HTM.db[:entities].where(id: entity).get(:name)
 
   # The document, and one fact from it with the whole text
   #
@@ -52,21 +56,21 @@ class ThreeDomainsTest < ActionDispatch::IntegrationTest
   end
 
   test "relations are read with the rules of the domain, and called what it calls them" do
-    known = NAMED.keys.to_h { |domain| [ domain, ask("knowledge/relations", domain)["relations"].map { it.values_at("subject_name", "predicate", "object_name") } ] }
-    assert_equal({ "garden" => [ %w[slugs eats hostas] ], "ward" => [ %w[cytarabine treats leukemia] ], "general" => [] }, known)
+    read = NAMED.keys.to_h { |domain| [ domain, known(domain) { |graph| graph.relations.map { [ called(it[:subject]), it[:predicate].to_s, called(it[:object]) ] } } ] }
+    assert_equal({ "garden" => [ %w[slugs eats hostas] ], "ward" => [ %w[cytarabine treats leukemia] ], "general" => [] }, read)
 
-    metas = NAMED.keys.to_h { |domain| [ domain, ask("knowledge/meta", domain) ] }
+    metas = NAMED.keys.to_h { |domain| [ domain, known(domain) { { "predicates" => it.predicates.map(&:stringify_keys), "precision" => it.precision.stringify_keys } } ] }
     assert_equal "feeds on", metas["garden"]["predicates"].find { it["name"] == "eats" }["label"]
     assert_not_includes metas["garden"].to_s, "treats"
     assert_equal [ true, true, false ], metas.values.map { it["precision"]["readable"] }
     assert_nil metas["garden"]["precision"]["tried"], "nobody has tried the rules of the garden"
   end
 
-  test "the matrix begins with the two kinds that the domain is most about" do
-    assert_equal [ %w[slugs], %w[hostas] ], ask("knowledge/matrix", "garden").values_at("rows", "cols").map { |ends| ends.map { it["name"] } }
-    assert_equal [ %w[cytarabine], %w[leukemia] ], ask("knowledge/matrix", "ward").values_at("rows", "cols").map { |ends| ends.map { it["name"] } }
-    ask("knowledge/matrix", "general")
-    assert_response :success
+  test "a matrix has the kinds that it is asked for, by their names" do
+    { "garden" => %w[pest plant], "ward" => %w[chemical disease] }.each do |domain, kinds|
+      sides = known(domain) { it.matrix(*kinds) }.values_at(:rows, :cols).map { |side| side.pluck(:name) }
+      assert_equal NAMED[domain].keys.map { [ it ] }, sides
+    end
   end
 
   test "the page of each names its own kinds, and none another's" do

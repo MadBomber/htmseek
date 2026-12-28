@@ -4,7 +4,7 @@
 //   export async function mount(root, ctx) { … }   // ctx: { params, signal, on, after }
 //   export function unmount() { … }                // optional
 //
-// ctx.params  the address's query (#/knowledge?entity=3)    ctx.signal  aborted when the view is left
+// ctx.params  the address's query (#/memory?team=tag_curator)    ctx.signal  aborted when the view is left
 // ctx.on      bus.on that stops by itself              ctx.after(fn)  run fn when the view is left
 // ctx.empty()  says that the collection has nothing yet, in place of the view
 //
@@ -18,7 +18,6 @@ import { openPalette } from './components/palette.js';
 
 const VIEWS = {
   start: { name: 'Start' },
-  knowledge: { name: 'Knowledge' },
   search: { name: 'Search' },
   memory: { name: 'Memory' },
   forgotten: { name: 'Forgotten documents' }

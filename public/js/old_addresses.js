@@ -7,6 +7,7 @@ const words = params => params.get('q') ? `?${new URLSearchParams({ q: params.ge
 const GONE = {
   ask: (params, query) => moved(query),
   graph: searchFor,                                          // the graph of the whole collection
+  knowledge: () => '#/search/graph',                        // the graph of the names
   observatory: () => '#/search/charts',
   compare: params => `#/search/results${words(params)}`,     // each way to search beside the others
   search: params => params.has('in') ? GONE.compare(params) : null // the ways to search that plugins added

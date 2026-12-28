@@ -2,7 +2,7 @@ require "test_helper"
 require_relative "../../support/recorded_test"
 
 # What everybody may read: the overview, the palette, the graph, the drawer,
-# the charts, and the knowledge views
+# and the charts
 class ViewsRecordedTest < RecordedTest
   # Every view
   recorded "htmseek/status", "/api/status"
@@ -47,27 +47,6 @@ class ViewsRecordedTest < RecordedTest
   end
   recorded "authors/teams", "/api/x/authors/teams"
 
-  # The knowledge views
-  recorded "knowledge/meta", "/api/knowledge/meta"
-  recorded "knowledge/graph", "/api/knowledge/graph?limit=240&min_evidence=1&predicate="
-  recorded "knowledge/graph-evidence", "/api/knowledge/graph?limit=240&min_evidence=3&predicate="
-  recorded "knowledge/graph-predicate", "/api/knowledge/graph?limit=240&min_evidence=1&predicate=treats"
-  recorded "knowledge/graph-typed-only", "/api/knowledge/graph?untyped=false&limit=20"
-  recorded "knowledge/relations", "/api/knowledge/relations?predicate=&limit=2000"
-  recorded "knowledge/relations-predicate", "/api/knowledge/relations?predicate=treats&limit=2000"
-  recorded "knowledge/relations-none", "/api/knowledge/relations?predicate=nothing&limit=2000"
-  recorded "knowledge/leads", "/api/knowledge/leads"
-  recorded("knowledge/ego") { get "/api/knowledge/ego?entity=#{entity("cytarabine")}" }
-  recorded("knowledge/ego-everywhere") { get "/api/knowledge/ego?entity=#{entity("Down syndrome")}" }
-  recorded "knowledge/ego-none", "/api/knowledge/ego?entity=999999999"
-  recorded("knowledge/edge-typed") { get "/api/knowledge/edge?#{relation.slice(:subject, :object, :predicate).to_query}" }
-  recorded("knowledge/edge-together") { get "/api/knowledge/edge?#{{ subject: entity("cytarabine"), object: entity("Down syndrome") }.to_query}" }
-  recorded("knowledge/edge-apart") { get "/api/knowledge/edge?#{{ subject: entity("cytarabine"), object: entity("patellofemoral pain syndrome") }.to_query}" }
-  recorded "knowledge/edge-none", "/api/knowledge/edge?subject=1&object=2&predicate=treats"
-  recorded "knowledge/matrix", "/api/knowledge/matrix?rows=chemical&cols=disease&n=14"
-  recorded "knowledge/matrix-small", "/api/knowledge/matrix?rows=disease&cols=disease&n=6"
-  recorded "knowledge/matrix-none", "/api/knowledge/matrix?rows=nothing&cols=disease&n=14"
-
   # What went wrong is told to who is signed in only
   recorded("errors/broken-visitor") { broken { get "/api/overview" } }
   recorded("errors/broken") { sign_in && broken { get "/api/overview" } }
@@ -80,6 +59,5 @@ class ViewsRecordedTest < RecordedTest
       answer.merge("map" => map.merge("faithful" => Recording::VARIES, "points" => map["points"].map { it.merge("x" => Recording::VARIES, "y" => Recording::VARIES) }))
     end
 
-    def relation = collection.within { Htmseek::Knowledge.for(data) }.relations.max_by { [ it[:evidence], -it[:subject], -it[:object] ] }
     def broken(&) = Htmseek::Overview.stub(:build, ->(_) { raise "it broke" }, &)
 end

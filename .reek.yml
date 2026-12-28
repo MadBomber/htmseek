@@ -63,7 +63,7 @@ detectors:
 
   UncommunicativeParameterName:
     exclude:
-      # n: is what the request /api/knowledge/matrix calls it too
+      # n: how many of each kind, as the size of a matrix is called
       - "Htmseek::Knowledge::Graph#matrix"
 
   # ── slice A: the crew (see also Attribute, LongParameterList and UtilityFunction) ──

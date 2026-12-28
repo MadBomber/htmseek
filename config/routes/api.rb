@@ -9,11 +9,6 @@ get  "status"   => "htmseek#status"
 get  "overview" => "htmseek#overview"
 post "reload"   => "htmseek#reload"
 
-scope "knowledge", controller: :knowledge do
-  %i[meta relations leads ego edge matrix].each { get it }
-  get "graph" => "knowledge#graph_view"
-end
-
 scope "memory", controller: :memory do
   %i[caretakers proposals health closeness life].each { get it }
   post :look

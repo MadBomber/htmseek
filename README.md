@@ -2,11 +2,11 @@
 
 <img src="docs/images/logo.svg" alt="Atlas, his body a chromosome, carries a globe of linked knowledge" width="260" align="right">
 
-Reads documents from the sources you name, such as PubMed searches, into a memory, [HTM](https://github.com/MadBomber/htm), and draws what is in it: topics, a graph, a knowledge graph, charts, search, and a crew of robots that answers questions with sources.
+Reads documents from the sources you name, such as PubMed searches, into a memory, [HTM](https://github.com/MadBomber/htm), and draws what is in it: topics, a graph, charts, search, and a crew of robots that answers questions with sources.
 
 | Page | What it is for | Who |
 |---|---|---|
-| Start, Graph, Knowledge, Charts, Search | looking around | everyone |
+| Start, Search, Distributions, Graph | looking around | everyone |
 | Ask | a question, answered from the documents | everyone; without an account 5 an hour |
 | Memory | what HTM's caretakers would tidy up | with an account |
 | Collections | documents that are read, searched and drawn together, apart from all others | everyone; private ones and new ones with an account |
