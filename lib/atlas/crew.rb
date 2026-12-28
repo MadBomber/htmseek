@@ -42,10 +42,7 @@ module Atlas
       # @return [Run]
       # @raise [Refused, Busy]
       def ask(question, data:, after: nil)
-        question = question.to_s.squeeze(" \n\t").strip
-        raise Refused, "Type a question first." if question.empty?
-        raise Refused, "That is too long for one question. Shorten it to #{LONGEST} characters." if question.size > LONGEST
-
+        question = askable(question)
         @guard.synchronize do
           raise Busy, "The crew is still working on “#{@run.question}”. Wait for it, or stop it first." if @run
 
@@ -55,20 +52,22 @@ module Atlas
         end
       end
 
+      # @return [String] the question as it is asked
+      # @raise [Refused]
+      def askable(question)
+        question = question.to_s.squeeze(" \n\t").strip
+        raise Refused, "Type a question first." if question.empty?
+        raise Refused, "That is too long for one question. Shorten it to #{LONGEST} characters." if question.size > LONGEST
+
+        question
+      end
+
       # Keeps an answer as a memory, or lets it go again
       #
       # @param page [Hash]
       # @return [Hash] the page, with kept: the id of the memory or nil
       def keep(page, keep: true)
-        if keep
-          raise Refused, "There is no answer to keep on this page." unless page[:state] == "answered"
-          raise Refused, "Nothing on this page was checked and supported, so there is nothing to keep." if Kept.sound(page[:answer]).empty?
-
-          page[:kept] ||= kept.keep(page)
-        elsif page[:kept]
-          kept.let_go(page[:kept])
-          page[:kept] = nil
-        end
+        keep ? keep!(page) : let_go(page)
         pages.save(page)
       end
 
@@ -79,11 +78,25 @@ module Atlas
       # @return [Boolean] whether there was such a page
       def remove(id)
         page = pages.find(id) or return false
-        kept.let_go(page[:kept]) if page[:kept]
+        let_go(page)
         pages.remove(id)
       end
 
       private
+      # @raise [Refused] when nothing on the page may become a memory
+      def keep!(page)
+        raise Refused, "There is no answer to keep on this page." unless page[:state] == "answered"
+        raise Refused, "Nothing on this page was checked and supported, so there is nothing to keep." if Kept.sound(page[:answer]).empty?
+
+        page[:kept] ||= kept.keep(page)
+      end
+
+      def let_go(page)
+        node = page[:kept] or return
+        kept.let_go(node)
+        page[:kept] = nil
+      end
+
       # Whatever goes wrong, the crew is free afterwards
       def work(run)
         run.go

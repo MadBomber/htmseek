@@ -28,6 +28,10 @@ module Atlas
       end
 
       def supported? = verdict == "supported"
+      # Whether the sources say it, and it answers the question
+      def holds?     = supported? && answers
+      # It saw nothing to show for its verdict, whichever it was
+      def unproven?  = loose && verdict == "unsupported"
     end
 
     # One row of the skeptic's table: a part of the claim, its source, the words copied, yes or no

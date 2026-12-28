@@ -34,7 +34,7 @@ module Atlas
 
       # @param answer [Hash] see Answer#to_h
       # @return [Array<Hash>] the claims that were checked and are supported
-      def self.sound(answer) = answer.to_h[:blocks].to_a.flat_map { it[:claims] }.select { %w[supported corrected].include?(it[:verdict]) }
+      def self.sound(answer) = answer.to_h[:blocks].to_a.flat_map { it[:claims] }.select { HELD.include?(it[:verdict]) }
 
       # Forgets a kept answer; HTM can restore it
       def let_go(node_id)

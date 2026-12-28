@@ -47,6 +47,9 @@ module Atlas
 
       # @return [Hash] for the page
       def card = to_h.except(:facts)
+
+      # Whether another one shows the same
+      def like?(other) = [ title, facts ] == [ other.title, other.facts ]
     end
 
     # Rows of a list that are drawn

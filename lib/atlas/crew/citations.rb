@@ -10,6 +10,9 @@ require_relative "markdown"
 
 module Atlas
   module Crew
+    # Verdicts of a claim that its sources say
+    HELD = %w[supported corrected].freeze
+
     # One sentence of an answer
     #
     # text: with its citations in place, one memory each ("[12][15] [chart 1]")
@@ -22,7 +25,7 @@ module Atlas
 
       def cited? = cites.any? || charts.any?
       # Checked against its sources, and they say it
-      def holds? = %w[supported corrected].include?(verdict)
+      def holds? = HELD.include?(verdict)
       # Without its citations and its asterisks: what it says
       def plain  = text.gsub(Answer::CITATION, "").gsub("**", "").squeeze(" ").gsub(/ (?=[.,;:])/, "").strip
       # Whether it says what the memory lacks, which no source can prove
