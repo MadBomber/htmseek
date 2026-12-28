@@ -131,6 +131,20 @@ class PathsTest < BrowserTest
     end
   end
 
+test "the rail marks the page that is open, and the tab Ask is its Ask" do
+    marked = -> { all("#rail a.view[aria-current]").map { it[:id] } }
+    open FOUND
+    assert_equal %w[rail-search], marked.call
+    find(".tabs a", text: "Ask").click
+    settled
+    assert_equal %w[rail-ask], marked.call
+    go_back
+    until_true { address == FOUND }
+    assert_equal %w[rail-search], marked.call
+    open
+    assert_equal %w[rail-start], marked.call
+  end
+
   test "the addresses from before lead to what took their place" do
     one = Document.where(collection_id: place.id).min(:id)
     { "/ask" => "/search/ask", "/graph" => "/search/graph", "/graph?article=#{one}" => "/search/graph?f=only..#{one}&d=#{one}", "/observatory" => "/search/charts", "/knowledge?entity=3" => "/search/graph",

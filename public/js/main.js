@@ -13,6 +13,7 @@ import { manifest, refresh, scoped, signedIn } from './api.js';
 import { choose, state, on, select } from './bus.js';
 import { forget, now as address, watch } from './state.js';
 import { placeOf } from './old_addresses.js';
+import { mark } from './rail.js';
 import { h } from './ui.js';
 import { openPalette } from './components/palette.js';
 
@@ -32,7 +33,7 @@ const covers = matchMedia('(max-width: 700px)');
 let arriving = null;
 stage.addEventListener('pointerdown', () => { arriving = null; }, { capture: true });
 
-// The rail itself comes from the server (app/views/shared/_rail)
+const rail = (now = address()) => mark(document.querySelectorAll('#rail a.view'), now);
 
 function leave() {
   if (!current) return;
@@ -43,7 +44,7 @@ function leave() {
 }
 
 async function show() {
-  const { view } = address(), query = location.hash.split(/\?(.*)/s)[1];
+  const { view, tab } = address(), query = location.hash.split(/\?(.*)/s)[1];
   const instead = placeOf(view, query);
   if (instead) { location.replace(instead); return; }
   const name = Object.hasOwn(VIEWS, view) ? view : 'start';
@@ -51,7 +52,7 @@ async function show() {
   arriving = new URLSearchParams(query);
   if (covers.matches) drawer.hidden = true;
   const mine = current = { controller: new AbortController(), left: [] };
-  for (const link of document.querySelectorAll('#rail a.view')) link.toggleAttribute('aria-current', link.id === `rail-${name}`);
+  rail({ view: name, tab });
   document.title = [VIEWS[name].name, manifest.collection?.name, 'HTMseek'].filter(Boolean).join(' · ');
   const root = h(`div.view.view-${name}`);
   stage.replaceChildren(root);
@@ -120,6 +121,7 @@ function opened(now, before) {
 }
 watch((now, before) => {
   if (now.view !== 'search' || before.view !== 'search') show();
+  else rail(now); // another tab of the search
   opened(now, before);
 });
 export const reread = async () => { refresh(); forget(); await show(); };
