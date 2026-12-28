@@ -1,6 +1,6 @@
 <% content_for :title, "Sources" %>
 <% content_for :here, "sources" %>
-<div data-controller="refresh" data-refresh-every-value="<%= @queue.busy? ? 4 : 30 %>">
+<div data-controller="refresh" data-refresh-every-value="<%= @report.busy? ? 4 : 30 %>">
   <header>
     <div>
       <h1>Sources</h1>
@@ -9,18 +9,30 @@
   </header>
 
   <% @sources.each do |source| %><% if (reading = source.held_reading) %><%= render "held", source:, reading: %><% end %><% end %>
-  <%= render "attached", sources: @sources, counts: @counts %>
+  <%= render "attached", sources: @sources, counts: @report.counts_by_source %>
 
   <div class="desk">
-    <div class="sources"><%= render "enrichers", works: @works %></div>
+    <div class="sources">
+      <section class="panel" id="steps">
+        <h2>Steps</h2>
+        <p class="quiet">What each document goes through. It is found by its words from the first step on.</p>
+        <%= render "steps", steps: @report.steps %>
+        <% if @sources.many? %>
+          <% @sources.each do |source| %><% if (steps = @report.steps_by_source[source.id]) %>
+            <details><summary><%= source.name %></summary><%= render "steps", steps: %></details>
+          <% end %><% end %>
+        <% end %>
+      </section>
+      <%= render "enrichers", works: @works %>
+    </div>
     <aside>
-      <%= render "queue", queue: @queue %>
+      <%= render "queue", report: @report %>
       <% if @latest.any? %>
         <section class="panel">
           <h2>Latest documents</h2>
           <ul class="latest">
-            <% @latest.each do |document| %>
-              <li><%= band(document) %><%= link_to document.title.truncate(90), place_of(document), data: { turbo: false } %></li>
+            <% @latest.each do |document, state| %>
+              <li><%= band(document, state) %><%= link_to document.title.truncate(90), place_of(document), data: { turbo: false } %></li>
             <% end %>
           </ul>
         </section>

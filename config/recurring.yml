@@ -7,6 +7,10 @@ default: &default
     class: FindEnrichingJob
     queue: feeds
     schedule: every hour at minute 10
+  sweep:
+    class: SweepJob
+    queue: feeds
+    schedule: every day at 4:20am
   clear_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
     schedule: every hour at minute 12

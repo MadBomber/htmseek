@@ -1,44 +1,25 @@
 require "test_helper"
 
-# On the real HTM, with stand-ins for its models
+# On the real HTM. What the models do afterwards is in test/jobs/steps_in_the_queue_test.rb.
 class DocumentImportTest < ActiveSupport::TestCase
-  # Stamps a node as the real step would. +broken+ steps log and go on, as HTM's jobs do.
-  def steps(broken: [])
-    DocumentImport::STEPS.keys.index_with do |step|
-      work = ->(node_id:, **) { HTM::EnrichmentStamp.mark(node_id, step) unless broken.include?(step) }
-      Module.new { define_singleton_method(:perform, &work) }
-    end
-  end
+  setup { @document = make_document("invented-1", title: "Invented", text: "An invented article.", date: "2026-01-02", facets: { "pmid" => "invented-1" }) }
 
-  def import(document, **)
-    stand_ins = steps(**)
-    original  = DocumentImport::STEPS
-    silence_warnings { DocumentImport.const_set(:STEPS, stand_ins.freeze) }
-    without_models { DocumentImport.new(document).call }
-  ensure
-    silence_warnings { DocumentImport.const_set(:STEPS, original) }
-  end
+  def import = without_models { DocumentImport.new(@document).call }
 
-  setup do
-    HTM::Jobs::Runner.connect!
-    @document = make_document("invented-1", title: "Invented", text: "An invented article.", date: "2026-01-02", facets: { "pmid" => "invented-1" })
-  end
-
-  test "a document becomes a memory of its collection with every step done" do
-    id   = import(@document).sole
+  test "a document becomes a memory of its collection" do
+    id   = import.sole
     node = HTM.db[:nodes].first(id:)
 
     assert_equal [ @collection.namespace, "invented-1", Date.new(2026, 1, 2) ], [ node[:namespace], node[:metadata]["pmid"], node[:occurred_at].to_date ]
     assert_equal id, @document.node_id
-    assert_equal 2, @collection.refresh.revision, "once when it was stored, once when it was finished"
+    assert_equal 1, @collection.refresh.revision
   end
 
   test "an import that broke off goes on with the same memory" do
-    error = assert_raises(DocumentImport::Unfinished) { import(@document, broken: %i[tags]) }
-    assert_equal "Not finished: tags", error.message
+    Htmseek::Memory::Steps.stub(:ask, ->(_) { raise "the power went" }) { assert_raises(RuntimeError) { import } }
     begun = @document.node_id
 
-    assert_equal [ begun ], import(@document)
+    assert_equal [ begun ], import
     assert_equal 1, HTM.db[:nodes].where(namespace: @collection.namespace).count
   end
 end

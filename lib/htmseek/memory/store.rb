@@ -1,6 +1,12 @@
 # frozen_string_literal: true
 
 require_relative "draft"
+require_relative "relations"
+require_relative "tries"
+require_relative "steps"
+require_relative "landing"
+require_relative "breakers"
+require_relative "sweep"
 require_relative "annotation"
 require_relative "changing"
 require_relative "revival"
@@ -14,7 +20,7 @@ module Htmseek
     # HTM keeps equal texts of a namespace as one memory, so a memory may belong
     # to several documents. Whose it is, is only in the table of pieces.
     #
-    # The models take a minute to read a document, and others go on meanwhile. So
+    # Storing a document takes several changes, and others go on in between. So
     # each change looks at how things are when it is made, one change at a time.
     class Store
       include Changing
@@ -66,6 +72,7 @@ module Htmseek
 
           revive(document.versions_dataset.where(current: true))
           Annotation.new(document).call
+          ::HtmseekRecord.after_commit { @collection.within { finish(document) } }
         end
       end
 
@@ -89,6 +96,18 @@ module Htmseek
           ::Document.where(id: ids).delete
           forget_unused(nodes)
         end
+      end
+
+      # Asks for what the models have still to do with the memories of a document, the propositions
+      # among them. When that is nothing, it is done. Not within a transaction, as the queue is
+      # another database.
+      #
+      # @param document [::Document]
+      # @return [void]
+      def finish(document)
+        node_ids = ::Pipeline::Memories.of(document.this).select_map(:node_id)
+        Steps.ask(node_ids)
+        Landing.new(@collection).after(node_ids)
       end
 
       private
@@ -125,21 +144,21 @@ module Htmseek
       end
 
       # The current versions of all live documents, and every version of those that
-      # are being imported now, as one of them will be the current one
+      # are being stored now, as one of them will be the current one
       #
       # @param but [Integer] of this document, the current version only
       # @return [Sequel::Dataset]
       def needed(but)
         live      = ::Document.live
-        importing = live.importing.exclude(id: but)
-        ::Version.where(current: true, document_id: live.select(:id)).or(document_id: importing.select(:id))
+        arriving  = live.being_stored.exclude(id: but)
+        ::Version.where(current: true, document_id: live.select(:id)).or(document_id: arriving.select(:id))
       end
 
       # @param versions [Sequel::Dataset]
       # @return [Array<Integer>] their memories
       def nodes_of(versions) = ::Piece.where(version_id: versions.select(:id)).order(:position).select_map(:node_id).uniq
 
-      def memory(robot = READER, &) = Memory.with(robot, namespace: @collection.namespace, &)
+      def memory(robot = KEEPER, &) = Memory.with(robot, namespace: @collection.namespace, &)
     end
   end
 end

@@ -13,7 +13,7 @@
             <td><span title="<%= source.where %>"><%= source.where.truncate(40) %></span></td>
             <td><%= source.interval_name %>, next: <%= next_reading(source) %></td>
             <td><% if (reading = source.last_reading) %><div class="last <%= "bad" if reading.failed? %>"><%= ago(reading.finished_at || reading.created_at) %>: <%= reading_result(reading) %></div><% else %>never<% end %></td>
-            <td><%= render "counts", source:, counts: %></td>
+            <td><%= render "counts", source:, counts: counts.fetch(source.id, {}) %></td>
             <% Source::POLICIES.each do |key| %><td><%= render("policy", source:, key:) %></td><% end %>
             <td><%= source.paused? ? "paused" : "on" %></td>
             <td><%= render "actions", source: %></td>

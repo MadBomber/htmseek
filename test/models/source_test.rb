@@ -45,7 +45,7 @@ class SourceTest < ActiveSupport::TestCase
 
   test "a removed source leaves its documents, but not those that only it was waiting for" do
     one, two = make_source("a"), make_source("b")
-    done, _mine, shared = make_document(1, source: one, state: "imported"), make_document(2, source: one), make_document(3, source: one)
+    done, _mine, shared = make_document(1, source: one, now: :stored), make_document(2, source: one), make_document(3, source: one)
     Listing.note(two.id, { shared.id => nil })
     one.remove
 
@@ -55,7 +55,7 @@ class SourceTest < ActiveSupport::TestCase
   test "a document that is in the memory already stays when it waits again for a new text" do
     source   = make_source
     document = remember_document(1, source:)
-    document.put_back
+    Version.receive(document, "Another text.")
     source.remove
 
     assert_equal [ document.id ], @collection.documents_dataset.select_map(:id)
@@ -89,7 +89,7 @@ class SourceTest < ActiveSupport::TestCase
   def shelve(source, key, text)
     document = Document.receive(source, key, Htmseek::Document.new(title: "Plants", text:))
     without_models { Htmseek::Memory::Store.new(@collection).store(document, document.versions.last) }
-    document.imported!
+    finish_steps(document)
   end
 
   test "no job is asked for by a check that is not stored in the end" do

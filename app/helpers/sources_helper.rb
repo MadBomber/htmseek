@@ -1,12 +1,20 @@
 # How the pages of the sources say things
 module SourcesHelper
-  STATES = { "imported" => "in HTMseek", "importing" => "being read", "waiting" => "waiting", "failed" => "failed" }.freeze
+  STATES = { "done" => "in HTMseek", "waiting" => "waiting", "failed" => "failed" }.freeze
   LEFTOVERS = { changed: "%<count>d of them changed", gone: "%<count>d gone", left_over: "%<count>d left for the next time", failed: "%<count>d could not be read (%<error>s)" }.freeze
 
   # A document as a band, the way the Overview draws one
-  def band(document)
-    state, title = document.values.values_at(:state, :title)
-    tag.i(class: "band #{state}", title: "#{title.truncate(120)} (#{STATES[state]})")
+  #
+  # @param state [String] one of STATES
+  def band(document, state) = tag.i(class: "band #{state}", title: "#{document.title.truncate(120)} (#{STATES[state]})")
+
+  # How a step is spread over its states, as a line
+  #
+  # @param step [Pipeline::Tally]
+  def share(step)
+    parts = step.to_h.slice(:done, :waiting, :failed).select { |_, count| count.positive? }
+    bands, words = parts.map { |state, count| [ tag.i(class: state, style: "flex-grow: #{count}"), "#{count} #{state}" ] }.transpose
+    tag.div(safe_join(bands.to_a), class: "share", role: "img", "aria-label": words.to_a.join(", "))
   end
 
   # Where a document is shown: in the graph once it is in the memory

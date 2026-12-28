@@ -42,6 +42,19 @@ class StoreTest < ActiveSupport::TestCase
     assert_equal [ old ], nodes.select_map(:id)
   end
 
+  test "nobody waits to forget a document while others read, store or ask a model" do
+    robots = [ Htmseek::Memory::READER, "PubMed Reader" ]
+    busy, enough = Queue.new, Queue.new
+    others = robots.map { |robot| Thread.new { Htmseek::Memory.with(robot, namespace: @collection.namespace) { busy << robot && enough.pop } } }
+    robots.size.times { busy.pop }
+
+    Timeout.timeout(10) { store.forget(@one, by: "ann@example.org") }
+    assert_empty nodes.all
+  ensure
+    others.each { enough << true }
+    others.each(&:join)
+  end
+
   test "a long text is cut into pieces, the first of which begins with the title" do
     text = Array.new(400) { "Paragraph #{it} of the long text." }.join("\n\n")
     ids  = revise(@one, text)
@@ -99,12 +112,10 @@ class StoreTest < ActiveSupport::TestCase
   end
 
   test "each change raises the revision, so that whoever keeps what they read reads again" do
-    was = @collection.refresh.revision
-    store.forget(@one, by: "ann@example.com")
-    store.restore(@one)
-    revise(@one, "New.")
-
-    assert_equal was + 3, @collection.refresh.revision
+    changes = [ -> { store.forget(@one, by: "ann@example.com") }, -> { store.restore(@one) }, -> { revise(@one, "New.") } ]
+    changes.each.with_index(1) do |change, minutes|
+      travel(minutes.minutes) { assert_difference("@collection.refresh.revision", 1, &change) }
+    end
   end
 
   # ── what happens while the models are at work, which is after the memory was made and before its version is the current one ──
@@ -123,7 +134,7 @@ class StoreTest < ActiveSupport::TestCase
 
     assert_equal [ "Sleep\n\nThey slept." ], nodes.select_map(:content)
     assert_predicate two.refresh, :forgotten?
-    store.restore(two)
+    without_models { store.restore(two) }
     assert_equal [ @one.node_id, two.node_id ], nodes.select_map(:id)
   end
 
@@ -141,17 +152,17 @@ class StoreTest < ActiveSupport::TestCase
   end
 
   test "after a crash, what a forgotten document left in the memory is forgotten" do
-    two = make_document(2, source: @source, text: "They dreamt.", state: "importing")
+    two = make_document(2, source: @source, text: "They dreamt.", now: :storing)
     without_models { store.send(:remember, Htmseek::Memory::Draft.new(two, two.versions.last)) }
     two.update(forgotten_at: Time.current, forgotten_by: "ann@example.com")
     Document.release_interrupted
 
     assert_equal [ @one.node_id ], nodes.select_map(:id)
-    assert_equal [ true, "ann@example.com", "waiting" ], two.refresh.then { [ it.forgotten?, it.forgotten_by, it.state ] }
+    assert_equal [ true, "ann@example.com", nil ], two.refresh.then { [ it.forgotten?, it.forgotten_by, it.started_at ] }
   end
 
   test "a memory that a document shares with one that is being imported stays when that document is forgotten" do
-    twin = make_document(2, source: @source, title: "Sleep", text: "They slept.", state: "importing")
+    twin = make_document(2, source: @source, title: "Sleep", text: "They slept.", now: :storing)
     here = nil
     store_while(twin) do
       store.forget(Document[@one.id], by: "ann@example.com")
@@ -192,7 +203,7 @@ class StoreTest < ActiveSupport::TestCase
     old = @one.node_id
     store.forget(@one, by: "ann@example.com")
     now = HTM.db[:nodes].insert(HTM.db[:nodes].where(id: old).select_hash(:id, %i[content content_hash namespace]).values.first.then { %i[content content_hash namespace].zip(it).to_h })
-    store.restore(@one)
+    without_models { store.restore(@one) }
 
     assert_equal [ [ now ], [ now ], false ], [ @one.node_ids, nodes.select_map(:id), @one.refresh.forgotten? ]
   end

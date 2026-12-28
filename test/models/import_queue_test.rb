@@ -58,6 +58,54 @@ class ImportQueueTest < ActiveSupport::TestCase
     refute ImportQueue.new(trouble: "old").held?
   end
 
+  test "HTM's jobs wait as long as it is held" do
+    ImportQueue.align
+    refute_predicate ImportQueue.steps, :paused?
+    ImportQueue.hold("gone")
+    assert_predicate ImportQueue.steps, :paused?
+
+    travel(6.minutes) { TickJob.perform_now }
+    refute_predicate ImportQueue.steps, :paused?
+    assert_equal "gone", ImportQueue.current.trouble
+  end
+
+  test "jobs that wait though the queue is not held, or go on though it is, are put right within a minute" do
+    ImportQueue.steps.pause # a hold came while the end of another was written down
+    TickJob.perform_now
+    refute_predicate ImportQueue.steps, :paused?
+
+    ImportQueue.hold("gone")
+    ImportQueue.steps.resume
+    TickJob.perform_now
+    assert_predicate ImportQueue.steps, :paused?
+  end
+
+  test "they are put right also when a source cannot be checked" do
+    ImportQueue.steps.pause
+    Source.stub(:due, -> { raise IOError, "odd" }) { assert_raises(IOError) { TickJob.perform_now } }
+    refute_predicate ImportQueue.steps, :paused?
+  end
+
+  test "a hold that comes while the trouble is forgotten stays" do
+    ImportQueue.hold("old")
+    travel 6.minutes
+    Htmseek::Memory::Breakers.stub(:quiet?, -> { ImportQueue.hold("new") || true }) { ImportQueue.look }
+    assert_equal [ "new", true ], ImportQueue.current.then { [ it.trouble, it.held? ] }
+    assert_predicate ImportQueue.steps, :paused?
+  end
+
+  test "it is held when a model does not answer, and the trouble is forgotten when all do" do
+    breakers = Htmseek::Memory::Breakers
+    breakers.stub(:trouble, "no model") { 2.times { ImportQueue.look } }
+    assert_equal "no model", ImportQueue.current.trouble
+
+    travel 6.minutes
+    breakers.stub(:quiet?, false) { ImportQueue.look }
+    assert_equal "no model", ImportQueue.current.trouble
+    ImportQueue.look
+    assert_nil ImportQueue.current.trouble
+  end
+
   test "clear ends the hold" do
     ImportQueue.hold("gone")
     ImportQueue.clear
