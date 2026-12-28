@@ -1,10 +1,21 @@
 # Ask
 
-Ask a question in plain language. Six robots look in HTMseek, write an answer with sources, and check it.
+Ask a question in plain language. Six robots read the documents that match your [search](search.md), write an answer with sources, and check it.
 
 ![An answer and what it rests on](../images/ask.webp)
 
-Type the question and press ++enter++. It takes one to two minutes, and you can read along while they work. If you leave the view, the crew goes on; open Ask again to see it.
+Ask is a tab of the search. Type the question and press ++enter++. It takes one to two minutes, and you can read along while they work. If you go elsewhere, the crew goes on; open Ask again to see it.
+
+## What the crew reads
+
+The crew reads only what matches. The line below the question field says how much that is.
+
+- **Nothing narrows the search:** the whole collection.
+- **Something does:** only those documents. The crew finds, counts and cites nothing else, and shows no answer kept earlier that rests on anything else, or that counted other documents. Of more than 1,000 it reads 1,000, and the line says which: the best matches for your words, or without words the newest, whatever the results are sorted by.
+
+Below are questions to start from, made of the names that come up most often in these documents.
+
+The page of an answer says what it was asked of, with a link to those documents. Its address holds the search and the answer, so you can copy it.
 
 ## The crew
 
@@ -53,10 +64,10 @@ To go on, use **Ask more about this** below the answer. The crew then knows what
 ## Afterwards
 
 - **Copy as Markdown** copies the answer with its references.
-- **See the articles in the graph** shows where they are.
+- **Keep only the ones cited** narrows the search to them, and **See them in the graph** does the same in the graph. A mark in a chart narrows, too. Back returns to the answer.
 - **Keep this answer** stores the supported statements in the memory. The crew shows them beside later questions on the subject, but never as a source. Pressing again lets it go. This needs an account.
 - **×** in the list of earlier questions removes one. This needs an account.
 
 ## Limits
 
-The crew takes one question at a time. If it is busy with one of yours, you can watch it or stop it. If it is busy with someone else's, try again in a minute or two; with an account you can stop that too. Without an account you have five questions an hour, unless the [settings](../running/settings.md) say otherwise, and you see only your own answers and those that were kept.
+The crew takes one question at a time. If it is busy with one of yours, you can watch it or stop it. If it is busy with someone else's, try again in a minute or two; with an account you can stop that too. While an administrator holds the work of the models, the crew takes no new questions and says so. Without an account you have five questions an hour, unless the [settings](../running/settings.md) say otherwise, and you see only your own answers and those that were kept.

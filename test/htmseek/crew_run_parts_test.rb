@@ -10,7 +10,7 @@ class CrewRunPartsTest < Minitest::Test
 
   def data = @data ||= HtmseekTestRows.dataset
 
-  def brief(question = "Which of these help?", **) = Brief.new(question:, data:, library: nil, model: nil, **)
+  def brief(question = "Which of these help?", **) = Brief.new(question:, reach: Htmseek::Crew::Reach.whole(data), library: nil, model: nil, **)
 
   # ── the brief ──
 
@@ -304,7 +304,7 @@ class CrewRunPartsTest < Minitest::Test
 
   def test_the_nearest_articles_whole
     article = Evidence.of(2, data)
-    one     = member(pool: pool.tap { it.add([ article ]) }, data:)
+    one     = member(pool: pool.tap { it.add([ article ]) }, reach: Htmseek::Crew::Reach.whole(data))
 
     assert_equal [ [ 1, "article" ], [ 2, "article" ] ], one.send(:whole_articles).map { [ it.id, it.kind ] }.sort
   end

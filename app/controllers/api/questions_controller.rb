@@ -2,19 +2,23 @@
 #
 # Everybody may ask, a few times an hour. A visitor sees the pages of their own
 # questions and those whose answer was kept; who is signed in sees all.
+#
+# A question is asked of the documents that match the query it comes with: the crew
+# sees no others (Htmseek::Crew::Reach). It counts for a visitor among the questions, and
+# among all that asks a model.
 class Api::QuestionsController < Api::BaseController
   include EventStream
-  include LimitedBySetting
+  include Narrowed
 
   allow_unauthenticated_access only: %i[create follow stop current index show]
+  skip_before_action :limit_steps, except: :create
   limit_by_setting "visitor_questions", within: 1.hour, only: :create, unless: :authenticated?, with: :too_many
 
-  # Events: start, robot, plan, tool, tool_result, earlier, evidence, chart, delta, answer, page
+  # Events: start (with query, total and how many are read), robot, plan, tool, tool_result, earlier, evidence, chart, delta, answer, page
   def create
     given = body_json
-    after = given["after"].to_s.presence
-    run   = crew.ask(given["question"], after: (after if after && visible?(find(after))), data:)
-    session[:asked] = [ *session[:asked], run.id ].last(Htmseek::Settings.get("core", "visitor_questions_remembered"))
+    run   = ask(given["question"], given["after"].to_s.presence)
+    note(run)
     stream(run)
   rescue Htmseek::Crew::Refused => e
     refuse 400, e.message
@@ -26,7 +30,7 @@ class Api::QuestionsController < Api::BaseController
   def follow = stream(my_run || refuse(404, "The crew is not working on anything of yours."))
 
   def stop    = json(stopped: !my_run&.stop!.nil?)
-  def current = json(my_run&.then { { id: it.id, question: it.question } } || {})
+  def current = json(my_run&.then { { id: it.id, question: it.question, query: it.reach.query } } || {})
 
   def index = json(crew.pages.list.select { visible?(it) }.map { it.except(:run_id, :crew) })
   def show  = json(find(params[:id]).then { visible?(it) ? it : refuse(404, "This page is not there any more.") })
@@ -48,7 +52,26 @@ class Api::QuestionsController < Api::BaseController
     def crew           = Htmseek::Crew.for(collection)
     def find(id)       = crew.pages.find(id)
     def my_run         = crew.current&.then { it if mine?(it.id) }
-    def mine?(id)      = authenticated? || session[:asked].to_a.include?(id)
+    def mine?(id)      = authenticated? || asked.include?(id)
+
+    # @param after [String, nil] id of the page it follows up on, if that may be seen
+    # @return [Htmseek::Crew::Run]
+    def ask(question, after) = crew.ask(question, after: (after if after && visible?(find(after)))) { Htmseek::Crew::Reach.of(result_set) }
+
+    def asks_a_model? = true
+
+    # The questions of this browser have a cookie of their own, which is sent only when one was taken. The
+    # session goes with every answer that looked into it, as it was when that was asked for: one that ends
+    # after a question would take away whose it is.
+    #
+    # @return [Array<String>] ids of runs
+    def asked = cookies.encrypted[:asked].to_s.split(",")
+
+    # @param run [Htmseek::Crew::Run]
+    def note(run)
+      ids = [ *asked, run.id ].last(Htmseek::Settings.get("core", "visitor_questions_remembered"))
+      cookies.encrypted[:asked] = { value: ids.join(","), httponly: true, same_site: :lax }
+    end
 
     # @param page [Hash, nil]
     def visible?(page)
