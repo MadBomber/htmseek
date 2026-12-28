@@ -6,7 +6,7 @@ class AccessTest < ActionDispatch::IntegrationTest
   OPEN = %w[
     collections#home collections#feeds collections#index themes#show
     htmseek#show htmseek#vendor sessions#new sessions#create
-    api/htmseek#names api/htmseek#status api/htmseek#overview api/graphs#show api/graphs#export api/things#show api/documents#history api/documents#version api/documents#unfound api/finds#show
+    api/htmseek#names api/htmseek#status api/htmseek#overview api/drawings#show api/graphs#export api/things#show api/documents#history api/documents#version api/documents#unfound api/finds#show
     api/results#index api/results#close api/results#values
     api/charts#index
     api/knowledge#meta api/knowledge#graph_view api/knowledge#relations api/knowledge#leads api/knowledge#ego api/knowledge#edge api/knowledge#matrix
@@ -31,7 +31,7 @@ class AccessTest < ActionDispatch::IntegrationTest
   test "HTMseek opens without a login, with Memory and Sources hidden" do
     get collection_path(fixture_collection)
     assert_response :success
-    assert_select "#rail-graph"
+    assert_select "#rail-search"
     assert_select "#rail-collections"
     assert_select "#rail-memory, #rail-sources, #rail-settings, #rail-plugins, #rail-jobs", 0
     sign_in
@@ -85,7 +85,7 @@ class AccessTest < ActionDispatch::IntegrationTest
 
   test "every view gets its data" do
     id = Htmseek::Dataset.for(fixture_collection).articles.first.id
-    paths = %w[names status overview graph charts search/choices ask/current ask/pages
+    paths = %w[names status overview drawing charts search/choices ask/current ask/pages
                knowledge/meta knowledge/graph knowledge/relations knowledge/leads knowledge/matrix]
     [ *paths, "articles/#{id}", "topics/0" ].each { get(at("/api/#{it}")) && assert_response(:success, it) }
     sign_in

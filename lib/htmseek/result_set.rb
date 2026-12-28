@@ -126,6 +126,10 @@ module Htmseek
     # @return [Array(String, Hash)] the words, or nil, and the options
     def matching = asked.to_a
 
+    # For what HTM is asked outside of here: when the model does not answer, the block is run again, and
+    # #matching is then that of the words alone
+    def attempting(&) = attempt(&)
+
     # What reads a Dataset, of these documents only
     #
     # @param limit [Integer] the first so many of ids

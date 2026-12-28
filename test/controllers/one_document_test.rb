@@ -36,9 +36,7 @@ class OneDocumentTest < ActionDispatch::IntegrationTest
     assert_operator book.node_ids.size, :>, 3
 
     assert_equal [ [ book.id, TITLE ] ], ask("names", garden).select { it["kind"] == "article" }.map { it.values_at("id", "name") }
-    graph = ask("graph", garden)
-    assert_equal 1, graph["kinds"].to_h["article"]
-    assert_nil graph["kinds"].to_h["proposition"]
+    assert_equal [ book.id ], ask("drawing", garden)["documents"].pluck("id")
     charts = ask("charts", garden)
     assert_equal [ 1, [ [ 2025, 1 ] ] ], [ charts["total"], charts["years"]["now"] ]
     assert_equal({ "hall" => 1 }, bars(charts, "facet.room"))
@@ -81,7 +79,8 @@ class OneDocumentTest < ActionDispatch::IntegrationTest
     assert_equal one.node_ids, two.node_ids
 
     assert_equal [ one.id, two.id ], found(garden).map { it[:id] }.sort
-    assert_equal 2, ask("graph", garden)["kinds"].to_h["article"]
+    assert_equal 1, ask("drawing", garden)["total"], "they are found as one"
+    assert_equal 1, ask("drawing", garden)["documents"].size
     # HTM counts by the document that a memory names, so the charts have them as one, as the results do
     assert_equal({ "hall" => 1 }, bars(ask("charts", garden), "facet.room"))
     [ one, two ].each { ask("articles/#{it.id}", garden) && assert_response(:success) }
@@ -96,7 +95,7 @@ class OneDocumentTest < ActionDispatch::IntegrationTest
       own, other = books.values_at(here, there)
       assert_equal [ own.id ], ask("names", here).select { it["kind"] == "article" }.map { it["id"] }
       assert_equal [ own.id ], found(here).map { it[:id] }
-      assert_equal [ own.id ], ask("graph", here)["ids"].zip(ask("graph", here)["labels"]).select { |_id, label| label == TITLE }.map(&:first)
+      assert_equal [ own.id ], ask("drawing", here)["documents"].pluck("id")
       assert_equal({ "hall" => 1 }, bars(ask("charts", here), "facet.room"))
       ask("articles/#{own.id}", here) && assert_response(:success)
       ask("articles/#{other.id}", here) && assert_response(:not_found)

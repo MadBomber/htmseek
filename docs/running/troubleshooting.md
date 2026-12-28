@@ -54,9 +54,6 @@
 **"Both together" is slow**
 :   A model reads your question first. Reading articles at the same time slows it further.
 
-**The graph is slow**
-:   Switch off *Propositions* and *Similar text*, or pause it.
-
 ## In Ask
 
 **"The robots are answering someone else's question"**

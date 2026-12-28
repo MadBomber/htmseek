@@ -26,7 +26,6 @@ const { add, context, viewsOf } = await import('../../public/js/components/exten
 const words = await import('../../public/js/vocabularies.js');
 const { panelAddress } = await import('../../public/js/search/panels.js');
 const { ROLES } = await import('../../public/js/ask/diagram.js');
-const { avoided } = await import('../../public/js/graph/controls.js');
 const { said } = await import('../../public/js/drawer/people.js');
 
 test('a place without views has none', () => {
@@ -74,8 +73,6 @@ test('the facets that the drawer says are those that are not said above', async 
 
 test('the core says what the domain and the sources call things', () => {
   assert.equal(ROLES.cataloguer[1], 'looks up pests and plants');
-  assert.equal(avoided(), 'Avoids points that everything is connected to, such as “soil”.');
-  assert.equal(avoided(null), 'Avoids points that everything is connected to.');
 });
 
 test('who made it is said by the page, unless a view says it instead', () => {

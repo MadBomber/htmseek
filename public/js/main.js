@@ -1,10 +1,10 @@
 // The frame around the views: the rail, the address, ⌘K and the drawer. A view is a module in views/ with
 //
-//   export const title = 'Graph';
+//   export const title = 'Search';
 //   export async function mount(root, ctx) { … }   // ctx: { params, signal, on, after }
 //   export function unmount() { … }                // optional
 //
-// ctx.params  the address's query (#/graph?topic=3)    ctx.signal  aborted when the view is left
+// ctx.params  the address's query (#/knowledge?entity=3)    ctx.signal  aborted when the view is left
 // ctx.on      bus.on that stops by itself              ctx.after(fn)  run fn when the view is left
 // ctx.empty()  says that the collection has nothing yet, in place of the view
 //
@@ -13,12 +13,12 @@ import { get, manifest, refresh, scoped, signedIn } from './api.js';
 import { moved } from './ask/moved.js';
 import { choose, state, on, select } from './bus.js';
 import { forget, now as address, watch } from './state.js';
+import { searchFor } from './graph/old_address.js';
 import { h } from './ui.js';
 import { openPalette } from './components/palette.js';
 
 const VIEWS = {
   start: { name: 'Start' },
-  graph: { name: 'Graph' },
   knowledge: { name: 'Knowledge' },
   search: { name: 'Search' },
   compare: { name: 'Compare searches' },
@@ -53,6 +53,8 @@ async function show() {
   // Where the ways to search of plugins were
   if (view === 'search' && new URLSearchParams(query).has('in')) { location.replace(`#/compare?${query}`); return; }
   if (view === 'observatory') { location.replace('#/search/charts'); return; } // where the charts were
+  // Links to the graph of all of them, which is now a tab of the search
+  if (view === 'graph') { location.replace(searchFor(new URLSearchParams(query))); return; }
   if (view === 'ask') { location.replace(moved(query)); return; } // a tab of the search now
   const name = VIEWS[view] ? view : 'start';
   leave();
