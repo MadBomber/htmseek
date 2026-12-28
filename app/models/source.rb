@@ -11,6 +11,7 @@ class Source < HtmseekRecord
   many_to_one :collection
   one_to_many :readings, order: Sequel.desc(:id)
   one_to_many :listings
+  one_to_many :refusals
   many_to_many :documents, join_table: :htmseek_listings
 
   dataset_module do

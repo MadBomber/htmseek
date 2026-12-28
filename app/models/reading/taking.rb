@@ -3,8 +3,8 @@
 # breaks off is made good by the next.
 class Reading::Taking
   # Asks the source for what it did not bring with the listing. What is gone by
-  # then counts as if it had not been listed: it is lost only if the listing is
-  # complete, and not if too much is missing altogether.
+  # then is lost, also when the listing is not complete, but not if too much is
+  # missing altogether.
   #
   # @param source [Source]
   # @param listing [Htmseek::Listing]
@@ -12,22 +12,26 @@ class Reading::Taking
   # @param reader [Htmseek::Source]
   # @return [Reading::Taking]
   # @raise [Htmseek::Unavailable]
-  def self.fetch(source, listing:, known:, reader:)
-    plan     = Htmseek::Reading::Plan.for(listing:, known:, limit: source.limit)
+  def self.fetch(source, listing:, known:, reader:, now: Time.current)
+    odd      = Reading::OddEntries.new(listing)
+    refusals = Reading::Refusals.new(source, now:)
+    plan     = Htmseek::Reading::Plan.for(listing: odd.listing, known:, limit: source.limit, refused: refusals.all, now:)
     arrivals = Reading::Arrivals.new(plan.new + plan.changed).fetch(reader)
-    there    = listing.with(entries: listing.entries.reject { arrivals.gone.include?(it.key) })
-    new(source, plan, arrivals, Htmseek::Reading::Plan.for(listing: there, known:, limit: 0))
+    losses   = Htmseek::Reading::Plan.losses(odd.listing, known, arrivals.gone)
+    new(source, plan: plan.with(**losses.to_h), arrivals:, odd:, refusals:)
   end
 
   # @param source [Source]
-  # @param plan [Htmseek::Reading::Plan]
+  # @param plan [Htmseek::Reading::Plan] with what is lost now that all was asked for
   # @param arrivals [Reading::Arrivals] that are fetched
-  # @param losses [Htmseek::Reading::Plan] of which gone and held count
-  def initialize(source, plan, arrivals, losses)
+  # @param odd [Reading::OddEntries]
+  # @param refusals [Reading::Refusals] of the source
+  def initialize(source, plan:, arrivals:, odd:, refusals:)
     @source   = source
     @plan     = plan
     @arrivals = arrivals
-    @losses   = losses
+    @odd      = odd
+    @refusals = refusals
   end
 
   # @return [Hash] what the reading came to, as the columns of its row
@@ -36,7 +40,9 @@ class Reading::Taking
     bring_back
     changed   = revise
     left_over = @plan.left_over.size
-    { found: listed.size + left_over, added:, changed:, gone: lose, left_over:, held: @losses.held, **trouble }
+    lost      = lose
+    remember
+    { found: listed.size + left_over, added:, changed:, gone: lost, left_over:, held: @plan.held, complete: @odd.listing.complete, **trouble }
   end
 
   private
@@ -48,7 +54,7 @@ class Reading::Taking
     # Writes down what is listed now. A document has its new stamp when its text
     # was compared with what is stored. For a changed one that is later in this
     # reading. For one that was forgotten it is in a later reading, when it is back:
-    # until then it is still taken for changed.
+    # until then it is still taken for changed. One that is not asked for keeps its old one.
     def note
       before = @source.listings_dataset.select_hash(:document_id, %i[stamp gone_at])
       later  = (@plan.changed + @plan.returned).map(&:key) + @source.candidates.kept_away.select_map(:key)
@@ -59,7 +65,7 @@ class Reading::Taking
     end
 
     # @return [Array<String>] keys of all that is there, but for what was gone when it was asked for
-    def listed = [ *@plan.new, *@plan.changed, *@plan.seen ].map(&:key) - @arrivals.gone
+    def listed = [ *@plan.new, *@plan.changed, *@plan.seen, *@plan.refused, *@plan.doubtful ].map(&:key) - @arrivals.gone
 
     # @return [Hash{String => Integer}] key => number of the document
     def ids(keys) = @source.candidates.where(key: keys).select_hash(:key, :id)
@@ -81,11 +87,21 @@ class Reading::Taking
     end
 
     # @return [Integer]
-    def lose = Reading::Losses.new(@source).call(ids(@losses.gone).values)
+    def lose = Reading::Losses.new(@source).call(ids(@plan.gone).values)
+
+    # What brought no document, so that it is not asked for at every reading
+    def remember
+      listing  = @odd.listing
+      doubts   = @plan.doubtful.to_h { [ it, [ "doubt", Reading.short(it.doubt) ] ] }
+      waiting  = (@plan.refused + @plan.absent).map(&:key)
+      keeps    = Reading::Refusals::Keeps.new(listed: listing.entries.map(&:key), waiting:, all_there: listing.complete && !@plan.held)
+      @refusals.settle(@arrivals.troubles.merge(doubts), keeps)
+    end
 
     # @return [Hash]
     def trouble
-      problems = @arrivals.problems
-      { failed: problems.size, error: problems.first&.then { Reading.short(it) } }
+      problems = @arrivals.failures + @odd.problems.values
+      skipped  = @arrivals.keys("skip").size + @plan.refused.size + @plan.doubtful.size - @odd.problems.size
+      { failed: problems.size, skipped:, error: problems.first&.then { Reading.short(it) } }
     end
 end

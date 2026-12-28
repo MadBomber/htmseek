@@ -25,8 +25,8 @@ module Htmseek
 
       def facets = Htmseek.registry.facets_for(kinds: [ source.class.about.kind ])
 
-      # @return [Array<Entry>] the first few there are
-      def sample = listing_now.entries.reject(&:gone).first(SAMPLE)
+      # @return [Array<Entry>] the first few there are, without those in doubt, which the core does not fetch
+      def sample = listing_now.entries.reject { it.gone || it.doubt }.first(SAMPLE)
 
       # @param entry [Entry]
       # @return [Document]

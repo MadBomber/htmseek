@@ -1,7 +1,9 @@
 # How the pages of the sources say things
 module SourcesHelper
   STATES = { "done" => "in HTMseek", "waiting" => "waiting", "failed" => "failed" }.freeze
-  LEFTOVERS = { changed: "%<count>d of them changed", gone: "%<count>d gone", left_over: "%<count>d left for the next time", failed: "%<count>d could not be read (%<error>s)" }.freeze
+  LEFTOVERS = { changed: "%<count>d of them changed", gone: "%<count>d gone", left_over: "%<count>d left for the next time", skipped: "%<count>d not taken", failed: "%<count>d could not be read (%<error>s)" }.freeze
+
+  REFUSALS  = { "skip" => "Nothing to keep", "failed" => "Could not be read", "gone" => "Not there", "doubt" => "In doubt" }.freeze
 
   # The heading over the bands of a source, which are the newest only when it has very many
   #
@@ -53,6 +55,14 @@ module SourcesHelper
     when :paused    then "paused"
     else ago(at)
     end
+  end
+
+  # When a document that was not taken is asked for again, if its source does not say before that it has changed
+  #
+  # @param refusal [Refusal]
+  def next_try(refusal)
+    at = refusal.next_try_at
+    at&.future? ? ago(at) : "at the next reading"
   end
 
   # What one reading of a source came to

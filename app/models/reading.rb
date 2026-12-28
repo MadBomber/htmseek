@@ -28,13 +28,13 @@ class Reading < HtmseekRecord
   def open? = queued? || running?
 
   # @return [Integer] documents it listed that the collection had already
-  def present = found - added - left_over - failed
+  def present = found - added - left_over - failed - skipped
 
   # @return [Boolean] whether there is something for the import to do
   def brought_work? = added.positive? || changed.positive?
 
   # @return [Hash{Symbol => Integer}] what is only worth a word when there is any
-  def leftovers = values.slice(:changed, :gone, :left_over, :failed).select { |_, count| count.to_i.positive? }
+  def leftovers = values.slice(:changed, :gone, :left_over, :skipped, :failed).select { |_, count| count.to_i.positive? }
 
   # Does what follows from what the source lists: what is new is stored, what has
   # changed is read again, and what is gone is kept or forgotten, as the settings

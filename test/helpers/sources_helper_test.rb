@@ -21,17 +21,28 @@ class SourcesHelperTest < ActionView::TestCase
     assert_equal "-", ago(nil, none: "-")
   end
 
+  # A reading that is over, as its row has it
+  def finished(**counts) = Reading.new(state: "finished", found: 0, added: 0, left_over: 0, skipped: 0, failed: 0, **counts)
+
+  test "what was not taken is asked for again when its time comes, a doubt at once" do
+    freeze_time do
+      assert_includes next_try(Refusal.new(next_try_at: 2.hours.from_now)), "in about 2 hours"
+      assert_equal [ "at the next reading" ] * 2, [ nil, 1.hour.ago ].map { next_try(Refusal.new(next_try_at: it)) }
+    end
+  end
+
   test "what one reading came to" do
     assert_equal "Waits to be read", reading_result(Reading.new(state: "queued"))
     assert_equal "Being read", reading_result(Reading.new(state: "running"))
     assert_equal "no", reading_result(Reading.new(state: "failed", error: "no"))
-    assert_equal "1 document: nothing new, 1 already here", reading_result(Reading.new(state: "finished", found: 1, added: 0, left_over: 0, failed: 0))
+    assert_equal "1 document: nothing new, 1 already here", reading_result(finished(found: 1, added: 0, left_over: 0, failed: 0))
     assert_equal "9 documents: 5 new, 1 already here, 3 left for the next time",
-                 reading_result(Reading.new(state: "finished", found: 9, added: 5, left_over: 3, failed: 0))
+                 reading_result(finished(found: 9, added: 5, left_over: 3, failed: 0))
     assert_equal "4 documents: 1 new, 1 already here, 1 of them changed, 2 could not be read (7: odd)",
-                 reading_result(Reading.new(state: "finished", found: 4, added: 1, changed: 1, left_over: 0, failed: 2, error: "7: odd"))
+                 reading_result(finished(found: 4, added: 1, changed: 1, left_over: 0, failed: 2, error: "7: odd"))
     assert_equal "0 documents: nothing new, 0 already here. So many were missing that none was taken for gone",
-                 reading_result(Reading.new(state: "finished", found: 0, added: 0, left_over: 0, failed: 0, held: true))
+                 reading_result(finished(found: 0, added: 0, left_over: 0, failed: 0, held: true))
+    assert_equal "3 documents: nothing new, 1 already here, 2 not taken", reading_result(finished(found: 3, skipped: 2))
     assert_includes Reading.new(decision: "kept", decided_by: "ann@example.org").verdict, "ann@example.org said that the missing ones are not gone"
   end
 

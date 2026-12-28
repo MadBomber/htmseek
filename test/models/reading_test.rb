@@ -56,7 +56,7 @@ class ReadingTest < ActiveSupport::TestCase
     source.add_reading({}).take(Htmseek::Listing.new(entries: answers.keys.map { Htmseek::Entry.new(key: it.to_s) }, complete: true), reader: reader(**answers))
   end
 
-  test "what is wrong with one document is a matter of that one, and it is tried again the next time" do
+  test "what is wrong with one document is a matter of that one, and it is tried again after an hour" do
     source  = make_source
     good    = Htmseek::Document.new(title: "Good", text: "Text.")
     reading = fetch_all(source, a: ArgumentError.new("odd\nand long"), b: good, c: good.with(title: " "), d: good.with(text: "nul \0"))
@@ -64,7 +64,9 @@ class ReadingTest < ActiveSupport::TestCase
     assert_equal %w[b], source.documents_dataset.select_map(:key)
     assert_equal [ "finished", 4, 1, 3, 0 ], [ reading.state, reading.found, reading.added, reading.failed, reading.present ]
     assert_match(/\Aa: odd\z/, reading.error)
-    assert_equal [ 3, 0, 1 ], fetch_all(source, a: good, b: good, c: good, d: good).then { [ it.added, it.failed, it.present ] }
+    again = -> { fetch_all(source, a: good, b: good, c: good, d: good).then { [ it.added, it.failed, it.skipped, it.present ] } }
+    assert_equal [ 0, 0, 3, 1 ], again.call
+    travel(61.minutes) { assert_equal [ 3, 0, 0, 1 ], again.call }
   end
 
   test "a document that is gone by then is not one that was found" do
@@ -73,12 +75,11 @@ class ReadingTest < ActiveSupport::TestCase
     assert_equal [ 1, 1, 0, nil ], [ reading.found, reading.added, reading.failed, reading.error ]
   end
 
-  # Until step 6.2 tells them apart
-  test "a document to skip, or one said to be unchanged, fails as any other" do
+  test "a document to skip has not failed, one said to be unchanged has until step 6.2 is done" do
     reading = fetch_all(make_source, a: Htmseek::Skip.new("no text in it"), b: Htmseek::UNCHANGED, c: Htmseek::Document.new(title: "Good", text: "Text."))
 
-    assert_equal [ "finished", 3, 1, 2 ], [ reading.state, reading.found, reading.added, reading.failed ]
-    assert_equal "a: no text in it", reading.error
+    assert_equal [ "finished", 3, 1, 1, 1, 0 ], [ reading.state, reading.found, reading.added, reading.failed, reading.skipped, reading.present ]
+    assert_match(/\Ab: /, reading.error)
   end
 
   test "when the source is away the reading ends there" do

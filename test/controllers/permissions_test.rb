@@ -18,6 +18,7 @@ class PermissionsTest < ActionDispatch::IntegrationTest
     "see the sources"          => [ :get,    ->(t) { t.collection_sources_path(t.mine) },         :user ],
     "see a source"             => [ :get,    ->(t) { t.of_source },                               :user ],
     "read a source now"        => [ :post,   ->(t) { "#{t.of_source}/readings" },                 :user ],
+    "read again what was not taken" => [ :delete, ->(t) { "#{t.of_source}/refusals" },           :user ],
     "pause a source"           => [ :post,   ->(t) { "#{t.of_source}/pause" },                    :user ],
     "let a source go on"       => [ :delete, ->(t) { "#{t.of_source}/pause" },                    :user ],
     "try failures again"       => [ :post,   ->(t) { "#{t.of_source}/retry" },                    :user ],

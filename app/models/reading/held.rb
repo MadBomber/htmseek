@@ -6,10 +6,12 @@ module Reading::Held
   # @return [Boolean] whether somebody still has to say what is right
   def undecided? = held? && decision.nil?
 
-  # @return [Sequel::Dataset] the listings of what the source had before, and not in this reading
+  # @return [Sequel::Dataset] the listings of what the source had before, and not in this
+  #   reading. Where the source did not list all it has, only of what said that it is gone
   def missing
-    began = created_at
-    source.listings_dataset.where(gone_at: nil).where { last_seen_at < began }
+    began  = created_at
+    unseen = source.listings_dataset.where(gone_at: nil).where { last_seen_at < began }
+    complete ? unseen : unseen.where(document_id: source.candidates.where(key: source.refusals_dataset.gone.select(:key)).select(:id))
   end
 
   # They are gone: what becomes of them is the source's setting

@@ -41,6 +41,8 @@
     </section>
   <% end %>
 
+  <% if @refused.any? %><%= render "refused", source: @source, refused: @refused, count: @source.refusals_dataset.count %><% end %>
+
   <section class="panel">
     <h2>Readings</h2>
     <% if @readings.empty? %><p class="quiet">This source has not been read yet.</p><% else %>

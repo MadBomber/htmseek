@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+require_relative "refused"
+require_relative "sorting"
+
 module Htmseek
   module Reading
     # A document that the collection has, as the source that is read knows it
@@ -28,61 +31,79 @@ module Htmseek
     # What a reading has to do, worked out from what the source lists and what
     # is known. A pure function; nothing is fetched or written.
     #
-    # new       - Array of Entry to fetch and import, up to the limit
+    # new       - Array of Entry to fetch and import: up to the limit those never asked for,
+    #             and up to as many again of those that were refused and have waited long enough
     # changed   - Array of Entry to fetch and compare with what is stored
     # seen      - Array of Entry that only have their listing written: the
     #             same as before, listed by another source already, or forgotten by a person
+    # refused   - Array of Entry that are there and not asked for now, see Refused
+    # doubtful  - Array of Entry of which the source cannot say whether they are there:
+    #             neither fetched nor lost
+    # absent    - Array of Entry that were gone or in doubt before, and still are: nothing is done with them
     # gone      - Array of keys that this source no longer has
     # left_over - Array of new Entry beyond the limit
     # held      - true when so much is missing that nothing is taken for gone:
     #             a person has to look
     # returned  - Array of Entry whose document a source had forgotten, this one or another:
-    #             restore it. Each is in changed or seen as well
+    #             restore it. Each is in changed, seen or refused as well
     #
-    # Writing the listing of an entry in changed or seen also clears its gone_at.
-    class Plan < Value.define(:new, :changed, :seen, :returned, :gone, :left_over, :held)
+    # Writing the listing of an entry in changed, seen, refused or doubtful also clears its gone_at.
+    class Plan < Value.define(:new, :changed, :seen, :refused, :doubtful, :absent, :returned, :gone, :left_over, :held)
       ENOUGH = 10 # known documents, from which on a listing may lose too many
+
+      # What a source has no more. gone and held: as in Plan
+      Losses = Data.define(:gone, :held)
 
       # @param listing [Listing]
       # @param known [Array<Known>] every document of the collection that the source could mean
       # @param limit [Integer, nil] new documents to take now; nil: all
+      # @param refused [Array<Refused>] what is remembered of this source
+      # @param now [Time]
       # @return [Plan]
-      def self.for(listing:, known:, limit:)
-        gone, there   = listing.entries.uniq(&:key).partition(&:gone)
-        fresh, old    = match(there, known)
-        changed, seen = old.partition { |entry, before| before.stale?(entry) }.map { |pairs| pairs.map(&:first) }
-        returned      = old.select { |_, before| before.dropped? }.map(&:first)
-        taken         = fresh.first([ limit, fresh.size ].compact.min)
+      def self.for(listing:, known:, limit:, refused: [], now: Time.now)
+        sorting = Sorting.new(known, refused, now)
+        parts   = listing.entries.uniq(&:key).group_by { sorting.of(it) }
+        parts.default_proc = proc { [] }
 
-        new(new: taken, changed:, seen:, returned:, left_over: fresh.drop(taken.size),
-            **losses(listing, known.select(&:expected?).map(&:key), gone.map(&:key)))
+        new(**taken(parts, sorting, limit), **parts.values_at(:changed, :seen, :doubtful, :absent).then { %i[changed seen doubtful absent].zip(it).to_h },
+            returned: parts.values_at(:changed, :seen, :refused).flatten.select { sorting.before(it)&.dropped? },
+            **losses(listing, known).to_h)
       end
 
-      # @param entries [Array<Entry>]
-      # @param known [Array<Known>]
-      # @return [Array(Array<Entry>, Array<Array(Entry, Known)>)] those that are not known, and the others with what is
-      def self.match(entries, known)
-        before = known.map(&:key).zip(known).to_h
-        old, fresh = entries.map { [ it, before[it.key] ] }.partition(&:last)
-        [ fresh.map(&:first), old ]
+      # What was refused has places of its own, so that neither keeps the other from being read
+      #
+      # @param parts [Hash{Symbol => Array<Entry>}]
+      # @param sorting [Sorting]
+      # @param limit [Integer, nil]
+      # @return [Hash] new:, left_over: and refused:
+      def self.taken(parts, sorting, limit)
+        fresh = parts[:new]
+        again = parts[:again].sort_by { sorting.refusal(it).next_try_at }
+        first, more = [ fresh, again ].map { |entries| entries.first([ limit, entries.size ].compact.min) }
+        { new: first + more, left_over: fresh.drop(first.size), refused: parts[:refused] + again.drop(more.size) }
       end
 
+      # What the source says itself is gone, in any listing. What only a complete one
+      # shows by leaving it out, and what was not there when it was asked for, may be
+      # the fault of the source when it is too much.
+      #
       # @param listing [Listing]
-      # @param expected [Array<String>] keys the source had
-      # @param gone [Array<String>] keys it says are gone
-      # @return [Hash] gone: and held:
-      def self.losses(listing, expected, gone)
-        entries = listing.entries
-        missing = listing.complete ? expected - entries.map(&:key) : []
-        held    = missing.any? && (entries.empty? || too_many?(missing.size, expected.size))
-        { gone: held ? [] : (expected & gone) + missing, held: }
+      # @param known [Array<Known>]
+      # @param vanished [Array<String>] keys that were listed, and gone when they were asked for
+      # @return [Losses]
+      def self.losses(listing, known, vanished = [])
+        entries  = listing.entries
+        expected = known.select(&:expected?).map(&:key)
+        missing  = (listing.complete ? expected - entries.map(&:key) : []) | (expected & vanished)
+        held     = missing.any? && (entries.empty? || too_many?(missing.size, expected.size))
+        Losses.new(gone: held ? [] : (expected & entries.select(&:gone).map(&:key)) | missing, held:)
       end
 
       # @param missing [Integer]
       # @param expected [Integer]
       # @return [Boolean] whether a disk that is not mounted is likelier than a clean-up
       def self.too_many?(missing, expected) = expected >= ENOUGH && missing * 2 > expected
-      private_class_method :match, :losses, :too_many?
+      private_class_method :taken, :too_many?
     end
   end
 end

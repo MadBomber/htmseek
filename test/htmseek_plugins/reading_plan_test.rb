@@ -9,8 +9,10 @@ class ReadingPlanTest < Minitest::Test
 
   def entry(key, stamp = "1", **) = Htmseek::Entry.new(key:, stamp:, **)
 
-  def plan(entries, known = [], complete: true, limit: nil)
-    Htmseek::Reading::Plan.for(listing: Htmseek::Listing.new(entries:, complete:), known:, limit:)
+  def listing(entries, complete: true) = Htmseek::Listing.new(entries:, complete:)
+
+  def plan(entries, known = [], complete: true, **)
+    Htmseek::Reading::Plan.for(listing: listing(entries, complete:), known:, **{ limit: nil, ** })
   end
 
   # What the plan does with each, as keys; empty parts left out
@@ -98,6 +100,143 @@ class ReadingPlanTest < Minitest::Test
 
   def test_fewer_than_ten_may_all_be_replaced
     refute plan([ entry("x") ], (1..9).map { known(it.to_s) }).held
+  end
+end
+
+# What is remembered of keys that brought no document
+class RefusedPlanTest < Minitest::Test
+  Refused = Htmseek::Reading::Refused
+  NOW     = Time.utc(2027, 1, 1)
+  HOUR    = 3600
+
+  def entry(key, stamp = "1", **) = Htmseek::Entry.new(key:, stamp:, **)
+  def known(key, stamp = "1", **) = Htmseek::Reading::Known.new(key:, stamp:, **)
+
+  # @param at [Integer, nil] seconds from now until it may be asked for again
+  def refused(key, what = "skip", stamp: "1", at: HOUR, **) = Refused.new(key:, what:, reason: "no text", stamp:, next_try_at: at && (NOW + at), **)
+
+  # @return [Hash{Symbol => Array<String>}] what the plan does with each, empty parts left out
+  def parts(entries, known: [], refused: [], complete: true, limit: nil)
+    plan = Htmseek::Reading::Plan.for(listing: Htmseek::Listing.new(entries:, complete:), known:, limit:, refused:, now: NOW)
+    plan.to_h.except(:held).transform_values { |all| all.map { it.is_a?(String) ? it : it.key } }.reject { |_, keys| keys.empty? }
+  end
+
+  def test_refused_keys_do_not_take_the_places_of_others
+    names   = (1..50).map { "bad#{it}" }
+    entries = [ *names, "good" ].map { entry(it) }
+
+    [ HOUR, -HOUR ].each do |at|
+      assert_includes parts(entries, refused: names.map { refused(it, "failed", at:) }, limit: 50)[:new], "good"
+    end
+    assert_equal({ new: %w[good], refused: names }, parts(entries, refused: names.map { refused(it) }, limit: 50))
+  end
+
+  def test_those_that_waited_long_enough_have_as_many_places_the_longest_first
+    entries = %w[a b c new more].map { entry(it) }
+    waited  = { "a" => -1, "b" => -3, "c" => -2 }.map { |key, at| refused(key, "failed", at:) }
+
+    assert_equal({ new: %w[new more b c], refused: %w[a] }, parts(entries, refused: waited, limit: 2))
+    assert_equal({ new: %w[new b], refused: %w[c a], left_over: %w[more] }, parts(entries, refused: waited, limit: 1))
+  end
+
+  def test_another_stamp_ends_it_at_once
+    assert_equal({ new: %w[a] }, parts([ entry("a", "2") ], refused: [ refused("a") ]))
+    assert_equal({ new: %w[a] }, parts([ entry("a", nil) ], refused: [ refused("a") ]))
+    assert_equal({ refused: %w[a] }, parts([ entry("a", nil) ], refused: [ refused("a", stamp: nil) ]))
+  end
+
+  def test_a_known_document_that_is_skipped_or_failed_is_there_and_not_asked_for
+    %w[skip failed].each do |what|
+      assert_equal({ refused: %w[a] }, parts([ entry("a", "2") ], known: [ known("a") ], refused: [ refused("a", what, stamp: "2") ]))
+    end
+    assert_equal({ seen: %w[a] }, parts([ entry("a") ], known: [ known("a") ], refused: [ refused("a", stamp: "2") ]), "it is as it was again")
+  end
+
+  def test_one_a_source_had_forgotten_comes_back_though_there_is_nothing_new_to_keep
+    away = known("a", gone: true, forgotten_by: "source:3")
+
+    assert_equal({ refused: %w[a], returned: %w[a] }, parts([ entry("a", "2") ], known: [ away ], refused: [ refused("a", stamp: "2") ]))
+  end
+
+  def test_what_said_that_it_is_gone_is_not_back_for_being_listed
+    gone = refused("a", "gone", stamp: "2")
+
+    assert_equal({ absent: %w[a] }, parts([ entry("a", "2") ], refused: [ gone ]))
+    assert_equal({ absent: %w[a] }, parts([ entry("a", "2") ], known: [ known("a", gone: true) ], refused: [ gone ]))
+    assert_equal({ changed: %w[a] }, parts([ entry("a", "2") ], known: [ known("a") ], refused: [ gone ]), "nothing was decided yet")
+  end
+
+  def test_what_is_in_doubt_is_neither_fetched_nor_lost
+    doubtful = entry("a", doubt: "it was slow")
+
+    assert_equal({ doubtful: %w[a], gone: %w[b] }, parts([ doubtful ], known: [ known("a"), known("b") ]))
+    assert_equal({ doubtful: %w[a] }, parts([ doubtful ]))
+  end
+
+  def test_what_was_gone_or_only_elsewhere_is_not_back_while_it_is_in_doubt
+    [ { gone: true }, { listed: false }, { gone: true, forgotten_by: "source:3" } ].each do |state|
+      assert_equal({ absent: %w[a] }, parts([ entry("a", doubt: "it was slow") ], known: [ known("a", **state) ]))
+    end
+  end
+
+  def test_a_doubt_keeps_nobody_waiting_when_it_is_over
+    assert_equal({ new: %w[a] }, parts([ entry("a") ], refused: [ refused("a", "doubt", at: nil) ], limit: 1))
+  end
+
+  def losses(count, vanished, complete: false)
+    all = (1..count).map(&:to_s)
+    Htmseek::Reading::Plan.losses(Htmseek::Listing.new(entries: all.map { entry(it) }, complete:), all.map { known(it) }, vanished)
+  end
+
+  def test_what_is_gone_when_it_is_asked_for_is_gone_in_any_listing
+    assert_equal [ %w[1], false ], losses(1, %w[1]).then { [ it.gone, it.held ] }
+    assert_equal [ %w[1 2 3 4 5], false ], losses(10, %w[1 2 3 4 5 other]).then { [ it.gone, it.held ] }
+  end
+
+  def test_when_six_of_ten_answer_so_a_person_has_to_look
+    [ true, false ].each { |complete| assert_equal [ [], true ], losses(10, %w[1 2 3 4 5 6], complete:).then { [ it.gone, it.held ] } }
+  end
+end
+
+# How long nobody asks again
+class RefusedTest < Minitest::Test
+  Refused = Htmseek::Reading::Refused
+  NOW     = Time.utc(2027, 1, 1)
+  HOUR    = 3600
+  MONTH   = 30 * 24 * HOUR
+
+  def refuse(what, stamp: "1", before: nil, now: NOW) = Refused.of(Htmseek::Entry.new(key: "a", stamp:), what, "no text", before:, now:)
+
+  # @return [Integer] seconds that each of several tries in a row has to wait for the next
+  def waits(what, count, **)
+    (1..count).reduce([]) { |all, _| all << refuse(what, before: all.last, **) }.map { (it.next_try_at - NOW).to_i }
+  end
+
+  def test_nothing_to_keep_is_so_until_the_stamp_is_another_but_no_longer_than_a_month
+    one = refuse("skip")
+
+    assert one.waits?(Htmseek::Entry.new(key: "a", stamp: "1"), NOW + MONTH - 1)
+    refute one.waits?(Htmseek::Entry.new(key: "a", stamp: "1"), NOW + MONTH)
+    refute one.waits?(Htmseek::Entry.new(key: "a", stamp: "2"), NOW + 1)
+  end
+
+  def test_what_failed_and_what_has_no_stamp_waits_twice_as_long_each_time
+    [ [ "failed", "1" ], [ "failed", nil ], [ "gone", "1" ], [ "skip", nil ] ].each do |what, stamp|
+      assert_equal [ HOUR, 2 * HOUR, 4 * HOUR, 8 * HOUR ], waits(what, 4, stamp:)
+    end
+    assert_equal MONTH, waits("failed", 60).max
+  end
+
+  def test_with_another_stamp_it_begins_anew
+    assert_equal [ 1, 2, 1 ], [ refuse("failed"), refuse("failed", before: refuse("failed")), refuse("failed", stamp: "2", before: refuse("failed")) ].map(&:tries)
+  end
+
+  def test_a_doubt_keeps_nobody_waiting
+    doubt = refuse("doubt")
+
+    assert_nil doubt.next_try_at
+    refute doubt.waits?(Htmseek::Entry.new(key: "a", stamp: "1"), NOW)
+    assert_equal 1, refuse("failed", before: doubt).tries
   end
 end
 

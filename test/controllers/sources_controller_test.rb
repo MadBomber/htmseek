@@ -183,6 +183,21 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
     assert_match(/newer reading/, flash[:notice])
   end
 
+  test "what was not taken is listed with the reason, and can be asked for again" do
+    @source = make_source
+    entries = %w[<b>scan</b> old].map { Htmseek::Entry.new(key: it, stamp: "1") }
+    Refusal.note(@source.id, entries.map { Htmseek::Reading::Refused.of(it, "skip", "no text in it", before: nil, now: Time.current) })
+    get collection_source_path(@collection, @source)
+    assert_select "#refused h2", "2 documents not taken"
+    assert_select "#refused td", "<b>scan</b>"
+    assert_select "#refused td", "Nothing to keep: no text in it"
+
+    assert_enqueued_with(job: ReadSourceJob) { delete collection_source_refusals_path(@collection, @source) }
+    assert_match(/asked for them again/, flash[:notice])
+    get collection_source_path(@collection, @source)
+    assert_select "#refused", count: 0
+  end
+
   test "each enricher is shown with what it covers and why it runs, and can be asked again" do
     garden  = @collection = make_collection("Beds", domain: "garden")
     @source = attach_shelf
