@@ -1,39 +1,35 @@
 require "test_helper"
 
-# What QueueReport does today, for the Feeds pages
+# What QueueReport does today, for the pages of the sources
 class QueueReportTest < ActiveSupport::TestCase
-  setup { @feed = make_feed }
+  setup { @source = make_source }
 
   def report
-    QueueReport.new
+    QueueReport.new(@collection)
   end
 
-  def article(pmid, state: "waiting", feed: @feed, **attributes)
-    Article.create!(pmid: pmid.to_s, title: "Article #{pmid}", content: "About #{pmid}.", state: state, **attributes).tap do |one|
-      feed&.feed_articles&.create!(article: one)
-    end
-  end
+  def document(key, **) = make_document(key, **)
 
-  # An imported article that took +seconds+, finished +ago+
+  # An imported document that took +seconds+, finished +ago+
   def imported(pmid, seconds, ago: 1.hour)
     done = ago.ago
-    article(pmid, state: "imported", started_at: done - seconds, imported_at: done)
+    document(pmid, state: "imported", started_at: done - seconds, imported_at: done)
   end
 
   # ── counts ──
 
-  test "every state is counted, those without an article as 0" do
+  test "every state is counted, those without a document as 0" do
     assert_equal({ "waiting" => 0, "importing" => 0, "imported" => 0, "failed" => 0 }, report.counts)
 
-    article 1
-    article 2
-    article 3, state: "failed"
+    document 1
+    document 2
+    document 3, state: "failed"
 
     assert_equal({ "waiting" => 2, "importing" => 0, "imported" => 0, "failed" => 1 }, report.counts)
   end
 
-  test "an article of no feed is counted, though it can not be imported" do
-    article 1, feed: nil
+  test "a document of no source is counted, though it can not be imported" do
+    document 1, source: nil, collection: @collection
 
     assert_equal 1, report.counts["waiting"]
     assert_equal 0, report.importable
@@ -41,28 +37,28 @@ class QueueReportTest < ActiveSupport::TestCase
 
   # ── what is at work, and what waits ──
 
-  test "working_on is the article being imported, or nil" do
+  test "working_on is the document being imported, or nil" do
     assert_nil report.working_on
 
-    at_work = article(1, state: "importing")
-    article(2, state: "importing")
+    at_work = document(1, state: "importing")
+    document(2, state: "importing")
 
     assert_equal at_work, report.working_on
   end
 
-  test "importable leaves out what waits only for paused feeds, and counts an article of two feeds once" do
-    paused = make_feed("paused", paused: true)
-    other  = make_feed("other")
-    article 1, feed: paused
-    shared = article(2)
-    other.feed_articles.create!(article: shared)
+  test "importable leaves out what waits only for paused feeds, and counts a document of two sources once" do
+    paused = make_source("paused", paused: true)
+    other  = make_source("other")
+    document 1, source: paused
+    shared = document(2)
+    Listing.note(other.id, { shared.id => nil })
 
     assert_equal 1, report.importable
     assert_equal 2, report.counts["waiting"]
   end
 
   test "reading counts the readings that are queued or running" do
-    %w[queued running finished failed].each { @feed.runs.create!(state: it) }
+    %w[queued running finished failed].each { @source.add_reading(state: it) }
 
     assert_equal 2, report.reading
   end
@@ -75,8 +71,8 @@ class QueueReportTest < ActiveSupport::TestCase
     once = report
     assert_equal [ 0, 0, 0 ], [ once.counts["waiting"], once.importable, once.reading ]
 
-    article 1
-    @feed.runs.create!
+    document 1
+    @source.add_reading({})
 
     assert_equal [ 0, 0, 0 ], [ once.counts["waiting"], once.importable, once.reading ]
   end
@@ -87,21 +83,21 @@ class QueueReportTest < ActiveSupport::TestCase
     refute_predicate report, :busy?
   end
 
-  test "busy with an article at work, also while the queue is held" do
-    article 1, state: "importing"
+  test "busy with a document at work, also while the queue is held" do
+    document 1, state: "importing"
     ImportQueue.hold("gone")
 
     assert_predicate report, :busy?
   end
 
-  test "busy while a feed is read" do
-    @feed.runs.create!
+  test "busy while a source is read" do
+    @source.add_reading({})
 
     assert_predicate report, :busy?
   end
 
-  test "busy while articles wait, unless the queue is held" do
-    article 1
+  test "busy while documents wait, unless the queue is held" do
+    document 1
     assert_predicate report, :busy?
 
     ImportQueue.hold("gone")
@@ -111,9 +107,9 @@ class QueueReportTest < ActiveSupport::TestCase
     assert_predicate report, :busy?
   end
 
-  test "articles of a paused feed do not make it busy" do
-    @feed.pause
-    article 1
+  test "documents of a paused source do not make it busy" do
+    @source.pause
+    document 1
 
     refute_predicate report, :busy?
   end
@@ -138,9 +134,9 @@ class QueueReportTest < ActiveSupport::TestCase
 
   # ── pace and left ──
 
-  test "without an imported article that says when it began there is no pace, and no time left" do
-    article 1
-    article 2, state: "imported", imported_at: Time.current # adopted: never started
+  test "without an imported document that says when it began there is no pace, and no time left" do
+    document 1
+    document 2, state: "imported", imported_at: Time.current # adopted: never started
 
     assert_nil report.pace
     assert_nil report.left
@@ -165,18 +161,18 @@ class QueueReportTest < ActiveSupport::TestCase
     assert_in_delta 50, report.pace, 0.001
   end
 
-  test "an article tried again keeps its start, and is measured once it is imported" do
+  test "a document tried again keeps its start, and is measured once it is imported" do
     imported(1, 10)
-    article 2, state: "failed", started_at: 1.hour.ago
+    document 2, state: "failed", started_at: 1.hour.ago
 
     assert_in_delta 10, report.pace, 0.001
   end
 
-  test "what is left is the pace for each article that can be imported" do
+  test "what is left is the pace for each document that can be imported" do
     imported(1, 40)
-    article 2
-    article 3
-    article 4, feed: nil
+    document 2
+    document 3
+    document 4, source: nil, collection: @collection
 
     assert_in_delta 80, report.left, 0.001
   end

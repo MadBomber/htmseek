@@ -4,11 +4,11 @@ default: &default
     queue: feeds
     schedule: every minute
   mesh_headings:
-    class: TagWithMeshJob
+    command: "TagWithMeshJob.for_each('pubmed')"
     queue: feeds
     schedule: every day at 4am
   affiliations:
-    class: AddAffiliationsJob
+    command: "AddAffiliationsJob.for_each('pubmed')"
     queue: feeds
     schedule: every day at 4:10am
   clear_finished_jobs:

@@ -1,0 +1,88 @@
+# Collections with documents, for the tests. What a test writes to HTM's
+# database is taken back with it, as Rails does for the accounts' database.
+#
+# The memory of the fixture (test/fixtures/memory) is the collection
+# "Down syndrome research": see MemoryFixture and #fixture_collection.
+module Collections
+  extend ActiveSupport::Concern
+
+  # Jobs wait for a commit that never comes in a test that is taken back, so they
+  # are told at once
+  module AtOnce
+    def after_commit(&) = Collections.taking_back ? yield : super
+  end
+
+  class << self
+    # @return [Boolean] whether what is written now is taken back
+    attr_accessor :taking_back
+  end
+
+  included do
+    # false: what the test writes to HTM's database stays, and is seen by other threads
+    class_attribute :takes_back, default: true
+  end
+
+  # Minitest's own: setup, the test and teardown
+  def run
+    return super unless takes_back
+
+    HtmseekRecord.singleton_class.prepend(AtOnce) unless HtmseekRecord.singleton_class.include?(AtOnce)
+    result = nil
+    HTM.db.transaction(rollback: :always, savepoint: true) do
+      Collections.taking_back = true
+      result = super
+    end
+    result
+  ensure
+    Collections.taking_back = false
+  end
+
+  # @param name [String]
+  # @param domain [String]
+  # @return [Collection] a new one, empty
+  def make_collection(name = "Collection #{SecureRandom.hex(3)}", domain: "general", public: true, **)
+    Collection.create(name:, domain:, public:, **)
+  end
+
+  # The collection that the fixture's memory is
+  #
+  # @return [Collection]
+  def fixture_collection = Collection.first(slug: MemoryFixture::SLUG) || raise("The fixture is not loaded.")
+
+  # A saved PubMed search
+  #
+  # @param token [String] what tells it from others
+  # @return [Source]
+  def make_source(token = "abc", collection: @collection ||= make_collection, **)
+    Source.create(collection_id: collection.id, kind: "pubmed", name: "Feed #{token}", every_hours: 24,
+                  where: "https://pubmed.ncbi.nlm.nih.gov/rss/search/#{token}/?limit=100", **)
+  end
+
+  # A document as a reading leaves it: it waits, and the source lists it
+  #
+  # @param key [String, Integer]
+  # @param source [Source, nil] nil: no source has it
+  # @return [Document]
+  def make_document(key, source: @source ||= make_source, collection: source&.collection || @collection, title: "Article #{key}", text: "About #{key}.", **)
+    document = Document.create(collection_id: collection.id, kind: "pubmed", key: key.to_s, title:, **)
+    Version.receive(document, text)
+    Listing.note(source.id, { document.id => nil }) if source
+    document
+  end
+
+  # A document that is in the memory. The numbers of documents run far ahead of
+  # those of memories, so that a mix-up of the two is seen.
+  #
+  # @return [Document]
+  def remember_document(key, **)
+    HTM.db.run("SELECT setval('htmseek_documents_id_seq', greatest(nextval('htmseek_documents_id_seq'), 5000000))")
+    document = make_document(key, **)
+    without_models { Htmseek::Memory::Store.new(document.collection).store(document, document.versions.last) }
+    document.imported!.refresh
+  end
+
+  # Nothing that is remembered asks a model for more
+  def without_models(&)
+    HTM::JobAdapter.stub(:enqueue, nil) { HTM::JobAdapter.stub(:enqueue_parallel, nil, &) }
+  end
+end

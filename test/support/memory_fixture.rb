@@ -9,6 +9,8 @@ require "json"
 # of real data.
 class MemoryFixture
   FOLDER = File.expand_path("../fixtures/memory", __dir__)
+  # The collection that the memory is
+  SLUG = "down-syndrome-research"
   # In the order they can be filled
   TABLES = %w[robots vocabulary_terms authority_records nodes entities entity_identifiers entity_aliases tags
               node_tags node_entities node_links node_relationships robot_nodes recall_logs].freeze
@@ -75,6 +77,7 @@ class MemoryFixture
     @db.transaction do
       truncate
       without_vector_index { TABLES.each { fill(it) } }
+      collect
     end
     # The planner's own idea of the tables comes at a time of its own choosing otherwise
     @db.run("ANALYZE #{TABLES.join(", ")}")
@@ -94,7 +97,10 @@ class MemoryFixture
   # @raise [Refused]
   def migrate!
     for_tests!
-    HTM::Database.migrate if behind?
+    if behind?
+      HTM::Database.migrate
+      HtmseekRecord.descendants.each { it.set_dataset(it.table_name) } # their tables may not have been there
+    end
     self
   end
 
@@ -136,7 +142,7 @@ class MemoryFixture
       raise Refused, "#{name} is not a database for tests: its name does not end in _test." unless name.end_with?("_test")
     end
 
-    def truncate = @db.run("TRUNCATE #{(@db.tables - %i[schema_migrations]).join(", ")} RESTART IDENTITY CASCADE")
+    def truncate = @db.run("TRUNCATE #{(@db.tables - %i[schema_migrations htmseek_schema_migrations]).join(", ")} RESTART IDENTITY CASCADE")
 
     def foreign
       "#{name} holds memories that are not the fixture's, and they were left alone. " \
@@ -149,6 +155,21 @@ class MemoryFixture
       indexes.each { @db.run("DROP INDEX #{@db.literal(it[:indexname].to_sym)}") }
       yield
       indexes.each { @db.run(it[:indexdef]) }
+    end
+
+    # Makes the collection and its documents, as the application does it with the
+    # articles it had before there were collections. No source: see FeedFixture.
+    def collect
+      Htmseek::Pubmed::Adoption.new(->(table) { table == :articles ? articles : [] }).call
+    end
+
+    # @return [Array<Hash>] the articles, as the old table had them
+    def articles
+      rows(:nodes).select { it["metadata"].to_h["source"] == "pubmed" }.each_with_index.map do |node, at|
+        metadata = node["metadata"].except("enrichment", "affiliations")
+        { "id" => at + 1, "pmid" => metadata["pmid"], "title" => metadata["title"], "content" => node["content"], "metadata" => metadata, "published_on" => node["occurred_at"],
+          "state" => "imported", "attempts" => 1, "node_id" => node["id"], "imported_at" => node["created_at"], "created_at" => node["created_at"] }
+      end
     end
 
     # PostgreSQL turns the JSON into the columns' types

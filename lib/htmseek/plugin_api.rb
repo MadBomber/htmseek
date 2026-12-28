@@ -10,6 +10,10 @@
 # The values have short names: Htmseek::Document is what a source hands over.
 # A model of the application with the same name is ::Document inside this module.
 module Htmseek
+  # The namespace of HTM that is used when nobody said which collection is meant.
+  # Nothing is ever in it, so a forgotten Collection#within finds nothing.
+  NOWHERE = "htmseek-none"
+
   # What is installed: the core, then every plugin that was loaded
   #
   # @return [Htmseek::Registry]

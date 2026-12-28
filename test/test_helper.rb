@@ -11,6 +11,7 @@ require "rails/test_help"
 require "minitest/mock"
 require "webmock/minitest"
 require_relative "support/memory_fixture"
+require_relative "support/collections"
 
 WebMock.disable_net_connect! # no test asks PubMed or a model
 
@@ -24,6 +25,8 @@ end
 
 module ActiveSupport
   class TestCase
+    include Collections
+
     # One process: HTM's database is one for all tests, not a copy for each worker
     parallelize(workers: 1)
 
@@ -42,7 +45,5 @@ module ActiveSupport
       XML
       %(<rss xmlns:content="c" xmlns:dc="d"><channel>#{items.join}</channel></rss>)
     end
-
-    def make_feed(token = "abc", **) = Feed.create!(name: "Feed #{token}", url: "https://pubmed.ncbi.nlm.nih.gov/rss/search/#{token}/?limit=100", **)
   end
 end

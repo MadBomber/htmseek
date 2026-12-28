@@ -7,6 +7,13 @@ require_relative "htm"
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
+# The plugins, before the application is initialized: Rails has to see their engines.
+# HTMSEEK_PLUGINS names other folders than plugins/. The tests have two more there.
+require_relative "../lib/htmseek/plugin_api"
+ENV["HTMSEEK_PLUGINS"] ||= "plugins:test/fixtures/plugins" if Rails.env.test?
+Htmseek::Plugins.load(Htmseek::Plugins.paths)
+Htmseek.registry.check!
+
 module Htmseek
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.

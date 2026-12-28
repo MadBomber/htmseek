@@ -1,18 +1,24 @@
-# Reads one feed and puts its new articles in the queue
-class CheckFeedJob < ApplicationJob
+# Reads one source and puts its new documents in the queue
+class CheckFeedJob < CollectionJob
   queue_as :feeds
-  discard_on ActiveJob::DeserializationError # the feed was removed
 
-  PROBLEMS = [ OpenURI::HTTPError, SocketError, SystemCallError, Timeout::Error, OpenSSL::SSL::SSLError, IOError, REXML::ParseException ].freeze
-
-  def perform(run)
-    run.update!(state: "running", started_at: Time.current)
-    run.take(PubmedFeed.parse(PubmedFeed.fetch(run.feed.url)))
-    ImportNextArticleJob.perform_later if run.added.positive?
-  rescue *PROBLEMS => e
-    run.fail_with("PubMed could not be read: #{ErrorReport.new(e).first_line}")
+  # @param _collection_id [Integer]
+  # @param reading_id [Integer]
+  def perform(_collection_id, reading_id)
+    reading = Reading[reading_id] or return # the source was removed
+    read(reading)
+  rescue Htmseek::Unavailable => e
+    reading.fail_with(e.message)
   rescue StandardError => e
-    run.fail_with(ErrorReport.new(e).summary)
+    reading&.fail_with(ErrorReport.new(e).summary)
     raise
   end
+
+  private
+    def read(reading)
+      reading.update(state: "running")
+      reader = reading.source.reader
+      reading.take(reader.list, reader:)
+      ImportNextArticleJob.perform_later if reading.added.positive?
+    end
 end
