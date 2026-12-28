@@ -27,9 +27,8 @@ module Htmseek
       # @return [Run]
       # @raise [Refused, Busy]
       def ask(question, after: nil)
-        question = Crew.askable(question)
-        ::ImportQueue.refusal&.then { raise Refused, it }
-        reach = yield
+        question = askable(question)
+        reach    = yield
         Crew.start do
           run = Run.new(question, reach:, crew:, model: Crew.model, library: Library.new(reach, kept:), parent: after && parent(after, reach),
                                   finished: ->(page) { finished(page, run) })
@@ -64,6 +63,12 @@ module Htmseek
       end
 
       private
+
+      # @return [String] the question
+      # @raise [Refused] also while a person holds the work of the models
+      def askable(question)
+        Crew.askable(question).tap { ::ImportQueue.refusal&.then { |held| raise Refused, held } }
+      end
 
       # @param id [String]
       # @param reach [Reach]
