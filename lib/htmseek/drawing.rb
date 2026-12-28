@@ -29,35 +29,53 @@ module Htmseek
     end
 
     # @return [Hash]
-    def to_h
-      about = { **ResultSet::Answer.about(@set), exact: @set.exact?, limit: @limit }
-      return { **about, too_many: true, suggestions: narrower.map(&:to_h) } unless @set.at_most?(@limit)
-
-      { **about, too_many: false, **@place.within { picture } }
-    end
+    def to_h = @set.attempting { answer }
 
     # @return [Array<ResultSet::Suggestion>] filters that leave few enough to be drawn; when there are none, those that narrow well
     def narrower
+      shown   = @set.counts
+      counted = Counted.new(facets: narrowing(shown.facets), terms: shown.terms, names: every_name)
       # Suggestions takes what has at most SHARE of the total it is given
-      within = ResultSet::Suggestions.new(all_that_is_counted, (@limit / ResultSet::Suggestions::SHARE).floor).to_a
-      within.any? ? within : @set.suggestions
-    end
+      within = suggested(counted, @limit.fdiv(ResultSet::Suggestions::SHARE).ceil)
+      total  = @set.total
+      return within if within.any? || total <= @limit
 
-    # The counts beside the results list only the most frequent names. Those that leave few enough are further
-    # down, among the ones HTM was asked for anyway
-    #
-    # @return [#facets, #terms, #names]
-    def all_that_is_counted
-      names = ResultSet::Counts::Names
-      every = ResultSet::Counts::Listing.new(@set.query, limit: names::ASKED)
-      shown = @set.counts
-      Counted.new(facets: shown.facets, terms: shown.terms, names: @place.within { names.new(@set, @place, every).groups })
+      suggested(counted.with(names: shown.names), total)
     end
 
     # What Suggestions chooses from
     Counted = Data.define(:facets, :terms, :names)
 
     private
+
+    # @return [Hash]
+    def answer
+      about = { **ResultSet::Answer.about(@set), exact: @set.exact?, limit: @limit }
+      return { **about, too_many: true, suggestions: narrower.map(&:to_h) } unless @set.at_most?(@limit)
+
+      { **about, too_many: false, **@place.within { picture } }
+    end
+
+    def suggested(counted, total) = ResultSet::Suggestions.new(counted, total).to_a
+
+    # A second value of a facet with a single value widens the search. So the others of such a facet are counted
+    # as if none was chosen, which is not what a click on one of them gives
+    #
+    # @return [Array<ResultSet::Counts::Group>] those where choosing a value narrows
+    def narrowing(groups)
+      open = @set.asked.open_columns.map { "facet.#{it.facet.key}" }
+      groups.reject { open.include?(it.of) }
+    end
+
+    # The counts beside the results list only the most frequent names. Those that leave few enough are further
+    # down, among the ones HTM was asked for anyway
+    #
+    # @return [Array<ResultSet::Counts::Group>]
+    def every_name
+      names = ResultSet::Counts::Names
+      every = ResultSet::Counts::Listing.new(@set.query, limit: names::ASKED)
+      @place.within { names.new(@set, @place, every).groups }
+    end
 
     # @return [Hash] documents:, shared: and left_out:, the number of shared things that are not drawn
     def picture

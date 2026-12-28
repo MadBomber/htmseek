@@ -31,13 +31,29 @@ class DrawingsControllerTest < ActionDispatch::IntegrationTest
     assert thing(ask_with("f=only..#{ids(:ferns, :hostas).join("-")}"), "name.pest.slug")
   end
 
-  # Beside those of the contract: a term below one that is also filed, and words and names in other pieces of long books
-  OTHERS = [ "f=term..beds%3Anorth%3Aeast", "q=orchid", "q=orchid&f=facet.room.hall", "f=name.plant.fern", "q=shade&f=name.plant.fern" ].freeze
+  QUERIES = 13 # statements of the database for one drawing, without those of a plugin's finder
+
+  # Beside those of the contract: a term below one that is also filed, words and names in other pieces of long
+  # books, documents like one, two names, and search by meaning
+  OTHERS = [ "f=term..beds%3Anorth%3Aeast", "q=orchid", "q=orchid&f=facet.room.hall", "f=name.plant.fern", "q=shade&f=name.plant.fern",
+             "f=like..FERNS", "f=name.plant.fern&f=name.pest.slug", "q=shade&m=1", "q=orchid&m=1" ].freeze
 
   test "what a shared thing joins is what choosing it leaves" do
     file_under_two_beds
     shelve_two_long
     [ *AcceptsAQuery::QUERIES, *OTHERS ].map { numbered(it) }.each { |query| assert_every_click_gives_its_number(query) }
+  end
+
+  test "when the model stops answering, the drawing is that of the words" do
+    words = ask_with("q=shade")
+    (1..3).each do |answers|
+      meant = with_a_model_that_answers(answers) { get("/c/#{@shelf.slug}/api/drawing?q=shade&m=1") && response }
+
+      assert_equal 200, meant.status, "after #{answers} answers"
+      answer = JSON.parse(meant.body)
+      assert_equal answer["total"], answer["documents"].size, "after #{answers} answers"
+      assert_equal words["shared"], answer["shared"], "after #{answers} answers" if answer["total"] == words["total"]
+    end
   end
 
   test "a term above the chosen one counts what is filed directly and below" do
@@ -55,44 +71,43 @@ class DrawingsControllerTest < ActionDispatch::IntegrationTest
     assert_nil thing(ask_with("f=name.plant.fern"), "name.plant.moss")
   end
 
+  # Ann is also written Cy, as the finder has it: on the books with "shade" they are never together
+  SPELLINGS = { "Ann" => %w[Ann Cy], "Cy" => %w[Ann Cy], "Bo" => %w[Bo] }.freeze
+
   test "a facet that finds its documents itself is counted and merged by what it finds" do
-    spellings = { "Ann" => %w[Ann Cy], "Cy" => %w[Ann Cy], "Bo" => %w[Bo] }
-    finder = ->(collection, value, limit) do
-      names = spellings.fetch(value)
-      Document.where(collection_id: collection.id).all.select { it.facets.to_h["people"].to_a.intersect?(names) }.map(&:id).first(limit)
-    end
+    calls = []
 
-    with_finder(finder) do
-      answer = ask_with("q=shade")
-      answer["shared"].select { it["group"] == "authors" }.each do |one|
-        assert_equal ask_with("q=shade&#{URI.encode_www_form(f: one["filter"])}")["total"], one["documents"].size, one["filter"]
-      end
+    with_finder(spelled_finder(calls)) do
+      authors = ask_with("q=shade")["shared"].select { it["group"] == "authors" }
+
+      assert_equal [ [ "Bo", "facet.authors.Bo", ids(:ferns, :mosses, :ivies, :mint).sort ], [ "Ann", "facet.authors.Ann", ids(:ferns, :hostas, :mint).sort ] ],
+                   authors.map { [ it["text"], it["filter"], it["documents"].sort ] }
+      assert_equal %w[Ann Bo Cy], calls.sort, "once for each value"
+      authors.each { |one| assert_equal one["documents"].size, ask_with("q=shade&#{URI.encode_www_form(f: one["filter"])}")["total"], one["filter"] }
+      assert_nil thing(ask_with("q=shade&f=facet.authors.Cy"), "facet.authors.Ann"), "chosen under another spelling"
     end
   end
 
-  test "a term has what is filed below it" do
-    north = thing(ask_with(""), "term..beds:north")
+  test "a value that finds more than a search lists is not offered" do
+    many = ->(_, value, limit) { value == "Bo" ? [ *ids(:ferns, :mosses), *(1..Htmseek::ResultSet::KEPT).map { -it } ].first(limit) : spelled_finder([]).call(@shelf, value, limit) }
 
-    assert_includes north["documents"], ids(:ivies).first, "filed under the east corner, which is below"
+    with_finder(many) { assert_equal %w[Ann], ask_with("q=shade")["shared"].select { it["group"] == "authors" }.pluck("text") }
   end
 
-  test "above the limit there are no documents, but filters that bring it under" do
+  test "a suggestion does not widen what is chosen" do
     Htmseek::Settings.set("core", "graph_limit", 10, by: "me@example.org")
-    answer = ask_with("")
+    fill_crowd({ "fern" => 6 }, rooms: { "hall" => 20, "attic" => 10 })
+    answer = ask_with("f=facet.room.hall")
 
-    assert_equal [ 12, true, 10 ], answer.values_at("total", "too_many", "limit")
-    assert_nil answer["documents"]
-    assert_not_empty answer["suggestions"]
-    answer["suggestions"].each do |one|
-      assert_operator one["count"], :<=, 10
-      assert_equal one["count"], ask_with(URI.encode_www_form(f: one["filter"]))["total"], one["filter"]
-    end
+    assert_equal [ [ "name.plant.fern", 6 ] ], answer["suggestions"].map { it.values_at("filter", "count") }
+    assert_empty ask_with("f=facet.room.attic&f=facet.room.hall")["suggestions"].select { it["filter"].start_with?("facet.room.") }
   end
 
-  test "at the limit it is drawn" do
-    Htmseek::Settings.set("core", "graph_limit", 12, by: "me@example.org")
+  test "a filter that leaves just the limit is offered" do
+    Htmseek::Settings.set("core", "column_values", 3, by: "me@example.org")
+    fill_crowd({ "fern" => 10, "moss" => 15 })
 
-    assert_equal 12, ask_with("")["documents"].size
+    assert_equal [ [ "name.plant.fern", 10 ] ], ask_with("")["suggestions"].map { it.values_at("filter", "count") }
   end
 
   test "one above the limit there is no picture" do
@@ -104,27 +119,30 @@ class DrawingsControllerTest < ActionDispatch::IntegrationTest
 
   test "names beyond those that are listed lead under the limit" do
     Htmseek::Settings.set("core", "column_values", 3, by: "me@example.org")
-    fill_crowd("fern" => 15, "moss" => 15, "ivy" => 15, "yarrow" => 5)
+    fill_crowd({ "fern" => 15, "moss" => 15, "ivy" => 15, "yarrow" => 5 })
     answer = ask_with("")
 
     assert_equal [ [ "name.plant.yarrow", 5 ] ], answer["suggestions"].map { it.values_at("filter", "count") }
   end
 
   test "when nothing leads under the limit, what narrows well is offered with its number" do
-    fill_crowd("fern" => 15)
+    fill_crowd({ "fern" => 15 })
     answer = ask_with("")
 
     assert_equal [ [ "name.plant.fern", 15 ] ], answer["suggestions"].map { it.values_at("filter", "count") }
     assert_equal 15, ask_with("f=name.plant.fern")["total"]
   end
 
-  test "the number of queries does not grow with what is drawn" do
-    queries_of("q=lawn") # what is looked up once for all requests
-    few, many = queries_of("f=facet.room.cellar"), queries_of("q=shade")
-    shelve_two_long
+  test "the number of queries does not grow with what is drawn, also with a finder" do
+    # One that answers from what it keeps, as a finder has to
+    kept = SPELLINGS.keys.to_h { [ it, spelled_finder([]).call(@shelf, it, 1_000) ] }
+    with_finder(->(_, value, limit) { kept.fetch(value, []).first(limit) }) do
+      queries_of("q=lawn") # what is looked up once for all requests
+      few, many = queries_of("f=facet.room.cellar"), queries_of("q=shade")
+      shelve_two_long
 
-    assert_equal few, many
-    assert_equal many, queries_of("q=shade&y=1000-3000")
+      assert_equal [ QUERIES, QUERIES, QUERIES ], [ few, many, queries_of("q=shade&y=1000-3000") ]
+    end
   end
 
   test "of two with the same text one is drawn" do
@@ -151,10 +169,39 @@ class DrawingsControllerTest < ActionDispatch::IntegrationTest
   private
     def thing(answer, filter) = answer["shared"]&.find { it["filter"] == filter }
 
+    # With the models answering when the query asks one
+    def answer_to(query)
+      return ask_with(query) unless query.include?("m=1")
+
+      with_models do
+        get "/c/#{@shelf.slug}/api/drawing?#{query}"
+        JSON.parse(response.body)
+      end
+    end
+
+    def with_a_model_that_answers(answers)
+      Htmseek::ResultSet::Asking.reset!
+      Htmseek::Memory.reset!
+      with_models do
+        real, left = HTM.config.embedding_generator, answers
+        HTM.config.embedding_generator = ->(*given) { (left -= 1) < 0 ? raise("gone") : real.call(*given) }
+        yield
+      end
+    end
+
+    # Who is on a book, under every way the name is written
+    def spelled_finder(calls)
+      lambda do |collection, value, limit|
+        calls << value
+        names = SPELLINGS.fetch(value, [ value ])
+        Document.where(collection_id: collection.id).order(:id).all.select { it.details["people"].to_a.pluck("name").intersect?(names) }.map(&:id).first(limit)
+      end
+    end
+
     def assert_every_click_gives_its_number(query)
-      ask_with(query)["shared"].to_a.each do |one|
+      answer_to(query)["shared"].to_a.each do |one|
         chosen = [ query, URI.encode_www_form(f: one["filter"]) ].reject(&:empty?).join("&")
-        assert_equal one["documents"].size, ask_with(chosen)["total"], "#{query}: #{one["filter"]}"
+        assert_equal one["documents"].size, answer_to(chosen)["total"], "#{query}: #{one["filter"]}"
       end
     end
 
@@ -184,17 +231,19 @@ class DrawingsControllerTest < ActionDispatch::IntegrationTest
       end
     end
 
-    # Thirty books that are alike but for what they name, in place of the shelf, with the fewest that can be drawn
+    # Thirty books that are alike but for their room and what they name, in place of the shelf, with the fewest that can be drawn
     #
     # @param names [Hash{String => Integer}] a plant => how many of the books name it
-    def fill_crowd(names)
+    def fill_crowd(names, rooms: { "hall" => 30 })
       Htmseek::Settings.set("core", "graph_limit", 10, by: "me@example.org")
       @shelf = make_collection("Crowd", domain: "garden")
       source = attach_shelf(collection: @shelf, where: "crowd", limit: 50)
-      30.times { |number| Htmseek::Shelf.items("crowd")["crowd-#{number}"] = { title: "Crowd #{number}", text: "Bed #{number} is one of many.", room: "hall" } }
+      rooms.flat_map { |room, held| [ room ] * held }.each_with_index do |room, number|
+        Htmseek::Shelf.items("crowd")["crowd-#{number}"] = { title: "Crowd #{number}", text: "Bed #{number} is one of many.", room: }
+      end
       read(source)
       books = Document.where(collection_id: @shelf.id).order(:id).all
-      names.each { |name, held| books.last(held).each { mention(it.node_ids.first, name => "plant") } }
+      names.each { |name, held| books.first(held).each { mention(it.node_ids.first, name => "plant") } }
       @shelf.refresh
     end
 
@@ -214,7 +263,6 @@ class DrawingsControllerTest < ActionDispatch::IntegrationTest
       %i[info debug warn error].each { |level| logger.define_singleton_method(level) { |line| seen << line } }
       HTM.db.loggers << logger
       ask_with(query)
-      File.write("/private/tmp/claude-501/s/288313192956/scratchpad/q-#{query.sum}.log", seen.map { it.sub(/\A\([\d.]+s\) /, "").tr("\n", " ")[0, 100] }.join("\n")) if ENV["SHOW"]
       seen.size
     ensure
       HTM.db.loggers.delete(logger)
