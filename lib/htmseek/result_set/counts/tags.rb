@@ -26,7 +26,7 @@ module Htmseek
         # @param paths [Array<String>]
         def initialize(paths) = @paths = paths
 
-        # @return [String] as its vocabulary has it, or the last level in words
+        # @return [String] as its vocabulary has it, or as it is written in the documents, or the last level in words
         def label(path) = labels.fetch(path) { TagPath.label(path) }
 
         # @return [Boolean] whether a tag of this collection is below it
@@ -34,7 +34,7 @@ module Htmseek
 
         private
 
-        def labels = @labels ||= @paths.empty? ? {} : HTM.db[:vocabulary_terms].where(path: @paths).select_hash(:path, :label)
+        def labels = @labels ||= @paths.empty? ? {} : HTM.db[:vocabulary_terms].where(path: @paths).select_hash(:path, :label).merge(FreeTags::Names.last(@paths))
 
         def parents
           @parents ||= @paths.empty? ? [] : HTM.db.fetch(<<~SQL, Sequel.pg_array(@paths, :text), HTM::Namespace.home).select_map(:path)

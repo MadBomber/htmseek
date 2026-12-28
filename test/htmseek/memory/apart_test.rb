@@ -23,6 +23,56 @@ class ApartTest < ActiveSupport::TestCase
     end
   end
 
+  # As the jobs do it, so that it is noticed when they ask HTM for the examples in another way
+  test "what the extractor is given has none of them, for one text and for several" do
+    shown     = []
+    extractor = ->(_text, known) { shown << known and [ "garden:spade" ] }
+    extractor.define_singleton_method(:batch) { |texts, known| shown << known and texts.map { [ "garden:spade" ] } }
+    other = @collection.within { HTM.db[:nodes].insert(content: "Spades are for gardens.", content_hash: SecureRandom.hex, namespace: @collection.namespace) }
+    with_extractor(extractor) do
+      HTM::Jobs::GenerateTagsJob.perform(node_id: @node)
+      HTM::EnrichmentStamp.clear([ @node, other ], HTM::EnrichmentStamp::TAGS)
+      HTM::Jobs::GenerateTagsBatchJob.perform(node_ids: [ @node, other ])
+    end
+    assert_equal 2, shown.size
+    assert_equal [ %w[garden:plant garden:plants], %w[garden:plant garden:plants garden:spade] ], shown.map(&:sort)
+  end
+
+  # Two methods of lib/htmseek/memory/apart.rb repeat a query of HTM. When this fails, HTM has changed it: compare
+  # the method in HTM with the copy, bring over what changed, and write the new digest here.
+  COPIED = {
+    Htmseek::Memory::Apart::Examples => [ HTM::TagUsage.singleton_class, :sample_names, "1c648ed58a63be77" ],
+    Htmseek::Memory::Apart::Pairs    => [ Curator, :similar_pairs, "8e2a0e4c8aaced77" ]
+  }.freeze
+
+  test "what is repeated of HTM is as it was when it was copied" do
+    COPIED.each do |copy, (owner, name, digest)|
+      own = owner.instance_method(name)
+      assert_equal copy, own.owner
+      file, line = own.super_method.source_location
+      assert_equal digest, digest_of(file, line), "HTM has another #{name} now (#{file}:#{line}). Compare it with #{copy}, and then write its digest here."
+    end
+  end
+
+  test "the archivist groups by the model's tags only, and names no other" do
+    @collection.within do
+      HTM::Models::Node.where(id: @node).update(last_accessed: Time.now - 10.years, access_count: 0, restated_count: 1, source_id: nil)
+      other = HTM.db[:nodes].insert(content: "Only that.", content_hash: SecureRandom.hex, namespace: @collection.namespace, last_accessed: Time.now - 10.years)
+      HTM::Models::NodeTag.link_names(node_id: other, names: %w[own:labels:garden:plant])
+      assert_equal [ { tag: "garden:plants", node_ids: [ @node ] } ], HTM::Robots::Teams::Archivist.new.send(:cold_groups)
+    end
+  end
+
+  test "a digest has none of them, as no document would take it away again" do
+    @collection.within do
+      htm = Htmseek::Memory.with(namespace: @collection.namespace) { it }
+      nodes = HTM::Models::Node.where(id: @node).all
+      given = nil
+      htm.stub(:remember, ->(_text, tags:, **) { given = tags and @node }) { HTM::Robots::Actions.send(:remember_digest, htm, nodes, "In short.", 0.9) }
+      assert_equal %w[garden:plant garden:plants], given.sort
+    end
+  end
+
   test "nor does a question show them" do
     popular = Htmseek::Memory.with(namespace: @collection.namespace) { |htm| htm.long_term_memory.popular_tags(limit: 100) }
     assert_equal %w[garden:plant garden:plants], popular.map { it[:name] }.sort
@@ -32,15 +82,8 @@ class ApartTest < ActiveSupport::TestCase
     said = [ "own:labels:invented", "garden:spade", "own:labels" ]
     assert_equal %w[garden:spade], HTM::TagService.validate_and_filter_tags(said)
 
-    before = HTM.config.tag_extractor
-    HTM.config.tag_extractor = ->(_text, _known) { said }
-    @collection.within do
-      HTM::EnrichmentStamp.clear([ @node ], HTM::EnrichmentStamp::TAGS)
-      HTM::Jobs::GenerateTagsJob.perform(node_id: @node)
-    end
+    with_extractor(->(_text, _known) { said }) { HTM::Jobs::GenerateTagsJob.perform(node_id: @node) }
     assert_equal %w[garden:plant garden:plants garden:spade own:labels:garden:plant own:labels:garden:plants], tags_on(@node)
-  ensure
-    HTM.config.tag_extractor = before
   end
 
   test "the tag curator has no case with one of them" do
@@ -67,4 +110,24 @@ class ApartTest < ActiveSupport::TestCase
       end
     end
   end
+
+  private
+    # Runs the block in the collection, with this in place of the model
+    def with_extractor(extractor)
+      before = HTM.config.tag_extractor
+      HTM.config.tag_extractor = extractor
+      @collection.within do
+        HTM::EnrichmentStamp.clear([ @node ], HTM::EnrichmentStamp::TAGS)
+        yield
+      end
+    ensure
+      HTM.config.tag_extractor = before
+    end
+
+    # @return [String] of the lines from def to the end that stands below it
+    def digest_of(file, line)
+      lines = File.readlines(file).drop(line - 1)
+      last  = "#{lines.first[/\A */]}end\n"
+      Digest::SHA256.hexdigest(lines.take(lines.index(last) + 1).join)[0, 16]
+    end
 end

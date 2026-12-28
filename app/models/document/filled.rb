@@ -19,6 +19,9 @@ module Document::Filled
   # @return [Array<Link::End>] the documents that lead to it, by title
   def linked_from(limit: 100) = Link.to(self, limit:)
 
+  # @return [Hash{Symbol => Integer}] how many there are of both, without a limit
+  def link_counts = { links_to: Link.count_from(self), linked_from: Link.count_to(self) }
+
   # @param given [Htmseek::Document] as its source has it now
   # @return [Boolean] whether anything is another. Of the text only its words count.
   def differs?(given)

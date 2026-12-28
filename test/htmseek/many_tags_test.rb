@@ -19,27 +19,36 @@ class ManyTagsTest < ActiveSupport::TestCase
 
     column = counts.terms.sole
     limit  = Htmseek::Settings.section("core")["column_values"]
-    assert_equal [ [ "often", 2_500 ], [ limit, true ] ], [ told(column).first, [ column.values.size, column.more ] ]
+    assert_equal [ [ "Often", 2_500 ], [ limit, true ] ], [ told(column).first, [ column.values.size, column.more ] ]
     assert_equal [ 500 ], told(column).values.drop(1).uniq
 
     all = counts.all_of("term.labels.")
-    assert_equal [ 100, true, 2_500 ], [ all.values.size, all.more, told(all)["often"] ]
-    assert_equal({ "one 4321" => 1 }, told(counts.all_of("term.labels.", like: "one 4321")))
-    assert_equal({ "in 4321" => 1 }, told(counts.all_of("term..own:labels:group-1", like: "4321")))
+    assert_equal [ 100, true, 2_500 ], [ all.values.size, all.more, told(all)["Often"] ]
+    assert_equal({ "One 4321" => 1 }, told(counts.all_of("term.labels.", like: "one 4321")))
+    assert_equal({ "In 4321" => 1 }, told(counts.all_of("term..own:labels:group-1", like: "4321")))
     assert_empty counts.all_of("term.labels.", like: "nowhere").values
   end
 
   test "a look for a name counts within what is chosen" do
     chosen = "f=#{OFTEN.gsub(":", "%3A")}"
-    assert_equal({ "one 4322" => 1 }, told(counts(chosen).all_of("term.labels.", like: "one 4322")))
+    assert_equal({ "One 4322" => 1 }, told(counts(chosen).all_of("term.labels.", like: "one 4322")))
     assert_empty counts(chosen).all_of("term.labels.", like: "one 4321").values
-    assert_equal({ "often" => 2_500 }, told(counts.all_of("term.labels.", like: "OFTE")))
+    assert_equal({ "Often" => 2_500 }, told(counts.all_of("term.labels.", like: "OFTE")))
   end
 
   test "HTM is asked once more only when its list was cut and has too few with the name" do
     asked = { "term..own:labels:group-1" => "4321", "term.labels." => "one" }.map { |of, like| again { counts.all_of(of, like:) } }
     assert_equal [ 0, 0, 1 ], [ *asked, again { counts.all_of("term.labels.", like: "one 4321") } ]
     assert_equal [ 100, true ], counts.all_of("term.labels.", like: "one").then { [ it.values.size, it.more ] }
+  end
+
+  test "tags that are looked for and were not counted are said to be there" do
+    few = Htmseek::ResultSet::Counts::Rare.new("own:labels", "one", known: [ "own:labels:one-1" ]).then { |rare| @collection.within { rare.held } }
+    assert_equal [ 1_001, 1_000, false ], [ few.size, few.count { it[:documents] }, few.map { it[:path] }.include?("own:labels:one-1") ]
+    assert_nil few.last[:documents]
+
+    all = counts("f=#{OFTEN.gsub(":", "%3A")}").all_of("term.labels.", like: "one 43")
+    assert_equal [ 55, false ], [ all.values.size, all.more ]
   end
 
   private

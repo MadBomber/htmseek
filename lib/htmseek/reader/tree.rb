@@ -21,7 +21,7 @@ module Htmseek
         terms = vocabulary ? @facts.terms(paths, vocabulary) : {}
         {
           path: paths.map { level(it, terms) }, children: branches(name, tag), siblings: branches(paths[-2], tag),
-          term: terms[name]&.slice(:code, :synonyms, :elsewhere)
+          term: terms[name]&.slice(:code, :synonyms, :elsewhere).presence
         }
       end
 

@@ -123,12 +123,12 @@ module Htmseek
         tags = Sequel[:tags]
         row  = HTM.db[:tags].left_join(:vocabulary_terms, id: :vocabulary_term_id).where(tags[:id] => id, tags[:namespace] => HTM::Namespace.home, tags[:deleted_at] => nil)
                   .select(tags[:name], :vocabulary).first
-        Dataset::Tag.new(id:, **row, article_ids: []) if row
+        Dataset::Tag.new(id:, **FreeTags.named([ row ]).first, article_ids: []) if row
       end
 
       # @param root [String] the first level of a path
       # @return [Array<Dataset::Tag>] it and all below it, each with its documents
-      def tags_within(root) = ask(SQL[:within], root:).map { |row| Dataset::Tag.new(**row.slice(:id, :name, :vocabulary), article_ids: row[:documents].to_a) }
+      def tags_within(root) = FreeTags.named(ask(SQL[:within], root:).all).map { |row| Dataset::Tag.new(**row.slice(:id, :name, :vocabulary, :names), article_ids: row[:documents].to_a) }
 
       # @param names [Array<String>] paths of tags
       # @return [Hash{String => Integer}] path => documents that have it or one below it

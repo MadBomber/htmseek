@@ -18,11 +18,19 @@ module Htmseek
         GROUP BY entity.id ORDER BY lower(entity.name) = :whole DESC, starts_with(lower(entity.name), :first) DESC, count(*) DESC, entity.id LIMIT :most
       SQL
 
+      # own: the tags that came with the documents, by what is written there
       TERMS = <<~SQL
-        SELECT tag.id, tag.name AS path, term.label, term.vocabulary FROM tags tag LEFT JOIN vocabulary_terms term ON term.id = tag.vocabulary_term_id
+        WITH own AS (
+          SELECT filed.path, bool_or(lower(filed.names[cardinality(filed.names)]) = :whole) AS whole FROM htmseek_filings filed
+          JOIN htmseek_collections collection ON collection.id = filed.collection_id AND collection.namespace = :home
+          WHERE filed.names[cardinality(filed.names)] ILIKE ALL (:patterns) GROUP BY filed.path
+        )
+        SELECT tag.id, tag.name, term.label, term.vocabulary FROM tags tag
+        LEFT JOIN vocabulary_terms term ON term.id = tag.vocabulary_term_id LEFT JOIN own ON own.path = tag.name
         JOIN node_tags held ON held.tag_id = tag.id AND held.deleted_at IS NULL JOIN nodes node ON node.id = held.node_id AND node.deleted_at IS NULL
-        WHERE tag.namespace = :home AND tag.deleted_at IS NULL AND concat_ws(' ', replace(regexp_replace(tag.name, '^.*:', ''), '-', ' '), term.label) ILIKE ALL (:patterns)
-        GROUP BY tag.id, term.id ORDER BY lower(coalesce(term.label, tag.name)) = :whole DESC, count(*) DESC, tag.id LIMIT :most
+        WHERE tag.namespace = :home AND tag.deleted_at IS NULL
+          AND (own.path IS NOT NULL OR concat_ws(' ', replace(regexp_replace(tag.name, '^.*:', ''), '-', ' '), term.label) ILIKE ALL (:patterns))
+        GROUP BY tag.id, term.id, own.whole ORDER BY coalesce(own.whole, lower(coalesce(term.label, tag.name)) = :whole) DESC, count(*) DESC, tag.id LIMIT :most
       SQL
 
       # @param text [String] what somebody typed
@@ -52,9 +60,10 @@ module Htmseek
       def names = ask(NAMES).all
 
       def terms
-        ask(TERMS).map do |row|
-          id, path, label, vocabulary = row.values_at(:id, :path, :label, :vocabulary)
-          { kind: "tag", id:, name: label || TagPath.label(path), note: [ vocabulary ? @titles.fetch(vocabulary, vocabulary) : "tag", *TagPath.in_words(path)[-2] ].join(", in ") }
+        FreeTags.named(ask(TERMS).all).map do |row|
+          id, path, label, vocabulary, names = row.values_at(:id, :name, :label, :vocabulary, :names)
+          words = names || TagPath.in_words(path)
+          { kind: "tag", id:, name: label || words.last, note: [ vocabulary ? @titles.fetch(vocabulary, vocabulary) : "tag", *words[-2] ].join(", in ") }
         end
       end
 

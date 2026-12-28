@@ -140,18 +140,35 @@ class LinkTest < ActiveSupport::TestCase
     assert_equal [ [ ferns, roses, "link" ], [ roses, ferns, "link" ] ], Link.among([ ferns, roses ]).map(&:deconstruct)
     assert_equal 3, Link.among([ ferns, roses, mosses ]).size
     assert_empty Link.among([])
+    assert_equal [ [ [ ferns, roses, "link" ] ], 3 ], [ Link.among([ ferns, roses, mosses ], limit: 1).map(&:deconstruct), Link.count_among([ ferns, roses, mosses ]) ]
+  end
+
+  test "of many links some are read, and it is said how many there are" do
+    shelve(:roses)
+    shelve(:ferns, roses: "link", mosses: "link")
+    shelve(:mosses, roses: "link")
+    read
+    assert_equal [ 1, { links_to: 0, linked_from: 2 } ], [ book("roses").linked_from(limit: 1).size, book("roses").link_counts ]
+    assert_equal [ 1, { links_to: 2, linked_from: 0 } ], [ book("ferns").links_to(limit: 1).size, book("ferns").link_counts ]
+  end
+
+  test "a kind is as long as its place" do
+    shelve(:roses)
+    shelve(:ferns).update(links: %w[a b].map { Htmseek::Link.new(to: "roses", kind: "k" * 5_000 + it) })
+    read
+    assert_equal [ [ "Roses", "k" * 50 ] ], to(:ferns)
   end
 
   test "the links that documents had before there was a table are filled in" do
     shelve(:ferns, roses: "link", mosses: "embed")
     shelve(:roses)
     read
-    own = [ { "to" => "ferns" }, { "to" => "roses", "kind" => "link" }, { "to" => "roses", "kind" => "link" }, { "to" => "mosses" }, { "to" => "" }, { "to" => "y" * 3_000 } ]
+    own = [ { "to" => "ferns" }, { "to" => "roses", "kind" => "link" }, { "to" => "roses", "kind" => "link" }, { "to" => "mosses" }, { "to" => "roses", "kind" => "k" * 60 }, { "to" => "" }, { "to" => "y" * 3_000 } ]
     Document.where(id: book("ferns").id).update(details: Sequel.pg_jsonb({ "links" => own }))
     Document.where(id: book("roses").id).update(details: Sequel.pg_jsonb({ "links" => "none" }))
     Link.dataset.delete
-    HTM.db.run(CreateHtmseekLinks::FILL)
-    assert_equal [ [ "roses", "link" ], [ "mosses", nil ] ], Link.order(:id).select_map(%i[to_key kind])
+    CreateHtmseekLinks.new(HTM.db).fill(1)
+    assert_equal [ [ "roses", "link" ], [ "mosses", nil ], [ "roses", "k" * 50 ] ], Link.order(:id).select_map(%i[to_key kind])
 
     before = Link.order(:id).select_map(:id)
     Link.note(book("ferns"))

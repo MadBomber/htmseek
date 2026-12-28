@@ -5,6 +5,8 @@
 # in it only (key_scope: :source). Both are in the memory: one that waits or was forgotten is no end.
 class Link < HtmseekRecord
   LONGEST = 2000 # bytes; no document can have a longer key, as the index has no place for it
+  KIND    = 50   # characters
+  MOST    = 10_000 # links that are read among some documents
 
   # The other end of a link. id: of the document; kind: of the link, such as "embed", or nil
   End = Data.define(:id, :title, :kind)
@@ -39,18 +41,31 @@ class Link < HtmseekRecord
     # @return [Array<End>] what leads to it, by title
     def to(document, limit:) = ends(whole.where(Sequel[:to][:id] => document.id).order(Sequel[:from][:title], Sequel[:link][:id]), :from, limit)
 
+    # @param document [Document]
+    # @return [Integer] all that .from would give without a limit
+    def count_from(document) = whole.where(Sequel[:from][:id] => document.id).count
+    def count_to(document)   = whole.where(Sequel[:to][:id] => document.id).count
+
     # @param ids [Array<Integer>] documents
+    # @return [Integer] all that .among would give without a limit
+    def count_among(ids) = inside(ids).count
+
+    # @param ids [Array<Integer>] documents
+    # @param limit [Integer] the links written down first; .count_among says whether there are more
     # @return [Array<Between>] the links that begin and end among them
-    def among(ids)
+    def among(ids, limit: MOST)
       from, to = %i[from to].map { Sequel[it][:id] }
       link     = Sequel[:link]
-      whole.where(from => ids, to => ids).order(link[:id]).select_map([ from.as(:from), to.as(:to), link[:kind] ]).map { Between.new(*it) }
+      inside(ids).order(link[:id]).limit(limit).select_map([ from.as(:from), to.as(:to), link[:kind] ]).map { Between.new(*it) }
     end
 
     private
+      # @return [Sequel::Dataset]
+      def inside(ids) = whole.where(Sequel[:from][:id] => ids, Sequel[:to][:id] => ids)
+
       # @return [Array<Array(String, String)>] key and kind of each, once
       def rows(document)
-        links = document.links.map { [ it["to"].to_s, it["kind"].presence ] }.uniq
+        links = document.links.map { [ it["to"].to_s, it["kind"].to_s.first(KIND).presence ] }.uniq
         links.reject { |key, _| key.empty? || key == document.key || key.bytesize > LONGEST }
       end
 

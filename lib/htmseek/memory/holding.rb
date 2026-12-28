@@ -88,7 +88,7 @@ module Htmseek
 
       def of_htm = Sequel.lit("(SELECT coalesce(jsonb_object_agg(key, value), '{}') FROM jsonb_each(metadata) WHERE key = ANY (?))", Sequel.pg_array(Facet::OF_HTM, :text))
 
-      def paths(documents) = Filing.paths(documents.flat_map(&:terms))
+      def paths(documents) = Filing.given(documents)
     end
   end
 end

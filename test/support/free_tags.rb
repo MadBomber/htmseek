@@ -56,7 +56,7 @@ module ManyTags
   NAMED = "(SELECT id AS node_id, substring(content FROM 'Many (\\d+)')::int AS n FROM nodes WHERE namespace = :namespace) many".freeze
   PATHS = "LATERAL (VALUES ('one-' || n), ('group-' || n % 10 || ':in-' || n), (CASE WHEN n % 2 = 0 THEN 'often' END)) own (path)".freeze
   # PostgreSQL has to know how many there are now, or it joins them one by one
-  STATEMENTS = [ "ANALYZE nodes, htmseek_versions", <<~WHOSE, <<~TAGS, "ANALYZE nodes, tags", <<~LINKS, "ANALYZE node_tags" ].freeze
+  STATEMENTS = [ "ANALYZE nodes, htmseek_versions", <<~WHOSE, <<~TAGS, "ANALYZE nodes, tags", <<~LINKS, <<~FILINGS, "ANALYZE node_tags, htmseek_filings" ].freeze
     UPDATE nodes SET metadata = metadata || jsonb_build_object('document_id', v.document_id)
     FROM htmseek_versions v WHERE nodes.namespace = :namespace AND v.id = (nodes.metadata ->> 'version')::bigint
   WHOSE
@@ -65,4 +65,10 @@ module ManyTags
     INSERT INTO node_tags (node_id, tag_id) SELECT many.node_id, tags.id FROM #{NAMED}, #{PATHS}
     JOIN tags ON tags.namespace = :namespace AND tags.name = :prefix || ':' || path
   LINKS
+    INSERT INTO htmseek_filings (document_id, collection_id, path, names)
+    SELECT document.id, document.collection_id, :prefix || ':' || path, string_to_array(initcap(translate(path, '-:', ' /')), '/')
+    FROM (SELECT id, collection_id, substring(key FROM 6)::int AS number FROM htmseek_documents WHERE key LIKE 'many-%') document
+    CROSS JOIN LATERAL (SELECT document.number AS n) many, #{PATHS}
+    WHERE path IS NOT NULL AND document.collection_id = (SELECT id FROM htmseek_collections WHERE namespace = :namespace)
+  FILINGS
 end

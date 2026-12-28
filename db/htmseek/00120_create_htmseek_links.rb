@@ -13,14 +13,22 @@ class CreateHtmseekLinks < HTM::Migration
       index [ :document_id, :to_key, Sequel.function(:coalesce, :kind, "") ], unique: true, name: :htmseek_links_once
       index :to_key, name: :htmseek_links_to_key
     end
-    db.run(FILL)
+    fill
+  end
+
+  # A part of the documents with each statement, as none may take longer than HTM's limit for one
+  def fill(size = 5_000)
+    documents = db[:htmseek_documents]
+    first, last = documents.min(:id), documents.max(:id)
+    first&.step(last, size) { |from| db[FILL, from, from + size].insert }
   end
 
   # In the order of the document. None to itself, and none to a key that is too long for a document's.
   FILL = <<~SQL
     INSERT INTO htmseek_links (document_id, to_key, kind)
-    SELECT id, link ->> 'to', nullif(link ->> 'kind', '') FROM htmseek_documents, jsonb_array_elements(details -> 'links') WITH ORDINALITY given (link, place)
-    WHERE jsonb_typeof(details -> 'links') = 'array' AND link ->> 'to' NOT IN (key, '') AND octet_length(link ->> 'to') <= 2000
+    SELECT id, link ->> 'to', nullif(left(link ->> 'kind', 50), '') FROM htmseek_documents,
+      jsonb_array_elements(CASE WHEN jsonb_typeof(details -> 'links') = 'array' THEN details -> 'links' END) WITH ORDINALITY AS given (link, place)
+    WHERE id >= ? AND id < ? AND link ->> 'to' NOT IN (key, '') AND octet_length(link ->> 'to') <= 2000
     ORDER BY id, place
     ON CONFLICT DO NOTHING
   SQL

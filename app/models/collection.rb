@@ -61,6 +61,9 @@ class Collection < HtmseekRecord
     # a form that sends nothing for it would store nothing; one that was never given is private
     errors.add(:base, "Say who sees it") if values.key?(:public) && public.nil?
     # one whose plugin has gone since can still be renamed
-    errors.add(:domain, "is not installed") if (new? || column_changed?(:domain)) && !reading_domain
+    return unless new? || column_changed?(:domain)
+
+    errors.add(:domain, "is not installed") unless reading_domain
+    Htmseek::FreeTags.taken.each { errors.add(:base, it) }
   end
 end

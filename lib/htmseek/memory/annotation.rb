@@ -24,21 +24,20 @@ module Htmseek
       #
       # @return [Object, nil] of the block
       def call
-        facets, tags = said
-        answer       = yield if block_given?
-        now          = said
+        facets = keys
+        tags   = Filing.given([ @document ])
+        answer = yield if block_given?
         if @version && !@document.forgotten?
-          describe(facets - now.first)
-          tag(tags - now.last)
+          describe(facets - keys)
+          tag(tags)
         end
         answer
       end
 
       private
 
-      # @return [Array(Array<String>, Array<String>)] keys of what HTM keeps beside its text, also of
-      #   the facets that are worked out, and names of its tags
-      def said = [ @version ? Draft.new(@document, @version).metadata(0).keys : [], Filing.paths(@document.terms) ]
+      # @return [Array<String>] of what HTM keeps beside its text, also of the facets that are worked out
+      def keys = @version ? Draft.new(@document, @version).metadata(0).keys : []
 
       # @return [Hash{Integer => Integer}] the memories of its current text => which piece each is
       def pieces = @pieces ||= @version.pieces_dataset.reverse(:position).select_hash(:node_id, :position)
@@ -58,15 +57,17 @@ module Htmseek
       # @return [Sequel::Dataset] the memory, unless it is another document's
       def own(node_id) = HTM::Models::Node.where(id: node_id).where(Sequel.lit("metadata->>'document_id' = ?", @document.id.to_s))
 
-      # @param lost [Array<String>] names of tags that it has no more
-      def tag(lost)
-        terms = @document.terms
-        names = Filing.paths(terms)
+      # @param before [Array<String>] names of the tags that it was given
+      def tag(before)
+        names = Filing.due(@document)
+        free  = FreeTags.filed(@document.terms).map(&:path)
+        Filing.note(@document)
         HTM::Models::Node.where(id: pieces.keys).select_map(:id).each do |node_id|
           HTM::Models::NodeTag.link_names(node_id:, names:) if names.any?
-          Holding.new([ node_id ]).untag(node_id, lost)
+          Inherited.tag(node_id, free)
+          Holding.new([ node_id ]).untag(node_id, before - names)
         end
-        Filing.headings(terms).each(&:claim_tag)
+        Filing.headings(@document.terms).each(&:claim_tag)
       end
     end
   end
