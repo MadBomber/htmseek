@@ -73,7 +73,8 @@ Good to know:
 - An institution is every affiliation with all of its words, as the authors wrote them. *Crnic* finds more than a full official name. Affiliations that differ only in capitals, accents, marks or small words are one line.
 - If nothing has your spelling, the closest one is used, and the panel says so.
 - Spellings of a name count as one person when they fit together and share a co-author. Two people with the same name cannot be told apart.
-- Where more than 1,000 documents match, authors are counted and institutions are not. Narrow the search to see them.
+- Where more than 1,000 documents match, authors are counted and institutions are not listed. Narrow the search to see them; a place of work that you type after **Find** is still offered.
+- Somebody, or a place of work, with more than 1,000 documents cannot be chosen yet. The panel says when it leaves one out.
 - PubMed is asked for affiliations when an import ends, and once a day for articles that it has no record of yet. A few articles have none.
 
 ## A long document is one result
