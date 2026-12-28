@@ -121,9 +121,11 @@ class JobBoardTest < ActiveSupport::TestCase
     SolidQueue::RecurringTask.create!(key: "enrichers", schedule: "every hour", class_name: "FindEnrichingJob")
     assert_nil board.tasks.sole.last, "too long ago to look for"
 
+    # Not the plan: on a few rows PostgreSQL may choose another index by chance
+    assert_equal %i[job finished_at], Run.db.indexes(:htmseek_runs).fetch(:htmseek_runs_job)[:columns]
     query = statements_of { board.tasks }.grep(/htmseek_runs/).sole
-    plan  = Run.db.transaction { Run.db.run("SET LOCAL enable_seqscan = off") || Run.db.fetch("EXPLAIN #{query[/SELECT.*/m]}").map(:"QUERY PLAN").join("\n") }
-    assert_match(/htmseek_runs_job/, plan)
+    assert_match(/SELECT max\("finished_at"\) FROM "htmseek_runs" WHERE .*"job" = "jobs"\."name".* FROM \(VALUES /, query)
+    assert_no_match(/GROUP BY/, query)
   end
 
   test "the kept answers that wait or failed" do
@@ -172,6 +174,7 @@ class JobBoardTest < ActiveSupport::TestCase
   test "however many rows a list has, it asks the same number of queries" do
     asked = [ 1, 20 ].map do |count|
       count.times { |at| in_queue(step("GenerateTagsJob", node_id: remember_document("#{count}-#{at}").node_id)) }
+      list("waiting").rows # the first time, the columns of the tables are asked for as well
       statements_of { list("waiting").rows }.size
     end
     assert_equal asked.first, asked.last
