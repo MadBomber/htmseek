@@ -77,8 +77,11 @@ module Htmseek
           "page" => id, "article_ids" => answer[:article_ids], "memory_ids" => sound.flat_map { it[:cites] }.uniq,
           # Says that its tags are settled, so that a later tag run leaves it alone, too. Tags are
           # shared by all namespaces, and a model's would stay when this memory is forgotten.
-          HTM::EnrichmentStamp::KEY => { HTM::EnrichmentStamp::TAGS.to_s => Time.now.utc.iso8601(6) } }
+          HTM::EnrichmentStamp::KEY => { HTM::EnrichmentStamp::TAGS.to_s => tags_settled } }
       end
+
+      # HTM's stamp for tags, as HTM writes it: the time, and the domain it was made under
+      def tags_settled(now: Time.now) = { "at" => now.utc.iso8601(6), **HTM::EnrichmentStamp.domain_details(HTM::EnrichmentStamp::TAGS) }
 
       def connect
         RobotLab::Durable::Adapter.new(robot_name: ROBOT).tap do |durable|
