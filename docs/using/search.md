@@ -60,20 +60,20 @@ A changed filter searches again at once.
 
 ## By author or institution
 
-Press **Author or institution** in the column on the left, below the counts, and type a name or a place of work: `Ptomey`, `Espinosa JM`, `Crnic`, `University of Kansas`. Capital letters and accents don't matter.
+**People**, below the counts, lists who wrote the documents that match and where they work, each with the number of documents there are after choosing it. A click narrows the search to that person or institution, and another click takes it away. It is a filter like any other: it stands above the results, in the address, and Back undoes it.
 
-You get the **articles**, and the **interests**: the topics, named things and headings those articles have and others seldom do. For an institution you also see its authors. When several authors fit, choose one in the list on the left.
+To look for somebody, type a name or a place of work in the field and press **Find**: `Ptomey`, `Espinosa JM`, `Crnic`, `University of Kansas`. Capital letters and accents don't matter. For words of a place of work there is a line **With “…”**, which takes every affiliation that has them all.
 
-An author's name in the drawer of an article is a link to the same page.
+An author's name in the drawer of an article narrows the search by that author.
 
-This search comes from the plugin for authors, and is there for every source that says who wrote a document.
+This comes from the plugin for authors, and is there for every source that says who wrote a document.
 
 Good to know:
 
-- An institution is every affiliation with all of your words, as the authors wrote them. *Crnic* finds more than a full official name.
-- If nothing has your spelling, the closest one is used, and the page says so.
+- An institution is every affiliation with all of its words, as the authors wrote them. *Crnic* finds more than a full official name. Affiliations that differ only in capitals, accents, marks or small words are one line.
+- If nothing has your spelling, the closest one is used, and the panel says so.
 - Spellings of a name count as one person when they fit together and share a co-author. Two people with the same name cannot be told apart.
-- Interests come only from the articles in HTMseek, not from all that someone has written.
+- Where more than 1,000 documents match, authors are counted and institutions are not. Narrow the search to see them.
 - PubMed is asked for affiliations when an import ends, and once a day for articles that it has no record of yet. A few articles have none.
 
 ## A long document is one result

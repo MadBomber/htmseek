@@ -208,3 +208,13 @@ The first empty query after a change stays at about 1 second. It is one question
 - **"Only these" in the drawer takes up to 100 documents**; with more there is no button.
 - **The web server and the jobs note their time zones in `storage`** and warn in the log when they differ.
 - **The numbers of documents under Collections and Sources lead to the search.** That of a source includes documents that still wait or failed, and both of two with the same text, so the search may find fewer.
+
+## Step 4.6: people
+
+- **A person is the facet `authors` with `ids:`**, not a second facet. `facet.authors.<name>` finds the documents of the person under every spelling that the plugin takes for one, so the drawer and whatever else offers this facet get it without knowing. The values are still stored on every memory.
+- **An institution is a facet `institution` with nothing stored.** Its value is words; it finds every affiliation with all of them (whole words, else beginnings), as the old search did. The panel offers the affiliations of the documents as they are written, one line for those with the same words, and after Find the words themselves. Affiliations are not split or matched in any other way.
+- **A misspelling is corrected in the find box only**, never in a filter: an address means one thing.
+- **The panel counts over the documents of the result** while all of them are listed. Above 1,000 the authors are HTM's counts, with the spellings of one person added up (a document that had two of them would count twice), and institutions are not counted.
+- **The plugin counts, not the core.** The core counts stored values of facets only, so `api/values?of=facet.authors` counts each spelling by itself and knows no institutions.
+- **The search by author and institution is gone**, with what it showed beside the articles: interests, the institution's authors, a person's spellings and places. `api/x/authors` and `api/x/authors/count` are gone, and their recordings; `by_name` was taken out of the recorded searches.
+- **Who wrote what is read once for each revision of a collection**, about 0.2 s for 470 documents. No page of a visitor needs the whole collection for it.
