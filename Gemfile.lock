@@ -594,6 +594,7 @@ DEPENDENCIES
   kamal
   minitest (~> 6.0)
   minitest-mock
+  net-http (>= 0.11.1)
   nokogiri
   propshaft
   puma (>= 5.0)
