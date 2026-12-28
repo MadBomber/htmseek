@@ -138,7 +138,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
   test "a setting that nothing reads yet says so" do
     sign_in
     get settings_section_path("core")
-    assert_select "#setting-graph_limit .badge", "not in use yet"
+    assert_select "#setting-default_theme .badge", "not in use yet"
     assert_select "#setting-whole_up_to .badge", 0
   end
 
