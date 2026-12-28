@@ -12,7 +12,7 @@ module SourcesHelper
     shown < total ? "The newest #{number_with_delimiter(shown)} of #{all}" : "#{all}, the newest first"
   end
 
-  # A document as a band, the way the Overview draws one
+  # A document as a small mark, coloured by its state
   #
   # @param state [String] one of STATES
   def band(document, state) = tag.i(class: "band #{state}", title: "#{document.title.truncate(120)} (#{STATES[state]})")

@@ -1,4 +1,4 @@
-/* The sources and the collections. A document is a band, as on the Overview's chromosomes. */
+/* The sources and the collections. A document is a band. */
 #bar .crumbs { display: flex; gap: var(--s2); min-width: 0; margin-right: auto; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #bar .who { color: var(--ink-3); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
 .notice { margin-bottom: var(--s4); padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--raised); }

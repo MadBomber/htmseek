@@ -6,7 +6,6 @@
 
 get  "names"    => "htmseek#names"
 get  "status"   => "htmseek#status"
-get  "overview" => "htmseek#overview"
 post "reload"   => "htmseek#reload"
 
 scope "memory", controller: :memory do

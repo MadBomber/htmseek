@@ -12,7 +12,7 @@ class EmptyRecordedTest < RecordedTest
   end
 
   test "an empty memory answers every view" do
-    %w[names status overview drawing charts ask/current ask/pages
+    %w[names status drawing charts ask/current ask/pages
        articles/1 topics/0].each { |path| recorded_empty(path) }
   end
 

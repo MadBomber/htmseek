@@ -1,7 +1,7 @@
 require "test_helper"
 require_relative "../../support/recorded_test"
 
-# What everybody may read: the overview, the palette, the graph, the drawer,
+# What everybody may read: the palette, the graph, the drawer,
 # and the charts
 class ViewsRecordedTest < RecordedTest
   # Every view
@@ -9,7 +9,6 @@ class ViewsRecordedTest < RecordedTest
   recorded "htmseek/names", "/api/names"
   recorded("htmseek/reload-visitor") { post_json "/api/reload" }
   recorded("htmseek/reload") { sign_in && post_json("/api/reload") }
-  recorded "htmseek/overview", "/api/overview"
   recorded "htmseek/nothing-here", "/api/nothing"
 
   # The drawing of a search: of few enough to be drawn, and of too many
@@ -48,8 +47,8 @@ class ViewsRecordedTest < RecordedTest
   recorded "authors/teams", "/api/x/authors/teams"
 
   # What went wrong is told to who is signed in only
-  recorded("errors/broken-visitor") { broken { get "/api/overview" } }
-  recorded("errors/broken") { sign_in && broken { get "/api/overview" } }
+  recorded("errors/broken-visitor") { broken { get "/api/charts" } }
+  recorded("errors/broken") { sign_in && broken { get "/api/charts" } }
 
   private
     # The map is made in hundreds of steps, each from the last: another machine's
@@ -59,5 +58,5 @@ class ViewsRecordedTest < RecordedTest
       answer.merge("map" => map.merge("faithful" => Recording::VARIES, "points" => map["points"].map { it.merge("x" => Recording::VARIES, "y" => Recording::VARIES) }))
     end
 
-    def broken(&) = Htmseek::Overview.stub(:build, ->(_) { raise "it broke" }, &)
+    def broken(&) = Htmseek::Charts.stub(:new, ->(*, **) { raise "it broke" }, &)
 end

@@ -20,8 +20,6 @@ class Api::HtmseekController < Api::BaseController
     json(read_at: Htmseek::Dataset.reload!(collection).read_at.iso8601)
   end
 
-  def overview = json(Htmseek::Overview.build(data))
-
   private
     def topics
       data.topics.map do
