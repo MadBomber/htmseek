@@ -85,7 +85,7 @@ class AccessTest < ActionDispatch::IntegrationTest
 
   test "every view gets its data" do
     id = Htmseek::Dataset.for(fixture_collection).articles.first.id
-    paths = %w[names status overview graph observatory/charts observatory/meaning search/choices ask/current ask/pages
+    paths = %w[names status overview drawing observatory/charts observatory/meaning search/choices ask/current ask/pages
                knowledge/meta knowledge/graph knowledge/relations knowledge/leads knowledge/matrix]
     [ *paths, "articles/#{id}", "topics/0" ].each { get(at("/api/#{it}")) && assert_response(:success, it) }
     sign_in

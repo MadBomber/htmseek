@@ -36,7 +36,7 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
   test "a stored facet that is no value breaks no view" do
     @fern.update(facets: { "journal" => [ { "a" => 1 } ], "enrichment" => { "x" => 1 } }, details: { "facet_notes" => [ "DOI was left out" ] })
     Htmseek::Dataset.shelves.clear
-    %W[articles/#{@fern.id} names observatory/charts graph].each { |path| get(at("/api/#{path}", @collection)) && assert_response(:success, path) }
+    %W[articles/#{@fern.id} names observatory/charts drawing].each { |path| get(at("/api/#{path}", @collection)) && assert_response(:success, path) }
     ask "#{@fern.id}/history"
     assert_equal [ "DOI was left out" ], body["notes"]
   end

@@ -19,7 +19,6 @@ class ViewsRecordedTest < RecordedTest
   recorded "drawing/too-many", "/api/drawing"
 
   test "the graph to take away holds the data of the whole collection" do
-
     get "/export/graph.html"
     assert_equal [ 200, "text/html" ], [ response.status, response.media_type ]
     inside = response.body[%r{<script[^>]*type="application/json"[^>]*>(.*?)</script>}m, 1]
