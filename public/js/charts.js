@@ -6,7 +6,7 @@
 // spec is Vega-Lite unless its $schema says Vega. Give data inline
 // ({ data: { values } }); width "container" fills el.
 
-import { token, THEME_CHANGE } from './tokens.js';
+import { token, translucent, THEME_CHANGE } from './tokens.js';
 
 let loaded;
 function load() {
@@ -19,16 +19,19 @@ function load() {
 }
 
 // Colours in a specification are names, never values: "var(--c1)", as ui.js
-// has them, or "token:c1", as the server writes them (crew/vega.rb). draw()
+// has them, or "token:c1", as the server writes them (crew/vega.rb). With an
+// alpha, for the stops of a gradient: "token:document/0.6". draw()
 // puts in what the theme has, so that a saved picture has real colours, and
 // draws again when the theme changes.
-const NAMED = /^(?:token:([a-z0-9-]+)|var\(--([a-z0-9-]+)\))$/;
+const NAMED = /^(?:token:([a-z0-9-]+)(?:\/(0?\.\d+|[01]))?|var\(--([a-z0-9-]+)\))$/;
 
 /** A copy of a specification with every named colour read. */
 export function resolved(value, read = token) {
   if (typeof value === 'string' || value instanceof String) {
     const name = NAMED.exec(value);
-    return name ? read(name[1] ?? name[2]) : String(value);
+    if (!name) return String(value);
+    const [, told, alpha, variable] = name;
+    return alpha ? translucent(read(told), Number(alpha)) : read(told ?? variable);
   }
   if (Array.isArray(value)) return value.map(one => resolved(one, read));
   if (value?.constructor !== Object) return value;

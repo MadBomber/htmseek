@@ -88,6 +88,7 @@ test('a specification gets the values of the colours it names', () => {
   const spec = { color: 'token:c1', range: ['var(--ink)', RAMP[1], 'steelblue'], when, title: 'var(--x) is no name here' };
   assert.deepEqual(resolved(spec, read), { color: '<c1>', range: ['<ink>', '<ramp-2>', 'steelblue'], when, title: 'var(--x) is no name here' });
   assert.equal(spec.color, 'token:c1');
+  assert.equal(resolved('token:document/0.5', () => '#000000'), '#00000080');
 });
 
 test('a step of the ramp can still be taken apart into its digits', () => {

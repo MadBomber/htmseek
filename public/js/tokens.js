@@ -22,7 +22,10 @@ export function token(name) {
 }
 
 /** A token that lets through what is behind it: alpha 0 to 1. */
-export const faded = (name, alpha) => `${token(name)}${Math.round(alpha * 255).toString(16).padStart(2, '0')}`;
+export const faded = (name, alpha) => translucent(token(name), alpha);
+
+/** "#rrggbb" with an alpha, 0 to 1. */
+export const translucent = (hex, alpha) => `${hex}${Math.round(alpha * 255).toString(16).padStart(2, '0')}`;
 
 export const forget = () => kept.clear();
 
