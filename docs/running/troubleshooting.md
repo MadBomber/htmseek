@@ -5,6 +5,9 @@
 **"Nothing runs the imports"**
 :   The jobs aren't running. Start everything with `bin/dev`, or only the jobs with `bin/jobs`.
 
+**"Nobody does a part of the work"**
+:   Your `config/queue.yml` is from an older version. Add the queues that the page names, as in the file that HTMseek brings, and start the jobs again.
+
 **"The models do not answer"**
 :   The page names the reason. Start the server in LM Studio (`lms server start`) and check that the model it names is there. HTMseek tries again every five minutes by itself.
 

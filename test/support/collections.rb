@@ -103,7 +103,8 @@ module Collections
     document.collection.within do
       ids = document.node_ids
       HTM.db[:nodes].where(id: ids, embedding: nil).update(embedding: "{1:1}/2000") # of the namespace
-      Htmseek::Memory::Steps::ALL.without(:embedding).each { HTM::EnrichmentStamp.mark(ids, it) }
+      Htmseek::Memory::Steps::ALL.without(:embedding, :relationships).each { HTM::EnrichmentStamp.mark(ids, it) }
+      Htmseek::Memory::Relations.known(HTM::Models::Node.where(id: ids).select(:id))
     end
     document.update(imported_at: Time.current).refresh
   end

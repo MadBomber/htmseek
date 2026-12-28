@@ -42,7 +42,7 @@ class Pipeline
 
   # @param documents [Sequel::Dataset] that are in the memory
   # @return [Array<Integer>] numbers of those with which the models have nothing more to do
-  def landed(documents) = read { levels.of(documents).exclude(Step::WAITING => Levels::OF_HTM).select_map(:document_id) }
+  def landed(documents) = read { levels.of(documents).exclude(:pending).select_map(:document_id) }
 
   private
     def levels = @levels ||= Levels.new(collection)

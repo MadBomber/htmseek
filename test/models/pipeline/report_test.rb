@@ -40,7 +40,19 @@ class PipelineReportTest < ActiveSupport::TestCase
     assert_not_predicate report, :busy?
   end
 
-  def process(beat) = SolidQueue::Process.create!(kind: "Worker", name: "worker-#{SecureRandom.hex(4)}", pid: 1, last_heartbeat_at: beat)
+  def process(beat, queues: "*") = SolidQueue::Process.create!(kind: "Worker", name: "worker-#{SecureRandom.hex(4)}", pid: 1, last_heartbeat_at: beat, metadata: { queues: })
+
+  test "a queue that no worker takes is named" do
+    assert_equal %w[import htm feeds solid_queue_recurring], report.unserved
+    process(1.minute.ago, queues: "import")
+    process(1.minute.ago, queues: "feeds,default")
+    process(6.minutes.ago, queues: "htm")
+    assert_equal %w[htm solid_queue_recurring], report.unserved
+    process(1.minute.ago, queues: "solid*")
+    assert_equal %w[htm], report.unserved
+    process(1.minute.ago)
+    assert_empty report.unserved
+  end
 
   test "running while a process has been heard from in the last five minutes" do
     process(6.minutes.ago)

@@ -59,15 +59,49 @@ class SweepTest < ActiveSupport::TestCase
     end
   end
 
-  test "relations that were lost are looked for again, but not for ever" do
+  test "relations that were lost are asked for again, and those that were found, or none, are not" do
+    with_models do
+      ImportNextDocumentJob.perform_now
+      do_step(waiting_steps.find { !it["arguments"].first.end_with?("RelationshipsJob") }) while waiting_steps.any? { !it["arguments"].first.end_with?("RelationshipsJob") }
+      clear_enqueued_jobs
+      assert_operator sweep, :>, 0
+      assert_equal [ "GenerateRelationshipsJob" ], queued_steps.map(&:first).uniq
+      work
+      HTM.db[:node_relationships].where(source_id: HTM.db[:nodes].where(namespace: @collection.namespace).select(:id)).delete
+      assert_equal 0, sweep
+    end
+  end
+
+  test "relations that failed for good make the document failed, and a person can have them looked for again" do
+    with_models do
+      ImportNextDocumentJob.perform_now
+      HTM::Jobs::GenerateRelationshipsJob.stub(:relate, ->(*) { raise HTM::ValidationError, "odd" }) { work }
+      assert_equal %w[failed failed failed], states
+      assert_equal [ "Relationships", "odd" ], Pipeline::Failures.new(@collection, @source.listed_documents).first(1).first.then { [ it.step, it.message ] }
+      Pipeline::Failures.new(@collection, @source.listed_documents).retry
+      work
+      assert_equal %w[done done done], states
+    end
+  end
+
+  test "what no model answers for, day after day, is given up after some sweeps, until a person asks" do
+    fail_again = -> { @collection.within { HTM::StepFailures.record([ book("ferns").node_id ], :tags, IOError.new("timeout"), attempts: 6) } }
     with_models do
       ImportNextDocumentJob.perform_now
       work
-      HTM.db[:node_relationships].where(source_id: HTM.db[:nodes].where(namespace: @collection.namespace).select(:id)).delete
-      assert_operator sweep, :>, 0
-      assert_equal [ "GenerateRelationshipsJob" ], queued_steps.map(&:first).uniq
+      @collection.within { HTM::EnrichmentStamp.clear(book("ferns").node_id, :tags) }
+      asked = 6.times.map { fail_again.call && sweep.tap { clear_enqueued_jobs } }
+      assert_equal [ 1, 1, 1, 0, 0, 0 ], asked
+      assert_equal "failed", state_of(book("ferns"))
+
+      Pipeline::Failures.new(@collection, @source.listed_documents).retry
       clear_enqueued_jobs
-      travel(4.days) { assert_equal 0, sweep }
+      assert_equal 1, fail_again.call && sweep
+      work
+      assert_equal "done", state_of(book("ferns"))
+      @collection.within { HTM::EnrichmentStamp.clear(book("ferns").node_id, :tags) }
+      sweep && clear_enqueued_jobs
+      assert_equal [ 1, 1, 1, 0 ], 4.times.map { fail_again.call && sweep.tap { clear_enqueued_jobs } }, "it was done in between, so it counts anew"
     end
   end
 

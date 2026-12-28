@@ -1,0 +1,31 @@
+require "test_helper"
+
+# Whether the relations of a memory were looked for
+class MemoryRelationsTest < ActiveSupport::TestCase
+  Relations = Htmseek::Memory::Relations
+
+  setup { @node = remember_document(1).node_id }
+
+  def found? = !Relations.found.where(node_id: @node).empty?
+
+  test "a job that began before the last one was asked for does not count for that one" do
+    Relations.asked(@node)
+    assert_not found?
+    Relations.doing(@node) { Relations.asked(@node) }
+    assert_not found?
+    assert_equal 7, Relations.doing(@node) { 7 }
+    assert found?
+  end
+
+  test "one that fails leaves them to be looked for" do
+    Relations.asked(@node)
+    assert_raises(IOError) { Relations.doing(@node) { raise IOError } }
+    assert_not found?
+  end
+
+  test "memories that are gone and those already known change nothing" do
+    Relations.asked(999_999_999)
+    Relations.known(HTM.db[:nodes].where(id: @node).select(:id)) # of the namespace
+    assert found?
+  end
+end

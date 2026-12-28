@@ -59,14 +59,33 @@ class ImportQueueTest < ActiveSupport::TestCase
   end
 
   test "HTM's jobs wait as long as it is held" do
-    ImportQueue.go_on
+    ImportQueue.align
     refute_predicate ImportQueue.steps, :paused?
     ImportQueue.hold("gone")
     assert_predicate ImportQueue.steps, :paused?
 
     travel(6.minutes) { TickJob.perform_now }
     refute_predicate ImportQueue.steps, :paused?
-    assert_equal [ "gone", nil ], ImportQueue.current.then { [ it.trouble, it.retry_at ] }
+    assert_equal "gone", ImportQueue.current.trouble
+  end
+
+  test "jobs that wait though the queue is not held, or go on though it is, are put right within a minute" do
+    ImportQueue.steps.pause # a hold came while the end of another was written down
+    TickJob.perform_now
+    refute_predicate ImportQueue.steps, :paused?
+
+    ImportQueue.hold("gone")
+    ImportQueue.steps.resume
+    TickJob.perform_now
+    assert_predicate ImportQueue.steps, :paused?
+  end
+
+  test "a hold that comes while the trouble is forgotten stays" do
+    ImportQueue.hold("old")
+    travel 6.minutes
+    Htmseek::Memory::Breakers.stub(:quiet?, -> { ImportQueue.hold("new") || true }) { ImportQueue.look }
+    assert_equal [ "new", true ], ImportQueue.current.then { [ it.trouble, it.held? ] }
+    assert_predicate ImportQueue.steps, :paused?
   end
 
   test "it is held when a model does not answer, and the trouble is forgotten when all do" do

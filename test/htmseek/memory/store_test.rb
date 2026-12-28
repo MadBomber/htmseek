@@ -112,12 +112,10 @@ class StoreTest < ActiveSupport::TestCase
   end
 
   test "each change raises the revision, so that whoever keeps what they read reads again" do
-    was = @collection.refresh.revision
-    store.forget(@one, by: "ann@example.com")
-    store.restore(@one)
-    revise(@one, "New.")
-
-    assert_equal was + 3, @collection.refresh.revision
+    changes = [ -> { store.forget(@one, by: "ann@example.com") }, -> { store.restore(@one) }, -> { revise(@one, "New.") } ]
+    changes.each.with_index(1) do |change, minutes|
+      travel(minutes.minutes) { assert_difference("@collection.refresh.revision", 1, &change) }
+    end
   end
 
   # ── what happens while the models are at work, which is after the memory was made and before its version is the current one ──

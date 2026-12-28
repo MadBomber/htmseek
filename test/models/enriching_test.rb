@@ -130,7 +130,11 @@ class EnrichingTest < ActiveSupport::TestCase
 
   test "whoever reads the memory is told once for a batch" do
     fill(2)
-    assert_difference("@collection.refresh.revision", 1) { enrich }
+    was = travel(1.minute) { @collection.refresh.revision }
+    travel(2.minutes) do
+      enrich
+      assert_equal [ was + 1, false ], @collection.refresh.values.values_at(:revision, :untold)
+    end
   end
 
   test "a new text is asked about again, and what was said is kept until then" do

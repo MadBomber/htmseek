@@ -14,18 +14,13 @@ class ImportQueue < ApplicationRecord
   end
 
   def self.clear
-    go_on
-    current.update!(trouble: nil)
+    current.update!(trouble: nil, retry_at: nil)
+    align
   end
 
-  # Has HTM's jobs done again when the time is over
-  def self.go_on
-    queue = current
-    return if queue.retry_at.nil?
-
-    steps.resume
-    queue.update!(retry_at: nil)
-  end
+  # Has HTM's jobs wait while the queue is held, and only then. The two are written down in different databases, so
+  # what one of two processes undid is put right here (TickJob). A queue that is paused otherwise goes on.
+  def self.align = current.held? ? steps.pause : steps.resume
 
   # Holds the queue when a model does not answer, and forgets the trouble when all do. For after each job.
   def self.look
@@ -34,8 +29,14 @@ class ImportQueue < ApplicationRecord
 
     trouble = Htmseek::Memory::Breakers.trouble
     if trouble then hold(trouble)
-    elsif queue.trouble && Htmseek::Memory::Breakers.quiet? then clear
+    elsif queue.trouble && Htmseek::Memory::Breakers.quiet? then forget_trouble
     end
+  end
+
+  # Not when another job holds the queue meanwhile
+  def self.forget_trouble
+    where(id: current.id, retry_at: [ nil, ..Time.current ]).update_all(trouble: nil, retry_at: nil)
+    align
   end
 
   # @return [SolidQueue::Queue] with HTM's jobs

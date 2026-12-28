@@ -62,6 +62,14 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".last.bad", /PubMed could not be read/
   end
 
+  test "a queue that no worker takes is named on the page" do
+    make_document 1, source: make_source
+    SolidQueue::Process.create!(kind: "Worker", name: "worker-1", pid: 1, last_heartbeat_at: Time.current, metadata: { queues: "import,feeds,solid_queue_recurring" })
+    get collection_sources_path(@collection)
+    assert_select "#queue-title", "Nobody does a part of the work"
+    assert_select ".queue code", "htm"
+  end
+
   test "the pages show how many documents wait at each step, are done with it and failed" do
     source = @source = make_source
     %i[stored waiting waiting failed].each_with_index { |now, n| make_document(n, now:, error: "too long") }

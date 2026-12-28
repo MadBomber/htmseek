@@ -5,7 +5,7 @@ class Pipeline::Levels
 
   # The columns of what HTM does
   OF_HTM = Pipeline::Memories::STEPS
-  TITLES = { store: "Stored", embedding: "Embedding", tags: "Tags", propositions: "Propositions", entities: "Entities" }.freeze
+  TITLES = { store: "Stored", embedding: "Embedding", tags: "Tags", propositions: "Propositions", entities: "Entities", relationships: "Relationships" }.freeze
 
   # @param collection [Collection]
   def initialize(collection) = @collection = collection
@@ -17,7 +17,7 @@ class Pipeline::Levels
   def columns = steps.map(&:column)
 
   # @return [Sequel::Dataset] document_id, a column for each step (NULL: it is not for this document, or not
-  #   yet), and level, how far the document is as a whole
+  #   yet), level, how far the document is as a whole, and pending, whether HTM has still something to do, also when a step failed
   def every_document = of(@collection.documents_dataset)
 
   # @param documents [Sequel::Dataset]
@@ -27,10 +27,12 @@ class Pipeline::Levels
     rows = HTM.db.from(documents.live.unordered.select_all(:htmseek_documents).as(:htmseek_documents))
                  .left_join(Pipeline::Memories.levels(documents).as(:memories), document_id: id)
     works.each_with_index { |work, at| rows = rows.left_join(:htmseek_enrichments, { document_id: id, enricher: work.about.name }, table_alias: :"gift_#{at}") }
-    rows.select(id.as(:document_id), *steps.map { it.level.as(it.column) }).from_self.select_all.select_append(whole.as(:level)).from_self
+    rows.select(id.as(:document_id), *each_level).from_self.select_all.select_append(whole.as(:level)).from_self
   end
 
   private
+    def each_level = [ *steps.map { it.level.as(it.column) }, Sequel.function(:coalesce, Sequel[:memories][:pending], false).as(:pending) ]
+
     def works = @works ||= Htmseek::Enriching.all(@collection)
 
     def enrichers = @enrichers ||= works.each_with_index.map { |work, at| of_enricher(work.about, at) }

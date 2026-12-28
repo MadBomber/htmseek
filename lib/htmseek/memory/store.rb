@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require_relative "draft"
+require_relative "relations"
+require_relative "tries"
 require_relative "steps"
 require_relative "landing"
 require_relative "breakers"

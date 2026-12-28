@@ -3,6 +3,7 @@
 class Pipeline::Memories
   # What HTM does with each
   STEPS = Htmseek::Memory::Steps::ALL
+  NODE  = Sequel[:nodes][:id]
 
   class << self
     # @param documents [Sequel::Dataset]
@@ -14,14 +15,20 @@ class Pipeline::Memories
     end
 
     # @param documents [Sequel::Dataset]
-    # @return [Sequel::Dataset] for each document with memories how far each of STEPS is with them
+    # @return [Sequel::Dataset] for each document with memories how far each of STEPS is with them, and
+    #   pending: whether one waits with any of them
     def levels(documents)
-      bare = HTM::Models::Node.where(embedding: nil).select(:id) # of many propositions, the few that matter here
-      of(documents, made: bare).join(HTM::Models::Node.dataset.select(:id, :embedding, :metadata).as(:nodes), id: :node_id)
-                               .group(:document_id).select(:document_id, *STEPS.map { Sequel.function(:max, level(it)).as(it) })
+      waits = Sequel.function(:bool_or, Sequel.expr(Pipeline::Step::WAITING => STEPS)).as(:pending)
+      nodes = of(documents, made: unfinished).join(HTM::Models::Node.dataset.select(:id, :embedding, :metadata).as(:nodes), id: :node_id)
+      nodes.select(:document_id, *each_step { level(it) }).from_self.group(:document_id)
+           .select(:document_id, waits, *each_step { Sequel.function(:max, it) })
     end
 
     private
+      # @yieldparam step [Symbol]
+      # @yieldreturn [Object] SQL for the column of the step
+      def each_step = STEPS.map { |step| yield(step).as(step) }
+
       def pieces_of(documents)
         HTM.db[:htmseek_pieces].join(:htmseek_versions, id: :version_id, current: true)
                                .where(document_id: documents.unordered.select(Document::ID)).select(:document_id, :node_id)
@@ -34,12 +41,27 @@ class Pipeline::Memories
                            .where(link[:kind] => "derived_from", link[:process] => "proposition_job", from => made).select(Sequel[:piece][:document_id], from)
       end
 
-      # A proposition gets an embedding only: the rest it has from its source
+      # Of many propositions the few that matter here
+      def unfinished = HTM::Models::Node.where(Sequel.expr(embedding: nil) | Sequel.~(id: Htmseek::Memory::Relations.found)).select(:id)
+
       def level(step)
-        id     = Sequel[:nodes][:id]
-        needs  = HTM::StepFailures.not_done(step)
-        needs &= Sequel.~(id => HTM::Models::NodeLink.proposition_ids) unless step == :embedding
-        Pipeline::Step.level(done: Sequel.~(needs), failed: HTM.db[:step_failures].where(node_id: id, step: step.to_s).select(1).exists)
+        return related if step == :relationships
+
+        Pipeline::Step.level(done: Sequel.~(needs(step)), failed: failed(step))
       end
+
+      # A proposition gets an embedding and relations only: the rest it has from its source
+      def needs(step)
+        open = HTM::StepFailures.not_done(step)
+        step == :embedding ? open : open & Sequel.~(NODE => HTM::Models::NodeLink.proposition_ids)
+      end
+
+      # Relations are looked for once there is an embedding, so never when that failed
+      def related
+        never = Sequel.expr(Sequel[:nodes][:embedding] => nil) & failed(:embedding)
+        Pipeline::Step.level(done: Sequel.expr(NODE => Htmseek::Memory::Relations.found), failed: failed(:relationships), none: never)
+      end
+
+      def failed(step) = HTM.db[:step_failures].where(node_id: NODE, step: step.to_s).select(1).exists
   end
 end

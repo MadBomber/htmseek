@@ -51,7 +51,7 @@ The panel shows what plugins add to documents that are in the memory, such as Me
 
 The box on the right shows what is happening now: how many articles wait, and about how long they will take. The page refreshes by itself.
 
-Under **Steps** is how far the articles are with each step: how many wait for it, are done with it, and failed. An article is stored first, which takes moments; from then on you find it by its words. Then the models work on it: the embedding lets you search by meaning, and tags, propositions and entities bring it into the other views. What plugins add, such as MeSH headings, comes last.
+Under **Steps** is how far the articles are with each step: how many wait for it, are done with it, and failed. An article is stored first, which takes moments; from then on you find it by its words. Then the models work on it: the embedding lets you search by meaning, tags, propositions and entities bring it into the other views, and relationships tie it to what is like it. What plugins add, such as MeSH headings, comes last.
 
 Click a source's name for its details: every article as a band, coloured by its state, the articles that failed, and the history of readings.
 
@@ -87,6 +87,6 @@ There is no button to take a single article out.
 
 **Some documents could not be read.** The reading says how many, and what was wrong with the first. The others came in, and the next reading tries these again.
 
-**The models do not answer.** LM Studio isn't running or lacks a model. Nothing is lost: the articles wait, and HTMseek tries again every five minutes. What was given up in a long failure is tried again the next day.
+**The models do not answer.** LM Studio isn't running or lacks a model. Nothing is lost: the articles wait, and HTMseek tries again every five minutes. What was given up in a long failure is tried again on the next three days. After that press **Try them again**.
 
 **Nothing runs the imports.** The background jobs are not running. See [Troubleshooting](../running/troubleshooting.md).

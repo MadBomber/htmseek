@@ -8,10 +8,9 @@ module Htmseek
     class Landing
       # For HTM's jobs, see Steps.look_after
       #
-      # @param params [Hash] what an HTM job was run with
+      # @param node_ids [Array<Integer>] that an HTM job was run for
       # @return [void]
-      def self.after_job(params)
-        node_ids   = params.values_at("node_id", "node_ids").flatten.compact
+      def self.after_job(node_ids)
         namespace  = HTM.db[:nodes].where(id: node_ids).get(:namespace)
         collection = ::Collection.first(namespace:) or return # the robots' notes
         new(collection).after(node_ids)
@@ -20,7 +19,17 @@ module Htmseek
       # @param collection [::Collection]
       def initialize(collection)
         @collection = collection
-        @waiting    = ::Document.where(collection_id: collection.id, imported_at: nil).live.stored
+        @documents  = ::Document.where(collection_id: collection.id)
+        @waiting    = @documents.where(imported_at: nil).live.stored
+      end
+
+      # Something is to be done on documents that may have come to their end: that is told anew
+      #
+      # @param node_ids [Array<Integer>]
+      # @return [void]
+      def await(node_ids)
+        ended = @documents.where(id: documents_of(node_ids)).exclude(imported_at: nil)
+        Store.new(@collection).alone { ended.update(imported_at: nil) } unless ended.empty?
       end
 
       # @param node_ids [Array<Integer>] on which something was done

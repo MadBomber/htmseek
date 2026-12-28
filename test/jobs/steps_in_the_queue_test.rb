@@ -23,7 +23,7 @@ class StepsInTheQueueTest < ActiveSupport::TestCase
 
       assert_match(/damp shade/, found("damp shade").sole)
       assert_empty asked
-      assert_equal Htmseek::Memory::Steps::ALL, stamps
+      assert_equal Htmseek::Memory::Steps::ALL.without(:relationships), stamps, "relations come after the embedding"
       assert_equal %w[GenerateEmbeddingJob GenerateTagsJob GeneratePropositionsJob GenerateEntitiesJob].map { [ it, book("ferns").node_id ] }, queued_steps
 
       work
