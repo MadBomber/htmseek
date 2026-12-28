@@ -32,7 +32,9 @@ globalThis.fetch = async (address, options = {}) => {
   return new Response(JSON.stringify({ id: 4, sources: [], versions: [], notes: [], forget: true }), { headers: { 'content-type': 'application/json' } });
 };
 const { entity } = await import('../../public/js/drawer/entity.js');
-const { found, inGraph } = await import('../../public/js/drawer/parts.js');
+const { documentsInGraph, found, inGraph } = await import('../../public/js/drawer/parts.js');
+const { article } = await import('../../public/js/drawer/article.js');
+const { proposition } = await import('../../public/js/drawer/proposition.js');
 const { topic } = await import('../../public/js/drawer/topic.js');
 const { tag } = await import('../../public/js/drawer/tag.js');
 const { versions } = await import('../../public/js/drawer/versions.js');
@@ -46,9 +48,18 @@ test('what is in the drawer is shown in the graph of a search', () => {
   assert.equal(address(entity(slug)), '#/search/graph?f=name.pest.slug');
   assert.equal(address(tag({ id: 1, filter: 'term..beds:north', path: [], children: [], siblings: [], years: [], total: 0, articles: [] })), '#/search/graph?f=term..beds%3Anorth');
   const articles = Array.from({ length: 120 }, (_, i) => ({ id: i + 1, name: `${i}` }));
-  const to = address(topic({ id: 1, name: 'shade', articles, tags: [], entities: [], years: [] }));
-  assert.match(to, /^#\/search\/graph\?f=only\.\.1-2-3-.*-100$/);
+  const link = topic({ id: 1, name: 'shade', articles, tags: [], entities: [], years: [] }).actions.filter(Boolean).find(one => /graph/.test(one.text));
+  assert.match(link.href, /^#\/search\/graph\?f=only\.\.1-2-3-.*-100$/);
+  assert.equal(link.text, 'Show the first 100 in graph');
+  assert.equal(documentsInGraph([1, 2]).text, 'Show in graph');
   assert.equal(inGraph(null), null);
+});
+
+test('a document, and a sentence of it, lead to a graph that has the document, open', () => {
+  const ferns = { id: 7, name: 'Ferns', facets: [], venue: null, people: [], abstract: [['Shade.']], propositions: [], tags: [], entities: [], similar: [], pieces: 1, memory: null, url: null, date: null };
+  assert.equal(address(article(ferns)), '#/search/graph?f=only..7&d=7');
+  const sentence = { id: 9, text: [['Ferns like shade.']], article: { id: 7, name: 'Ferns' }, entities: [], similar: [], place: { at: 1, of: 1, before: null, after: null }, memory: null };
+  assert.equal(address(proposition(sentence)), '#/search/graph?f=only..7&d=7');
 });
 
 test('a name says how many sentences there are, and how many of them were looked at', () => {
