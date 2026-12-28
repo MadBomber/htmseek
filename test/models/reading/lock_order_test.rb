@@ -10,7 +10,11 @@ class ReadingLockOrderTest < ActiveSupport::TestCase
   self.takes_back = false
   self.use_transactional_tests = false
 
-  teardown { MemoryFixture.new.load!(replace: true) }
+  # The robots go with the rest, so no instance that has one may stay
+  teardown do
+    MemoryFixture.new.load!(replace: true)
+    Htmseek::Memory.reset!
+  end
 
   test "a document that is locked first is noticed" do
     @source = attach_shelf
