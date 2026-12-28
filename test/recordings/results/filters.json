@@ -401,9 +401,9 @@
             },
             {"text":"chromosomal disorders","count":3,"filter":"term..diseases:chromosomal-disorders","on":false,"below":true},
             {"text":"Neoplasms","count":2,"filter":"term..diseases:neoplasms","on":false,"below":true},
+            {"text":"genetic diseases","count":1,"filter":"term..diseases:genetic-diseases","on":false,"below":true},
             {"text":"Musculoskeletal Diseases","count":1,"filter":"term..diseases:musculoskeletal-diseases","on":false,"below":true},
-            {"text":"Nutritional and Metabolic Diseases","count":1,"filter":"term..diseases:nutritional-and-metabolic-diseases","on":false,"below":true},
-            {"text":"Pathological Conditions, Signs and Symptoms","count":1,"filter":"term..diseases:pathological-conditions-signs-and-symptoms","on":false,"below":true}
+            {"text":"Nutritional and Metabolic Diseases","count":1,"filter":"term..diseases:nutritional-and-metabolic-diseases","on":false,"below":true}
           ]
         }
       ],
@@ -416,9 +416,9 @@
           "values": [
             {"text":"Down syndrome","count":8,"filter":"name.disease.Down syndrome","on":true},
             {"text":"Cardiovascular disease","count":1,"filter":"name.disease.Cardiovascular disease","on":false},
-            {"text":"Leukemia, Megakaryoblastic, Acute","count":1,"filter":"name.disease.Leukemia, Megakaryoblastic, Acute","on":false},
             {"text":"intellectual disability","count":1,"filter":"name.disease.intellectual disability","on":false},
             {"text":"leukemia","count":1,"filter":"name.disease.leukemia","on":false},
+            {"text":"Leukemia, Megakaryoblastic, Acute","count":1,"filter":"name.disease.Leukemia, Megakaryoblastic, Acute","on":false},
             {"text":"metabolic syndrome","count":1,"filter":"name.disease.metabolic syndrome","on":false}
           ]
         },
@@ -433,7 +433,7 @@
             {"text":"human chorionic gonadotropin","count":2,"filter":"name.chemical.human chorionic gonadotropin","on":false},
             {"text":"pregnancy-associated plasma protein-A","count":2,"filter":"name.chemical.pregnancy-associated plasma protein-A","on":false},
             {"text":"unconjugated estriol","count":2,"filter":"name.chemical.unconjugated estriol","on":false},
-            {"text":"Chorionic Gonadotropin, beta Subunit, Human","count":1,"filter":"name.chemical.Chorionic Gonadotropin, beta Subunit, Human","on":false}
+            {"text":"chemotherapy","count":1,"filter":"name.chemical.chemotherapy","on":false}
           ]
         },
         {
