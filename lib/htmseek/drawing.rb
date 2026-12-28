@@ -7,12 +7,16 @@ module Htmseek
   # more of them have, which joins them. Above the limit there is no picture, but
   # filters that would make the set small enough for one.
   #
-  # It reads the documents of the set and their memories, and nothing else. Links
+  # It reads the documents of the set and their memories, and nothing else. A search finds a document only when one
+  # of its memories has all the words and names all that is asked for, so names and terms are those of such memories. Links
   # that one document has to another are not drawn yet: they would go beside
   # shared: in #picture, as pairs of document ids.
   class Drawing
     MOST = 28 # of shared things in one picture
 
+    MATCHED = 1_000 # HTM lists no more memories than this at once
+
+    require_relative "drawing/finders"
     require_relative "drawing/shared"
 
     # @param set [ResultSet]
@@ -35,9 +39,23 @@ module Htmseek
     # @return [Array<ResultSet::Suggestion>] filters that leave few enough to be drawn; when there are none, those that narrow well
     def narrower
       # Suggestions takes what has at most SHARE of the total it is given
-      within = ResultSet::Suggestions.new(@set.counts, (@limit / ResultSet::Suggestions::SHARE).floor).to_a
+      within = ResultSet::Suggestions.new(all_that_is_counted, (@limit / ResultSet::Suggestions::SHARE).floor).to_a
       within.any? ? within : @set.suggestions
     end
+
+    # The counts beside the results list only the most frequent names. Those that leave few enough are further
+    # down, among the ones HTM was asked for anyway
+    #
+    # @return [#facets, #terms, #names]
+    def all_that_is_counted
+      names = ResultSet::Counts::Names
+      every = ResultSet::Counts::Listing.new(@set.query, limit: names::ASKED)
+      shown = @set.counts
+      Counted.new(facets: shown.facets, terms: shown.terms, names: @place.within { names.new(@set, @place, every).groups })
+    end
+
+    # What Suggestions chooses from
+    Counted = Data.define(:facets, :terms, :names)
 
     private
 
@@ -47,8 +65,34 @@ module Htmseek
       pieces = pieces_of(ids)
       rows   = rows_of(pieces.keys)
       found  = ids.filter_map { rows[it] }
-      drawn  = Shared.new(@set.query, @place, pieces.slice(*rows.keys)).to_a
+      drawn  = shared(pieces.slice(*rows.keys))
       { documents: found.map { document(it) }, shared: drawn.first(MOST), left_out: [ drawn.size - MOST, 0 ].max }
+    end
+
+    # @param pieces [Hash{Integer => Array<Integer>}] the memories of each document
+    # @return [Array<Hash>] what is shared, the most shared first
+    def shared(pieces)
+      alone = matching_pieces(pieces.keys)
+      Shared.new(@set.query, @place, pieces.transform_values { it & alone }).to_a
+    end
+
+    # One question, as long as the documents have no more than MATCHED memories that match
+    #
+    # @return [Array<Integer>] the memories of these documents that match by themselves
+    def matching_pieces(documents)
+      return [] if documents.empty?
+
+      words, options = @set.matching
+      options = { **options.except(:distinct), metadata: { **options[:metadata], Matching::DOCUMENT => documents } }
+      said = remember { it.facets(words, ids: true, **options) }
+      return said[:ids] if said[:total] <= MATCHED || documents.one?
+
+      documents.each_slice(documents.size.ceildiv(2)).flat_map { matching_pieces(it) }
+    end
+
+    def remember(&)
+      robot = @set.asked.model? ? ResultSet::Asking::SLOW : ResultSet::Asking::ROBOT
+      Memory.with(robot, namespace: @place.collection.namespace, revision: @place.revision, &)
     end
 
     def document(row) = { id: row[:id], title: row[:title], date: row[:date]&.iso8601 }

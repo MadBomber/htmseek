@@ -21,7 +21,7 @@ module Htmseek
 
       # @param query [Query] what it is narrowed by joins nothing
       # @param place [ResultSet::Place]
-      # @param pieces [Hash{Integer => Array<Integer>}] the memories of each document
+      # @param pieces [Hash{Integer => Array<Integer>}] the memories of each document that match the query
       def initialize(query, place, pieces)
         @query  = query
         @place  = place
@@ -30,13 +30,17 @@ module Htmseek
 
       # @return [Array<Hash>] the fields of a Thing and documents:, the most shared first
       def to_a
-        total = @pieces.size
-        with_those_below(things)
+        total, chosen = @pieces.size, @query.filters.map(&:to_s)
+        # What is chosen goes last: a term above it has to be given what is filed under it first
+        left = Finders.new(@place, @pieces.keys).of(with_those_below(things))
+          .reject { chosen.intersect?([ it[:filter], *it.delete(:also) ]) }
           .select { |one| one[:documents].size.then { it >= 2 && (it < total || total < ALL_BELOW) } }
-          .sort_by { [ -it[:documents].size, it[:text].downcase, it[:filter] ] }
+        most_shared_first(left)
       end
 
       private
+
+      def most_shared_first(things) = things.sort_by { [ -it[:documents].size, it[:text].downcase, it[:filter] ] }
 
       # @return [Array<Hash>] each thing once, with all documents that have it
       def things
@@ -57,7 +61,7 @@ module Htmseek
 
       # @return [Array<Array(Integer, Thing)>] each document with each name and term that it has
       def names_and_terms
-        Named.new(@pieces, chosen: @query.filters).to_h.flat_map { |id, marks| marks.map { [ id, thing(**it.to_h) ] } }
+        Named.new(@pieces).to_h.flat_map { |id, marks| marks.map { [ id, thing(**it.to_h) ] } }
       end
 
       # Of a mark: its filter begins with what it is
@@ -84,11 +88,10 @@ module Htmseek
       #
       # @return [Array<Array(Integer, Thing)>]
       def facet_values
-        said    = metadata_of(@pieces.values.map(&:first))
+        said    = metadata_of(@pieces.values.filter_map(&:first))
         columns = drawn_columns
-        chosen  = @query.filters.map(&:to_s)
         @pieces.flat_map do |id, nodes|
-          columns.flat_map { values_of(it, said.fetch(nodes.first, {})) }.reject { chosen.include?(it.filter) }.map { [ id, it ] }
+          columns.flat_map { values_of(it, said.fetch(nodes.first, {})) }.map { [ id, it ] }
         end
       end
 
