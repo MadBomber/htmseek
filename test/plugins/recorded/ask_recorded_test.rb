@@ -63,7 +63,7 @@ class AskRecordedTest < RecordedTest
 
   test "a run is followed, is in nobody else's way, and is stopped" do
     Htmseek::Crew.model = CrewFakes::Model.new(planner: ->(_) { { silent: true } })
-    run   = crew.ask(LEUKEMIA, data:)
+    run   = crew.ask(LEUKEMIA) { reach }
     names = { run.id => "<page>" }
     get "/api/ask/current"
     assert_recorded("ask/current-of-somebody-else", names:)
@@ -85,7 +85,7 @@ class AskRecordedTest < RecordedTest
   test "somebody stops their run" do
     Htmseek::Crew.model = CrewFakes::Model.new(planner: ->(_) { { silent: true } })
     sign_in
-    crew.ask(LEUKEMIA, data:)
+    crew.ask(LEUKEMIA) { reach }
     post_json "/api/ask/stop"
     assert_recorded "ask/stop"
     50.times { Htmseek::Crew.current ? sleep(0.02) : break }
@@ -113,12 +113,15 @@ class AskRecordedTest < RecordedTest
   recorded("ask/keep-none") { sign_in && post_json("/api/ask/pages/#{PAGES[0]}/keep", { keep: true }) }
   recorded("ask/keep-unchecked") { write_pages && sign_in && post_json("/api/ask/pages/#{PAGES[2]}/keep", { keep: true }) }
 
+  recorded "ask/starters", "/api/ask/starters"
+
   recorded "ask/runs-visitor", "/api/ask/runs"
   recorded("ask/runs-none") { log && sign_in && get("/api/ask/runs") }
   recorded("ask/runs") { write_pages && write_log && sign_in && get("/api/ask/runs") }
 
   private
     def ask(question, **more) = FakeModels.new(fixture).during { post_json "/api/ask", { question:, **more } }
+    def reach                 = Htmseek::Crew::Reach.whole(data)
     def run_id                = crew.pages.list.first[:id]
     def run_name              = { run_id => "<page>" }
 

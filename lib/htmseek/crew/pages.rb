@@ -34,10 +34,10 @@ module Htmseek
       # @return [Hash, nil] with Symbol keys; nil for an id that does not exist or is none
       def find(id) = path(id)&.then { read(it) }&.then { doubted(it) }
 
-      # @return [Array<Hash>] id:, question:, asked:, parent:, at:, state:, seconds:, kept:, run_id:, crew:, articles: of each, the newest first
+      # @return [Array<Hash>] id:, question:, asked:, query: (none on a page from before 4.5), parent:, at:, state:, seconds:, kept:, run_id:, crew:, articles: of each, the newest first
       def list(limit: 60)
         Dir[File.join(@folder, "*.json")].max(limit).filter_map { read(it) }.map do |page|
-          page.slice(:id, :question, :asked, :parent, :at, :state, :seconds, :kept, :run_id, :crew).merge(articles: page.dig(:answer, :article_ids).to_a.size)
+          page.slice(:id, :question, :asked, :query, :parent, :at, :state, :seconds, :kept, :run_id, :crew).merge(articles: page.dig(:answer, :article_ids).to_a.size)
         end
       end
 

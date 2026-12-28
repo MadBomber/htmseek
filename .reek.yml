@@ -199,6 +199,9 @@ detectors:
       - "Htmseek::ResultSet"
       # A tree has more questions than a list
       - "Htmseek::ResultSet::Counts::Terms"
+      # ── step 4.5: ask ──
+      # One small method for each thing a page asks about a question, and for who may see it
+      - "Api::QuestionsController"
 
   RepeatedConditional:
     exclude:

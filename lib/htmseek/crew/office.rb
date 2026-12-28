@@ -23,13 +23,14 @@ module Htmseek
       #
       # @param question [String]
       # @param after [String, nil] id of the page the question follows up on
+      # @yieldreturn [Reach] what the crew may read. Looked up only for a question that can be asked, by a crew that has time
       # @return [Run]
       # @raise [Refused, Busy]
-      def ask(question, data:, after: nil)
-        question = Crew.askable(question)
-        ::ImportQueue.refusal&.then { raise Refused, it }
+      def ask(question, after: nil)
+        question = askable(question)
+        reach    = yield
         Crew.start do
-          run = Run.new(question, data:, crew:, model: Crew.model, library: Library.new(data, kept:), parent: after && pages.find(after),
+          run = Run.new(question, reach:, crew:, model: Crew.model, library: Library.new(reach, kept:), parent: after && pages.find(after)&.then { reach.told(it) },
                                   finished: ->(page) { finished(page, run) })
         end
       rescue Busy => e
@@ -62,6 +63,16 @@ module Htmseek
       end
 
       private
+
+      # @return [String] the question
+      # @raise [Refused] also while a person holds the work of the models
+      # @raise [Busy]
+      def askable(question)
+        Crew.askable(question).tap do
+          ::ImportQueue.refusal&.then { |held| raise Refused, held }
+          Crew.free!
+        end
+      end
 
       # @raise [Refused] when nothing on the page may become a memory
       def keep!(page)

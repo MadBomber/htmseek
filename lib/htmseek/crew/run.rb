@@ -16,13 +16,13 @@ module Htmseek
     class Run
       extend Forwardable
 
-      def_delegators :@brief, :id, :crew, :question, :parent, :data, :library, :about, :earlier, :words
+      def_delegators :@brief, :id, :crew, :question, :parent, :reach, :data, :library, :about, :earlier, :words
       def_delegators :@events, :follow
       def_delegators :@robots, :stopped?, :over?, :during, :trouble, :trouble!
       def_delegators :@desk, :look_again, :look_again!, :pool, :plan, :charts, :answer, :network, :state, :verdicts, :verdict!, :unanswered!, :judge!, :chart_facts
 
       # @param question [String]
-      # @param given [Hash] see Brief. data:, library:, model:; parent: the page this follows up on;
+      # @param given [Hash] see Brief. reach:, library:, model:; parent: the page this follows up on;
       #   finished: gets the page at the end, before the last event
       def initialize(question, **given)
         @brief  = Brief.new(question:, **given)
@@ -35,7 +35,7 @@ module Htmseek
       # @return [self]
       def go
         model = @brief.model
-        emit(:start, id:, question:, parent: @brief.parent_link, model: model.name, members: Course::MEMBERS.keys)
+        emit(:start, id:, question:, **reach.card, parent: @brief.parent_link, model: model.name, members: Course::MEMBERS.keys)
         Course.new(self, @desk, model).go
         close
         self
@@ -57,7 +57,7 @@ module Htmseek
       # @return [Hash] all there is to show and to keep. steps: the tool calls,
       #   as they were told to the page; run_id: the run's name in RunLog
       def page
-        { id:, question:, asked:, parent: @brief.parent_link, at: @brief.at.iso8601, seconds: @brief.elapsed, state:, message: @desk.message, model: @brief.model.name,
+        { id:, question:, asked:, **reach.card, parent: @brief.parent_link, at: @brief.at.iso8601, seconds: @brief.elapsed, state:, message: @desk.message, model: @brief.model.name,
           plan:, charts: @desk.shown_charts.map(&:card), answer: answer && @desk.answer_card, markdown: (answer.markdown(asked) if answer && !answer.empty?),
           evidence: @desk.evidence(asked), earlier: @desk.earlier, crew: @events.reports, steps: @events.steps, run_id: @desk.run_id }
       end

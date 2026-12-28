@@ -185,7 +185,7 @@ module Htmseek
 
         private
 
-        def draw(about, type) = run.draw { |number| Chart.build(run.data, shows: "entities", about:, type:, number:, by: "cataloguer") }
+        def draw(about, type) = run.draw { |number| Chart.build(run.data, shows: "entities", about:, type:, number:, by: "cataloguer", query: run.reach.query) }
       end
 
       # The analyst's. The model says what to count; Chart counts.
@@ -201,7 +201,7 @@ module Htmseek
 
         def execute(shows:, about: "", type: nil)
           about = each_as_asked(about)
-          chart = run.draw { |number| Chart.build(run.data, shows:, about:, type: (type unless type.to_s.empty?), number:) }
+          chart = run.draw { |number| Chart.build(run.data, shows:, about:, type: (type unless type.to_s.empty?), number:, query: run.reach.query) }
           return halt("There is nothing to count about #{about}.") unless chart
 
           halt "Drew “#{chart.title}”, #{Text.plural(chart.article_ids.size, 'article')}."
