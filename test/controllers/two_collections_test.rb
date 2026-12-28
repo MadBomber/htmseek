@@ -17,7 +17,7 @@ class TwoCollectionsTest < ActionDispatch::IntegrationTest
 
   # Every address of a collection that is asked with GET
   PAGES = %w[ /export/graph.html /sources /api/graph /api/names /api/status /api/overview /api/observatory/charts /api/knowledge/meta /api/search/choices
-              /api/authors?q=x /api/memory/health /api/memory/notes /api/x/shelf/items /api/nothing ].unshift("").freeze
+              /api/x/authors?q=x /api/memory/health /api/memory/notes /api/x/shelf/items /api/nothing ].unshift("").freeze
 
   test "to a visitor a private collection is as one that does not exist, wherever he asks" do
     as_in_production = Rails.application.env_config.merge("action_dispatch.show_detailed_exceptions" => false)
@@ -47,9 +47,9 @@ class TwoCollectionsTest < ActionDispatch::IntegrationTest
     { @ferns => [ @fern, @sea ], @seas => [ @sea, @fern ] }.each do |collection, (own, other)|
       get at("/api/graph", collection)
       assert_equal [ own.title, "PubMed Reader" ], body["labels"]
-      get at("/api/articles/#{own.node_id}", collection)
+      get at("/api/articles/#{own.id}", collection)
       assert_response :success
-      get at("/api/articles/#{other.node_id}", collection)
+      get at("/api/articles/#{other.id}", collection)
       assert_response :not_found
       get at("/export/graph.html", collection)
       assert_not_includes response.body, other.title

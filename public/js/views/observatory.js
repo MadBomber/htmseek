@@ -7,6 +7,9 @@
 //   spec({ data, width })       the Vega or Vega-Lite spec
 //   datasets({ data, width })   the rows in it, to light them again
 //   click(datum), table(data), controls(data, tools), beside(data), drawn({ view, … })
+//
+// A plugin adds charts with views for the slot "observatory", most easily with
+// observatory/extension.js. Their item is { filters, query }.
 import { get } from '../api.js';
 import { state } from '../bus.js';
 import { h, typeName, count, plural } from '../ui.js';
@@ -17,14 +20,14 @@ import likeness from '../observatory/likeness.js';
 import time from '../observatory/time.js';
 import entities from '../observatory/entities.js';
 import ring from '../observatory/ring.js';
-import mesh from '../observatory/mesh.js';
+import headings from '../observatory/headings.js';
 import change from '../observatory/change.js';
-import { teams, journals } from '../observatory/people.js';
 import { facts, names } from '../observatory/extraction.js';
+import { add, viewsOf } from '../components/extensions.js';
 
 export const title = 'Charts';
-const CHARTS = [map, likeness, time, entities, ring, mesh, change, teams, journals, facts, names];
-const PAIRS = [[teams, journals], [facts, names]]; // side by side where there is room
+const CHARTS = [map, likeness, time, entities, ring, headings, change, facts, names];
+const PAIRS = [[facts, names]]; // side by side where there is room
 const FILTERS = ['from', 'to', 'topic', 'type'];
 
 const frame = () => new Promise(done => requestAnimationFrame(done));
@@ -34,16 +37,22 @@ export async function mount(root, ctx) {
   const figures = new Map(CHARTS.map(chart => [chart.name, new Figure(chart)]));
   const all = [...figures.values()];
   ctx.after(() => all.forEach(figure => figure.leave()));
+  // The charts of plugins are above the pair at the end
+  const extras = viewsOf('observatory').map(view => ({ view, name: view.id, index: view.title, root: h('div.extension', { id: `chart-${view.id}` }), leave: null }));
+  ctx.after(() => extras.forEach(extra => extra.leave?.()));
+  const last = PAIRS[0][0], order = CHARTS.flatMap(chart => chart === last ? [...extras, chart] : [chart]);
+  const rootOf = name => figures.get(name)?.root ?? extras.find(extra => extra.name === name)?.root;
 
   const summary = h('p.count', { role: 'status' }), clear = h('button.btn.bare', { type: 'button', onclick: () => { for (const name of FILTERS) { filters[name] = ''; selects[name].value = ''; } changed(); } }, 'Clear');
   const picker = (name, label) => h('select.field', { 'aria-label': label, onchange: event => { filters[name] = event.target.value; changed(name); } });
   const selects = { from: picker('from', 'First year'), to: picker('to', 'Last year'), topic: picker('topic', 'Topic'), type: picker('type', 'Type of entity') };
-  const jump = h('select.field.jump', { 'aria-label': 'Go to a chart', onchange: event => go(event.target.value) }, CHARTS.map(c => h('option', { value: c.name }, c.index)));
+  const jump = h('select.field.jump', { 'aria-label': 'Go to a chart', onchange: event => go(event.target.value) }, order.map(c => h('option', { value: c.name }, c.index)));
   const bar = h('div.filters', { role: 'group', 'aria-label': 'Filters for all charts' }, jump, h('label', 'From', selects.from), h('label', 'to', selects.to), h('label', h('span', 'Topic'), selects.topic), h('label', h('span', 'Naming a'), selects.type), clear, summary);
-  const links = new Map(CHARTS.map(c => [c.name, h('a', { href: `#/observatory?chart=${c.name}`, onclick: event => { event.preventDefault(); go(c.name); } }, c.index)]));
+  const links = new Map(order.map(c => [c.name, h('a', { href: `#/observatory?chart=${c.name}`, onclick: event => { event.preventDefault(); go(c.name); } }, c.index)]));
 
   const paired = new Set(PAIRS.flat());
-  const sections = CHARTS.flatMap(chart => {
+  const sections = order.flatMap(chart => {
+    if (chart.view) return [chart.root];
     if (!paired.has(chart)) return [figures.get(chart.name).root];
     const pair = PAIRS.find(([first]) => first === chart);
     return pair ? [h('div.pair-of', pair.map(c => figures.get(c.name).root))] : [];
@@ -60,7 +69,7 @@ export async function mount(root, ctx) {
     asking = name;
     const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     address(name);
-    figures.get(name)?.root.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    rootOf(name)?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
   }
 
   // ── numbers ──
@@ -113,14 +122,23 @@ export async function mount(root, ctx) {
     });
     first.catch(() => {}); second.catch(() => {});
     await first.catch(error => fail(all, error));
-    await Promise.all([settle(by('charts')), second.then(() => settle(by('meaning')), error => fail(by('meaning'), error))]);
+    await Promise.all([first.then(() => { if (mine === round && !ctx.signal.aborted) return around(); }, () => {}), settle(by('charts')), second.then(() => settle(by('meaning')), error => fail(by('meaning'), error))]);
   }
   ctx.after(() => asked?.abort());
+  // Those of plugins ask for their own numbers. The place keeps its height, so that the page does not jump.
+  const around = () => Promise.all(extras.map(async extra => {
+    extra.root.style.minHeight = `${extra.root.offsetHeight}px`;
+    extra.leave?.();
+    const { ready, leave } = add(extra.view, extra.root, { filters: { ...filters }, query: query({}) });
+    extra.leave = leave;
+    await ready;
+    if (extra.leave === leave) extra.root.style.minHeight = '';
+  }));
   function changed(name) {
     if (filters.from && filters.to && Number(filters.from) > Number(filters.to)) { const other = name === 'from' ? 'to' : 'from'; filters[other] = filters[name]; selects[other].value = filters[name]; }
     address();
     // The charts above change their height; the one that is looked at stays in place
-    const stage = root.closest('#stage'), seen = figures.get(jump.value).root, from = seen.getBoundingClientRect().top, down = stage.scrollTop;
+    const stage = root.closest('#stage'), seen = rootOf(jump.value), from = seen.getBoundingClientRect().top, down = stage.scrollTop;
     return load().then(() => { if (down > 200 && stage.scrollTop > 0 && !ctx.signal.aborted) stage.scrollTop += seen.getBoundingClientRect().top - from; });
   }
 
@@ -150,15 +168,15 @@ export async function mount(root, ctx) {
   const seen = new Set();
   const spy = new IntersectionObserver(entries => {
     for (const entry of entries) seen[entry.isIntersecting ? 'add' : 'delete'](entry.target);
-    const first = all.find(figure => seen.has(figure.root));
+    const first = order.map(chart => ({ name: chart.name, root: rootOf(chart.name) })).find(one => seen.has(one.root));
     // Of two side by side, the one that was asked for
-    const beside = first && seen.has(figures.get(asking)?.root) && figures.get(asking).root.offsetTop === first.root.offsetTop;
-    const here = beside ? asking : first?.chart.name;
+    const beside = first && seen.has(rootOf(asking)) && rootOf(asking).offsetTop === first.root.offsetTop;
+    const here = beside ? asking : first?.name;
     if (!here) return;
     links.forEach((link, name) => link.toggleAttribute('aria-current', name === here));
     jump.value = here;
   }, { root: root.closest('#stage'), rootMargin: `-${Math.max(80, bar.offsetHeight + 40)}px 0px -55% 0px` });
-  all.forEach(figure => spy.observe(figure.root));
+  order.forEach(chart => spy.observe(rootOf(chart.name)));
   ctx.after(() => spy.disconnect());
 
   const away = event => root.querySelectorAll('details.menu[open]').forEach(menu => { if (!menu.contains(event.target)) menu.open = false; });
@@ -171,5 +189,5 @@ export async function mount(root, ctx) {
   const mark = () => { moved = true; };
   for (const name of ['wheel', 'pointerdown', 'keydown']) stage.addEventListener(name, mark, { once: true, passive: true });
   await load();
-  if (figures.has(goal) && !moved && !ctx.signal.aborted) figures.get(goal).root.scrollIntoView({ block: 'start' });
+  if (rootOf(goal) && !moved && !ctx.signal.aborted) rootOf(goal).scrollIntoView({ block: 'start' });
 }

@@ -11,6 +11,14 @@ module Htmseek
       module_function
 
       # @param enrichment [Enrichment]
+      # @param kind [String] of the document
+      # @return [Array(Enrichment, Array<String>)] with facets that are of their types, and what was left out, in words
+      def typed(enrichment, kind)
+        facets, notes = Described.new.received(kind, enrichment.facets.to_h)
+        [ enrichment.with(facets:), notes ]
+      end
+
+      # @param enrichment [Enrichment]
       # @return [Hash]
       def plain(enrichment)
         given  = enrichment.to_h.compact

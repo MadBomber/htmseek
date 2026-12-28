@@ -11,7 +11,7 @@ module Document::Filled
   # @param given [Htmseek::Document] as its source has it now
   # @return [Boolean] whether anything is another. Of the text only its words count.
   def differs?(given)
-    row = Document.plain(given)
+    row = Document.plain(given, kind)
     another_text?(given) || row.slice(:address, :date) != values.slice(:address, :date) || row[:own] != own
   end
 
@@ -22,7 +22,7 @@ module Document::Filled
   # @return [Boolean] whether its text is another
   def revise(given, replaces:)
     another = another_text?(given)
-    own, about = Document.plain(given).then { [ it[:own], it.except(:own) ] }
+    own, about = Document.plain(given, kind).then { [ it[:own], it.except(:own) ] }
     fill(own, **about)
     if another
       Version.receive(self, given.text, replaces:)

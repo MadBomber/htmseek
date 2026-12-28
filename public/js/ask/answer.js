@@ -98,7 +98,8 @@ export function citation(source, { numbers, pop }, sentences = [source.sentence]
   return pop.attach(el, () => sourceCard(source, sentences));
 }
 
-export const open = source => select(source.kind, source.id);
+// An article is known by its document, a proposition by its memory
+export const open = source => select(source.kind, source.kind === 'article' ? source.article_id : source.id);
 
 function sourceCard(source, sentences) {
   return [...sentences.map(sentence => h('p.sentence', sentence)), h('p.from', mark('article'), source.title),

@@ -2,30 +2,25 @@
 
 module Htmseek
   class Observatory
-    # The charts that are lists: journals, teams, how much each article says,
+    # The charts that are lists: the values of a facet, how much each article says,
     # and how often the entities of each type are named
     module Tables
-      JOURNAL_ROWS = 12
-      TEAM_SIZE    = 3   # articles that make a team worth a row
-      BANDS        = { "1 article" => 1..1, "2 articles" => 2..2, "3 or more" => 3.. }.freeze
+      ROWS  = 12
+      BANDS = { "1 article" => 1..1, "2 articles" => 2..2, "3 or more" => 3.. }.freeze
 
       module_function
 
+      # How many articles have each value of a facet; one with several values counts for each
+      #
       # @param articles [Array<Dataset::Article>]
-      # @return [Hash] rows: those with most articles; count: all of them; once: with one article
-      def journals(articles, limit: JOURNAL_ROWS)
-        by_name = articles.group_by { it.journal || "No journal given" }
-        all     = by_name.map { |full, own| { name: full.split(" : ").first, full:, articles: own.map(&:id) } }
-        { rows: all.sort_by { [ -it[:articles].size, it[:name].downcase ] }.first(limit), count: all.size, once: by_name.values.count(&:one?) }
-      end
-
-      # @return [Hash] rows: the teams with several articles; alone: articles that
-      #   share no author with another; authors: distinct people
-      def teams(articles)
-        dated = articles.select(&:date)
-        teams, authors = People.teams(dated).values_at(:teams, :authors)
-        sizes = teams.map { it[:articles].size }
-        { rows: teams.zip(sizes).filter_map { |team, size| team if size >= TEAM_SIZE }, alone: sizes.count(1), dated: dated.size, authors: }
+      # @param key [String] of the facet
+      # @return [Hash] rows: the values that most articles have, { value:, articles: }, the value nil for
+      #   those that have none; count: all of them; once: with one article
+      def values(articles, key, limit: ROWS)
+        pairs    = articles.flat_map { |article| [ article.facets[key] ].flatten.product([ article.id ]) }
+        by_value = pairs.group_by(&:first).transform_values { |own| own.map(&:last) }
+        rows     = by_value.map { |value, ids| { value:, articles: ids } }.sort_by { [ -it[:articles].size, it[:value].to_s.downcase ] }
+        { rows: rows.first(limit), count: rows.size, once: by_value.values.count(&:one?) }
       end
 
       # Is what was drawn from an article a matter of how much it says?

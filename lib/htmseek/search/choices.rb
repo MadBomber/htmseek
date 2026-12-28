@@ -6,7 +6,7 @@ module Htmseek
     module Choices
       module_function
 
-      # @param labels [#call] gets paths, gives { path => { label: } } for those MeSH has a name for
+      # @param labels [#call] gets paths, gives { path => { label: } } for those a vocabulary has a name for
       # @return [Hash]
       def choices(data, config: HTM.config, labels: Reader::Facts.method(:terms))
         entities = data.entities
@@ -22,18 +22,18 @@ module Htmseek
 
       def reranking(config) = { on: config.rerank_enabled == true, scorer: !config.reranker.nil?, bound: config.rerank.max_adjustment }
 
-      # @return [Array<Hash>] the branches, called what MeSH calls them
+      # @return [Array<Hash>] the branches, called what their vocabulary calls them
       def named(branches, labels)
         paths = branches.map { it[:path] }
         terms = labels.call(paths)
         branches.zip(paths).map { |branch, path| { **branch, label: terms.dig(path, :label) || branch[:label] } }
       end
 
-      # The first two levels of the MeSH tree, those that several articles are in
+      # The first two levels of the vocabularies' trees, those that several articles are in
       #
       # @return [Array<Hash>] path:, label:, level:, articles:, in the order of the tree
       def branches(data, least: 3)
-        in_use = upper_levels(data.tags.select(&:mesh)).transform_values(&:size).select { |_, articles| articles >= least }
+        in_use = upper_levels(data.tags.select(&:vocabulary)).transform_values(&:size).select { |_, articles| articles >= least }
         in_use.sort_by { |path, _| path.split(":") }
               .map { |path, articles| { path:, label: TagPath.label(path).capitalize, level: TagPath.depth(path), articles: } }
       end

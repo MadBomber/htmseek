@@ -6,10 +6,9 @@ class AccessTest < ActionDispatch::IntegrationTest
   OPEN = %w[
     collections#home collections#feeds collections#index themes#show
     htmseek#show htmseek#vendor sessions#new sessions#create
-    api/htmseek#names api/htmseek#status api/htmseek#overview api/graphs#show api/graphs#export api/things#show
-    api/observatory#charts api/observatory#meaning
+    api/htmseek#names api/htmseek#status api/htmseek#overview api/graphs#show api/graphs#export api/things#show api/documents#history api/documents#version
+    api/observatory#charts api/observatory#meaning api/observatory#facet
     api/knowledge#meta api/knowledge#graph_view api/knowledge#relations api/knowledge#leads api/knowledge#ego api/knowledge#edge api/knowledge#matrix
-    api/authors#index
     api/searches#choices api/searches#create
     api/questions#create api/questions#follow api/questions#stop api/questions#current api/questions#index api/questions#show
     api/missing#show

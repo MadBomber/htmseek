@@ -83,7 +83,7 @@ module Htmseek
       def memory_of(found, about)
         article_ids = found.article_ids
         fact        = @mentions.fact(found.entity, about, article_ids)
-        Evidence.of(fact&.id || article_ids.first, @data)
+        Evidence.of(fact&.id || @data.article(article_ids.first).node_id, @data)
       end
 
       # @return [Array<String>] names of the entities it occurs with

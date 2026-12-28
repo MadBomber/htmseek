@@ -16,8 +16,8 @@ class HtmseekOverviewTest < Minitest::Test
     HtmseekTestRows.dataset(
       entities: rows[:entities] + [ { id: 5, name: "obesity", entity_type: "disease", merged_into_id: nil } ],
       mentions: [ { node_id: 1, entity_id: 5 }, { node_id: 2, entity_id: 5 } ],
-      tags: [ { id: 1, name: "activities:exercise", vocabulary_term_id: 1 }, { id: 2, name: "diseases:obesity", vocabulary_term_id: 2 },
-             { id: 3, name: "nutrition:obesity", vocabulary_term_id: 2 } ],
+      tags: [ { id: 1, name: "activities:exercise", vocabulary: "mesh" }, { id: 2, name: "diseases:obesity", vocabulary: "mesh" },
+             { id: 3, name: "nutrition:obesity", vocabulary: "mesh" } ],
       taggings: [ { node_id: 1, tag_id: 1 }, { node_id: 2, tag_id: 1 }, { node_id: 1, tag_id: 2 }, { node_id: 1, tag_id: 3 } ]
     )
   end
@@ -39,7 +39,7 @@ class HtmseekOverviewTest < Minitest::Test
   end
 
   def test_free_tags_are_no_probe
-    assert_empty Htmseek::Overview.probes(HtmseekTestRows.dataset(tags: [ { id: 1, name: "x:leukemia", vocabulary_term_id: nil } ]))
+    assert_empty Htmseek::Overview.probes(HtmseekTestRows.dataset(tags: [ { id: 1, name: "x:leukemia", vocabulary: nil } ]))
   end
 
   def test_entities_are_grouped_by_type_and_ranked

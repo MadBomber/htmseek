@@ -1,9 +1,6 @@
 # What the views of a collection ask for: /c/:collection/api/...
 #
-# This file belongs to step 2.4, which adds here what decision 13a needs:
-# forgetting a document, restoring one, and the list of the forgotten. For
-# somebody who is signed in; Htmseek::Memory::Store#forget and #restore do the
-# work. A new route needs a recording (test/controllers/api/recordings_test.rb).
+# A new route needs a recording (test/controllers/api/recordings_test.rb).
 get  "names"    => "htmseek#names"
 get  "status"   => "htmseek#status"
 get  "overview" => "htmseek#overview"
@@ -14,9 +11,19 @@ get  "graph"    => "graphs#show"
   get "#{plural}/:id" => "things#show", kind:
 end
 
+# What is stored of an article, and taking it out of the memory and back
+scope "documents", controller: :documents do
+  get  :forgotten
+  get  ":id/history"          => "documents#history"
+  get  ":id/versions/:number" => "documents#version"
+  post ":id/forget"           => "documents#forget"
+  post ":id/restore"          => "documents#restore"
+end
+
 scope "observatory", controller: :observatory do
   get :charts
   get :meaning
+  get "facets/:key" => "observatory#facet"
 end
 
 scope "knowledge", controller: :knowledge do
@@ -24,7 +31,6 @@ scope "knowledge", controller: :knowledge do
   get "graph" => "knowledge#graph_view"
 end
 
-get  "authors"        => "authors#index"
 get  "search/choices" => "searches#choices"
 post "search"         => "searches#create"
 

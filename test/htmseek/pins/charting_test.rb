@@ -7,7 +7,7 @@ class ChartingPinTest < Minitest::Test
   # 2018: knee; 2020: knee and hip, eye
   def data
     @data ||= PinWorld.dataset(articles: [ [ 1, "Knee", 2018 ], [ 2, "Knee and hip", 2020 ], [ 3, "Eye", 2020 ] ].map do |id, title, year|
-      HtmseekTestRows.article(id, title, occurred_at: Time.new(year, 5, 5))
+      HtmseekTestRows.article(id, title, date: Date.new(year, 5, 5))
     end)
   end
 
@@ -55,6 +55,6 @@ class ChartingPinTest < Minitest::Test
   def test_nothing_to_count
     assert_nil chart("zebra")
     assert_nil chart(nil, from: PinWorld.dataset(articles: []))
-    assert_nil chart(nil, from: PinWorld.dataset(articles: [ HtmseekTestRows.article(1, "Undated", occurred_at: nil) ]))
+    assert_nil chart(nil, from: PinWorld.dataset(articles: [ HtmseekTestRows.article(1, "Undated", date: nil) ]))
   end
 end

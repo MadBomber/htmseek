@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "forwardable"
 require_relative "per_collection"
 require_relative "dataset/records"
 require_relative "dataset/keeping"
@@ -10,11 +11,18 @@ module Htmseek
   # Everything the views show, read once and kept: articles, propositions,
   # entities, tags and topics, linked by id. Nothing here changes the database.
   #
-  # Ids are database ids throughout, except a topic's, which is its position.
+  # An article is a document of the collection, and its id is that of the
+  # document. A proposition's is that of its memory. What is about a memory that
+  # HTM found goes through #article_of, never by its number to #article. A
+  # topic's id is its position.
   class Dataset
+    extend Forwardable
     extend Keeping
 
     attr_reader :graph, :read_at
+
+    # entity: one merged into another gives that one; nil when there is none
+    def_delegators :@index, :rows, :topics, :entity
 
     # @param rows [Hash{Symbol => Array<Hash>}] see Graph.rows
     def initialize(rows)
@@ -24,12 +32,10 @@ module Htmseek
       @index   = Index.build(rows, @graph)
     end
 
-    def rows         = @index.rows
     def articles     = @index.articles.values
     def propositions = @index.propositions.values
     def entities     = @index.entities.values
     def tags         = @index.tags.values
-    def topics       = @index.topics
 
     # What is worked out from it once, and is gone with it
     #
@@ -38,21 +44,23 @@ module Htmseek
     # @return [Object]
     def keep(name, &) = @once.keep(name, &)
 
-    # @return [Authors] made on first use
-    def authors = keep(:authors) { Authors.new(self) }
-
     # @return [Article, nil]; the same goes for the others
     def article(id)     = @index.articles[id.to_i]
     def proposition(id) = @index.propositions[id.to_i]
     def tag(id)         = @index.tags[id.to_i]
     def topic(id)       = (id.to_i if id)&.then { it.negative? ? nil : topics[it] }
 
-    # @param id [Integer] one merged into another entity gives that one
-    # @return [Entity, nil]
-    def entity(id) = @index.entity(id)
+    # @param node_id [Integer] a memory: a piece of a text, or a proposition
+    # @return [Array<Article>] several when they have the same text
+    def articles_of(node_id) = @index.articles_of(node_id.to_i)
 
-    # @param node_id [Integer] an article's or a proposition's
-    # @return [Article, nil]
-    def article_of(node_id) = article(node_id) || proposition(node_id)&.then { article(it.article_id) }
+    # @return [Article, nil] the first of them
+    def article_of(node_id) = articles_of(node_id).first
+
+    # @return [Array<String>] the kinds of sources that the articles are from
+    def kinds = keep(:kinds) { articles.map(&:kind).uniq }
+
+    # @return [Boolean] whether some text is in several memories
+    def pieces? = keep(:pieces) { articles.any? { it.node_ids.size > 1 } }
   end
 end

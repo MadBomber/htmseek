@@ -36,7 +36,7 @@ class HtmseekObservatoryPartsTest < Minitest::Test
     assert_equal [ 2 ], slice(to: 2020).topics.flat_map(&:article_ids)
   end
 
-  def test_headings_are_mesh_tags_only
+  def test_headings_are_terms_of_a_vocabulary_only
     assert_equal({ 1 => [ 1 ], 3 => [ 1, 2 ] }, slice.headings.transform_keys(&:id))
     assert_equal [ 3 ], slice.headings_of(slice.dataset.article(2)).map(&:id)
   end
@@ -94,12 +94,12 @@ class HtmseekObservatoryPartsTest < Minitest::Test
   end
 
   # ── lists ──
-  def test_journals_without_a_name_are_together_and_a_subtitle_is_left_out
-    journal = Data.define(:id, :journal)
-    found   = Charts::Tables.journals([ journal.new(1, nil), journal.new(2, "Eye : the journal"), journal.new(3, nil) ])
+  def test_articles_without_a_value_are_together_and_one_with_two_counts_for_both
+    article = Data.define(:id, :facets)
+    found   = Charts::Tables.values([ {}, { "room" => %w[hall attic] }, {}, { "room" => "attic" } ].each_with_index.map { |facets, id| article.new(id, facets) }, "room")
 
-    assert_equal [ [ "No journal given", [ 1, 3 ] ], [ "Eye", [ 2 ] ] ], found[:rows].map { it.values_at(:name, :articles) }
-    assert_equal [ 2, 1 ], found.values_at(:count, :once)
+    assert_equal [ [ nil, [ 0, 2 ] ], [ "attic", [ 1, 3 ] ], [ "hall", [ 1 ] ] ], found[:rows].map(&:values)
+    assert_equal [ 3, 1 ], found.values_at(:count, :once)
   end
 
   def test_bands_without_an_entity_are_left_out
@@ -126,7 +126,7 @@ class HtmseekObservatoryPartsTest < Minitest::Test
   end
 
   def test_change_over_sixteen_articles
-    articles = (1..16).map { HtmseekTestRows.article(it, "Article #{it}", occurred_at: Time.new(2000 + it, 1, 2)) }
+    articles = (1..16).map { HtmseekTestRows.article(it, "Article #{it}", date: Date.new(2000 + it, 1, 2)) }
     data     = PinWorld.dataset(articles:, entities: [ entity(1, "new") ], mentions: (9..16).to_h { [ it, [ 1 ] ] }, tags: [ tag(5, "a:b") ], taggings: { 1 => [ 5 ] })
     change   = Charts::Change.of(slice(data))
 
@@ -134,7 +134,7 @@ class HtmseekObservatoryPartsTest < Minitest::Test
     assert_equal [ 0.1, 0.0 ], change[:headings_each]
     assert_equal [ [ 1, 0, 8, 8, true ] ], change[:entities][:rows].map { it.values_at(:id, :early, :late, :change, :unlikely) }
     assert_equal %i[id name articles early late change chance unlikely], change[:entities][:rows].first.keys
-    assert_equal 0, change[:mesh][:compared]
+    assert_equal 0, change[:headings][:compared]
   end
 
   # ── headings ──
@@ -152,28 +152,6 @@ class HtmseekObservatoryPartsTest < Minitest::Test
     nodes = { %w[b] => { articles: [ 1 ] }, %w[a] => { articles: [ 2 ] }, %w[c] => { articles: [ 1, 2 ] } }
 
     assert_equal [ [ %w[c], 2 ], [ %w[a], 1 ], [ %w[b], 1 ] ], Charts::Headings.largest_first(nodes.keys, nodes).to_a
-  end
-
-  # ── people ──
-  def test_each_name_is_beside_the_keys_of_the_others
-    assert_equal({ "Ann Lee" => [ "chen b", "ray c" ], "Bo Chen" => [ "lee a" ], "Cy Ray" => [ "lee a" ] },
-                 Charts::People.beside([ [ "Ann Lee", "Bo Chen" ], [ "Ann Lee", "Cy Ray" ] ]))
-  end
-
-  def test_given_names
-    people = Charts::People
-
-    assert people.same_given?("ann", "a")
-    refute people.same_given?("ann", "amy")
-    assert people.left_out_in_front?(%w[nienke], %w[f nienke])
-    refute people.left_out_in_front?(%w[n], %w[f n])
-  end
-
-  def test_joining_moves_every_member
-    group = { 1 => [ 1 ], 2 => [ 2, 3 ] }.then { { 1 => it[1], 2 => it[2], 3 => it[2] } }
-    Charts::People.join(group, group[1], group[2])
-
-    assert_equal [ [ 1, 2, 3 ] ], group.values.uniq(&:object_id)
   end
 
   # ── meaning ──

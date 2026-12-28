@@ -7,7 +7,6 @@ require_relative "observatory/entity_grid"
 require_relative "observatory/headings"
 require_relative "observatory/layout"
 require_relative "observatory/meaning"
-require_relative "observatory/people"
 require_relative "observatory/ring"
 require_relative "observatory/tables"
 require_relative "observatory/timeline"
@@ -24,7 +23,7 @@ module Htmseek
     #
     # @return [Observatory::Layout::Field]
     def self.field(dataset, db = HTM.db)
-      dataset.keep(:field) { Layout.field(Layout.vectors(db, dataset.articles.map(&:id))) }
+      dataset.keep(:field) { Layout.field(Layout.vectors(db, dataset.articles.to_h { [ it.id, it.node_ids ] })) }
     end
 
     # @!method articles
@@ -43,7 +42,7 @@ module Htmseek
 
     # @return [Hash] all charts that need no embeddings
     def charts
-      { slice:, topics:, time:, entities:, ring:, mesh: Headings.tree(@slice.headings), change:, journals:, teams:, facts:, names: }
+      { slice:, topics:, time:, entities:, ring:, headings: Headings.tree(@slice.headings), change:, facts:, names: }
     end
 
     # @param field [Layout::Field] see .field
@@ -78,11 +77,11 @@ module Htmseek
     # @return [Hash] see Change
     def change = Change.of(@slice)
 
-    # @return [Hash] see Tables; the same goes for the next three
-    def journals(**) = Tables.journals(articles, **)
-    def teams        = Tables.teams(articles)
-    def facts        = Tables.facts(articles)
-    def names        = Tables.names(@slice.namings)
+    # @param key [String] of a facet
+    # @return [Hash] see Tables; the same goes for the next two
+    def values(key, **) = Tables.values(articles, key, **)
+    def facts           = Tables.facts(articles)
+    def names           = Tables.names(@slice.namings)
 
     # @return [Hash] see Meaning#map
     def map(field) = Meaning.new(@slice, field).map

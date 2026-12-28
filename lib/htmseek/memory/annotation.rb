@@ -30,8 +30,9 @@ module Htmseek
 
       private
 
-      # @return [Array(Array<String>, Array<String>)] keys of its facets, names of its tags
-      def said = [ @document.facets.keys, terms.map(&:path) ]
+      # @return [Array(Array<String>, Array<String>)] keys of what HTM keeps beside its text, also of
+      #   the facets that are worked out, and names of its tags
+      def said = [ @version ? Draft.new(@document, @version).metadata(0).keys : [], terms.map(&:path) ]
 
       # @return [Hash{Integer => Integer}] the memories of its current text => which piece each is
       def pieces = @pieces ||= @version.pieces_dataset.reverse(:position).select_hash(:node_id, :position)

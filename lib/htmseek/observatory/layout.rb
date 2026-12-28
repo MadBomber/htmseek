@@ -22,11 +22,26 @@ module Htmseek
 
       module_function
 
-      # @param ids [Array<Integer>]
-      # @return [Hash{Integer => Array<Float>}] embedding of each that has one
-      def vectors(db, ids)
+      # @param memories [Hash{Integer => Array<Integer>}] those of each article
+      # @return [Hash{Integer => Array<Float>}] embedding of each article that has one
+      def vectors(db, memories)
+        found = embeddings(db, memories.values.flatten.uniq)
+        memories.transform_values { |ids| found.values_at(*ids).compact }.reject { |_, own| own.empty? }.transform_values { middle(it) }
+      end
+
+      # @return [Hash{Integer => Array<Float>}] embedding of each memory that has one
+      def embeddings(db, ids)
         db[:nodes].where(id: ids).exclude(embedding: nil).select(:id, Sequel.cast(:embedding, :text).as(:embedding))
                   .to_h { [ it[:id], parse(it[:embedding]) ] }
+      end
+
+      # @param vectors [Array<Array<Float>>] of the pieces of a text
+      # @return [Array<Float>] what lies between them
+      def middle(vectors)
+        return vectors.first if vectors.one?
+
+        width = vectors.map(&:size).max
+        vectors.map { it + Array.new(width - it.size, 0.0) }.transpose.map { mean(it) }
       end
 
       # @param text [String] a sparsevec: "{1:0.5,3:-0.25}/4", counted from 1

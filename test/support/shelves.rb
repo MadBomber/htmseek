@@ -42,5 +42,5 @@ module Shelves
   end
 
   # @return [Hash] what the memory says beside a book
-  def beside(key, source = @source) = source.collection.within { HTM::Models::Node[book(key, source).shown_as].metadata.to_h }
+  def beside(key, source = @source) = source.collection.within { HTM::Models::Node[book(key, source).node_id].metadata.to_h }
 end

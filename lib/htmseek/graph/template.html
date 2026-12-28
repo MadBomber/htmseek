@@ -1,18 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<title>PubMed memory graph</title>
+<title>Memory graph</title>
 <style>
-  :root {
-    color-scheme: dark;
-    --page: #0b0b0b; --panel: #191919; --ink: #efefef; --ink-2: #9c9c9c; --line: #303030;
-    --article: #338ced; --entity: #e76624; --tag: #00a888; --proposition: #8a8a8a; --robot: #efefef;
-  }
+  /* The colours of the theme: see Htmseek::Export.page */
+  __COLOURS__
   * { box-sizing: border-box; }
-  body { margin: 0; height: 100vh; overflow: hidden; background: var(--page); color: var(--ink);
+  body { margin: 0; height: 100vh; overflow: hidden; background: var(--field); color: var(--ink);
          font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   #labels { cursor: grab; touch-action: none; }
@@ -28,17 +25,17 @@
   p { margin: 6px 0; }
   .quiet { color: var(--ink-2); }
   .row { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
-  .row input { margin: 0; accent-color: #6e6e6e; }
+  .row input { margin: 0; accent-color: var(--ink-3); }
   .row span { flex: 1; }
   .row b { font-weight: 400; color: var(--ink-2); font-variant-numeric: tabular-nums; }
   svg.key { width: 14px; height: 14px; flex: none; }
-  input[type=search] { width: 100%; padding: 6px 8px; background: var(--page); color: var(--ink);
-                       border: 1px solid #474747; border-radius: 5px; font: inherit; }
-  input[type=range] { width: 100%; accent-color: #9c9c9c; }
-  button { font: inherit; color: var(--ink); background: #262626; border: 1px solid #474747; border-radius: 5px;
+  input[type=search] { width: 100%; padding: 6px 8px; background: var(--field); color: var(--ink);
+                       border: 1px solid var(--line-strong); border-radius: 5px; font: inherit; }
+  input[type=range] { width: 100%; accent-color: var(--ink-2); }
+  button { font: inherit; color: var(--ink); background: var(--raised); border: 1px solid var(--line-strong); border-radius: 5px;
            padding: 4px 10px; cursor: pointer; }
-  button:hover { background: #333; }
-  :focus-visible { outline: 2px solid var(--article); outline-offset: 1px; }
+  button:hover { background: var(--hover); }
+  :focus-visible { outline: 2px solid var(--document); outline-offset: 1px; }
   .buttons { display: flex; gap: 6px; margin-top: 14px; }
   ul { list-style: none; margin: 4px 0; padding: 0; }
   #results { max-height: 240px; overflow-y: auto; }
@@ -46,16 +43,16 @@
   #clusters span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   li button span { flex: 1; }
   li button b { font-weight: 400; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-  li button[aria-pressed=true] { background: #333; }
+  li button[aria-pressed=true] { background: var(--hover); }
   li button { display: flex; gap: 7px; width: 100%; text-align: left; background: none; border: 0; padding: 4px; }
   li button svg { margin-top: 2px; }
   li button span { overflow-wrap: anywhere; min-width: 0; }
   #detail h1 { overflow-wrap: anywhere; padding-right: 24px; }
   #close { position: absolute; top: 10px; right: 10px; padding: 0 7px; }
   #text { white-space: pre-line; }
-  a { color: #84b9f3; }
-  #tip { position: absolute; pointer-events: none; max-width: 340px; padding: 7px 10px; background: #262626;
-         border: 1px solid #474747; border-radius: 6px; }
+  a { color: var(--link); }
+  #tip { position: absolute; pointer-events: none; max-width: 340px; padding: 7px 10px; background: var(--raised);
+         border: 1px solid var(--line-strong); border-radius: 6px; }
 </style>
 </head>
 <body>
@@ -63,7 +60,7 @@
 <canvas id="labels" aria-label="Force-directed graph. Search for a point to read it and its connections as text."></canvas>
 
 <aside id="controls">
-  <h1>PubMed memory graph</h1>
+  <h1 id="title">Memory graph</h1>
   <div class="quiet" id="source"></div>
   <h2><label for="search">Search</label></h2>
   <input type="search" id="search" placeholder="Title, entity, tag…" autocomplete="off">
@@ -103,23 +100,28 @@ const data = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
 const points = data.points, N = points.length;
 
+// A colour of the theme, as "#rrggbb"; with an alpha of 0 to 1 as "#rrggbbaa"
+const theme = getComputedStyle(document.documentElement);
+const colours = Object.fromEntries(['document', 'proposition', 'entity', 'tag', 'robot', 'c7', 'ink', 'field'].map(name => [name, theme.getPropertyValue(`--${name}`).trim()]));
+const colour = (name, alpha = 1) => colours[name] + (alpha < 1 ? Math.round(alpha * 255).toString(16).padStart(2, '0') : '');
+
 // ── What there is to draw ──────────────────────────────────────────────────
 // shape: 0 circle, 1 square, 2 diamond, 3 ring
 const KINDS = {
-  article:     { title: 'Articles',     one: 'Article',     color: '#338ced', shape: 0, size: 9,   grow: 0,    charge: 420 },
-  proposition: { title: 'Propositions', one: 'Proposition', color: '#8a8a8a', shape: 0, size: 2.2, grow: 0,    charge: 22 },
-  entity:      { title: 'Entities',     one: 'Entity',      color: '#e76624', shape: 2, size: 3.5, grow: 0.55, charge: 40 },
-  tag:         { title: 'Tags',         one: 'Tag',         color: '#00a888', shape: 1, size: 3,   grow: 0.4,  charge: 40 },
-  robot:       { title: 'Robots',       one: 'Robot',       color: '#efefef', shape: 3, size: 14,  grow: 0,    charge: 100 }
+  article:     { title: 'Articles',     one: 'Article',     color: colour('document'), shape: 0, size: 9,   grow: 0,    charge: 420 },
+  proposition: { title: 'Propositions', one: 'Proposition', color: colour('proposition'), shape: 0, size: 2.2, grow: 0,    charge: 22 },
+  entity:      { title: 'Entities',     one: 'Entity',      color: colour('entity'), shape: 2, size: 3.5, grow: 0.55, charge: 40 },
+  tag:         { title: 'Tags',         one: 'Tag',         color: colour('tag'), shape: 1, size: 3,   grow: 0.4,  charge: 40 },
+  robot:       { title: 'Robots',       one: 'Robot',       color: colour('robot'), shape: 3, size: 14,  grow: 0,    charge: 100 }
 };
 // pull: strength of the spring; rest: its length
 const LAYERS = {
-  derived:  { title: 'Derived from',  color: '#8a8a8a', alpha: 0.40, pull: 0.70,  rest: 24 },
-  mentions: { title: 'Mentions',      color: '#e76624', alpha: 0.16, pull: 0.35,  rest: 45 },
-  tagged:   { title: 'Tagged',        color: '#00a888', alpha: 0.07, pull: 0.20,  rest: 60 },
-  shared:   { title: 'Same entities', color: '#9887ef', alpha: 0.12, pull: 0.03,  rest: 90 },
-  similar:  { title: 'Similar text',  color: '#338ced', alpha: 0.035, pull: 0.03,  rest: 60 },
-  robot:    { title: 'Remembered by', color: '#efefef', alpha: 0.025, pull: 0.001, rest: 200 }
+  derived:  { title: 'Derived from',  color: colour('proposition'), alpha: 0.40, pull: 0.70,  rest: 24 },
+  mentions: { title: 'Mentions',      color: colour('entity'), alpha: 0.16, pull: 0.35,  rest: 45 },
+  tagged:   { title: 'Tagged',        color: colour('tag'), alpha: 0.07, pull: 0.20,  rest: 60 },
+  shared:   { title: 'Same entities', color: colour('c7'), alpha: 0.12, pull: 0.03,  rest: 90 },
+  similar:  { title: 'Similar text',  color: colour('document'), alpha: 0.035, pull: 0.03,  rest: 60 },
+  robot:    { title: 'Remembered by', color: colour('robot'), alpha: 0.025, pull: 0.001, rest: 200 }
 };
 for (const [name, layer] of Object.entries(LAYERS)) {
   layer.name = name;
@@ -511,7 +513,7 @@ function draw() {
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, ACROSS, places.length / 4 / ACROSS, 0, gl.RGBA, gl.FLOAT, places);
   gl.bindBuffer(gl.ARRAY_BUFFER, atBuffer);
   gl.bufferSubData(gl.ARRAY_BUFFER, 0, at);
-  gl.clearColor(0.043, 0.043, 0.043, 1);
+  gl.clearColor(...rgb(colour('field')), 1);
   gl.clear(gl.COLOR_BUFFER_BIT);
   const view = [2 * scale / W, -2 * scale / H, 2 * panX / W - 1, 1 - 2 * panY / H];
 
@@ -574,8 +576,8 @@ function outlines() {
     corners.forEach(([px, py]) => ink.lineTo(px, py));
     ink.closePath();
     ink.lineJoin = 'round';
-    ink.fillStyle = `rgba(239,239,239,${quiet ? 0.015 : 0.045})`;
-    ink.strokeStyle = `rgba(239,239,239,${c === chosen ? 0.8 : quiet ? 0.1 : 0.32})`;
+    ink.fillStyle = colour('ink', quiet ? 0.015 : 0.045);
+    ink.strokeStyle = colour('ink', c === chosen ? 0.8 : quiet ? 0.1 : 0.32);
     ink.lineWidth = c === chosen ? 2 : 1;
     ink.fill();
     ink.stroke();
@@ -599,7 +601,7 @@ function drawTopics(boxes) {
     at.box = [at.px - half, free, at.px + half];
     boxes.push(at.box);
     ink.strokeText(text, at.px, free);
-    ink.fillStyle = '#ffffff';
+    ink.fillStyle = colour('ink');
     ink.fillText(text, at.px, free);
   }
   ink.textAlign = 'left';
@@ -616,7 +618,7 @@ function spokes(i, list) {
     ink.stroke();
   }
   ink.globalAlpha = 1;
-  ink.strokeStyle = '#efefef';
+  ink.strokeStyle = colour('ink');
   ink.lineWidth = 2;
   ink.beginPath();
   ink.arc(cx, cy, reach(i) + 4, 0, 7);
@@ -636,7 +638,7 @@ function drawLabels() {
   ink.textBaseline = 'middle';
   ink.lineJoin = 'round';
   ink.lineWidth = 3;
-  ink.strokeStyle = 'rgba(11,11,11,.85)';
+  ink.strokeStyle = colour('field', 0.85);
   if (grouped) drawTopics(boxes);
   ink.font = '12px system-ui, -apple-system, "Segoe UI", sans-serif';
   const topics = boxes.length;
@@ -652,7 +654,7 @@ function drawLabels() {
     if (boxes.some(b => left < b[2] + 6 && right > b[0] - 6 && Math.abs(py - b[1]) < 17)) return;
     boxes.push([left, py, right]);
     ink.strokeText(text, left, py);
-    ink.fillStyle = '#efefef';
+    ink.fillStyle = colour('ink');
     ink.fillText(text, left, py);
   };
   if (selected >= 0) label(selected);
@@ -696,6 +698,7 @@ function changed() {
   reheat(0.4);
 }
 
+if (data.title) document.title = $('title').textContent = data.title;
 $('source').textContent = `${data.database}: ${N.toLocaleString()} points, ` +
   `${Object.values(LAYERS).reduce((sum, layer) => sum + layer.count, 0).toLocaleString()} lines`;
 for (const kind of Object.values(KINDS)) toggle($('kinds'), kind, kind.total, kindKey(kind), changed);
@@ -742,15 +745,13 @@ function showDetail() {
   $('name').textContent = p.label;
   const facts = [KINDS[p.kind].one];
   if (p.type) facts.push(p.type.replaceAll('_', ' '));
-  if (p.journal) facts.push(p.journal);
   if (p.date) facts.push(p.date);
-  if (p.pmid) facts.push('PMID ' + p.pmid);
+  for (const [label, value] of p.facts || []) facts.push(shorten(label + ': ' + value, 200));
   if (p.aliases && p.aliases.length) facts.push('also: ' + p.aliases.join(', '));
-  if (p.authors && p.authors.length) facts.push(shorten([].concat(p.authors).join(', '), 200));
   $('meta').textContent = facts.join(' · ');
   $('link').replaceChildren();
   if (/^https:\/\//.test(p.url || '')) {
-    const link = element('a', 'Open in PubMed');
+    const link = element('a', 'Open where it is from');
     link.href = p.url; link.target = '_blank'; link.rel = 'noopener';
     $('link').append(link);
   }

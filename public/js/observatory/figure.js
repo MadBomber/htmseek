@@ -1,5 +1,6 @@
 // The frame around a chart: its question, what it says, the table, and a menu.
-import { draw } from '../charts.js';
+import { draw, resolved } from '../charts.js';
+import { token } from '../tokens.js';
 import { h, toast } from '../ui.js';
 import { lighten } from './parts.js';
 
@@ -15,13 +16,13 @@ async function picture(chart, name, type) {
   } else {
     // Light ink needs its dark field; the SVG stays transparent
     const own = chart.view.background();
-    try { save(`${name}.png`, await chart.view.background('#070b13').toImageURL('png', 2)); } finally { chart.view.background(own); }
+    try { save(`${name}.png`, await chart.view.background(token('field')).toImageURL('png', 2)); } finally { chart.view.background(own); }
   }
 }
 
 function showSpec(name, spec) {
   // What it draws comes first, then the rows
-  const { datasets, data, ...rest } = spec, text = JSON.stringify({ ...rest, data, datasets }, null, 2);
+  const { datasets, data, ...rest } = resolved(spec), text = JSON.stringify({ ...rest, data, datasets }, null, 2);
   const dialog = h('dialog.spec', { 'aria-label': `Specification of ${name}`, onclose: () => dialog.remove() },
     h('header', h('h2', 'Vega specification'), h('button.btn', { onclick: () => navigator.clipboard.writeText(text).then(() => toast('Copied.'), () => toast('The browser did not allow copying.', true)) }, 'Copy'),
       h('button.btn', { onclick: () => dialog.close() }, 'Close')), h('pre.mono', { tabIndex: 0 }, text));

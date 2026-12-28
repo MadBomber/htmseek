@@ -4,6 +4,8 @@ require_relative "../../support/recorded_test"
 # What everybody may read: the overview, the palette, the graph, the drawer,
 # the charts, and the knowledge views
 class ViewsRecordedTest < RecordedTest
+  include MovedAnswers
+
   # Every view
   recorded "htmseek/status", "/api/status"
   recorded "htmseek/names", "/api/names"
@@ -20,7 +22,7 @@ class ViewsRecordedTest < RecordedTest
     assert_equal [ 200, "text/html" ], [ response.status, response.media_type ]
     inside = response.body[%r{<script[^>]*type="application/json"[^>]*>(.*?)</script>}m, 1]
     graph  = JSON.parse(inside)
-    assert_equal JSON.parse(JSON.generate({ **data.graph, database: HTM.config.actual_database_name })), graph
+    assert_equal JSON.parse(JSON.generate({ **data.graph, title: collection.name, database: HTM.config.actual_database_name })), graph
   end
 
   # The drawer
@@ -43,12 +45,19 @@ class ViewsRecordedTest < RecordedTest
   # The charts: from, to, topic and type, one by one and together
   { "all" => "", "from" => "?from=2015", "to" => "?to=2012", "topic" => "?topic=1", "type" => "?type=chemical", "together" => "?from=2010&to=2022&topic=0&type=disease",
     "one-article" => "?from=1998&to=1998", "no-article" => "?from=1950&to=1951", "nonsense" => "?from=x&to=&topic=99&type=nothing" }.each do |name, query|
-    recorded "observatory/charts-#{name}", "/api/observatory/charts#{query}"
+    test "the answer is as recorded: observatory/charts-#{name}" do
+      moved = moved_charts(query)
+      get "/api/observatory/charts#{query}"
+      assert_recorded("observatory/charts-#{name}") { with_moved_charts(it, moved) }
+    end
     test "the answer is as recorded: observatory/meaning-#{name}" do
       get "/api/observatory/meaning#{query}"
       assert_recorded("observatory/meaning-#{name}") { without_places(it) }
     end
   end
+
+  recorded "observatory/facet", "/api/observatory/facets/journal?from=2015&limit=5"
+  recorded "observatory/facet-none", "/api/observatory/facets/nothing"
 
   test "the map of meanings has its articles on the page, near those that mean the same" do
     first, second = Array.new(2) do

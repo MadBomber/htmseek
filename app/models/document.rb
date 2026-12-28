@@ -36,23 +36,28 @@ class Document < HtmseekRecord
     # @return [Document]
     def receive(source, key, given)
       scope = source.id if source.plugin.about.key_scope == :source
-      create(collection_id: source.collection_id, kind: source.kind, scope_source_id: scope, key:, **described(given))
+      kind  = source.kind
+      create(collection_id: source.collection_id, kind:, scope_source_id: scope, key:, **described(given, kind))
         .tap { Version.receive(it, given.text) }
     end
 
     # @param given [Htmseek::Document]
+    # @param kind [String] of its source
     # @return [Hash] title:, address: and date: as in its row, and own: its "facets" and "details" as they are read from there
-    def plain(given)
-      about = described(given)
+    def plain(given, kind)
+      about = described(given, kind)
       own   = JSON.parse(JSON.generate(about.slice(:facets, :details)))
       { **about.except(:facets, :details), own: }
     end
 
+    # A facet that is not of its type is left out, which is noted among the details
+    #
     # @param given [Htmseek::Document]
+    # @param kind [String] of its source
     # @return [Hash] all of it but the text
-    def described(given)
-      facets = given.facets.transform_values { Htmseek::Facet.stored(it) }
-      more   = { people: given.people, terms: given.terms, links: given.links }.transform_values { |list| list.map(&:to_h) }
+    def described(given, kind)
+      facets, notes = Htmseek::Described.new.received(kind, given.facets)
+      more = { people: given.people, terms: given.terms, links: given.links }.transform_values { |list| list.map(&:to_h) }.merge(facet_notes: notes)
       { title: given.title, address: given.address, date: given.date, facets:, details: { **given.details, **more.reject { |_, list| list.empty? } } }
     end
   end
@@ -61,7 +66,7 @@ class Document < HtmseekRecord
   def node_id = node_ids.first
 
   # @return [Integer, nil] what the views know it by, once it is in the memory
-  def shown_as = (node_id if imported?)
+  def shown_as = (id if imported? && !forgotten?)
 
   # @return [Array<Integer>] the memories of its current text, in order
   def node_ids
@@ -76,6 +81,9 @@ class Document < HtmseekRecord
 
   # @return [String] where it can be read; "#" for what is no web address: it is whatever the source said
   def web_address = address.to_s.match?(%r{\Ahttps?://}) ? address : "#"
+
+  # @return [Array<String>] what its source said and was left out
+  def facet_notes = details.to_h["facet_notes"].to_a
 
   def validate
     super

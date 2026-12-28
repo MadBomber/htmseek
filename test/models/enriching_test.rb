@@ -27,7 +27,7 @@ class EnrichingTest < ActiveSupport::TestCase
     HTM.db[:vocabulary_terms].insert(vocabulary: "beds", external_id: "B1", label: "North bed", path: "beds:north-bed", names: Sequel.pg_array([ "north bed" ], :text))
   end
 
-  def tags_of(document) = HTM.db[:tags].where(id: HTM.db[:node_tags].where(node_id: document.shown_as, deleted_at: nil).select(:tag_id)).select_map(:name)
+  def tags_of(document) = HTM.db[:tags].where(id: HTM.db[:node_tags].where(node_id: document.node_id, deleted_at: nil).select(:tag_id)).select_map(:name)
 
   test "it runs in a garden only" do
     other = make_collection("Books", domain: "general")
@@ -152,6 +152,13 @@ class EnrichingTest < ActiveSupport::TestCase
   end
 
   Gift = Htmseek::Enriching::Gift
+
+  test "a facet that an enricher gives and that is not of its type is left out, and told" do
+    given, notes = Gift.typed(Htmseek::Enrichment.new(facets: { "year" => "soon", "room" => 5 }, details: { "x" => 1 }), "shelf")
+
+    assert_equal [ { "room" => "5" }, { "x" => 1 } ], [ given.facets, given.details ]
+    assert_equal [ "Year was left out: \"soon\" is no number." ], notes
+  end
 
   test "what an enricher gives is added to what the source brought" do
     own  = { "facets" => { "a" => 1 }, "details" => { "people" => [ { "name" => "Ann", "places" => [] } ], "x" => 1 } }

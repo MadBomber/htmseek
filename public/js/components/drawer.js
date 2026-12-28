@@ -16,6 +16,9 @@ let trail = [], at = -1;   // where the drawer has been: { kind, id, scroll }
 let asked = null;          // stops the request a later selection replaces
 let opener = null;         // what had the keyboard before the drawer opened
 let watcher = null;
+let leave = null;          // takes away what plugins added to the thing that is shown
+
+const left = () => { leave?.(); leave = null; };
 
 const same = (a, b) => a && b && a.kind === b.kind && a.id === b.id;
 const arrow = d => s('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' }, s('path', { d }));
@@ -42,6 +45,7 @@ on('selection', now => {
   if (now) return;
   asked?.abort();
   watcher?.disconnect();
+  left();
   trail = []; at = -1;
   if (opener?.isConnected) opener.focus({ preventScroll: true });
   opener = null;
@@ -68,6 +72,7 @@ export async function show(element, { kind, id }) {
     fill(element, kind, it, take);
   } catch (error) {
     if (error.name === 'AbortError' || mine !== asked) return;
+    left();
     element.replaceChildren(frame(element, kind, {}), h('div.drawer-body', h('div.empty', { role: 'alert' }, h('p', error.message),
       h('button.btn', { onclick: () => { element.replaceChildren(); show(element, { kind, id }); } }, 'Try again'))));
   } finally {
@@ -77,7 +82,9 @@ export async function show(element, { kind, id }) {
 }
 
 function fill(element, kind, it, take) {
+  left();
   const made = MADE[kind](it);
+  leave = made.leave ?? null;
   const heading = h('h2', { tabIndex: -1 }, made.name || it.name);
   const body = h('div.drawer-body', h('div.lead', heading, made.before), h('div.actions', made.actions), made.parts);
   const top = frame(element, kind, { name: it.name, note: made.kindNote, color: made.color });

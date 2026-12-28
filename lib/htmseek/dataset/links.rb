@@ -2,10 +2,13 @@
 
 module Htmseek
   class Dataset
-    # Which memory belongs to which article, and what each names and is tagged
+    # Which memory belongs to which articles, and what each names and is tagged
     # with. What a proposition has, its article has too.
+    #
+    # A memory belongs to several articles when they have the same text, or a
+    # piece in common. What was read from it is then from all of them.
     class Links
-      # @return [Hash{Integer => Integer}] article of each article and proposition
+      # @return [Hash{Integer => Array<Integer>}] articles of each piece and proposition
       attr_reader :owners
 
       # @param pairs [Array<Array>] key and value
@@ -15,7 +18,7 @@ module Htmseek
       # @param rows [Hash{Symbol => Array<Hash>}] see Graph.rows
       # @param merged [Hash] see Graph.merges
       def initialize(rows, merged)
-        @owners   = owners_of(rows)
+        @owners   = read_owners(rows)
         @mentions = rows[:mentions].map { [ it[:node_id], Graph.survivor(it[:entity_id], merged) ] }.uniq
         @taggings = rows[:taggings].map { it.values_at(:node_id, :tag_id) }
       end
@@ -25,6 +28,10 @@ module Htmseek
 
       # @return [Hash{Integer => Array<Integer>}] entities of each article
       def entities_of_articles = self.class.grouped(owned(@mentions))
+
+      # @param propositions [Array<Integer>]
+      # @return [Hash{Integer => Array<Integer>}] those of each article
+      def facts_of_articles(propositions) = self.class.grouped(propositions.flat_map { owners_of(it).product([ it ]) })
 
       # @return [Hash{Integer => Array<Integer>}] tags of each article
       def tags_of_articles = self.class.grouped(owned(@taggings))
@@ -37,24 +44,23 @@ module Htmseek
 
       # @param nodes [Array<Integer>] memories
       # @return [Array<Integer>] their articles
-      def articles_of(nodes) = nodes.filter_map { @owners[it] }.uniq
+      def articles_of(nodes) = nodes.flat_map { @owners.fetch(it, []) }.uniq
+
+      # @param node_id [Integer] a proposition's
+      # @return [Array<Integer>] the articles that have it
+      def owners_of(node_id) = @owners.fetch(node_id, [])
 
       private
 
       # @return [Array<Array>] the pairs with the article in place of the memory
-      def owned(pairs)
-        pairs.filter_map do |node, value|
-          article = @owners[node]
-          [ article, value ] if article
-        end
-      end
+      def owned(pairs) = pairs.flat_map { |node, value| owners_of(node).product([ value ]) }
 
-      def owners_of(rows)
-        own = rows[:memories].select { Origin.pubmed?(it) }.map { it[:id] }.to_h { [ it, it ] }
-        rows[:links].map { it.values_at(:from_node_id, :to_node_id) }.each do |from, to|
-          own[from] ||= to if own[to] == to
+      # Of several pieces that a proposition was taken from, the first one counts
+      def read_owners(rows)
+        pieces = self.class.grouped(rows[:pieces].map { it.values_at(:node_id, :document_id) })
+        rows[:links].map { it.values_at(:from_node_id, :to_node_id) }.each_with_object(pieces.dup) do |(from, to), own|
+          own[from] ||= pieces[to] if pieces.key?(to)
         end
-        own
       end
     end
   end

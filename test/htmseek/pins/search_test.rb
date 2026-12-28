@@ -87,19 +87,19 @@ class SearchPinTest < Minitest::Test
     search.present(rows)
   end
 
-  def world = @world ||= PinWorld.dataset(articles: [ 1 ], propositions: [ 11 ], links: { 11 => 1 })
+  def world = @world ||= PinWorld.dataset(articles: [ 1 ], propositions: [ 11, 12, 13 ], links: { 11 => 1, 12 => 1, 13 => 1 })
 
   def test_everything_a_row_becomes
     row = { "id" => 11, "match_type" => "both", "relevance" => "7.126", "rerank_factor" => 1.05, "collapsed" => [ { "id" => 12 }, { "id" => 13 } ],
             "explain" => { "searches" => { "vector" => { "rank" => 2, "score" => "0.123456", "rrf_term" => 0.0161290 } }, "rrf_score" => 0.032 } }
 
-    assert_equal [ { id: 11, kind: "proposition", text: "Fact 11.", article_id: 1, title: "Article 1", year: 2020, journal: "Blood", match: "both",
-                    searches: { "vector" => { rank: 2, score: 0.1235, points: 16.13 } }, points: 32.0, relevance: 7.13, adjusted: 5.0, stands_for: [ 12, 13 ] } ],
+    assert_equal [ { id: 11, kind: "proposition", text: "Fact 11.", article_id: 1, title: "Article 1", year: 2020, venue: "Blood", match: "both",
+                    searches: { "vector" => { rank: 2, score: 0.1235, points: 16.13 } }, points: 32.0, relevance: 7.13, adjusted: 5.0, stands_for: [ 12, 13 ].map { { kind: "proposition", id: it } } } ],
                  present(row)
   end
 
   def test_an_article_with_nothing_said_about_it
-    assert_equal [ { id: 1, kind: "article", text: "Article 1", article_id: 1, title: "Article 1", year: 2020, journal: "Blood", match: nil, searches: {},
+    assert_equal [ { id: 1, kind: "article", text: "Article 1", article_id: 1, title: "Article 1", year: 2020, venue: "Blood", match: nil, searches: {},
                     points: nil, relevance: nil, adjusted: nil, stands_for: [] } ], present({ "id" => 1 })
   end
 
@@ -110,8 +110,8 @@ class SearchPinTest < Minitest::Test
   end
 
   def test_rows_of_no_article_are_left_out_before_the_limit
-    rows = [ { "id" => 999 } ] + ([ { "id" => 1 } ] * 4)
+    rows = [ { "id" => 999 } ] + [ 11, 1, 1, 12, 13 ].map { { "id" => it } }
 
-    assert_equal [ 1, 1, 1 ], present(*rows, limit: 3).map { it[:id] }
+    assert_equal [ 11, 1, 12 ], present(*rows, limit: 3).map { it[:id] }
   end
 end

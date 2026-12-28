@@ -3,7 +3,7 @@
 require "json"
 require_relative "clusters"
 require_relative "graph/rows"
-require_relative "origin"
+require_relative "described"
 
 module Htmseek
   # Turns the rows of an HTM database into a graph, and the graph into a page
@@ -13,8 +13,6 @@ module Htmseek
 
     # Layer of a node_relationships row, by its origin
     RELATIONSHIP_LAYERS = { "embedding_similarity" => :similar, "entity_cooccurrence" => :shared }.freeze
-
-    ARTICLE_FIELDS = %w[url doi pmid pmcid journal authors].freeze
 
     module_function
 
@@ -27,7 +25,7 @@ module Htmseek
     #   lines, which are in descending order of weight
     def build(rows)
       points  = points(rows)
-      index   = points.each_with_index.to_h { |point, position| [ point[:key], position ] }
+      index   = index(points, rows[:pieces])
       similar = related(rows, :similar, index)
 
       {
@@ -37,7 +35,20 @@ module Htmseek
       }
     end
 
-    # @param index [Hash] point key => position
+    # Where each thing is drawn. A memory that holds a text is drawn as its
+    # document, and as several when they say the same.
+    #
+    # @param pieces [Array<Hash>] node_id: and document_id:
+    # @return [Hash{Array => Array<Integer>}] point key => positions
+    def index(points, pieces)
+      places = points.each_with_index.to_h { |point, position| [ point[:key], [ position ] ] }
+      held   = pieces.group_by { it[:node_id] }.to_h do |node_id, same|
+        [ [ :memory, node_id ], same.flat_map { places.fetch([ :article, it[:document_id] ], []) }.uniq ]
+      end
+      places.merge(held)
+    end
+
+    # @param index [Hash] see .index
     # @param similar [Array<Array>] see .strongest
     # @return [Hash{Symbol => Array<Integer>}] positions, two a line
     def layers(rows, index, similar)
@@ -72,12 +83,16 @@ module Htmseek
     #
     # @return [Array<Hash>] key:, kind:, label: and what the kind has besides
     def points(rows)
-      articles, others = rows[:memories].partition { Origin.pubmed?(it) }
-
       [
-        *others.map { proposition_point(it) }, *rows[:tags].map { tag_point(it) }, *entity_points(rows),
-        *articles.map { article_point(it) }, *rows[:robots].map { robot_point(it) }
+        *rows[:memories].map { proposition_point(it) }, *rows[:tags].map { tag_point(it) }, *entity_points(rows),
+        *article_points(rows), *rows[:robots].map { robot_point(it) }
       ]
+    end
+
+    # One for each document
+    def article_points(rows)
+      described = Described.new
+      Described.rows(rows).map { |id, row| article_point(id, row, described.said(row.kind, described.facets(row))) }
     end
 
     # One for each entity that was not merged into another
@@ -88,18 +103,14 @@ module Htmseek
 
     def proposition_point(row) = { key: [ :memory, row[:id] ], kind: "proposition", label: row[:content] }
     def robot_point(row)       = { key: [ :robot, row[:id] ], kind: "robot", label: row[:name].to_s }
-    def tag_point(row)         = { key: [ :tag, row[:id] ], kind: "tag", label: row[:name], mesh: !row[:vocabulary_term_id].nil? }
+    def tag_point(row)         = { key: [ :tag, row[:id] ], kind: "tag", label: row[:name], vocabulary: row[:vocabulary] }
 
-    def article_point(row)
-      content  = row[:content]
-      metadata = row[:metadata].to_h
-      title    = metadata["title"]
-      {
-        key: [ :memory, row[:id] ], kind: "article",
-        label: title || content.lines.first.to_s.strip, text: content.sub(title.to_s, "").strip,
-        date: row[:occurred_at]&.strftime("%Y-%m-%d"),
-        **metadata.slice(*ARTICLE_FIELDS).transform_keys(&:to_sym)
-      }
+    # @param id [Integer] the document's
+    # @param row [Described::Row]
+    # @param said [Array<Hash>] its facets, see Described#said
+    def article_point(id, row, said)
+      { key: [ :article, id ], kind: "article", label: row.title, text: row.body, date: row.date&.iso8601, url: row.address,
+        facts: said.map { |facet| [ facet[:label], facet[:values].map { it[:text] }.join(", ") ] } }
     end
 
     def entity_point(row, aliases)
@@ -122,11 +133,16 @@ module Htmseek
     end
 
     # @param pairs [Array<Array>] two point keys each
-    # @param index [Hash] point key => position
+    # @param index [Hash] see .index
     # @return [Array<Integer>] positions, two a line, without repeated lines and
     #   lines to a point that is not there
-    def lines(pairs, index)
-      pairs.map { |pair| index.values_at(*pair) }.select(&:all?).uniq.flatten
+    def lines(pairs, index) = pairs.flat_map { joined(it, index) }.uniq.flatten
+
+    # @param pair [Array] two point keys
+    # @return [Array<Array(Integer, Integer)>] the points they are, each with each, none with itself
+    def joined(pair, index)
+      from, to = pair.map { index.fetch(it, []) }
+      from.product(to).reject { |one, other| one == other }
     end
 
     # A relationship is stored once in each direction; it is one line here
@@ -134,10 +150,12 @@ module Htmseek
     # @param relationships [Array<Hash>]
     # @return [Array<Array>] [[position, position], weight], strongest first
     def strongest(relationships, index)
-      relationships.group_by { it.values_at(:source_id, :target_id).minmax }
-                   .map { |ids, group| [ index.values_at(*[ :memory ].product(ids)), group.map { it[:weight] }.max ] }
-                   .select { |pair, _weight| pair.all? }
-                   .sort_by { |pair, weight| [ -weight, pair ] }
+      related = relationships.flat_map do |row|
+        ends = row.values_at(:source_id, :target_id).minmax
+        joined([ :memory ].product(ends), index).product([ row[:weight] ])
+      end
+      related.group_by { |pair, _weight| pair.minmax }.values.map { |same| [ same.first.first, same.map(&:last).max ] }
+             .sort_by { |pair, weight| [ -weight, pair ] }
     end
 
     # @param graph [Hash] see .build

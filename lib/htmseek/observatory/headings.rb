@@ -2,7 +2,7 @@
 
 module Htmseek
   class Observatory
-    # The tree of MeSH headings. An article with two headings of a branch counts
+    # The tree of the headings: the tags that are terms of a vocabulary. An article with two headings of a branch counts
     # once in the branch, so what is below a heading may add up to more than it.
     module Headings
       ROOT = "all"

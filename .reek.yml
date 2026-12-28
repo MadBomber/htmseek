@@ -124,6 +124,11 @@ detectors:
       # A page and a row are Hashes, which have no methods of their own
       - "Htmseek::Crew::Office#let_go"
       - "Htmseek::Health::Notes#note"
+      # Step 2.4. An answer is made of the record it is about, and a check is about what it is given
+      - "Api::DocumentsController#changed"
+      - "Htmseek::Reader::History#brief"
+      - "Htmseek::Reader::History#state"
+      - "Htmseek::Authors::SearchesController#checked"
       # ── step 2.3: reading and enriching ──
       # The store does with a document what it is told to: it only sees to the lock and the order
       - "Htmseek::Memory::Revising#revise"

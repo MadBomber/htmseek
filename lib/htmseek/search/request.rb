@@ -25,7 +25,7 @@ module Htmseek
           text  = tidy(given)
           query = text["q"].to_s
           check!(text, query)
-          new(query:, scope: SCOPES.find { it == text["scope"] } || SCOPES.first, limit: limit(text["limit"] || 10),
+          new(query:, scope: SCOPES.find { it == text["scope"] } || SCOPES.first, limit: limit(text["limit"] || Settings.get("core", "search_results")),
               prefer: text["branch_mode"] == "prefer", rerank: RERANK[text["rerank"]], **FILTERS.to_h { [ it.to_sym, text[it] ] })
         end
 
@@ -49,7 +49,7 @@ module Htmseek
       # @return [Hash] options for HTM#recall, without those that say nothing
       def options(strategy, data)
         {
-          strategy:, limit: narrow? ? WIDE : limit, timeframe: timeframe == "auto" ? :auto : timeframe, now:,
+          strategy:, limit: narrow? || data.pieces? ? WIDE : limit, timeframe: timeframe == "auto" ? :auto : timeframe, now:,
           entity: entity && (Search.entity_named(entity, data)&.id || entity), entity_type:, min_confidence:,
           **scoped, **preferring, rerank: (rerank if strategy == :hybrid && !preferring?)
         }.compact
@@ -59,12 +59,17 @@ module Htmseek
       def narrow? = !branch.nil? && !prefer
       def preferring? = !branch.nil? && prefer
 
+      # @param kind [String] what a memory that was found is
+      # @return [Boolean]
+      def wanted?(kind) = scope != "articles" || kind == "article"
+
       private
 
-      # Articles say where they are from; propositions are the only memories HTM extracted
+      # HTM extracted the propositions, and nobody but a source states anything here.
+      # What else may be stated is left out of the answers, see #wanted?
       def scoped
         case scope
-        when "articles"     then { metadata: Origin::PUBMED, status: }
+        when "articles"     then { status: status || "asserted" }
         when "propositions" then { status: "extracted" }
         else { status: }
         end

@@ -32,8 +32,15 @@ class HtmseekExportTest < Minitest::Test
     assert_empty Htmseek::Export.runs([])
   end
 
+  def test_the_page_brings_the_colours_of_a_theme
+    page = Htmseek::Export.page(graph, title: "Sleep", database: "somewhere")
+
+    assert_includes page, Htmseek::Core::DARK.css
+    refute_includes page, Htmseek::Export::COLOURS
+  end
+
   def test_the_page_has_the_data_and_the_name_of_the_database
-    page = Htmseek::Export.page(graph, database: "somewhere", template: "<script>#{Htmseek::Graph::PLACEHOLDER}</script>")
+    page = Htmseek::Export.page(graph, title: "Sleep", database: "somewhere", template: "<script>#{Htmseek::Graph::PLACEHOLDER}</script>")
 
     assert_equal "somewhere", JSON.parse(page[%r{<script>(.*)</script>}, 1])["database"]
     refute graph.key?(:database), "the kept graph is not changed"
@@ -54,7 +61,7 @@ class HtmseekExportTest < Minitest::Test
     get at("/export/graph.html")
 
     assert_predicate last_response, :ok?
-    assert_match(/\Aattachment; filename="pubmed_graph.html"/, last_response["content-disposition"])
+    assert_match(/\Aattachment; filename="down-syndrome-research-graph.html"/, last_response["content-disposition"])
     refute_includes last_response.body, Htmseek::Graph::PLACEHOLDER
   end
 

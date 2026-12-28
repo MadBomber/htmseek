@@ -70,15 +70,15 @@ class ObservatoryPinTest < Minitest::Test
     agree  = topics[0] == topics[1] ? 1.0 : 0.0
 
     assert_equal(
-      { points: [ { article: 1, title: "Article 1", year: 2020, journal: "Blood", topic: topics[0], x: 0.0, y: 1.0 },
-                 { article: 2, title: "Article 2", year: 2020, journal: "Blood", topic: topics[1], x: 1.0, y: 0.0 } ],
+      { points: [ { article: 1, title: "Article 1", year: 2020, venue: "Blood", topic: topics[0], x: 0.0, y: 1.0 },
+                 { article: 2, title: "Article 2", year: 2020, venue: "Blood", topic: topics[1], x: 1.0, y: 0.0 } ],
         without: 1, faithful: 0.67, agree: },
       charts.map(field)
     )
   end
 
   def test_the_nearest_is_looked_for_among_all_articles_of_the_dataset_not_only_the_slice
-    data = PinWorld.dataset(articles: [ 1, 2 ].map { HtmseekTestRows.article(it, "Article #{it}", occurred_at: Time.new(2018 + it, 1, 1)) })
+    data = PinWorld.dataset(articles: [ 1, 2 ].map { HtmseekTestRows.article(it, "Article #{it}", date: Date.new(2018 + it, 1, 1)) })
     map  = Htmseek::Observatory.new(data, from: 2020).map(FakeField.new(spots: { 2 => [ 0.5, 0.5 ] }, near: { 2 => 1 }, faithful: 1.0))
 
     assert_equal [ 2 ], map[:points].map { it[:article] }

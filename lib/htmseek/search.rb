@@ -16,7 +16,8 @@ module Htmseek
 
     # The quick ones first: hybrid search has a model read the question for tags
     STRATEGIES = %i[fulltext vector hybrid].freeze
-    # recall has no filter for tags. To keep one branch, this many are asked for and the others left out.
+    # recall has no filter for tags, and finds each piece of a text. To keep one
+    # branch, or one piece of each, this many are asked for and the others left out.
     WIDE       = 100
     # Who asks. Hybrid search has an instance of its own, so that one still waiting for the tag model
     # does not hold up the quick searches of the next question.
@@ -43,14 +44,13 @@ module Htmseek
     # What will be asked, before it is
     #
     # @return [Hash] searched: the question without its time phrase; from:, to: the time HTM read;
-    #   by_name: articles by an author, or from an institution, of that name
     def plan
       timeframe, searched = build(:fulltext).search_scope
       spans = [ timeframe ].flatten.compact
       query = @request.query
       {
         query:, searched:, from: spans.map(&:begin).compact.min&.iso8601, to: spans.map(&:end).compact.max&.iso8601,
-        limit: @request.limit, relevance: @request.preferring?, narrowed: @request.narrow?, unknown_entity:, by_name: @data.authors.count(query), call: call_text
+        limit: @request.limit, relevance: @request.preferring?, narrowed: @request.narrow?, unknown_entity:, call: call_text
       }
     end
 
@@ -73,7 +73,8 @@ module Htmseek
     # @return [Array<Hash>]
     def present(rows)
       rows = rows.select { in_branch?(it["id"]) } if @request.narrow?
-      rows.filter_map { Row.new(it, @data).brief }.first(@request.limit)
+      found = rows.flat_map { Row.of(it, @data) }.uniq(&:thing)
+      found.select { @request.wanted?(it.thing.first) }.first(@request.limit).map(&:brief)
     end
 
     class << self

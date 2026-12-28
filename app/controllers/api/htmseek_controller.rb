@@ -11,7 +11,7 @@ class Api::HtmseekController < Api::BaseController
     tags = data.tags
     json(database: HTM.config.actual_database_name, read_at: data.read_at.iso8601, articles: data.articles.size,
          propositions: data.propositions.size, entities: data.entities.size, tags: tags.size,
-         mesh_tags: tags.count(&:mesh), topics: data.topics.map(&:to_h))
+         vocabulary_tags: tags.count(&:vocabulary), topics: data.topics.map(&:to_h))
   end
 
   # Reads the database again, after something else changed it
@@ -32,7 +32,7 @@ class Api::HtmseekController < Api::BaseController
     end
 
     def articles
-      data.articles.map { { kind: "article", id: it.id, name: it.title, weight: 1, note: [ it.year, it.journal ].compact.join(", "), also: [ it.pmid, *it.authors ].compact } }
+      data.articles.map { { kind: "article", id: it.id, name: it.title, weight: 1, note: [ it.year, it.venue ].compact.join(", "), also: [ it.key, *it.authors ] } }
     end
 
     def entities
@@ -40,6 +40,7 @@ class Api::HtmseekController < Api::BaseController
     end
 
     def tags
-      data.tags.map { { kind: "tag", id: it.id, name: it.label, weight: it.article_ids.size, note: it.mesh ? "MeSH" : "tag", also: [ it.name ] } }
+      titles = Htmseek.registry.vocabularies.to_h { it.to_h.values_at(:name, :title) }
+      data.tags.map { { kind: "tag", id: it.id, name: it.label, weight: it.article_ids.size, note: titles.fetch(it.vocabulary, "tag"), also: [ it.name ] } }
     end
 end

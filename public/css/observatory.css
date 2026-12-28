@@ -41,7 +41,7 @@
 .view-observatory .extra:not(:empty) { margin-bottom: var(--s4); }
 /* two charts side by side: titles, words, plots and notes each on one line */
 .view-observatory .pair-of { display: grid; grid-template: repeat(3, auto) / repeat(2, minmax(0, 1fr)); gap: 0 var(--s7); }
-.view-observatory .pair-of > section { display: grid; grid-template-rows: subgrid; grid-row: span 3; }
+.view-observatory .pair-of > section { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; grid-template-rows: subgrid; grid-row: span 3; }
 .view-observatory .pair-of > section > header { align-content: start; }
 .view-observatory .pair-of .extra { display: none; }
 .view-observatory .pair-of:last-child { min-height: calc(100dvh - var(--bar) - 76px); align-content: start; }

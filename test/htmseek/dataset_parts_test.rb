@@ -14,7 +14,7 @@ class HtmseekDatasetPartsTest < Minitest::Test
   def test_a_proposition_belongs_to_its_article_and_only_to_an_article
     more = rows[:links] + [ { from_node_id: 30, to_node_id: 11 }, { from_node_id: 11, to_node_id: 2 } ]
 
-    assert_equal({ 1 => 1, 2 => 2, 11 => 1, 12 => 1, 21 => 2 }, links(rows(links: more)).owners)
+    assert_equal({ 1 => [ 1 ], 2 => [ 2 ], 11 => [ 1 ], 12 => [ 1 ], 21 => [ 2 ] }, links(rows(links: more)).owners)
   end
 
   def test_what_each_memory_and_article_names
@@ -37,14 +37,13 @@ class HtmseekDatasetPartsTest < Minitest::Test
   end
 
   # ── records ──
-  def test_identifiers_an_article_lacks_are_nil
-    assert_equal({ pmid: "5", doi: nil, pmcid: nil, url: "u" }, Indexing.identifiers({ "url" => "u", "pmid" => "5", "journal" => "J" }))
-  end
-
   def test_the_fields_in_an_articles_own_row
-    text = Indexing.text({ id: 3, content: "Knee\n\nAbstract.", occurred_at: nil, metadata: { "title" => "Knee" } })
+    row  = Htmseek::Described::Row.new(kind: "pubmed", key: "5", title: "Knee", text: "Knee\n\nAbstract.", facets: { "journal" => "J" }, details: { "people" => [ { "name" => "Ann" } ] })
+    text = Indexing.text(row, Htmseek::Described.new)
 
-    assert_equal [ 3, "Knee", "Abstract.", nil, [], {} ], text.values_at(:id, :title, :abstract, :date, :authors, :affiliations)
+    assert_equal [ "pubmed", "5", "Knee", "Abstract.", nil, "J" ], text.values_at(:kind, :key, :title, :abstract, :date, :venue)
+    assert_equal({ "journal" => "J", "authors" => [ "Ann" ] }, text[:facets].slice("journal", "authors"))
+    assert_equal [ Htmseek::Person.new(name: "Ann") ], text[:people]
   end
 
   def test_other_names_go_to_the_entity_that_was_merged_into

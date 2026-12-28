@@ -6,7 +6,6 @@ title: HTMseek
 group: Core
 keys:
   offer_forget:
-    wired: false
     type: boolean
     default: true
     help: Whether a person who has signed in is offered to forget the document on display.
@@ -18,14 +17,12 @@ keys:
     max: 500
     help: Most documents a graph is drawn for. Above it, one is asked to narrow the search.
   search_results:
-    wired: false
     type: integer
     default: 10
     min: 3
     max: 30
     help: Results a search shows in each list unless the page asks for another number.
   visitor_searches:
-    wired: false
     type: integer
     default: 20
     min: 0

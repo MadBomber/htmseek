@@ -27,7 +27,7 @@ export function list(items, make, { first = 6, className = 'plain', what = '' } 
 }
 
 export const articleList = (articles, first = 6) => list(articles, article =>
-  [thing('article', article.id, article.name), h('small', [article.journal, article.year].filter(Boolean).join(', '))], { first, className: 'things', what: 'articles' });
+  [thing('article', article.id, article.name), h('small', [article.venue, article.year].filter(Boolean).join(', '))], { first, className: 'things', what: 'articles' });
 
 /** Text whose entity names the server found: [[text], [text, entity id], …].
  *  live makes the names buttons; inside a button they are only coloured. */
@@ -61,7 +61,7 @@ export function paragraphs(pieces, types) {
 }
 
 /** Articles over the years, one bar a year. The line below says what the pointer is on. */
-export function years(pairs, color = 'var(--article)') {
+export function years(pairs, color = 'var(--document)') {
   const total = pairs.reduce((sum, [, n]) => sum + n, 0);
   if (!total) return null;
   const most = Math.max(...pairs.map(([, n]) => n)), W = 372, H = 44, step = W / pairs.length;

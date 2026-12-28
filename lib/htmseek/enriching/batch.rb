@@ -78,21 +78,22 @@ module Htmseek
       # What is wrong with one answer is a matter of that one
       def add(id, enrichment)
         document = @documents.find { it.id == id }
-        HTM.db.transaction(savepoint: true) { fill(document, enrichment) }
+        HTM.db.transaction(savepoint: true) { fill(document, *Gift.typed(enrichment, document.kind)) }
       rescue Sequel::NoExistingObject
         nil # it was removed meanwhile
       rescue StandardError => e
         rows([ id ]).all.each { it.failed(e) }
       end
 
-      def fill(document, enrichment)
+      # @param notes [Array<String>] what was left out of what it gave
+      def fill(document, enrichment, notes)
         document.lock!
         id  = document.id
         row = rows([ id ]).first
         return if row.nil? || document.forgotten? || current_versions[id] != @versions[id]
 
         Memory::Annotation.new(document).call do
-          row.update(gave: { **row.gave, **Gift.plain(enrichment) }, state: "done", done_at: Time.now, attempts: 0, error: unknown(enrichment))
+          row.update(gave: { **row.gave, **Gift.plain(enrichment) }, state: "done", done_at: Time.now, attempts: 0, error: [ unknown(enrichment), *notes ].compact.join(" ").presence)
           document.fill
         end
       end

@@ -32,18 +32,11 @@ module Htmseek
       end
 
       # @param piece [Integer] its position
-      # @return [Hash] what HTM keeps beside the text: the facets, and what the core adds
+      # @return [Hash] what HTM keeps beside the text: every facet that has a value, and what the core
+      #   adds. By source is counted with source_ids.
       def metadata(piece)
-        { **legacy, **@document.facets, "document_id" => @document.id, "piece" => piece, "kind" => @document.kind, "source_ids" => @document.source_ids }
-      end
-
-      # What Dataset, the drawer and the searches read of an article until step
-      # 2.4 has them read the document
-      def legacy
-        people = @document.people
-        places = people.to_h { it.values_at("name", "places") }.reject { |_, own| own.blank? }
-        { "source" => @document.kind, "title" => @document.title, "url" => @document.address, "authors" => people.map { it["name"] },
-          "affiliations" => places.presence }.compact
+        row = described_row
+        { **Described.new.facets(row).except(*Described::UNSAID), "document_id" => @document.id, "piece" => piece, "kind" => row.kind, "source_ids" => row.source_ids }
       end
 
       # @return [Array<String>] the tags of the document's terms, of vocabularies that HTM has
@@ -56,6 +49,10 @@ module Htmseek
       def reader = "#{Htmseek.registry.source(@document.kind)&.about&.title || "Document"} Reader"
 
       private
+
+      def described_row
+        Described::Row.new(**@document.values.slice(:kind, :key, :title, :address, :date, :facets, :details), text: @version.text, source_ids: @document.source_ids)
+      end
 
       def put(htm, text, position)
         node = nil

@@ -91,7 +91,7 @@ module Htmseek
         # @return [Hash]
         def from_article(article, id, content)
           own, title, date = article.to_h.values_at(:id, :title, :date)
-          whole = own == id
+          whole = @dataset.proposition(id).nil?
           { kind: whole ? "article" : "proposition", id:, name: [ title, date&.year ].compact.join(", "), article_ids: [ own ],
             text: whole ? "#{title}\n\n#{content.delete_prefix(title).strip}" : content }
         end

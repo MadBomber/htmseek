@@ -239,7 +239,7 @@ class HtmseekCaretakersTest < Minitest::Test
 
   def test_an_article_that_changed_in_the_database_is_noticed_though_the_page_has_the_old_one
     with_world do
-      rows    = HtmseekTestRows.rows(memories: [ HtmseekTestRows.article(@memory[0], "Exercise", occurred_at: Time.now), HtmseekTestRows.article(@memory[1], "Balance", occurred_at: Time.now) ],
+      rows    = HtmseekTestRows.rows(documents: [ HtmseekTestRows.article(@memory[0], "Exercise", date: Date.current), HtmseekTestRows.article(@memory[1], "Balance", date: Date.current) ], memories: [],
                                    entities: [], aliases: [], tags: [], links: [], mentions: [], taggings: [], relationships: [], robot_nodes: [])
       dataset = Htmseek::Dataset.new(rows)
       queue   = HandmadeQueue.new("consolidator", pair)
@@ -357,6 +357,19 @@ class HtmseekCaretakersTest < Minitest::Test
 
         assert(look.call.none? { it.include?(@memory[0]) })
       end
+    end
+  end
+
+  # An import holds its instance for about a minute
+  def test_forgetting_the_recalls_waits_for_nobody
+    stand_in(Htmseek::Memory, :@instances, {}) do
+      begun, go_on = Queue.new, Queue.new
+      busy = HTM.stub(:new, Object.new) { Thread.new { Htmseek::Memory.with("Test busy", namespace: "elsewhere") { (begun << true) && go_on.pop } }.tap { begun.pop } }
+
+      Timeout.timeout(2) { Htmseek::Memory.forget_recalls }
+    ensure
+      go_on << true
+      busy.join
     end
   end
 

@@ -50,9 +50,9 @@ class HtmseekSearchTest < Minitest::Test
   end
 
   def test_scopes
-    assert_equal({ "source" => "pubmed" }, options(scope: "articles")[:metadata])
+    assert_equal [ "asserted", "inferred" ], [ {}, { status: "inferred" } ].map { options(scope: "articles", **it)[:status] }
     assert_equal "extracted", options(scope: "propositions", status: "asserted")[:status]
-    assert_nil options(scope: "nonsense")[:metadata]
+    assert_nil options(scope: "nonsense")[:status]
   end
 
   def test_an_entity_is_known_by_any_of_its_names
@@ -101,7 +101,7 @@ class HtmseekSearchTest < Minitest::Test
     assert_equal({ rank: 1, score: 1.5, points: 16.39 }, found[:searches]["fulltext"])
     assert_in_delta 32.02, found[:points]
     assert_in_delta(-2.4, found[:adjusted])
-    assert_equal [ 1 ], found[:stands_for]
+    assert_equal [ { kind: "article", id: 1 } ], found[:stands_for]
   end
 
   def test_a_memory_that_is_no_articles_is_left_out

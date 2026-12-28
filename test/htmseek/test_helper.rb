@@ -44,26 +44,32 @@ end
 module HtmseekTestRows
   module_function
 
-  def article(id, title, occurred_at: Time.new(2024, 3, id), **metadata)
-    { id:, content: "#{title}\n\nAbstract of #{title}.", occurred_at:,
-      metadata: { "source" => "pubmed", "title" => title, "pmid" => id.to_s, "journal" => "Blood", "authors" => [ "Ann Lee", "Bo Chen" ] }
-        .merge(metadata.transform_keys(&:to_s)) }
+  # A document, whose text is the memory with the same number unless there are other pieces
+  #
+  # @param facets [Hash] and authors:, where: { name => places }
+  def article(id, title, date: Date.new(2024, 3, id), authors: [ "Ann Lee", "Bo Chen" ], where: {}, text: "Abstract of #{title}.", **facets)
+    { id:, kind: "pubmed", key: id.to_s, title:, text:, address: nil, date:, facets: { "pmid" => id.to_s, "journal" => "Blood", **facets.transform_keys(&:to_s) },
+      details: { "people" => authors.map { { "name" => it, "places" => Array(where[it]) } } } }
   end
 
-  def proposition(id, text) = { id:, content: text, metadata: {}, occurred_at: nil }
+  # The memories of documents: one each, with the same number
+  def pieces(documents) = documents.map { { node_id: it[:id], document_id: it[:id], position: 0 } }
+
+  def proposition(id, text) = { id:, content: text }
 
   def rows(**changes)
+    documents = changes[:documents] || [ article(1, "Trisomy and leukemia"), article(2, "Trisomy and exercise", date: Date.new(2020, 1, 2)) ]
     {
-      memories: [ article(1, "Trisomy and leukemia"), article(2, "Trisomy and exercise", occurred_at: Time.new(2020, 1, 2)),
-                 proposition(11, "Cytarabine treats leukemia."), proposition(12, "GATA1 variants cause leukemia."),
+      documents:, pieces: pieces(documents), listings: [],
+      memories: [ proposition(11, "Cytarabine treats leukemia."), proposition(12, "GATA1 variants cause leukemia."),
                  proposition(21, "Exercise improves strength.") ],
       entities: [ { id: 1, name: "leukemia", entity_type: "disease", merged_into_id: nil },
                  { id: 2, name: "cytarabine", entity_type: "chemical", merged_into_id: nil },
                  { id: 3, name: "GATA1", entity_type: "gene", merged_into_id: nil },
                  { id: 4, name: "leukaemia", entity_type: "disease", merged_into_id: 1 } ],
       aliases: [ { entity_id: 1, alias: "blood cancer" } ],
-      tags: [ { id: 1, name: "diseases:neoplasms:leukemia", vocabulary_term_id: 9 }, { id: 2, name: "health:exercise", vocabulary_term_id: nil },
-             { id: 3, name: "diseases:down-syndrome", vocabulary_term_id: 8 } ],
+      tags: [ { id: 1, name: "diseases:neoplasms:leukemia", vocabulary: "mesh" }, { id: 2, name: "health:exercise", vocabulary: nil },
+             { id: 3, name: "diseases:down-syndrome", vocabulary: "mesh" } ],
       robots: [ { id: 1, name: "Reader" } ],
       links: [ { from_node_id: 11, to_node_id: 1 }, { from_node_id: 12, to_node_id: 1 }, { from_node_id: 21, to_node_id: 2 } ],
       mentions: [ { node_id: 1, entity_id: 1 }, { node_id: 11, entity_id: 2 }, { node_id: 11, entity_id: 4 }, { node_id: 12, entity_id: 3 },

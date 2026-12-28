@@ -1,6 +1,6 @@
 # Charts
 
-Eleven charts of the same articles. Choose something in one, and it is lit in all of them and in the other views.
+Up to eleven charts of the same articles. Choose something in one, and it is lit in all of them and in the other views.
 
 ![The map of meaning](../images/charts.webp)
 
@@ -15,10 +15,12 @@ At the top, choose years, a topic, or **Naming a** with a type of entity. All ch
 | Named together | What is studied together? |
 | MeSH headings | Under which headings are the articles filed? |
 | Rise and fall | What has come up, and what has faded? |
-| Teams | Who keeps coming back? |
-| Journals | Where is it published? |
+| Teams, from the plugin for authors | Who keeps coming back? |
+| Journals, in a collection that reads PubMed | Where is it published? |
 | Propositions drawn | Does a longer abstract give more propositions? |
 | Entities that recur | How many entities come up more than once? |
+
+The chart of headings is named after the vocabulary your collection uses, such as MeSH. A plugin can add charts of its own.
 
 Each chart has a sentence above it with what it shows at the moment, and one below on how it was made.
 

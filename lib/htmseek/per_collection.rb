@@ -30,16 +30,32 @@ module Htmseek
     def clear = @guard.synchronize { @kept.clear }
   end
 
-  # Things that are worked out once, each under a name
+  # Things that are worked out once, each under a name. Who asks for one that is
+  # being worked out waits; the others are not held up by it.
   class Once
+    # One of them, with a lock of its own
+    class Slot
+      def initialize
+        @guard = Monitor.new
+        @found = [] # the value, once there is one; it may be nil
+      end
+
+      def value
+        @guard.synchronize do
+          @found << yield if @found.empty?
+          @found.first
+        end
+      end
+    end
+
     def initialize
-      @kept  = {}
+      @slots = {}
       @guard = Monitor.new
     end
 
     # @param name [Symbol]
     # @yieldreturn [Object] what is given from now on
     # @return [Object]
-    def keep(name) = @guard.synchronize { @kept[name] ||= yield }
+    def keep(name, &) = @guard.synchronize { @slots[name] ||= Slot.new }.value(&)
   end
 end

@@ -110,7 +110,7 @@ module Htmseek
       end
 
       def headings = bars("headings", "MeSH headings", tally { headings_of(it) }, "#00a888")
-      def journals = bars("journals", "Journals", tally { [ it.journal ] })
+      def journals = bars("journals", "Journals", tally { [ it.venue ] })
       def topics   = bars("topics", "Topics", tally { [ topic_of(it) ] })
 
       private

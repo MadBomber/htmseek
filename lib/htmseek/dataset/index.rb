@@ -3,8 +3,8 @@
 module Htmseek
   class Dataset
     # Everything of a dataset by its id; topics in their order.
-    # merged: see Graph.merges
-    Index = Data.define(:rows, :merged, :propositions, :articles, :entities, :tags, :topics) do
+    # merged: see Graph.merges, owners: see Links
+    Index = Data.define(:rows, :merged, :owners, :propositions, :articles, :entities, :tags, :topics) do
       # @param rows [Hash{Symbol => Array<Hash>}] see Graph.rows
       # @param graph [Hash] with its clusters, see Clusters.build
       # @return [Index]
@@ -13,56 +13,58 @@ module Htmseek
         merged       = Graph.merges(rows[:entities])
         links        = Links.new(rows, merged)
         propositions = Indexing.propositions(memories, links)
-        articles     = Indexing.articles(memories, links, Indexing.topic_of_articles(graph), propositions)
+        articles     = Indexing.articles(rows, links, Indexing.topic_of_articles(graph), propositions)
 
-        new(rows:, merged:, propositions:, articles:, entities: Indexing.entities(rows, links, merged, propositions),
+        new(rows:, merged:, owners: links.owners, propositions:, articles:, entities: Indexing.entities(rows, links, merged, propositions),
             tags: Indexing.tags(rows[:tags], links), topics: Indexing.topics(graph[:clusters], articles))
       end
 
       # @param id [Integer] one merged into another entity gives that one
       # @return [Entity, nil]
       def entity(id) = entities[Graph.survivor(id.to_i, merged)]
+
+      # @param node_id [Integer]
+      # @return [Array<Article>]
+      def articles_of(node_id) = articles.values_at(*owners.fetch(node_id, [])).compact
     end
 
     # Makes the records of an Index out of the rows of the database
     module Indexing
-      # What an article may lack
-      IDENTIFIERS = { "pmid" => nil, "doi" => nil, "pmcid" => nil, "url" => nil }.freeze
-
       module_function
 
       # @return [Hash{Integer => Proposition}] those that belong to an article
       def propositions(memories, links)
         entities = links.entities_of_memories
-        memories.reject { Origin.pubmed?(it) }.each_with_object({}) do |row, found|
+        memories.each_with_object({}) do |row, found|
           id         = row[:id]
-          article_id = links.owners[id] or next
+          article_id = links.owners_of(id).first or next
           found[id]  = Proposition.new(id:, text: row[:content], article_id:, entity_ids: entities.fetch(id, []))
         end
       end
 
       # @param topics [Hash{Integer => Integer}] see .topic_of_articles
       # @return [Hash{Integer => Article}]
-      def articles(memories, links, topics, propositions)
+      def articles(rows, links, topics, propositions)
         entities, tags = links.entities_of_articles, links.tags_of_articles
-        facts = propositions.values.group_by(&:article_id)
-        memories.select { Origin.pubmed?(it) }.to_h do |row|
-          id = row[:id]
-          [ id, Article.new(**text(row), topic: topics.fetch(id, -1), entity_ids: entities.fetch(id, []), tag_ids: tags.fetch(id, []),
-                            proposition_ids: facts.fetch(id, []).map(&:id)) ]
+        facts, nodes   = links.facts_of_articles(propositions.keys), nodes_of_articles(rows[:pieces])
+        described      = Described.new
+        Described.rows(rows).to_h do |id, row|
+          [ id, Article.new(id:, **text(row, described), node_ids: nodes.fetch(id, []), topic: topics.fetch(id, -1), entity_ids: entities.fetch(id, []),
+                            tag_ids: tags.fetch(id, []), proposition_ids: facts.fetch(id, [])) ]
         end
       end
 
+      # @param row [Described::Row]
       # @return [Hash{Symbol => Object}] the fields of an article that are in its own row
-      def text(row)
-        meta  = row[:metadata].to_h
-        title = meta["title"].to_s
-        { id: row[:id], title:, abstract: row[:content].delete_prefix(title).strip, date: row[:occurred_at]&.to_date, journal: meta["journal"],
-          authors: Array(meta["authors"]), affiliations: meta["affiliations"].to_h, **identifiers(meta) }
+      def text(row, described)
+        kind, key, title, date, url = row.to_h.values_at(:kind, :key, :title, :date, :address)
+        facets = described.facets(row)
+        { kind:, key:, title:, date:, url:, abstract: row.body, facets:, venue: described.venue(kind, facets), people: row.people }
       end
 
-      # @return [Hash{Symbol => String, nil}]
-      def identifiers(meta) = IDENTIFIERS.merge(meta.slice(*IDENTIFIERS.keys)).transform_keys(&:to_sym)
+      # @param pieces [Array<Hash>] in the order of the text
+      # @return [Hash{Integer => Array<Integer>}] memories of each article's text
+      def nodes_of_articles(pieces) = Links.grouped(pieces.map { it.values_at(:document_id, :node_id) })
 
       # @return [Hash{Integer => Entity}] without those that were merged into another
       def entities(rows, links, merged, propositions)
@@ -80,11 +82,11 @@ module Htmseek
       def aliases(rows, merged) = Links.grouped(rows.map { [ Graph.survivor(it[:entity_id], merged), it[:alias] ] })
 
       # @return [Hash{Integer => Tag}]
-      def tags(rows, links)
+      def tags(tags, links)
         nodes = links.memories_of_tags
-        rows.to_h do |row|
+        tags.to_h do |row|
           id = row[:id]
-          [ id, Tag.new(id:, name: row[:name], mesh: !row[:vocabulary_term_id].nil?, article_ids: links.articles_of(nodes.fetch(id, []))) ]
+          [ id, Tag.new(id:, name: row[:name], vocabulary: row[:vocabulary], article_ids: links.articles_of(nodes.fetch(id, []))) ]
         end
       end
 

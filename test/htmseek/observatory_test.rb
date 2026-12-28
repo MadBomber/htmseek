@@ -76,7 +76,7 @@ class HtmseekObservatoryTest < Minitest::Test
 
   # ── headings ──
   def test_an_article_counts_once_in_a_branch
-    tag  = ->(id, name) { Htmseek::Dataset::Tag.new(id:, name:, mesh: true, article_ids: []) }
+    tag  = ->(id, name) { Htmseek::Dataset::Tag.new(id:, name:, vocabulary: "mesh", article_ids: []) }
     tree = Charts::Headings.tree(tag.(1, "a:b:c") => [ 1, 2 ], tag.(2, "a:b:d") => [ 2, 3 ], tag.(3, "a:b") => [ 4 ], tag.(4, "e") => [ 1 ])
                            .to_h { [ it[:id], it ] }
 
@@ -116,33 +116,6 @@ class HtmseekObservatoryTest < Minitest::Test
     assert_in_delta(-1.0, Charts::Change.rank_correlation([ 1, 2, 3 ], [ 6, 5, 4 ]))
     assert_nil Charts::Change.rank_correlation([ 1, 1, 1 ], [ 1, 2, 3 ])
     assert_equal [ 1.5, 1.5, 3.0 ], Charts::Change.ranks([ 5, 5, 7 ])
-  end
-
-  # ── people ──
-  def test_spellings_of_a_name_are_one_person_when_they_share_a_co_author
-    full = Charts::People.persons([ [ "Lauren T Ptomey", "Joseph Donnelly" ], [ "L T Ptomey", "J E Donnelly" ], [ "L Ptomey", "Ann Lee" ] ])
-
-    assert_equal "Lauren T Ptomey", full["L T Ptomey"]
-    assert_equal "L Ptomey", full["L Ptomey"]
-  end
-
-  def test_different_people_with_one_surname_stay_apart
-    people = Charts::People
-
-    refute people.same?("Xiuqi Ma", "Anjun Ma")
-    refute people.same?("Yi Jiang", "Yulin Jiang")
-    assert people.same?("Joaquín M Espinosa", "Joaquin Espinosa")
-    assert people.same?("F Nienke Boonstra", "Nienke Boonstra")
-    assert_equal "de Weger", people.family("Christine de Weger")
-  end
-
-  def test_a_team_is_linked_through_shared_authors
-    articles = [ %w[A\ One B\ Two], %w[B\ Two C\ Three], %w[C\ Three], %w[D\ Four] ].each_with_index
-                                                                               .map { |authors, at| Article.new(id: at, date: Date.new(2020, 1, 9 - at), title: "", authors:) }
-    teams = Charts::People.teams(articles)
-
-    assert_equal [ [ 2, 1, 0 ], [ 3 ] ], teams[:teams].map { |team| team[:articles].map { it[:id] } }
-    assert_equal 4, teams[:authors]
   end
 
   # ── the map ──
@@ -194,7 +167,7 @@ class HtmseekObservatoryRouteTest < Minitest::Test
 
     assert_equal 200, last_response.status
     assert_equal 1, body["slice"]["articles"]
-    assert_equal %w[change entities facts journals mesh names ring slice teams time topics], body.keys.sort
+    assert_equal %w[change entities facts headings names ring slice time topics], body.keys.sort
   ensure
     forget_shelves
   end
