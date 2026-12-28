@@ -125,6 +125,14 @@ Each says what, why, and what else was possible. The first part is about this ap
   | After it | 57 | 56 | 57 |
 
   The wrong one says that it "remains unknown" whether weight programs work as well with Down syndrome; the study it cites found that they may. The step is not the cause. When the model's replies are recorded and played back, both versions send it the same requests to the letter and show the same answers, and the version before accepts the same wrong sentence, three times out of three. The robots do not write the same twice, which is also why the counts differ. The weak place is old: HTM took "it is unknown" from the first lines of an abstract, and the skeptic does not hold it against the last ones.
+- **Measured again after the crew was confined to the search (step 4.5).** The same 15 questions of the whole collection, twice; the building agent read every statement that was shown as supported, in both runs, against the whole abstracts:
+
+  | | Shown as supported | Really supported |
+  |---|---|---|
+  | First run | 63 | 62 |
+  | Second run | 65 | 64 |
+
+  The two wrong ones: that too much of the precursor protein is itself "a major upstream pathway" to Alzheimer's (the abstract says that of the amyloid made from it), and that vitamin E "produced deterioration" (both groups got worse, with no difference). An answer took 92 and 90 seconds on average, while tests ran beside it. Two questions were also asked of the 40 articles that match "leukemia": all that was found, cited and counted was among the 40. Asked there about exercise, the crew says that the memory does not answer it.
 - **The skeptic is now sometimes too strict**: it can remove a true opening, so that an answer starts with a bullet, and some sentences it corrects read stiffly.
 - **"The memory does not answer this" is a normal answer**, followed by what comes nearest.
 - **The question's tags are matched by name in Ruby**, because HTM asks a model for them at 5 to 7 seconds a search. Better: an option in HTM's `recall`.
