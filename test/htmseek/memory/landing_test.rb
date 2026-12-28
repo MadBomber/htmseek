@@ -58,7 +58,7 @@ class LandingTest < ActiveSupport::TestCase
   end
 
   test "what goes wrong while looking does not spoil the step" do
-    Collection.stub(:first, ->(**) { raise "odd" }) { assert_nothing_raised { Htmseek::Memory::Landing.after_job({ "node_ids" => [ 1 ] }) } }
+    Collection.stub(:first, ->(**) { raise "odd" }) { assert_nothing_raised { Htmseek::Memory::Steps.look_after({ "node_ids" => [ 1 ] }) } }
   end
 
   test "a document that is restored gets the steps it had not yet" do

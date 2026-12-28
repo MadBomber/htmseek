@@ -23,9 +23,10 @@ module ScriptedModels
   def asked = @asked ||= []
 
   # Does the jobs that wait in the queue htm and those that follow from them, one after
-  # the other as a worker does. One that fails for good stays with the queue.
+  # the other as a worker does. One that fails for good stays with the queue, and one
+  # that is to be tried again later waits there.
   def work
-    while (job = waiting_steps.first)
+    while (job = waiting_steps.find { !it[:at] })
       do_step(job)
     end
   end

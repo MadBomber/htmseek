@@ -6,7 +6,7 @@ module Htmseek
     # memory is another now: whoever keeps what they read of it reads all of it again,
     # so that is not said after every step. A step that failed for good is not waited for.
     class Landing
-      # For HTM's jobs: looks after each, also after one that failed
+      # For HTM's jobs, see Steps.look_after
       #
       # @param params [Hash] what an HTM job was run with
       # @return [void]
@@ -15,8 +15,6 @@ module Htmseek
         namespace  = HTM.db[:nodes].where(id: node_ids).get(:namespace)
         collection = ::Collection.first(namespace:) or return # the robots' notes
         new(collection).after(node_ids)
-      rescue StandardError => e
-        HTM.logger.warn "HTMseek: after the step of memory #{node_ids.inspect}: #{e.class}: #{e.message}" # the sweep looks again
       end
 
       # @param collection [::Collection]

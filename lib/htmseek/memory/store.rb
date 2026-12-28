@@ -3,6 +3,8 @@
 require_relative "draft"
 require_relative "steps"
 require_relative "landing"
+require_relative "breakers"
+require_relative "sweep"
 require_relative "annotation"
 require_relative "changing"
 require_relative "revival"

@@ -58,6 +58,29 @@ class ImportQueueTest < ActiveSupport::TestCase
     refute ImportQueue.new(trouble: "old").held?
   end
 
+  test "HTM's jobs wait as long as it is held" do
+    ImportQueue.go_on
+    refute_predicate ImportQueue.steps, :paused?
+    ImportQueue.hold("gone")
+    assert_predicate ImportQueue.steps, :paused?
+
+    travel(6.minutes) { TickJob.perform_now }
+    refute_predicate ImportQueue.steps, :paused?
+    assert_equal [ "gone", nil ], ImportQueue.current.then { [ it.trouble, it.retry_at ] }
+  end
+
+  test "it is held when a model does not answer, and the trouble is forgotten when all do" do
+    breakers = Htmseek::Memory::Breakers
+    breakers.stub(:trouble, "no model") { 2.times { ImportQueue.look } }
+    assert_equal "no model", ImportQueue.current.trouble
+
+    travel 6.minutes
+    breakers.stub(:quiet?, false) { ImportQueue.look }
+    assert_equal "no model", ImportQueue.current.trouble
+    ImportQueue.look
+    assert_nil ImportQueue.current.trouble
+  end
+
   test "clear ends the hold" do
     ImportQueue.hold("gone")
     ImportQueue.clear

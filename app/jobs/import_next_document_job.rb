@@ -7,15 +7,17 @@ class ImportNextDocumentJob < ApplicationJob
   AT_ONCE = 20 # documents one job takes, so that others have their turn and a pause is noticed
 
   def perform
-    return if ImportQueue.current.held?
+    return if ImportQueue.current.held? || Htmseek::Memory::Breakers.trouble
 
-    taken = AT_ONCE.times.take_while { import_next }.size
+    taken = places.times.take_while { import_next }.size
     return if taken.zero?
 
-    documents_wait? ? self.class.perform_later : FindEnrichingJob.perform_later
+    documents_wait? && places > 1 ? self.class.perform_later : FindEnrichingJob.perform_later
   end
 
   private
+    # While it is being tried whether a model answers again, one document a minute is enough (TickJob)
+    def places         = Htmseek::Memory::Breakers.quiet? ? AT_ONCE : 1
     def documents_wait? = !Document.importable.empty?
 
     # @return [Boolean] whether there may be more to do
@@ -27,7 +29,7 @@ class ImportNextDocumentJob < ApplicationJob
 
     def import(document)
       document.import
-      ImportQueue.clear
+      ImportQueue.look
     rescue StandardError => e
       settle(document, ImportProblem.new(e))
     end

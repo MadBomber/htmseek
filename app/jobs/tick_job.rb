@@ -7,6 +7,7 @@ class TickJob < ApplicationJob
   def perform
     Reading.release_lost
     Source.due.all.each(&:check)
+    ImportQueue.go_on unless ImportQueue.current.held?
     ImportNextDocumentJob.perform_later if import_stands_still?
   end
 

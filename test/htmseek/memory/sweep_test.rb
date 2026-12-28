@@ -1,0 +1,96 @@
+require "test_helper"
+require "support/scripted_models"
+require "support/shelves"
+
+# What got lost is found again
+class SweepTest < ActiveSupport::TestCase
+  include ActiveJob::TestHelper
+  include ScriptedModels
+  include Shelves
+
+  setup do
+    @source = attach_shelf
+    put(ferns: "Ferns like shade.", hostas: "Slugs like hostas.", moss: "Moss likes rain.")
+    @source.add_reading({}).take(@source.reader.list)
+  end
+
+  def sweep(queued = {}) = Htmseek::Memory::Sweep.new(@collection, queued).call
+  def states = %w[ferns hostas moss].map { state_of(book(it)) }
+
+  # Does some of the jobs that wait; the worker is killed then, and the queue with it
+  def work_and_die(jobs)
+    jobs.times { do_step(waiting_steps.first) }
+    clear_enqueued_jobs
+  end
+
+  test "whenever the worker is killed, the next sweep brings every step to its end" do
+    with_models do
+      ImportNextDocumentJob.perform_now
+      [ 0, 1, 2, 3, 5 ].each do |jobs|
+        work_and_die(jobs)
+        assert_includes states, "waiting"
+        SweepJob.perform_now
+      end
+      work
+      assert_equal %w[done done done], states
+      assert_equal [ 0, 0 ], [ sweep, HTM.db[:step_failures].count ]
+      assert(%w[ferns hostas moss].all? { book(it).imported_at })
+    end
+  end
+
+  test "an embedding of a proposition that was lost is asked for too" do
+    with_models do
+      ImportNextDocumentJob.perform_now
+      work
+      made = @collection.within { HTM::Models::Node.extracted_propositions.select_map(:id) }
+      HTM.db[:nodes].where(id: made, namespace: @collection.namespace).update(embedding: nil)
+      clear_enqueued_jobs
+      assert_equal made.size, sweep
+      assert_equal made.sort.map { [ "GenerateEmbeddingJob", it ] }, queued_steps.sort_by(&:last)
+    end
+  end
+
+  test "what still waits in the queue is not asked for twice" do
+    with_models do
+      ImportNextDocumentJob.perform_now
+      clear_enqueued_jobs
+      ids = %w[ferns hostas moss].map { book(it).node_id }
+      assert_equal 4, sweep({ embedding: ids.to_set, tags: ids.to_set, propositions: ids.first(2).to_set })
+    end
+  end
+
+  test "relations that were lost are looked for again, but not for ever" do
+    with_models do
+      ImportNextDocumentJob.perform_now
+      work
+      HTM.db[:node_relationships].where(source_id: HTM.db[:nodes].where(namespace: @collection.namespace).select(:id)).delete
+      assert_operator sweep, :>, 0
+      assert_equal [ "GenerateRelationshipsJob" ], queued_steps.map(&:first).uniq
+      clear_enqueued_jobs
+      travel(4.days) { assert_equal 0, sweep }
+    end
+  end
+
+  test "a step that was given up as no model answered is tried again, one that cannot succeed is not" do
+    with_models do
+      ImportNextDocumentJob.perform_now
+      work
+      @collection.within do
+        HTM.db[:nodes].where(id: [ book("ferns"), book("moss") ].map(&:node_id), namespace: @collection.namespace).update(embedding: nil)
+        HTM::StepFailures.record([ book("ferns").node_id ], :embedding, IOError.new("no server"), attempts: 6)
+        HTM::StepFailures.record([ book("moss").node_id ], :embedding, HTM::ValidationError.new("too long"))
+      end
+      assert_equal %w[failed done failed], states
+      sweep
+      assert_equal %w[waiting done failed], states
+      assert_includes queued_steps, [ "GenerateEmbeddingJob", book("ferns").node_id ]
+    end
+  end
+
+  test "a document that nobody works on any more is let go, and one collection does not spoil it for another" do
+    old, new = make_document("old", now: :storing), make_document("new", now: :storing)
+    old.update(started_at: 2.hours.ago)
+    Htmseek::Memory::Sweep.stub(:new, ->(*) { raise "odd" }) { assert_nothing_raised { SweepJob.perform_now } }
+    assert_equal [ true, false ], [ old, new ].map { it.refresh.started_at.nil? }
+  end
+end

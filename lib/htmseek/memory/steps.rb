@@ -29,12 +29,23 @@ module Htmseek
           job.around_perform do |one, work|
             work.call
           ensure
-            Landing.after_job(one.arguments.last)
+            Steps.look_after(one.arguments.last)
           end
         end
       end
 
       module_function
+
+      # After each of HTM's jobs, also one that failed
+      #
+      # @param params [Hash] what the job was run with
+      # @return [void]
+      def look_after(params)
+        Landing.after_job(params)
+        ::ImportQueue.look
+      rescue StandardError => e
+        HTM.logger.warn "HTMseek: after the step of #{params}: #{e.class}: #{e.message}" # the sweep looks again
+      end
 
       # @param node_ids [Array<Integer>]
       # @return [Hash{Symbol => Array<Integer>}] step => the memories on which it is neither done nor failed. None for
