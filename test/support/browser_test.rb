@@ -100,7 +100,8 @@ class BrowserTest < ActionDispatch::SystemTestCase
 
     # The browser of the present session, which somebody else has another of
     def ready(size)
-      CHROME.start do
+      CHROME.start { page.driver.browser }
+      unless page.driver.is_a?(CleanStart) # each class of tests has a driver of its own
         page.driver.extend(CleanStart).browser
         at_exit { WebMock.disable_net_connect!(allow: REACHED) } # runs before that of the browser, which tells it to end
       end
