@@ -40,6 +40,7 @@
   .cite.finding { border: 2px solid var(--ink); } .cite.chart-chip { border-style: dashed; border-color: var(--ink-3); }
   .cite:hover, .cite:focus-visible { background: var(--ink); color: var(--field); }
   .held { white-space: nowrap; }
+  .statement .said { max-width: none; color: inherit; } /* the search has a .said, too */
   .statement:is(.partly, .unchecked) .said, .statement:has(.flaw:is(:hover, :focus-visible)) .said { text-decoration: underline dotted 1.5px var(--ink-3); text-underline-offset: 5px; }
   .statement:is(.partly, .unchecked) .said { text-decoration-color: var(--warn); }
   .flaw { padding: 0 4px; margin: 0; background: none; border: 0; border-radius: 3px; color: var(--ink-2); font-size: 12.5px; line-height: 1.4; white-space: nowrap; }

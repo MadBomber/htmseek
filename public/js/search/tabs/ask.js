@@ -29,7 +29,7 @@ function style(element) {
 
 function desk(element, state) {
   const left = new AbortController(), { signal } = left;
-  let query = null, answer = null, sheetNow = null, formNow = null, shown = null, streaming = null, asking = false, turn = 0;
+  let query = null, answer = null, sheetNow = null, formNow = null, shown = null, streaming = null, asking = false, missing = null, turn = 0;
   style(element);
   const pop = popover(element), place = h('div.desk');
   const before = earlier({ state, signal, fresh: another, gone: id => { if (state.now().run === id) state.go({ run: null }, { replace: true }); } });
@@ -139,7 +139,9 @@ function desk(element, state) {
     const { run } = state.now(), question = taken();
     if (run && run === shown) return;
     if (question) { fresh(question); ask(question); return; }
-    const made = run ? null : fresh(), mine = ++turn, late = () => mine !== turn || signal.aborted;
+    const made = run ? null : fresh();
+    if (made && missing) { told(made); return; }
+    const mine = ++turn, late = () => mine !== turn || signal.aborted;
     if (run) { quit(); place.classList.add('loading'); }
     const busy = await atWork();
     if (late()) return;
@@ -158,10 +160,12 @@ function desk(element, state) {
       address(page);
     } catch (error) {
       if (error.name === 'AbortError' || late()) return;
-      state.go({ run: null }, { replace: true });
-      fresh().say(h('p.message', error.message));
+      missing = error.message;
+      state.go({ run: null }, { replace: true }); // which comes back to look()
+      if (missing) told(fresh());
     }
   }
+  function told(made) { made.say(h('p.message', missing)); missing = null; }
 
   // A change of the query comes through update(), which has the answer too
   state.watch((now, was) => { if (now.view === 'search' && now.tab === 'ask' && now.query.equals(was.query) && now.run !== was.run) look(); }, { signal });

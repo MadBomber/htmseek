@@ -12,6 +12,7 @@ class Api::QuestionsController < Api::BaseController
 
   allow_unauthenticated_access only: %i[create follow stop current index show]
   skip_before_action :limit_steps, except: :create
+  before_action :leave_the_session, except: :create
   limit_by_setting "visitor_questions", within: 1.hour, only: :create, unless: :authenticated?, with: :too_many
 
   # Events: start (with query, total and how many are read), robot, plan, tool, tool_result, earlier, evidence, chart, delta, answer, page
@@ -59,6 +60,10 @@ class Api::QuestionsController < Api::BaseController
     def ask(question, after) = crew.ask(question, after: (after if after && visible?(find(after)))) { Htmseek::Crew::Reach.of(result_set) }
 
     def asks_a_model? = true
+
+    # The session is a cookie, and each answer brings the one its request came with. One that was asked for
+    # just before a question and ends after it would take away whose question that is
+    def leave_the_session = request.session_options[:skip] = true
 
     # @param page [Hash, nil]
     def visible?(page)
