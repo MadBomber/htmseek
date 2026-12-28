@@ -31,7 +31,7 @@ class MissingDomainTest < ActionDispatch::IntegrationTest
   test "every page that asks HTM answers, and as for a general one" do
     sign_in
     without("garden") do
-      %w[knowledge/meta knowledge/matrix overview graph memory/health memory/caretakers].each do |path|
+      %w[knowledge/meta knowledge/matrix overview drawing memory/health memory/caretakers].each do |path|
         get at("/api/#{path}", @place)
         assert_response :success, path
       end

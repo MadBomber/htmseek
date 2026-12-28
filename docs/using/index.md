@@ -26,7 +26,7 @@ The buttons under the title:
 
 - **Narrow to it** keeps only the articles with this entity or tag, in the search you are in. Values of an article, such as its journal, have a **narrow** of their own. **More like this one** lists what resembles an article.
 - **Only these** opens a search with just the articles of this thing, up to 100. For an article it is **Only it and similar ones**.
-- **Show in graph** goes to it in the graph.
+- **Show in graph** opens the **Graph** tab of a search for the thing: the articles with an entity or a tag, those of a topic, or an article with what resembles it.
 - **Centre in knowledge graph** draws the Knowledge view around an entity.
 - **Ask about it** starts a question at once.
 
