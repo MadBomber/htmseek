@@ -20,13 +20,6 @@ class ColourLiteralsTest < ActiveSupport::TestCase
 
   # File => the step that owes it. Take the line out with the last literal.
   OWED = {
-    "public/js/observatory/change.js" => "2.4",
-    "public/js/observatory/figure.js" => "2.4",
-    "public/js/observatory/map.js" => "2.4",
-    "public/js/observatory/parts.js" => "2.4",
-    "public/js/observatory/people.js" => "2.4",
-    "public/js/observatory/ring.js" => "2.4",
-    "lib/htmseek/graph/template.html" => "2.4",
     "public/js/components/karyogram.js" => "2.5",
     "public/js/memory/health.js" => "2.5",
     "public/js/memory/life.js" => "2.5",

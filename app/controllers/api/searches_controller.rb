@@ -1,9 +1,10 @@
 # HTM's searches, side by side
 class Api::SearchesController < Api::BaseController
   include EventStream
+  include LimitedBySetting
 
   allow_unauthenticated_access
-  rate_limit to: 20, within: 5.minutes, only: :create, unless: :authenticated?, with: :too_many
+  limit_by_setting "visitor_searches", within: 5.minutes, only: :create, unless: :authenticated?, with: :too_many
 
   def choices = json(Htmseek::Search.choices(data))
 

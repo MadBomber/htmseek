@@ -33,8 +33,14 @@ module Htmseek
     #   %w[a a b] gives [['a', 2], ['b', 1]]
     def runs(values) = values.chunk_while { |one, other| one == other }.map { [ it.first, it.size ] }
 
+    # Where the template wants the colours of the theme
+    COLOURS = "__COLOURS__"
+
     # @param title [String] the collection's name
+    # @param theme [Theme] it has no style sheet to ask for its colours
     # @return [String] one HTML file with the data and the script in it
-    def page(graph, title:, database:, template: File.read(Graph::TEMPLATE)) = Graph.page({ **graph, title:, database: }, template)
+    def page(graph, title:, database:, theme: Core::DARK, template: File.read(Graph::TEMPLATE))
+      Graph.page({ **graph, title:, database: }, template.sub(COLOURS) { theme.css })
+    end
   end
 end

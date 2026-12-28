@@ -25,7 +25,7 @@ module Htmseek
           text  = tidy(given)
           query = text["q"].to_s
           check!(text, query)
-          new(query:, scope: SCOPES.find { it == text["scope"] } || SCOPES.first, limit: limit(text["limit"] || 10),
+          new(query:, scope: SCOPES.find { it == text["scope"] } || SCOPES.first, limit: limit(text["limit"] || Settings.get("core", "search_results")),
               prefer: text["branch_mode"] == "prefer", rerank: RERANK[text["rerank"]], **FILTERS.to_h { [ it.to_sym, text[it] ] })
         end
 

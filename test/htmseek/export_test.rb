@@ -32,6 +32,13 @@ class HtmseekExportTest < Minitest::Test
     assert_empty Htmseek::Export.runs([])
   end
 
+  def test_the_page_brings_the_colours_of_a_theme
+    page = Htmseek::Export.page(graph, title: "Sleep", database: "somewhere")
+
+    assert_includes page, Htmseek::Core::DARK.css
+    refute_includes page, Htmseek::Export::COLOURS
+  end
+
   def test_the_page_has_the_data_and_the_name_of_the_database
     page = Htmseek::Export.page(graph, title: "Sleep", database: "somewhere", template: "<script>#{Htmseek::Graph::PLACEHOLDER}</script>")
 
