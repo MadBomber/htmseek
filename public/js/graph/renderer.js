@@ -5,6 +5,10 @@
 // light adds up, as under a microscope. On a light one nothing can be added:
 // there the colours of what lies on a place are averaged, and the more lies
 // there, the more of the field they cover. The same sum gives both.
+//
+// A card without float pictures has 8 bits, where a sum stops at 1: the alpha
+// before the colours, and their mean would drift to white. On a light field such
+// a card lays each thing over the ones before, which stays within bounds.
 import { LAYERS, LAYER_NAMES, LOOKS, colorOf, ramp, rgb } from './model.js';
 import { token } from '../tokens.js';
 
@@ -18,6 +22,10 @@ export function look(read = token) {
   // what a lit point moves towards: white in the dark, the ink on a light field
   return { field, light, bright: light ? rgb(read('ink')) : [1, 1, 1] };
 }
+
+/** Whether the picture of lines and glows is laid thing over thing instead of
+ *  summed. deep: it can hold sums above 1. */
+export const laysOver = (deep, light) => light && !deep;
 
 // view: clip space of a place, = place * xy + zw. In the texture: x, y,
 // brightness (see lighting.js) and topic of each point.
@@ -77,13 +85,15 @@ void main() {
 const EXPOSE = [`
 out vec2 at;
 void main() { at = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(at * 2. - 1., 0, 1); }`, `
-in vec2 at; uniform sampler2D light; uniform vec3 field; uniform float pale; out vec4 paint;
+in vec2 at; uniform sampler2D light; uniform vec3 field; uniform float pale, over; out vec4 paint;
 void main() {
   vec4 sum = texture(light, at);
   float most = max(max(sum.r, sum.g), max(sum.b, 1e-5));
   float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5;
   // pale: the mean colour of what is there, over as much of the field as it covers
-  vec3 laid = mix(field, sum.rgb / max(sum.a, 1e-5), (1. - exp(-sum.a * 1.6)) * .92);
+  // laid over one another the alpha is the cover already; summed it is not yet
+  float cover = mix(1. - exp(-sum.a * 1.6), sum.a, over);
+  vec3 laid = mix(field, sum.rgb / max(sum.a, 1e-5), cover * .92);
   vec3 hue = mix(sum.rgb / most, vec3(1), smoothstep(1.5, 9., most) * .4);
   vec3 added = field + hue * (1. - exp(-most)) * .92;
   paint = vec4(mix(added, laid, pale) + grain / 255., 1);
@@ -277,7 +287,8 @@ export class Renderer {
     gl.viewport(0, 0, w, h);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.blendFunc(gl.ONE, gl.ONE);
+    const over = laysOver(this.deep, light);
+    gl.blendFunc(gl.ONE, over ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE);
 
     // from far away the lines lie on top of each other, so each gets less
     const strength = quiet * Math.min(Math.max(Math.sqrt(scale / 0.3), 0.55), 3);
@@ -303,7 +314,7 @@ export class Renderer {
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.blendFunc(gl.ONE, gl.ZERO);
     gl.bindTexture(gl.TEXTURE_2D, this.light);
-    this.use('expose', { field, pale: light ? 1 : 0 });
+    this.use('expose', { field, pale: light ? 1 : 0, over: over ? 1 : 0 });
     gl.bindVertexArray(this.blank);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
