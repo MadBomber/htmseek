@@ -23,6 +23,10 @@ module Htmseek
         #   look for a text all have to be there
         def asked = @like.empty? ? limit + 1 : KEPT
 
+        # @param paths [Array<String>] the most frequent tags of a level, as HTM listed them
+        # @return [Boolean] whether there may be more tags with the text than these have, and these do not fill the list
+        def short?(paths) = paths.size >= KEPT && paths.count { TagPath.label(it).include?(@like) } <= limit
+
         # @param values [Array<Value>] the most frequent first
         # @param spare [Array<Value>] the chosen ones, for those that are not among the values
         # @return [Hash] values: and more: of a Group

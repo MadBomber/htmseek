@@ -261,3 +261,25 @@ The names that the plugins get in step 6.2, declared before anything acts on the
 - **The page's manifest leaves `open` out**, so that what the scripts get is as it was.
 - **`allow_intranet` is marked `wired: false`**, so the Settings page says "not in use yet". That page is for administrators only, and no source can have a value of its own.
 - **The queue `readings` has two threads** which do nothing until the readings are put there. An installation with a `config/queue.yml` of its own needs that worker from then on.
+
+## Step 6.2, batch C: work, trust, tags and links
+
+### Free tags
+
+- **A tag of an open vocabulary is a tag of HTM and nothing else.** It is known by the prefix. No row is written into `vocabulary_terms`, which all collections share. Alternative: a row for each, which would keep HTM's robots away by itself, but would mix one person's tags with everybody's lists.
+- **There is one rule for a tag as a path: `Htmseek::TagPath.fold`**, loaded with the plugin API. The core folds the code of each term itself, so a plugin may give the tag as it is written. What was folded once stays as it is, so `:` parts levels as `/` does.
+- **Only a to z and 0 to 9 stay**, as in HTM's tags. A tag of Chinese or Cyrillic letters or of a sign only is no tag, and the document notes it. Where a level in the middle is lost, the path ends above it: `a/日本/b` is filed under `a`. Two tags may become one, such as `c++` and `c#`; that is not noted. Alternative: a code for each letter, which nobody could read.
+- **Tags show their folded name** ("grosse", not "Größe"), as HTM has no place for another.
+- **HTM's code is asked to leave the tags alone by four modules in front of it** (`lib/htmseek/memory/apart.rb`): the examples for the tagging model, those for a question, what a model answers, and the tag curator's pairs. Two repeat a query of HTM, because taking the tags out of its answer would leave too few. HTM itself would need a way to say "not below these".
+- **A merge that touches such a tag is refused as well**, also of a tag above the prefix, as HTM moves what is below it too.
+- **A robot that merges or archives memories treats them as it treats headings**: the memory that stays takes the tags of the others.
+- **A term that a document loses goes from the propositions as well**, of any vocabulary, unless another memory of theirs has it. Before, they kept it.
+- **A look for a tag by its name asks HTM twice when a level has more than 1,000 tags** and the first answer has too few with the name.
+
+### Links between documents
+
+- **Only the key of the other end is kept.** The document is looked up whenever links are read, so nothing has to be written when it comes, goes or returns. Alternative: its number, which would have to be filled in and taken away by every reading.
+- **Both ends have to be in the memory**: a document that waits for its first text, or was forgotten, is no end.
+- **The links stay among the details too**, as the source gave them; the table is what can be asked from both ends.
+- **None is written to the document itself, nor to a key of more than 2,000 bytes**, which no document can have.
+- **A link and an embed of the same document are two.** The same link given twice is one.

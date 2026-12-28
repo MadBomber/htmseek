@@ -90,7 +90,7 @@ module Htmseek
         #   the documents that have one with it: the others are left out by the text anyway
         def counted(under, set = @set)
           counts = set.facets(by: { tags: below(under) })[:tags]
-          return counts unless set == @set && counts.size >= KEPT && under && FreeTags.owner(under)
+          return counts unless set == @set && under && FreeTags.owner(under) && @listing.short?(counts.keys)
 
           counted(under, Rare.new(under, @listing.like).in(set))
         end

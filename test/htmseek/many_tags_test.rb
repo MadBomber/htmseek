@@ -5,6 +5,7 @@ require "support/statements"
 # HTM lists 1,000 tags of a level. Here one level has more than 5,000
 class ManyTagsTest < ActiveSupport::TestCase
   include FreeTagging
+  include Statements
 
   OFTEN = "term..own:labels:often".freeze
 
@@ -35,11 +36,13 @@ class ManyTagsTest < ActiveSupport::TestCase
     assert_equal({ "often" => 2_500 }, told(counts.all_of("term.labels.", like: "OFTE")))
   end
 
-  test "looking for one asks HTM once more, and only when there are more than it lists" do
-    queries = statements_for { counts.all_of("term..own:labels:group-1", like: "4321") }
-    assert_equal 0, queries.grep(/strpos/).size
+  test "HTM is asked once more only when its list was cut and has too few with the name" do
+    asked = { "term..own:labels:group-1" => "4321", "term.labels." => "one" }.map { |of, like| again { counts.all_of(of, like:) } }
+    assert_equal [ 0, 0, 1 ], [ *asked, again { counts.all_of("term.labels.", like: "one 4321") } ]
+    assert_equal [ 100, true ], counts.all_of("term.labels.", like: "one").then { [ it.values.size, it.more ] }
   end
 
   private
-    def statements_for(&) = extend(Statements).statements_of(&)
+    # @return [Integer] how often the documents with a name were looked for
+    def again(&) = statements_of(&).grep(/strpos/).size
 end
