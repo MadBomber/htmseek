@@ -27,6 +27,7 @@ module Htmseek
       # @raise [Refused, Busy]
       def ask(question, data:, after: nil)
         question = Crew.askable(question)
+        ::ImportQueue.refusal&.then { raise Refused, it }
         Crew.start do
           run = Run.new(question, data:, crew:, model: Crew.model, library: Library.new(data, kept:), parent: after && pages.find(after),
                                   finished: ->(page) { finished(page, run) })

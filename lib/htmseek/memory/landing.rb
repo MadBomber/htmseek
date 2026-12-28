@@ -40,8 +40,9 @@ module Htmseek
       # @return [Integer] how many documents have nothing more to wait for
       def after(node_ids) = tell(@waiting.where(id: documents_of(node_ids)))
 
-      # @return [Integer] the same for all of the collection
-      def all = tell(@waiting)
+      # @param documents [Sequel::Dataset] of the collection
+      # @return [Integer] the same, whatever was done on them
+      def all(documents = @documents) = tell(@waiting.where(id: documents.select(:id)))
 
       private
 

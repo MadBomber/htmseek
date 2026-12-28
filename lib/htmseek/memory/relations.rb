@@ -26,6 +26,13 @@ module Htmseek
         yield.tap { mine.update(done: Sequel.function(:greatest, :done, began)) }
       end
 
+      # What was asked for and is not done counts for nothing any more: a job that is at work found the
+      # memory forgotten, perhaps, and does not say so
+      #
+      # @param node_ids [Array<Integer>]
+      # @return [void]
+      def anew(node_ids) = table.where(node_id: node_ids).where { asked > done }.update(asked: Sequel[:asked] + 1)
+
       # Takes it that they were looked for, where nothing is known of it
       #
       # @param nodes [Sequel::Dataset] of ids

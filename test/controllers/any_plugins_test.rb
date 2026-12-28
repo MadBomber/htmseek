@@ -4,8 +4,7 @@ require "test_helper"
 # only those of the tests, or none (see lib/tasks/core.rake), and with no
 # collection at all
 class AnyPluginsTest < ActionDispatch::IntegrationTest
-  SITE  = %w[/collections /collections/new /plugins /settings /settings/core /themes.css].freeze
-  LATER = %w[/jobs].freeze # it comes with Phase 5, and says so
+  SITE  = %w[/collections /collections/new /jobs /plugins /settings /settings/core /themes.css].freeze
   PLACE = %w[ /sources /sources/new /export/graph.html /api/names /api/status /api/overview /api/graph /api/documents/forgotten /api/charts
               /api/knowledge/meta /api/knowledge/relations /api/knowledge/leads /api/knowledge/graph /api/search/choices /api/ask/current /api/ask/runs
               /api/ask/pages /api/memory/caretakers /api/memory/proposals /api/memory/health /api/memory/closeness /api/memory/life /api/memory/notes ].unshift("").freeze
@@ -21,11 +20,10 @@ class AnyPluginsTest < ActionDispatch::IntegrationTest
   end
 
   # @return [Hash{String => Integer}] address => status, of those that do not answer as they should
-  def failing(paths, prefix = "", status: 200) = paths.to_h { |path| [ "#{prefix}#{path}", get("#{prefix}#{path}") ] }.reject { |_, answered| answered == status }
+  def failing(paths, prefix = "") = paths.to_h { |path| [ "#{prefix}#{path}", get("#{prefix}#{path}") ] }.reject { |_, answered| answered == 200 }
 
   test "the pages that are the same for all collections" do
     assert_empty failing(SITE)
-    assert_empty failing(LATER, status: 501)
   end
 
   test "every page of a filled collection, whose domain may be missing" do

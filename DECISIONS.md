@@ -132,6 +132,42 @@ Each says what, why, and what else was possible. The first part is about this ap
 - **One model call at a time**; `HTMSEEK_PARALLEL=2` to 4 allows more.
 - **Local model only**: `qwen4-35b-a3b-mlx` through LM Studio; `HTMSEEK_MODEL` names another.
 
+## Step 5.1
+
+The page Jobs, and what earlier steps had left for it.
+
+- **HTMseek writes down each run of a job itself** (table `htmseek_runs`, 8 days). Solid Queue forgets when a job began, takes one that is tried again for finished, and clears after a day. The minute's task is left out unless it fails. Alternative: Mission Control, a gem of its own, whose "Retry" would leave the document's end untold and whose "Pause" is undone within a minute.
+- **An import job counts as failed when one of its documents failed**, although it stored the others.
+- **The time of a job with several things to do is shared among them**, so that the median of a step is for one memory or document.
+- **Hours and days begin by the clock of the web server.** They are cut in Ruby, not in PostgreSQL, whose time zone may be another.
+- **What a person holds stays held** until an administrator lets it go on, whatever the jobs or the models do, and over restarts. Nothing new is stored meanwhile either.
+- **The crew and the caretakers' robots refuse while a person holds the work**, but finish what they began. The page names who holds it only to those who have signed in.
+- **A lost job is asked for three times more, then its step fails.** Lost jobs are counted apart from models that did not answer, so that neither uses up the other's tries. Somebody who kills the jobs on four days in a row at the same step sees it as failed and has to run it again.
+- **Propositions that no robot can own fail at once and say so.** HTM puts no job into the queue for them, so they would have counted as lost. A try is counted only for a job that got into the queue.
+- **A job that is tried again goes into the queue even when PostgreSQL is away**, although its document cannot be marked as waited for then.
+- **Everybody who has signed in may run a failed step again; only an administrator may hold the work or discard a job.**
+- **To run a failed reading again reads its source anew**, as a reading that failed is over.
+- **"Tasks" says when the queue took them, or when they last ended**, as Solid Queue forgets the first after a day.
+
+What had been left for Phase 5:
+
+| Left over | Now |
+|---|---|
+| The levels were asked three times for a page | once, in one statement |
+| `NOT IN` the propositions | `NOT EXISTS`, for each memory. The same in HTM (`Node.not_extracted_propositions`, `StepFailures.without`) is for HTM to change |
+| The sweep's lists of all memories | slices of 500 documents, and no longer list |
+| The queue was read once for all collections | again for each |
+| Kept answers whose embedding was lost | the sweep asks for them after an hour, and Jobs shows them |
+| Failed jobs that stay in Solid Queue | go once their step failed no more |
+| A failure that shows after a document is restored | is cleared when it came after the document was forgotten |
+| A document that was forgotten and restored while its relations were looked for | they are looked for again |
+| The end of steps that caretakers ask for was not told | is told for every step, whoever asks |
+| Lost jobs without a limit | three more tries |
+| Failed relations that migration 00051 took for done | migration 00070 |
+| A pause has to hold the queue | `ImportQueue.hold_for` |
+
+**Declined:** to keep how far the caretakers came over a restart, as it matters above 20,000 memories only and costs time, not data; and to make the map of meaning faster, as step 4.3 takes it out of the page.
+
 ## Step 5.2: Collections, Sources, Plugins
 
 - **Opening a collection to visitors is a second page**, not a dialog of the browser, so that it asks only when a private one becomes public and works without a script. Making a new one public does not ask: it has no documents yet.

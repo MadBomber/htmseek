@@ -28,6 +28,15 @@ class MemoryRelationsTest < ActiveSupport::TestCase
     assert found?
   end
 
+  test "a job does not count when its memory was forgotten and brought back while it ran" do
+    Relations.asked(@node)
+    Relations.doing(@node) { Relations.anew([ @node ]) }
+    assert_not found?
+    Relations.doing(@node) { nil }
+    Relations.anew([ @node ])
+    assert found?, "what is done stays done"
+  end
+
   test "one that fails leaves them to be looked for" do
     Relations.asked(@node)
     assert_raises(IOError) { Relations.doing(@node) { raise IOError } }
