@@ -6,9 +6,6 @@
     <% end %>
   <% end %>
   <span class="rail-gap"></span>
-  <% if !authenticated? %>
-    <%= link_to new_session_path, class: "view", id: "rail-session", "aria-current": ("page" if local_assigns[:here] == :session) do %><%= rail_icon(RailHelper::DOOR_ICON) %>Sign in<% end %>
-  <% elsif open_collection %>
-    <%= link_to collection_sources_path(open_collection), class: "view", id: "rail-sources", "aria-current": ("page" if local_assigns[:here] == :sources) do %><%= rail_icon(RailHelper::SOURCES_ICON) %>Sources<% end %>
-  <% end %>
+  <%= render "shared/theme_switch" %>
+  <% rail_places.each do |place, address| %><%= rail_place(place, address, local_assigns[:here]) %><% end %>
 </nav>

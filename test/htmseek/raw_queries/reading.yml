@@ -1,0 +1,4 @@
+# Raw queries of step 2.3: jobs, reading, enriching, sources, plugins/pubmed.
+# "file table", or "file fetch": why it cannot bring what is of another collection.
+plugins/pubmed/lib/htmseek/pubmed/old_tables.rb NAMES: the SQLite file from before there were collections
+plugins/pubmed/lib/htmseek/pubmed/adopted.rb nodes: a memory that was looked up within the namespace

@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "per_collection"
 require_relative "dataset/records"
 require_relative "dataset/keeping"
 require_relative "dataset/links"

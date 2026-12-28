@@ -1,33 +1,16 @@
 # frozen_string_literal: true
 
 require_relative "test_helper"
+require "yaml"
 
 # HTM's models keep to the namespace by themselves; a query without them does
-# not. Each one in the application must name the namespace, or be listed here
-# with the reason why it need not.
+# not. Each one in the application must name the namespace, or be listed in
+# raw_queries/ with the reason why it need not.
 class RawQueriesTest < Minitest::Test
+  # Each owner has a file of their own, so that two people never edit the same one
+  FILES = Dir[File.join(__dir__, "raw_queries/*.yml")].sort.freeze
   # file and table (or fetch) => why it cannot bring what is of another collection
-  FINE = {
-    "lib/htmseek/health_notes.rb node_links"            => "links of notes that were read within their namespace",
-    "lib/htmseek/health_storage.rb fetch"               => "how much room the whole database takes",
-    "lib/htmseek/health_life.rb fetch"                  => "each lane names its namespace, see LANES",
-    "lib/htmseek/health_numbers.rb authority_records"   => "the authorities are the same for all",
-    "lib/htmseek/health_numbers.rb entity_identifiers"  => "of entities that were read within the namespace",
-    "lib/htmseek/health_numbers.rb fetch"               => "the names of the vocabularies, which are the same for all",
-    "lib/htmseek/health_numbers.rb vocabulary_terms"    => "the vocabularies are the same for all",
-    "lib/htmseek/caretakers_bounds.rb node_links"       => "of memories of a case, which the queue found within its namespace",
-    "lib/htmseek/caretakers/undo.rb nodes"              => "of a decision that was applied, whose memories the team checked",
-    "lib/htmseek/caretakers/sides.rb node_tags"         => "of tags that were read within the namespace",
-    "lib/htmseek/pubmed_affiliations.rb nodes"          => "an update of rows that .missing found within the namespace",
-    "lib/htmseek/reader/facts.rb node_entities"         => "of a memory of the dataset",
-    "lib/htmseek/reader/facts.rb vocabulary_terms"      => "the vocabularies are the same for all",
-    "lib/htmseek/observatory/layout.rb nodes"           => "of memories of the dataset",
-    "lib/htmseek/knowledge/readings.rb node_entities"   => "of propositions of the dataset",
-    "lib/htmseek/graph/rows.rb robot_nodes"             => "OF_MEMORY limits it to memories of the namespace",
-    "lib/htmseek/graph/rows.rb table"                   => "every one of SCOPES names the namespace",
-    "plugins/pubmed/lib/htmseek/pubmed/old_tables.rb NAMES" => "the SQLite file from before there were collections",
-    "plugins/pubmed/lib/htmseek/pubmed/adopted.rb nodes" => "a memory that was looked up within the namespace"
-  }.freeze
+  FINE  = FILES.map { YAML.safe_load_file(it) }.reduce { |all, own| all.merge(own) { |name, *| raise "#{name} is listed twice" } }.freeze
   QUERY = /\bdb\[:?(\w*)|\bdb\.(fetch|run)\b/
   LINES = 14 # of a query, in which the namespace must be named
 

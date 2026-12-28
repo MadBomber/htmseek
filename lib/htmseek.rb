@@ -10,5 +10,6 @@ module Htmseek
   STORAGE = ENV.fetch("HTMSEEK_STORAGE") { File.expand_path("../storage/htmseek", __dir__) }
 end
 
-%w[per_collection connect_once origin graph pubmed_mesh pubmed_affiliations authors dataset memory export knowledge caretakers health health_life
-   health_notes observatory overview reader search crew manifest].each { require_relative "htmseek/#{it}" }
+# Every file of the folder, so none is listed here: one that needs another when it
+# is loaded requires it itself. The contracts are for tests only.
+(Dir.glob("*.rb", base: File.join(__dir__, "htmseek")).sort - %w[contracts.rb]).each { require_relative "htmseek/#{it}" }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" <%= theme_attributes %>>
   <head>
     <meta charset="utf-8">
     <title><%= [ content_for(:title), "HTMseek" ].compact.join(" · ") %></title>
@@ -10,6 +10,7 @@
     <%= yield :head %>
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/css/tokens.css">
+    <%= theme_tags %>
     <link rel="stylesheet" href="/css/shell.css">
     <link rel="stylesheet" href="/css/sources.css">
     <%= javascript_importmap_tags %>

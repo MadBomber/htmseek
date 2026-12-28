@@ -1,4 +1,5 @@
 <% content_for :title, "New collection" %>
+<% content_for :here, "collections" %>
 <header><h1>New collection</h1></header>
 <%= form_with model: @collection, class: "panel form" do |form| %>
   <% if @collection.errors.any? %>

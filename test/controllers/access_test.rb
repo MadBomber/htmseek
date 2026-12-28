@@ -32,11 +32,23 @@ class AccessTest < ActionDispatch::IntegrationTest
     get collection_path(fixture_collection)
     assert_response :success
     assert_select "#rail-graph"
-    assert_select "#rail-memory, #rail-sources", 0
+    assert_select "#rail-collections"
+    assert_select "#rail-memory, #rail-sources, #rail-settings, #rail-plugins, #rail-jobs", 0
     sign_in
     get collection_path(fixture_collection)
     assert_select "#rail-memory"
-    assert_select "#rail-sources"
+    %w[collections sources settings plugins jobs].each { assert_select "#rail-#{it}[href]" }
+    assert_select "#rail-session", 0
+  end
+
+  test "the pages that are still being built say so" do
+    sign_in
+    %w[settings plugins jobs].each do |name|
+      get "/#{name}"
+      assert_response :not_implemented
+      assert_select "h2", name.capitalize
+      assert_select "#rail-#{name}[aria-current=page]"
+    end
   end
 
   test "a visitor may ask only a few questions an hour, an account as many as it likes" do

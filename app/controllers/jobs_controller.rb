@@ -1,4 +1,4 @@
 # What is being done in the background. The page comes with step 2.6.
 class JobsController < ApplicationController
-  def index = head(:not_implemented)
+  def index = render("shared/to_come", status: :not_implemented, locals: { title: "Jobs" })
 end

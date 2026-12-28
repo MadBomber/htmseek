@@ -1,5 +1,5 @@
-# The colours of every theme, as one style sheet. No page asks for it yet; that
-# comes with step 2.7.
+# The colours of every theme, as one style sheet: a block for each, by the
+# data-theme of the root element. See ThemeHelper.
 class ThemesController < ApplicationController
   allow_unauthenticated_access
 
