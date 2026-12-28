@@ -1,3 +1,5 @@
+require_relative "kept_by_revision"
+
 # Collections with documents, for the tests. What a test writes to HTM's
 # database is taken back with it, as Rails does for the accounts' database.
 #
@@ -40,7 +42,7 @@ module Collections
     Collections.taking_back = false
     Htmseek::Memory.reset! # also when nothing was taken back: such a test clears up itself, and its robots are gone
     # Kept by a collection's id and revision, and the fixture gives out the same ones again, see KeptAnswersTest
-    Htmseek::ResultSet::Asking.reset!
+    KeptByRevision.forget!
     Htmseek::Health.reset!
     Htmseek::Dataset.parts.clear if takes_back
   end

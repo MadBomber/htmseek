@@ -14,8 +14,18 @@ class KeptAnswersTest < ActiveSupport::TestCase
 
   [ true, false ].each do |takes_back|
     test "no answer about a whole collection outlives a test that #{takes_back ? "takes back" : "leaves"} what it writes" do
-      run_one(takes_back:) { Htmseek::ResultSet.new(Htmseek::Query.new, fixture_collection).total }
-      assert_empty Htmseek::ResultSet::Asking::ANSWERS.values
+      totals = []
+      [ 43, 0 ].each do |total|
+        run_one(takes_back:) { totals << Htmseek::ResultSet::Asking.new(Htmseek::ResultSet::Place.new(fixture_collection, Htmseek.registry)).keep(:made_up) { total } }
+      end
+      assert_equal [ 43, 0 ], totals
+    end
+
+    test "nor does what a plugin keeps in the same way, when it #{takes_back ? "takes back" : "leaves"} what it writes" do
+      kept  = Htmseek::PerCollection.new { Htmseek::ResultSet::Asking::Kept.new }
+      names = []
+      %w[Ann Ben].each { |name| run_one(takes_back:) { names << kept[fixture_collection].at(1).keep(:names) { name } } }
+      assert_equal %w[Ann Ben], names
     end
 
     test "nor does a report about its health, when it #{takes_back ? "takes back" : "leaves"} what it writes" do
