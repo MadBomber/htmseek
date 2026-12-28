@@ -37,11 +37,21 @@ module Htmseek
       end
 
       def test_domain_reads_only_relations_of_its_profile
-        assert_empty domain.relations.cues.map { it.predicate.to_s } - profile.predicates.map(&:name)
+        assert_empty domain.relations.predicates - profile.predicates.map(&:name)
       end
 
       def test_domain_asks_only_for_kinds_of_its_profile
-        assert_empty domain.questions.flat_map { [ it.asks, it.answers ] } - profile.type_names
+        asked   = domain.questions.flat_map { [ it.asks, it.answers ] }
+        offered = domain.offers.flat_map { [ it.of, it.beside ] } - %i[term topic]
+
+        assert_empty asked + offered + [ *domain.relations.cohort&.kind ] - profile.type_names
+      end
+
+      def test_domain_briefs_its_robots_in_words
+        briefing = domain.briefing
+
+        assert [ briefing.text, briefing.topic, briefing.act, *briefing.sought, *briefing.subjects, *briefing.named.flatten, *briefing.types.flatten ].all? { it.is_a?(String) && !it.empty? }
+        assert_empty briefing.types.keys - domain.placed.map(&:type)
       end
 
       def test_domain_has_words_for_pages_and_robots

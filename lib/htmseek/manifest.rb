@@ -14,7 +14,7 @@ module Htmseek
 
     # @return [Hash] of plain JSON values
     def to_h
-      { collection:, views:, facets:, kinds: domain.kinds.map(&:to_h), vocabularies: @registry.vocabularies_for(**@ground).map(&:to_h),
+      { collection:, views:, facets:, kinds: domain.kinds.map { it.to_h.except(:asked) }, vocabularies: @registry.vocabularies_for(**@ground).map(&:to_h),
         themes:, wording: domain.wording.to_h }
     end
 

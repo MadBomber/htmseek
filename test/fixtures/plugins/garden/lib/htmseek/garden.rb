@@ -11,9 +11,11 @@ module Htmseek
         EntityKind.new(type: "pest",  label: "Pest",  plural: "Pests",  place: 2),
         EntityKind.new(type: "soil",  label: "Soil",  plural: "Soils",  place: 3)
       ],
-      relations: Relations.new(cues: [ Cue.new(predicate: "eats", pattern: /\beats?\b/), Cue.new(predicate: "eats", pattern: /\beaten\s+by\b/, direction: :reverse) ]),
+      relations: Relations.new(cues: [ Cue.new(predicate: "eats", pattern: /\beats?\b/), Cue.new(predicate: "eats", pattern: /\beaten\s+by\b/, direction: :reverse) ], labels: { "eats" => "feeds on" }),
       wording: Wording.new(reader: "gardener", documents: "garden notes", mentions: "plants, pests and soils",
                            examples: [ "slugs", "What eats hostas?" ]),
+      briefing: Briefing.new(text: "note", topic: "plant", act: "treatment", subjects: %w[hosta slugs], types: { "pest" => "animals and diseases" }),
+      offers: [ Offer.new(text: "What do %s do to %s?", of: "pest", beside: "plant") ],
       questions: [ QuestionForm.new(pattern: /\Awhat eats (?<name>.+?)\??\z/i, asks: "plant", answers: "pest", text: "What eats %s?") ],
       vocabularies: [ Vocabulary.new(name: "beds", title: "Beds", item: "bed", address: "https://garden.example/beds/%s") ]
     )

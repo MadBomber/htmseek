@@ -9,7 +9,7 @@ module Htmseek
   # order  - lower comes first
   # domain - the domain it is for, and kinds the kinds of source; nil: everywhere
   class View < Value.define(:id, :slot, :title, :script, icon: nil, order: 100, domain: nil, kinds: nil)
-    SLOTS = %i[page observatory drawer search_panel].freeze
+    SLOTS = %i[page observatory drawer search_panel overview].freeze
 
     # @return [Array<String>] what is not possible, in words
     def problems
