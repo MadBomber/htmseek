@@ -15,9 +15,15 @@ module Atlas
       def all(dataset, db = HTM.db)
         rows  = db[:nodes].where(namespace: NAMESPACE).reverse(:created_at).limit(200)
                           .select(:id, :content, :metadata, :epistemic_status, :confidence, :created_at, :deleted_at).all
-        links = db[:node_links].where(from_node_id: rows.map { it[:id] }, kind: 'derived_from').select_map(%i[from_node_id to_node_id])
-                               .group_by(&:first).transform_values { |pairs| pairs.map(&:last) }
-        rows.map { note(it, links.fetch(it[:id], []), dataset) }
+        links = derived_from(rows, db)
+        rows.map { |row| note(row, links.fetch(row[:id], []), dataset) }
+      end
+
+      # @param rows [Array<Hash>] of nodes
+      # @return [Hash{Integer => Array<Integer>}] the memories each was derived from
+      def derived_from(rows, db)
+        db[:node_links].where(from_node_id: rows.map { it[:id] }, kind: "derived_from").select_map(%i[from_node_id to_node_id])
+                       .group_by(&:first).transform_values { it.map(&:last) }
       end
 
       # @param row [Hash] of nodes
@@ -26,7 +32,9 @@ module Atlas
       def note(row, linked, dataset)
         meta     = row[:metadata].to_h
         evidence = (linked + named(meta)).uniq.filter_map { Life.memory(dataset, it) }.uniq { it[:id] }
-        { id: row[:id], text: row[:content].delete_prefix(meta['question'].to_s).strip, question: meta['question'], why: meta['reasoning'], page: meta['page'], status: HTM::Epistemics::WORDS.fetch(row[:epistemic_status]), confidence: row[:confidence]&.round(2),
+        question = meta["question"]
+        { id: row[:id], text: row[:content].delete_prefix(question.to_s).strip, question:, why: meta["reasoning"], page: meta["page"],
+          status: HTM::Epistemics::WORDS.fetch(row[:epistemic_status]), confidence: row[:confidence]&.round(2),
           at: row[:created_at].iso8601, forgotten: !row[:deleted_at].nil?, evidence: }
       end
 

@@ -48,11 +48,14 @@ class Api::QuestionsController < Api::BaseController
     def find(id)       = Atlas::Crew.pages.find(id)
     def my_run         = Atlas::Crew.current&.then { it if mine?(it.id) }
     def mine?(id)      = authenticated? || session[:asked].to_a.include?(id)
-    def visible?(page) = page && (page[:kept] || mine?(page[:id]))
     def remember(id)   = session[:asked] = [ *session[:asked], id ].last(MINE)
 
-    # The run goes on when a reader leaves, but this thread must not wait with it
-    def stream(run)
-      events { |send| run.follow { |name, payload| name == :beat ? send_beat : send.call(name, payload) } }
+    # @param page [Hash, nil]
+    def visible?(page)
+      kept, id = page.to_h.values_at(:kept, :id)
+      page && (kept || mine?(id))
     end
+
+    # The run goes on when a reader leaves, but this thread must not wait with it
+    def stream(run) = events { |send| run.follow(&relay(send)) }
 end

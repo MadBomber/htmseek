@@ -40,7 +40,12 @@ class Api::KnowledgeController < Api::BaseController
 
     # A relation with the names of its subject and object filled in
     def with_names(relation)
-      subject, object = data.entity(relation[:subject]), data.entity(relation[:object])
-      relation.merge(subject_name: subject&.name, subject_type: subject&.type, object_name: object&.name, object_type: object&.type)
+      { **relation, **names(relation, :subject), **names(relation, :object) }
+    end
+
+    # @param role [Symbol] :subject or :object
+    def names(relation, role)
+      name, type = data.entity(relation[role]).to_h.values_at(:name, :type)
+      { "#{role}_name": name, "#{role}_type": type }
     end
 end

@@ -1,11 +1,12 @@
 # frozen_string_literal: true
 
-require_relative 'caretakers_words'
-require_relative 'caretakers_bounds'
-require_relative 'caretakers_rehearsal'
-require_relative 'caretakers_queue'
-require_relative 'caretakers_cases'
-require_relative 'caretakers_proposals'
+require_relative "caretakers_words"
+require_relative "caretakers_bounds"
+require_relative "caretakers_rehearsal"
+require_relative "caretakers_queue"
+require_relative "caretakers_cases"
+require_relative "caretakers_proposals"
+%w[account kinds sides].each { require_relative "caretakers/#{it}" }
 
 module Atlas
   # HTM's six robot teams, which look after the memory, seen one case at a
@@ -13,13 +14,13 @@ module Atlas
   # with a proposal (Rehearsal); a person applies it or not (Proposals).
   module Caretakers
     # Said to the robot on top of its team's instructions: someone reads along
-    EXPLAIN = 'Before you call the tool, write one or two plain sentences for the person who reads along: what you decide, and why. ' \
-              'Name the things themselves, not their ids.'
+    EXPLAIN = "Before you call the tool, write one or two plain sentences for the person who reads along: what you decide, and why. " \
+              "Name the things themselves, not their ids."
 
     class << self
       # @return [Hash] as the teams have it, with the model the Atlas uses
       def settings
-        @settings ||= HTM::Robots.settings.merge(provider: :lms, model: ENV['ATLAS_MODEL'] || 'qwen4-35b-a3b-mlx')
+        @settings ||= HTM::Robots.settings.merge(provider: :lms, model: ENV["ATLAS_MODEL"] || "qwen4-35b-a3b-mlx")
       end
 
       def queue = @queue ||= Queue.new(HTM::Robots.team_classes.transform_values { it.new(settings:) })
@@ -33,14 +34,14 @@ module Atlas
           pairs = queue.page(slug, offset, limit)
           shown = Cases.new(dataset).show(slug, pairs)
           gone  = pairs.map(&:first) - shown.map { it[:key] }
-          return shown.map { it.merge(proposal: proposals.open_ids[it[:key]]) } if gone.empty?
+          return with_proposals(shown) if gone.empty?
 
           queue.drop(slug) { |key, _kase| gone.include?(key) }
         end
       end
 
       # The team's own tools, which only rehearse
-      def tools(team) = [*team.tool_classes, HTM::Robots::Tools::Pass].map { it.new(team).extend(Rehearsal::Tool) }
+      def tools(team) = [ *team.tool_classes, HTM::Robots::Tools::Pass ].map { it.new(team).extend(Rehearsal::Tool) }
 
       # Forgets all that was found and proposed; for tests
       def reset! = @queue = @proposals = @settings = nil
@@ -53,9 +54,10 @@ module Atlas
       # @yieldparam payload [Object]
       # @return [RobotLab::Robot]
       def robot(team, settings: self.settings, &tell)
-        HTM.config.configure_ruby_llm(settings[:provider])
+        provider, model = settings.values_at(:provider, :model)
+        HTM.config.configure_ruby_llm(provider)
         RobotLab.build(name: "htm_#{team.slug}", system_prompt: "#{team.system_prompt}\n\n#{HTM::Robots::Team::DECIDE}\n\n#{EXPLAIN}",
-                       provider: settings[:provider], model: settings[:model], local_tools: tools(team), max_tool_rounds: 4,
+                       provider:, model:, local_tools: tools(team), max_tool_rounds: 4,
                        on_content: ->(chunk) { tell_chunk(chunk, &tell) },
                        on_tool_call: ->(call) { tell.call(:tool, { name: call.name, arguments: call.arguments }) },
                        on_tool_result: ->(result) { tell_result(result, &tell) })
@@ -63,10 +65,16 @@ module Atlas
 
       private
 
+      def with_proposals(cases)
+        open = proposals.open_ids
+        cases.map { { **it, proposal: open[it[:key]] } }
+      end
+
       def tell_chunk(chunk)
-        thought = chunk.thinking.respond_to?(:text) ? chunk.thinking.text : nil
-        yield :thought, { text: thought } unless thought.to_s.empty?
-        yield :text, { text: chunk.content } if chunk.content.is_a?(String) && !chunk.content.empty?
+        content, thinking = chunk.content, chunk.thinking
+        thought = thinking.respond_to?(:text) ? thinking.text.to_s : ""
+        yield :thought, { text: thought } unless thought.empty?
+        yield :text, { text: content } if content.is_a?(String) && !content.empty?
       end
 
       # Only a refusal: what was decided comes as the proposal

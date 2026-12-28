@@ -9,7 +9,7 @@ class Api::ObservatoryController < Api::BaseController
 
   private
     def observatory
-      from, to, topic = %i[from to topic].map { Integer(params[it], exception: false) if params[it] }
+      from, to, topic = %i[from to topic].map { Integer(params[it], exception: false) }
       Atlas::Observatory.new(data, from:, to:, topic:, type: params[:type].presence)
     end
 end

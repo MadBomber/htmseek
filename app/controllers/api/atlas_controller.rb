@@ -8,9 +8,10 @@ class Api::AtlasController < Api::BaseController
   end
 
   def status
+    tags = data.tags
     json(database: HTM.config.actual_database_name, read_at: data.read_at.iso8601, articles: data.articles.size,
-         propositions: data.propositions.size, entities: data.entities.size, tags: data.tags.size,
-         mesh_tags: data.tags.count(&:mesh), topics: data.topics.map(&:to_h))
+         propositions: data.propositions.size, entities: data.entities.size, tags: tags.size,
+         mesh_tags: tags.count(&:mesh), topics: data.topics.map(&:to_h))
   end
 
   # Reads the database again, after something else changed it
@@ -20,7 +21,11 @@ class Api::AtlasController < Api::BaseController
 
   private
     def topics
-      data.topics.map { { kind: "topic", id: it.id, name: it.name, weight: it.article_ids.size, articles: it.article_ids, note: "topic of #{it.article_ids.size}" } }
+      data.topics.map do
+        ids   = it.article_ids
+        count = ids.size
+        { kind: "topic", id: it.id, name: it.name, weight: count, articles: ids, note: "topic of #{count}" }
+      end
     end
 
     def articles

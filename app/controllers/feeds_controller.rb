@@ -10,9 +10,10 @@ class FeedsController < ApplicationController
   end
 
   def show
+    articles  = @feed.articles
     @runs     = @feed.runs.order(id: :desc).limit(15)
-    @failed   = @feed.articles.failed.order(:id).limit(50)
-    @articles = @feed.articles.order(published_on: :desc, id: :desc)
+    @failed   = articles.failed.order(:id).limit(50)
+    @articles = articles.order(published_on: :desc, id: :desc)
     @queue    = QueueReport.new
   end
 

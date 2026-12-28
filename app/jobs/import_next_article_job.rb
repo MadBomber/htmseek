@@ -10,32 +10,34 @@ class ImportNextArticleJob < ApplicationJob
   def perform
     return if ImportQueue.current.held?
 
-    PubmedImport.check_models! if Article.importable.exists?
+    PubmedImport.check_models! if articles_wait?
     article = Article.claim or return
     ImportQueue.clear # the models answer
     import(article)
-    Article.importable.exists? ? self.class.perform_later : ask_pubmed_for_more
+    articles_wait? ? self.class.perform_later : ask_pubmed_for_more
   rescue Atlas::Crew::Model::Unreachable => e
     ImportQueue.hold(e.message)
   end
 
   private
+    def articles_wait?    = Article.importable.exists?
+    def changed_when_done = (ImportQueue.changed! if Article.importable.none?)
+
     # What the feed does not have
     def ask_pubmed_for_more = [ AddAffiliationsJob, TagWithMeshJob ].each(&:perform_later)
 
     def import(article)
-      article.increment!(:attempts)
-      article.imported!(PubmedImport.new(article).call)
-      ImportQueue.changed! if (article.id % EVERY).zero? || Article.importable.none?
+      article.import
+      (article.id % EVERY).zero? ? ImportQueue.changed! : changed_when_done
     rescue StandardError => e
-      settle(article, e)
+      settle(article, ImportProblem.new(e))
     end
 
-    def settle(article, error)
-      passing = error.is_a?(PubmedImport::Unfinished) || HTM::Jobs::Failure.temporary?(error)
-      logger.error "Import of PMID #{article.pmid}: #{error.class}: #{error.message}"
-      passing && article.attempts < TRIES ? article.put_back(error.message) : article.fail_with("#{error.class.name.demodulize}: #{error.message}")
-      ImportQueue.hold(error.message) if HTM::Jobs::Failure.outage?(error)
-      ImportQueue.changed! if Article.importable.none?
+    # @param problem [ImportProblem]
+    def settle(article, problem)
+      logger.error "Import of PMID #{article.pmid}: #{problem.summary}"
+      article.not_imported(problem, tries: TRIES)
+      problem.hold_queue
+      changed_when_done
     end
 end

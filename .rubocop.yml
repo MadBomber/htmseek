@@ -12,9 +12,6 @@ AllCops:
   # and calls every endless method a syntax error
   TargetRubyVersion: 4.0
   Exclude:
-    # The Atlas itself came from HTM's demo 15 and keeps that style
-    - lib/atlas/**/*
-    - test/atlas/**/*
     - db/*schema.rb
     - vendor/**/*
     - tmp/**/*

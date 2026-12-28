@@ -1,3 +1,4 @@
+# Reads a feed now
 class Feeds::RunsController < ApplicationController
   def create
     feed = Feed.find(params[:feed_id])

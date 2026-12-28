@@ -49,6 +49,8 @@ detectors:
     exclude:
       # Slice A. RubyLLM calls a tool's execute on an instance
       - "Atlas::Crew::Tools::Verdict#execute"
+      # Slice C. A view helper: the templates call it without a receiver
+      - "FeedsHelper#pubmed_link"
 
   # ── slice B: observatory, knowledge, overview, dataset ──
   Attribute:
@@ -85,3 +87,26 @@ detectors:
     exclude:
       # claim: is in the tool's schema for the trace and the log, which record the arguments
       - "Atlas::Crew::Tools::Verdict#execute"
+
+  # ── slice C: the rest of lib/atlas, and app/ ──
+  ManualDispatch:
+    exclude:
+      # Each model provider streams its own chunks: thinking is an object with text, or something else
+      - "Atlas::Caretakers#tell_chunk"
+      # RobotLab gives a tool's result as a message, a Hash or a String
+      - "Atlas::Caretakers#tell_result"
+
+  InstanceVariableAssumption:
+    exclude:
+      # Rails hands a view its data as the controller's instance variables, set by a before_action
+      - "FeedsController"
+
+  TooManyInstanceVariables:
+    exclude:
+      # As above: the variables of all seven actions, of which each sets four at most
+      - "FeedsController"
+
+  FeatureEnvy:
+    exclude:
+      # A job is about the record it is given: it reads the run, and notes on it what went wrong
+      - "CheckFeedJob#perform"

@@ -16,10 +16,12 @@ class PubmedImport
   # HTM's settings for a process that imports: every step at once, in order
   def self.prepare!
     HTM::Jobs::Runner.connect!
-    HTM.config.job.backend         = :inline
-    HTM.config.entity.enabled      = true
-    HTM.config.proposition.enabled = true
-    HTM.config.proposition.tag_mode = :inherit # the article's tags; :each is one more call per proposition
+    config      = HTM.config
+    proposition = config.proposition
+    config.job.backend    = :inline
+    config.entity.enabled = true
+    proposition.enabled   = true
+    proposition.tag_mode  = :inherit # the article's tags; :each is one more call per proposition
   end
 
   # Whether LM Studio is there with the model that reads the articles
@@ -42,9 +44,7 @@ class PubmedImport
     id = stored || remember
     article.update!(node_id: id)
     missing(id).each { |step| finish(step, id) }
-    left = missing(id)
-    raise Unfinished, "Not finished: #{left.to_sentence}" if left.any?
-
+    check_finished!(id)
     id
   end
 
@@ -65,6 +65,12 @@ class PubmedImport
     # Its id is noted at once, before the slow part
     def remember
       reader.remember(article.content, occurred_at: article.published_on&.iso8601, metadata: article.metadata) { article.update!(node_id: it) }
+    end
+
+    # @raise [Unfinished]
+    def check_finished!(id)
+      left = missing(id)
+      raise Unfinished, "Not finished: #{left.to_sentence}" if left.any?
     end
 
     def finish(step, node_id)

@@ -25,7 +25,7 @@ class Api::BaseController < ApplicationController
     def data = Atlas::Dataset.current
 
     # Either one value or the fields of an object: json(list), json(ready: true)
-    def json(value = nil, status: 200, **fields) = render(json: JSON.generate(value || fields), status:)
+    def json(value = nil, status: 200, **fields) = render(json: JSON.generate([ value, fields ].compact.first), status:)
     def refuse(status, message)  = raise(Refusal.new(status, message))
     def render_error(status, message) = json({ error: message }, status:)
 
@@ -51,7 +51,12 @@ class Api::BaseController < ApplicationController
     def too_many               = render_error(429, "That was a lot at once. Try again in a while, or sign in.")
 
     def broken(error)
-      logger.error "#{error.class}: #{error.message}\n#{error.backtrace.to_a.first(8).join("\n")}"
-      render_error(500, authenticated? ? "#{error.class}: #{error.message}" : "Something went wrong here.") unless response.committed?
+      report = ErrorReport.new(error)
+      logger.error report.with_backtrace(8)
+      render_error(500, explain(report)) unless response.committed?
     end
+
+    # @param report [ErrorReport]
+    # @return [String] what the page says; only who is signed in reads what it was
+    def explain(report) = authenticated? ? report.summary : "Something went wrong here."
 end

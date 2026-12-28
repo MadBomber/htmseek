@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative 'test_helper'
+require_relative "test_helper"
 
 # Reading the PubMed RSS feed, without the network
 class PubmedFeedTest < Minitest::Test
@@ -21,7 +21,7 @@ class PubmedFeedTest < Minitest::Test
   def article = PubmedFeed.parse(feed(ITEM)).first
 
   def test_an_article_has_the_fields_of_its_item
-    assert_equal ['1', '10.1/a:b', nil, 'Journal of tests', '2026-12-03', ['Ann Author', 'Bo Writer']],
+    assert_equal [ "1", "10.1/a:b", nil, "Journal of tests", "2026-12-03", [ "Ann Author", "Bo Writer" ] ],
                  article.to_h.values_at(:pmid, :doi, :pmcid, :journal, :date, :authors)
   end
 
@@ -30,16 +30,16 @@ class PubmedFeedTest < Minitest::Test
   end
 
   def test_metadata_has_a_clean_url_and_no_absent_ids
-    assert_equal 'https://pubmed.ncbi.nlm.nih.gov/1/', article.metadata['url']
-    refute_includes article.metadata, 'pmcid'
+    assert_equal "https://pubmed.ncbi.nlm.nih.gov/1/", article.metadata["url"]
+    refute_includes article.metadata, "pmcid"
   end
 
   def test_parse_skips_repeated_articles_and_items_without_a_pmid
-    assert_equal 1, PubmedFeed.parse(feed(ITEM, ITEM, '<item><title>No id</title></item>')).size
+    assert_equal 1, PubmedFeed.parse(feed(ITEM, ITEM, "<item><title>No id</title></item>")).size
   end
 
   def test_abstract_of_an_item_without_content_is_empty
-    assert_equal '', PubmedFeed.abstract(nil)
+    assert_equal "", PubmedFeed.abstract(nil)
   end
 
   def test_pending_leaves_out_stored_articles_before_it_counts

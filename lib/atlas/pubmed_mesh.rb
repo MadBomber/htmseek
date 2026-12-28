@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require 'net/http'
-require 'rexml/document'
-require 'uri'
+require "net/http"
+require "rexml/document"
+require "uri"
 
 # Tags the stored articles with the MeSH headings that PubMed's indexers gave
 # them. The RSS feed does not have the headings, so they are asked for by PMID.
@@ -11,10 +11,10 @@ require 'uri'
 #
 # fetch and parse need neither HTM nor a database.
 module PubmedMesh
-  URL = URI('https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi')
+  URL = URI("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi")
 
   # The name the vocabulary is imported under
-  VOCABULARY = 'mesh'
+  VOCABULARY = "mesh"
 
   # PMIDs asked for with one request
   BATCH = 200
@@ -23,8 +23,8 @@ module PubmedMesh
   TIMEOUT = 60
 
   # What keeps the headings from being read; the articles are asked about in the next run
-  ERRORS = [Net::HTTPExceptions, Net::ProtocolError, SocketError, SystemCallError, Timeout::Error, IOError,
-            OpenSSL::SSL::SSLError, REXML::ParseException].freeze
+  ERRORS = [ Net::HTTPExceptions, Net::ProtocolError, SocketError, SystemCallError, Timeout::Error, IOError,
+            OpenSSL::SSL::SSLError, REXML::ParseException ].freeze
 
   module_function
 
@@ -33,7 +33,7 @@ module PubmedMesh
   # @raise [*ERRORS]
   def fetch(pmids)
     request = Net::HTTP::Post.new(URL)
-    request.set_form_data(db: 'pubmed', retmode: 'xml', id: pmids.join(','))
+    request.set_form_data(db: "pubmed", retmode: "xml", id: pmids.join(","))
     options = { use_ssl: true, open_timeout: TIMEOUT, read_timeout: TIMEOUT }
     Net::HTTP.start(URL.host, URL.port, **options) { it.request(request) }.tap(&:value).body
   end
@@ -42,9 +42,9 @@ module PubmedMesh
   # @return [Hash{String => Array<String>}] PMID => identifiers of its headings ("D004314")
   # @raise [REXML::ParseException] when +xml+ is not XML
   def parse(xml)
-    REXML::Document.new(xml).get_elements('/PubmedArticleSet/PubmedArticle/MedlineCitation').to_h do |citation|
-      headings = citation.get_elements('MeshHeadingList/MeshHeading/DescriptorName')
-      [citation.elements['PMID'].text, headings.map { it.attributes['UI'] }]
+    REXML::Document.new(xml).get_elements("/PubmedArticleSet/PubmedArticle/MedlineCitation").to_h do |citation|
+      headings = citation.get_elements("MeshHeadingList/MeshHeading/DescriptorName")
+      [ citation.elements["PMID"].text, headings.map { it.attributes["UI"] } ]
     end
   end
 
@@ -61,7 +61,7 @@ module PubmedMesh
     terms  = HTM::Models::VocabularyTerm.of(vocabulary).select(:id)
     tags   = HTM::Models::Tag.where(vocabulary_term_id: terms).select(:id)
     tagged = HTM::Models::NodeTag.where(tag_id: tags).select(:node_id)
-    HTM::Models::Node.where(Sequel.lit('metadata @> ?::jsonb', JSON.generate(mark))).exclude(id: tagged).order(:id).all
+    HTM::Models::Node.where(Sequel.lit("metadata @> ?::jsonb", JSON.generate(mark))).exclude(id: tagged).order(:id).all
   end
 
   # Tags one article. Headings the domain profile stops (Humans, Female, ...)
@@ -86,9 +86,13 @@ module PubmedMesh
   # @return [Array<Integer>] the number of tags of each article that got any
   # @raise [*ERRORS] the batches before keep their tags
   def tag_all(nodes, vocabulary = VOCABULARY, reader: method(:fetch))
-    nodes.each_slice(BATCH).flat_map do |batch|
-      headings = parse(reader.call(batch.map { it.metadata['pmid'] }))
-      HTM.db.transaction { batch.map { tag(it, headings.fetch(it.metadata['pmid'], []), vocabulary) } }
-    end.select(&:positive?)
+    nodes.each_slice(BATCH).flat_map { tag_batch(it, vocabulary, reader) }.select(&:positive?)
+  end
+
+  # @return [Array<Integer>] the number of tags each article got
+  def tag_batch(nodes, vocabulary, reader)
+    pmids    = nodes.map { it.metadata["pmid"] }
+    headings = parse(reader.call(pmids))
+    HTM.db.transaction { nodes.zip(pmids).map { |node, pmid| tag(node, headings.fetch(pmid, []), vocabulary) } }
   end
 end

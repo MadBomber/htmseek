@@ -25,17 +25,17 @@ class Article < ApplicationRecord
     known = pluck(:pmid).to_set
     rows  = db[:nodes].where(deleted_at: nil, namespace: HTM::Namespace.home).where(Sequel.lit("metadata @> ?::jsonb", { source: "pubmed" }.to_json))
                       .select(:id, :content, :metadata, :occurred_at, :created_at).order(:id).all
-    transaction do
-      rows.each do |row|
-        metadata = row[:metadata].to_h.except("enrichment", "robot_review")
-        article  = find_or_create_by!(pmid: metadata["pmid"]) do |new|
-          new.assign_attributes(title: metadata["title"], content: row[:content], metadata:, published_on: row[:occurred_at],
-                                state: "imported", node_id: row[:id], imported_at: row[:created_at])
-        end
-        feed.feed_articles.find_or_create_by!(article:)
-      end
-    end
+    transaction { rows.each { feed.feed_articles.find_or_create_by!(article: from_memory(it)) } }
     rows.count { !known.include?(it[:metadata]["pmid"]) }
+  end
+
+  # @param row [Hash] a memory: id, content, metadata, occurred_at and created_at
+  # @return [Article] as it was, or a new one that counts as imported
+  def self.from_memory(row)
+    node_id, content, facts, published_on, imported_at = row.values_at(:id, :content, :metadata, :occurred_at, :created_at)
+    metadata = facts.to_h.except("enrichment", "robot_review")
+    title    = metadata["title"]
+    find_or_create_by!(pmid: metadata["pmid"]) { it.assign_attributes(title:, content:, metadata:, published_on:, state: "imported", node_id:, imported_at:) }
   end
 
   # Takes the next one. Two workers never get the same.
@@ -43,13 +43,30 @@ class Article < ApplicationRecord
   # @return [Article, nil]
   def self.claim
     while (id = importable.order(:id).pick(:id))
-      claimed = waiting.where(id:).update_all(state: "importing", started_at: Time.current, error: nil, updated_at: Time.current)
+      now     = Time.current
+      claimed = waiting.where(id:).update_all(state: "importing", started_at: now, error: nil, updated_at: now)
       return find(id) if claimed == 1
     end
   end
 
   # After a restart: nobody works on these any more
   def self.release_interrupted = importing.update_all(state: "waiting", updated_at: Time.current)
+
+  # Puts it into the memory, which takes about a minute
+  #
+  # @raise [StandardError] see PubmedImport#call
+  def import
+    increment!(:attempts)
+    imported!(PubmedImport.new(self).call)
+  end
+
+  # Waits again when another try may do it, but not for ever
+  #
+  # @param problem [ImportProblem]
+  # @param tries [Integer]
+  def not_imported(problem, tries:)
+    attempts < tries && problem.passing? ? put_back(problem.message) : fail_with(problem.short)
+  end
 
   def imported!(node_id) = update!(state: "imported", node_id:, error: nil, imported_at: Time.current)
 
