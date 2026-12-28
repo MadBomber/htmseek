@@ -8,34 +8,32 @@
     "name": "cytarabine",
     "type": "chemical",
     "aliases": ["AraC","HD-AraC","Arabinofuranosylcytosine","Arabinosylcytosine","Aracytidine","Cytosine Arabinoside"],
+    "filter": "name.chemical.cytarabine",
+    "total": 4,
     "articles": [
       {
         "id": 552,
         "name": "CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial",
         "year": 2025,
-        "journal": "Blood",
-        "topic": 0
+        "journal": "Blood"
       },
       {
         "id": 3488,
         "name": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
         "year": 2018,
-        "journal": "Blood advances",
-        "topic": 0
+        "journal": "Blood advances"
       },
       {
         "id": 3924,
         "name": "Improved outcomes for myeloid leukemia of Down syndrome: a report from the Children's Oncology Group AAML0431 trial",
         "year": 2017,
-        "journal": "Blood",
-        "topic": 0
+        "journal": "Blood"
       },
       {
         "id": 4906,
         "name": "Favorable survival maintained in children who have myeloid leukemia associated with Down syndrome using reduced-dose chemotherapy on Children's Oncology Group trial A2971: a report from the Children's Oncology Group",
         "year": 2012,
-        "journal": "Cancer",
-        "topic": 0
+        "journal": "Cancer"
       }
     ],
     "years": [
@@ -70,46 +68,34 @@
       [2026,0]
     ],
     "propositions": [
-      {
-        "id": 557,
-        "text": "The ML-DS 2018 trial replaced induction and reinduction therapy with cytarabine and idarubicin with or without etoposide with CPX-351.",
-        "article_id": 552
-      },
-      {"id":560,"text":"In the ML-DS 2018 trial, high-risk patients received high-dose cytarabine at 3 g/m2 per 12 hour in consolidation.","article_id":552},
-      {"id":561,"text":"In the ML-DS 2018 trial, standard-risk patients received cytarabine at a dose of 1 g/m2 per 12 hour in consolidation.","article_id":552},
+      {"id":557,"text":"The ML-DS 2018 trial replaced induction and reinduction therapy with cytarabine and idarubicin with or without etoposide with CPX-351."},
+      {"id":560,"text":"In the ML-DS 2018 trial, high-risk patients received high-dose cytarabine at 3 g/m2 per 12 hour in consolidation."},
+      {"id":561,"text":"In the ML-DS 2018 trial, standard-risk patients received cytarabine at a dose of 1 g/m2 per 12 hour in consolidation."},
       {
         "id": 3493,
-        "text": "The aim of the TMD Prevention 2007 trial was to evaluate the impact of low-dose cytarabine treatment on survival and prevention of ML-DS in patients with transient myeloproliferative disorder.",
-        "article_id": 3488
+        "text": "The aim of the TMD Prevention 2007 trial was to evaluate the impact of low-dose cytarabine treatment on survival and prevention of ML-DS in patients with transient myeloproliferative disorder."
       },
       {
         "id": 3495,
-        "text": "Cytarabine treatment in the TMD Prevention 2007 trial was given in case of TMD-related symptoms at diagnosis or detection of minimal residual disease 8 weeks after diagnosis.",
-        "article_id": 3488
+        "text": "Cytarabine treatment in the TMD Prevention 2007 trial was given in case of TMD-related symptoms at diagnosis or detection of minimal residual disease 8 weeks after diagnosis."
       },
       {
         "id": 3496,
-        "text": "TMD-related symptoms prompting cytarabine treatment in the TMD Prevention 2007 trial included high white blood cell count, ascites, liver dysfunction, and hydrops fetalis.",
-        "article_id": 3488
+        "text": "TMD-related symptoms prompting cytarabine treatment in the TMD Prevention 2007 trial included high white blood cell count, ascites, liver dysfunction, and hydrops fetalis."
       },
-      {
-        "id": 3506,
-        "text": "Low-dose cytarabine treatment did not result in a significantly lower cumulative incidence of ML-DS in the TMD Prevention 2007 trial.",
-        "article_id": 3488
-      },
+      {"id":3506,"text":"Low-dose cytarabine treatment did not result in a significantly lower cumulative incidence of ML-DS in the TMD Prevention 2007 trial."},
       {
         "id": 3510,
-        "text": "Low-dose cytarabine treatment was insufficient to prevent progression to myeloid leukemia in patients with transient myeloproliferative disorder.",
-        "article_id": 3488
+        "text": "Low-dose cytarabine treatment was insufficient to prevent progression to myeloid leukemia in patients with transient myeloproliferative disorder."
       },
-      {"id":3926,"text":"ML-DS blast cells ex vivo have increased sensitivity to cytarabine (araC) and daunorubicin.","article_id":3924},
-      {"id":3929,"text":"The AAML0431 trial used high-dose araC (HD-araC) in the second induction cycle instead of the intensification cycle.","article_id":3924},
+      {"id":3926,"text":"ML-DS blast cells ex vivo have increased sensitivity to cytarabine (araC) and daunorubicin."},
+      {"id":3929,"text":"The AAML0431 trial used high-dose araC (HD-araC) in the second induction cycle instead of the intensification cycle."},
       {
         "id": 4912,
-        "text": "The standard-timing regimen in the CCG 2891 study consisted of dexamethasone, cytarabine, 6-thioguanine, etoposide, and rubidomycin/daunomycin (DCTER).",
-        "article_id": 4906
+        "text": "The standard-timing regimen in the CCG 2891 study consisted of dexamethasone, cytarabine, 6-thioguanine, etoposide, and rubidomycin/daunomycin (DCTER)."
       }
     ],
+    "sentences": 11,
     "related": [
       {"id":12,"name":"Down syndrome","type":"disease","weight":10},
       {"id":127,"name":"myeloid leukemia of Down syndrome","type":"disease","weight":7},

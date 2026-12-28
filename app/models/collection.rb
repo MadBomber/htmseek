@@ -44,6 +44,14 @@ class Collection < HtmseekRecord
     values.merge!(row.first)
   end
 
+  # The same, told at once: for the change that somebody made and looks at, as one who forgets a document
+  #
+  # @return [void]
+  def changed_now!
+    row = this.returning(:revision, :told_at, :untold).update(revision: Sequel[:revision] + 1, told_at: Time.current, untold: false)
+    values.merge!(row.first)
+  end
+
   # @return [Integer] a number that is another when the memory is
   def revision = untold && !(0..TELL_EVERY).cover?(Time.current - told_at) ? tell : super
 
