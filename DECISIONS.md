@@ -258,7 +258,6 @@ The first empty query after a change stays at about 1 second. It is one question
 - **The plugin counts, not the core.** The core counts stored values of facets only, so `api/values?of=facet.authors` counts each spelling by itself and knows no institutions.
 - **The search by author and institution is gone**, with what it showed beside the articles: interests, the institution's authors, a person's spellings and places. `api/x/authors` and `api/x/authors/count` are gone, and their recordings; `by_name` was taken out of the recorded searches.
 - **Who wrote what is read once for each revision of a collection**, about 0.2 s for 470 documents. Only documents that have a text in the memory count. No page of a visitor needs the whole collection for it.
-||||||| 1e686bc
 
 ## Step 6.2, step 0
 
