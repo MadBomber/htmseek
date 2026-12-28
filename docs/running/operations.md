@@ -45,6 +45,8 @@ Until the memory is up to date, importing an article fails. The jobs that still 
 
 The **web server** shows the pages. The **jobs** read sources and articles. `bin/dev` starts both, and stopping one stops the other. Separately they are `bin/rails server` and `bin/jobs`.
 
+Both have to run in the **same time zone** (`TZ`), as a document's date is stored as midnight there. If they don't, documents of 1 January count in the year before. Each says so in the log when it starts.
+
 You can stop at any time. Nothing is lost, even when the jobs are killed: ten minutes after they start again, and once a day, HTMseek looks for steps that were not done and does them.
 
 ## Production
