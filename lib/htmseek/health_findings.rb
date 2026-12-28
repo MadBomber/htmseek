@@ -5,7 +5,7 @@ module Htmseek
     # One method for each finding. All take the numbers (see Numbers#read) and
     # give a Finding, or nil when there is nothing to say.
     module Findings
-      KINDS = %i[noise identifiers homemade coverage embeddings epistemics times spelled].freeze
+      KINDS = %i[noise identifiers homemade coverage embeddings index epistemics times spelled].freeze
 
       module_function
 
@@ -115,6 +115,17 @@ module Htmseek
         Finding.new(id: "embeddings", level: "act", title: "#{plural(stale, "vector was", "vectors were")} made another way",
                     meaning: "#{plural(ways, "model or prefix is", "models or prefixes are")} in use. Distances between vectors of different models mean nothing.",
                     advice: "Run: htm db rebuild_embeddings")
+      end
+
+      # Nothing to say while it sees
+      def index(numbers)
+        return if numbers[:index][:sees]
+
+        Finding.new(id: "index", level: "act", title: "The index of the vectors does not find what is there",
+                    meaning: "It finds fewer memories than there are. This view and “documents like this” compare without it, which is slower. " \
+                             "Search by meaning may miss documents.",
+                    advice: "Run VACUUM nodes on the memory database. If this stays, run REINDEX INDEX CONCURRENTLY idx_nodes_embedding. " \
+                            "If it still stays, and this collection is small beside others, the index gives up before it gets to it.")
       end
 
       # ── how HTM came to know it ──

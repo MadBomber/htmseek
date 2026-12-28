@@ -43,7 +43,7 @@ Six caretakers each look for one sort of trouble. Opening the view starts the se
 
 ## Health
 
-What an inspection found, in three groups: worth doing something about, good to know, and in order. Each finding says what it means and what you could do. Some of the remedies need HTM's own tools and somebody who knows them.
+What an inspection found, in three groups: worth doing something about, good to know, and in order. Each finding says what it means and what you could do. Some of the remedies need HTM's own tools and somebody who knows them. If it says that the index of the vectors does not find what is there, see [Troubleshooting](../running/troubleshooting.md).
 
 ## Life so far
 

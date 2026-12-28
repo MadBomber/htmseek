@@ -42,6 +42,14 @@ class HealthFindingsTest < Minitest::Test
     assert_equal "One model, nomic, made all 2.", Findings.one_way(2, { model: "nomic", prefix: nil }).meaning
   end
 
+  def test_a_blind_index_is_told_with_what_to_do_and_one_that_sees_is_not
+    blind = Findings.index({ index: { sees: false } })
+
+    assert_equal [ "index", "act" ], [ blind.id, blind.level ]
+    assert_includes blind.advice, "VACUUM nodes"
+    assert_nil Findings.index({ index: { sees: true } })
+  end
+
   def test_a_date_of_its_own_with_the_example_of_the_domain
     said = ->(**more) { Findings.times({ times: { "inferred" => 2 }, **more }).meaning }
 

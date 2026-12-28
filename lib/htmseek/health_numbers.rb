@@ -8,6 +8,8 @@ module Htmseek
     # The numbers behind the findings, all about the namespace the work is
     # within, except storage and namespaces. Reads only.
     class Numbers
+      ASKED = 25 # memories for which the index of the vectors is asked
+
       # @param db [Sequel::Database]
       # @param spaces [Array<String>] the namespaces of the collection
       # @param lists [Lists] of its domain
@@ -19,7 +21,7 @@ module Htmseek
 
       # @return [Hash{Symbol => Object}]
       def read
-        { hygiene:, identifiers:, authorities:, vocabulary:, coverage:, embeddings:, epistemics: count_by(:epistemic_status),
+        { hygiene:, identifiers:, authorities:, vocabulary:, coverage:, embeddings:, index: { sees: index_sees? }, epistemics: count_by(:epistemic_status),
           rooted:, times: count_by(:time_source), merged: HTM::Models::Entity.merged.count, storage:, namespaces: }
       end
 
@@ -69,6 +71,12 @@ module Htmseek
           FROM nodes WHERE deleted_at IS NULL AND embedding IS NOT NULL AND namespace = ? GROUP BY 1, 2 ORDER BY 3 DESC
         SQL
         { with: profiles.sum { it[:count] }, stale: HTM::EmbeddingProfile.stale.count, profiles: }
+      end
+
+      # @return [Boolean] whether the index of the vectors finds what is there, by the newest memories
+      def index_sees?
+        newest = @db[:nodes].where(deleted_at: nil, namespace: HTM::Namespace.home).exclude(embedding: nil).order(Sequel.desc(:id)).limit(ASKED)
+        Memory::VectorIndex.sees?(newest.select_map(:id))
       end
 
       # Propositions whose article is still there

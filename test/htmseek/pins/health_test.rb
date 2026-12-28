@@ -1,12 +1,14 @@
 # frozen_string_literal: true
 
 require_relative "pins_helper"
+require_relative "../../support/blind_index"
 require "minitest/mock"
 
 # Htmseek::Health: Numbers, Life and Notes, on rows made here
 class HealthPinTest < Minitest::Test
   include PinDatabase
   include PinWorld
+  include BlindIndex
 
   Numbers = Htmseek::Health::Numbers
   Life    = Htmseek::Health::Life
@@ -28,6 +30,17 @@ class HealthPinTest < Minitest::Test
       tags = numbers.coverage.find { it[:id] == "tags" }
       assert_equal({ id: "tags", name: "Tags", articles: { have: 1, of: 1 }, propositions: { have: 0, of: 1 } }, tags)
       assert_equal %w[embedding related tags filed entities], numbers.coverage.map { it[:id] }
+    end
+  end
+
+  def test_the_index_of_the_vectors_is_asked_whether_it_sees
+    alone do
+      assert_equal({ sees: true }, numbers.read[:index], "there is nothing to find")
+      Array.new(6) { |at| insert_node("n#{at}", embedding: "{1:1,#{at + 2}:0.5}/2000") }
+      HTM.db.run("REINDEX INDEX idx_nodes_embedding")
+
+      assert numbers.index_sees?
+      refute with_blind_index { numbers.index_sees? }
     end
   end
 
@@ -77,7 +90,7 @@ class HealthPinTest < Minitest::Test
     alone do
       found = numbers.read
 
-      assert_equal %i[hygiene identifiers authorities vocabulary coverage embeddings epistemics rooted times merged storage namespaces], found.keys
+      assert_equal %i[hygiene identifiers authorities vocabulary coverage embeddings index epistemics rooted times merged storage namespaces], found.keys
       assert_equal({ with: 0, stale: found[:embeddings][:stale], profiles: [] }, found[:embeddings])
       assert_equal 0, found[:identifiers][:entities]
     end
