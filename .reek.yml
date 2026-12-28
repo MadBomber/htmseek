@@ -63,6 +63,8 @@ detectors:
     exclude:
       # n: is what the request /api/knowledge/matrix calls it too
       - "Htmseek::Knowledge::Graph#matrix"
+      # Step 4.6. What a visitor chose about the panel, by name; the last says how much may be asked
+      - "Htmseek::Authors::Panel#initialize"
 
   # ── slice A: the crew (see also Attribute, LongParameterList and UtilityFunction) ──
   BooleanParameter:
