@@ -78,7 +78,6 @@ class MemoryFixture
       truncate
       without_vector_index { TABLES.each { fill(it) } }
       collect
-      note_dates
     end
     # The planner's own idea of the tables comes at a time of its own choosing otherwise
     @db.run("ANALYZE #{TABLES.join(", ")}")
@@ -103,14 +102,6 @@ class MemoryFixture
       HtmseekRecord.descendants.each { it.set_dataset(it.table_name) } # their tables may not have been there
     end
     self
-  end
-
-  # The files are from before documents with a date said so in their memories, see db/htmseek/00060
-  def note_dates
-    @db.run(<<~SQL)
-      UPDATE nodes SET metadata = nodes.metadata || '{"dated": true}'::jsonb FROM htmseek_documents documents
-      WHERE nodes.metadata -> 'document_id' = to_jsonb(documents.id) AND documents.date IS NOT NULL
-    SQL
   end
 
   # Takes everything out, for the tests of what an empty memory answers. The

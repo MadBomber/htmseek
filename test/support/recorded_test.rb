@@ -79,6 +79,7 @@ class RecordedTest < ActionDispatch::IntegrationTest
       Htmseek::Caretakers.offices.values.each { it.queue.finish }
       Htmseek::Caretakers.reset!
       Htmseek::Crew.offices.clear
+      Htmseek::Dataset.shelves.values.each(&:settle) # one that still reads would be in the way of the next fixture
       Htmseek::Dataset.shelves.clear
     end
 

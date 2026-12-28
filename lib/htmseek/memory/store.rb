@@ -93,8 +93,10 @@ module Htmseek
         change do
           ids   = documents.select_map(:id)
           nodes = nodes_of(::Version.where(document_id: ids))
-          ::Document.where(id: ids).delete
+          given_up = ::Document.where(id: ids)
+          given_up.update(forgotten_at: Time.now) # first, so that their memories go to others together with what is said of them
           forget_unused(nodes)
+          given_up.delete
         end
       end
 
@@ -133,7 +135,7 @@ module Htmseek
       # Forgets what a document has or had in the memory, and does not need
       def forget_unused_of(document) = forget_unused(nodes_of(document.versions_dataset), but: document.id)
 
-      # Forgets those that are there and that nobody needs
+      # Forgets those that are there and that nobody needs. The others are given to who has them now.
       #
       # @param node_ids [Array<Integer>]
       # @param but [Integer] see #needed
@@ -141,6 +143,7 @@ module Htmseek
         unused = node_ids - ::Piece.where(node_id: node_ids, version_id: needed(but).select(:id)).select_map(:node_id)
         there  = HTM::Models::Node.where(id: unused).select_map(:id)
         memory { |htm| there.each { htm.forget(it) } }
+        Holding.new(node_ids).settle
       end
 
       # The current versions of all live documents, and every version of those that

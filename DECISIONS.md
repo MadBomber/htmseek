@@ -169,7 +169,11 @@ The first empty query after a change stays at about 1 second. It is one question
 
 - **What an address may hold is strict on the server and lenient in the browser.** The server answers 400 to what it cannot read; the page leaves that part out and says so. A second `like` replaces the first.
 - **A page number has up to 6 digits, a document's number up to 18.** A search has at most 20 filters and 4,000 bytes.
-- **Whether a document has a date is noted in its memory** (`dated`, migration 00060), as HTM has a time for everything. A search by years finds only those that have one.
+- **Whether a document has a date is noted in its memory** (`dated`), as HTM has a time for everything. A search by years finds only those that have one.
+- **HTM counts by the document that a memory names, so that is always one that is there** and has the memory in its current text (`Memory::Holding`). A memory gets the name when its version becomes the current one: what an import that broke off left behind is not counted. When a document is forgotten or removed, a memory that another one shares goes to that one, with its facets, date and terms, and comes back when the first is restored.
+- **Of two documents with the same text a search finds the first only.** They are one memory, which can name one document. The count agrees with the list, but the page of a source counts both. The owner's collection has one such pair.
+- **Older memories are brought in line by a step that can be repeated** (`Memory::Settling`), not by a migration: those of the old application become documents only after the migrations. `htmseek:database` does it for all collections, and `htmseek:adopt` for its own. When all is in line it writes nothing. There is no migration 00060.
+- **Of what a search of everything is asked, only the first question is kept.** The others name what a visitor asks for, without end.
 
 ### The answer
 
@@ -188,4 +192,4 @@ The first empty query after a change stays at about 1 second. It is one question
 - **The search does not wait for the whole collection to be read**, as the other views do. With 4,000 documents that took two minutes after a start.
 - **"Only these" in the drawer takes up to 100 documents**; with more there is no button.
 - **The web server and the jobs note their time zones in `storage`** and warn in the log when they differ.
-- **The numbers of documents under Collections and Sources lead to the search.** That of a source includes documents that still wait or failed, so the search may find fewer.
+- **The numbers of documents under Collections and Sources lead to the search.** That of a source includes documents that still wait or failed, and both of two with the same text, so the search may find fewer.

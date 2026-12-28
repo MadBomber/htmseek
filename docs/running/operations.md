@@ -39,6 +39,8 @@ bin/rails db:prepare         # accounts and jobs
 bin/rails htmseek:database   # the memory; does nothing when it is up to date
 ```
 
+`htmseek:database` also compares what is written on the memories with the documents, and puts right what differs. It names each collection where it did. Otherwise the search may count wrong.
+
 Until the memory is up to date, importing an article fails. The jobs that still wait are kept. Those of a kind that the new version does not have are discarded when the jobs start, which the log says; what they were for is found again.
 
 ## Two processes

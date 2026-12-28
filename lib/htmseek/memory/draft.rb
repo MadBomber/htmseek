@@ -2,7 +2,8 @@
 
 module Htmseek
   module Memory
-    # A document as HTM is given it: cut into pieces, with what goes beside each
+    # A document as HTM is given it: cut into pieces, and what goes beside each once
+    # the version is the current one (Annotation). Until then no search counts them.
     class Draft
       # Goes on the HTM instance that stores documents. Their tags come with the Annotation.
       module StoredOnly
@@ -60,7 +61,7 @@ module Htmseek
 
       def put(htm, text, position)
         node = nil
-        htm.remember(text, metadata: metadata(position), occurred_at: @document.date&.iso8601) { |node_id| note(htm, node = node_id, position) }
+        htm.remember(text, occurred_at: @document.date&.iso8601) { |node_id| note(htm, node = node_id, position) }
       rescue Sequel::NoExistingObject
         raise if there?(node) # else it was forgotten by then, which is for the store to settle
       end

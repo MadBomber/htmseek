@@ -1,11 +1,14 @@
 # frozen_string_literal: true
 
+require_relative "holding"
+require_relative "settling"
+
 module Htmseek
   module Memory
     # What HTM keeps beside the memories of a document: its facets as metadata, its date
     # as their time, its terms as tags. Brings all in line with the document, within a change of
-    # the store. A memory that another document had first keeps that one's
-    # metadata: from a memory to its documents one goes through the pieces.
+    # the store. A memory of several documents has the metadata of the first, see Holding:
+    # from a memory to its documents one goes through the pieces.
     class Annotation
       # @param document [::Document]
       def initialize(document)
@@ -39,6 +42,7 @@ module Htmseek
 
       # @param lost [Array<String>] keys of facets that it has no more
       def describe(lost)
+        Holding.new(pieces.keys).settle
         draft = Draft.new(@document, @version)
         pieces.each do |node_id, position|
           metadata = Sequel.lit("(metadata - ?::text[]) || ?::jsonb", Sequel.pg_array(lost, :text), JSON.generate(draft.metadata(position)))
@@ -47,11 +51,8 @@ module Htmseek
         end
       end
 
-      # @return [Sequel::Dataset] the memory, unless it is another document's first
-      def own(node_id)
-        id = @document.id.to_s
-        HTM::Models::Node.where(id: node_id).where(Sequel.lit("coalesce(metadata->>'document_id', ?) = ?", id, id))
-      end
+      # @return [Sequel::Dataset] the memory, unless it is another document's
+      def own(node_id) = HTM::Models::Node.where(id: node_id).where(Sequel.lit("metadata->>'document_id' = ?", @document.id.to_s))
 
       # @param lost [Array<String>] names of tags that it has no more
       def tag(lost)
