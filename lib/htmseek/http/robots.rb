@@ -36,55 +36,22 @@ module Htmseek
       end
       private_class_method :text
 
-      # Allows or forbids the addresses whose path and query begin with the first part and have
-      # the others after it, in this order. The longer rule counts.
-      # No regular expression: with many stars that could take hours
-      #
-      # whole - whether the last part must be the end
-      Rule = Data.define(:allow, :length, :parts, :whole) do
-        # @param text [String] a path. "*" is anything, "$" at the end is the end
-        # @return [Rule, nil] of a rule that is too long, or has too many stars, only the beginning counts
-        #   if it forbids, and nothing if it allows: so it closes too much rather than too little
+      # Allows or forbids the addresses whose path and query fit the pattern. The longer rule counts
+      Rule = Data.define(:allow, :length, :pattern) do
+        # @param text [String] a path
+        # @return [Rule, nil] of one that is too much, only the beginning counts if it forbids,
+        #   and nothing if it allows: so it closes too much rather than too little
         def self.of(allow, text)
-          path  = spell(text)
-          parts = path.delete_suffix("$").split("*", -1)
-          short = path.length <= self::LONGEST && parts.size <= self::STARS + 1
-          return new(allow:, length: path.length, parts:, whole: path.end_with?("$")) if short
-
-          new(allow:, length: path.length, parts: [ parts.first[0, self::LONGEST] ], whole: false) unless allow
+          path    = spell(text)
+          pattern = Pattern.of(path) || (Pattern.beginning(path) unless allow)
+          new(allow:, length: path.length, pattern:) if pattern
         end
 
         def self.spell(text)
           path = Address.even(Address.escape(text)).squeeze("*")
           path.match?(%r{\A/(?:.*/)?\.\.?/}) ? Address.straight(path) : path
         end
-
-        # @param path [String]
-        def fits?(path)
-          first, *others = parts
-          return false unless path.start_with?(first)
-          return others.any? ? ends?(path, first.length, others) : path == first if whole
-
-          !after(path, first.length, others).nil?
-        end
-
-        # @return [Integer, nil] where the last of these parts ends, when each comes after the one before
-        def after(path, at, parts)
-          parts.each do |part|
-            at = path.index(part, at) or return
-            at += part.length
-          end
-          at
-        end
-
-        def ends?(path, at, parts)
-          *others, last = parts
-          at = after(path, at, others)
-          !at.nil? && path.length - last.length >= at && path.end_with?(last)
-        end
       end
-      Rule::LONGEST = 2_000 # letters
-      Rule::STARS   = 10
 
       # The names that some lines are for, and what those say. `open` while only names were read
       Group = Struct.new(:agents, :rules, :delay, :open) do
@@ -116,7 +83,7 @@ module Htmseek
       # @param address [String]
       def allowed?(address)
         path = Address.rest(address)
-        hits = rules.select { it.fits?(path) }
+        hits = rules.select { it.pattern.fits?(path) }
         hits.max_by { [ it.length, it.allow ? 1 : 0 ] }&.allow != false
       end
 

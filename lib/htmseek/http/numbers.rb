@@ -28,16 +28,20 @@ module Htmseek
       # @param ip [String]
       # @param intranet [Boolean]
       def open?(ip, intranet:)
+        return false if own?(ip)
+
         kind = kind(ip)
-        (kind == :public || (kind == :nearby && intranet)) && !own?(ip)
+        kind == :public || (kind == :nearby && intranet)
       end
 
       # A computer has numbers in its networks, too, and they may change while it runs
       # @param ip [String]
-      # @return [Boolean] whether it is this computer
+      # @return [Boolean] whether it is this computer. What is no number is .kind's matter
       def own?(ip)
         number = IPAddr.new(ip).native
         Socket.ip_address_list.any? { IPAddr.new(it.ip_address.sub(/%.*/, "")).native == number }
+      rescue IPAddr::Error
+        false
       end
 
       # @param ip [String]

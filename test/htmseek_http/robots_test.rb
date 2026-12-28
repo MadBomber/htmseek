@@ -57,7 +57,7 @@ class HttpRobotsTest < Minitest::Test
 
   def test_parts_in_their_order
     { "/a*b*c" => { "/abc" => true, "/a-b-c-d" => true, "/acb" => false }, "/a*b$" => { "/ab" => true, "/abb" => true, "/ab/" => false, "/a" => false },
-      "/ab*ba$" => { "/aba" => false, "/abba" => true }, "/a$" => { "/a" => true, "/a/" => false }, "/**a" => { "/xa" => true }, "*$" => { "/x" => true } }.each do |rule, paths|
+      "/no*on$" => { "/non" => false, "/noon" => true }, "/a$" => { "/a" => true, "/a/" => false }, "/**a" => { "/xa" => true }, "*$" => { "/x" => true } }.each do |rule, paths|
       paths.each { |path, fits| assert_equal fits, !robots("User-agent: *\nDisallow: #{rule}").allowed?(at(path)), "#{rule} #{path}" }
     end
   end

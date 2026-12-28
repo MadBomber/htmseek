@@ -15,12 +15,11 @@ module Htmseek
       # @yieldreturn [Object]
       # @raise [Timeout::Error] when nothing is left
       def spend(&)
-        before = Pace.now
         raise Timeout::Error, "it took too long" unless @left.positive? # Timeout takes 0 for no limit
 
-        Timeout.timeout(@left, &)
-      ensure
-        @left -= Pace.now - before
+        answer, seconds = Pace.timed { Timeout.timeout(@left, &) }
+        @left -= seconds
+        answer
       end
     end
   end

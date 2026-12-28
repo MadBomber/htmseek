@@ -13,8 +13,7 @@ module Htmseek
       # @param redirects [Hash] elsewhere: and spelling:, see Redirects
       def initialize(pause: 0, longest: 60, quiet: 20, **redirects)
         @pause     = pause
-        @longest   = longest
-        @exchange  = Exchange.new(quiet:)
+        @exchange  = Exchange.new(longest:, quiet:)
         @redirects = Redirects.new(**redirects)
         @servers   = {}
       end
@@ -30,7 +29,7 @@ module Htmseek
       # @raise [Refused, Trouble] this address cannot be read
       def get(address, want, note: nil, &)
         question  = Question.new(address: tidy(address), want:, note:)
-        allowance = Allowance.new(@longest)
+        allowance = @exchange.allowance
         (HOPS + 1).times do
           reply  = ask(question, allowance)
           onward = onward(question, reply, &) or return reply
@@ -46,7 +45,7 @@ module Htmseek
       # @return [Reply]
       # @raise as get
       def post(address, form, want)
-        ask(Question.new(address: tidy(address), want:, form:), Allowance.new(@longest)).tap do |reply|
+        ask(Question.new(address: tidy(address), want:, form:), @exchange.allowance).tap do |reply|
           raise Refused, "#{Address.shown(address)} leads to another address, and a form is sent to one only" if reply.onward
         end
       end

@@ -30,6 +30,13 @@ module Htmseek
       # @return [Float] seconds on a clock that is never put back
       def self.now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
+      # @yieldreturn [Object]
+      # @return [Array(Object, Float)] that, and how many seconds it took
+      def self.timed
+        before = now
+        [ yield, now - before ]
+      end
+
       # @return [Numeric] seconds
       attr_reader :pause
 
