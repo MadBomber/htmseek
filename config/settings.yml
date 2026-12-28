@@ -107,6 +107,20 @@ keys:
     min: 0
     max: 50
     help: Latest documents listed beside the sources.
+  runs_kept_days:
+    wired: false
+    type: integer
+    default: 8
+    min: 1
+    max: 90
+    help: Days for which what was run in the background is kept.
+  job_rows_shown:
+    wired: false
+    type: integer
+    default: 25
+    min: 5
+    max: 200
+    help: Jobs listed at once on the Jobs page.
   default_theme:
     type: string
     default: dark

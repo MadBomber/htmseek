@@ -20,7 +20,7 @@
     <%= render "shared/rail", here: content_for(:here)&.to_sym %>
     <header id="bar">
       <%= render "shared/switch" %>
-      <nav class="crumbs" aria-label="Where you are"><% if open_collection && authenticated? %><%= link_to "Sources", collection_sources_path(open_collection) %><%= yield :crumb %><% end %></nav>
+      <nav class="crumbs" aria-label="Where you are"><% if open_collection && authenticated? && content_for(:here) == "sources" %><%= link_to "Sources", collection_sources_path(open_collection) %><%= yield :crumb %><% end %></nav>
       <% if authenticated? %>
         <span class="who"><%= Current.user.email_address %></span>
         <%= button_to "Sign out", session_path, method: :delete, class: "btn bare", data: { turbo: false } %>
