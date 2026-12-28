@@ -1,6 +1,7 @@
 # Which theme a page has. The browser keeps the choice in the cookie "theme": the
 # name of one, or "system", for the light or the dark one, whichever the system
-# has now. The switch that writes it comes with step 2.7, in shared/_theme_switch.
+# has now. The switch in shared/_theme_switch writes
+# it, through public/js/theme.js.
 module ThemeHelper
   SYSTEM = "system"
   USUAL  = "dark" # until somebody chooses
@@ -10,6 +11,12 @@ module ThemeHelper
     wanted = cookies[:theme]
     wanted == SYSTEM || Htmseek.registry.theme(wanted) ? wanted : USUAL
   end
+
+  # What the switch offers: every registered theme, so that a plugin's is there
+  # by being registered, and the choice to do as the system does
+  #
+  # @return [Array<Array(String, String)>] title and name of each
+  def theme_options(themes = Htmseek.registry.themes) = themes.map { [ it.title, it.name ] } + [ [ "System", SYSTEM ] ]
 
   # For the root element, so that the page never appears in another theme first.
   # What the system has only the browser knows: public/js/theme.js puts that in.

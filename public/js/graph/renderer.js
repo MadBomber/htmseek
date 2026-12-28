@@ -1,12 +1,23 @@
 // WebGL 2: the lines and the points.
 //
-// Light adds up, as under a microscope: lines and glows are summed in a
-// half-float picture first, and that is then exposed onto the dark field. So a
-// thousand faint lines keep their colour instead of being rounded away.
+// Lines and glows are summed in a half-float picture first, so that a thousand
+// faint ones keep their colour instead of being rounded away. On a dark field
+// light adds up, as under a microscope. On a light one nothing can be added:
+// there the colours of what lies on a place are averaged, and the more lies
+// there, the more of the field they cover. The same sum gives both.
 import { LAYERS, LAYER_NAMES, LOOKS, colorOf, ramp, rgb } from './model.js';
+import { token } from '../tokens.js';
 
 const ACROSS = 1024; // points in a row of the texture
-const FIELD = rgb('#070b13');
+
+/** What the picture is painted with in the theme of the page. light: the field
+ *  is a light one, so colour is laid on it and not added. */
+export function look(read = token) {
+  const field = rgb(read('field'));
+  const light = 0.2126 * field[0] + 0.7152 * field[1] + 0.0722 * field[2] > 0.5;
+  // what a lit point moves towards: white in the dark, the ink on a light field
+  return { field, light, bright: light ? rgb(read('ink')) : [1, 1, 1] };
+}
 
 // view: clip space of a place, = place * xy + zw. In the texture: x, y,
 // brightness (see lighting.js) and topic of each point.
@@ -40,43 +51,46 @@ flat in vec4 color; in float off; flat in float half_width; uniform float glow; 
 void main() {
   float d = abs(off), a = clamp(half_width + .5 - d, 0., min(half_width * 2., 1.));
   if (glow > 0.) { float g = d / (half_width + glow); a = max(a, .4 * exp(-6. * g * g)); }
-  light = vec4(color.rgb * color.a * a, 0);
+  light = vec4(color.rgb, 1) * color.a * a;
 }`];
 
 const HALO = [`${PLACES}
 in vec2 look; in vec3 tint; uniform float zoom, rest;
-flat out vec3 color;
+flat out vec4 color;
 void main() {
   vec4 p = place(uint(gl_VertexID));
   float lit = max(p.z - 1., 0.), power = p.z >= 1. ? rest * step(5., look.x) + lit * .55 : 0.;
   float r = max(look.x * zoom, 1.5);
   gl_PointSize = power > 0. ? min(r * mix(5., 7.5, lit) + 10. * lit, 400.) : 0.;
   gl_Position = power > 0. ? vec4(p.xy * view.xy + view.zw, 0, 1) : vec4(9, 9, 9, 1);
-  color = tint * power;
+  color = vec4(tint, 1) * power;
 }`, `
-flat in vec3 color; out vec4 light;
+flat in vec4 color; out vec4 light;
 void main() {
   float d = length(gl_PointCoord - .5) * 2.;
   if (d > 1.) discard;
   float fall = 1. - d * d;
-  light = vec4(color * fall * fall * fall, 0);
+  light = color * fall * fall * fall;
 }`];
 
 // Exposure: bright places keep their hue, and only the very brightest turn white
 const EXPOSE = [`
 out vec2 at;
 void main() { at = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(at * 2. - 1., 0, 1); }`, `
-in vec2 at; uniform sampler2D light; uniform vec3 field; out vec4 paint;
+in vec2 at; uniform sampler2D light; uniform vec3 field; uniform float pale; out vec4 paint;
 void main() {
-  vec3 sum = texture(light, at).rgb;
+  vec4 sum = texture(light, at);
   float most = max(max(sum.r, sum.g), max(sum.b, 1e-5));
-  vec3 hue = mix(sum / most, vec3(1), smoothstep(1.5, 9., most) * .4);
   float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5;
-  paint = vec4(field + hue * (1. - exp(-most)) * .92 + grain / 255., 1);
+  // pale: the mean colour of what is there, over as much of the field as it covers
+  vec3 laid = mix(field, sum.rgb / max(sum.a, 1e-5), (1. - exp(-sum.a * 1.6)) * .92);
+  vec3 hue = mix(sum.rgb / most, vec3(1), smoothstep(1.5, 9., most) * .4);
+  vec3 added = field + hue * (1. - exp(-most)) * .92;
+  paint = vec4(mix(added, laid, pale) + grain / 255., 1);
 }`];
 
 const POINT = [`${PLACES}
-in vec2 look; in vec3 tint; uniform float zoom, least;
+in vec2 look; in vec3 tint; uniform float zoom, least; uniform vec3 bright;
 flat out vec4 color; flat out float px; flat out int shape;
 void main() {
   vec4 p = place(uint(gl_VertexID));
@@ -84,7 +98,7 @@ void main() {
   bool off = p.z < .02;
   gl_PointSize = off ? 0. : px;
   gl_Position = off ? vec4(9, 9, 9, 1) : vec4(p.xy * view.xy + view.zw, 0, 1);
-  color = vec4(mix(tint, vec3(1), .18 * clamp(p.z - 1., 0., 1.)), min(p.z, 1.));
+  color = vec4(mix(tint, bright, .18 * clamp(p.z - 1., 0., 1.)), min(p.z, 1.));
   shape = int(look.y);
 }`, `
 flat in vec4 color; flat in float px; flat in int shape; uniform vec3 field; out vec4 paint;
@@ -119,6 +133,8 @@ export class Renderer {
     this.points = this.pointArray();
     this.lines = Object.fromEntries(LAYER_NAMES.map(name => [name, this.lineArray(model.layers[name].ends)]));
     this.traced = this.tracedArray();
+    this.measure = null;
+    this.traces = [];
     gl.enable(gl.BLEND);
     this.size = [0, 0];
   }
@@ -201,12 +217,20 @@ export class Renderer {
     this.screen = [width, height];
   }
 
+  /** After the theme changed: what was coloured is coloured again. */
+  recolour() {
+    this.tints.set(this.model.kindOf.flatMap(kind => rgb(colorOf(kind))));
+    this.tint(this.measure);
+    this.trace(this.traces);
+  }
+
   /** @param measure see measureOf in model.js; null gives every point the colour of its kind */
   tint(measure) {
     const { gl, model, tints } = this, { from = 0, size = 0 } = model.kinds.article || {};
+    this.measure = measure;
     for (let i = from; i < from + size; i++) {
       const value = measure?.value(i);
-      tints.set(!measure ? rgb(colorOf('article')) : value == null ? rgb('#7e8da5') : ramp((value - measure.low) / (measure.high - measure.low || 1)), i * 3);
+      tints.set(!measure ? rgb(colorOf('article')) : value == null ? rgb(token('ink-3')) : ramp((value - measure.low) / (measure.high - measure.low || 1)), i * 3);
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, this.tintBuffer);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, tints);
@@ -215,11 +239,12 @@ export class Renderer {
   /** @param lines [[from, to, layer name], …] drawn on top, glowing */
   trace(lines) {
     const { gl, traced } = this;
+    this.traces = lines;
     traced.count = lines.length;
     gl.bindBuffer(gl.ARRAY_BUFFER, traced.buffer);
     gl.bufferData(gl.ARRAY_BUFFER, Uint32Array.from(lines.flatMap(([from, to]) => [from, to])), gl.DYNAMIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, traced.tints);
-    gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from(lines.flatMap(([, , layer]) => rgb(LAYERS[layer].color))), gl.DYNAMIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from(lines.flatMap(([, , layer]) => rgb(token(LAYERS[layer].token)))), gl.DYNAMIC_DRAW);
   }
 
   // ── Drawing ──
@@ -247,6 +272,7 @@ export class Renderer {
     const fine = quick ? Math.min(dpr, 1) : dpr, w = Math.round(W * fine), h = Math.round(H * fine);
     const view = [2 * scale / W, -2 * scale / H, 2 * x / W - 1, 1 - 2 * y / H];
     this.lightSize(w, h);
+    const { field, light, bright } = look();
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.frame);
     gl.viewport(0, 0, w, h);
     gl.clearColor(0, 0, 0, 0);
@@ -260,7 +286,7 @@ export class Renderer {
       const { on, count } = layers[name];
       if (!on || !count) continue;
       gl.uniform1f(line.alpha, LAYERS[name].alpha * strength);
-      gl.vertexAttrib3fv(2, rgb(LAYERS[name].color));
+      gl.vertexAttrib3fv(2, rgb(token(LAYERS[name].token)));
       gl.bindVertexArray(this.lines[name].made);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
     }
@@ -270,20 +296,20 @@ export class Renderer {
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.traced.count);
     }
     gl.bindVertexArray(this.points);
-    this.use('halo', { view, zoom: magnify * fine, rest: 0.14 });
+    this.use('halo', { view, zoom: magnify * fine, rest: light ? 0.06 : 0.14 });
     gl.drawArrays(gl.POINTS, 0, N);
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.blendFunc(gl.ONE, gl.ZERO);
     gl.bindTexture(gl.TEXTURE_2D, this.light);
-    this.use('expose', { field: FIELD });
+    this.use('expose', { field, pale: light ? 1 : 0 });
     gl.bindVertexArray(this.blank);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.bindTexture(gl.TEXTURE_2D, this.placesTexture);
-    this.use('point', { view, zoom: magnify * dpr, least: 2 * dpr, field: FIELD });
+    this.use('point', { view, zoom: magnify * dpr, least: 2 * dpr, field, bright });
     gl.bindVertexArray(this.points);
     gl.drawArrays(gl.POINTS, 0, N);
     gl.bindVertexArray(null);

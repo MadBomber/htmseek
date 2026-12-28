@@ -18,13 +18,13 @@
 .view-observatory .index { position: sticky; top: 84px; display: grid; }
 .view-observatory .index a { padding: 6px 0 6px var(--s3); color: var(--ink-2); text-decoration: none; border-left: 2px solid var(--line); }
 .view-observatory .index a:hover { color: var(--ink); }
-.view-observatory .index a[aria-current] { color: var(--ink); border-color: var(--article); }
+.view-observatory .index a[aria-current] { color: var(--ink); border-color: var(--document); }
 
 /* ── a chart ── */
 .view-observatory .charts { min-width: 0; }
 .view-observatory section { scroll-margin-top: 76px; min-width: 0; padding-bottom: var(--s8); transition: opacity .2s; }
 .view-observatory section.waiting .plot > * { opacity: .45; }
-.view-observatory section.waiting .plot:empty { min-height: 300px; background: radial-gradient(circle at center, color-mix(in oklab, var(--article) 34%, transparent), transparent 90px); animation: glow-in 1.4s ease-in-out infinite alternate; }
+.view-observatory section.waiting .plot:empty { min-height: 300px; background: radial-gradient(circle at center, color-mix(in oklab, var(--document) 34%, transparent), transparent 90px); animation: glow-in 1.4s ease-in-out infinite alternate; }
 @keyframes glow-in { from { opacity: .25; } to { opacity: .8; } }
 .view-observatory section > header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2) var(--s4); margin-bottom: var(--s4); }
 .view-observatory section h2 { font-size: 22px; line-height: 1.2; }
@@ -67,7 +67,7 @@
 .view-observatory .table p { padding: var(--s3) 6px; }
 .view-observatory .menu { position: relative; }
 .view-observatory .menu summary { list-style: none; cursor: pointer; } .view-observatory .menu summary::-webkit-details-marker { display: none; }
-.view-observatory .menu > div { position: absolute; right: 0; top: 36px; z-index: 5; display: grid; min-width: 180px; padding: 4px; background: var(--raised); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: 0 8px 24px #0008; }
+.view-observatory .menu > div { position: absolute; right: 0; top: 36px; z-index: 5; display: grid; min-width: 180px; padding: 4px; background: var(--raised); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--shadow); }
 .view-observatory .menu > div button { padding: 7px 10px; background: none; border: 0; border-radius: 4px; text-align: left; white-space: nowrap; }
 .view-observatory .menu > div button:hover { background: var(--hover); }
 .view-observatory dialog.spec { width: min(860px, 94vw); height: 80dvh; padding: 0; color: var(--ink); background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px; }
