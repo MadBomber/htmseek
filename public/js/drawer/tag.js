@@ -1,16 +1,16 @@
-import { count, h, plural, thing } from '../ui.js';
-import { articleList, facts, go, onlyThese, list, section, upper, years } from './parts.js';
+import { count, h, thing } from '../ui.js';
+import { facts, found, inGraph, list, narrowTo, section, upper, years } from './parts.js';
 import { termAddress, vocabulary } from '../vocabularies.js';
 
 // A tag below or beside this one, with the levels between them
 const branch = tag => h('div.tag-row', h('span', tag.via.length > 0 && h('small.via', `${tag.via.map(upper).join(' › ')} › `), thing('tag', tag.id, upper(tag.name))), h('small.num', count(tag.articles)));
 
 export function tag(it) {
-  const ids = it.articles.map(article => article.id), term = it.term, filed = it.vocabulary && vocabulary(it.vocabulary);
+  const term = it.term, filed = it.vocabulary && vocabulary(it.vocabulary);
   const address = term && termAddress(filed, term.code);
   return {
     kindNote: filed ? `${filed.title} ${filed.item}` : 'made by HTM',
-    actions: [onlyThese(ids), go(`#/graph?tag=${it.id}`, 'Show in graph'), go(`#/search?q=${encodeURIComponent(it.name)}`, 'Search for it')],
+    actions: [narrowTo(it.filter), inGraph(it.filter)],
     parts: [
       section(filed ? `Place in the ${filed.title} tree` : 'Place in the tag tree', 'articles here and below', h('ol.tree', it.path.map((level, i) => {
         const here = i === it.path.length - 1;
@@ -24,7 +24,7 @@ export function tag(it) {
       ]), term.elsewhere.length > 0 && h('p.quiet.small', term.elsewhere.length === 1 ? 'It is in one more place of the tree:' : `It is in ${term.elsewhere.length} more places of the tree:`),
       h('ul.elsewhere', term.elsewhere.map(path => h('li', path.map(upper).join(' › '))))),
       section('Articles over the years', null, years(it.years)),
-      section('Articles', plural(ids.length, 'article'), articleList(it.articles))
+      found(it)
     ]
   };
 }

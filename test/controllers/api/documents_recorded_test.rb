@@ -17,6 +17,20 @@ class DocumentsRecordedTest < RecordedTest
     get "/api/documents/forgotten"
   end
 
+  # The fixture has no source of its own
+  test "the answer is as recorded: documents/unfound" do
+    source = make_source(collection:)
+    Listing.note(source.id, { article("28400376") => nil })
+    get "/api/documents/unfound?source=#{source.id}"
+    assert_recorded("documents/unfound", names: { "source=#{source.id}" => "source=<source>" })
+  end
+
+  recorded "documents/unfound-none", "/api/documents/unfound?source=0"
+
+  # The palette
+  recorded "documents/find", "/api/find?q=leuk"
+  recorded "documents/find-nothing", "/api/find?q="
+
   recorded("documents/restore") do
     id = article("28400376")
     post_json "/api/documents/#{id}/forget"

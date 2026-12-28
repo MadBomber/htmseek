@@ -71,7 +71,7 @@ With `assets`, the file `public/plugins/shelf/place.js` is served as `/plugins/s
 | `:drawer` | the drawer, of a document only | the document: `name` (its title), `id`, `url`, `venue`, `date`, `people` (names), `facets` |
 | `:observatory` | among the charts | `{ filters, query }` |
 | `:search_panel` | below the column of the search page | nothing on the search page; `{ q }` in the comparison of searches. Export `update(element, context)` to follow the search |
-| `:overview` | above the topics | `{ topics, split, choose, key, probed, lit }` |
+| `:overview` | **nowhere any more**; the start page took the place of the overview | |
 | `:page` | **nowhere yet** | |
 
 The script exports `mount`, and `unmount` if it leaves something behind.

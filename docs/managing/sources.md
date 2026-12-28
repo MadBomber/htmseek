@@ -51,7 +51,7 @@ The panel shows what plugins add to documents that are in the memory, such as Me
 
 The box on the right shows what is happening now: how many articles wait, and about how long they will take. The page refreshes by itself. **See the jobs** under it leads to what is done in the background.
 
-Below that, **Forgotten** says how many documents were taken out of the memory, and names the last three with who forgot them: a person, or a source that had them no more.
+Below that, **Forgotten** says how many documents were taken out of the memory, and names the last three with who forgot them: a person, or a source that had them no more. **See and restore them** leads to all of them.
 
 Under **Steps** is how far the articles are with each step: how many wait for it, are done with it, and failed. An article is stored first, which takes moments; from then on you find it by its words. Then the models work on it: the embedding lets you search by meaning, tags, propositions and entities bring it into the other views, and relationships tie it to what is like it. What plugins add, such as MeSH headings, comes last.
 
