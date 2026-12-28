@@ -61,11 +61,12 @@ module Htmseek
       # ── tags the model made, beside those of a vocabulary ──
 
       def homemade(numbers)
-        title, own, same, filed, terms = numbers[:vocabulary].values_at(:title, :own, :same, :filed, :terms)
+        counts = numbers[:vocabulary]
+        title, own, same, filed, terms = counts.values_at(:title, :own, :same, :filed, :terms)
         return if terms.zero?
 
         origin = "#{plural(filed, "tag comes", "tags come")} from #{title}, #{share(filed, terms)} of its #{commas(terms)} terms. The model made up #{commas(own)} more"
-        same.positive? ? repeated_tags(numbers[:vocabulary], origin) : separate_tags(origin)
+        same.positive? ? repeated_tags(counts, origin) : separate_tags(origin)
       end
 
       def separate_tags(origin)

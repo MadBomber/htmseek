@@ -10,7 +10,6 @@ class KnowledgeGraphPinTest < Minitest::Test
   Proposition = Data.define(:id, :text, :article_id, :entity_ids)
 
   World = Data.define(:entities, :articles, :topics, :propositions) do
-
     def domain = Htmseek::Biomedical::DOMAIN
     def entity(id) = entities.find { it.id == id }
     def proposition(id) = propositions.find { it.id == id }

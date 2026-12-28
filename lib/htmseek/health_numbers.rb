@@ -24,7 +24,7 @@ module Htmseek
       end
 
       # @return [Hash{String => Integer}] records of each authority of the domain, by its title
-      def authorities = HTM::Authority.stored.filter_map { |name, count| [ @lists.authorities[name], count ] if @lists.authorities.key?(name) }.to_h
+      def authorities = @lists.titled(HTM::Authority.stored)
 
       def hygiene
         scanned, candidates = HTM::Hygiene.audit.values_at(:scanned, :candidates)
@@ -55,9 +55,10 @@ module Htmseek
 
       # @return [Set<String>] every name of a term, in small letters
       def term_names
-        return Set.new if @lists.names.empty?
+        lists = @lists.names
+        return Set.new if lists.empty?
 
-        @db.fetch("SELECT DISTINCT lower(name) AS name FROM vocabulary_terms, unnest(names || label) AS name WHERE vocabulary IN ?", @lists.names).select_map(:name).to_set
+        @db.fetch("SELECT DISTINCT lower(name) AS name FROM vocabulary_terms, unnest(names || label) AS name WHERE vocabulary IN ?", lists).select_map(:name).to_set
       end
 
       def coverage = Coverage.read(@db, @lists.title)

@@ -144,7 +144,7 @@ module Htmseek
         @lock.synchronize do
           found.each_with_index { |item, rank| @scores[item.id] += weight / (K + rank) }
           fresh = found.map(&:id).uniq - @items.keys
-          found.each { |item| @items[item.id] = @items[item.id]&.with_passages_of(item) || item }
+          @items.merge!(found.group_by(&:id).transform_values { it.reduce(:with_passages_of) }) { |_id, known, again| known.with_passages_of(again) }
           @items.values_at(*fresh)
         end
       end

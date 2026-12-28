@@ -296,12 +296,12 @@ module Htmseek
       # makes it a second time with the nearest articles whole, or what of a long one is nearest. If it is so, the first
       # draft stands: whole articles tempt it to tell what nobody asked.
       def read_whole(draft)
-        nearest = whole_articles
+        nearest, asked = whole_articles, run.asked
         return if nearest.empty?
 
         run.pool.add(nearest, weight: 0.1)
-        texts = nearest.map { "[#{it.id}] (#{it.year}) #{it.reading(run.asked)}" }
-        run.answer!(write(told(PROMPT), "Memories:\n#{texts.join("\n\n")}\n\nQuestion: #{run.asked}", **AGAIN))
+        texts = nearest.map { "[#{it.id}] (#{it.year}) #{it.reading(asked)}" }
+        run.answer!(write(told(PROMPT), "Memories:\n#{texts.join("\n\n")}\n\nQuestion: #{asked}", **AGAIN))
         run.answer!(draft) if run.answer.unknown?
       end
 

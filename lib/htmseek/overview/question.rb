@@ -27,7 +27,10 @@ module Htmseek
 
       # @param offer [Offer]
       # @return [Hash{String => Array<Integer>}] articles of the topic, by the name of what is in them; the same goes for the others
-      def firsts(offer) = (offer.of == :term ? terms : of_kind(offer.of)).select { |name, _articles| offer.fits?(name) }
+      def firsts(offer)
+        kind = offer.of
+        (kind == :term ? terms : of_kind(kind)).select { |name, _articles| offer.fits?(name) }
+      end
 
       # @param type [String] of entities
       def of_kind(type) = in_topic(entities.select { it.type == type }, &:name)

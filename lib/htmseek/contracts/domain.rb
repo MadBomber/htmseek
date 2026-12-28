@@ -48,10 +48,12 @@ module Htmseek
       end
 
       def test_domain_briefs_its_robots_in_words
-        briefing = domain.briefing
+        said  = domain.briefing.to_h
+        types = said[:types]
+        words = [ *said.values_at(:text, :topic, :act), *said.values_at(:sought, :subjects, :named).flat_map(&:to_a), *types.to_a ].flatten
 
-        assert [ briefing.text, briefing.topic, briefing.act, *briefing.sought, *briefing.subjects, *briefing.named.flatten, *briefing.types.flatten ].all? { it.is_a?(String) && !it.empty? }
-        assert_empty briefing.types.keys - domain.placed.map(&:type)
+        assert words.all? { it.is_a?(String) && !it.empty? }
+        assert_empty types.keys - domain.placed.map(&:type)
       end
 
       def test_domain_has_words_for_pages_and_robots

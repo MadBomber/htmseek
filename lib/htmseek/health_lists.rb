@@ -10,11 +10,16 @@ module Htmseek
       # @param ground [Hash] domain: and kinds:, see Collection#ground
       # @return [Lists]
       def self.of(ground)
-        domain = Htmseek.registry.domain(ground[:domain]) || Core::GENERAL
-        new(vocabularies: Htmseek.registry.vocabularies_for(**ground), authorities: domain.authorities)
+        registry = Htmseek.registry
+        domain   = registry.domain(ground[:domain]) || Core::GENERAL
+        new(vocabularies: registry.vocabularies_for(**ground), authorities: domain.authorities)
       end
 
       def self.none = new(vocabularies: [], authorities: {})
+
+      # @param counts [Hash{String => Integer}] records of each stored authority, by its name
+      # @return [Hash{String => Integer}] of those of the domain, by title
+      def titled(counts) = counts.select { |name, _count| authorities.key?(name) }.transform_keys(authorities)
 
       # @return [Array<String>]
       def names = vocabularies.map(&:name)

@@ -73,11 +73,13 @@ module Htmseek
       # @return [Dataset]
       def read(namespace, db = HTM.db, domain: domain_of(namespace)) = new(HTM.with_namespace(namespace) { Graph.rows(db) }, domain:)
 
+      def shelves = SHELVES
+
+      private
+
       # @param namespace [String]
       # @return [Domain] the general one when its own is not installed any more
       def domain_of(namespace) = ::Collection.first(namespace:)&.reading_domain || Core::GENERAL
-
-      def shelves = SHELVES
     end
   end
 end

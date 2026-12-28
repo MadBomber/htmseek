@@ -59,13 +59,12 @@ module Htmseek
       def color(type) = @domain.kind(type)&.place&.then { "token:c#{it}" }
 
       # @return [Array<String>] what a question may ask for all of
-      def sought = @briefing.sought.then { it.any? ? it : @domain.kinds.map { |kind| kind.plural.downcase } }.then { it.any? ? it : [ "names" ] }
+      def sought = [ @briefing.sought, @domain.kinds.map { |kind| kind.plural.downcase }, [ "names" ] ].find(&:any?)
 
       # @return [Hash{String => String}] what a question may name: one => many
       def named
-        given = @briefing.named
-        given = @domain.kinds.to_h { [ it.label.downcase, it.plural.downcase ] } if given.empty?
-        given.empty? ? { "name" => "names" } : given
+        kinds = @domain.kinds.to_h { [ it.label.downcase, it.plural.downcase ] }
+        [ @briefing.named, kinds, { "name" => "names" } ].find(&:any?)
       end
 
       # @return [String] "diseases, genes or drugs"
@@ -93,8 +92,11 @@ module Htmseek
       # @return [Htmseek::Vocabulary, nil] whose terms are counted in a chart
       def terms = @vocabularies.first
 
+      # @return [Hash{String => String}] what those are called in a request for a chart => in its title; empty without a vocabulary
+      def counted_terms = terms.to_h.values_at(:title, :item).then { |title, item| item ? { "#{item}s" => "#{title} #{item}s" } : {} }
+
       # @return [Venue, nil] where the documents appeared, see Described#venue
-      def venue = @facets.find { it.type == :text && it.narrow }&.then { Venue.new(key: "#{it.label.downcase}s", title: "#{it.label}s") }
+      def venue = @facets.find { it.type == :text && it.narrow }&.then { "#{it.label}s" }&.then { Venue.new(key: it.downcase, title: it) }
 
       # @param words [Array<String>]
       # @return [String] "a, b or c"

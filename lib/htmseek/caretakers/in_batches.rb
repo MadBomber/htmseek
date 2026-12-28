@@ -39,9 +39,7 @@ module Htmseek
         ids.first([ limit, MOST ].min).each_slice(BATCH) do |batch|
           break if now > ends
 
-          @batch = batch
-          rows.concat(super(batch.size))
-          @looked = looked.with(seen: looked.seen + batch.size)
+          rows.concat(super(take(batch)))
         end
         rows
       ensure
@@ -49,6 +47,13 @@ module Htmseek
       end
 
       private
+
+      # @param batch [Array<Integer>] the memories the next query is about
+      # @return [Integer] how many
+      def take(batch)
+        @batch = batch
+        batch.size.tap { @looked = looked.with(seen: looked.seen + it) }
+      end
 
       # @return [Array<Integer>] memories that the team has not looked at since they changed, the newest first
       def waiting_ids

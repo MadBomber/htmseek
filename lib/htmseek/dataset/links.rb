@@ -57,9 +57,10 @@ module Htmseek
 
       # A proposition belongs to the articles of every piece it was taken from
       def read_owners(rows)
-        pieces = self.class.grouped(rows[:pieces].map { it.values_at(:node_id, :document_id) })
-        facts  = rows[:links].flat_map { |link| pieces.fetch(link[:to_node_id], []).map { [ link[:from_node_id], it ] } }
-        self.class.grouped(facts).merge(pieces)
+        grouped = self.class.method(:grouped)
+        pieces  = grouped.call(rows[:pieces].map { it.values_at(:node_id, :document_id) })
+        facts   = rows[:links].flat_map { |link| pieces.fetch(link[:to_node_id], []).map { [ link[:from_node_id], it ] } }
+        grouped.call(facts).merge(pieces)
       end
     end
   end

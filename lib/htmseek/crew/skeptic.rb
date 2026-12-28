@@ -112,10 +112,10 @@ module Htmseek
       # @return [Exhibit, Symbol, nil] :none when they do not answer the question; nil when what it wrote is no use
       def opening_from(statements)
         said = statements.empty? ? "NONE" : ask(told(OPENING), "Question: #{run.asked}\n\nStatements:\n#{statements.join("\n")}", max_tokens: 150, temperature: 0)
-        said = said.strip.lines.first or return # it wrote nothing
+        said = said.strip.lines.first&.strip or return # it wrote nothing
         return :none if said.match?(/\A\W*none\b/i)
 
-        claim = run.answer.claim(said.strip, 0)
+        claim = run.answer.claim(said, 0)
         checked_opening(claim) if claim.cited? && !claim.lack?
       end
 

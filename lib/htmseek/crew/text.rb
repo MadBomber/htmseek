@@ -87,10 +87,11 @@ module Htmseek
         return text if text.size <= room
 
         parts = sentences(text)
+        sizes = parts.map(&:size)
         from  = to = parts.index(closest(text, wanted, 1, numbered:).first)
-        centre, size = from, parts[from].size
-        while (place = [ from - 1, to + 1 ].select { it >= 0 && parts[it] && size + parts[it].size < room }.min_by { (it - centre).abs })
-          size += parts[place].size + 1
+        centre, size = from, sizes[from]
+        while (place = [ from - 1, to + 1 ].select { it >= 0 && size + sizes.fetch(it, room) < room }.min_by { (it - centre).abs })
+          size += sizes[place] + 1
           from, to = [ from, place ].min, [ to, place ].max
         end
         shorten(parts[from..to].join(" "), room)

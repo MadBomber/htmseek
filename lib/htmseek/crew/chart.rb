@@ -19,9 +19,9 @@ module Htmseek
       # @param words [Words]
       # @return [Hash{String => String}]
       def self.menu(words)
-        noun, terms, venue = words.noun, words.terms, words.venue
+        noun, venue = words.noun, words.venue&.key
         { "articles_by_year" => "how many #{noun} appeared each year", "entities" => "which entities of one type are in the most #{noun}",
-          **(terms ? { "#{terms.item}s" => "the most common #{terms.title} #{terms.item}s" } : {}), **(venue ? { venue.key => "which #{venue.key} published them" } : {}),
+          **words.counted_terms.transform_values { "the most common #{it}" }, **(venue ? { venue => "which #{venue} published them" } : {}),
           "topics" => "which topics of the memory they belong to" }
       end
 
@@ -125,8 +125,7 @@ module Htmseek
 
       # The terms of the vocabulary that the documents are filed under
       def terms
-        title, item = @words.terms.to_h.values_at(:title, :item)
-        bars("#{item}s", "#{title} #{item}s", tally { terms_of(it) }, "token:c3")
+        @words.counted_terms.map { |key, title| bars(key, title, tally { terms_of(it) }, "token:c3") }.first
       end
 
       # Where the documents appeared
