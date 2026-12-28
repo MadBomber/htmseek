@@ -55,7 +55,7 @@ class Document < HtmseekRecord
     # @return [Hash] all of it but the text
     def described(given, kind)
       facets, notes = Htmseek::Described.new.received(kind, given.facets)
-      more = { people: given.people, terms: given.terms, links: given.links }.transform_values { |list| list.map(&:to_h) }.merge(facet_notes: notes)
+      more = { people: given.people, terms: given.terms, links: given.links }.transform_values { |list| list.map(&:to_h) }.merge(facet_notes: notes + Htmseek::FreeTags.notes(given.terms))
       { title: given.title, address: given.address, date: given.date, facets:, details: { **given.details, **more.reject { |_, list| list.empty? } } }
     end
   end

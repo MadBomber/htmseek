@@ -2,3 +2,4 @@
 # "file table", or "file fetch", and a word of the line where there are more: why it cannot bring what is of another collection.
 plugins/pubmed/lib/htmseek/pubmed/adoption.rb get: the next number of a document, in no collection
 plugins/pubmed/lib/tasks/adopt.rake get: the name of the database
+lib/htmseek/memory/holding.rb Sequel: other memories that one proposition was taken from; HTM derives none across namespaces

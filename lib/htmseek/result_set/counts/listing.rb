@@ -8,7 +8,7 @@ module Htmseek
       class Listing
         MOST = 100 # of one facet, when somebody asks for all
 
-        attr_reader :limit
+        attr_reader :limit, :like
 
         # @param query [Query]
         # @param limit [Integer]

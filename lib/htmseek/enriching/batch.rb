@@ -111,14 +111,14 @@ module Htmseek
         return if row.nil? || document.forgotten? || current_versions[id] != @versions[id]
 
         Memory::Annotation.new(document).call do
-          row.update(gave: { **row.gave, **Gift.plain(enrichment) }, state: "done", done_at: Time.now, attempts: 0, error: [ unknown(enrichment), *notes ].compact.join(" ").presence)
+          row.update(gave: { **row.gave, **Gift.plain(enrichment) }, state: "done", done_at: Time.now, attempts: 0, error: [ unknown(enrichment), *FreeTags.notes(enrichment.terms.to_a), *notes ].compact.join(" ").presence)
           document.fill
         end
       end
 
       # @return [String, nil] that a vocabulary is not in HTM, so that its terms are no tags
       def unknown(enrichment)
-        names = enrichment.terms.to_a.map(&:vocabulary).uniq.select { HTM::Models::VocabularyTerm.of(it).empty? }.join(", ")
+        names = enrichment.terms.to_a.map(&:vocabulary).uniq.select { !FreeTags.vocabulary(it) && HTM::Models::VocabularyTerm.of(it).empty? }.join(", ")
         "The vocabulary #{names} is not in this database. Its terms are kept, but are no tags." unless names.empty?
       end
     end

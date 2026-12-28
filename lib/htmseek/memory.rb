@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "memory/apart"
 require_relative "memory/store"
 
 module Htmseek

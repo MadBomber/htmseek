@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "tags"
+require_relative "rare"
 
 module Htmseek
   class ResultSet
@@ -83,7 +84,16 @@ module Htmseek
           @listing.value(Query::Filter.new(kind: :term, key: "", value: path), tags.label(path), count, below: tags.below?(path))
         end
 
-        def counted(under) = @set.facets(by: { tags: below(under) })[:tags]
+        # @param under [String, nil]
+        # @param set [ResultSet]
+        # @return [Hash{String => Integer}] path => documents. When a text is looked for in more tags than HTM lists, only tags of
+        #   the documents that have one with it: the others are left out by the text anyway
+        def counted(under, set = @set)
+          counts = set.facets(by: { tags: below(under) })[:tags]
+          return counts unless set == @set && counts.size >= KEPT && under && FreeTags.owner(under)
+
+          counted(under, Rare.new(under, @listing.like).in(set))
+        end
 
         def below(under) = { under:, depth: 1, limit: under ? @listing.asked : ROOTS }
 

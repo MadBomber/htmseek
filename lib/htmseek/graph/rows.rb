@@ -72,7 +72,8 @@ module Htmseek
         ROWS.to_h do |kind, (table, scope, columns)|
           rows = SCOPES.fetch(scope).call(db[table], namespace)
           rows = part.limit(kind, rows) if part
-          [ kind, rows.select(*columns).all ]
+          rows = rows.select(*columns).all
+          [ kind, kind == :tags ? FreeTags.named(rows) : rows ]
         end
       end
     end

@@ -24,9 +24,17 @@ module Htmseek
       # @raise [ArgumentError] when it goes beyond the case, or would hide an article's propositions
       def check!(kind, action, arguments)
         case action
-        when :merge_tags     then within!("tag", kind.ends, arguments.values_at(:from, :into))
+        when :merge_tags     then check_tags!(kind.ends, arguments.values_at(:from, :into))
         when *MEMORIES.keys then check_memories!(kind.nodes, *MEMORIES.fetch(action).call(arguments))
         end
+      end
+
+      # @param own [Array<String>] the tags of the case
+      # @raise [ArgumentError] also when one came with the documents: they would bring it back
+      def check_tags!(own, named)
+        within!("tag", own, named)
+        given = named.compact.select { FreeTags.touch?(it) }
+        raise ArgumentError, "tag #{given.join(", ")} comes with the documents and must stay as it is; pass" if given.any?
       end
 
       # @param own [Array<Integer>] the memories of the case

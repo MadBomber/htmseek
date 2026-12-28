@@ -36,14 +36,18 @@ module Htmseek
       # @return [Boolean] whether there is something to settle
       def wrong? = wrong.any?
 
-      # Takes terms from a memory, but for those of a document that has it. For good: HTM would
-      # bring them back with the memory.
+      # Takes terms from a memory and from the propositions that had them of it, but for those of a document
+      # that has it. For good: HTM would bring them back with the memory.
       #
       # @param paths [Array<String>]
       # @return [void]
       def untag(node_id, paths)
         lost = paths - paths(::Document.where(id: having(node_id)).all) if paths.any?
-        HTM::Models::NodeTag.with_deleted.where(node_id:, tag_id: HTM::Models::Tag.where(name: lost).select(:id)).delete if lost.present?
+        return if lost.blank?
+
+        links = HTM::Models::NodeTag.with_deleted.where(tag_id: HTM::Models::Tag.where(name: lost).select(:id))
+        links.where(node_id: propositions(node_id)).exclude(from_another(node_id)).delete
+        links.where(node_id:).delete
       end
 
       private
@@ -57,6 +61,16 @@ module Htmseek
       # @return [Hash{Integer => Hash}] memory => the first document that has it, and as which piece
       def first
         @first ||= self.class.current.where(node_id: @node_ids).order(:document_id, :position).all.group_by { it[:node_id] }.transform_values(&:first)
+      end
+
+      def propositions(node_id) = HTM::Models::Node.extracted_propositions.from_sources([ node_id ]).select(:id)
+
+      # @return [Object] SQL, whether a proposition has the tag of another memory as well
+      def from_another(node_id)
+        source, link = Sequel[:source], Sequel[:link]
+        HTM.db[Sequel[:node_links].as(:link)].join(Sequel[:node_tags].as(:source), node_id: :to_node_id).exclude(link[:to_node_id] => node_id)
+           .where(link[:kind] => "derived_from", link[:from_node_id] => Sequel[:node_tags][:node_id], source[:tag_id] => Sequel[:node_tags][:tag_id], source[:deleted_at] => nil)
+           .select(1).exists
       end
 
       def having(node_id) = self.class.current.where(node_id:).select(:document_id)
@@ -83,7 +97,7 @@ module Htmseek
 
       def of_htm = Sequel.lit("(SELECT coalesce(jsonb_object_agg(key, value), '{}') FROM jsonb_each(metadata) WHERE key = ANY (?))", Sequel.pg_array(Facet::OF_HTM, :text))
 
-      def paths(documents) = documents.flat_map(&:terms).filter_map { HTM::TagVocabulary.heading(it["code"], it["vocabulary"])&.path }
+      def paths(documents) = Filing.paths(documents.flat_map(&:terms))
     end
   end
 end
