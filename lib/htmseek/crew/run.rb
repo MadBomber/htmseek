@@ -57,7 +57,7 @@ module Htmseek
       # @return [Hash] all there is to show and to keep. steps: the tool calls,
       #   as they were told to the page; run_id: the run's name in RunLog
       def page
-        { id:, question:, asked:, **reach.card, parent: @brief.parent_link, at: @brief.at.iso8601, seconds: @brief.elapsed, state:, message: @desk.message, model: @brief.model.name,
+        { id:, question:, asked:, **reach.card, revision: reach.revision, parent: @brief.parent_link, at: @brief.at.iso8601, seconds: @brief.elapsed, state:, message: @desk.message, model: @brief.model.name,
           plan:, charts: @desk.shown_charts.map(&:card), answer: answer && @desk.answer_card, markdown: (answer.markdown(asked) if answer && !answer.empty?),
           evidence: @desk.evidence(asked), earlier: @desk.earlier, crew: @events.reports, steps: @events.steps, run_id: @desk.run_id }
       end

@@ -133,20 +133,28 @@ Each says what, why, and what else was possible. The first part is about this ap
   | Second run | 65 | 64 |
 
   The two wrong ones: that too much of the precursor protein is itself "a major upstream pathway" to Alzheimer's (the abstract says that of the amyloid made from it), and that vitamin E "produced deterioration" (both groups got worse, with no difference). An answer took 92 and 90 seconds on average, while tests ran beside it. Two questions were also asked of the 40 articles that match "leukemia": all that was found, cited and counted was among the 40. Asked there about exercise, the crew says that the memory does not answer it.
-- **Measured on narrowed searches (step 4.5).** Five questions, twice, read in the same way. The numbers are statements that were shown as supported, and how many of them really were:
+- **Measured on narrowed searches (step 4.5).** Five questions, twice. The numbers are statements that were shown as supported, how many of them were right, and how many of the right ones were weak:
 
-  | Narrowed by | Articles | First run | Right | Second run | Right |
-  |---|---|---|---|---|---|
-  | words: exercise | 38 | 4 | 4 | 11 | 11 |
-  | a term: Prenatal Diagnosis | 29 | 6 | 6 | 4 | 4 |
-  | a name: Alzheimer's disease | 27 | 5 | 4 | 5 | 5 |
-  | years: 2010 to 2019 | 118 | 6 | 6 | 6 | 5 |
-  | an author: Lauren T Ptomey | 9 | 7 | 7 | 4 | 4 |
-  | Together | | 28 | 27 | 30 | 29 |
+  | Narrowed by | Articles | First run | Right | Weak | Second run | Right | Weak |
+  |---|---|---|---|---|---|---|---|
+  | words: exercise | 38 | 4 | 4 | 1 | 11 | 11 | 1 |
+  | a term: Prenatal Diagnosis | 29 | 6 | 6 | 2 | 4 | 4 | 1 |
+  | a name: Alzheimer's disease | 27 | 5 | 4 | 2 | 5 | 5 | 2 |
+  | years: 2010 to 2019 | 118 | 6 | 5 | 3 | 6 | 3 | 3 |
+  | an author: Lauren T Ptomey | 9 | 7 | 7 | 0 | 4 | 4 | 1 |
+  | Together | | 28 | 26 | 8 | 30 | 27 | 8 |
 
-  That is 56 of 58 (97 %), against 126 of 128 (98 %) for the whole collection: too few to tell the two apart. All evidence, all cited articles and all that the two charts counted were inside the search, every time. No author has 20 articles here; this one has the most.
+  That is 53 of 58 (91 %). All evidence, all cited articles and all that the two charts counted were inside the search, every time. No author has 20 articles here; this one has the most.
 
-  The two wrong ones: that "two treatments have been tested", where the same answer names a third, and that a pilot study "was designed to test" prevention, when it tested whether such a trial can be done. Not counted as wrong, but weak: some statements give the better half of a result. One says that leucovorin helped by the per-protocol analysis, and not that the analysis of all patients showed nothing. One answer began with "The memory does not answer this" and then answered in part.
+  How it was counted, by the building agent alone, against the whole abstracts:
+
+  - **Shown as supported:** the skeptic's verdict is "supported" or "corrected". "Partly" does not count, nor does "The memory does not answer this".
+  - **Wrong:** a part of the statement is not in the abstracts it cites or contradicts them, or the rest of the same answer does. Also wrong: it tells of an effect, and leaves out that the analysis of all patients found none.
+  - **Weak:** all of it is right, but it says only that something was tested and not what came of it, or leaves out a result or a limit that a reader would want.
+
+  The five wrong ones: that "two treatments have been tested", where the same answer names a third; that a pilot study "was designed to test" prevention, when it tested whether such a trial can be done; and three times that leucovorin helped. That trial found nothing among all 113 patients, and an effect only among the 87 that its protocol was kept for. Two of the three repeat the authors' own conclusion, "at least in some subgroups".
+
+  This was first counted as 56 of 58, with leucovorin as right. With only the statement about the per-protocol analysis as wrong it is 55. **The 126 of 128 for the whole collection were counted before the rule was written down**, and not again, so the two shares cannot be compared.
 - **The skeptic is now sometimes too strict**: it can remove a true opening, so that an answer starts with a bullet, and some sentences it corrects read stiffly.
 - **"The memory does not answer this" is a normal answer**, followed by what comes nearest.
 - **The question's tags are matched by name in Ruby**, because HTM asks a model for them at 5 to 7 seconds a search. Better: an option in HTM's `recall`.
@@ -205,13 +213,13 @@ What had been left for Phase 5:
 - **One place decides what the crew may see** (`Crew::Reach`). Every tool reads through it, and it adds a condition to HTM's own SQL: only memories of these documents. That holds for the parts of a document and its propositions, which do not name the document themselves. Alternative: filter what HTM found, which would lose results when few documents match.
 - **An empty search is the whole collection, however large.** Of a search that narrows, the crew reads at most 1,000 documents, as every view does. The page says which ones, such as "the 1,000 newest of the 1,200", and "at least" where the search stopped counting.
 - **Of two documents with the same text the crew cites the first**, as the search finds only that one.
-- **A kept answer is shown only if all it rests on is among the documents asked about.** Of a narrowed search 50 kept answers are looked at instead of 6, as most may rest on something else. A question that asks more about an answer is given that answer under the same rule, and otherwise only the question before, as the visitor wrote it.
-- **An answer that rests on a chart holds for the same search only.** A chart counts all documents that were asked about, so its numbers are wrong for fewer and for more of them. The same goes for a kept answer whose question the planner put in other words. A kept answer now says what it was asked of; one from before counts as asked of the whole collection, and appears only there.
+- **A kept answer is shown only if all it rests on is among the documents asked about.** 50 kept answers are looked at, as most may not hold, and they are searched anew each time: one that was forgotten in another process would come back for five minutes. A question that asks more about an answer is given that answer under the same rule, and otherwise only the question before, as the visitor wrote it.
+- **An answer that rests on a chart holds for the same search only.** A chart counts all documents that were asked about, so its numbers are wrong for fewer and for more of them. They are also wrong once the collection has changed, so such an answer holds only at the revision it was asked at. A digest of the documents would hold longer, but would not notice names that are found later in the same documents. A kept answer whose question the planner put in other words holds for the same search, too, at any revision. A kept answer now says what it was asked of. One from before counts as asked of the whole collection, and appears only there; its page says whether it cites a chart.
 - **Names that occur together are counted in the documents asked about**, no longer by HTM, which knows only the whole collection.
 - **The answer that is read is in the address** (`r=`), beside the search it was asked with. Opening an earlier answer brings its search back. Another search starts with an empty form, and a crew at work goes on.
 - **The old addresses lead to the tab.** `#/ask?q=` still asks at once, of the whole collection.
 - **A question counts for a visitor twice:** as a question, and as something that asks a model, with the searches by meaning.
-- **Whose question it is stands in a cookie of its own**, encrypted, and sent only when a question was accepted. In the session it could get lost: every request that looks into the session sends it back, and one that ended just after a question took away whose it was. Visitors lose sight of the questions they asked before this change.
+- **Whose question it is stands in a cookie of its own**, encrypted, and sent only when a question was accepted. In the session it could get lost: every request that looks into the session sends it back, and one that ended just after a question took away whose it was. Visitors lose sight of the questions they asked before this change. At most 80 are remembered, as a cookie has 4,096 bytes; where more than 80 were set, the default of 20 counts. A question that cannot be noted is stopped.
 - **"What treats …?" is offered for the names that the most documents have**, up to three for each form of question, the forms in turn. The domain's own examples are offered only for the whole collection.
 
 

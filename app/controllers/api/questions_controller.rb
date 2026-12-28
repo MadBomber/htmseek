@@ -67,10 +67,17 @@ class Api::QuestionsController < Api::BaseController
     # @return [Array<String>] ids of runs
     def asked = cookies.encrypted[:asked].to_s.split(",")
 
+    # Nobody could follow or stop a run that is not noted, so it ends
+    #
     # @param run [Htmseek::Crew::Run]
+    # @return [void]
     def note(run)
       ids = [ *asked, run.id ].last(Htmseek::Settings.get("core", "visitor_questions_remembered"))
       cookies.encrypted[:asked] = { value: ids.join(","), httponly: true, same_site: :lax }
+    rescue StandardError => e
+      run.stop!
+      logger.error "HTMseek: a question could not be noted: #{e.class}: #{e.message}"
+      refuse 500, "Your browser could not be told which question is yours, so it was not asked."
     end
 
     # @param page [Hash, nil]

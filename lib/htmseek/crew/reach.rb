@@ -63,11 +63,12 @@ module Htmseek
 
       # Whether an answer that was written before may be shown or told here: it rests on nothing
       # else, and what it says of all that it was asked of was asked of the same. A count of some is
-      # wrong for more of them, too. What says nothing of where it is from does not hold for a part.
+      # wrong for more of them, too, and any count is once the collection has changed. What says nothing
+      # of where it is from does not hold for a part.
       #
       # @param footing [Footing]
       # @return [Boolean]
-      def holds?(footing) = (!footing.bound || same?(footing.query)) && (whole? || within?(footing))
+      def holds?(footing) = !footing.outdated?(revision) && (!footing.bound || same?(footing.query)) && (whole? || within?(footing))
 
       # What may be told here of a page that was written before
       #
@@ -81,8 +82,13 @@ module Htmseek
       end
 
       # @param other [String, nil] another query as in the address; nil and "" are the whole collection
-      # @return [Boolean]
-      def same?(other) = query == other.to_s
+      # @return [Boolean] whether it is the same search, however it is written
+      def same?(other)
+        one, two = [ query, other.to_s ].map { Query.read(it).on_page(1).fingerprint }
+        one == two
+      rescue Query::Malformed
+        false
+      end
 
       private
 
