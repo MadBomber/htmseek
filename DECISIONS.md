@@ -128,3 +128,14 @@ Each says what, why, and what else was possible. The first part is about this ap
 - **Only answers you keep become memories** (the collection's namespace for answers, status inferred). They name their articles in their metadata, not as evidence links, as HTM keeps namespaces apart. All answers are JSON files in `storage/htmseek`.
 - **One model call at a time**; `HTMSEEK_PARALLEL=2` to 4 allows more.
 - **Local model only**: `qwen4-35b-a3b-mlx` through LM Studio; `HTMSEEK_MODEL` names another.
+
+## Step 5.2: Collections, Sources, Plugins
+
+- **Opening a collection to visitors is a second page**, not a dialog of the browser, so that it asks only when a private one becomes public and works without a script. Making a new one public does not ask: it has no documents yet.
+- **A collection whose domain's plugin is missing can be renamed.** The domain is checked when it is chosen, not on every change.
+- **The domain and public/private beside the switch have their own small style sheet**, linked by the switch itself, as the page of a collection does not load the styles of the Rails pages. They are hidden on a phone.
+- **On a narrow screen the list of collections has a "New collection" button** instead of the form beside it.
+- **On the Plugins page each thing is told once.** Facets, views, vocabularies, settings and tables of a plugin are on the card of its first source, else its first extension, else its first domain. Those of the core are under "Also installed", as they belong to no domain.
+- **A source's card says the plugin's own choices for changed and deleted documents**, "unless set otherwise": what the installation chose is on the Settings page, which the card links.
+- **The Sources page reads each settings section once**, not once for each source.
+- **Forgotten has no link, and the numbers of documents are not links**, until the Forgotten list (4.2) and the search's addresses (4.1) are there.

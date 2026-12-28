@@ -6,6 +6,8 @@ require "open3"
 # HTMseek without a single plugin starts, and its pages say what is missing
 class NoPluginsTest < Minitest::Test
   SCRIPT = <<~'RUBY'
+    # HTM opens its whole pool at once, and the server has connections for all who test on it. One thread needs few.
+    HTM.config.database.pool_size = 2
     app = Rack::MockRequest.new(Rails.application)
     slug = MemoryFixture::SLUG rescue "down-syndrome-research"
     puts JSON.generate(sources: Htmseek.registry.sources.size, home: app.get("/").status, page: app.get("/c/#{slug}").status, list: app.get("/collections").body[/its domain, \w+, is missing/])

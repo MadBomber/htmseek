@@ -66,7 +66,7 @@ class MissingDomainTest < ActionDispatch::IntegrationTest
   test "the page of the collections says what is missing" do
     without("garden") do
       get collections_path
-      assert_select "#collection_#{@place.id} dd.bad", "General. The plugin of its domain, garden, is missing"
+      assert_select "#collection_#{@place.id} td.bad", "General. The plugin of its domain, garden, is missing"
     end
   end
 

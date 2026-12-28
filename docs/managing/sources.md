@@ -1,6 +1,6 @@
 # Sources
 
-A source is a place that HTMseek reads on a schedule, such as a PubMed search. Which kinds there are depends on the plugins that are installed. A collection can have several; together they fill it. This page needs an [account](accounts.md). Everybody with one can read a source now, pause it and let it go on; attaching, changing and removing sources, and deciding about a reading that missed too much, is for administrators.
+A source is a place that HTMseek reads on a schedule, such as a PubMed search. Which kinds there are depends on the plugins that are installed. A collection can have several; together they fill it. This page needs an [account](accounts.md). Everybody with one can read a source now, pause it and let it go on; attaching, changing and removing sources, deciding about a reading that missed too much, and asking an enricher again, is for administrators.
 
 ![The Sources page](../images/feeds.webp)
 
@@ -45,15 +45,17 @@ PubMed's feed holds only the newest articles, so an article that is not in it an
 
 ## Enrichers
 
-The panel shows what plugins add to documents that are in the memory, such as MeSH headings and where authors work, and for how many it is done. An enricher runs only where the collection has the domain, or HTMseek the extension, that it needs; the panel says why it runs. **Ask again** has it look at every document once more.
+The panel shows what plugins add to documents that are in the memory, such as MeSH headings and where authors work, and for how many it is done. An enricher runs only where the collection has the domain, or HTMseek the extension, that it needs; the panel says why it runs. An administrator can press **Ask again** to have it look at every document once more.
 
 ## Following along
 
-The box on the right shows what is happening now: how many articles wait, and about how long they will take. The page refreshes by itself.
+The box on the right shows what is happening now: how many articles wait, and about how long they will take. The page refreshes by itself. **See the jobs** under it leads to what is done in the background.
+
+Below that, **Forgotten** says how many documents were taken out of the memory, and names the last three with who forgot them: a person, or a source that had them no more.
 
 Under **Steps** is how far the articles are with each step: how many wait for it, are done with it, and failed. An article is stored first, which takes moments; from then on you find it by its words. Then the models work on it: the embedding lets you search by meaning, tags, propositions and entities bring it into the other views, and relationships tie it to what is like it. What plugins add, such as MeSH headings, comes last.
 
-Click a source's name for its details: every article as a band, coloured by its state, the articles that failed, and the history of readings.
+Click a source's name for its details: every article as a band, coloured by its state, the articles that failed, and the history of readings. Of a source with more than 500 articles the newest 500 are drawn; the numbers beside them count all.
 
 | State | Means |
 |---|---|

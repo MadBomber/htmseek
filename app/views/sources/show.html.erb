@@ -6,19 +6,20 @@
     <div>
       <h1><%= @source.name %></h1>
       <p>Read <%= @source.interval_name %><% if @source.limit %>, at most <%= pluralize(@source.limit, "new document") %> each time<% end %>. Next: <%= next_reading(@source) %>.</p>
-      <p class="quiet">When a document changes: <%= render("policy", source: @source, key: "when_changed") %>. When one is deleted: <%= render("policy", source: @source, key: "when_deleted") %>.</p>
+      <p class="quiet">When a document changes: <%= render("policy", source: @source, key: "when_changed", overview: @overview) %>. When one is deleted: <%= render("policy", source: @source, key: "when_deleted", overview: @overview) %>.</p>
     </div>
-    <%= render "actions", source: @source %>
+    <%= render "actions", source: @source, going_on: @overview.going_on?(@source) %>
     <% if Current.user.admin? %><%= link_to "Change", edit_collection_source_path(collection, @source), class: "btn" %><% end %>
   </header>
 
-  <% if (reading = @source.held_reading) %><%= render "held", source: @source, reading: %><% end %>
+  <% if (reading = @overview.held_reading(@source)) %><%= render "held", source: @source, reading: %><% end %>
 
+  <% totals = @report.counts_by_source.fetch(@source.id, {}) %>
   <section class="panel">
-    <h2><%= pluralize(@documents.size, "document") %>, the newest first</h2>
+    <h2><%= documents_shown(@documents.size, totals.values.sum) %></h2>
     <% if @documents.any? %>
       <div class="strip"><% @documents.each do |document, state| %><%= band(document, state) %><% end %></div>
-      <ul class="legend"><% SourcesHelper::STATES.each do |state, words| %><li><i class="band <%= state %>"></i><%= words %>: <span class="num"><%= @documents.count { _2 == state } %></span></li><% end %></ul>
+      <ul class="legend"><% SourcesHelper::STATES.each do |state, words| %><li><i class="band <%= state %>"></i><%= words %>: <span class="num"><%= number_with_delimiter(totals.fetch(state, 0)) %></span></li><% end %></ul>
     <% else %>
       <p class="quiet">Nothing yet. The documents appear here once the source has been read.</p>
     <% end %>

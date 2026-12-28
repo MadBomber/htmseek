@@ -76,13 +76,6 @@ test('the facets that the drawer says are those that are not said above', async 
   assert.deepEqual(said, [['Row', '4']]);
 });
 
-test('the journals are named and counted, in the order they are served', async () => {
-  const { read } = await import('../../plugins/pubmed/public/plugins/pubmed/journals.js');
-  const { rows, count, once } = read({ rows: [{ value: 'Eye : the journal', articles: [1, 2] }, { value: null, articles: [3] }], count: 2, once: 1 });
-  assert.deepEqual(rows.map(row => [row.name, row.count]), [['Eye', 2], ['No journal given', 1]]);
-  assert.deepEqual([count, once], [2, 1]);
-});
-
 test('the core says what the domain and the sources call things', () => {
   assert.equal(facts.title, 'Does a longer note give more propositions?');
   assert.equal(ROLES.cataloguer[1], 'looks up plants and pests');

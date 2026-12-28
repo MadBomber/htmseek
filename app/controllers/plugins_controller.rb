@@ -1,4 +1,9 @@
-# What is installed, and what it does. The page comes with step 5.2.
+# What is installed, and where it is used. Nothing is changed here: installing is
+# HTMSEEK_PLUGINS.
 class PluginsController < ApplicationController
-  def index = render("shared/to_come", status: :not_implemented, locals: { title: "Plugins" })
+  def index
+    installed = Installed.new(registry: Htmseek.registry)
+    @groups   = installed.groups
+    @missing  = installed.missing
+  end
 end

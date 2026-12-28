@@ -4,8 +4,8 @@ require "test_helper"
 # only those of the tests, or none (see lib/tasks/core.rake), and with no
 # collection at all
 class AnyPluginsTest < ActionDispatch::IntegrationTest
-  SITE  = %w[/collections /collections/new /settings /settings/core /themes.css].freeze
-  LATER = %w[/jobs /plugins].freeze # they come with Phase 5, and say so
+  SITE  = %w[/collections /collections/new /plugins /settings /settings/core /themes.css].freeze
+  LATER = %w[/jobs].freeze # it comes with Phase 5, and says so
   PLACE = %w[ /sources /sources/new /export/graph.html /api/names /api/status /api/overview /api/graph /api/documents/forgotten /api/observatory/charts /api/observatory/meaning
               /api/knowledge/meta /api/knowledge/relations /api/knowledge/leads /api/knowledge/graph /api/search/choices /api/ask/current /api/ask/runs
               /api/ask/pages /api/memory/caretakers /api/memory/proposals /api/memory/health /api/memory/closeness /api/memory/life /api/memory/notes ].unshift("").freeze
