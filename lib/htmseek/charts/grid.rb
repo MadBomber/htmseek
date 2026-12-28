@@ -52,7 +52,8 @@ module Htmseek
 
       def row(group, value)
         text, filter, on, total = value.to_h.values_at(:text, :filter, :on, :count)
-        { text:, label: group.label, place: @place.domain.kind(group.about[:type])&.place, filter:, on:, total: }
+        label, about = group.to_h.values_at(:label, :about)
+        { text:, label:, place: @place.domain.kind(about[:type])&.place, filter:, on:, total: }
       end
 
       # A name that was not counted is in no document, unless the list was full, or it was chosen under another spelling
