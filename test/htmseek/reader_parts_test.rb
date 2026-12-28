@@ -56,4 +56,23 @@ class ReaderPartsTest < Minitest::Test
     assert_equal({ 2 => [ 2 ] }, likeness.shared_entities(data.article(1), naming))
     assert_equal({ 2 => [ 2, 3, 1 ] }, Htmseek::Reader::Likeness.new(data, nil, lookup.new(20)).shared_entities(data.article(1), naming).slice(2))
   end
+
+  # The comparison without the index can run into HTM's time for a query
+  def test_no_article_is_close_when_the_database_fails_and_the_log_is_told
+    failing = Object.new
+    def failing.neighbours(*) = raise(Sequel::DatabaseError, "canceling statement due to statement timeout")
+    told = 0
+
+    Htmseek::Memory::VectorIndex.stub(:tell, -> { told += 1 }) do
+      assert_empty Htmseek::Reader::Likeness.new(data, failing, nil).close_articles(data.article(1))
+    end
+    assert_equal 1, told
+  end
+
+  def test_another_error_than_the_database_s_is_not_hidden
+    broken = Object.new
+    def broken.neighbours(*) = raise(ArgumentError, "a mistake of ours")
+
+    assert_raises(ArgumentError) { Htmseek::Reader::Likeness.new(data, broken, nil).close_articles(data.article(1)) }
+  end
 end
