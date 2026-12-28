@@ -6,7 +6,7 @@ Search is where you find and narrow down articles. The other views show all of t
 
 ## The bar at the top
 
-Press the field **Find a document, a name or a term**, or ++cmd+k++ (++ctrl+k++) or ++slash++, and type a few letters. Choose with the arrow keys and ++enter++. The last two lines pass your words on to [Search](search.md), for what articles say or for authors and institutions.
+Press the field **Find a document, a name or a term**, or ++cmd+k++ (++ctrl+k++) or ++slash++, and type a few letters. Choose with the arrow keys and ++enter++. The last lines pass your words on to [Search](search.md), for what articles say or for authors and institutions.
 
 ![Finding Alzheimer's disease by name](../images/palette.webp)
 
@@ -24,6 +24,7 @@ Clicking a thing anywhere opens it in the drawer on the right.
 
 The buttons under the title:
 
+- **Narrow to it** keeps only the articles with this entity or tag, in the search you are in. Values of an article, such as its journal, have a **narrow** of their own. **More like this one** lists what resembles an article.
 - **Only these** opens a search with just the articles of this thing, up to 100. For an article it is **Only it and similar ones**.
 - **Show in graph** goes to it in the graph.
 - **Centre in knowledge graph** draws the Knowledge view around an entity.
@@ -33,7 +34,7 @@ The buttons under the title:
 
 At its foot, an article has its **Versions**: when each was read, and which one is current. **Read** shows the text of a former one.
 
-Who is signed in can press **Forget this document**. It then leaves every view, the search and the answers, and a source that still lists it does not bring it back. **Undo**, in the message that follows, takes that back at once. Later, **Forgotten documents** beside the button lists what was forgotten, when and by whom, with **Restore**. The setting *offer_forget* takes the button away for everybody.
+Who is signed in can press **Forget this document**, and is asked once more. It then leaves every view, the search and the answers, and a source that still lists it does not bring it back. **Undo**, in the message that follows, takes that back at once. Later, **Forgotten documents** beside the button leads to a page of all that was forgotten, when and by whom, with **Restore**. The setting *offer_forget* takes the button away for everybody.
 
 The arrows at the top go back and forward through what you opened. ++esc++ closes the drawer.
 

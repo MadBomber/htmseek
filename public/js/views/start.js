@@ -32,7 +32,7 @@ export async function mount(root, ctx) {
   if (matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
 
   // Asked for by date, the documents without one come last
-  const answer = await loading(rest, state.results(new Query().sortedBy('newest')));
+  const answer = await loading(rest, state.ask('/api/results', new Query().sortedBy('newest'), { signal: ctx.signal }));
   if (ctx.signal.aborted) return;
   if (answer.of === 0) { ctx.empty(); return; }
   about.replaceChildren(h('b.num', count(answer.total)), ` ${DOCUMENTS} in ${manifest.collection.name}. Search, then narrow until you have what you need.`);
