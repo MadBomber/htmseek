@@ -314,6 +314,53 @@ class CrewRunPartsTest < Minitest::Test
     assert_nil exhibit(opening: true, check: check(fixed: "No change needed, the sentence is fine")).correction
   end
 
+  # ── pages that were written before ──
+
+  def stored(text, was: "Exercise under study improves strength [21].", verdict: "corrected") = { number: 2, text:, was:, verdict:, why: "Its sources do not say this: under study.", cites: [ 21 ] }
+
+  def page_with(*claims)
+    { id: "20261228-101500-abcdef", asked: "What helps?", markdown: "It helps.",
+      answer: { blocks: [ { type: "p", claims: [ { number: 1, text: "Cytarabine treats leukemia [11].", verdict: "supported", was: nil } ] }, { type: "ul", claims: } ], removed: [],
+                counts: { stated: 1 + claims.size, supported: 1, corrected: claims.count { it[:verdict] == "corrected" }, partly: 0, unchecked: 0, removed: 0 } } }
+  end
+
+  def test_a_remark_on_a_page_that_was_written_before_gives_way_to_the_claim
+    page  = page_with(stored("— (claim matches source: exercise improves strength, as the source says) [21]."), stored("Exercise improves strength in adults [21]."))
+    read  = Pages.without_remarks(page)
+    shown = read[:answer][:blocks].last[:claims]
+
+    assert_equal [ "Exercise under study improves strength [21].", "partly", nil, "Its sources do not say this: under study." ], shown.first.values_at(:text, :verdict, :was, :why)
+    assert_equal stored("Exercise improves strength in adults [21]."), shown.last
+    assert_equal({ stated: 3, supported: 1, corrected: 1, partly: 1, unchecked: 0, removed: 0 }, read[:answer][:counts])
+    assert_nil read[:markdown]
+    assert_equal [ "Cytarabine treats leukemia [11].", "Exercise improves strength in adults [21]." ], Kept.sound(read[:answer]).map { it[:text] }
+    assert_equal "Earlier question: What helps?\nIts answer: Cytarabine treats leukemia . Exercise improves strength in adults .", brief(parent: read).earlier
+  end
+
+  def test_which_statements_of_a_page_are_remarks
+    remark = ->(text, **given) { Pages.restored(stored(text, **given))[:verdict] == "partly" }
+
+    [ *REMARKS, "Exercise under study improves strength (as its source says) [21]." ].each { |said| assert remark[said], said }
+    [ *CORRECTIONS, "Exercise under study improves strength [21][11].", "Yes [21].", "Exercise (some) helps [21]." ].each { |said| refute remark[said], said }
+    refute remark["— (claim matches source) [21].", was: nil]
+    refute remark["— (claim matches source) [21].", verdict: "supported"]
+    assert_same page = page_with(stored("Exercise improves strength in adults [21].")), Pages.without_remarks(page)
+    assert_equal({ id: "p" }, Pages.without_remarks({ id: "p" }))
+  end
+
+  def test_a_page_is_read_without_its_remarks_and_stays_as_it_was_written
+    Dir.mktmpdir do |folder|
+      pages = Pages.new(folder)
+      page  = pages.save(page_with(stored("— (claim matches source: exercise improves strength, as the source says) [21].")))
+      file  = File.join(folder, "#{page[:id]}.json")
+      before = File.read(file)
+
+      assert_equal [ "partly", "Exercise under study improves strength [21]." ], pages.find(page[:id])[:answer][:blocks].last[:claims].first.values_at(:verdict, :text)
+      assert_equal before, File.read(file)
+      assert_equal [ "#{page[:id]}.json" ], Dir.children(folder)
+    end
+  end
+
   def test_the_rival_of_a_claim_has_its_number_and_no_check
     answer = Answer.new("Cytarabine treats leukemia [11].", pool:)
     one    = exhibit(check: check(fixed: "It treats some leukemia", why: "Too much"))
