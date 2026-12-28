@@ -68,6 +68,24 @@ class AccessTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a session that was ended elsewhere leaves no question behind either" do
+    sign_in
+    cookies[:asked] = "whatever was asked"
+    Session.destroy_all # as htmseek:account does for one account
+    get collection_path(fixture_collection)
+
+    assert_response :success
+    assert_select "#rail-session"
+    assert_equal [ "", "" ], %i[asked session_id].map { cookies[it].to_s }
+  end
+
+  test "a visitor's own questions stay, as nobody was signed in" do
+    cookies[:asked] = "whatever was asked"
+    get collection_path(fixture_collection)
+
+    assert_equal "whatever was asked", cookies[:asked]
+  end
+
   test "who signs out leaves no question behind for whoever sits there next" do
     sign_in
     cookies[:asked] = "whatever was asked"

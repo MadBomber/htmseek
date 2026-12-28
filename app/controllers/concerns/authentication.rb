@@ -2,6 +2,9 @@
 module Authentication
   extend ActiveSupport::Concern
 
+  # What a browser keeps of whoever was signed in
+  BROWSER_COOKIES = %i[session_id asked].freeze
+
   included do
     before_action :require_authentication
     helper_method :authenticated?
@@ -29,10 +32,14 @@ module Authentication
       Current.session ||= find_session_by_cookie
     end
 
+    # A session that was ended elsewhere takes what was asked with it, as signing out does
     def find_session_by_cookie
-      id = cookies.signed[:session_id]
-      Session.find_by(id:) if id
+      id = cookies.signed[:session_id] or return
+      Session.find_by(id:) || forget_browser
     end
+
+    # @return [nil]
+    def forget_browser = BROWSER_COOKIES.each { cookies.delete(it) } && nil
 
     def request_authentication
       session[:return_to_after_authenticating] = request.url
@@ -53,6 +60,6 @@ module Authentication
     # What was asked goes too: the next one at this browser is somebody else
     def terminate_session
       Current.session.destroy
-      %i[session_id asked].each { cookies.delete(it) }
+      forget_browser
     end
 end
