@@ -33,13 +33,17 @@ module Atlas
 
         private
 
+        attr_reader :run
+
         # @param found [Array<Evidence>]
         # @param wanted [String] decides which sentences of an article are shown
         # @return [String] what is new, in short lines
-        def report(found, wanted, new: @run.collect(found))
+        def report(found, wanted)
+          fresh = run.collect(found)
           return "Found nothing that has to do with it." if found.empty?
 
-          "Found #{Text.plural(found.size, 'memory', 'memories')}, #{new.size == found.size ? 'all' : new.size} new.\n#{new.map { Text.shorten(it.line(wanted, 1), 200) }.join("\n")}"
+          all, new = [ found, fresh ].map(&:size)
+          "Found #{Text.plural(all, 'memory', 'memories')}, #{new == all ? 'all' : new} new.\n#{fresh.map { Text.shorten(it.line(wanted, 1), 200) }.join("\n")}"
         end
       end
 
@@ -55,7 +59,7 @@ module Atlas
                      } })
 
         def execute(question: nil, searches: [], names: [], chart: false)
-          plan = @run.plan!(question:, searches: Array(searches), names: Array(names), chart: chart == true || chart.to_s == "true")
+          plan = run.plan!(question:, searches: Array(searches), names: Array(names), chart: chart == true || chart.to_s == "true")
           halt "#{Text.plural(plan[:searches].size, 'search', 'searches')}, #{plan[:chart] ? 'and a chart' : 'no chart needed'}."
         end
       end
@@ -65,9 +69,10 @@ module Atlas
         description "Searches the memory for texts about something."
         parameter :query, type: "string", description: "2 to 6 words"
 
-        def execute(query:) = report(@run.library.search(query), query)
+        def execute(query:) = report(run.library.search(query), query)
       end
 
+      # The librarian's, to choose from what was found
       class Shelve < Tool
         description "Puts the memories that help to answer on the desk of the writer. Call it once."
         parameters({ type: "object", required: %w[ids search_again],
@@ -75,20 +80,23 @@ module Atlas
                                    search_again: { type: "string", description: "If something the question asks for is not there: 2 to 5 other words to search for. Else empty" } } })
 
         def execute(ids: [], search_again: "")
-          chosen = @run.pool.favor([ ids ].flatten.map { it.to_s.to_i }.uniq.first(12))
-          @run.look_again = search_again.to_s.strip
-          halt "Put #{Text.plural(chosen.size, 'memory', 'memories')} on the writer’s desk#{", and wants more about “#{@run.look_again}”" unless @run.look_again.empty?}."
+          chosen = run.pool.favor([ ids ].flatten.map { it.to_s.to_i }.uniq.first(12))
+          again  = search_again.to_s.strip
+          run.look_again!(again)
+          halt "Put #{Text.plural(chosen.size, 'memory', 'memories')} on the writer’s desk#{", and wants more about “#{again}”" unless again.empty?}."
         end
       end
 
+      # The librarian's, used in its name before the searches
       class KeptAnswers < Tool
         description "Looks for answers that were kept."
         parameter :query, type: "string", description: "The question"
 
         def execute(query:)
-          found = @run.library.kept(query)
-          @run.earlier!(found)
-          @run.collect(@run.library.memories(found.flat_map(&:memory_ids).uniq), weight: 0.3)
+          library = run.library
+          found   = library.kept(query)
+          run.earlier!(found)
+          run.collect(library.memories(found.flat_map(&:memory_ids).uniq), weight: 0.3)
           found.empty? ? "No answer that was kept is about this." : "Found #{Text.plural(found.size, 'kept answer')}: #{found.map(&:question).join(' / ')}"
         end
       end
@@ -98,7 +106,10 @@ module Atlas
         description "Says that nothing more is needed."
         parameter :reason, type: "string", description: "Why, in under 12 words"
 
-        def execute(reason: "") = halt(reason.to_s.strip.empty? ? "Nothing more is needed." : Text.shorten(reason.to_s.strip, 160))
+        def execute(reason: "")
+          said = Text.shorten(reason.to_s.strip, 160)
+          halt(said.empty? ? "Nothing more is needed." : said)
+        end
       end
 
       # The cataloguer's
@@ -107,14 +118,15 @@ module Atlas
         parameter :name, type: "string", description: "The name"
 
         def execute(name:)
-          found = @run.library.entity(name, about: @run.asked)
+          found = run.library.entity(name, about: run.asked)
           return halt("The memory knows nothing by the name #{name}.") unless found
 
-          @run.collect(found[:evidence], weight: 0.6)
+          run.collect(found[:evidence], weight: 0.6)
           halt "#{found[:entity].name}: in #{Text.plural(found[:articles], 'article')}, most often with #{found[:related].first(4).join(', ')}."
         end
       end
 
+      # The cataloguer's, for questions that ask for all of a kind
       class ListEntities < Tool
         description 'Lists everything of one type in the articles about something, for questions like "which drugs" or "which genes".'
         parameters({ type: "object", required: %w[about type],
@@ -122,16 +134,28 @@ module Atlas
                                    type: { type: "string", enum: Mentions::TYPES.keys, description: "The type of the things that are asked for, not of the subject. chemical: drugs; biological_process: treatments and procedures" } } })
 
         def execute(about:, type:)
-          return halt("There is no type #{type}.") unless Mentions::TYPES.key?(type)
+          kind = Mentions::TYPES[type] or return halt("There is no type #{type}.")
 
-          about = Text.as_asked(about, @run.asked)
-          found = @run.library.entities(about:, type:)
-          return halt("No #{Mentions::TYPES[type]} in articles about #{about}.") if found.empty?
+          about = Text.as_asked(about, run.asked)
+          found = run.library.entities(about:, type:)
+          return halt("No #{kind} in articles about #{about}.") if found.empty?
 
-          @run.collect(found.filter_map { it[:evidence] }, weight: 0.8)
+          run.collect(found.filter_map { it[:evidence] }, weight: 0.8)
           # A list to answer from; where the question is about numbers, the analyst draws the one chart
-          @run.draw { |number| Chart.build(@run.data, shows: "entities", about:, type:, number:, by: "cataloguer") } unless @run.plan[:chart]
-          halt "Found #{found.size} #{Mentions::TYPES[type]} in articles about #{about}: #{found.first(5).map { it[:entity].name }.join(', ')}#{" and #{found.size - 5} more" if found.size > 5}."
+          draw(about, type) unless run.plan[:chart]
+          halt "Found #{found.size} #{kind} in articles about #{about}: #{first_of(found)}."
+        end
+
+        private
+
+        def draw(about, type) = run.draw { |number| Chart.build(run.data, shows: "entities", about:, type:, number:, by: "cataloguer") }
+
+        # @param found [Array<Hash>] see Library#entities
+        # @return [String] the names of five, and how many more there are
+        def first_of(found)
+          shown = found.first(5)
+          more  = found.size - shown.size
+          "#{shown.map { it[:entity].name }.join(', ')}#{" and #{more} more" if more.positive?}"
         end
       end
 
@@ -145,13 +169,21 @@ module Atlas
                                    type: { type: "string", enum: Mentions::TYPES.keys, description: "Only for entities. chemical is also for drugs" } } })
 
         def execute(shows:, about: "", type: nil)
-          about = about.to_s.split(/(\s+(?:vs\.?|versus|and)\s+|\s*[,;]\s*)/i).each_slice(2).map { |name, joint| "#{Text.as_asked(name, @run.asked)}#{joint}" }.join
-          chart = @run.draw { |number| Chart.build(@run.data, shows:, about:, type: (type unless type.to_s.empty?), number:) }
+          about = as_asked(about)
+          chart = run.draw { |number| Chart.build(run.data, shows:, about:, type: (type unless type.to_s.empty?), number:) }
           return halt("There is nothing to count about #{about}.") unless chart
 
           halt "Drew “#{chart.title}”, #{Text.plural(chart.article_ids.size, 'article')}."
         rescue ArgumentError => e
           e.message
+        end
+
+        private
+
+        # @param about [String, nil] one subject, or some: "exercise vs leukemia"
+        # @return [String] each in no more words than the question has
+        def as_asked(about)
+          about.to_s.split(/(\s+(?:vs\.?|versus|and)\s+|\s*[,;]\s*)/i).each_slice(2).map { |name, joint| "#{Text.as_asked(name, run.asked)}#{joint}" }.join
         end
       end
 

@@ -26,9 +26,7 @@ module Atlas
         "verdict" => ->(a) { "Checks “#{a[:claim]}”" }
       }.freeze
 
-      # Words the librarian wants searched for as well
-      attr_accessor :look_again
-      attr_reader :id, :question, :parent, :data, :library, :pool, :plan, :charts, :answer, :network, :state, :verdicts
+      attr_reader :look_again, :id, :question, :parent, :data, :library, :pool, :plan, :charts, :answer, :network, :state, :verdicts
 
       # @param question [String]
       # @param parent [Hash, nil] the page this follows up on
@@ -158,6 +156,9 @@ module Atlas
         emit(:plan, @plan)
         @plan
       end
+
+      # @param words [String] what the librarian wants searched for as well
+      def look_again!(words) = @look_again = words
 
       # Puts memories on the desk
       # @return [Array<Evidence>] the new ones
