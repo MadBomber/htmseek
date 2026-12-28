@@ -84,6 +84,9 @@ detectors:
       - "Htmseek::Settings::Layers#self.own_of"
       # Step 2.5. The menu of charts: the venue's name is the domain's, so it cannot be a table
       - "Htmseek::Crew::Charting#draw"
+      # ── step 4.1: narrowing ──
+      # Selects by what it is given
+      - "Htmseek::Query#filters_of"
 
   UnusedParameters:
     exclude:
@@ -152,6 +155,9 @@ detectors:
       # ── step 2.5: domains ──
       # A question is made of what an offer says
       - "Htmseek::Overview::Question#firsts"
+      # ── step 4.1: narrowing ──
+      # Equality is about the other one
+      - "Htmseek::Query#=="
 
   TooManyMethods:
     exclude:
@@ -159,11 +165,17 @@ detectors:
       - "Htmseek::Crew::Words"
       - "Htmseek::Crew::Charting"
       - "Htmseek::Crew::Member"
+      # ── step 4.1: narrowing ──
+      # The interface of the design, and its twin in the browser: one small method for each question a page asks of a query
+      - "Htmseek::Query"
 
   RepeatedConditional:
     exclude:
       # A domain without a corpus leaves out three phrases, each in its own place
       - "Htmseek::Crew::Words"
+      # ── step 4.1: narrowing ──
+      # A filter that is there, or is not: with, without and toggle each start from that
+      - "Htmseek::Query"
 
   TooManyConstants:
     exclude:
