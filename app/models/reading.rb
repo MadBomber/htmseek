@@ -8,6 +8,18 @@ class Reading < HtmseekRecord
 
   dataset_module do
     def going_on = where(state: %w[queued running])
+
+    # That found nothing to tell: a source that is read every five minutes has 288 of them a day
+    def quiet = finished.where(held: false, added: 0, changed: 0, gone: 0, failed: 0)
+
+    # Of one source. The last one that came to an end stays, as it says how things are
+    #
+    # @return [Integer] how many were cleared
+    def clear_quiet(now = Time.current)
+      yesterday = now - 1.day
+      last      = finished.unordered.max(:id)
+      unordered.quiet.where { finished_at < yesterday }.where { id < last }.delete
+    end
   end
 
   class << self
@@ -63,7 +75,11 @@ class Reading < HtmseekRecord
     end
   end
 
-  def fail_with(message) = update(state: "failed", error: self.class.short(message), finished_at: Time.current)
+  def fail_with(message)
+    now = Time.current
+    source&.rest(now)
+    update(state: "failed", error: self.class.short(message), finished_at: now)
+  end
 
   # @return [Array<Htmseek::Reading::Known>] the documents of the collection that the source could mean
   def known
@@ -81,6 +97,7 @@ class Reading < HtmseekRecord
     def finish(**counts)
       now = Time.current
       source.update(last_read_at: now)
-      update(**counts, state: "finished", finished_at: now)
+      source.rest(now)
+      update(**counts, state: "finished", finished_at: now).tap { source.readings_dataset.clear_quiet(now) }
     end
 end

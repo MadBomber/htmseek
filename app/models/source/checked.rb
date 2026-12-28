@@ -3,12 +3,14 @@ module Source::Checked
   def before_validation
     self.name  = name.to_s.strip
     self.where = where.to_s.strip
+    paced
     super
   end
 
   # Saving its own values drops those it can no longer have
   def before_save
     self.overrides = Htmseek::Settings::Overrides.kept(Htmseek::Settings.find(kind), overrides.to_h) if installed? && (new? || column_changed?(:overrides))
+    self[:every_hours] = (every_minutes / 60r).ceil # only an earlier version reads it
     super
   end
 
@@ -17,11 +19,14 @@ module Source::Checked
     validates_presence :name
     validates_max_length Source::LONGEST, :name
     validates_unique(:name, message: "belongs to another source of this collection") { |all| all.where(collection_id:) }
-    validates_includes Source::INTERVALS.values, :every_hours, message: "is not one of the choices"
+    errors.add(:base, "How often it is read is not one of the choices") if odd_interval?
     plugin ? validate_place : errors.add(:kind, "is not installed")
   end
 
   private
+    # What it has already stays, also when its plugin lets nobody choose it any more: see Source::Timed#interval
+    def odd_interval? = (new? || column_changed?(:every_minutes)) && !interval_choices.value?(every_minutes)
+
     def validate_place
       plugin.check(where).each { errors.add(:where, it) }
       errors.add(:where, "belongs to a source that is already here") if place_taken?

@@ -4,9 +4,9 @@ class Source < HtmseekRecord
   include Configured
   include Checked
   include Contents
+  include Timed
 
-  INTERVALS = { "every 6 hours" => 6, "every 12 hours" => 12, "every day" => 24, "every 3 days" => 72, "every week" => 168 }.freeze
-  LONGEST   = 80 # characters of a name
+  LONGEST = 80 # characters of a name
 
   many_to_one :collection
   one_to_many :readings, order: Sequel.desc(:id)
@@ -18,6 +18,15 @@ class Source < HtmseekRecord
     def by_name = order(Sequel.function(:lower, :name))
     def active  = where(paused: false)
     def due(now = Time.current) = active.where { next_read_at <= now }
+  end
+
+  # @return [Integer, Rational, nil] every_minutes, in hours
+  def every_hours = every_minutes.is_a?(Integer) ? (every_minutes / 60r).then { it.denominator == 1 ? it.to_i : it } : every_minutes
+
+  # @param hours [Numeric, String] what is no number is left for the validation to refuse
+  def every_hours=(hours)
+    number = Rational(hours.to_s, exception: false)
+    self.every_minutes = number ? (number * 60).ceil : hours
   end
 
   # Starts reading it, unless that is going on already or its plugin is gone
@@ -64,13 +73,12 @@ class Source < HtmseekRecord
 
   # @return [String] what it signs with where a person would with their email
   def signature = "source:#{id}"
-  def interval_name = INTERVALS.key(every_hours)
   def last_reading  = readings_dataset.first
 
   private
     # @return [Reading]
     def begin_reading(trigger)
-      update(next_read_at: every_hours.hours.from_now)
+      update(next_read_at: interval.minutes.from_now)
       add_reading(trigger:).tap { |reading| self.class.after_commit { send_for(reading) } }
     end
 

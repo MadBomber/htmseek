@@ -11,7 +11,7 @@
     <p class="quiet" id="where-help"><%= about&.where_hint %></p>
   </div>
   <div class="pair">
-    <div><%= form.label :every_hours, "Read it" %><%= form.select :every_hours, Source::INTERVALS, {}, class: "field" %></div>
+    <div><%= form.label :every_minutes, "Read it" %><%= form.select :every_minutes, source.interval_choices, {}, class: "field" %></div>
     <% if (key = about&.limit_setting) %>
       <% setting = Htmseek::Settings.setting(source.kind, key) %>
       <div><%= form.label :limit, "New documents each time, at most" %><%= form.number_field :limit, min: setting.min, max: setting.max, required: true, class: "field", "aria-describedby": "limit-help" %></div>

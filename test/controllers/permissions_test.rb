@@ -6,7 +6,7 @@ class PermissionsTest < ActionDispatch::IntegrationTest
   include Shelves
 
   # action => [verb, address, the least one must be, what is sent]
-  SOURCE = { source: { kind: "shelf", name: "Attic", where: "attic", every_hours: 24, limit: 5 } }.freeze
+  SOURCE = { source: { kind: "shelf", name: "Attic", where: "attic", every_minutes: 1440, limit: 5 } }.freeze
 
   # In this order: what removes the source comes last
   ACTIONS = {

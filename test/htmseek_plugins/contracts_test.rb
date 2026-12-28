@@ -201,7 +201,7 @@ class SourceContractTest < Minitest::Test
         assert_equal %i[test_source_names_only_declared_vocabularies], found
     end
 
-    # The contract's failures for a source whose entries all have that note, and that lists one more, in doubt
+  # The contract's failures for a source whose entries all have that note, and that lists one more, in doubt
   def with_entries(doubt:, note: nil)
     broken do
       define_method(:list) { super().then { |all| all.with(entries: all.entries.map { it.with(note:) } + [ Htmseek::Entry.new(key: "c", doubt:) ]) } }

@@ -3,7 +3,7 @@ class SourcesController < ApplicationController
   include CollectionScoped
   include ForAdministrators
 
-  FIELDS = [ :name, :where, :every_hours, :limit, { own_settings: {} } ].freeze
+  FIELDS = [ :name, :where, :every_minutes, :limit, { own_settings: {} } ].freeze
 
   BANDS = 500 # documents that the page of a source draws, the newest
 
@@ -33,7 +33,7 @@ class SourcesController < ApplicationController
   def new
     kinds   = Htmseek.registry.sources.map { it.about.kind }
     kind    = params[:kind] || kinds.first
-    @source = Source.new(kind:, every_hours: 24) if kinds.include?(kind)
+    @source = Source.new(kind:).paced if kinds.include?(kind)
   end
 
   def edit = nil

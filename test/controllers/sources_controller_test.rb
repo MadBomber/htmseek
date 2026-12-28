@@ -13,7 +13,7 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
   end
 
   def add(**given)
-    post collection_sources_path(@collection), params: { source: { kind: "catalogue", name: "Naps", where: "naps", every_hours: 24, limit: 10, **given } }
+    post collection_sources_path(@collection), params: { source: { kind: "catalogue", name: "Naps", where: "naps", every_minutes: 1440, limit: 10, **given } }
   end
 
   test "a new source is read at once" do
