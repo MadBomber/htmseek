@@ -186,6 +186,10 @@ detectors:
       # ── step 4.1: narrowing ──
       # The interface of the design, and its twin in the browser: one small method for each question a page asks of a query
       - "Htmseek::Query"
+      # ── step 6.3: the files plugin ──
+      # One class opens all files, so that there is one place to judge; each method is one question of the system
+      - "Htmseek::Files::Folder"
+      # ── step 4.1: narrowing, again ──
       # One small method for each line of the table of filters
       - "Htmseek::Matching"
       # The interface of the design: one small method for each thing a view asks of the documents that match
