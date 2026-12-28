@@ -353,6 +353,7 @@ The names that the plugins get in step 6.2, declared before anything acts on the
 ## What failed is kept
 
 - **What failed in a test run is added to `tmp/test_failures.log`** with the seed, the commit, the database, and the files written during the run. `test_output.txt` is that of the last run only. Nothing removes old entries.
+- **One test run at a time for a database, and for a checkout** (`test/support/one_run.rb`). A second run ends at once with a message that names the process that is there, and with exit code 1; it does not wait. For the database it is an advisory lock in PostgreSQL, on a connection of its own for as long as the run lasts. That does not cover the SQLite files of the checkout, which are the same whatever `HTMSEEK_SERVICE_NAME` says, so there is a lock of the operating system on a file in `tmp` too. A run that crashes leaves neither behind. What is not a test run, as `db:prepare` and `htmseek:fixture:load`, takes no lock.
 
 ## When the index of the vectors is blind
 
