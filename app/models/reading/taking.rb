@@ -48,8 +48,13 @@ class Reading::Taking
   private
     def store = Htmseek::Memory::Store.new(@source.collection)
 
+    # Another source may have brought some of them while this one was asked
+    #
     # @return [Integer]
-    def receive = @arrivals.store(@plan.new) { |entry, given| Document.receive(@source, entry.key, given) }
+    def receive
+      here = ids(@plan.new.map(&:key))
+      @arrivals.store(@plan.new) { |entry, given| here.exclude?(entry.key) && Document.receive(@source, entry.key, given) }
+    end
 
     # Writes down what is listed now. A document has its new stamp when its text
     # was compared with what is stored. For a changed one that is later in this
