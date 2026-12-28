@@ -13,13 +13,13 @@ class EmptyRecordedTest < RecordedTest
   end
 
   test "an empty memory answers every view" do
-    %w[names status overview graph observatory/meaning search/choices ask/current ask/pages authors?q=lee
+    %w[names status overview graph observatory/meaning search/choices ask/current ask/pages
        knowledge/meta knowledge/graph knowledge/relations knowledge/leads knowledge/matrix articles/1 topics/0].each { |path| recorded_empty(path) }
     moved = reading_pubmed { moved_charts("") }
     get "/api/observatory/charts"
     assert_recorded("empty/observatory-charts") { with_moved_charts(it, moved) }
     FakeModels.new(fixture).during { post_json "/api/search", { q: "leukemia" } }
-    assert_recorded("empty/search") { with_names(it) }
+    assert_recorded "empty/search"
   end
 
   test "an empty memory has a Memory view" do

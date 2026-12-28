@@ -158,7 +158,6 @@ detectors:
       - "Api::DocumentsController#changed"
       - "Htmseek::Reader::History#brief"
       - "Htmseek::Reader::History#state"
-      - "Htmseek::Authors::SearchesController#checked"
       # ── step 2.3: reading and enriching ──
       # The store does with a document what it is told to: it only sees to the lock and the order
       - "Htmseek::Memory::Revising#revise"

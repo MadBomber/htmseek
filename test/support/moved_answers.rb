@@ -1,6 +1,5 @@
 # What was in an answer when it was recorded, and is another one's now (step
-# 2.4): the charts of the journals and of the teams, and how many articles are
-# by somebody of the name that was searched for. It is asked for there, and put
+# 2.4): the charts of the journals and of the teams. It is asked for there, and put
 # back in its place, so that the recording still tells whether it has changed.
 module MovedAnswers
   private
@@ -24,16 +23,4 @@ module MovedAnswers
     # @param charts [Hash] as the core answers now
     def with_moved_charts(charts, moved) = charts.flat_map { |name, chart| name == "change" ? [ [ name, chart ], *moved ] : [ [ name, chart ] ] }.to_h
 
-    # @param events [Array<Hash>, Hash] of a search, or what was wrong with it
-    def with_names(events)
-      return events unless events.is_a?(Array)
-
-      events.map do |event|
-        next event unless event["event"] == "plan"
-
-        plan = event["data"]
-        get "/api/x/authors/count?#{{ q: plan["query"] }.to_query}"
-        event.merge("data" => { **plan.except("call"), "by_name" => response.parsed_body["articles"], "call" => plan["call"] })
-      end
-    end
 end

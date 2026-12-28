@@ -14,7 +14,6 @@
         "relevance": false,
         "narrowed": false,
         "unknown_entity": null,
-        "by_name": 0,
         "call": "htm.recall(\"sleep apnea\", strategy: :hybrid, limit: 10, explain: true)"
       }
     },
