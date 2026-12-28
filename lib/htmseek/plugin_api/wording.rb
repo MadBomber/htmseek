@@ -9,7 +9,10 @@ module Htmseek
   # mentions  - what is named in them, in the plural: "genes, diseases and drugs"
   # examples  - Array of searches and questions to try
   # subject   - what a question may be about: "medicine"; nil: anything
-  class Wording < Value.define(reader: "reader", documents: "documents", mentions: "names", examples: [], subject: nil)
+  # looked_up - the same as mentions, as the page says it of the cataloguer; nil: mentions. The robots are told mentions.
+  # hub       - a name that nearly every text has, as an example of one: "Down syndrome"
+  # dated     - an example of a day that a text names beside its own: "the day a trial was registered"
+  class Wording < Value.define(reader: "reader", documents: "documents", mentions: "names", examples: [], subject: nil, looked_up: nil, hub: nil, dated: nil)
     # @return [String] what is read in one word, in the plural: "articles"
     def noun = documents.split.last
   end

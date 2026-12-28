@@ -10,7 +10,7 @@ registerHooks({ resolve: (name, context, next) => next(name.startsWith('/js/') ?
 const told = {
   collection: { slug: 'garden', path: '/c/garden' },
   views: { search_panel: [{ id: 'authors.people', title: 'Author or institution', script: '/x.js' }], drawer: [] },
-  wording: { mentions: 'plants and pests', text: 'note' },
+  wording: { mentions: 'plants and pests', looked_up: 'pests and plants', text: 'item', hub: 'soil' },
   vocabularies: [{ name: 'plants', title: 'Plants', item: 'plant', address: 'https://plants.example/%s' }],
 };
 globalThis.location = { hash: '' };
@@ -27,6 +27,7 @@ const words = await import('../../public/js/vocabularies.js');
 const { panelAddress } = await import('../../public/js/search/panels.js');
 const { facts } = await import('../../public/js/observatory/extraction.js');
 const { ROLES } = await import('../../public/js/ask/diagram.js');
+const { avoided } = await import('../../public/js/graph/controls.js');
 const { said } = await import('../../public/js/drawer/people.js');
 const { filtered } = await import('../../public/js/observatory/extension.js');
 
@@ -77,8 +78,11 @@ test('the facets that the drawer says are those that are not said above', async 
 });
 
 test('the core says what the domain and the sources call things', () => {
-  assert.equal(facts.title, 'Does a longer note give more propositions?');
-  assert.equal(ROLES.cataloguer[1], 'looks up plants and pests');
+  assert.equal(facts.title, 'Does a longer item give more propositions?');
+  assert.match(facts.about, /a model took from an item\. /);
+  assert.equal(ROLES.cataloguer[1], 'looks up pests and plants');
+  assert.equal(avoided(), 'Avoids points that everything is connected to, such as “soil”.');
+  assert.equal(avoided(null), 'Avoids points that everything is connected to.');
 });
 
 test('who made it is said by the page, unless a view says it instead', () => {

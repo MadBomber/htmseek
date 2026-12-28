@@ -110,6 +110,8 @@ Where documents come from and how they are read is a matter of the plugins in `p
 bin/rails htmseek:test:core   # the core's tests with the made-up plugins, then the pages without any; not beside another run
 ```
 
+`asgard quality` runs both, one after the other, as "Test" and "Core Alone".
+
 What the JSON endpoints answer is recorded in `test/recordings` and compared whole. When an answer should have changed: `RECORD=1 bin/rails test test/controllers/api test/plugins/recorded`, then read the diff. More in [test/recordings/README.md](test/recordings/README.md) and [test/fixtures/memory/README.md](test/fixtures/memory/README.md).
 
 ### A database of your own

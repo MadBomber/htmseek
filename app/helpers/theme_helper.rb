@@ -6,9 +6,11 @@ module ThemeHelper
   SYSTEM = "system"
   FIRST  = "dark" # painted before anybody knows what the system has
 
+  # The settings are asked only when the browser chose nothing, and once for a page
+  #
   # @return [String] what was chosen, or else what the settings say. One that is not there, as its plugin is gone, is passed over.
   def theme_choice
-    [ cookies[:theme], Htmseek::Settings.get("core", "default_theme") ].find { it == SYSTEM || Htmseek.registry.theme(it) } || FIRST
+    @theme_choice ||= [ -> { cookies[:theme] }, -> { Htmseek::Settings.get("core", "default_theme") } ].lazy.map(&:call).find { it == SYSTEM || Htmseek.registry.theme(it) } || FIRST
   end
 
   # What the switch offers: every registered theme, so that a plugin's is there

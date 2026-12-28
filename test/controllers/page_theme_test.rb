@@ -29,6 +29,19 @@ class PageThemeTest < ActionDispatch::IntegrationTest
     assert_equal %w[light light], themes("light")
   end
 
+  test "the settings are asked once for a page, and not at all when the browser chose" do
+    asked = 0
+    get_setting = Htmseek::Settings.method(:get)
+    count = ->(*names, **more) { (asked += 1 if names.last == "default_theme") && nil || get_setting.call(*names, **more) }
+    Htmseek::Settings.stub(:get, count) do
+      get "/collections"
+      assert_equal 1, asked
+      cookies[:theme] = "light"
+      get "/collections"
+      assert_equal 1, asked
+    end
+  end
+
   test "for that of the system the script decides, before anything is painted" do
     assert_equal %w[dark system], themes("system")
     PAGES.each do |page|

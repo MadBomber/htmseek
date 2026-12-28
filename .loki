@@ -6,4 +6,12 @@ import_up "repo_dev.loki"
 class Tasks
   # The structural gates (Flog, Flay, Reek, Fasterer) read the Rails part and the plugins too
   @@quality_dirs = %w[app lib plugins].freeze
+
+  desc "Run the core's tests with made-up plugins only, then those of the pages without any"
+  # After the whole suite and not beside it: both fill the same test database
+  depends_on :test_check
+  def core_alone_check
+    run_gate(:core_alone, "Core Alone", "bin/rails htmseek:test:core",
+             summary: ->(output, result) { output.scan(/^\d+ runs, .*/).join(" + ").then { it.empty? ? result.to_s : it } })
+  end
 end
