@@ -302,6 +302,15 @@
         "documents": [552,3488,3901,3924,4906]
       },
       {
+        "kind": "facet",
+        "group": "authors",
+        "label": "Authors",
+        "token": "proposition",
+        "text": "Dirk Reinhardt",
+        "filter": "facet.authors.Dirk Reinhardt",
+        "documents": [552,3488,3901,4275,4716]
+      },
+      {
         "kind": "term",
         "group": "mesh",
         "label": "MeSH",
@@ -364,15 +373,6 @@
         "text": "Biomarkers",
         "filter": "term..chemicals-and-drugs:biological-factors:biomarkers",
         "documents": [2130,5626,5978,5876]
-      },
-      {
-        "kind": "term",
-        "group": "mesh",
-        "label": "MeSH",
-        "token": "tag",
-        "text": "Case-Control Studies",
-        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:case-control-studies",
-        "documents": [684,5453,4542,4716]
       }
     ],
     "left_out": 149

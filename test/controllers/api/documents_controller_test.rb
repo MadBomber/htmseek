@@ -36,7 +36,7 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
   test "a stored facet that is no value breaks no view" do
     @fern.update(facets: { "journal" => [ { "a" => 1 } ], "enrichment" => { "x" => 1 } }, details: { "facet_notes" => [ "DOI was left out" ] })
     Htmseek::Dataset.shelves.clear
-    %W[articles/#{@fern.id} names observatory/charts drawing].each { |path| get(at("/api/#{path}", @collection)) && assert_response(:success, path) }
+    %W[articles/#{@fern.id} names charts drawing].each { |path| get(at("/api/#{path}", @collection)) && assert_response(:success, path) }
     ask "#{@fern.id}/history"
     assert_equal [ "DOI was left out" ], body["notes"]
   end
@@ -73,15 +73,6 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
       get at("/api/find?q=fern", @collection)
       assert_equal %w[Ferns], body["found"].pluck("name")
     end
-  end
-
-  test "the chart of a facet is empty before the first article, and there only for what is declared" do
-    empty = make_collection("Empty")
-    get at("/api/observatory/facets/room", empty)
-    assert_response :not_found
-    make_source("empty", collection: empty)
-    get at("/api/observatory/facets/room", empty)
-    assert_equal({ "rows" => [], "count" => 0, "once" => 0 }, body)
   end
 
   test "only who is signed in is offered to forget, and only when the settings say so" do

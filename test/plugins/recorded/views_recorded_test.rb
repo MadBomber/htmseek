@@ -4,8 +4,6 @@ require_relative "../../support/recorded_test"
 # What everybody may read: the overview, the palette, the graph, the drawer,
 # the charts, and the knowledge views
 class ViewsRecordedTest < RecordedTest
-  include MovedAnswers
-
   # Every view
   recorded "htmseek/status", "/api/status"
   recorded "htmseek/names", "/api/names"
@@ -43,33 +41,11 @@ class ViewsRecordedTest < RecordedTest
   recorded "things/not-a-number", "/api/articles/first"
   recorded "things/number-too-large", "/api/articles/12345678901234567890"
 
-  # The charts: from, to, topic and type, one by one and together
-  { "all" => "", "from" => "?from=2015", "to" => "?to=2012", "topic" => "?topic=1", "type" => "?type=chemical", "together" => "?from=2010&to=2022&topic=0&type=disease",
-    "one-article" => "?from=1998&to=1998", "no-article" => "?from=1950&to=1951", "nonsense" => "?from=x&to=&topic=99&type=nothing" }.each do |name, query|
-    test "the answer is as recorded: observatory/charts-#{name}" do
-      moved = moved_charts(query)
-      get "/api/observatory/charts#{query}"
-      assert_recorded("observatory/charts-#{name}") { with_moved_charts(it, moved) }
-    end
-    test "the answer is as recorded: observatory/meaning-#{name}" do
-      get "/api/observatory/meaning#{query}"
-      assert_recorded("observatory/meaning-#{name}") { without_places(it) }
-    end
+  # The charts of the Distributions tab, and that of the teams
+  { "all" => "", "narrowed" => "?q=leukemia&y=2000-", "no-article" => "?y=1950-1951" }.each do |name, query|
+    recorded "charts/#{name}", "/api/charts#{query}"
   end
-
-  recorded "observatory/facet", "/api/observatory/facets/journal?from=2015&limit=5"
-  recorded "observatory/facet-none", "/api/observatory/facets/nothing"
-
-  test "the map of meanings has its articles on the page, near those that mean the same" do
-    first, second = Array.new(2) do
-      use_dataset(Htmseek::Dataset.new(data.rows, domain: data.domain)) # drawn anew
-      get "/api/observatory/meaning"
-      response.parsed_body["map"]
-    end
-    assert_equal first, second
-    assert(first["points"].flat_map { it.values_at("x", "y") }.all? { it.between?(0, 1) })
-    assert_operator first["faithful"], :>, 0.7
-  end
+  recorded "authors/teams", "/api/x/authors/teams"
 
   # The knowledge views
   recorded "knowledge/meta", "/api/knowledge/meta"
@@ -91,14 +67,6 @@ class ViewsRecordedTest < RecordedTest
   recorded "knowledge/matrix", "/api/knowledge/matrix?rows=chemical&cols=disease&n=14"
   recorded "knowledge/matrix-small", "/api/knowledge/matrix?rows=disease&cols=disease&n=6"
   recorded "knowledge/matrix-none", "/api/knowledge/matrix?rows=nothing&cols=disease&n=14"
-
-  # People and institutions
-  { "author" => { q: "klusmann" }, "author-chosen" => { q: "donnelly", name: "Joseph E Donnelly" }, "institution" => { q: "university of kansas" },
-    "beginning" => { q: "ptom" }, "misspelled" => { q: "klusman" }, "several" => { q: "ordonez" }, "initials" => { q: "Donnelly JE" }, "none" => { q: "zzzzqqqq" },
-    "empty" => { q: " " }, "too-long" => { q: "a" * 201 }, "name-unknown" => { q: "klusmann", name: "Nobody" } }.each do |name, query|
-    recorded "authors/#{name}", "/api/authors?#{query.to_query}"
-  end
-  recorded "authors/not-asked", "/api/authors"
 
   # What went wrong is told to who is signed in only
   recorded("errors/broken-visitor") { broken { get "/api/overview" } }

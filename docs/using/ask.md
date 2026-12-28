@@ -11,7 +11,7 @@ Ask is a tab of the search. Type the question and press ++enter++. It takes one 
 The crew reads only what matches. The line below the question field says how much that is.
 
 - **Nothing narrows the search:** the whole collection.
-- **Something does:** only those documents. The crew finds, counts and cites nothing else, and shows no answer kept earlier that rests on anything else, or that counted other documents. Of more than 1,000 it reads 1,000, and the line says which: the best matches for your words, or without words the newest, whatever the results are sorted by.
+- **Something does:** only those documents. The crew finds, counts and cites nothing else, and shows no answer kept earlier that rests on anything else, or that counted other documents. Of more than 1,000 it reads 1,000, and the line says which: the best matches for your words, or without words the newest, whatever the results are sorted by. Where some documents have no date it says only "the first", as nobody knows which are the newest.
 
 Below are questions to start from, made of the names that come up most often in these documents.
 

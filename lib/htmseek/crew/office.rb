@@ -10,7 +10,7 @@ module Htmseek
       # @param answers [String] the namespace of the answers that are kept
       # @param pages [Pages]
       # @param kept [Kept]
-      def initialize(slug, answers, pages: Pages.new(File.join(Pages::FOLDER, slug)), kept: Kept.new(answers))
+      def initialize(slug, answers, pages: Pages.new(File.join(Pages::FOLDER, slug)), kept: Kept.new(answers, pages:))
         @crew  = "#{answers}_crew"
         @pages = pages
         @kept  = kept

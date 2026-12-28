@@ -16,8 +16,8 @@ class TwoCollectionsTest < ActionDispatch::IntegrationTest
   def body = JSON.parse(response.body)
 
   # Every address of a collection that is asked with GET
-  PAGES = %w[ /export/graph.html /sources /api/drawing /api/names /api/status /api/overview /api/observatory/charts /api/knowledge/meta /api/search/choices
-              /api/results?q=sea /api/close?q=sea /api/values?of=facet.source /api/x/authors?q=x /api/memory/health /api/memory/notes /api/x/shelf/items /api/nothing ].unshift("").freeze
+  PAGES = %w[ /export/graph.html /sources /api/drawing /api/names /api/status /api/overview /api/charts /api/knowledge/meta /api/search/choices
+              /api/results?q=sea /api/close?q=sea /api/values?of=facet.source /api/x/authors/people?find=x /api/memory/health /api/memory/notes /api/x/shelf/items /api/nothing ].unshift("").freeze
 
   test "to a visitor a private collection is as one that does not exist, wherever he asks" do
     as_in_production = Rails.application.env_config.merge("action_dispatch.show_detailed_exceptions" => false)

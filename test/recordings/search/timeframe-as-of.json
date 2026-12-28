@@ -14,7 +14,6 @@
         "relevance": false,
         "narrowed": false,
         "unknown_entity": null,
-        "by_name": 4,
         "call": "htm.recall(\"exercise\", strategy: :hybrid, limit: 10, timeframe: \"last year\", now: \"2022-06-01\", explain: true)"
       }
     },

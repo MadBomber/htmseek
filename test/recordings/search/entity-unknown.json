@@ -14,7 +14,6 @@
         "relevance": false,
         "narrowed": false,
         "unknown_entity": "unobtainium",
-        "by_name": 0,
         "call": "htm.recall(\"survival\", strategy: :hybrid, limit: 10, entity: \"unobtainium\", explain: true)"
       }
     },

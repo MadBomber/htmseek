@@ -19,6 +19,9 @@ module Htmseek
 
       def within(&) = collection.within(&)
 
+      # @return [Array<String>] what went wrong with a model during this request, in words for the page
+      def troubles = @troubles ||= []
+
       # @return [Hash{String => Object}] those of the core
       def settings = @settings ||= Settings.section("core")
 

@@ -54,6 +54,9 @@
 **"Both together" is slow**
 :   A model reads your question first. Reading articles at the same time slows it further.
 
+**The log says that the index of the vectors finds less than there is**
+:   Run `VACUUM nodes;` on the memory database (if the warning stays, `REINDEX INDEX CONCURRENTLY idx_nodes_embedding;`); until then the Memory view and "documents like this" are slower. With a small collection beside large ones it is no fault, and nothing needs to be done.
+
 ## In Ask
 
 **"The robots are answering someone else's question"**
