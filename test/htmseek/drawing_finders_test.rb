@@ -22,6 +22,14 @@ class DrawingFindersTest < ActiveSupport::TestCase
     assert_equal [ [ "Ann", [ 1, 2, 3 ] ] ], made.map { it.values_at(:text, :documents) }
   end
 
+  test "those on two documents that there are no calls for are told as not asked about" do
+    of = finders({ "Ann" => [ 1, 2 ] }, calls: 1)
+
+    made = of.of([ author("Bo", [ 1, 2 ]), author("Cy", [ 1, 2 ]), author("Di", [ 1 ]), author("Ann", [ 1, 2 ]) ])
+
+    assert_equal [ [ "Ann", nil ], [ "Bo", true ], [ "Cy", true ] ], made.map { it.values_at(:text, :unasked) }
+  end
+
   test "a value that finds more than a search lists is left out" do
     of = finders({ "Lee" => (1..(Htmseek::ResultSet::KEPT + 1)).to_a })
 

@@ -17,10 +17,11 @@ module Htmseek
       end
 
       # @param things [Array<Hash>] the fields of a Shared::Thing and documents:, those that have the value stored
-      # @return [Array<Hash>] the same; values that find the same are one, with also: the filters of the others
+      # @return [Array<Hash>] the same; values that find the same are one, with also: the filters of the others.
+      #   unasked: true is on those that are shared and that there are no calls for, so that they can be counted
       def of(things)
         things.group_by { it.values_at(:kind, :group) }.flat_map do |(kind, group), same|
-          kind == :facet && finders.key?(group) ? merged(looked(same)) : same
+          kind == :facet && finders.key?(group) ? merged(looked(same)) + unasked(same) : same
         end
       end
 
@@ -35,12 +36,21 @@ module Htmseek
       # @param things [Array<Hash>] of one facet
       # @return [Array<Array(Hash, Array<Integer>)>]
       def looked(things)
-        held, single = things.sort_by { [ -stored_on(it), it[:text] ] }.partition { shared?(it) }
+        held, single = in_turn(things).partition { shared?(it) }
         first = all_looked_up(held.first(@calls))
         near = joined_without(first)
         likely, rest = single.partition { near.include?(it[:documents].first) }
         first + all_looked_up((likely + rest).first([ @calls - held.size, 0 ].max))
       end
+
+      # @return [Array<Hash>] the things in the order in which they are looked up
+      def in_turn(things) = things.sort_by { [ -stored_on(it), it[:text] ] }
+
+      # Of those that are on one document only, nobody can say without asking whether they are shared
+      #
+      # @param things [Array<Hash>] of one facet
+      # @return [Array<Hash>]
+      def unasked(things) = in_turn(things).select { shared?(it) }.drop(@calls).map { { **it, unasked: true } }
 
       # @return [Integer] documents of the drawing that have the value stored
       def stored_on(thing) = thing[:documents].size

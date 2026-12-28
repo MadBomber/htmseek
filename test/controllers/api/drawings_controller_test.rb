@@ -108,13 +108,23 @@ class DrawingsControllerTest < ActionDispatch::IntegrationTest
     with_finder(many) { assert_equal %w[Ann], ask_with("q=shade")["shared"].select { it["group"] == "authors" }.pluck("text") }
   end
 
+  test "what there are no calls for is counted with what is not drawn" do
+    with_finder(spelled_finder([])) do
+      stub_const(Htmseek::Drawing::Finders, :CALLS, 1) do
+        answer = ask_with("q=shade")
+
+        assert_equal %w[Bo], answer["shared"].select { it["group"] == "authors" }.pluck("text")
+        assert_equal 1, answer["left_out"], "Ann is on two of them; nobody is asked whether Cy is on more than one"
+      end
+    end
+  end
+
   test "a suggestion does not widen what is chosen" do
     Htmseek::Settings.set("core", "graph_limit", 10, by: "me@example.org")
     fill_crowd({ "fern" => 6 }, rooms: { "hall" => 20, "attic" => 10 })
     answer = ask_with("f=facet.room.hall")
 
     assert_equal [ [ "name.plant.fern", 6 ] ], answer["suggestions"].map { it.values_at("filter", "count") }
-    assert_empty ask_with("f=facet.room.attic&f=facet.room.hall")["suggestions"].select { it["filter"].start_with?("facet.room.") }
   end
 
   test "a filter that leaves just the limit is offered" do

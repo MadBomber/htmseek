@@ -53,7 +53,7 @@ module Htmseek
         # @return [Array<Group>]
         def named(levels)
           tags = Tags.new([ *levels.flat_map { it.counts.keys }, *chosen ])
-          levels.map { group(it, tags) }
+          marked(levels.map { group(it, tags) })
         end
 
         # @param vocabulary [Vocabulary]
@@ -76,11 +76,25 @@ module Htmseek
           Group.new(of: level.of, label: level.label, about: level.about, **@listing.pick(values, level.under ? [] : spare(level, tags)))
         end
 
+        # What is below a term is looked up once the list is cut: of those that are shown only
+        #
+        # @param groups [Array<Group>]
+        # @return [Array<Group>] each value with below:
+        def marked(groups)
+          deeper = Tags.parents(groups.flat_map(&:values).map { path_of(it) })
+          groups.map { |group| group.with(values: group.values.map { told(it, deeper) }) }
+        end
+
+        def told(value, deeper) = value.with(below: deeper.include?(path_of(value)))
+
+        # @return [String] of a term that is listed
+        def path_of(value) = Query::Filter.read(value.filter).value
+
         # The chosen terms, which every document has, stand on the first level when they are on none
         def spare(level, tags) = chosen.select { owner(it) == level.vocabulary }.filter_map { value(tags, it, @set.total) }
 
         def value(tags, path, count)
-          @listing.value(Query::Filter.new(kind: :term, key: "", value: path), tags.label(path), count, below: tags.below?(path))
+          @listing.value(Query::Filter.new(kind: :term, key: "", value: path), tags.label(path), count)
         end
 
         def counted(under) = @set.facets(by: { tags: below(under) })[:tags]
