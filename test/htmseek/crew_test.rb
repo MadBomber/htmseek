@@ -198,6 +198,23 @@ class CrewTest < Minitest::Test
     assert_equal({ why: "It was a combination.", fixed: "A plus B helped." }, Check.fault("**verdict** | wrong\nproblem | It was a combination.\nfixed | A plus B helped."))
   end
 
+  def test_a_strict_reader_that_has_nothing_to_put_in_its_place
+    [ "no change needed, the sentence is fine", "None", "—", "N/A" ].each { |said| assert_equal({ why: "Off", fixed: nil }, Check.fault("verdict | wrong\nproblem | Off\nfixed | #{said}"), said) }
+    assert_equal({ why: nil, fixed: nil }, Check.fault("verdict: wrong"))
+    assert_equal "A plus B helped", Check.fault("verdict | wrong\n**fixed:** ** A plus B helped **")[:fixed]
+  end
+
+  # It calls the opening wrong and has no other sentence: the opening keeps its words, as supported in part
+  def test_a_remark_of_the_strict_reader_never_takes_the_place_of_the_opening
+    [ "no change needed, the sentence is fine", "— (sentence matches source: cytarabine treats leukemia, as it says)", "The claim is supported as written by the source" ].each do |remark|
+      skeptic = ->(message) { message.match?(/^Sentence: /) ? { text: "verdict | wrong\nproblem | Only in part\nfixed | #{remark}" } : APPROVES[message] }
+      page    = page_of("Cytarabine treats leukemia [11].\n\n- Exercise improves strength [21].", skeptic)
+
+      refute_includes page.to_s, remark[0, 20], remark
+      assert_equal [ "Exercise improves strength [21]." ], shown(page).select { it[:verdict] == "supported" }.map { it[:text] }, remark
+    end
+  end
+
   def test_an_opening_that_a_strict_reader_calls_wrong_is_put_right
     skeptic = ->(message) { message.match?(/^Sentence: /) ? { text: "verdict | wrong\nproblem | Only in part\nfixed | Cytarabine treats some leukemia" } : APPROVES[message] }
 
