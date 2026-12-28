@@ -69,8 +69,13 @@ module Htmseek
       def reload!(collection) = shelves[collection].reload!(collection.revision)
 
       # @param namespace [String]
+      # @param domain [Domain] of the collection that has it
       # @return [Dataset]
-      def read(namespace, db = HTM.db) = new(HTM.with_namespace(namespace) { Graph.rows(db) })
+      def read(namespace, db = HTM.db, domain: domain_of(namespace)) = new(HTM.with_namespace(namespace) { Graph.rows(db) }, domain:)
+
+      # @param namespace [String]
+      # @return [Domain] the general one when its own is not installed any more
+      def domain_of(namespace) = ::Collection.first(namespace:)&.reading_domain || Core::GENERAL
 
       def shelves = SHELVES
     end

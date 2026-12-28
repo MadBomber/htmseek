@@ -13,7 +13,7 @@ module Htmseek
         def self.of(dataset)
           corpus   = Corpus.new(dataset)
           readings = Readings.of(dataset)
-          new(corpus:, readings:, relations: Relations.of(readings), cooccurrence: Cooccurrence.edges(corpus.article_ids, dataset.articles.size))
+          new(corpus:, readings:, relations: Relations.of(readings, dataset.domain.relations.cohort), cooccurrence: Cooccurrence.edges(corpus.article_ids, dataset.articles.size))
         end
 
         # @return [Array<Cooccurrence::Edge>] those that count as real ties
@@ -44,10 +44,10 @@ module Htmseek
       def nodes = @parts.corpus.ids
 
       # @return [Array<Hash>] see Relations.predicates
-      def predicates = Relations.predicates(relations)
+      def predicates = Relations.predicates(relations, wording)
 
       # @return [Hash] see Relations.precision
-      def precision = Relations.precision(relations)
+      def precision = Relations.precision(relations, wording)
 
       # The nodes and edges the main graph draws, filtered by the view's controls.
       #
@@ -97,6 +97,9 @@ module Htmseek
       end
 
       private
+
+      # @return [Htmseek::Relations] of the domain
+      def wording = @parts.corpus.dataset.domain.relations
 
       def drawing = Drawing.new(@parts.corpus, relations, @rows)
     end

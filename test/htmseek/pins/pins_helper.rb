@@ -12,15 +12,16 @@ module PinWorld
   # @param mentions [Hash{Integer => Array<Integer>}] memory => its entities
   # @param taggings [Hash{Integer => Array<Integer>}] memory => its tags
   # @param links [Hash{Integer => Integer}] proposition => its article
-  def dataset(articles: [ 1, 2 ], propositions: [], entities: [], tags: [], mentions: {}, taggings: {}, links: {}, aliases: [])
+  def dataset(articles: [ 1, 2 ], propositions: [], entities: [], tags: [], mentions: {}, taggings: {}, links: {}, aliases: [], domain: Htmseek::Biomedical::DOMAIN)
     documents = articles.map { it.is_a?(Hash) ? it : HtmseekTestRows.article(it, "Article #{it}", date: Date.new(2020, 1, 1)) }
-    Htmseek::Dataset.new(
+    rows = {
       documents:, pieces: HtmseekTestRows.pieces(documents), listings: [], memories: propositions.map { HtmseekTestRows.proposition(it, "Fact #{it}.") },
       entities:, aliases:, tags:, robots: [], relationships: [], robot_nodes: [],
       links: links.map { |from, to| { from_node_id: from, to_node_id: to } },
       mentions: mentions.flat_map { |node, ids| ids.map { { node_id: node, entity_id: it } } },
       taggings: taggings.flat_map { |node, ids| ids.map { { node_id: node, tag_id: it } } }
-    )
+    }
+    Htmseek::Dataset.new(rows, domain:)
   end
 
   def entity(id, name, type = "disease", into: nil) = { id:, name:, entity_type: type, merged_into_id: into }

@@ -6,7 +6,7 @@ module Htmseek
     # with. What a proposition has, its article has too.
     #
     # A memory belongs to several articles when they have the same text, or a
-    # piece in common. What was read from it is then from all of them.
+    # piece in common, and a proposition also when it was taken from each of them. What was read from it is then from all of them.
     class Links
       # @return [Hash{Integer => Array<Integer>}] articles of each piece and proposition
       attr_reader :owners
@@ -55,12 +55,11 @@ module Htmseek
       # @return [Array<Array>] the pairs with the article in place of the memory
       def owned(pairs) = pairs.flat_map { |node, value| owners_of(node).product([ value ]) }
 
-      # Of several pieces that a proposition was taken from, the first one counts
+      # A proposition belongs to the articles of every piece it was taken from
       def read_owners(rows)
         pieces = self.class.grouped(rows[:pieces].map { it.values_at(:node_id, :document_id) })
-        rows[:links].map { it.values_at(:from_node_id, :to_node_id) }.each_with_object(pieces.dup) do |(from, to), own|
-          own[from] ||= pieces[to] if pieces.key?(to)
-        end
+        facts  = rows[:links].flat_map { |link| pieces.fetch(link[:to_node_id], []).map { [ link[:from_node_id], it ] } }
+        self.class.grouped(facts).merge(pieces)
       end
     end
   end
