@@ -13,11 +13,10 @@ module Htmseek
       # @param queue [Queue]
       # @param settings [Hash] see Caretakers.settings
       # @param robots [#call] builds the robot for a team and tells the block what it does; a test seam
-      # @param dataset [#call]
-      def initialize(queue:, settings:, robots: Caretakers.method(:robot), dataset: -> { Dataset.current })
+      def initialize(queue:, settings:, robots: Caretakers.method(:robot))
         @queue    = queue
         @settings = settings
-        @asker    = Asker.new(Lookup.new(queue, dataset), settings:, robots:)
+        @asker    = Asker.new(Lookup.new(queue), settings:, robots:)
         @list     = List.new
       end
 
@@ -31,11 +30,12 @@ module Htmseek
       #
       # @param slug [String]
       # @param key [String] see Queue.key
+      # @param dataset [Dataset]
       # @yieldparam name [Symbol] :case, then what Caretakers.robot tells
       # @yieldparam payload [Hash]
       # @return [Hash, nil] the proposal; nil when the robot decided nothing
       # @raise [Busy, Gone]
-      def ask(slug, key, &) = @asker.ask(slug, key, &)&.then { @list.add(it).to_h }
+      def ask(slug, key, dataset, &) = @asker.ask(slug, key, dataset, &)&.then { @list.add(it).to_h }
 
       # Does what was proposed
       #

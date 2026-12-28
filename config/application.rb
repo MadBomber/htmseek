@@ -24,6 +24,9 @@ module Htmseek
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks htmseek htmseek.rb])
 
+    # What a page asks for by number and is not there
+    config.action_dispatch.rescue_responses["Sequel::NoMatchingRow"] = :not_found
+
     config.active_storage.variant_processor = :disabled # no pictures are uploaded
 
     # The jobs have a database of their own, in every environment

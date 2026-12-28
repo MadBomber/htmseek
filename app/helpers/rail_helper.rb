@@ -1,4 +1,4 @@
-# The rail on the left: HTMseek's views, then the feeds
+# The rail on the left: HTMseek's views, then the sources
 module RailHelper
   # Name and icon (SVG paths, 24 by 24) of each view of HTMseek
   VIEWS = {
@@ -11,7 +11,7 @@ module RailHelper
     memory: [ "Memory", [ "M4 6c0-1.700 3.600-3 8-3s8 1.300 8 3-3.600 3-8 3-8-1.300-8-3z", "M4 6v12c0 1.700 3.600 3 8 3s8-1.300 8-3V6", "M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3" ] ]
   }.freeze
 
-  FEEDS_ICON = [ "M5 19m-1.500 0a1.500 1.500 0 1 0 3 0a1.500 1.500 0 1 0-3 0", "M4 11a9 9 0 0 1 9 9", "M4 5a15 15 0 0 1 15 15" ].freeze
+  SOURCES_ICON = [ "M5 19m-1.500 0a1.500 1.500 0 1 0 3 0a1.500 1.500 0 1 0-3 0", "M4 11a9 9 0 0 1 9 9", "M4 5a15 15 0 0 1 15 15" ].freeze
   DOOR_ICON  = [ "M13 4h6v16h-6", "M4 12h10", "M10 8l4 4-4 4" ].freeze
 
   # Memory is for who is signed in

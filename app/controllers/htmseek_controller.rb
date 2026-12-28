@@ -1,13 +1,16 @@
-# The page the seven views live in, and Vega from its gem
+# The page of a collection, which the seven views live in, and Vega from its gem
 class HtmseekController < ApplicationController
+  include CollectionScoped
+
   VEGA = File.join(Gem::Specification.find_by_name("vega").full_gem_path, "vendor/assets/javascripts")
   FILES = %w[vega.js vega-lite.js vega-embed.js].freeze
 
   allow_unauthenticated_access
+  skip_around_action :within_collection, only: :vendor
   protect_from_forgery except: :vendor # scripts, the same for everybody
   layout false
 
-  def show = authenticated?
+  def show = session[:collection] = collection.slug
 
   def vendor
     file = params[:file]

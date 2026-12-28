@@ -2,18 +2,19 @@
 
 module Htmseek
   module Health
-    # What the robots wrote down: the memories in HTMseek's own namespace
-    module Notes
+    # What the robots wrote down about a collection: the memories in its other namespace
+    class Notes
       # Where a note's metadata may name what it rests on. Links between
       # memories stay within a namespace, and the articles are in another.
       EVIDENCE = %w[memory_ids evidence article_ids].freeze
 
-      module_function
+      # @param namespace [String] see ::Collection#answers_namespace
+      def initialize(namespace) = @namespace = namespace
 
       # @param dataset [Dataset]
       # @return [Array<Hash>] newest first, forgotten ones included
       def all(dataset, db = HTM.db)
-        rows  = db[:nodes].where(namespace: NAMESPACE).reverse(:created_at).limit(200)
+        rows  = db[:nodes].where(namespace: @namespace).reverse(:created_at).limit(200)
                           .select(:id, :content, :metadata, :epistemic_status, :confidence, :created_at, :deleted_at).all
         links = derived_from(rows, db)
         rows.map { |row| note(row, links.fetch(row[:id], []), dataset) }
@@ -43,11 +44,11 @@ module Htmseek
 
       # A soft delete; .restore undoes it
       #
-      # @raise [HTM::NotFoundError] when it is no note of HTMseek's
+      # @raise [HTM::NotFoundError] when it is none of these notes
       def forget(id)  = own { it.forget(id) }
       def restore(id) = own { it.restore(id) }
 
-      def own(&) = Memory.with(namespace: NAMESPACE, &)
+      def own(&) = Memory.with(namespace: @namespace, &)
     end
   end
 end

@@ -1,0 +1,56 @@
+# The places a collection is filled from
+class SourcesController < ApplicationController
+  include CollectionScoped
+
+  before_action :set_source, only: %i[show edit update destroy]
+
+  def index
+    @sources = collection.sources_dataset.by_name.all
+    @counts  = Listing.states_by_source(@sources)
+    @queue   = QueueReport.new(collection)
+    @latest  = collection.documents_dataset.exclude(state: "waiting").reverse(:updated_at).limit(6).all
+  end
+
+  def show
+    documents  = @source.documents_dataset
+    @readings  = @source.readings_dataset.limit(15).all
+    @failed    = documents.failed.order(:id).limit(50).all
+    @documents = documents.reverse(:date, :id).all
+    @queue     = QueueReport.new(collection)
+  end
+
+  def new
+    kind    = params[:kind] || Htmseek.registry.sources.first&.about&.kind
+    @source = Source.new(kind:, every_hours: 24) if Htmseek.registry.source(kind)
+  end
+
+  def edit = nil
+
+  def create
+    @source = Source.new(collection_id: collection.id, **params.expect(source: %i[kind name where every_hours limit]).to_h.symbolize_keys)
+    save("#{@source.name} was added and is being read.", :new) { @source.check(trigger: "manual") }
+  end
+
+  def update
+    @source.set(params.expect(source: %i[name where every_hours limit]).to_h)
+    save("Saved.", :edit)
+  end
+
+  def destroy
+    @source.remove
+    redirect_to collection_sources_path(collection), notice: "#{@source.name} was removed. Its documents stay in the collection.", status: :see_other
+  end
+
+  private
+    def set_source = @source = collection.sources_dataset.first!(id: params[:id])
+
+    # @param form [Symbol] the page that is shown again when something is wrong
+    # @yield when it was saved
+    def save(notice, form)
+      return render(form, status: :unprocessable_content) unless @source.valid?
+
+      @source.save
+      yield if block_given?
+      redirect_to [ collection, @source ], notice:
+    end
+end

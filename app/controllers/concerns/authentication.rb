@@ -18,6 +18,9 @@ module Authentication
       resume_session
     end
 
+    # @return [User, nil] nil: a visitor
+    def signed_in_user = resume_session&.user
+
     def require_authentication
       resume_session || request_authentication
     end

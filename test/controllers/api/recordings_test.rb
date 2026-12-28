@@ -1,13 +1,14 @@
 require "test_helper"
 require_relative "../../support/recording"
+require_relative "../../support/recorded_shape"
 
 # Whether the recordings are all there, and no more than that
 class RecordingsTest < ActiveSupport::TestCase
   setup { skip "They are being written." if ENV["RECORD"] == "1" }
 
-  test "every route under /api is recorded, with a success" do
+  test "every route under /c/:collection/api is recorded, with a success" do
     # The last one answers what no other does
-    routes   = Rails.application.routes.routes.select { it.path.spec.to_s.start_with?("/api/") && !it.path.spec.to_s.include?("*") }.map { [ it.verb, it.defaults.values_at(:controller, :action).join("#") ] }.uniq
+    routes   = Rails.application.routes.routes.select { it.path.spec.to_s.start_with?("/c/:collection/api/") && !it.path.spec.to_s.include?("*") && it.defaults[:controller] }.map { [ it.verb, it.defaults.values_at(:controller, :action).join("#") ] }.uniq
     recorded = files.map { JSON.parse(File.read(it)) }.select { it["status"] == 200 }.map { route_of(it["request"]) }
     assert_empty routes - recorded
   end
@@ -26,7 +27,7 @@ class RecordingsTest < ActiveSupport::TestCase
 
     # A proposal's id is recorded as <proposal>
     def route_of(request)
-      path = request["path"].tr("<>", "")
+      path = RecordedShape.address(request["path"].tr("<>", ""), fixture_collection)
       [ request["method"], Rails.application.routes.recognize_path(path, method: request["method"]).values_at(:controller, :action).join("#") ]
     end
 end

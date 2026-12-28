@@ -10,7 +10,7 @@ module Htmseek
 
       # @return [Array<Hash>] what articles and propositions have: { id:, name:, articles: { have:, of: }, propositions: { have:, of: } }
       def read(db)
-        rows = db.fetch(<<~SQL, HTM.config.namespace).to_hash(:kind)
+        rows = db.fetch(<<~SQL, HTM::Namespace.home).to_hash(:kind)
           SELECT CASE epistemic_status WHEN 'extracted' THEN 'propositions' ELSE 'articles' END AS kind, count(*) AS every,
                  count(embedding) AS embedding,
                  count(*) FILTER (WHERE EXISTS (SELECT 1 FROM node_tags t WHERE t.node_id = n.id AND t.deleted_at IS NULL)) AS tags,

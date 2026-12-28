@@ -1,0 +1,15 @@
+<% content_for :title, "Add a source" %>
+<% content_for :here, "sources" %>
+<header><h1>Add a source</h1></header>
+<% if Htmseek.registry.sources.many? %>
+  <nav class="row kinds" aria-label="Kind of source">
+    <% Htmseek.registry.sources.map(&:about).each do |about| %>
+      <%= link_to about.title, new_collection_source_path(collection, kind: about.kind), class: "btn", "aria-current": ("page" if about.kind == @source&.kind) %>
+    <% end %>
+  </nav>
+<% end %>
+<% if @source %>
+  <%= render "form", source: @source %>
+<% else %>
+  <p class="empty">No source plugins are installed.</p>
+<% end %>

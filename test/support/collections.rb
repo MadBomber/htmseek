@@ -49,6 +49,10 @@ module Collections
   # @return [Collection]
   def fixture_collection = Collection.first(slug: MemoryFixture::SLUG) || raise("The fixture is not loaded.")
 
+  # @param path [String] such as "/api/names"
+  # @return [String] the address of that of a collection
+  def at(path, collection = fixture_collection) = "/c/#{collection.slug}#{path}"
+
   # A saved PubMed search
   #
   # @param token [String] what tells it from others

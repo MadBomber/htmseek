@@ -1,0 +1,40 @@
+# frozen_string_literal: true
+
+module Htmseek
+  # What a page has to know of its collection and of what is installed. The page
+  # carries it as JSON, and its scripts have no other list of these.
+  class Manifest
+    # @param collection [#slug, #name, #domain, #public, #ground]
+    # @param registry [Registry]
+    def initialize(collection, registry: Htmseek.registry)
+      @collection = collection
+      @registry   = registry
+      @ground     = collection.ground
+    end
+
+    # @return [Hash] of plain JSON values
+    def to_h
+      { collection:, views:, facets:, kinds: domain.kinds.map(&:to_h), vocabularies: @registry.vocabularies_for(**@ground).map(&:to_h),
+        themes:, wording: domain.wording.to_h }
+    end
+
+    # path: what every address of the collection begins with
+    def collection
+      slug = @collection.slug
+      { slug:, name: @collection.name, domain: @collection.domain, public: @collection.public, path: "/c/#{slug}" }
+    end
+
+    # @return [Hash{Symbol => Array<Hash>}] those of each slot, in their order
+    def views
+      View::SLOTS.to_h { |slot| [ slot, @registry.views(slot, **@ground).map { it.to_h.slice(:id, :title, :icon, :script) } ] }
+    end
+
+    def facets = @registry.facets_for(kinds: @ground[:kinds]).map { it.to_h.slice(:key, :label, :type, :narrow, :address) }
+    def themes = @registry.themes.map { it.to_h.slice(:name, :title, :scheme) }
+
+    private
+
+    # A collection whose domain is not installed any more is read as a general one
+    def domain = @registry.domain(@collection.domain) || Core::GENERAL
+  end
+end

@@ -1,12 +1,16 @@
 require_relative "recording"
+require_relative "recorded_shape"
 require_relative "stable_sorting"
 require_relative "fake_models"
 
 # Asks an endpoint what a view asks it, and compares the whole answer with the
 # recorded one. RECORD=1 writes the answers down instead.
 #
+# What is asked and answered goes through RecordedShape, as it is called otherwise now.
 # The memory is the fixture's, and the clock stands still at MemoryFixture::NOW.
 class RecordedTest < ActionDispatch::IntegrationTest
+  self.takes_back = false # searches and the crew work in threads of their own, which must see what is written
+
   class << self
     # Tests that write to the memory get a fresh one each, and leave none behind
     def changes_memory = @changes = true
@@ -25,19 +29,17 @@ class RecordedTest < ActionDispatch::IntegrationTest
   end
 
   setup do
-    Htmseek::Dataset.settle
+    Htmseek::Dataset.shelves.values.each(&:settle)
     self.class.changes_memory? || RecordedTest.shared.nil? ? renew : fixture.forget_searches!
     @ours = true
-    @before = { pages: Htmseek::Crew.pages }
     use_dataset(RecordedTest.shared)
-    Htmseek::Crew.pages = Htmseek::Crew::Pages.new(@folder = Dir.mktmpdir)
+    Htmseek::Crew.offices[collection] = Htmseek::Crew::Office.new(SLUG, collection.answers_namespace, pages: Htmseek::Crew::Pages.new(@folder = Dir.mktmpdir))
     StableSorting.on = true
     travel_to MemoryFixture::NOW
   end
 
   teardown do
     StableSorting.on = false
-    Htmseek::Crew.pages = @before[:pages] if @before
     Htmseek::Crew.model = nil
     forget_everything
     FileUtils.remove_entry(@folder) if @folder
@@ -48,31 +50,40 @@ class RecordedTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # The addresses as they were, see RecordedShape
+  %i[get post delete process].each do |verb|
+    define_method(verb) { |*path, **given| super(*path.map { it.is_a?(String) ? RecordedShape.address(it, collection) : it }, **given) }
+  end
+
   private
+    SLUG = MemoryFixture::SLUG
+
+    # Asked for anew each time: its revision changes
+    def collection = fixture_collection
+    def crew       = Htmseek::Crew.for(collection)
+    def caretakers = Htmseek::Caretakers.for(collection)
+
     def fixture = @fixture ||= MemoryFixture.new
 
     def renew
       fixture.load!
       forget_everything
-      RecordedTest.shared = StableSorting.during { travel_to(MemoryFixture::NOW) { Htmseek::Dataset.read } }
+      RecordedTest.shared = StableSorting.during { travel_to(MemoryFixture::NOW) { Htmseek::Dataset.read(collection.namespace) } }
     end
 
     # The application keeps what it read; the memory it read may be gone
     def forget_everything
       Htmseek::Memory.instance_variable_get(:@instances).clear
-      Htmseek::Crew.kept = nil
-      Htmseek::Health.instance_variable_set(:@report, nil)
-      Htmseek::Caretakers.queue.finish
+      Htmseek::Health.reset!
+      Htmseek::Caretakers.offices.values.each { it.queue.finish }
       Htmseek::Caretakers.reset!
-      use_dataset(nil)
+      Htmseek::Crew.offices.clear
+      Htmseek::Dataset.shelves.clear
     end
 
-    def use_dataset(dataset)
-      Htmseek::Dataset.instance_variable_set(:@seen, ImportQueue.revision)
-      Htmseek::Dataset.instance_variable_set(:@current, dataset)
-    end
+    def use_dataset(dataset) = Htmseek::Dataset.shelves[collection].keep(dataset, collection.revision)
 
-    def data = Htmseek::Dataset.current
+    def data = Htmseek::Dataset.for(collection)
 
     # @return [Integer] the id of what has the name, so that a request says what it is about
     def entity(name)  = (data.entities.find { it.name == name } || flunk("There is no entity #{name}.")).id
@@ -87,14 +98,14 @@ class RecordedTest < ActionDispatch::IntegrationTest
 
     # @return [Hash] what was asked for, so that a recording can be read on its own
     def asked
-      { "method" => request.request_method, "path" => request.fullpath, "sent" => (request.post? ? @sent : nil) }.compact.transform_values { it.is_a?(String) ? it.truncate(1100) : it }
+      { "method" => request.request_method, "path" => RecordedShape.old_address(request.fullpath), "sent" => (request.post? ? @sent : nil) }.compact.transform_values { it.is_a?(String) ? it.truncate(1100) : it }
     end
 
     # @param names [Hash] see Recording
     # @yieldparam body [Object] the response, to bring what has no order of its own into one
     def assert_recorded(name, names: {}, &arrange)
       recording = Recording.new(name, names: { HTM.config.actual_database_name => "<database>", **names })
-      answer    = { "request" => JSON.parse(JSON.generate(asked)), "status" => response.status, "type" => response.media_type, "body" => body_of(response).then { arrange ? arrange.call(it) : it } }
+      answer    = { "request" => JSON.parse(JSON.generate(asked)), "status" => response.status, "type" => response.media_type, "body" => RecordedShape.old(body_of(response)).then { arrange ? arrange.call(it) : it } }
       return recording.write(answer) && pass if ENV["RECORD"] == "1"
 
       assert recording.there?, "#{name} was never recorded. See test/recordings/README.md."

@@ -12,13 +12,15 @@ module Htmseek
   # Ids are database ids throughout, except a topic's, which is its position.
   class Dataset
     extend Keeping
-    @guard = Mutex.new
+    @shelves = PerCollection.new { Shelf.new(it.namespace) }
 
     attr_reader :graph, :read_at
 
     # @param rows [Hash{Symbol => Array<Hash>}] see Graph.rows
     def initialize(rows)
       @read_at = Time.now
+      @kept    = {}
+      @guard   = Monitor.new
       @graph   = Graph.build(rows).then { |graph| graph.merge(Clusters.build(graph)) }.freeze
       @index   = Index.build(rows, @graph)
     end
@@ -29,6 +31,13 @@ module Htmseek
     def entities     = @index.entities.values
     def tags         = @index.tags.values
     def topics       = @index.topics
+
+    # What is worked out from it once, and is gone with it
+    #
+    # @param name [Symbol]
+    # @yieldreturn [Object]
+    # @return [Object]
+    def keep(name) = @guard.synchronize { @kept[name] ||= yield }
 
     # @return [Authors] made on first use
     def authors = @authors ||= Authors.new(self)

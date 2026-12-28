@@ -1,0 +1,57 @@
+<% content_for :title, "Sources" %>
+<% content_for :here, "sources" %>
+<div data-controller="refresh" data-refresh-every-value="<%= @queue.busy? ? 4 : 30 %>">
+  <header>
+    <div>
+      <h1>Sources</h1>
+      <p>What fills <%= collection.name %>. A document that is already here, from any source, is skipped.</p>
+    </div>
+    <%= link_to "Add a source", new_collection_source_path(collection), class: "btn primary" %>
+  </header>
+
+  <div class="desk">
+    <div class="sources">
+      <% if @sources.empty? %>
+        <div class="empty panel"><h2>No sources yet</h2><p>Documents appear here once there is a place to read them from.</p><%= link_to "Add a source", new_collection_source_path(collection), class: "btn primary" %></div>
+      <% end %>
+      <% @sources.each do |source| %>
+        <article class="source panel" id="<%= dom_id(source) %>">
+          <header>
+            <h2><%= link_to source.name, [ collection, source ] %></h2>
+            <%= render "actions", source: %>
+          </header>
+          <% total = SourcesHelper::STATES.keys.sum { @counts[[ source.id, it ]].to_i } %>
+          <% if total.positive? %>
+            <div class="share" role="img" aria-label="<%= SourcesHelper::STATES.map { |state, words| "#{@counts[[ source.id, state ]].to_i} #{words}" }.to_sentence %>">
+              <% SourcesHelper::STATES.each_key do |state| %><% n = @counts[[ source.id, state ]].to_i %><% if n.positive? %><i class="<%= state %>" style="flex-grow: <%= n %>"></i><% end %><% end %>
+            </div>
+          <% end %>
+          <dl class="facts">
+            <div><dt>Documents</dt><dd class="num"><%= total %></dd></div>
+            <div><dt>Waiting</dt><dd class="num"><%= @counts[[ source.id, "waiting" ]].to_i %></dd></div>
+            <div><dt>Failed</dt><dd class="num <%= "bad" if @counts[[ source.id, "failed" ]] %>"><%= @counts[[ source.id, "failed" ]].to_i %></dd></div>
+            <div><dt>Read</dt><dd><%= source.interval_name %></dd></div>
+            <div><dt>Next</dt><dd><%= source.paused? ? "paused" : ago(source.next_read_at) %></dd></div>
+          </dl>
+          <% if (reading = source.last_reading) %>
+            <p class="last <%= "bad" if reading.failed? %>"><%= ago(reading.finished_at || reading.created_at) %>: <%= reading_result(reading) %></p>
+          <% end %>
+        </article>
+      <% end %>
+    </div>
+
+    <aside>
+      <%= render "queue", queue: @queue %>
+      <% if @latest.any? %>
+        <section class="panel">
+          <h2>Latest documents</h2>
+          <ul class="latest">
+            <% @latest.each do |document| %>
+              <li><%= band(document) %><%= link_to document.title.truncate(90), place_of(document), data: { turbo: false } %></li>
+            <% end %>
+          </ul>
+        </section>
+      <% end %>
+    </aside>
+  </div>
+</div>

@@ -4,6 +4,7 @@ require_relative "memory_slice"
 require_relative "feed_fixture"
 
 class MemoryFixtureTest < ActiveSupport::TestCase
+  self.takes_back = false
   self.use_transactional_tests = false # each test puts back what it changed
 
   setup    { @fixture = MemoryFixture.new.load! }
@@ -89,6 +90,19 @@ class MemoryFixtureTest < ActiveSupport::TestCase
     def contents = MemoryFixture::TABLES.to_h { |table| [ table, HTM.db.fetch("SELECT md5(string_agg(t::text, '|' ORDER BY t.id)) AS sum FROM #{table} t").first[:sum] ] }
 end
 
+class FixtureCollectionTest < ActiveSupport::TestCase
+  test "the memory is a collection, with a document for each article" do
+    collection = fixture_collection
+    documents  = collection.documents
+
+    assert_equal [ "default", "atlas", true, "biomedical" ], collection.values.values_at(:namespace, :answers_namespace, :public, :domain)
+    assert_equal 43, documents.size
+    assert(documents.all? { it.imported? && it.node_ids == [ it.id ] && it.people.any? })
+    assert_equal %w[biomedical], collection.within { HTM::Domain.active.names }
+    assert_empty HTM.db[:nodes].where(namespace: Htmseek::NOWHERE).all
+  end
+end
+
 # Cuts a fixture out of the fixture: small enough to look at
 class MemorySliceTest < ActiveSupport::TestCase
   test "one article brings what belongs to it, and nothing else" do
@@ -122,13 +136,14 @@ class MemorySliceTest < ActiveSupport::TestCase
 end
 
 class FeedFixtureTest < ActionDispatch::IntegrationTest
-  test "the feeds have the fixture's articles, and their pages can be opened" do
-    MemoryFixture.new.load!
-    feeds = FeedFixture.load!
-    assert_equal [ 17, 14, 9 ], feeds.map { it.articles.count }
-    assert_equal [ 1, 2 ], [ Article.waiting.count, Article.find_by(pmid: "28400376").feeds.count ]
+  test "the sources have the fixture's articles, and their pages can be opened" do
+    collection = fixture_collection
+    sources    = FeedFixture.load!(collection)
+
+    assert_equal [ 17, 14, 9 ], sources.map { it.documents_dataset.count }
+    assert_equal [ 1, 2 ], [ collection.documents_dataset.waiting.count, collection.documents_dataset.first(key: "28400376").source_ids.size ]
     sign_in
-    [ feeds_path, *feeds.map { feed_path(it) } ].each do |path|
+    [ collection_sources_path(collection), *sources.map { collection_source_path(collection, it) } ].each do |path|
       get path
       assert_response :success
     end

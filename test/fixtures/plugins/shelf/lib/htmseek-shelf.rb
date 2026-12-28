@@ -12,4 +12,8 @@ Htmseek.register "htmseek-shelf", title: "Shelf", role: "Books on a shelf in mem
   plugin.views    Htmseek::Shelf::VIEWS
   plugin.settings root.join("config/settings.yml")
   plugin.assets   root.join("public")
+  if defined?(Rails::Engine)
+    require_relative "htmseek/shelf/engine"
+    plugin.engine Htmseek::Shelf::Engine
+  end
 end

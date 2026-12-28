@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "test_helper"
+require_relative "../../htmseek/test_helper"
 
 # Reading the PubMed RSS feed, without the network
 class PubmedFeedTest < Minitest::Test
@@ -18,35 +18,34 @@ class PubmedFeedTest < Minitest::Test
     </item>
   XML
 
-  def article = PubmedFeed.parse(feed(ITEM)).first
+  def article = Htmseek::Pubmed::Feed.parse(feed(ITEM)).first
 
   def test_an_article_has_the_fields_of_its_item
     assert_equal [ "1", "10.1/a:b", nil, "Journal of tests", "2026-12-03", [ "Ann Author", "Bo Writer" ] ],
                  article.to_h.values_at(:pmid, :doi, :pmcid, :journal, :date, :authors)
   end
 
-  def test_the_content_is_the_title_and_the_abstract_without_citation_and_links
-    assert_equal "Trisomy 21 & growth\n\nBACKGROUND: H2O at P < 0.05, in 5 < n.\n\nCONCLUSION: It works.", article.content
+  def test_the_document_has_the_abstract_without_citation_and_links
+    document = article.document
+
+    assert_equal [ "Trisomy 21 & growth", "BACKGROUND: H2O at P < 0.05, in 5 < n.\n\nCONCLUSION: It works.", Date.new(2026, 12, 3), "https://pubmed.ncbi.nlm.nih.gov/1/" ],
+                 [ document.title, document.text, document.date, document.address ]
+    assert_equal [ "Ann Author", "Bo Writer" ], document.people.map(&:name)
+    assert_equal({ "pmid" => "1", "journal" => "Journal of tests", "doi" => "10.1/a:b" }, document.facets)
   end
 
-  def test_metadata_has_a_clean_url_and_no_absent_ids
-    assert_equal "https://pubmed.ncbi.nlm.nih.gov/1/", article.metadata["url"]
-    refute_includes article.metadata, "pmcid"
+  def test_an_article_without_an_abstract_has_its_title_for_a_text
+    bare = article.with(abstract: "", date: "soon").document
+
+    assert_equal [ bare.title, nil ], [ bare.text, bare.date ]
   end
 
   def test_parse_skips_repeated_articles_and_items_without_a_pmid
-    assert_equal 1, PubmedFeed.parse(feed(ITEM, ITEM, "<item><title>No id</title></item>")).size
+    assert_equal 1, Htmseek::Pubmed::Feed.parse(feed(ITEM, ITEM, "<item><title>No id</title></item>")).size
   end
 
   def test_abstract_of_an_item_without_content_is_empty
-    assert_equal "", PubmedFeed.abstract(nil)
-  end
-
-  def test_pending_leaves_out_stored_articles_before_it_counts
-    articles = %w[1 2 3 4].map { |pmid| article.with(pmid:) }
-
-    assert_equal %w[2 4], PubmedFeed.pending(articles, known: %w[1 3], limit: 2).map(&:pmid)
-    assert_equal %w[2], PubmedFeed.pending(articles, known: %w[1 3], limit: 1).map(&:pmid)
+    assert_equal "", Htmseek::Pubmed::Feed.abstract(nil)
   end
 
   private

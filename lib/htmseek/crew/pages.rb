@@ -4,7 +4,7 @@ require "fileutils"
 
 module Htmseek
   module Crew
-    # The pages the crew wrote, one JSON file each. They are not memories: an
+    # The pages the crew wrote about a collection, one JSON file each. They are not memories: an
     # answer goes to HTM only when someone keeps it.
     class Pages
       FOLDER = File.join(STORAGE, "pages")
@@ -19,7 +19,7 @@ module Htmseek
       end
 
       # @param folder [String]
-      def initialize(folder = FOLDER) = @folder = folder
+      def initialize(folder) = @folder = folder
 
       # @param page [Hash] see Run#page
       # @return [Hash] the page

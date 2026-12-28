@@ -29,11 +29,13 @@ module Htmseek
 
       # @param teams [Hash{String => HTM::Robots::Team}]
       # @param sources [#call] ids of memories => those that have propositions
-      def initialize(teams, sources: Bounds.method(:sources))
-        @teams   = teams
-        @sources = sources
-        @found   = Board.new(teams.keys)
-        @thread  = nil
+      # @param namespace [String] where they look
+      def initialize(teams, sources: Bounds.method(:sources), namespace: HTM::Namespace.home)
+        @teams     = teams
+        @sources   = sources
+        @namespace = namespace
+        @found     = Board.new(teams.keys)
+        @thread    = nil
       end
 
       # Starts looking unless that was done or is going on
@@ -106,7 +108,7 @@ module Htmseek
       def start
         slugs = @teams.keys
         @found.clear(slugs)
-        @thread = Thread.new { slugs.sort_by { ORDER.index(it) || ORDER.size }.each { look_for(it) } }
+        @thread = Thread.new { HTM.with_namespace(@namespace) { slugs.sort_by { ORDER.index(it) || ORDER.size }.each { look_for(it) } } }
       end
 
       def look_for(slug)

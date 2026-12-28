@@ -1,0 +1,84 @@
+# frozen_string_literal: true
+
+module Htmseek
+  module Crew
+    # Where the crew is asked about one collection, and what it wrote there
+    class Office
+      attr_reader :pages, :kept, :crew
+
+      # @param slug [String] names the folder of the pages
+      # @param answers [String] the namespace of the answers that are kept
+      # @param pages [Pages]
+      # @param kept [Kept]
+      def initialize(slug, answers, pages: Pages.new(File.join(Pages::FOLDER, slug)), kept: Kept.new(answers))
+        @crew  = "#{answers}_crew"
+        @pages = pages
+        @kept  = kept
+      end
+
+      # @return [Run, nil] the one at work, if it was asked for here
+      def current = Crew.current&.then { it if it.crew == crew }
+
+      # Puts the crew to work
+      #
+      # @param question [String]
+      # @param after [String, nil] id of the page the question follows up on
+      # @return [Run]
+      # @raise [Refused, Busy]
+      def ask(question, data:, after: nil)
+        question = Crew.askable(question)
+        Crew.start(crew) do
+          run = Run.new(question, data:, crew:, model: Crew.model, library: Library.new(data, kept:), parent: after && pages.find(after),
+                                  finished: ->(page) { finished(page, run) })
+        end
+      end
+
+      # @param limit [Integer]
+      # @return [Array<Hash>] see RunLog.runs
+      def runs(limit:, **) = RunLog.runs(crew, limit:, pages: pages.list(limit: 200), **)
+
+      # Keeps an answer as a memory, or lets it go again
+      #
+      # @param page [Hash]
+      # @return [Hash] the page, with kept: the id of the memory or nil
+      def keep(page, keep: true)
+        keep ? keep!(page) : let_go(page)
+        pages.save(page)
+      end
+
+      # Removes a page, and the memory that was made of it: without the page
+      # nobody could let go of that any more
+      #
+      # @param id [String]
+      # @return [Boolean] whether there was such a page
+      def remove(id)
+        page = pages.find(id) or return false
+        let_go(page)
+        pages.remove(id)
+      end
+
+      private
+
+      # @raise [Refused] when nothing on the page may become a memory
+      def keep!(page)
+        raise Refused, "There is no answer to keep on this page." unless page[:state] == "answered"
+        raise Refused, "Nothing on this page was checked and supported, so there is nothing to keep." if Kept.sound(page[:answer]).empty?
+
+        page[:kept] ||= kept.keep(page)
+      end
+
+      def let_go(page)
+        node = page[:kept] or return
+        kept.let_go(node)
+        page[:kept] = nil
+      end
+
+      # The page is written before the crew is free, so that a follow-up finds it
+      def finished(page, run)
+        pages.save(page)
+      ensure
+        Crew.free(run)
+      end
+    end
+  end
+end

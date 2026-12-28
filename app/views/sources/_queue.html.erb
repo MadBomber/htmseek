@@ -1,24 +1,24 @@
 <section class="queue panel" aria-labelledby="queue-title">
   <h2 id="queue-title">
     <% if !queue.running? %>Nothing runs the imports
-    <% elsif queue.working_on %>Reading an article
+    <% elsif queue.working_on %>Reading a document
     <% elsif queue.state.held? && queue.importable.positive? %>The models do not answer
     <% elsif queue.importable.positive? %>About to begin
     <% else %>All read<% end %>
   </h2>
   <% if !queue.running? %>
     <p>Start the jobs with <code>bin/jobs</code>, or everything with <code>bin/dev</code>. What waits is kept until then.</p>
-  <% elsif (article = queue.working_on) %>
-    <p class="at-work"><%= link_to article.title, article.url, target: "_blank", rel: "noopener" %></p>
-    <p class="quiet">Began <%= ago(article.started_at) %>.<% if queue.left %> The <%= pluralize(queue.importable, "article") %> after it will take about <%= distance_of_time_in_words(queue.left) %>.<% end %></p>
+  <% elsif (document = queue.working_on) %>
+    <p class="at-work"><%= link_to document.title, address_of(document), target: "_blank", rel: "noopener" %></p>
+    <p class="quiet">Began <%= ago(document.started_at) %>.<% if queue.left %> The <%= pluralize(queue.importable, "document") %> after it will take about <%= distance_of_time_in_words(queue.left) %>.<% end %></p>
   <% elsif queue.state.held? && queue.importable.positive? %>
     <p><%= queue.state.trouble %></p>
-    <p class="quiet">The next try is <%= ago(queue.state.retry_at) %>. <%= pluralize(queue.importable, "article") %> waiting.</p>
+    <p class="quiet">The next try is <%= ago(queue.state.retry_at) %>. <%= pluralize(queue.importable, "document") %> waiting.</p>
   <% elsif queue.importable.zero? %>
-    <p class="quiet">No article waits<%= " except those of paused feeds" if queue.counts["waiting"].positive? %>.</p>
+    <p class="quiet">No document waits<%= " except those of paused sources" if queue.counts["waiting"].positive? %>.</p>
   <% end %>
   <dl class="counts">
-    <% FeedsHelper::STATES.each do |state, words| %>
+    <% SourcesHelper::STATES.each do |state, words| %>
       <div class="<%= state %>"><dt><%= words %></dt><dd class="num"><%= number_with_delimiter(queue.counts[state]) %></dd></div>
     <% end %>
   </dl>

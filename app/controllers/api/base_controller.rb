@@ -1,4 +1,4 @@
-# What HTMseek's views ask for, as JSON. Reading is open to everybody; an
+# What HTMseek's views ask for about a collection, as JSON. Reading is open to everybody; an
 # action that is not listed in allow_unauthenticated_access needs a login.
 class Api::BaseController < ApplicationController
   LARGEST_BODY = 256.kilobytes
@@ -18,11 +18,15 @@ class Api::BaseController < ApplicationController
   rescue_from(ActionDispatch::Http::Parameters::ParseError) { render_error(400, "The request is not JSON.") }
   rescue_from(Refusal) { |refusal| render_error(refusal.status, refusal.message) }
 
+  include CollectionScoped
+
   before_action :refuse_impossible_numbers
 
   private
     # @return [Htmseek::Dataset]
-    def data = Htmseek::Dataset.current
+    def data = @data ||= Htmseek::Dataset.for(collection)
+
+    def no_collection = refuse(404, "There is nothing here.")
 
     # Either one value or the fields of an object: json(list), json(ready: true)
     def json(value = nil, status: 200, **fields) = render(json: JSON.generate([ value, fields ].compact.first), status:)

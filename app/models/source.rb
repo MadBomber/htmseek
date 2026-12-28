@@ -78,7 +78,7 @@ class Source < HtmseekRecord
     super
     validates_presence :name
     validates_max_length LONGEST, :name
-    validates_unique %i[collection_id name], message: "belongs to another source of this collection"
+    validates_unique(:name, message: "belongs to another source of this collection") { |all| all.where(collection_id:) }
     validates_includes INTERVALS.values, :every_hours, message: "is not one of the choices"
     plugin ? validate_place : errors.add(:kind, "is not installed")
   end

@@ -4,6 +4,7 @@ require "test_helper"
 class AccessTest < ActionDispatch::IntegrationTest
   # Every other route must ask for a login, so a new one is closed until it is listed here
   OPEN = %w[
+    collections#home collections#feeds collections#index themes#show
     htmseek#show htmseek#vendor sessions#new sessions#create
     api/htmseek#names api/htmseek#status api/htmseek#overview api/graphs#show api/graphs#export api/things#show
     api/observatory#charts api/observatory#meaning
@@ -21,25 +22,25 @@ class AccessTest < ActionDispatch::IntegrationTest
     end
     assert_operator closed.size, :>, 25
     closed.each do |route|
-      path = route.path.spec.to_s.delete_suffix("(.:format)").gsub(/:\w+/, "1")
+      path = route.path.spec.to_s.gsub(/\(.*?\)\z/, "").sub(":collection", fixture_collection.slug).gsub(/:\w+/, "1")
       process(route.verb.downcase.to_sym, path)
-      path.start_with?("/api") ? assert_response(401, "#{route.verb} #{path}") : assert_redirected_to(new_session_path, "#{route.verb} #{path}")
+      path.include?("/api/") ? assert_response(401, "#{route.verb} #{path}") : assert_redirected_to(new_session_path, "#{route.verb} #{path}")
     end
   end
 
-  test "HTMseek opens without a login, with Memory and Feeds hidden" do
-    get root_path
+  test "HTMseek opens without a login, with Memory and Sources hidden" do
+    get collection_path(fixture_collection)
     assert_response :success
     assert_select "#rail-graph"
-    assert_select "#rail-memory, #rail-feeds", 0
+    assert_select "#rail-memory, #rail-sources", 0
     sign_in
-    get root_path
+    get collection_path(fixture_collection)
     assert_select "#rail-memory"
-    assert_select "#rail-feeds"
+    assert_select "#rail-sources"
   end
 
   test "a visitor may ask only a few questions an hour, an account as many as it likes" do
-    ask = -> { post("/api/ask", params: { question: " " }.to_json, headers: { "CONTENT_TYPE" => "application/json" }) }
+    ask = -> { post(at("/api/ask"), params: { question: " " }.to_json, headers: { "CONTENT_TYPE" => "application/json" }) }
     5.times { ask.call && assert_response(400) }
     ask.call
     assert_response 429
@@ -50,49 +51,48 @@ class AccessTest < ActionDispatch::IntegrationTest
 
   test "a visitor sees their own questions and the kept ones only" do
     Dir.mktmpdir do |folder|
-      before, Htmseek::Crew.pages = Htmseek::Crew.pages, Htmseek::Crew::Pages.new(folder)
+      pages  = Htmseek::Crew::Pages.new(folder)
+      Htmseek::Crew.offices[fixture_collection] = Htmseek::Crew::Office.new("x", "atlas", pages:)
       ids = %w[20260101-120000-aaaaaa 20260101-120001-bbbbbb]
-      Htmseek::Crew.pages.save({ id: ids[0], question: "Private?", state: "answered" })
-      Htmseek::Crew.pages.save({ id: ids[1], question: "Kept?", state: "answered", kept: 7 })
-      get "/api/ask/pages"
+      pages.save({ id: ids[0], question: "Private?", state: "answered" })
+      pages.save({ id: ids[1], question: "Kept?", state: "answered", kept: 7 })
+      get at("/api/ask/pages")
       assert_equal [ "Kept?" ], response.parsed_body.map { it["question"] }
-      get "/api/ask/pages/#{ids[0]}"
+      get at("/api/ask/pages/#{ids[0]}")
       assert_response 404
       sign_in
-      get "/api/ask/pages"
+      get at("/api/ask/pages")
       assert_equal 2, response.parsed_body.size
     ensure
-      Htmseek::Crew.pages = before
+      Htmseek::Crew.offices.clear
     end
   end
 
   test "requests that make no sense are refused in words" do
-    get "/api/articles/12345678901234567890"
+    get at("/api/articles/12345678901234567890")
     assert_response 404
-    get "/api/nothing"
+    get at("/api/nothing")
     assert_equal "There is nothing here.", response.parsed_body["error"]
-    post "/api/search", params: %({"q":"#{"a" * Api::BaseController::LARGEST_BODY}"}), headers: { "CONTENT_TYPE" => "text/plain" }
+    post at("/api/search"), params: %({"q":"#{"a" * Api::BaseController::LARGEST_BODY}"}), headers: { "CONTENT_TYPE" => "text/plain" }
     assert_response 413
-    post "/api/search", params: "{nonsense", headers: { "CONTENT_TYPE" => "application/json" }
+    post at("/api/search"), params: "{nonsense", headers: { "CONTENT_TYPE" => "application/json" }
     assert_response 400
     get "/vendor/..%2F..%2FGemfile"
     assert_response 404
   end
 
   test "every view gets its data" do
-    skip "htmseek_test is not there or empty" if (Htmseek::Dataset.current.articles.empty? rescue true)
-
-    id = Htmseek::Dataset.current.articles.first.id
+    id = Htmseek::Dataset.for(fixture_collection).articles.first.id
     paths = %w[names status overview graph observatory/charts observatory/meaning search/choices ask/current ask/pages
                knowledge/meta knowledge/graph knowledge/relations knowledge/leads knowledge/matrix]
-    [ *paths, "articles/#{id}", "topics/0" ].each { get("/api/#{it}") && assert_response(:success, it) }
+    [ *paths, "articles/#{id}", "topics/0" ].each { get(at("/api/#{it}")) && assert_response(:success, it) }
     sign_in
-    %w[ask/runs memory/caretakers memory/health memory/closeness memory/life memory/notes memory/proposals].each { get("/api/#{it}") && assert_response(:success, it) }
+    %w[ask/runs memory/caretakers memory/health memory/closeness memory/life memory/notes memory/proposals].each { get(at("/api/#{it}")) && assert_response(:success, it) }
   end
 
   test "another site cannot write" do
     ActionController::Base.allow_forgery_protection = true
-    post "/api/search", params: { q: "x" }.to_json, headers: { "CONTENT_TYPE" => "application/json" }
+    post at("/api/search"), params: { q: "x" }.to_json, headers: { "CONTENT_TYPE" => "application/json" }
     assert_response 403
   ensure
     ActionController::Base.allow_forgery_protection = false

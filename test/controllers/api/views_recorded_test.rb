@@ -52,7 +52,7 @@ class ViewsRecordedTest < RecordedTest
 
   test "the map of meanings has its articles on the page, near those that mean the same" do
     first, second = Array.new(2) do
-      Htmseek::Observatory.instance_variable_get(:@fields).clear # drawn anew
+      use_dataset(Htmseek::Dataset.new(data.rows)) # drawn anew
       get "/api/observatory/meaning"
       response.parsed_body["map"]
     end
@@ -102,6 +102,6 @@ class ViewsRecordedTest < RecordedTest
       answer.merge("map" => map.merge("faithful" => Recording::VARIES, "points" => map["points"].map { it.merge("x" => Recording::VARIES, "y" => Recording::VARIES) }))
     end
 
-    def relation = Htmseek::Knowledge.for(data).relations.max_by { [ it[:evidence], -it[:subject], -it[:object] ] }
+    def relation = collection.within { Htmseek::Knowledge.for(data) }.relations.max_by { [ it[:evidence], -it[:subject], -it[:object] ] }
     def broken(&) = Htmseek::Overview.stub(:build, ->(_) { raise "it broke" }, &)
 end

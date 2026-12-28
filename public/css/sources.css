@@ -1,4 +1,4 @@
-/* The feeds. An article is a band, as on the Overview's chromosomes. */
+/* The sources and the collections. A document is a band, as on the Overview's chromosomes. */
 #bar .crumbs { display: flex; gap: var(--s2); min-width: 0; margin-right: auto; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #bar .who { color: var(--ink-3); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
 .notice { margin-bottom: var(--s4); padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--raised); }
@@ -12,9 +12,9 @@
 code { font: 12px var(--mono); font-stretch: 80%; color: var(--ink); }
 
 .desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); gap: var(--s4); align-items: start; }
-.desk .feeds, .desk aside { display: grid; gap: var(--s4); }
-.feed > header, header.inline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s3); }
-.feed h2 a { color: var(--ink); text-decoration: none; } .feed h2 a:hover { text-decoration: underline; }
+.desk .sources, .desk aside { display: grid; gap: var(--s4); }
+.source > header, header.inline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s3); }
+.source h2 a { color: var(--ink); text-decoration: none; } .source h2 a:hover { text-decoration: underline; }
 .facts { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); margin-top: var(--s3); }
 .facts dt, .counts dt { color: var(--ink-3); font-size: 12px; } .facts dd { font-weight: 560; }
 .last { margin-top: var(--s3); color: var(--ink-2); } .last.bad { color: var(--bad); }
@@ -42,3 +42,6 @@ code { font: 12px var(--mono); font-stretch: 80%; color: var(--ink); }
 
 @media (max-width: 960px) { .desk { grid-template-columns: minmax(0, 1fr); } .desk aside { display: contents; } .desk aside > * { order: 1; } .desk aside > :first-child { order: -1; } }
 @media (max-width: 700px) { #bar .who { display: none; } .form .pair { grid-template-columns: 1fr; } }
+.kinds { margin-bottom: var(--s4); } .kinds [aria-current] { border-color: var(--link); }
+.collection h2 { margin-bottom: var(--s2); }
+.choices label { display: flex; gap: var(--s2); align-items: baseline; font-weight: 400; }

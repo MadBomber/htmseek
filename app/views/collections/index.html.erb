@@ -1,0 +1,20 @@
+<% content_for :title, "Collections" %>
+<div>
+  <header>
+    <div><h1>Collections</h1><p>Each has its own documents and its own memory. What is in one is never found in another.</p></div>
+    <% if authenticated? %><%= link_to "New collection", new_collection_path, class: "btn primary" %><% end %>
+  </header>
+  <% if @collections.empty? %>
+    <div class="empty panel"><h2><%= authenticated? ? "No collections yet" : "Nothing is open to visitors" %></h2><% unless authenticated? %><%= link_to "Sign in", new_session_path, class: "btn primary" %><% end %></div>
+  <% end %>
+  <% @collections.each do |collection| %>
+    <section class="collection panel" id="<%= dom_id(collection) %>">
+      <h2><%= link_to collection.name, collection_path(collection), data: { turbo: false } %></h2>
+      <dl class="facts">
+        <div><dt>Documents</dt><dd class="num"><%= number_with_delimiter(collection.documents_dataset.live.count) %></dd></div>
+        <div><dt>Read as</dt><dd class="<%= "bad" unless collection.reading_domain %>"><%= collection.reading_domain&.title || "#{collection.domain} (not installed)" %></dd></div>
+        <div><dt>Open to</dt><dd><%= collection.public? ? "everybody" : "who is signed in" %></dd></div>
+      </dl>
+    </section>
+  <% end %>
+</div>

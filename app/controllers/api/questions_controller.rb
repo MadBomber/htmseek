@@ -14,13 +14,13 @@ class Api::QuestionsController < Api::BaseController
   def create
     given = body_json
     after = given["after"].to_s.presence
-    run   = Htmseek::Crew.ask(given["question"], after: (after if after && visible?(find(after))), data:)
+    run   = crew.ask(given["question"], after: (after if after && visible?(find(after))), data:)
     remember(run.id)
     stream(run)
   rescue Htmseek::Crew::Refused => e
     refuse 400, e.message
   rescue Htmseek::Crew::Busy => e
-    refuse 409, mine?(Htmseek::Crew.current&.id) ? e.message : "The robots are answering someone else’s question. Try again in a minute or two."
+    refuse 409, my_run ? e.message : "The robots are answering someone else’s question. Try again in a minute or two."
   end
 
   # The run that is going on, from its first event on
@@ -29,24 +29,26 @@ class Api::QuestionsController < Api::BaseController
   def stop    = json(stopped: !my_run&.stop!.nil?)
   def current = json(my_run&.then { { id: it.id, question: it.question } } || {})
 
-  def index = json(Htmseek::Crew.pages.list.select { visible?(it) }.map { it.except(:run_id, :crew) })
+  def index = json(crew.pages.list.select { visible?(it) }.map { it.except(:run_id, :crew) })
   def show  = json(find(params[:id]).then { visible?(it) ? it : refuse(404, "This page is not there any more.") })
 
   # robot_lab-audit's log, for the Memory view
-  def runs = json(Htmseek::Crew::RunLog.runs(limit: integer_param(:limit, 30, 1..200), pages: Htmseek::Crew.pages.list(limit: 200)))
+  def runs = json(crew.runs(limit: integer_param(:limit, 30, 1..200)))
 
-  def destroy = json(removed: Htmseek::Crew.remove(params[:id]))
+  def destroy = json(removed: crew.remove(params[:id]))
 
   def keep
     page = find(params[:id]) || refuse(404, "This page is not there any more.")
-    json(kept: Htmseek::Crew.keep(page, keep: body_json.fetch("keep", true) == true)[:kept])
+    json(kept: crew.keep(page, keep: body_json.fetch("keep", true) == true)[:kept])
   rescue Htmseek::Crew::Refused => e
     refuse 400, e.message
   end
 
   private
-    def find(id)       = Htmseek::Crew.pages.find(id)
-    def my_run         = Htmseek::Crew.current&.then { it if mine?(it.id) }
+    # @return [Htmseek::Crew::Office]
+    def crew           = Htmseek::Crew.for(collection)
+    def find(id)       = crew.pages.find(id)
+    def my_run         = crew.current&.then { it if mine?(it.id) }
     def mine?(id)      = authenticated? || session[:asked].to_a.include?(id)
     def remember(id)   = session[:asked] = [ *session[:asked], id ].last(MINE)
 

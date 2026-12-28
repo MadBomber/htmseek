@@ -104,7 +104,8 @@ class MemoryFixture
     self
   end
 
-  # Takes everything out, for the tests of what an empty memory answers
+  # Takes everything out, for the tests of what an empty memory answers. The
+  # collection is there, without a document.
   #
   # @return [self]
   # @raise [Refused]
@@ -113,6 +114,7 @@ class MemoryFixture
     raise Foreign, foreign unless ours?
 
     truncate
+    collect(rows: [])
     self
   end
 
@@ -159,8 +161,8 @@ class MemoryFixture
 
     # Makes the collection and its documents, as the application does it with the
     # articles it had before there were collections. No source: see FeedFixture.
-    def collect
-      Htmseek::Pubmed::Adoption.new(->(table) { table == :articles ? articles : [] }).call
+    def collect(rows: articles)
+      Htmseek::Pubmed::Adoption.new(->(table) { table == :articles ? rows : [] }).call
     end
 
     # @return [Array<Hash>] the articles, as the old table had them

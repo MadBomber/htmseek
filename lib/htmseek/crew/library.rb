@@ -28,7 +28,7 @@ module Htmseek
         end
       end
 
-      def initialize(data, kept: Kept.new)
+      def initialize(data, kept:)
         @data     = data
         @kept     = kept
         @mentions = Mentions.new(data)

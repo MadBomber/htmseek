@@ -25,8 +25,7 @@ module Htmseek
   # articles (Cooccurrence). On top of both sit communities, bridge entities and
   # Swanson ABC "gaps" — leads, not findings (Analysis).
   #
-  # Built once per Dataset and cached on the dataset's identity; when
-  # Dataset.current is replaced the next read rebuilds.
+  # Built once for each Dataset and kept with it.
   module Knowledge
     # nPMI at or above this makes an untyped edge count as a real tie for the
     # structure (communities, bridges) and for the main graph's default view.
@@ -36,21 +35,12 @@ module Htmseek
     METHOD_NOTE = "Typed relations are read from the wording by rules, no model. " \
                   "Each is kept only when the domain profile allows the two types to join."
 
-    @cache = {}
-    @guard = Mutex.new
-
     module_function
 
     # The graph for a dataset, built once and kept.
     #
     # @param dataset [Htmseek::Dataset]
     # @return [Htmseek::Knowledge::Graph]
-    def for(dataset)
-      key = dataset.object_id
-      @guard.synchronize do
-        @cache.clear unless @cache.key?(key) # only the current dataset is kept
-        @cache[key] ||= Graph.build(dataset)
-      end
-    end
+    def for(dataset) = dataset.keep(:knowledge) { Graph.build(dataset) }
   end
 end

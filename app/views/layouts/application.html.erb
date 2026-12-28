@@ -11,15 +11,16 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/css/tokens.css">
     <link rel="stylesheet" href="/css/shell.css">
-    <link rel="stylesheet" href="/css/feeds.css">
+    <link rel="stylesheet" href="/css/sources.css">
     <%= javascript_importmap_tags %>
   </head>
   <body>
     <a class="skip" href="#stage">Skip to the page</a>
     <%= render "shared/rail", here: content_for(:here)&.to_sym %>
     <header id="bar">
+      <%= render "shared/switch" %>
+      <nav class="crumbs" aria-label="Where you are"><% if open_collection && authenticated? %><%= link_to "Sources", collection_sources_path(open_collection) %><%= yield :crumb %><% end %></nav>
       <% if authenticated? %>
-        <nav class="crumbs" aria-label="Where you are"><%= link_to "Feeds", feeds_path %><%= yield :crumb %></nav>
         <span class="who"><%= Current.user.email_address %></span>
         <%= button_to "Sign out", session_path, method: :delete, class: "btn bare", data: { turbo: false } %>
       <% end %>
