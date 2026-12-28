@@ -10,10 +10,13 @@ require_relative "../config/environment"
 require "rails/test_help"
 require "minitest/mock"
 require "webmock/minitest"
+require_relative "support/failure_log"
 require_relative "support/memory_fixture"
 require_relative "support/collections"
 
 WebMock.disable_net_connect! # no test asks PubMed or a model
+Minitest.register_plugin(FailureLog)
+
 
 # Every run starts with the filled memory. One that holds something else is
 # left as it is; the recordings then fail and say what to do.

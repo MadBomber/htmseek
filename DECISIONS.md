@@ -274,3 +274,7 @@ The names that the plugins get in step 6.2, declared before anything acts on the
 - **The page's manifest leaves `open` out**, so that what the scripts get is as it was.
 - **`allow_intranet` is marked `wired: false`**, so the Settings page says "not in use yet". That page is for administrators only, and no source can have a value of its own.
 - **The queue `readings` has two threads** which do nothing until the readings are put there. An installation with a `config/queue.yml` of its own needs that worker from then on.
+
+## What failed is kept
+
+- **What failed in a test run is added to `tmp/test_failures.log`** with the seed, the commit, the database, and the files written during the run. `test_output.txt` is that of the last run only. Nothing removes old entries.
