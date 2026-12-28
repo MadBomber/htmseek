@@ -1,0 +1,11 @@
+# Raw queries of step 4.1: the result set.
+# "file table", or "file fetch": why it cannot bring what is of another collection.
+lib/htmseek/result_set/place.rb htmseek_sources: of the collection
+lib/htmseek/result_set/found.rb htmseek_documents: puts documents in order that HTM found within the namespace
+lib/htmseek/result_set/likeness.rb fetch: limited to the namespace of the document's own memories, which are looked up in the collection
+lib/htmseek/result_set/likeness.rb htmseek_pieces: of a document of the collection
+lib/htmseek/result_set/hits.rb htmseek_documents: of the collection
+lib/htmseek/result_set/hits.rb htmseek_pieces: of documents that HTM found within the namespace
+lib/htmseek/result_set/hits/passages.rb fetch: of memories of the documents on the page
+lib/htmseek/result_set/hits/passages.rb htmseek_versions: of the documents on the page
+lib/htmseek/result_set/counts/tags.rb vocabulary_terms: the vocabularies are the same for all

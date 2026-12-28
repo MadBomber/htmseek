@@ -1,0 +1,74 @@
+# frozen_string_literal: true
+
+module Htmseek
+  class ResultSet
+    # What has to be looked up before HTM can be asked: whose name it is, what is
+    # like a document, and what a facet finds itself
+    class Found
+      # @param query [Query]
+      # @param place [Place]
+      def initialize(query, place)
+        @query = query
+        @place = place
+      end
+
+      # @return [Hash{Query::Filter => Object}] nil for what nobody knows
+      def to_h = @to_h ||= { **names, **likes, **listed }
+
+      # @return [Array<Integer>, nil] the documents like the one that is asked for, the nearest first
+      def nearest = likes.values.first
+
+      # @return [Boolean] whether a facet may have found more documents than are used
+      def capped? = listed.values.any? { it && it.size >= KEPT }
+
+      private
+
+      # One name may be that of several, such as a gene and a disease: HTM then takes any of them
+      def names
+        @names ||= @query.filters_of(:name).to_h do |filter|
+          type, name = filter.key, filter.value
+          found = HTM::EntityLookup::ByName.new(name, type: (type unless type.empty?)).candidates
+          [ filter, found.one? ? found.first.id : (name if found.any?) ]
+        end
+      end
+
+      def likes = @likes ||= @query.filters_of(:like).to_h { [ it, Likeness.of(it.documents.first, @place.collection) ] }
+
+      def listed
+        @listed ||= @query.filters_of(:facet).filter_map do |filter|
+          ids = @place.facets.find { it.key == filter.key }&.ids
+          [ filter, ids.call(@place.collection, filter.value, KEPT)&.first(KEPT) ] if ids
+        end.to_h
+      end
+    end
+
+    # The order of the documents. HTM sorts by how well they match, or the newest first when there is nothing to match.
+    class Order
+      # @param query [Query]
+      # @param found [Found]
+      def initialize(query, found)
+        @query = query
+        @found = found
+      end
+
+      # @param ids [Array<Integer>] in HTM's order
+      # @param all [Boolean] whether they are all of the set. By date the first of some would not be the first of all
+      # @return [Array<Integer>]
+      def of(ids, all:)
+        return dated(ids) if @query.sort && all
+
+        nearest = @found.nearest
+        nearest ? nearest & ids : ids
+      end
+
+      private
+
+      # Those without a date come last
+      def dated(ids)
+        date = Sequel[:date]
+        order = @query.sort == :newest ? [ date.desc(nulls: :last), Sequel.desc(:id) ] : [ date.asc(nulls: :last), :id ]
+        HTM.db[:htmseek_documents].where(id: ids).order(*order).select_map(:id)
+      end
+    end
+  end
+end

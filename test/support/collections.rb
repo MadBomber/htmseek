@@ -38,7 +38,10 @@ module Collections
     result
   ensure
     Collections.taking_back = false
-    Htmseek::Memory.reset! if takes_back
+    if takes_back
+      Htmseek::Memory.reset!
+      Htmseek::ResultSet::Asking.reset!
+    end
   end
 
   # @param name [String]

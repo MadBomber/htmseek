@@ -38,9 +38,6 @@ module Htmseek
       # @return [Boolean] whether it stands for a list of documents by its kind
       def lists? = %i[like only].include?(kind)
 
-      # @return [Object, nil] what it stands for by itself; nil: that has to be looked up
-      def plain = { term: value, only: (documents if kind == :only) }[kind]
-
       # @return [Array<Integer>] the documents a "like" or an "only" names
       def documents = value.split("-").map { Integer(it, 10) }
 

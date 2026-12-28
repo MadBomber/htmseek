@@ -1,0 +1,328 @@
+require "test_helper"
+require "support/narrowing"
+
+# The documents that match, and how they spread. In a database, without a model
+class ResultSetTest < ActiveSupport::TestCase
+  include Narrowing
+
+  Query   = Htmseek::Query
+  QUERIES = [ "", "q=shade", "q=shade&f=facet.room.hall", "f=facet.keywords.shade&f=facet.room.attic", "f=term..beds%3Anorth", "f=name.plant.fern",
+              "f=name.pest.slug&y=1998-2001", "y=2005", "f=facet.source.OTHER", "q=shade&f=facet.room.hall&f=facet.room.attic&y=2001-", "f=facet.year.2001" ].freeze
+
+  setup { fill_shelves }
+
+  def found(...) = keys(result(...).ids).sort
+  def number_of(name) = @shelf.sources_dataset.first(name: "Shelf #{name}").id
+  def each_query = QUERIES.each { yield it.sub("OTHER", number_of("other").to_s) }
+
+  # @return [Hash{String => Integer}] what a value counts, by its text
+  def counted(groups, of) = groups.find { it.of == of }&.values.to_a.to_h { [ it.text, it.count ] }
+
+  # The statements that are run while the block does its work
+  def statements
+    list = []
+    log  = Logger.new(IO::NULL)
+    log.define_singleton_method(:add) { |_severity, message = nil, said = nil, &block| list << (message || said || block&.call).to_s }
+    HTM.db.loggers << log
+    yield
+    list.grep(/SELECT/)
+  ensure
+    HTM.db.loggers.delete(log)
+  end
+
+  test "what the filters and the words find" do
+    assert_equal BOOKS.size, result.total
+    assert_equal %i[ferns hostas ivies mint mosses notes], found("q=shade")
+    assert_equal %i[ferns hostas mosses], found("q=shade&f=facet.room.hall")
+    assert_equal %i[ferns hostas ivies mint mosses], found("q=shade&f=facet.room.hall&f=facet.room.attic")
+    assert_equal %i[ferns], found("f=facet.keywords.shade&f=facet.keywords.damp")
+    assert_equal %i[ferns hostas ivies mint], found("f=term..beds%3Anorth")
+    assert_equal %i[ferns hostas], found("f=name.pest.slug")
+    assert_equal %i[ferns], found("f=name.pest.slug&f=name..fern")
+    assert_equal %i[clover hostas mosses beets].sort, found("y=2001")
+    assert_equal %i[hostas], found("f=facet.year.2001&f=facet.authors.Ann")
+    assert_equal %i[beets ferns leeks notes], found("f=facet.source.#{number_of("other")}")
+    assert_equal %i[ferns hostas], found("f=only..#{ids(:hostas, :ferns).join("-")}")
+    assert_equal %i[ferns], found("q=slug+eats")
+  end
+
+  test "no number at a value is another than the total after choosing it" do
+    each_query do |string|
+      set = result(string)
+      [ *set.counts.facets, *set.counts.terms, *set.counts.names ].each do |group|
+        group.values.each do |value|
+          filter = Query::Filter.read(value.filter)
+          chosen = set.narrowed { |query| only_this(query, filter).with(filter) }
+          assert_equal chosen.total, value.count, "#{string} and #{value.filter}"
+        end
+      end
+      set.counts.years.now.each do |year, count|
+        assert_equal set.narrowed { it.in_years(year..year) }.total, count, "#{string} and the year #{year}"
+      end
+    end
+  end
+
+  # A facet with a single value counts the others as if none was chosen: they are what one can switch to
+  def only_this(query, filter)
+    return query unless filter.kind == :facet && filter.key.in?(%w[room year])
+
+    query.filters_of(:facet, filter.key).reduce(query) { |all, one| all.without(one) }
+  end
+
+  test "beside a chosen value of a single one the others keep their count, beside one of a list they do not" do
+    counts = result("f=facet.room.hall&f=facet.keywords.shade").counts
+
+    assert_equal({ "hall" => 2, "attic" => 1 }, counted(counts.facets, "facet.room"))
+    assert_equal({ "shade" => 2, "damp" => 1 }, counted(counts.facets, "facet.keywords"))
+    assert_equal %w[hall], counts.facets.find { it.of == "facet.room" }.values.select(&:on).map(&:text)
+  end
+
+  test "what is chosen is always there, also when nothing has it" do
+    Htmseek::Settings.set("core", "column_values", 3, by: "me@example.org")
+    set = result("q=nowhere&f=facet.room.cellar&f=facet.keywords.lawn&f=term..beds%3Anorth%3Aeast&f=name.plant.rose&f=name.plant.zinnia")
+
+    assert_equal [ 0, 1 ], [ set.total, set.unknown.size ]
+    set = result("q=nowhere&f=facet.room.cellar&f=facet.keywords.lawn&f=term..beds%3Anorth%3Aeast&f=name.plant.rose")
+    assert_equal [ { "cellar" => 0 }, { "lawn" => 0 } ], %w[facet.room facet.keywords].map { counted(set.counts.facets, it) }
+    assert_equal({ "East corner" => 0 }, counted(set.counts.terms, "term.beds."))
+    assert_equal 1, counted(result("f=facet.keywords.lawn").counts.facets, "facet.keywords")["lawn"]
+  end
+
+  test "there is more when there is more" do
+    Htmseek::Settings.set("core", "column_values", 3, by: "me@example.org")
+    keywords, plants = result.counts.then { |counts| [ counts.facets.find { it.of == "facet.keywords" }, counts.names.first ] }
+
+    assert_equal [ 3, true, 3, true ], [ keywords.values.size, keywords.more, plants.values.size, plants.more ]
+    assert_not result.counts.facets.find { it.of == "facet.room" }.more
+  end
+
+  test "the years, with the ones beside those that are chosen, and what has none" do
+    years = result("q=shade&y=2001").counts.years
+
+    assert_equal({ 1998 => 2, 2001 => 2, 2005 => 1 }, years.now)
+    assert_equal({ 1998 => 3, 2001 => 4, 2005 => 4 }, years.all)
+    assert_equal [ 0, 1, 1 ], [ years.undated, result("q=shade").counts.years.undated, result.counts.years.undated ]
+  end
+
+  test "sources are counted when there are two" do
+    fill_attic
+    assert_equal({ "Shelf main" => 9, "Shelf other" => 4 }, counted(result.counts.facets, "facet.source"))
+    assert_empty counted(result("", @attic).counts.facets, "facet.source")
+  end
+
+  test "the terms, and what is below the deepest that is chosen" do
+    assert_equal({ "North bed" => 4, "South bed" => 3 }, counted(result.counts.terms, "term.beds."))
+    assert_equal [ true, false ], result.counts.terms.first.values.map(&:below)
+    north = result("f=term..beds%3Anorth").counts.terms
+    assert_equal [ { "North bed" => 4 }, { "East corner" => 2 } ], [ counted(north, "term.beds."), counted(north, "term..beds:north") ]
+    assert_equal [ "beds", "beds:north" ], north.last.about.values_at(:vocabulary, :under)
+  end
+
+  test "a vocabulary without a prefix leaves out tags that are none of its terms" do
+    @shelf.within { HTM::Models::NodeTag.link_names(node_id: named(:beets).node_id, names: %w[storage:sand]) }
+    plain = [ Htmseek::Vocabulary.new(name: "beds", title: "Beds") ]
+    Htmseek.registry.stub(:vocabularies_for, plain) do
+      assert_equal({ "beds" => 7 }, counted(result.counts.terms, "term.beds."))
+      assert_equal({ "North bed" => 4, "South bed" => 3 }, counted(result("f=term..beds").counts.terms, "term..beds"))
+    end
+  end
+
+  test "the names by type, in the order of the domain" do
+    groups = result.counts.names
+
+    assert_equal [ %w[name.plant name.pest name.soil], %w[Plants Pests Soils] ], [ groups.map(&:of), groups.map(&:label) ]
+    assert_equal({ "slug" => 2, "aphid" => 1 }, counted(groups, "name.pest"))
+  end
+
+  test "a name with two types stands once, and its filter means both" do
+    mention(named(:beets).node_id, "loam" => "plant")
+    set = result
+    soil = set.counts.names.find { it.of == "name.soil" }.values.sole
+
+    assert_equal [ "name..loam", 3 ], [ soil.filter, soil.count ]
+    assert_equal [ 3, 1 ], [ result("f=name..loam").total, result("f=name.plant.loam").total ]
+    assert_not_includes set.counts.names.first.values.map(&:text), "loam"
+  end
+
+  test "all values of one of them, and those with a text in them" do
+    counts = result("f=facet.room.hall").counts
+
+    assert_equal %w[hall attic cellar], counts.all_of("facet.room").values.map(&:text)
+    assert_equal %w[attic], counts.all_of("facet.room", like: "TT").values.map(&:text)
+    assert_equal({ "isbn-ferns" => 1 }, counted([ counts.all_of("facet.isbn", like: "fern") ], "facet.isbn"))
+    assert_equal({ "East corner" => 2 }, counted([ result.counts.all_of("term..beds:north") ], "term..beds:north"))
+    assert_equal({ "North bed" => 2, "South bed" => 2 }, counted([ counts.all_of("term.beds.") ], "term.beds."))
+    assert_equal({ "slug" => 2, "aphid" => 1 }, counted([ counts.all_of("name.pest") ], "name.pest"))
+    assert_equal [ nil ], %w[facet.color term.none. name mood.x].map { counts.all_of(it) }.uniq
+  end
+
+  test "suggestions narrow well, are not chosen yet, and come only when there is too much to draw" do
+    assert_empty result.suggestions
+    Htmseek::Settings.set("core", "graph_limit", 10, by: "me@example.org")
+    given = result.suggestions
+
+    assert_equal 5, given.size
+    assert_equal given.map(&:filter).uniq, given.map(&:filter)
+    assert given.all? { it.count.between?(3, 7) }
+    assert_operator given.map(&:of).tally.values.max, :<=, 2
+    assert_empty result("f=facet.room.hall").suggestions
+  end
+
+  test "the page of results, with what the words found" do
+    hit = result("q=deep+shade").hits.sole
+
+    assert_equal [ "Ferns", "1998-04-01", 1998, "hall", "shelf", 1, nil ], hit.to_h.values_at(:title, :date, :year, :venue, :kind, :pieces, :piece)
+    assert_equal [ [ "Ferns like ", false ], [ "deep", true ], [ " ", false ], [ "shade", true ] ], hit.passage.first(4)
+    assert_equal %w[name.plant.fern name.pest.slug term..beds:north].sort, hit.marks.map(&:filter).sort
+  end
+
+  test "without words the text begins below its title, and a chosen mark is not said again" do
+    hit = result("f=name.plant.fern").hits.sole
+
+    assert_equal [ [ BOOKS[:ferns].last, false ] ], hit.passage
+    assert_not_includes hit.marks.map(&:filter), "name.plant.fern"
+  end
+
+  test "pages, and none beyond the last" do
+    Htmseek::Settings.set("core", "results_shown", 5, by: "me@example.org")
+    pages = (1..4).map { |number| result("p=#{number}").hits.map(&:id) }
+
+    assert_equal [ 5, 5, 2, 0 ], pages.map(&:size)
+    assert_equal [ result.ids, 3 ], [ pages.flatten, result.pages ]
+  end
+
+  test "by date, or in natural order" do
+    newest = result("q=shade&s=newest")
+
+    assert_equal [ :mint, :notes ], keys(newest.ids).values_at(0, -1)
+    assert_equal [ :newest, :best, :newest ], [ newest.sort, result("q=shade").sort, result.sort ]
+    assert_equal [ 1998, nil ], result("q=shade&s=oldest").hits.values_at(0, -1).map(&:year)
+  end
+
+  test "like another one, the nearest first, and not that one itself" do
+    { ferns: { 1 => 1 }, mosses: { 1 => 1, 2 => 1 }, roses: { 1 => 1, 2 => 5 } }.each { |key, numbers| mean(key, numbers) }
+    BOOKS.keys.without(:ferns, :mosses, :roses).each { mean(it, 3 => 1) }
+    like = result("f=like..#{ids(:ferns).first}")
+
+    assert_equal %i[mosses roses], keys(like.ids).first(2)
+    assert_not_includes like.ids, ids(:ferns).first
+    assert_equal [ :best, 11 ], [ like.sort, like.total ]
+    assert_equal %i[mosses hostas], keys(result("q=shade&f=facet.room.hall&f=like..#{ids(:ferns).first}").ids)
+  end
+
+  test "what means nothing here is named, and nothing is found" do
+    fill_attic
+    elsewhere = Document.first(collection_id: @attic.id).id
+    HTM.db[:nodes].where(id: named(:mint).node_id).update(embedding: nil)
+    unknown = [ "facet.color.red", "facet.year.soon", "term..North Bed", "name.plant.zinnia", "name..12", "like..#{elsewhere}", "like..#{ids(:mint).first}", "like..999999999" ]
+
+    unknown.each do |filter|
+      set = result("q=shade&f=#{filter}")
+      assert_equal [ [ filter ], 0, [], [] ], [ set.unknown.map(&:to_s), set.total, set.ids, set.hits ]
+    end
+    assert_equal [ [], 0 ], result("f=only..#{elsewhere}").then { [ it.unknown, it.total ] }
+  end
+
+  test "nobody has to be asked when nothing can match" do
+    set = Htmseek::ResultSet.new(Query.read("q=shade&f=facet.color.red&f=facet.room.hall"), @shelf, memory: -> { flunk "asked" })
+
+    assert_equal [ 0, true, {} ], [ set.total, set.exact?, set.counts.years.now ]
+    assert_equal({ total: 0, total_is: :exact, capped: [], ids: [], metadata: { "room" => {} }, time: {} }, set.facets(by: { metadata: "room", time: :year }))
+  end
+
+  test "a facet that finds its documents itself" do
+    seen = []
+    finds = ->(collection, value, limit) { seen << [ collection.id, value, limit ] && (value == "x" ? ids(:ferns, :roses) : nil) }
+    facet = Htmseek::Facet.new(key: "maker", label: "Maker", type: :text, ids: finds)
+    Htmseek.registry.stub(:facets_for, [ *Htmseek.registry.facets_for(kinds: %w[shelf]), facet ]) do
+      assert_equal %i[ferns roses], found("f=facet.maker.x")
+      assert_equal [ [ @shelf.id, "x", 1000 ] ], seen.uniq
+      assert_equal %i[ferns], found("q=shade&f=facet.maker.x")
+      assert_equal %w[facet.maker.y], result("f=facet.maker.y").unknown.map(&:to_s)
+      assert_predicate result("f=facet.maker.x"), :exact?
+      many = Htmseek::ResultSet::Found.new(Query.read("f=facet.maker.x"), nil)
+      many.stub(:listed, { 1 => (1..1000).to_a }) { assert_predicate many, :capped? }
+    end
+  end
+
+  test "a long book is one document, with the passage of the piece that has the word" do
+    long = shelve_long
+    assert_operator long.node_ids.size, :>, 5
+
+    assert_equal [ BOOKS.size + 1, 7 ], [ result.total, result("q=shade").total ]
+    hit = result("q=orchid").hits.sole
+    assert_equal [ long.id, long.node_ids.size, long.node_ids.size ], [ hit.id, hit.pieces, hit.piece ]
+    assert_includes hit.passage, [ "orchid", true ]
+    assert_not hit.passage.last.first.end_with?("…")
+    assert_equal [ "…", false ], result("q=line+7.30").hits.sole.passage.then { [ it.first.first.first, it.last.last ] }
+    assert_equal 3, result("q=shade&f=name.plant.fern&f=facet.room.hall&y=2010").hits.sole.piece
+    assert_equal 0, result("q=orchid&f=name.plant.fern").total
+  end
+
+  test "among many long books none takes the place of another" do
+    set  = result("q=compost", fill_long_shelf)
+    hits = set.hits
+
+    assert_equal [ 120, 120, 25, 25 ], [ set.total, set.ids.uniq.size, hits.size, hits.map(&:id).uniq.size ]
+    assert hits.all? { it.pieces > 1 && it.passage.include?([ "compost", true ]) }
+  end
+
+  test "what was forgotten, or was only in an older text, is not found" do
+    Htmseek::Memory::Store.new(@shelf).forget(named(:ferns), by: "me@example.org")
+    books["mosses"][:text] = "Moss covers stones."
+    read(@main)
+    @shelf.refresh
+
+    assert_equal %i[hostas ivies mint notes], found("q=shade")
+    assert_equal %w[like..%d], [ result("f=like..#{ids(:ferns).first}").unknown.sole.to_s.sub(/\d+/, "%d") ]
+  end
+
+  test "a change is seen by the next one who asks, and one answer is about one revision" do
+    before = result
+    assert_equal [ 12, 5 ], [ before.total, result("q=shade&f=facet.keywords.damp&f=facet.room.hall").total + 3 ]
+    books["ferns"][:room] = "attic"
+    read(@main)
+    HTM.db[:htmseek_collections].where(id: @shelf.id).update(revision: Sequel[:revision] + 1)
+    @shelf.refresh
+
+    assert_equal({ "hall" => 4, "attic" => 5, "cellar" => 2 }, counted(result.counts.facets, "facet.room"))
+    assert_equal [ before.revision + 1, 12 ], [ result.revision, before.total ]
+  end
+
+  test "the whole collection is counted once for everybody" do
+    result.counts.years.all
+    seen = statements { result.first }
+
+    assert_empty seen.grep(/matches_0/)
+  end
+
+  test "a page takes few statements, and none reads all there is" do
+    result.counts.years.all
+    seen = statements { result("q=shade&f=facet.room.hall&f=facet.keywords.shade&y=1998-2005").then { |set| [ set.counts.facets, set.counts.terms, set.counts.names, set.counts.years.all, set.hits ] } }
+
+    assert_operator seen.size, :<=, 12, seen.join("\n\n")
+    own = seen.reject { it.include?("matches_0") }
+    assert own.all? { it.match?(/LIMIT|\bIN \(|= 'core'|collection_id" = \d|unnest/) }, own.join("\n\n")
+  end
+
+  test "the documents of another collection are never in it" do
+    fill_attic
+    attic = Document.where(collection_id: @attic.id).select_map(:id)
+
+    assert_equal [ 4, 3 ], [ result("", @attic).total, result("q=shade", @attic).total ]
+    assert_empty result.ids & attic
+    assert_equal 0, result("f=only..#{attic.join("-")}").total
+  end
+
+  test "what whoever asks HTM themselves needs" do
+    words, options = result("q=shade&f=facet.room.hall").matching
+    rows = @shelf.within { Htmseek::Memory.with("Atlas Test") { |htm| htm.recall(words, raw: true, observe: false, limit: 10, **options) } }
+
+    assert_equal %i[ferns hostas mosses], keys(Document.where(id: rows.map { |row| Version.first(id: Piece.first(node_id: row["id"]).version_id).document_id }).select_map(:id)).sort
+    assert_equal({ time: { "1998-04" => 1, "2001-04" => 2 } }, result("q=shade&f=facet.room.hall").facets(by: { time: :month }).slice(:time))
+  end
+
+  test "whether they are few enough" do
+    assert_equal [ true, true, false ], [ result.complete?, result.at_most?(12), result.at_most?(11) ]
+  end
+end

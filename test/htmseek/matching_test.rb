@@ -60,10 +60,10 @@ class HtmseekMatchingTest < Minitest::Test
   end
 
   def test_what_is_known_to_nobody_is_named
-    wrong = %w[facet.color.red facet.year.soon facet.lent.maybe facet.source.x name.plant.fern like..9 facet.maker.Ann]
+    wrong = %w[term..North+Bed facet.color.red facet.year.soon facet.lent.maybe facet.source.x name.plant.fern like..9 facet.maker.Ann]
     asked = wrong.map { "f=#{it}" }.join("&")
 
-    assert_equal wrong, unknown("#{asked}&f=facet.room.hall&f=term..x")
+    assert_equal wrong.map { it.tr("+", " ") }, unknown("#{asked}&f=facet.room.hall&f=term..x")
     assert_predicate matching("f=facet.color.red"), :nothing?
     assert_equal %w[room], matching("f=facet.color.red&f=facet.room.hall&f=like..9").open_columns.map(&:name)
   end

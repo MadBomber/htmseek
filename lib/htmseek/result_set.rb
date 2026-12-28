@@ -1,0 +1,112 @@
+# frozen_string_literal: true
+
+require_relative "matching"
+require_relative "per_collection"
+
+module Htmseek
+  # The documents that match a query in a collection: how many there are, which, and
+  # how they spread over the facets. Every view shows what is in here and nothing else.
+  #
+  # It asks HTM when it is asked, and each thing once. No model is needed, unless
+  # the query says so. All of it happens in the collection's namespace.
+  #
+  #   set = Htmseek::ResultSet.new(Htmseek::Query.read("q=shade&f=facet.room.hall"), collection)
+  #   set.total                                       # => 57
+  #   set.facets(by: { time: :month })                # any other count over the same documents
+  #   set.narrowed { it.in_years(2001..2004) }.total  # => 45
+  class ResultSet
+    KEPT = 1_000 # HTM lists no more ids than this
+
+    %w[place asking likeness found counts suggestions hits trouble].each { require_relative "result_set/#{it}" }
+
+    attr_reader :query
+
+    # @param query [Query]
+    # @param collection [::Collection]
+    # @param registry [Registry]
+    # @param memory [#call] yields the HTM to ask; a test seam
+    # @param place [Place] what is known about the collection already
+    def initialize(query, collection, registry: Htmseek.registry, memory: nil, place: Place.new(collection, registry))
+      @query  = query
+      @place  = place
+      @memory = memory
+      @asking = Asking.new(place, memory:)
+    end
+
+    def collection = @place.collection
+
+    # @return [Integer] of the collection, read once: what is said here is about that one
+    def revision = @place.revision
+
+    # @return [Integer]
+    def total = first[:total]
+
+    # @return [Boolean] false: there are more than total
+    def exact? = first[:total_is] == :exact && !found.capped?
+
+    # @return [Array<Integer>] the first KEPT documents in the query's order
+    def ids = @ids ||= @place.within { Order.new(query, found).of(first[:ids], all: complete?) }
+
+    # @return [Boolean] whether ids are all of them
+    def complete? = exact? && total <= KEPT
+
+    # @param limit [Integer]
+    # @return [Boolean] whether these are all of them, and no more than limit
+    def at_most?(limit) = complete? && total <= limit
+
+    # @return [Symbol] the order that ids are in: :best, :newest or :oldest
+    def sort = (query.sort if complete?) || (query.words? || query.filters_of(:like).any? ? :best : :newest)
+
+    # @return [Counts]
+    def counts = @counts ||= Counts.new(self, @place)
+
+    # @return [Array<Suggestion>] filters that would narrow it well; none while it is small enough to be drawn
+    def suggestions = total > @place.settings["graph_limit"] ? Suggestions.new(counts, total).to_a : []
+
+    # @return [Array<Query::Filter>] those that mean nothing in this collection
+    def unknown = asked.unknown
+
+    # @return [Array<Hit>] the page
+    def hits = @hits ||= Hits.new(self, @place, @asking).to_a
+
+    # @return [Array<Integer>] the documents of the page
+    def page_ids = ids.drop((query.page - 1) * size).first(size)
+
+    # @return [Integer] documents on a page
+    def size = @place.settings["results_shown"]
+
+    # @return [Integer]
+    def pages = ids.size.ceildiv(size)
+
+    # Counts of anything else over this set
+    #
+    # @param by [Hash] as for HTM#facets, and except: too
+    # @return [Hash] as HTM#facets gives it, of documents
+    def facets(by:, except: []) = @place.within { @asking.facets(asked, by:, except:) }
+
+    # The set of another query of this collection, such as the same one in other years
+    #
+    # @yieldparam query [Query]
+    # @yieldreturn [Query]
+    # @return [ResultSet]
+    def narrowed = self.class.new(yield(query), collection, memory: @memory, place: @place)
+
+    # @return [ResultSet] all documents of the collection
+    def whole = query.empty? ? self : narrowed { Query.new }
+
+    # What HTM is asked, for whoever calls HTM#recall themselves
+    #
+    # @return [Array(String, Hash)] the words, or nil, and the options
+    def matching = asked.to_a
+
+    # @return [Matching]
+    def asked = @asked ||= Matching.new(query, facets: @place.facets, found: @place.within { found.to_h })
+
+    # @return [Hash] what HTM says to the first question, which is for most of what is shown
+    def first = @first ||= @place.within { @asking.facets(asked, by: Counts.first_question(self, @place), except: %i[time], ids: true) }
+
+    private
+
+    def found = @found ||= Found.new(query, @place)
+  end
+end

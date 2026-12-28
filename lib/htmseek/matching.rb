@@ -47,8 +47,7 @@ module Htmseek
         single? ? [ value, *more ] : [ [ value, *more ] ]
       end
 
-      private
-
+      # @return [Boolean] whether it is that of the attached sources
       def source? = facet.key == Core::SOURCE.key
     end
 
@@ -61,7 +60,7 @@ module Htmseek
     def initialize(query, facets: [], found: {})
       @query   = query
       @columns = facets.to_h { [ it.key, Column.new(it) ] }
-      @senses  = query.filters.to_h { [ it, [ found[it], it.plain, column_of(it)&.value(it.value) ].compact.first ] }
+      @senses  = query.filters.to_h { [ it, [ found[it], itself(it), column_of(it)&.value(it.value) ].compact.first ] }
     end
 
     # @return [Array(String, Hash)] the words, or nil, and the options of HTM#facets and HTM#recall
@@ -109,12 +108,21 @@ module Htmseek
     end
 
     # @return [Hash{Column => Array<Query::Filter>}] the facets that HTM compares itself
-    def valued = query.filters_of(:facet).select { column_of(it) }.group_by { column_of(it) }.reject { |column, _| column.lists? }
+    def valued = query.filters_of(:facet).group_by { column_of(it) }.reject { |column, _| column.nil? || column.lists? }
 
     # @return [Array<Array<Integer>>] the documents of each filter that is a list of them
     def lists = query.filters.select { it.lists? || column_of(it)&.lists? }.filter_map { sense(it) }
 
     def column_of(filter) = (@columns[filter.key] if filter.kind == :facet)
+
+    # @return [Object, nil] of a filter that needs no facet and no looking up. What cannot be a tag is known to nobody
+    def itself(filter)
+      case filter
+      in { kind: :only } then filter.documents
+      in { kind: :term, value: HTM::InputValidator::TAG_FORMAT => tag } then tag
+      else nil
+      end
+    end
 
     # @return [Object, nil] what the filter stands for in HTM
     def sense(filter) = @senses[filter]
