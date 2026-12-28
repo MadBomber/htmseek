@@ -1,5 +1,5 @@
 import { h, plural, thing } from '../ui.js';
-import { articleList, entityThing, go, lightUp, list, section, upper, years } from './parts.js';
+import { articleList, entityThing, go, onlyThese, list, section, upper, years } from './parts.js';
 import { termsOf, vocabulary } from '../vocabularies.js';
 
 const percent = (part, whole) => whole ? part / whole * 100 : 0;
@@ -16,7 +16,7 @@ export function topic(it) {
   const ids = it.articles.map(article => article.id), filed = it.tags.filter(tag => tag.vocabulary), tags = filed.length ? filed : it.tags;
   return {
     name: upper(it.name), kindNote: plural(ids.length, 'article'),
-    actions: [lightUp(ids, upper(it.name)), go(`#/graph?topic=${it.id}`, 'Show in graph'), go(`#/ask?q=${encodeURIComponent(`What do the articles about ${it.name} say?`)}`, 'Ask about it')],
+    actions: [onlyThese(ids), go(`#/graph?topic=${it.id}`, 'Show in graph'), go(`#/ask?q=${encodeURIComponent(`What do the articles about ${it.name} say?`)}`, 'Ask about it')],
     parts: [
       section('What sets it apart', 'entities', it.entities.length > 0 && [key(h), list(it.entities, compare(entityThing, most(it.entities)), { first: 8, className: 'bars' })]),
       section('Typical tags', filed.length ? [...new Set(filed.map(tag => termsOf(vocabulary(tag.vocabulary))))].join(', ') : null, list(tags, compare(tag => h('span', { title: tag.path.map(upper).join(' › ') }, thing('tag', tag.id, upper(tag.name))), most(tags)), { first: 8, className: 'bars' })),

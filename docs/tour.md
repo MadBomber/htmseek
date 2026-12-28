@@ -8,7 +8,7 @@ Open **Overview**. Each pair of chromosomes is a topic, the largest first. The b
 
 Click the pair of a topic that interests you. Two things happen:
 
-- its articles **light up**, here and in every other view. A label at the top says what is lit; press its × to stop.
+- its articles **light up**, here and in every other view. Press ++esc++ twice to stop: once for the drawer, once for the light.
 - the **drawer** opens on the right with the topic's details.
 
 ## 2. Open an article
@@ -21,9 +21,11 @@ Click any underlined name. The drawer now shows that disease, drug or gene, and 
 
 Press **Show in graph** in the drawer. The graph moves to the thing you chose. Under **Show**, press **1 step** to hide everything it isn't directly tied to. Press **Everything** to have it all back.
 
-## 4. Find something by meaning
+## 4. Search, and narrow it down
 
-Open **Search** and type what you're after in your own words, such as *does exercise help people think more clearly*. The left column finds your words, the right one finds the same meaning in other words.
+Open **Search** and type a word. The column on the left counts what the articles found are about; click a line and only those are left. Every step is shown above the results with an × to take it away, and the browser's Back button undoes the last one.
+
+Below the results are articles that say something similar in other words, under **Close in meaning**.
 
 ## 5. Ask a question
 

@@ -1,5 +1,7 @@
 // What the kinds of things in the drawer have in common.
-import { select, focus, state, on } from '../bus.js';
+import { select } from '../bus.js';
+import { filter, href } from '../state.js';
+import { Query } from '../query.js';
 import { h, s, mark, thing, count, plural, typeName, ENTITY_TYPES } from '../ui.js';
 
 export const typeColor = type => ENTITY_TYPES[type] || 'var(--ink-2)';
@@ -80,19 +82,11 @@ export function years(pairs, color = 'var(--document)') {
 /** Term and value pairs. A value that is missing is left out. */
 export const facts = pairs => h('dl.facts', pairs.filter(([, value]) => value != null && value !== '').map(([term, value]) => h('div', h('dt', term), h('dd', value))));
 
-/** Lights these articles up in every view, and stops it when they are lit already. */
-export function lightUp(ids, label, words = ids.length === 1 ? 'Light up' : `Light up ${plural(ids.length, 'article')}`) {
-  const mine = new Set(ids);
-  const lit = () => state.focus?.ids.size === mine.size && [...mine].every(id => state.focus.ids.has(id));
-  const button = h('button.btn', { type: 'button', onclick: () => lit() ? focus(null) : focus(ids, label) });
-  const paint = () => {
-    button.setAttribute('aria-pressed', String(lit()));
-    button.replaceChildren(mark('article'), lit() ? 'Lit up' : words);
-  };
-  const stop = on('focus', () => button.isConnected ? paint() : stop());
-  paint();
-  return button;
-}
+const MOST = 100; // documents that an address can name
+
+/** A search for these documents and nothing else; nothing when they are too many for an address. */
+export const onlyThese = (ids, words = ids.length === 1 ? 'Only this' : `Only these ${count(ids.length)}`) =>
+  ids.length > 0 && ids.length <= MOST && h('a.btn', { href: href({ tab: 'results', query: new Query().with(filter('only', '', ids.join('-'))) }) }, mark('article'), words);
 export const go = (address, text) => h('a.btn', { href: address }, text);
 
 /** How HTM knows a memory and what it did with it. */

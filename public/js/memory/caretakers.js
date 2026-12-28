@@ -1,6 +1,5 @@
 // The six caretakers and the cases that wait for them.
 import { get, post, refresh } from '../api.js';
-import { state } from '../bus.js';
 import { h, count, plural, toast } from '../ui.js';
 import { pair, decide } from './pair.js';
 import { ask, show, titled } from './robot.js';
@@ -83,7 +82,6 @@ export function caretakers(root, ctx, { told }) {
       const { cases: found } = await get(`/api/memory/cases/${team.slug}?offset=${offset}&limit=${limit}`, { signal: ctx.signal });
       const { open: waiting } = found.some(kase => kase.proposal) ? await get('/api/memory/proposals', { signal: ctx.signal }) : { open: [] };
       cases.append(...found.map(kase => row(team, kase, waiting.find(proposal => proposal.id === kase.proposal))));
-      light();
       const now = teams.find(it => it.slug === team.slug), left = found.length < limit ? 0 : now.waiting - offset - found.length;
       more.replaceChildren(...(left > 0 ? [h('button.btn', { type: 'button', onclick: () => load(team, cases, more, MORE) }, `Show ${Math.min(left, MORE)} more`), h('span.quiet.left', `${count(left)} left`)] : []));
     } catch (error) {
@@ -162,12 +160,6 @@ export function caretakers(root, ctx, { told }) {
     catch (error) { toast(error.message, true); button.disabled = false; }
   }
 
-  /** Cases about the lit articles stay bright */
-  function light() {
-    const lit = state.focus?.ids;
-    for (const made of root.querySelectorAll('.case')) made.classList.toggle('dark', Boolean(lit) && !made.dataset.articles.split(' ').some(id => lit.has(Number(id))));
-  }
-  ctx.on('focus', light);
   look().catch(fail);
   applied().catch(() => {});
   return { stop() { clearTimeout(timer); asking?.abort(); document.querySelector('dialog.confirm-change')?.remove(); } };

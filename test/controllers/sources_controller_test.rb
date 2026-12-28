@@ -24,6 +24,18 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ 10, "manual" ], Source.first(name: "Naps").then { [ it.limit, it.last_reading.trigger ] }
   end
 
+  test "a source says how many of its documents are found as another one" do
+    one, two = %w[main other].map { attach_shelf(where: it) }
+    { "main" => one, "other" => two }.each do |where, source|
+      Htmseek::Shelf.items(where)["compost-#{where}"] = { title: "Compost", text: "All about compost." }
+      read(source)
+    end
+    get collection_sources_path(@collection)
+
+    assert_select "#source_#{two.id} td", /1 found as another with the same text/
+    assert_select "#source_#{one.id}", { text: /found as another/, count: 0 }
+  end
+
   test "a wrong address is explained" do
     add(where: "https://example.org/rss")
     assert_response :unprocessable_content

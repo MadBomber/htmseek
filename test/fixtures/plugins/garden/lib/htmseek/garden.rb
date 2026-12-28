@@ -17,7 +17,7 @@ module Htmseek
       briefing: Briefing.new(topic: "plant", act: "treatment", subjects: %w[hosta slugs], types: { "pest" => "animals and diseases" }),
       offers: [ Offer.new(text: "What do %s do to %s?", of: "pest", beside: "plant") ],
       questions: [ QuestionForm.new(pattern: /\Awhat eats (?<name>.+?)\??\z/i, asks: "plant", answers: "pest", text: "What eats %s?") ],
-      vocabularies: [ Vocabulary.new(name: "beds", title: "Beds", item: "bed", address: "https://garden.example/beds/%s") ]
+      vocabularies: [ Vocabulary.new(name: "beds", title: "Beds", item: "bed", address: "https://garden.example/beds/%s", prefix: "beds") ]
     )
 
     MOSS = Theme.new(

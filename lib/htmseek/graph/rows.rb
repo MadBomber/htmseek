@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "part"
+
 module Htmseek
   module Graph
     # Reads what a graph is built from out of an HTM database
@@ -63,9 +65,15 @@ module Htmseek
 
       # @param db [Sequel::Database]
       # @param namespace [String] that of a collection; the robots' notes about it are in another one
+      # @param documents [Array<Integer>, nil] only these and what hangs on them, see Part; nil: all
       # @return [Hash{Symbol => Array<Hash>}] the rows of each kind
-      def read(db, namespace: HTM::Namespace.home)
-        ROWS.transform_values { |(table, scope, columns)| SCOPES.fetch(scope).call(db[table], namespace).select(*columns).all }
+      def read(db, namespace: HTM::Namespace.home, documents: nil)
+        part = Part.new(db, namespace, documents) if documents
+        ROWS.to_h do |kind, (table, scope, columns)|
+          rows = SCOPES.fetch(scope).call(db[table], namespace)
+          rows = part.limit(kind, rows) if part
+          [ kind, rows.select(*columns).all ]
+        end
       end
     end
   end

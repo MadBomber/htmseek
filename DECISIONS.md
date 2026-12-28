@@ -178,3 +178,69 @@ What had been left for Phase 5:
 - **A source's card says the plugin's own choices for changed and deleted documents**, "unless set otherwise": what the installation chose is on the Settings page, which the card links.
 - **The Sources page reads each settings section once**, not once for each source.
 - **Forgotten has no link, and the numbers of documents are not links**, until the Forgotten list (4.2) and the search's addresses (4.1) are there.
+
+## Step 4.1: the query, the result set and the search page
+
+### How long a search takes
+
+Measured on 28 December 2026 with `script/narrowing_times.rb`: 4,000 made-up documents in 42,000 pieces of about 1,000 characters (HTM cuts at 1,024), 400 terms and 3,000 names, in a database of its own on the M2 Max. Each figure is the middle of 7 runs of all that `api/results` does, with HTM's own answers forgotten in between, and no model. Other work kept the machine busy (load 9 to 18), so these are rather too high.
+
+| Query | Documents | ms | The same again, ms |
+|---|---|---|---|
+| a word that every document has | 4,000 | **1,984** | 40 |
+| a common word | 3,861 | **949** | 40 |
+| a term | 2,211 | **834** | 35 |
+| only these 100 documents | 100 | **611** | 28 |
+| years | 1,002 | 524 | 35 |
+| a name | 3,743 | 482 | 36 |
+| a word, a term and years | 523 | 473 | 40 |
+| a usual word (the same, oldest first) | 1,626 | 276 (274) | 38 (37) |
+| a room | 281 | 268 | 35 |
+| a keyword | 318 | 256 | 34 |
+| a word, a room and years | 70 | 206 | 41 |
+| like one document | 50 | 151 | 119 |
+| two words | 613 | 131 | 43 |
+| a rare word | 194 | 78 | 37 |
+| nothing | 4,000 | 41; the first time after a change 1,205 | 39 |
+
+The design wanted 600 ms at this size. **The four that take longer were accepted for this step**, as the owner's collection has 471 documents and one answer for the whole page is worth more than the difference. The causes:
+
+- **Words that most pieces have:** HTM works out the text index and the rank of each match when it is asked. With pieces of 1,900 characters the first line took 6.7 s.
+- **A filter that leaves very much:** each of the counts goes through all matches again. The names and their types take the most.
+- **A list of documents:** HTM writes two conditions for each. Its index does not know under which key a value stands, so low numbers, which are also those of pieces and sources, are slower still.
+
+**For the owner:** an HTM issue for a stored text index (a tsvector column with GIN) and one for conditions on a list of ids would remove most of it.
+
+The first empty query after a change stays at about 1 second. It is one question to HTM that counts everything, already shared by all who wait for it, so there was no cheap way to make it faster.
+
+### The query
+
+- **What an address may hold is strict on the server and lenient in the browser.** The server answers 400 to what it cannot read; the page leaves that part out and says so. A second `like` replaces the first.
+- **A page number has up to 6 digits, a document's number up to 18.** A search has at most 20 filters and 4,000 bytes.
+- **Whether a document has a date is noted in its memory** (`dated`), as HTM has a time for everything. A search by years finds only those that have one.
+- **HTM counts by the document that a memory names, so that is always one that is there** and has the memory in its current text (`Memory::Holding`). A memory gets the name when its version becomes the current one: what an import that broke off left behind is not counted. When a document is forgotten or removed, a memory that another one shares goes to that one, with its facets, date and terms, and comes back when the first is restored.
+- **Of two documents with the same text a search finds the first only.** They are one memory, which can name one document. The second is not found by its own source, year or facets, and its terms find the first. A source that has only the second shows 1 document, and its link finds none. The list of sources says how many are "found as another with the same text". The owner's collection has one such pair.
+- **Nothing that was said of a document stays on a memory that it has no more**: neither its facets, date and terms, nor what the old application wrote there, such as `affiliations`. These are of the document, not of the text. The adoption copies them into the document, so `htmseek:adopt` has to be run before something is forgotten in a collection that an earlier version took over. Only what HTM wrote stays. Terms are deleted for good, as HTM would bring them back with the memory.
+- **What earlier versions left behind is put right as far as it can be known.** They marked the link to a lost term as deleted, and HTM brings all links back with a memory. `htmseek:database` deletes those links. HTM marks links only together with their memory, at the same time, so one with another time was marked by HTMseek. A document that was removed for good left its terms in two places. On a forgotten memory they do no harm unless the same text is imported again; `htmseek:database` says how many such memories there are. On the memory of a living document with the same text they can be told from no other tag, and stay.
+- **A term that is taken away goes also when HTM's own tag step had found it**, as both are one link. HTM's note that the memory was tagged stays, so it does not look again.
+- **Older memories are brought in line by a step that can be repeated** (`Memory::Settling`), not by a migration: those of the old application become documents only after the migrations. `htmseek:database` does it for all collections, and `htmseek:adopt` for its own. When all is in line it writes nothing. With 42,000 memories it takes 0.3 s to see that. To write them takes about 10 ms each, as HTM's indexes are written too; 200 are done at a time, and HTM's lock was held for 2.1 s at most. It compares all that the core writes: the document, piece, kind, sources, and the date. It does not compare facets and terms, which are written in one change with the document. Never use the number 00060 for a migration: some test databases have it as done from this step's first version.
+- **Of what a search of everything is asked, only the first question is kept.** The others name what a visitor asks for, without end.
+
+### The answer
+
+- **Every group of counts carries `of`**, with which `api/values` gives all of its values. Groups of terms have a `label`, as the others do.
+- **Free tags are not counted** among the terms, only those of a vocabulary.
+- **Without words the newest come first**, and "Best first" is not offered.
+- **When the model does not answer, the words alone do**, and the page says so. Such an answer is not kept.
+- **What is close in meaning counts as a search that asks a model**, with the visitors' limit for those. Past it the list is left out without a word.
+- **An unknown type of name gives an empty list, an unknown facet or vocabulary a 404**, because types of names are open and the others are declared.
+
+### The page
+
+- **A plugin's search panel that cannot follow the query is a link below the column**, to its page at `#/compare`. One whose script exports `update` is drawn there.
+- **Esc with the drawer closed puts out the light in the old views**, since the label with its × is gone. It goes with them.
+- **While an answer is on its way its number says "Searching…"**, the counts are hidden and the former results fade. An answer that was overtaken is never drawn.
+- **The search does not wait for the whole collection to be read**, as the other views do. With 4,000 documents that took two minutes after a start.
+- **"Only these" in the drawer takes up to 100 documents**; with more there is no button.
+- **The web server and the jobs note their time zones in `storage`** and warn in the log when they differ.
+- **The numbers of documents under Collections and Sources lead to the search.** That of a source includes documents that still wait or failed, and both of two with the same text, so the search may find fewer.

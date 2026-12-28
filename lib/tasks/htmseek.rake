@@ -7,6 +7,7 @@ namespace :htmseek do
       server.exec("CREATE DATABASE #{server.quote_ident(config[:dbname])}")
     end
     HTM::Database.setup
+    puts Htmseek::Memory::Leftovers.told
     puts "#{config[:dbname]} is ready."
   ensure
     server&.close

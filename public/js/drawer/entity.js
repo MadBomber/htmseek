@@ -1,6 +1,6 @@
 import { count, h, mark, plural, typeName } from '../ui.js';
 import { select } from '../bus.js';
-import { articleList, entityThing, go, lightUp, list, section, typeColor, upper, years } from './parts.js';
+import { articleList, entityThing, go, onlyThese, list, section, typeColor, upper, years } from './parts.js';
 
 export function entity(it) {
   const together = it.goes_with.reduce((sum, group) => sum + group.sentences, 0), most = Math.max(1, ...it.related.map(other => other.weight));
@@ -8,7 +8,7 @@ export function entity(it) {
   return {
     kindNote: typeName(it.type), color: typeColor(it.type),
     before: [it.aliases.length > 0 && h('p.quiet', 'Also written ', it.aliases.join(', '))],
-    actions: [h('a.btn.primary', { href: `#/knowledge?entity=${it.id}` }, 'Centre in knowledge graph'), lightUp(ids, it.name), go(`#/graph?entity=${it.id}`, 'Show in graph'),
+    actions: [h('a.btn.primary', { href: `#/knowledge?entity=${it.id}` }, 'Centre in knowledge graph'), onlyThese(ids), go(`#/graph?entity=${it.id}`, 'Show in graph'),
       go(`#/ask?q=${encodeURIComponent(`What is known about ${it.name}?`)}`, 'Ask about it')],
     parts: [
       section('Articles over the years', null, years(it.years)),
