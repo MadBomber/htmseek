@@ -2,8 +2,9 @@
 <% content_for :here, "sources" %>
 <header><h1>Change <%= @source.initial_value(:name) %></h1></header>
 <%= render "form", source: @source %>
+<% goes = what_goes_with(@source) %>
 <section class="panel form remove">
   <h2>Remove this source</h2>
-  <p class="quiet">Its documents stay in the collection. Those that still wait, and that no other source has, are given up.</p>
-  <%= button_to "Remove the source", [ collection, @source ], method: :delete, class: "btn", form: { data: { turbo_confirm: "Remove “#{@source.initial_value(:name)}”? Its documents stay in the collection." } } %>
+  <p class="quiet"><%= goes %> Those that still wait, and that no other source has, are given up.</p>
+  <%= button_to "Remove the source", [ collection, @source ], method: :delete, class: "btn", form: { data: { turbo_confirm: "Remove “#{@source.initial_value(:name)}”? #{goes}" } } %>
 </section>

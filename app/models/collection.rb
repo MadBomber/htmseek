@@ -34,6 +34,15 @@ class Collection < HtmseekRecord
   # @return [Integer] the new revision
   def changed! = self[:revision] = this.returning(:revision).update(revision: Sequel[:revision] + 1).first[:revision]
 
+  # What a job has to say about it, for the page of its sources
+  #
+  # @param about [String] such as "MeSH headings"; the last word about it stays
+  # @param said [String]
+  def note(about, said)
+    this.update(notes: Sequel.lit("notes || ?::jsonb", JSON.generate(about => said)))
+    refresh
+  end
+
   # @return [Array<String>] the kinds of its sources
   def kinds = sources_dataset.distinct.order(:kind).select_map(:kind)
 

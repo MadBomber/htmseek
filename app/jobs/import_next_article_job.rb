@@ -33,7 +33,7 @@ class ImportNextArticleJob < ApplicationJob
     # @param problem [ImportProblem]
     def settle(document, problem)
       logger.error "Import of #{document.kind} #{document.key}: #{problem.summary}"
-      document.not_imported(problem, tries: TRIES)
+      document.not_imported(problem, tries: TRIES) if document.exists? # its source may have been removed meanwhile
       problem.hold_queue
     end
 end

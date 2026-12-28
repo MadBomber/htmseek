@@ -49,6 +49,15 @@ class CheckAndImportJobsTest < ActiveSupport::TestCase
     assert_no_enqueued_jobs only: ImportNextArticleJob
   end
 
+  test "a document whose source was removed during the import is no trouble" do
+    document = make_document(1)
+    DocumentImport.stub(:check_models!, nil) do
+      DocumentImport.stub(:new, ->(_) { Object.new.tap { |one| one.define_singleton_method(:call) { document.this.delete; raise Sequel::NoExistingObject, "gone" } } }) { ImportNextArticleJob.perform_now }
+    end
+
+    assert_enqueued_with(job: TagWithMeshJob)
+  end
+
   test "nothing to import asks no model" do
     DocumentImport.stub(:check_models!, -> { flunk "the models were asked" }) { ImportNextArticleJob.perform_now }
 

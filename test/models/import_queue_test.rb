@@ -58,11 +58,10 @@ class ImportQueueTest < ActiveSupport::TestCase
     refute ImportQueue.new(trouble: "old").held?
   end
 
-  test "clear ends the hold and leaves the MeSH note" do
-    ImportQueue.current.update!(mesh_note: "all there")
+  test "clear ends the hold" do
     ImportQueue.hold("gone")
     ImportQueue.clear
 
-    assert_equal [ nil, nil, "all there" ], ImportQueue.current.then { [ it.trouble, it.retry_at, it.mesh_note ] }
+    assert_equal [ nil, nil ], ImportQueue.current.then { [ it.trouble, it.retry_at ] }
   end
 end

@@ -6,14 +6,13 @@ class TagWithMeshJob < CollectionJob
   # @param _collection_id [Integer]
   def perform(_collection_id)
     HTM::Jobs::Runner.connect!
-    said = tag
-    note(mesh_checked_at: Time.current, mesh_note: said)
+    note(tag)
   rescue *PubmedMesh::ERRORS => e
-    note(mesh_note: "PubMed could not be asked for the headings: #{ErrorReport.new(e).first_line}".truncate(250))
+    note("PubMed could not be asked for the headings: #{ErrorReport.new(e).first_line}".truncate(250))
   end
 
   private
-    def note(**facts) = ImportQueue.current.update!(**facts)
+    def note(said) = collection.note("MeSH headings", said)
 
     # @return [String] what was done
     def tag

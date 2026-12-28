@@ -48,6 +48,52 @@ class ReadingTest < ActiveSupport::TestCase
     assert_equal "Fetched", source.documents.first.title
   end
 
+  # A reader that has one answer for each key
+  def reader(**answers)
+    Object.new.tap { |one| one.define_singleton_method(:fetch) { |entry| answers.fetch(entry.key.to_sym).then { it.is_a?(Exception) ? raise(it) : it } } }
+  end
+
+  def fetch_all(source, **answers)
+    source.add_reading({}).take(Htmseek::Listing.new(entries: answers.keys.map { Htmseek::Entry.new(key: it.to_s) }, complete: true), reader: reader(**answers))
+  end
+
+  test "what is wrong with one document is a matter of that one, and it is tried again the next time" do
+    source  = make_source
+    good    = Htmseek::Document.new(title: "Good", text: "Text.")
+    reading = fetch_all(source, a: ArgumentError.new("odd\nand long"), b: good, c: good.with(title: " "), d: good.with(text: "nul \0"))
+
+    assert_equal %w[b], source.documents_dataset.select_map(:key)
+    assert_equal [ "finished", 4, 1, 3, 0 ], [ reading.state, reading.found, reading.added, reading.failed, reading.present ]
+    assert_match(/\Aa: odd\z/, reading.error)
+    assert_equal [ 3, 0, 1 ], fetch_all(source, a: good, b: good, c: good, d: good).then { [ it.added, it.failed, it.present ] }
+  end
+
+  test "a document that is gone by then is not one that was found" do
+    reading = fetch_all(make_source, a: Htmseek::Gone.new("gone"), b: Htmseek::Document.new(title: "Good", text: "Text."))
+
+    assert_equal [ 1, 1, 0, nil ], [ reading.found, reading.added, reading.failed, reading.error ]
+  end
+
+  test "when the source is away the reading ends there" do
+    assert_raises(Htmseek::Unavailable) { fetch_all(make_source, a: Htmseek::Unavailable.new("away")) }
+  end
+
+  test "documents with another stamp are counted" do
+    source = make_source
+    take(source, 1, 2)
+    entries = %w[1 2].map { |key| Htmseek::Entry.new(key:, stamp: key) }
+
+    assert_equal 1, source.add_reading({}).take(Htmseek::Listing.new(entries:, complete: true)).changed
+  end
+
+  test "release_lost fails the readings whose job never came, not those that may still begin" do
+    lost, fresh = make_source.then { [ it.add_reading(created_at: 2.hours.ago), it.add_reading({}) ] }
+    Reading.release_lost
+
+    assert_equal [ "failed", "The job that should read it never came" ], lost.refresh.then { [ it.state, it.error ] }
+    assert_predicate fresh.refresh, :queued?
+  end
+
   test "release_interrupted fails the readings that were running, not the queued ones" do
     running, queued = make_source.then { [ it.add_reading(state: "running"), it.add_reading({}) ] }
     Reading.release_interrupted

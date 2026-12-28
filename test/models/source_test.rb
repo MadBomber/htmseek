@@ -52,6 +52,46 @@ class SourceTest < ActiveSupport::TestCase
     assert_equal [ done.id, shared.id ], @collection.documents_dataset.order(:id).select_map(:id)
   end
 
+  test "a document that is in the memory already stays when it waits again for a new text" do
+    source   = make_source
+    document = remember_document(1, source:)
+    document.put_back
+    source.remove
+
+    assert_equal [ document.id ], @collection.documents_dataset.select_map(:id)
+  end
+
+  test "documents whose keys are the source's own go with it, and so do their memories, but for what others have" do
+    shelves = %w[main attic].map { |where| Source.create(collection_id: make_shelves.id, kind: "shelf", name: where, where:, every_hours: 24) }
+    ferns, twin, moss = [ [ 0, "ferns", "Shade." ], [ 1, "ferns", "Shade." ], [ 0, "moss", "Damp." ] ].map { |at, key, text| shelve(shelves[at], key, text) }
+    assert_equal ferns.node_id, twin.node_id
+    assert_equal 2, shelves.first.own_documents.count
+    shelves.first.remove
+
+    assert_equal [ twin.id ], @collection.documents_dataset.select_map(:id)
+    assert_equal [ twin.node_id ], HTM.db[:nodes].where(namespace: @collection.namespace, deleted_at: nil).select_map(:id)
+    assert_empty Document.where(id: [ ferns.id, moss.id ]).all
+  end
+
+  test "when the queue does not take the job, the reading is over and the source can be read again" do
+    source = make_source
+    [ ->(*) { raise ActiveRecord::StatementInvalid, "database is locked" }, false ].each do |answer|
+      reading = CheckFeedJob.stub(:perform_later, answer) { source.check }
+      assert_predicate reading.refresh, :failed?
+      assert_match(/\AIt could not be begun: /, reading.error)
+    end
+    assert_predicate source.check, :queued?
+  end
+
+  def make_shelves = @collection ||= make_collection
+
+  # A document in the memory, as a reading of the shelf leaves it
+  def shelve(source, key, text)
+    document = Document.receive(source, key, Htmseek::Document.new(title: "Plants", text:))
+    without_models { Htmseek::Memory::Store.new(@collection).store(document, document.versions.last) }
+    document.imported!
+  end
+
   test "no job is asked for by a check that is not stored in the end" do
     source = make_source
     Collections.stub(:taking_back, false) { HTM.db.transaction(savepoint: true, rollback: :always) { source.check } }

@@ -36,5 +36,7 @@ namespace :htmseek do
       #{report}
       Pages of the crew that were moved: #{moved}.
     DONE
+  rescue Htmseek::Pubmed::Adoption::Refused => e
+    abort e.message
   end
 end

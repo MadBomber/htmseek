@@ -22,6 +22,12 @@ module SourcesHelper
     tag.time(time.future? ? "in #{words}" : "#{words} ago", datetime: time.iso8601, title: l(time, format: :long))
   end
 
+  # @return [String] what becomes of the documents when the source is removed
+  def what_goes_with(source)
+    own = source.own_documents.count
+    own.zero? ? "Its documents stay in the collection." : "Its #{pluralize(own, "document")} will be removed with it, from the memory too."
+  end
+
   # When a source is read again, or why it is not
   def next_reading(source)
     case at = source.next_reading
@@ -44,9 +50,15 @@ module SourcesHelper
 
   # What a reading that is finished found
   def reading_counts(reading)
-    found, added, present, left_over = %i[found added present left_over].map { reading.public_send(it) }
-    new   = added.zero? ? "nothing new" : "#{added} new"
-    later = ", #{left_over} left for the next time" if left_over.positive?
-    "#{pluralize(found, "document")}: #{new}, #{present} already here#{later}"
+    found, added, present = %i[found added present].map { reading.public_send(it) }
+    new = added.zero? ? "nothing new" : "#{added} new"
+    [ "#{pluralize(found, "document")}: #{new}", "#{present} already here", *reading_leftovers(reading) ].join(", ")
+  end
+
+  # @return [Array<String>] what is only worth a word when there is any
+  def reading_leftovers(reading)
+    changed, left_over, failed = %i[changed left_over failed].map { reading.public_send(it) }
+    [ *("#{changed} of them changed" if changed.positive?), *("#{left_over} left for the next time" if left_over.positive?),
+      *("#{failed} could not be read (#{reading.error})" if failed.positive?) ]
   end
 end

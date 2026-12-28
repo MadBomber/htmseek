@@ -8,29 +8,37 @@ class Reading < HtmseekRecord
     def going_on = where(state: %w[queued running])
   end
 
-  # After a restart: nobody reads these any more
-  def self.release_interrupted = running.all.each { it.fail_with("Interrupted by a restart") }
+  LOST = 1.hour # after which the job of a reading does not come any more
+
+  class << self
+    # After a restart: nobody reads these any more
+    def release_interrupted = running.all.each { it.fail_with("Interrupted by a restart") }
+
+    # Those whose job never came: it could not be stored, or somebody deleted it.
+    # Until they are over, their source is not read.
+    def release_lost(now = Time.current) = queued.where { created_at < now - LOST }.all.each { it.fail_with("The job that should read it never came") }
+  end
 
   def open? = queued? || running?
 
   # @return [Integer] documents it listed that the collection had already
-  def present = found - added - left_over
+  def present = found - added - left_over - failed
 
   # Takes note of what the source lists. A document that is known already, from
   # this source or another, is not imported again; of the rest, as many as the
-  # source allows begin to wait.
+  # source allows begin to wait. That others have changed is only counted, until
+  # step 2.3 reads them again.
   #
   # @param listing [Htmseek::Listing]
   # @param reader [Htmseek::Source] fetches what the listing does not bring
   # @return [self]
   def take(listing, reader: source.reader)
-    plan  = Htmseek::Reading::Plan.for(listing:, known: known, limit: source.limit)
-    fresh = plan.new
-    given = fresh.map { it.document || reader.fetch(it) } # before the transaction: it may take a while
+    plan     = Htmseek::Reading::Plan.for(listing:, known: known, limit: source.limit)
+    arrivals = Arrivals.new(plan.new).fetch(reader)
     db.transaction do
-      fresh.zip(given).each { |entry, document| Document.receive(source, entry.key, document) }
+      added = arrivals.store(source)
       note(plan)
-      finish(found: listing.entries.size, added: fresh.size, left_over: plan.left_over.size)
+      finish(arrivals, found: listing.entries.size - arrivals.gone, added:, changed: plan.changed.size, left_over: plan.left_over.size)
     end
     self
   end
@@ -67,9 +75,12 @@ class Reading < HtmseekRecord
       Listing.note(source_id, ids.to_h { |key, id| [ id, changed.include?(key) ? before[id] : stamps[key] ] })
     end
 
-    def finish(**counts)
-      now = Time.current
-      update(**counts, state: "finished", error: nil, finished_at: now)
+    # @param arrivals [Reading::Arrivals]
+    # @param counts [Hash]
+    def finish(arrivals, **counts)
+      now      = Time.current
+      problems = arrivals.problems
+      update(**counts, failed: problems.size, state: "finished", error: problems.first&.then { self.class.short(it) }, finished_at: now)
       source.update(last_read_at: now)
     end
 end

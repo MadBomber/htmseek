@@ -38,8 +38,10 @@ class SourcesController < ApplicationController
   end
 
   def destroy
+    own = @source.own_documents.count
     @source.remove
-    redirect_to collection_sources_path(collection), notice: "#{@source.name} was removed. Its documents stay in the collection.", status: :see_other
+    redirect_to collection_sources_path(collection), status: :see_other,
+                notice: "#{@source.name} was removed#{own.zero? ? ". Its documents stay in the collection." : ", and its #{helpers.pluralize(own, "document")} with it."}"
   end
 
   private
