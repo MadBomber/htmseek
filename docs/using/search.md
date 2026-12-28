@@ -28,7 +28,7 @@ Mentions
 :   An entity that must be named. *Mentions any* asks for a type instead, such as any gene.
 
 MeSH branch
-:   Only articles filed under this part of the MeSH tree, or *prefer it* to put them first.
+:   Only when the articles are filed under the headings of a vocabulary, after which it is named. Only articles filed under this part of its tree, or *prefer it* to put them first.
 
 **More filters** has seldom-needed ones: how a memory is known, how sure it is, the date to count "last year" from, and the number of results.
 
@@ -38,9 +38,11 @@ A changed filter searches again at once.
 
 Press **Author or institution** above the search field and type a name or a place of work: `Ptomey`, `Espinosa JM`, `Crnic`, `University of Kansas`. Capital letters and accents don't matter.
 
-You get the **articles**, and the **interests**: the topics, named things and MeSH headings those articles have and others seldom do. For an institution you also see its authors. When several authors fit, choose one in the list on the left.
+You get the **articles**, and the **interests**: the topics, named things and headings those articles have and others seldom do. For an institution you also see its authors. When several authors fit, choose one in the list on the left.
 
 An author's name in the drawer of an article is a link to the same page.
+
+This search comes from the plugin for authors, and is there for every source that says who wrote a document.
 
 Good to know:
 
@@ -50,10 +52,14 @@ Good to know:
 - Interests come only from the articles in HTMseek, not from all that someone has written.
 - PubMed is asked for affiliations when an import ends, and every night. A few articles have none.
 
+## A long document is one result
+
+A long document is kept in several parts. It comes once, at the place of its best part, and that part is shown as the passage under the title. A search reads the latest version of a document only.
+
 ## When nothing useful comes
 
 - Few results by words: use fewer words, or read the column *By meaning*.
 - By meaning, something always comes, even if nothing fits. The number, such as *0.78 alike*, tells how close it is; compare the first result with the rest.
 - Nothing at all: a filter is too narrow.
 
-Without an account you can search 20 times in five minutes.
+Without an account you can search 20 times in five minutes, unless the [settings](../running/settings.md) say otherwise.

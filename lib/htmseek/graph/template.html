@@ -513,7 +513,7 @@ function draw() {
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, ACROSS, places.length / 4 / ACROSS, 0, gl.RGBA, gl.FLOAT, places);
   gl.bindBuffer(gl.ARRAY_BUFFER, atBuffer);
   gl.bufferSubData(gl.ARRAY_BUFFER, 0, at);
-  gl.clearColor(0.043, 0.043, 0.043, 1);
+  gl.clearColor(...rgb(colour('field')), 1);
   gl.clear(gl.COLOR_BUFFER_BIT);
   const view = [2 * scale / W, -2 * scale / H, 2 * panX / W - 1, 1 - 2 * panY / H];
 

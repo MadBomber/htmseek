@@ -16,7 +16,7 @@ Clicking a thing anywhere opens it in the drawer on the right.
 
 | Thing | What you see |
 |---|---|
-| Article | abstract with the names underlined, propositions, entities, MeSH headings, other tags, similar articles |
+| Article | abstract with the names underlined, propositions, entities, headings, other tags, similar articles, versions |
 | Entity | other spellings, articles over the years, what it is named with, propositions and articles that name it |
 | Proposition | the fact and the article it comes from |
 | Tag | its place in the tree and its articles |
@@ -28,6 +28,12 @@ The buttons under the title:
 - **Show in graph** goes to it in the graph.
 - **Centre in knowledge graph** draws the Knowledge view around an entity.
 - **Ask about it** starts a question at once.
+
+### Versions, and forgetting a document
+
+At its foot, an article has its **Versions**: when each was read, and which one is current. **Read** shows the text of a former one.
+
+Who is signed in can press **Forget this document**. It then leaves every view, the search and the answers, and a source that still lists it does not bring it back. **Undo**, in the message that follows, takes that back at once. Later, **Forgotten documents** beside the button lists what was forgotten, when and by whom, with **Restore**. The setting *offer_forget* takes the button away for everybody.
 
 The arrows at the top go back and forward through what you opened. ++esc++ closes the drawer.
 
