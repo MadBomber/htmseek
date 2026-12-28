@@ -133,6 +133,20 @@ Each says what, why, and what else was possible. The first part is about this ap
   | Second run | 65 | 64 |
 
   The two wrong ones: that too much of the precursor protein is itself "a major upstream pathway" to Alzheimer's (the abstract says that of the amyloid made from it), and that vitamin E "produced deterioration" (both groups got worse, with no difference). An answer took 92 and 90 seconds on average, while tests ran beside it. Two questions were also asked of the 40 articles that match "leukemia": all that was found, cited and counted was among the 40. Asked there about exercise, the crew says that the memory does not answer it.
+- **Measured on narrowed searches (step 4.5).** Five questions, twice, read in the same way. The numbers are statements that were shown as supported, and how many of them really were:
+
+  | Narrowed by | Articles | First run | Right | Second run | Right |
+  |---|---|---|---|---|---|
+  | words: exercise | 38 | 4 | 4 | 11 | 11 |
+  | a term: Prenatal Diagnosis | 29 | 6 | 6 | 4 | 4 |
+  | a name: Alzheimer's disease | 27 | 5 | 4 | 5 | 5 |
+  | years: 2010 to 2019 | 118 | 6 | 6 | 6 | 5 |
+  | an author: Lauren T Ptomey | 9 | 7 | 7 | 4 | 4 |
+  | Together | | 28 | 27 | 30 | 29 |
+
+  That is 56 of 58 (97 %), against 126 of 128 (98 %) for the whole collection: too few to tell the two apart. All evidence, all cited articles and all that the two charts counted were inside the search, every time. No author has 20 articles here; this one has the most.
+
+  The two wrong ones: that "two treatments have been tested", where the same answer names a third, and that a pilot study "was designed to test" prevention, when it tested whether such a trial can be done. Not counted as wrong, but weak: some statements give the better half of a result. One says that leucovorin helped by the per-protocol analysis, and not that the analysis of all patients showed nothing. One answer began with "The memory does not answer this" and then answered in part.
 - **The skeptic is now sometimes too strict**: it can remove a true opening, so that an answer starts with a bullet, and some sentences it corrects read stiffly.
 - **"The memory does not answer this" is a normal answer**, followed by what comes nearest.
 - **The question's tags are matched by name in Ruby**, because HTM asks a model for them at 5 to 7 seconds a search. Better: an option in HTM's `recall`.
