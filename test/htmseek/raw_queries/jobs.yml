@@ -1,0 +1,7 @@
+# Raw queries of step 5.1: the Jobs page, and the sweep.
+# "file table", or "file fetch": why it cannot bring what is of another collection.
+lib/htmseek/memory/restoring.rb step_failures: of the memories of one document
+lib/htmseek/memory/sweep.rb step_failures: of memories that are read within the namespace
+app/models/leftover_jobs.rb step_failures: whether a job of the queue, which all collections share, still says something; nothing of it is shown
+app/models/pipeline/counts.rb from: the levels of the documents of one collection, which Pipeline::Levels found
+app/models/job_board/tasks.rb from: when a task was run last, which is one for all collections; nothing of what it did is shown

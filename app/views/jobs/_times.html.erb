@@ -1,0 +1,6 @@
+<section class="panel" id="durations">
+  <h2>Time a step takes <small>median, for each memory or document</small></h2>
+  <% if times.empty? %><p class="quiet">No step was done in this time.</p><% end %>
+  <% slowest = times.map(&:last).max %>
+  <dl class="durations"><% times.each do |title, seconds| %><div><dt><%= title %></dt><dd class="track"><i style="width: <%= slowest.zero? ? 0 : (seconds * 100 / slowest).round(2) %>%"></i></dd><dd class="num"><%= seconds_in_words(seconds) %></dd></div><% end %></dl>
+</section>
