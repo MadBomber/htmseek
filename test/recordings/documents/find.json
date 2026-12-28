@@ -1,0 +1,63 @@
+{
+  "request": {"method":"GET","path":"/api/find?q=leuk"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "found": [
+      {"kind":"entity","id":428,"name":"leukemia","note":"disease"},
+      {"kind":"entity","id":483,"name":"leukemic blast","note":"cell type"},
+      {"kind":"entity","id":970,"name":"Leukemia, Megakaryoblastic, Acute","note":"disease"},
+      {"kind":"entity","id":127,"name":"myeloid leukemia of Down syndrome","note":"disease"},
+      {"kind":"entity","id":148,"name":"acute myeloid leukemia","note":"disease"},
+      {"kind":"entity","id":1116,"name":"transient leukemia","note":"disease"},
+      {"kind":"entity","id":820,"name":"myeloid leukemia","note":"disease"},
+      {"kind":"entity","id":480,"name":"Myeloid leukemia in children with Down syndrome","note":"disease"},
+      {"kind":"tag","id":447,"name":"acute myeloid leukemia","note":"tag, in disease"},
+      {"kind":"tag","id":1268,"name":"childhood leukemia","note":"tag, in pediatric hematologic disorders"},
+      {"kind":"tag","id":59,"name":"myeloid leukemia","note":"tag, in leukemia"},
+      {"kind":"tag","id":403,"name":"myeloid leukemia","note":"tag, in oncology"},
+      {"kind":"tag","id":449,"name":"myeloid leukemia","note":"tag, in open label trial"},
+      {"kind":"tag","id":1255,"name":"acute myeloid leukemia","note":"tag, in leukemia"},
+      {"kind":"tag","id":1288,"name":"acute myeloid leukemia","note":"tag, in leukemia"},
+      {"kind":"tag","id":1346,"name":"acute lymphoblastic leukemia","note":"tag, in hematologic system diseases"},
+      {
+        "kind": "article",
+        "id": 6757,
+        "name": "Developmental origins and clinical translation in myeloid leukemia of Down syndrome: a framework for prioritizing therapeutic vulnerabilities",
+        "note": "2026"
+      },
+      {
+        "kind": "article",
+        "id": 552,
+        "name": "CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial",
+        "note": "2025"
+      },
+      {"kind":"article","id":3488,"name":"Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study","note":"2018"},
+      {"kind":"article","id":3901,"name":"Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial","note":"2017"},
+      {
+        "kind": "article",
+        "id": 3924,
+        "name": "Improved outcomes for myeloid leukemia of Down syndrome: a report from the Children's Oncology Group AAML0431 trial",
+        "note": "2017"
+      },
+      {
+        "kind": "article",
+        "id": 4275,
+        "name": "Infectious complications in children with acute myeloid leukemia: decreased mortality in multicenter trial AML-BFM 2004",
+        "note": "2016"
+      },
+      {
+        "kind": "article",
+        "id": 4542,
+        "name": "Infection-related mortality in children with acute lymphoblastic leukemia: an analysis of infectious deaths on UKALL2003",
+        "note": "2014"
+      },
+      {
+        "kind": "article",
+        "id": 4716,
+        "name": "Normal karyotype is a poor prognostic factor in myeloid leukemia of Down syndrome: a retrospective, international study",
+        "note": "2013"
+      }
+    ]
+  }
+}

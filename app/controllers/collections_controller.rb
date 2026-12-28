@@ -62,8 +62,8 @@ class CollectionsController < ApplicationController
       render :confirm, status: :unprocessable_content, locals: { documents: @collection.documents_dataset.live.count }
     end
 
-    # @return [Collection, nil] the one visited last, else the first one
+    # @return [Collection, nil] the one visited last, else the only one. Of several nobody can say which
     def usual
-      Collection.visible(session[:collection], signed_in_user) || Collection.open_to(signed_in_user).by_name.first
+      Collection.visible(session[:collection], signed_in_user) || Collection.open_to(signed_in_user).limit(2).all.then { |first, *others| first if others.empty? }
     end
 end
