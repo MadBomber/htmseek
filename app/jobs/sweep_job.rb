@@ -7,15 +7,14 @@ class SweepJob < ApplicationJob
 
   def perform
     Document.release_interrupted(after: STALE)
-    queued = QueuedSteps.all
-    Collection.order(:id).all.each { sweep(it, queued) }
+    Collection.order(:id).all.each { sweep(it) }
   end
 
   private
     # What goes wrong with one collection stays with it
-    def sweep(collection, queued)
+    def sweep(collection)
       name  = collection.name
-      asked = Htmseek::Memory::Sweep.new(collection, queued).call
+      asked = Htmseek::Memory::Sweep.new(collection, QueuedSteps.all).call
       logger.warn "#{name}: asked again for #{asked} steps that were lost or given up" if asked.positive?
     rescue StandardError => e
       logger.error "The sweep of #{name}: #{ErrorReport.new(e).summary}"

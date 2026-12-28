@@ -2,19 +2,29 @@
 
 module Htmseek
   module Memory
-    # How often the sweep asked again for a step that no model had answered for. A text that is too long for
-    # a model looks the same as a model that is away, and would be tried every day for ever.
+    # How often the sweep asked again for a step, for one of two reasons:
+    #
+    # tries - no model had answered for it. A text that is too long for a model looks the same as a model that is away.
+    # lost  - its job was lost. One that kills its worker looks the same as one that somebody stopped.
+    #
+    # Both would be asked for every day for ever.
     module Tries
-      MOST = 3
+      MOST    = 3
+      REASONS = %i[tries lost].freeze
 
       module_function
 
-      # @param pairs [Array<Array(Integer, Symbol)>] memory and step
+      # @param pairs [Array<Array(Integer, Symbol)>] memory and step, each once
+      # @param reason [Symbol] of REASONS
       # @return [Array<Array(Integer, Symbol)>] those that may be tried once more. That is counted.
-      def another(pairs)
-        tries = Sequel[:htmseek_tries][:tries]
-        rows  = table.insert_conflict(target: %i[node_id step], update: { tries: tries + 1 }, update_where: tries < MOST).returning(:tries)
-        pairs.select { |node_id, step| rows.insert(node_id:, step: step.to_s).any? }
+      def another(pairs, reason = :tries)
+        return [] if pairs.empty?
+
+        count = Sequel[:htmseek_tries][reason]
+        first = REASONS.map { it == reason ? 1 : 0 }
+        rows  = table.insert_conflict(target: %i[node_id step], update: { reason => count + 1 }, update_where: count < MOST).returning(:node_id, :step)
+        more  = rows.insert([ :node_id, :step, *REASONS ], HTM.db.values(pairs.map { |node_id, step| [ node_id, step.to_s, *first ] }))
+        pairs & more.map { [ it[:node_id], it[:step].to_sym ] }
       end
 
       # The step was done, or a person has it done again

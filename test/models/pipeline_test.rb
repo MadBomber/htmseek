@@ -2,12 +2,14 @@ require "test_helper"
 require "support/scripted_models"
 require "support/shelves"
 require "support/first_pipeline"
+require "support/statements"
 
 # How far documents are, as it is worked out from what the steps left behind
 class PipelineTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include ScriptedModels
   include Shelves
+  include Statements
 
   setup do
     @collection = make_collection("Beds", domain: "garden")
@@ -150,15 +152,5 @@ class PipelineTest < ActiveSupport::TestCase
     assert_equal first[:by_source], report.instance_variable_get(:@pipeline).send(:counted).except(nil)
     assert_equal %w[done failed waiting], report.counts.select { |_, count| count.positive? }.keys.sort
     assert_equal 2, report.steps_by_source.size
-  end
-
-  # @return [Array<String>] what the block asks HTM's database
-  def statements_of
-    log = StringIO.new
-    HTM.db.loggers << (logger = Logger.new(log))
-    yield
-    log.string.lines
-  ensure
-    HTM.db.loggers.delete(logger)
   end
 end

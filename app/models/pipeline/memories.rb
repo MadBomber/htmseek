@@ -4,6 +4,8 @@ class Pipeline::Memories
   # What HTM does with each
   STEPS = Htmseek::Memory::Steps::ALL
   NODE  = Sequel[:nodes][:id]
+  # What a memory must have before a step can be done
+  READY = { relationships: Sequel.~(Sequel[:nodes][:embedding] => nil) }.freeze
 
   class << self
     # @param documents [Sequel::Dataset]
@@ -23,6 +25,10 @@ class Pipeline::Memories
       nodes.select(:document_id, *each_step { level(it) }).from_self.group(:document_id)
            .select(:document_id, waits, *each_step { Sequel.function(:max, it) })
     end
+
+    # @param step [Symbol] of STEPS
+    # @return [Sequel::SQL::BooleanExpression] whether the step can be done with a memory, and neither was nor failed
+    def waits(step) = Sequel.&({ level(step) => Pipeline::Step::WAITING }, READY.fetch(step, true))
 
     private
       # @yieldparam step [Symbol]

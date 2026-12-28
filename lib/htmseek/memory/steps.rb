@@ -67,17 +67,15 @@ module Htmseek
         HTM.logger.warn "HTMseek: after the step of #{node_ids}: #{e.class}: #{e.message}" # the sweep looks again
       end
 
-      # @param node_ids [Array<Integer>]
+      # @param nodes [Sequel::Dataset, Array<Integer>] of HTM::Models::Node, or their numbers
+      # @param steps [Array<Symbol>]
       # @return [Hash{Symbol => Array<Integer>}] step => the memories on which it is neither done nor failed. None for
       #   a memory that is forgotten, or merged into another.
-      def missing(node_ids)
-        nodes = HTM::Models::Node.with_ids(node_ids)
+      def missing(nodes, steps = ALL)
+        nodes = HTM::Models::Node.with_ids(nodes) if nodes.is_a?(Array)
         id    = HTM::Models::Node::ID
-        ALL.index_with { |step| (step == :relationships ? unrelated(nodes) : HTM::StepFailures.without(nodes, step)).order(id).select_map(id) }
+        steps.index_with { |step| nodes.where(::Pipeline::Memories.waits(step)).order(id).select_map(id) }
       end
-
-      # Those that have an embedding, so that relations can be found, and for which that was not done
-      def unrelated(nodes) = HTM::StepFailures.without(nodes, :relationships).exclude(embedding: nil).exclude(HTM::Models::Node::ID => Relations.found)
 
       # Asks for the steps that are missing. Not within a transaction.
       #

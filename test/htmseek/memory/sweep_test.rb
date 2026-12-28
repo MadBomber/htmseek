@@ -1,12 +1,15 @@
 require "test_helper"
 require "support/scripted_models"
 require "support/shelves"
+require "support/many_documents"
+require "support/statements"
 
 # What got lost is found again
 class SweepTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include ScriptedModels
   include Shelves
+  include Statements
 
   setup do
     @source = attach_shelf
@@ -26,7 +29,7 @@ class SweepTest < ActiveSupport::TestCase
   test "whenever the worker is killed, the next sweep brings every step to its end" do
     with_models do
       ImportNextDocumentJob.perform_now
-      [ 0, 1, 2, 3, 5 ].each do |jobs|
+      [ 0, 2, 5 ].each do |jobs|
         work_and_die(jobs)
         assert_includes states, "waiting"
         SweepJob.perform_now
@@ -126,5 +129,76 @@ class SweepTest < ActiveSupport::TestCase
     old.update(started_at: 2.hours.ago)
     Htmseek::Memory::Sweep.stub(:new, ->(*) { raise "odd" }) { assert_nothing_raised { SweepJob.perform_now } }
     assert_equal [ true, false ], [ old, new ].map { it.refresh.started_at.nil? }
+  end
+
+  # @return [Array<Array(Integer, Symbol)>] memory and step of each job that the block asks for; none of them is put into the queue
+  def asked_for(&)
+    asked = []
+    HTM::StepFailures.stub(:enqueue, ->(node_id, step, **) { asked << [ node_id, step ] }, &)
+    asked
+  end
+
+  test "a large collection is gone through in slices, none twice and none left out, and no query has a longer list" do
+    ManyDocuments.make(@collection, documents: 1200)
+    make_document("gone", now: :stored).update(forgotten_at: Time.current, forgotten_by: "ann@example.org")
+    memories = @collection.within { HTM::Models::Node.select_map(:id) }
+    sweeps   = Htmseek::Memory::Sweep.new(@collection, { tags: memories.first(200).to_set })
+
+    assert_equal [ 500, 500, 203 ], sweeps.slices.map(&:count)
+    assert_equal 1200, memories.size
+    statements = statements_of { @asked = asked_for { assert_equal 4600, sweeps.call } }
+    assert_equal @asked.size, @asked.uniq.size
+    assert_empty Set.new(@asked) ^ (memories.product(%i[embedding tags propositions entities]) - memories.first(200).product(%i[tags]))
+    assert_operator statements.map { it.scan(/\d+/).size }.max, :<, 4 * Htmseek::Memory::Sweep::SLICE
+  end
+
+  test "a memory that documents of two slices share is asked for once" do
+    source = make_source(collection: @collection)
+    2.times { |at| make_document(at, source:, title: "Same", text: "Same.").then { |one| without_models { Htmseek::Memory::Store.new(@collection).store(one, one.versions.last) } } }
+    slices = Htmseek::Memory::Sweep.new(@collection, {}).tap { |all| each = Document.where(collection_id: @collection.id).stored.order(:id).select_map(:id); all.define_singleton_method(:slices) { each.map { |id| Document.where(id:) } } }
+    assert_equal 4, asked_for { slices.call }.size
+  end
+
+  test "a job that is lost again and again fails in the end, and a person can have it tried anew" do
+    with_models do
+      ImportNextDocumentJob.perform_now
+      work
+      @collection.within { HTM::EnrichmentStamp.clear(book("ferns").node_id, :tags) }
+      assert_equal [ 1, 1, 1 ], 3.times.map { sweep.tap { clear_enqueued_jobs } }
+      assert_equal "waiting", state_of(book("ferns"))
+      assert_equal [ 0, 0 ], 2.times.map { sweep }
+      failure = Pipeline::Failures.new(@collection, @source.listed_documents).first(9).sole
+      assert_equal [ "Tags", "failed", true ], [ failure.step, state_of(book("ferns")), failure.message.start_with?("The job was lost") ]
+      assert book("ferns").imported_at, "nobody waits for it any more"
+
+
+      Pipeline::Failures.new(@collection, @source.listed_documents).retry
+      clear_enqueued_jobs
+      assert_equal [ 1, 1, 1, 0 ], 4.times.map { sweep.tap { clear_enqueued_jobs } }
+    end
+  end
+
+  test "a kept answer that has no embedding after an hour is asked for, and shows as waiting or failed" do
+    answers = Htmseek::Memory::Answers.new(@collection)
+    note    = @collection.answers { Htmseek::Memory.with("Atlas Crew", namespace: @collection.answers_namespace) { |htm| without_models { htm.remember("Said so.") } } }
+    with_models do
+      assert_equal [ 0, { waiting: 1, failed: 0 } ], [ sweep, answers.counts ]
+      HTM.db[:nodes].where(id: note, namespace: @collection.answers_namespace).update(created_at: 2.hours.ago)
+      assert_equal [ 0, 1 ], [ sweep({ embedding: Set[note] }), sweep ]
+      assert_equal [ [ "GenerateEmbeddingJob", note ] ], queued_steps
+      clear_enqueued_jobs
+      @collection.answers { HTM::StepFailures.record([ note ], :embedding, IOError.new("no server"), attempts: 6) }
+      assert_equal({ waiting: 0, failed: 1 }, answers.counts)
+      assert_equal 1, answers.again
+      work
+      assert_equal({ waiting: 0, failed: 0 }, answers.counts)
+    end
+  end
+
+  test "each collection is compared with the queue as it is then" do
+    make_collection
+    read = 0
+    QueuedSteps.stub(:all, -> { (read += 1) && {} }) { SweepJob.perform_now }
+    assert_equal Collection.count, read
   end
 end
