@@ -256,7 +256,9 @@ The first empty query after a change stays at about 1 second. It is one question
 - **A source says why its search finds fewer than it has**: waiting, failed, or the same text as another. Only when the source is the whole search, as with words nobody can say.
 - **A search by meaning that was cut short says that there may be more**, no longer that the first 1,000 are listed.
 - **The first terms of a vocabulary come with the most documents first**, also when it has no prefix of its own. They came in the order of its table, so the column could leave out the largest.
-- **Documents without a date come last** in a list by date, whether the order was asked for or not. HTM takes them for as new as their import, and lists 1,000 at most. Of more documents than that, some of which have no date, the page does not call the list "Newest first" and says that there are too many to sort; "The newest" on the start page are then asked for with a span of years, which only dated documents are in.
+- **Documents without a date come last** in a list by date, whether the order was asked for or not. HTM takes them for as new as their import, and lists 1,000 at most. Of more documents than that, some of which have no date, the page does not call the list "Newest first" and says that there are too many to sort; "The newest" on the start page are then asked for with a span of years, which only dated documents are in. When no document has a date, the panel lists the last ones that arrived and says so.
+- **A tag that only a forgotten document has is not there**, nor below or beside another tag. HTM keeps it for the day the document is restored.
+- **"Show in graph" of a document leads to that document**, open, and that of a topic to its first 100, which the button says.
 
 ## Step 6.2, step 0
 

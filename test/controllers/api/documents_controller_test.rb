@@ -175,6 +175,16 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ 200, 200 ], Array.new(2) { get at("/api/articles/#{@fern.id}", @collection) }
   end
 
+  test "a visitor learns no term that only a forgotten document has" do
+    @collection.within { HTM::Models::NodeTag.link_names(node_id: @fern.node_id, names: %w[secret:garden]) }
+    id = HTM.db[:tags].where(namespace: @collection.namespace, name: "secret:garden").get(:id)
+    assert_equal 200, get(at("/api/tags/#{id}", @collection))
+
+    Htmseek::Memory::Store.new(@collection).forget(@fern, by: "me@example.org")
+    assert_equal 404, get(at("/api/tags/#{id}", @collection))
+    assert_not_includes response.body, "garden"
+  end
+
   test "where forgetting is not offered, what was forgotten can still be restored" do
     sign_in
     tell "#{@fern.id}/forget"
