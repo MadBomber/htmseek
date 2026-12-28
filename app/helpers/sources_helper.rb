@@ -22,6 +22,15 @@ module SourcesHelper
     tag.time(time.future? ? "in #{words}" : "#{words} ago", datetime: time.iso8601, title: l(time, format: :long))
   end
 
+  # When a source is read again, or why it is not
+  def next_reading(source)
+    case at = source.next_reading
+    when :no_plugin then tag.span("plugin not installed", class: "bad")
+    when :paused    then "paused"
+    else ago(at)
+    end
+  end
+
   # What one reading of a source came to
   def reading_result(reading)
     state, error = reading.values.values_at(:state, :error)

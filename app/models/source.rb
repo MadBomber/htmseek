@@ -18,11 +18,13 @@ class Source < HtmseekRecord
     def due(now = Time.current) = active.where { next_read_at <= now }
   end
 
-  # Starts reading it, unless that is going on already
+  # Starts reading it, unless that is going on already or its plugin is gone
   #
   # @param trigger [String] "schedule" or "manual"
-  # @return [Reading]
+  # @return [Reading, nil]
   def check(trigger: "schedule")
+    return unless installed?
+
     db.transaction do
       lock!
       readings_dataset.going_on.first || begin_reading(trigger)
@@ -44,6 +46,13 @@ class Source < HtmseekRecord
       Document.waiting.where(id: listings_dataset.select(:document_id)).exclude(id: others).delete
       destroy
     end
+  end
+
+  # @return [Time, Symbol] :paused or :no_plugin when it is not read again
+  def next_reading
+    return :no_plugin unless installed?
+
+    paused ? :paused : next_read_at
   end
 
   def paused?       = paused

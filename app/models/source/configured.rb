@@ -3,6 +3,9 @@ module Source::Configured
   # @return [Class] of the plugin; nil when it is not installed
   def plugin = Htmseek.registry.source(kind)
 
+  # @return [Boolean] whether it can be read; without its plugin it is only shown
+  def installed? = !plugin.nil?
+
   # @return [Htmseek::Attached]
   def attached = Htmseek::Attached.new(id:, name:, where:, settings:, last_read_at:)
 
@@ -13,7 +16,7 @@ module Source::Configured
   def settings = Htmseek::Settings.section(kind, source: self).merge(overrides.to_h)
 
   # @return [Integer, nil] how many new documents one reading takes; nil: all
-  def limit = plugin.about.limit(settings)
+  def limit = plugin&.about&.limit(settings)
 
   # @param number [Integer, String] for this source only
   def limit=(number)

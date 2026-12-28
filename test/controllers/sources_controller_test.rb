@@ -83,4 +83,22 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
     end
     assert_not other.refresh.paused?
   end
+
+  test "a source whose plugin is gone is shown and can be removed, but is never read" do
+    source = make_source
+    HTM.db[:htmseek_sources].where(id: source.id).update(kind: "gone", next_read_at: 1.hour.ago)
+    [ collection_sources_path(@collection), collection_source_path(@collection, source), edit_collection_source_path(@collection, source) ].each do |path|
+      get path
+      assert_response :success
+    end
+    get collection_sources_path(@collection)
+    assert_select ".bad", "plugin not installed"
+    assert_no_enqueued_jobs(only: CheckFeedJob) do
+      TickJob.perform_now
+      post collection_source_readings_path(@collection, source)
+    end
+    assert_empty source.readings_dataset.all
+    delete collection_source_path(@collection, source)
+    assert_empty @collection.sources_dataset.all
+  end
 end

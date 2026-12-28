@@ -5,7 +5,7 @@
   <header>
     <div>
       <h1><%= @source.name %></h1>
-      <p>Read <%= @source.interval_name %><% if @source.limit %>, at most <%= pluralize(@source.limit, "new document") %> each time<% end %>. <%= @source.paused? ? "Paused." : safe_join([ "Next: ", ago(@source.next_read_at), "." ]) %></p>
+      <p>Read <%= @source.interval_name %><% if @source.limit %>, at most <%= pluralize(@source.limit, "new document") %> each time<% end %>. Next: <%= next_reading(@source) %>.</p>
     </div>
     <%= render "actions", source: @source %>
     <%= link_to "Change", edit_collection_source_path(collection, @source), class: "btn" %>

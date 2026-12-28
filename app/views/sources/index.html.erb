@@ -31,7 +31,7 @@
             <div><dt>Waiting</dt><dd class="num"><%= @counts[[ source.id, "waiting" ]].to_i %></dd></div>
             <div><dt>Failed</dt><dd class="num <%= "bad" if @counts[[ source.id, "failed" ]] %>"><%= @counts[[ source.id, "failed" ]].to_i %></dd></div>
             <div><dt>Read</dt><dd><%= source.interval_name %></dd></div>
-            <div><dt>Next</dt><dd><%= source.paused? ? "paused" : ago(source.next_read_at) %></dd></div>
+            <div><dt>Next</dt><dd><%= next_reading(source) %></dd></div>
           </dl>
           <% if (reading = source.last_reading) %>
             <p class="last <%= "bad" if reading.failed? %>"><%= ago(reading.finished_at || reading.created_at) %>: <%= reading_result(reading) %></p>
