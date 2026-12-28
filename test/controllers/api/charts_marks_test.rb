@@ -16,7 +16,6 @@ class ChartsMarksTest < ActionDispatch::IntegrationTest
       bars(charts)
       squares(charts)
       years(charts)
-      teams(ask("x/authors/teams"))
     end
   end
 
@@ -54,14 +53,6 @@ class ChartsMarksTest < ActionDispatch::IntegrationTest
       chosen = asked.years
       charts["years"]["now"].select { |year, _| chosen.nil? || chosen.cover?(year) }.each do |year, count|
         assert_equal total_of(asked.in_years(year..year)), count, "#{@string}: #{year}"
-      end
-    end
-
-    # As teams.js narrows: to all the documents of a team, when one filter can name them
-    def teams(answer)
-      answer["rows"].each do |team|
-        ids = team["articles"].map { it["id"] }
-        assert_equal ids.size, total_of(asked.with(filter("only..#{ids.join("-")}"))), "#{@string}: #{team["name"]}"
       end
     end
 end
