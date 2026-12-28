@@ -48,7 +48,8 @@ module Htmseek
       # @return [Hash]
       def read(collection)
         spaces = [ collection.namespace, collection.answers_namespace ]
-        HTM.with_namespace(spaces.first) { build({ **Numbers.new(spaces:, lists: Lists.of(collection.ground)).read, dated: dated(collection.ground[:domain]) }) }
+        ground = collection.ground
+        HTM.with_namespace(spaces.first) { build({ **Numbers.new(spaces:, lists: Lists.of(ground)).read, dated: dated(ground[:domain]) }) }
       end
 
       # @param domain [String]
