@@ -62,7 +62,7 @@ A changed filter searches again at once.
 
 ## By author or institution
 
-**People**, below the counts, lists who wrote the documents that match and where they work, each with the number of documents there are after choosing it. A click narrows the search to that person or institution, and another click takes it away. It is a filter like any other: it stands above the results, in the address, and Back undoes it.
+**People**, below the counts, lists who wrote the documents that match and where they work, each with the number of documents there are after choosing it. A click narrows the search to that person or institution, and another click takes it away. It is a filter like any other: it stands above the results, in the address, and Back undoes it. With an author chosen, **See them in the graph** opens the graph of that search.
 
 To look for somebody, type a name or a place of work in the field and press **Find**: `Ptomey`, `Espinosa JM`, `Crnic`, `University of Kansas`. Capital letters and accents don't matter. For words of a place of work there is a line **With “…”**, which takes every affiliation that has them all.
 
