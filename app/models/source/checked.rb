@@ -29,8 +29,6 @@ module Source::Checked
     end
 
     def validate_overrides
-      overrides.to_h.each { |key, value| Htmseek::Settings.setting(kind, key).cast(value) }
-    rescue Htmseek::Settings::Invalid => e
-      errors.add(:base, e.message.humanize)
+      Htmseek::Settings::Overrides.problems(Htmseek::Settings.find(kind), overrides.to_h).each { errors.add(:base, it.humanize) }
     end
 end

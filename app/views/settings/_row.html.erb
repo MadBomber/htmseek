@@ -1,0 +1,22 @@
+<% definition = row.definition %>
+<div class="setrow" id="setting-<%= row.key %>">
+  <div>
+    <label class="mono" for="settings_<%= row.key %>"><%= row.key %></label>
+    <span class="quiet small"><%= definition.type %></span>
+    <% if definition.restart %><span class="badge">needs a restart</span><% end %>
+  </div>
+  <div><%= setting_control("settings[#{row.key}]", definition, row.value, id: "settings_#{row.key}", "aria-describedby": "help-#{row.key}") %></div>
+  <div class="quiet" id="help-<%= row.key %>">
+    <%= definition.help %>
+    <% if row.problem %><p class="bad problem"><%= row.problem %></p><% end %>
+  </div>
+  <div class="state">
+    <span class="quiet small">default: <%= Htmseek::Settings::Field.words(definition.default) %></span>
+    <% if row.saved %>
+      <span class="small">changed <%= ago(row.saved.at) %> by <%= row.saved.by %></span>
+      <%= submit_tag "reset", name: nil, form: "reset-#{row.key}", class: "btn bare", "aria-label": "Reset #{row.key}" %>
+    <% elsif row.origin == :environment %>
+      <span class="small">set by <%= definition.env %> in the environment</span>
+    <% end %>
+  </div>
+</div>

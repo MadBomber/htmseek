@@ -10,8 +10,9 @@ Looking around needs no account. An account is for people who look after HTMseek
 | Earlier answers | your own and those that were kept | all |
 | Keep or remove answers | no | yes |
 | Memory, Sources, private collections | no | yes |
+| Settings | no | administrators only |
 
-All accounts may do the same; there are no roles.
+An account is an administrator unless it is made with `ADMIN=no`. Only that sets the two apart.
 
 ## Signing in
 
@@ -26,6 +27,8 @@ bin/rails htmseek:account EMAIL=you@example.org
 ```
 
 It asks for a password of at least ten characters.
+
+**An account that may not change the settings** gets `ADMIN=no` after its email. `ADMIN=yes` gives the right back; without `ADMIN` an account keeps what it has.
 
 **A forgotten password** is replaced with the same command. The person is then signed out everywhere.
 

@@ -1,5 +1,22 @@
 # Settings and models
 
+## The Settings page
+
+An administrator changes these under **Settings**, while HTMseek runs. Each plugin brings a section of its own. A key shows its default, and who changed it and when; **reset** goes back.
+
+The first of these that has a value wins:
+
+1. what one source has of its own, for the keys that allow it
+2. what was saved on the page
+3. the environment variable, for the keys that name one
+4. the default of the plugin
+
+A change is read the next time it is needed. A key marked *needs a restart* counts after HTMseek and its jobs are started again. No passwords or keys are settings; they stay in the environment.
+
+### For one source (for plugin and page writers)
+
+A form of a source renders the fields with `render "settings/overrides", source: source` and permits `own_settings: {}`; `Source#own_settings=` takes them. An empty field means "as the settings say".
+
 ## Environment variables
 
 | Variable | Meaning | If not set |
