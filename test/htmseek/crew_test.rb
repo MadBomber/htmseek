@@ -370,6 +370,21 @@ class CrewTest < Minitest::Test
     assert_equal [ "partly", "Exercise cures strength [21].", "Too strong" ], shown(page).last.values_at(:verdict, :text, :why)
   end
 
+  # It said "supported", did not copy one part exactly, and wrote a remark where the correction goes
+  def test_a_remark_of_the_skeptic_never_takes_the_place_of_a_statement
+    remark  = "fixed | — (claim matches source: exercise improves strength, as the source says)"
+    skeptic = lambda do |verdict, message|
+      next APPROVES[message] unless message[/^Claim: (.*)/, 1]&.match?(/\AExercise/)
+
+      { text: "strength | 21 | \"improves strength\" | yes\nunder study | 21 | \"is under study\" | yes\nverdict | #{verdict}\n#{remark}" }
+    end
+    pages = %w[supported unsupported].map { page_of("Cytarabine treats leukemia [11].\n\n- Exercise under study improves strength [21].", skeptic.curry[it]) }
+
+    assert_equal [ "partly", "Exercise under study improves strength [21].", "Its sources do not say this: under study." ], shown(pages.first).last.values_at(:verdict, :text, :why)
+    assert_equal [ "Cytarabine treats leukemia [11]." ], shown(pages.last).map { it[:text] }
+    assert_equal [ "Exercise under study improves strength [21]." ], pages.last[:answer][:removed].map { it[:text] }
+  end
+
   def test_a_writer_who_thinks_aloud_writes_again
     said   = [ "Let me write: Cytarabine treats leukemia [11].\n\nPick 5.\n\nCytarabine treats leukemia [11].", "Cytarabine treats leukemia [11]." ]
     writer = ->(_) { { text: said.size > 1 ? said.shift : said.first } }
