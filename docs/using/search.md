@@ -4,7 +4,7 @@ Type words, or narrow all articles down without any. Both at once works too.
 
 ## Narrowing it down
 
-The column on the left counts what the articles found are about: their years, what their sources say of them, the headings they are filed under, and the names in their text. **The number beside a line is how many are left when you click it.** Click it again to take it back. **More** shows the lines that did not fit.
+The column on the left counts what the articles found are about: their years, what their sources say of them, the headings they are filed under, and the names in their text. **The number beside a line is how many are left when you click it.** Click it again to take it back. **More** shows the lines that did not fit, with a field to find one. Drag over the bars of the years to choose some. On a phone the column comes after the results; **Narrow** leads there.
 
 Above the results is everything that narrows the search, in the order you added it. The × takes one step away, **Start over** all of them. The browser's Back button undoes the last step.
 
@@ -18,9 +18,11 @@ The best come first, and without words the newest. The passage shows where your 
 
 At most 1,000 articles are listed, however many there are. The counts are of all of them.
 
+A source can have more articles than its search finds: some still wait, some could not be read, and of two with the same text one is found. A line above the results says how many.
+
 ## Close in meaning
 
-Below the results are up to ten articles that say something similar without having your words. A model on your computer looks for them, so they come a moment later. **Take them in** makes them part of the search. A setting switches this off.
+Below the results are up to ten articles that say something similar without having your words. A model on your computer looks for them, so they come a moment later. **Take them in** makes them part of the search. A setting switches this off. When the model does not answer, or a visitor has searched a lot in a short time, a line says that they are missing; the results above are complete.
 
 ## Compare what each way to search finds
 

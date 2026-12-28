@@ -3,9 +3,13 @@
   get "#{plural}/:id" => "things#show", kind:
 end
 
+# What is called something, for the palette
+get "find" => "finds#show"
+
 # What is stored of an article, and taking it out of the memory and back
 scope "documents", controller: :documents do
   get  :forgotten
+  get  :unfound # of a source
   get  ":id/history"          => "documents#history"
   get  ":id/versions/:number" => "documents#version"
   post ":id/forget"           => "documents#forget"

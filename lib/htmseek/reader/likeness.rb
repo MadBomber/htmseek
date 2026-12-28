@@ -10,11 +10,16 @@ module Htmseek
       # Added to each rank when two rankings are joined, as HTM does
       RRF = 61
 
-      # @param data [Dataset]
-      # @param facts [#neighbours] see Reader::Facts
-      def initialize(data, facts)
-        @data  = data
-        @facts = facts
+      # Of a long text the first pieces tell what it is about
+      PIECES = 10
+
+      # @param data [Dataset] with the article in it
+      # @param facts [#neighbours] see Facts
+      # @param lookup [#size, #documents_with, #documents_saying, #documents_naming, #briefs, #alike, #texts] see Lookup
+      def initialize(data, facts, lookup)
+        @data   = data
+        @facts  = facts
+        @lookup = lookup
       end
 
       # The articles most like one: HTM's own way of joining two rankings
@@ -24,9 +29,10 @@ module Htmseek
       # @return [Array<Hash>] with text: closeness from 0 to 1 and shared: entities, the rarest first
       def articles(article, limit: 6)
         close  = close_articles(article)
-        shared = shared_entities(article)
-        joined(close.keys, rarest_first(shared)).max_by(limit) { |id, score| [ score, -id ] }
-                                                .filter_map { |id, _| brief(id, close[id], shared.fetch(id, [])) }
+        naming = @lookup.documents_naming(article.entity_ids)
+        shared = shared_entities(article, naming)
+        best   = joined(close.keys, rarest_first(shared, naming)).max_by(limit) { |id, score| [ score, -id ] }.map(&:first)
+        @lookup.briefs(best).map { |id, brief| { **brief, text: close[id]&.round(3), shared: shared.fetch(id, []).first(4).map { Briefs.entity(@data.entity(it)) } } }
       end
 
       # Of the pieces of a text, the closest one counts. An article with a piece
@@ -36,39 +42,40 @@ module Htmseek
       # @return [Hash{Integer => Float}] closeness of other articles, the closest first
       def close_articles(article)
         nodes = article.node_ids
-        close = nodes.to_h { [ it, 1.0 ] }.merge(@facts.neighbours(nodes))
-        pairs = close.flat_map { |node, closeness| @data.articles_of(node).map { [ it.id, closeness ] } }
-        pairs.reject { |id, _| id == article.id }.reverse.to_h.sort_by { |id, closeness| [ -closeness, id ] }.to_h
+        close = @facts.neighbours(nodes.first(PIECES)).merge(nodes.to_h { [ it, 1.0 ] })
+        best  = Hash.new(-1.0)
+        @lookup.documents_with(close.keys).each { |node, ids| ids.each { |id| best[id] = [ best[id], close[node] ].max } }
+        best.except(article.id).sort_by { |id, closeness| [ -closeness, id ] }.to_h
       end
 
       # The propositions with the closest embeddings, from the links HTM keeps
       #
-      # @param proposition [Dataset::Proposition]
+      # @param id [Integer]
       # @return [Array<Hash>]
-      def propositions(proposition, limit: 8)
-        close = close_to(proposition.id).lazy.map { |id, weight| [ @data.proposition(id), weight ] }
-        close.select(&:first).first(limit).map do |other, weight|
-          { id: other.id, text: other.text, weight: weight.round(3), article: Briefs.article(@data.article(other.article_id)) }
-        end
+      def propositions(id, limit: 8)
+        close  = @lookup.alike(id)
+        ids    = close.keys
+        owners = @lookup.documents_saying(ids).transform_values(&:first)
+        near   = ids.select { owners.key?(it) }.first(limit)
+        texts  = @lookup.texts(near)
+        briefs = @lookup.briefs(owners.values_at(*near))
+        near.map { { id: it, text: texts[it], weight: close[it].round(3), article: briefs[owners[it]] } }
       end
 
+      # @param naming [Hash{Integer => Array<Integer>}] entity => all articles that name it
       # @return [Hash{Integer => Array<Integer>}] article => entities it shares with this one, the rarest first
-      def shared_entities(article)
-        most  = [ @data.articles.size * COMMON, 2 ].max
+      def shared_entities(article, naming)
+        most  = [ size * COMMON, 2 ].max
         found = Hash.new { |hash, key| hash[key] = [] }
-        article.entity_ids.sort_by { [ -rarity(it), it ] }.each do |id|
-          also = @data.entity(id).article_ids
-          (also - [ article.id ]).each { found[it] << id } unless also.size > most
+        naming.reject { |_, also| also.size > most }.sort_by { |id, also| [ -rarity(also), id ] }.each do |id, also|
+          (also - [ article.id ]).each { found[it] << id }
         end
         found
       end
 
       private
 
-      def brief(id, closeness, shared)
-        found = @data.article(id) or return
-        { **Briefs.article(found), text: closeness&.round(3), shared: shared.first(4).map { Briefs.entity(@data.entity(it)) } }
-      end
+      def size = @size ||= @lookup.size
 
       # @param rankings [Array<Array<Integer>>]
       # @return [Hash{Integer => Float}] score of each id
@@ -79,16 +86,10 @@ module Htmseek
 
       # @param shared [Hash{Integer => Array<Integer>}] see #shared_entities
       # @return [Array<Integer>] the articles
-      def rarest_first(shared) = shared.keys.sort_by { |id| -shared[id].sum { rarity(it) } }
+      def rarest_first(shared, naming) = shared.keys.sort_by { |id| [ -shared[id].sum { rarity(naming.fetch(it)) }, id ] }
 
-      def rarity(entity_id) = Math.log(@data.articles.size.fdiv(@data.entity(entity_id).article_ids.size))
-
-      # @return [Array<Array(Integer, Float)>] the memories with a link to this one, in either direction, the closest first
-      def close_to(id)
-        links = @data.rows[:relationships].select { it[:origin] == "embedding_similarity" && it.values_at(:source_id, :target_id).include?(id) }
-        links.map { |row| [ row.values_at(:source_id, :target_id).without(id).first || id, row[:weight] ] }
-             .sort_by { |other, weight| [ -weight, other ] }.uniq(&:first)
-      end
+      # @param also [Array<Integer>] the articles that name an entity
+      def rarity(also) = Math.log(size.fdiv(also.size))
     end
   end
 end

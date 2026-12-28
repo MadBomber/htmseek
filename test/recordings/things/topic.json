@@ -11,64 +11,50 @@
         "id": 6757,
         "name": "Developmental origins and clinical translation in myeloid leukemia of Down syndrome: a framework for prioritizing therapeutic vulnerabilities",
         "year": 2026,
-        "journal": "Blood research",
-        "topic": 0
+        "journal": "Blood research"
       },
       {
         "id": 552,
         "name": "CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial",
         "year": 2025,
-        "journal": "Blood",
-        "topic": 0
+        "journal": "Blood"
       },
       {
         "id": 3488,
         "name": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
         "year": 2018,
-        "journal": "Blood advances",
-        "topic": 0
+        "journal": "Blood advances"
       },
-      {
-        "id": 3901,
-        "name": "Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial",
-        "year": 2017,
-        "journal": "Blood",
-        "topic": 0
-      },
+      {"id":3901,"name":"Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial","year":2017,"journal":"Blood"},
       {
         "id": 3924,
         "name": "Improved outcomes for myeloid leukemia of Down syndrome: a report from the Children's Oncology Group AAML0431 trial",
         "year": 2017,
-        "journal": "Blood",
-        "topic": 0
+        "journal": "Blood"
       },
       {
         "id": 4716,
         "name": "Normal karyotype is a poor prognostic factor in myeloid leukemia of Down syndrome: a retrospective, international study",
         "year": 2013,
-        "journal": "Haematologica",
-        "topic": 0
+        "journal": "Haematologica"
       },
       {
         "id": 4906,
         "name": "Favorable survival maintained in children who have myeloid leukemia associated with Down syndrome using reduced-dose chemotherapy on Children's Oncology Group trial A2971: a report from the Children's Oncology Group",
         "year": 2012,
-        "journal": "Cancer",
-        "topic": 0
+        "journal": "Cancer"
       },
       {
         "id": 4978,
         "name": "Myelosuppression and infectious complications in children with Down syndrome and acute lymphoblastic leukemia",
         "year": 2011,
-        "journal": "Pediatric blood & cancer",
-        "topic": 0
+        "journal": "Pediatric blood & cancer"
       },
       {
         "id": 5603,
         "name": "A prospective study of the natural history of transient leukemia (TL) in neonates with Down syndrome (DS): Children's Oncology Group (COG) study POG-9481",
         "year": 2006,
-        "journal": "Blood",
-        "topic": 0
+        "journal": "Blood"
       }
     ],
     "years": [

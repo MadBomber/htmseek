@@ -17,18 +17,18 @@ import { h } from './ui.js';
 import { openPalette } from './components/palette.js';
 
 const VIEWS = {
-  overview: { name: 'Overview' },
+  start: { name: 'Start' },
   graph: { name: 'Graph' },
   knowledge: { name: 'Knowledge' },
   observatory: { name: 'Charts' },
   search: { name: 'Search' },
   compare: { name: 'Compare searches' },
-  memory: { name: 'Memory' }
+  memory: { name: 'Memory' },
+  forgotten: { name: 'Forgotten documents' }
 };
 
-// These say by themselves what they need
 // These say themselves when there is nothing, and need not wait for the whole collection to be read
-const OPEN_WHEN_EMPTY = new Set(['memory', 'search']);
+const OPEN_WHEN_EMPTY = new Set(['start', 'memory', 'search', 'forgotten']);
 
 const $ = id => document.getElementById(id);
 const stage = $('stage'), drawer = $('drawer');
@@ -54,7 +54,7 @@ async function show() {
   // Where the ways to search of plugins were
   if (view === 'search' && new URLSearchParams(query).has('in')) { location.replace(`#/compare?${query}`); return; }
   if (view === 'ask') { location.replace(moved(query)); return; } // a tab of the search now
-  const name = VIEWS[view] ? view : 'overview';
+  const name = VIEWS[view] ? view : 'start';
   leave();
   arriving = new URLSearchParams(query);
   if (covers.matches) drawer.hidden = true;
