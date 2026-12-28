@@ -331,3 +331,23 @@ The names that the plugins get in step 6.2, declared before anything acts on the
 ## What failed is kept
 
 - **What failed in a test run is added to `tmp/test_failures.log`** with the seed, the commit, the database, and the files written during the run. `test_output.txt` is that of the last run only. Nothing removes old entries.
+
+## Step 4.3: Distributions
+
+- **The counts of a chart are those of the column.** `api/charts` asks the same objects that answer `api/results` and `api/values`, so a bar and a line beside the results agree. A test compares them.
+- **A bar chart shows 12 values**, and always the chosen ones. The column shows `column_values`.
+- **The grid has the nine names that most documents have, and at most eight spans of years** of one length, within the years that are chosen. It asks HTM once for each name (its dated documents, counted by year), so a square counts exactly what narrowing to its name and years finds.
+- **The charts of an empty search are counted once per revision**, as its results are.
+- **A click on a chosen value lets it go**, as in the column. A click on a square adds its name and replaces the years, in one step. A drag over the years chooses a span.
+- **A click on a year in which these documents have nothing does nothing**, on the drawing and in the table, unless it is the chosen year, which it lets go. It could only end in no result.
+- **Nothing can be clicked while another search is counted**: the old marks are `inert` until the new ones are drawn, as a second click would undo the first. A table stays a table and keeps the focus.
+- **Where a second value widens** (a facet with one value per document), the chart says its numbers are counted as if none were chosen, and no number is called part of the total.
+- **Keyboard and screen readers use "Table"**, where what narrows is a button: the marks of a drawing cannot be reached.
+- **Gone with the lighting**: the map of meaning, topics by year and their likeness, the grid of entities by topic, the ring of entities, the icicle of headings, rise and fall, propositions by length, and recurring entities. The approved design has none of them. `lib/htmseek/observatory/**` stays, unlinked, for a later map.
+- **The chart of the journals of the PubMed plugin is gone**: `journal` is a facet that narrows, so it has a chart without it.
+- **Teams are of the documents of the query**: of more than 1,000 the first 1,000, and the chart says so. Only the date, title and authors are read, by one statement, and the teams of the last 8 searches of a collection are kept until it changes. Of a document with more than 50 authors the first 50 are paired, and the chart says so.
+- **Names are compared within small groups**: those of one surname by first initial and last given name, at most 50 of a group. Where more share them, a short name stays as written, also in the drawer of authors. Without the limit the names of 1,000 documents took seconds.
+- **A collection that grows past 50 names in a group can split a person** who was one before, and a saved filter on the author then finds fewer documents.
+- **The years of the whole collection are counted once per revision**, and a model that did not answer is not asked again in the same request.
+- **A team narrows to all of its documents (`only..`) or not at all.** One filter names at most 100 documents in 500 characters (about 83 with 5-digit numbers, 62 with 7). A larger team cannot be clicked and says why: naming its most frequent author instead gave other documents, and fewer for a person with several spellings.
+- **`#/observatory` leads to `#/search/charts`.**

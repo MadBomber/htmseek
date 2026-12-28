@@ -68,7 +68,7 @@ With `assets`, the file `public/plugins/shelf/place.js` is served as `/plugins/s
 | Slot | Where | `item` |
 |---|---|---|
 | `:drawer` | the drawer, of a document only | the document: `name` (its title), `id`, `url`, `venue`, `date`, `people` (names), `facets` |
-| `:observatory` | among the charts | `{ filters, query }` |
+| `:observatory` | among the charts of the Distributions tab | `null`: see `query`, `ask` and `narrow` below |
 | `:search_panel` | another way to search | `{ q, params, address(words, more) }` |
 | `:overview` | **nowhere any more**; the start page took the place of the overview | |
 | `:page` | **nowhere yet** | |
@@ -98,7 +98,7 @@ The second argument also has:
 | `light(ids, label)` | lights documents up in every view |
 | `theme()` | `"dark"` or `"light"`, the name of the theme shown |
 
-For a chart, `/js/observatory/extension.js` gives `asView(chart, address)`, which draws it in the frame of the core's charts. A search panel may also export `hint(q, context)`, which returns a sentence to show beside an ordinary search, or nothing.
+For a chart, `/js/observatory/extension.js` gives `asView(chart, address)`, which draws it in the frame of the core's charts, asks the address with the present query and exports `mount`, `update` and `unmount`; a click on a mark should narrow, with `narrow(filter)`. The controller behind the address includes `Narrowed` and counts what `result_set` holds. A search panel may also export `hint(q, context)`, which returns a sentence to show beside an ordinary search, or nothing.
 
 Use the colours of the theme, never your own, see [themes](domains-themes.md#themes).
 
