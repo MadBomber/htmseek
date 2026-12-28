@@ -31,7 +31,7 @@ class AccessTest < ActionDispatch::IntegrationTest
   test "HTMseek opens without a login, with Memory and Sources hidden" do
     get collection_path(fixture_collection)
     assert_response :success
-    assert_select "#rail-graph"
+    assert_select "#rail-search"
     assert_select "#rail-collections"
     assert_select "#rail-memory, #rail-sources, #rail-settings, #rail-plugins, #rail-jobs", 0
     sign_in
