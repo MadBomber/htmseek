@@ -10,6 +10,7 @@ This part is for the person who sets HTMseek up. It assumes that you are at home
 | PostgreSQL | with the extensions `vector` (pgvector) and `pg_trgm` |
 | [LM Studio](https://lmstudio.ai) | serving on port 1234, with the models below |
 | Memory | enough for a 35-billion-parameter model beside everything else |
+| [Poppler](https://poppler.freedesktop.org) | only to read PDF files of [folders](../managing/folders.md): `brew install poppler`, or `poppler-utils` |
 
 The models, as set in `config/models.yml`:
 
