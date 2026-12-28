@@ -2,6 +2,7 @@
 
 require "digest"
 require_relative "evidence"
+require_relative "footing"
 
 module Htmseek
   module Crew
@@ -13,18 +14,22 @@ module Htmseek
     # data  - Dataset of these documents, in which nothing else exists
     # query - as it stands in the address; "" for the whole collection
     # total - how many documents match; there may be more than are read
-    Reach = Data.define(:data, :query, :total) do
+    # exact - false: there are more than total, too
+    # sort  - by what the first were taken when not all are read: :best, :newest or :oldest
+    # namespace, revision - of the collection, when the question was asked
+    Reach = Data.define(:data, :query, :total, :exact, :sort, :namespace, :revision) do
       # @param set [ResultSet]
       # @return [Reach] a collection is read whole, however large it is; of what matches a query, the first ResultSet::KEPT
       def self.of(set)
-        query = set.query
+        query, collection = set.query, set.collection
         whole = query.empty?
-        new(data: whole && !set.complete? ? Dataset.for(set.collection) : set.dataset, query: (whole ? "" : query.on_page(1).to_s), total: set.total)
+        new(data: whole && !set.complete? ? Dataset.for(collection) : set.dataset, query: (whole ? "" : query.on_page(1).to_s), total: set.total,
+            exact: set.exact?, sort: set.sort, namespace: collection.namespace, revision: set.revision)
       end
 
       # @param data [Dataset]
-      # @return [Reach] all that is in it
-      def self.whole(data) = new(data:, query: "", total: data.articles.size)
+      # @return [Reach] all that is in it, for tests: the namespace is that of the collection the work is within
+      def self.whole(data) = new(data:, query: "", total: data.articles.size, exact: true, sort: :newest, namespace: nil, revision: nil)
 
       # For error messages: not all that it holds
       def inspect = "#<#{self.class} #{query.inspect}>"
@@ -49,23 +54,42 @@ module Htmseek
       # @param options of HTM#recall
       # @return [Array<Hash>] rows
       def recall(query, **)
-        Memory.with(Library::ROBOT) do |htm|
+        Memory.with(Library::ROBOT, namespace:, revision:) do |htm|
           Library.name_tags(htm, data)
           Confined.to(memories, htm.long_term_memory)
           htm.recall(query, raw: true, **)
         end
       end
 
-      # Whether something that was written before rests on nothing else. What says nothing of
-      # where it is from does not count.
+      # Whether an answer that was written before may be shown or told here: it rests on nothing
+      # else, and what it says of all that it was asked of was asked of the same. A count of some is
+      # wrong for more of them, too. What says nothing of where it is from does not hold for a part.
       #
-      # @param documents [Array<Integer>]
-      # @param memories [Array<Integer>]
-      def holds?(documents, memories)
-        whole? || (documents.any? && documents.all? { data.article(it) } && memories.all? { data.article_of(it) })
+      # @param footing [Footing]
+      # @return [Boolean]
+      def holds?(footing) = (!footing.bound || same?(footing.query)) && (whole? || within?(footing))
+
+      # What may be told here of a page that was written before
+      #
+      # @param page [Hash] see Run#page
+      # @return [Hash] it, without an answer that does not hold here, and without the planner's words
+      #   for its question where these may name something from outside
+      def told(page)
+        page = page.merge(asked: nil) unless whole? || same?(page[:query])
+        page = page.merge(answer: nil) unless holds?(Footing.of_page(page))
+        page
       end
 
+      # @param other [String, nil] another query as in the address; nil and "" are the whole collection
+      # @return [Boolean]
+      def same?(other) = query == other.to_s
+
       private
+
+      def within?(footing)
+        documents = footing.documents
+        documents.any? && documents.all? { data.article(it) } && footing.memories.all? { data.article_of(it) }
+      end
 
       # @return [Array<Integer>, nil] the memories of these documents; nil: all there are
       def memories = (data.keep(:memories) { [ *data.articles.flat_map(&:node_ids), *data.propositions.map(&:id) ].uniq.sort } unless whole?)

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "robot_lab/durable"
+require_relative "footing"
 require_relative "text"
 
 module Htmseek
@@ -8,7 +9,12 @@ module Htmseek
     # An answer that was kept, found again for a later question. The crew wrote
     # it itself, so it proves nothing: it is shown beside the page, and only
     # the memories it rests on are read again.
-    Earlier = Data.define(:id, :question, :text, :page, :memory_ids, :article_ids) do
+    #
+    # footing: see Footing
+    Earlier = Data.define(:id, :question, :text, :page, :footing) do
+      # @return [Array<Integer>] what it cites
+      def memory_ids = footing.memories
+
       # @return [Hash] for the page
       def card = { id:, question:, page:, sentence: Text.shorten(text, 300) }
     end
@@ -51,7 +57,7 @@ module Htmseek
       # @param question [String]
       # @param ignored [Array<String>] see Briefing
       # @param reach [Reach]
-      # @return [Array<Earlier>] at most two, and only those that share half of the question's words and rest on nothing out of reach
+      # @return [Array<Earlier>] at most two, and only those that share half of the question's words and hold within reach
       def recall(question, reach:, ignored: Text::NONE)
         limit = LOOKED_AT.fetch(reach.whole? ? :whole : :part)
         adapter do |durable|
@@ -66,8 +72,8 @@ module Htmseek
       private
 
       # @param entries [Array<RobotLab::Durable::Entry>]
-      # @return [Enumerator::Lazy<Earlier>] those that rest on nothing out of reach; no more are read than are used
-      def within(reach, entries) = entries.lazy.map { earlier(it) }.select { reach.holds?(it.article_ids, it.memory_ids) }
+      # @return [Enumerator::Lazy<Earlier>] those that hold there; no more are read than are used
+      def within(reach, entries) = entries.lazy.map { earlier(it) }.select { reach.holds?(it.footing) }
 
       def adapter
         Memory.with(ROBOT, namespace: @namespace) { |_htm| HTM.with_namespace(@namespace) { yield @adapter ||= connect } }
@@ -87,7 +93,7 @@ module Htmseek
       def metadata(page, sound)
         id, question, answer = page.values_at(:id, :asked, :answer)
         { "source" => "atlas_crew", "category" => "fact", "reasoning" => reasoning(answer, sound.size), "question" => question,
-          "page" => id, "article_ids" => answer[:article_ids], "memory_ids" => sound.flat_map { it[:cites] }.uniq,
+          "page" => id, **Footing.noted(page, sound),
           # Says that its tags are settled, so that a later tag run leaves it alone, too. Tags are
           # shared by all namespaces, and a model's would stay when this memory is forgotten.
           HTM::EnrichmentStamp::KEY => { HTM::EnrichmentStamp::TAGS.to_s => tags_settled } }
@@ -109,8 +115,7 @@ module Htmseek
         id, content    = entry.node_id, entry.content
         question, text = content.split("\n\n", 2)
         about          = HTM::Models::Node.with_ids([ id ]).first&.metadata.to_h
-        memory_ids, article_ids = about.values_at("memory_ids", "article_ids").map(&:to_a)
-        Earlier.new(id:, question:, text: text || content, page: about["page"], memory_ids:, article_ids:)
+        Earlier.new(id:, question:, text: text || content, page: about["page"], footing: Footing.of_memory(about))
       end
 
       def plain(text) = text.gsub(Answer::CITATION, "").gsub("**", "").squeeze(" ").gsub(/ (?=[.,;])/, "").strip

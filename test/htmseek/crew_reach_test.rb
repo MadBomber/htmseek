@@ -12,6 +12,7 @@ class CrewReachTest < ActiveSupport::TestCase
   include ScriptedModels
 
   Crew = Htmseek::Crew
+  OPENED_BY_A_CHART = "The plant in the most books here is %<leading>s [chart 1].\n\n- Slugs eat ferns [%<kept>s]."
 
   setup do
     fill_shelves
@@ -97,12 +98,12 @@ class CrewReachTest < ActiveSupport::TestCase
     memory = named(:ferns).node_id
     twin   = remember_twin(:ferns)
     data   = Htmseek::Dataset.part(@shelf, [ twin.id ], revision: @shelf.revision + 1)
-    lone   = Crew::Reach.new(data:, query: "f=only..#{twin.id}", total: 1)
+    lone   = Crew::Reach.new(data:, query: "f=only..#{twin.id}", total: 1, exact: true, sort: :newest, namespace: @shelf.namespace, revision: @shelf.revision + 1)
 
     assert_equal [ twin.id ], [ memory, @kept ].map { lone.evidence(it).article_id }.uniq
     assert_equal [ twin.id ], found(library(lone), :search_words, "ferns").map(&:article_id).uniq
-    assert lone.holds?([ twin.id ], [ memory ])
-    refute lone.holds?(ids(:ferns), [ memory ]) # written about the other one
+    assert lone.holds?(footing([ twin.id ], [ memory ]))
+    refute lone.holds?(footing(ids(:ferns), [ memory ])) # written about the other one
   end
 
   # ── kept answers ──
@@ -121,9 +122,54 @@ class CrewReachTest < ActiveSupport::TestCase
     end
   end
 
+  # The writer is told to do just this: what a chart counts first, then a finding of one document in each bullet
+  test "an answer whose opening rests on a chart is not shown or told where other documents were asked about" do
+    page = run_of("What do slugs eat in the shade?", text: OPENED_BY_A_CHART, reach: reach(""), leading: "hosta")
+    assert_equal ids(:ferns), page.dig(:answer, :article_ids) # which are all within
+    assert_match(/hosta/, Crew::Kept.sound(page[:answer]).first[:text])
+    with_models { @shelf.within { @office.keep(page) } }
+
+    assert_equal [ page[:kept] ], kept_for(reach(""), page[:question])
+    assert_empty kept_for(reach, page[:question])
+    assert_equal "Earlier question: #{page[:question]}", earlier(page[:id], reach)
+    assert_match(/hosta/, earlier(page[:id], reach("")))
+    asked = planner_of(run_of("And at night?", after: page[:id]))
+    assert_no_match(/hosta/i, asked)
+  end
+
+  test "what a chart counted holds for the same search only, and not for all either" do
+    page = run_of("What do slugs eat in the shade?", text: OPENED_BY_A_CHART, leading: "fern")
+    with_models { @shelf.within { @office.keep(page) } }
+
+    assert_equal [ page[:kept] ], kept_for(reach, page[:question])
+    assert_match(/fern/, earlier(page[:id], reach))
+    assert_empty kept_for(reach("f=only..#{ids(:ferns).first}"), page[:question])
+    assert_empty kept_for(reach(""), page[:question])
+  end
+
+  test "a kept answer from before it was noted what it was asked of holds for the whole collection only" do
+    with_models do
+      @shelf.within do
+        id    = keep("What eats ferns in the shade?", ids(:ferns), [ @kept ])
+        older = HTM.db[:nodes].where(id:).get(:metadata).to_h.except("query", "bound")
+        HTM.db[:nodes].where(id:).update(metadata: Sequel.pg_jsonb(older))
+      end
+    end
+
+    assert_empty kept_for(reach, "What eats ferns in the shade?")
+    assert_equal 1, kept_for(reach(""), "What eats ferns in the shade?").size
+  end
+
+  test "a kept question that the planner made of an answer to others is not shown" do
+    with_models { @shelf.within { keep("Do slugs that eat hostas eat ferns in the shade?", ids(:ferns), [ @kept ], question: "And ferns?") } }
+
+    assert_empty kept_for(reach, "Do slugs eat ferns in the shade?")
+    assert_equal 1, kept_for(reach(""), "Do slugs eat ferns in the shade?").size
+  end
+
   test "what says nothing of where it is from does not hold" do
-    refute reach.holds?([], [])
-    assert reach("").holds?([], [ 0 ])
+    refute reach.holds?(footing([], []))
+    assert reach("").holds?(footing([], [ 0 ]))
   end
 
   # ── a whole run ──
@@ -154,16 +200,37 @@ class CrewReachTest < ActiveSupport::TestCase
 
   test "a question that follows up is told the answer before it only when that is of these" do
     answer = ->(document, memory) { { blocks: [ { type: "p", claims: [ { text: "Slugs do [#{memory}].", verdict: "supported", cites: [ memory ] } ] } ], article_ids: [ document ], counts: { stated: 1 } } }
-    @office.pages.save({ id: "20260101-120000-aaaaaa", question: "What eats hostas?", state: "answered", answer: answer.(ids(:hostas).first, @eaten) })
+    @office.pages.save({ id: "20260101-120000-aaaaaa", question: "What eats them?", asked: "What eats hostas?", state: "answered", answer: answer.(ids(:hostas).first, @eaten) })
     @office.pages.save({ id: "20260101-120000-bbbbbb", question: "What eats ferns?", state: "answered", answer: answer.(ids(:ferns).first, @kept) })
-    earlier = ->(id, reach) { Crew::Brief.new(question: "And?", reach:, library: nil, model: nil, parent: @office.send(:parent, id, reach)).earlier }
 
-    assert_equal "Earlier question: What eats hostas?", earlier.("20260101-120000-aaaaaa", reach)
-    assert_match(/Slugs do/, earlier.("20260101-120000-aaaaaa", reach("")))
-    assert_match(/Slugs do/, earlier.("20260101-120000-bbbbbb", reach))
+    assert_equal "Earlier question: What eats them?", earlier("20260101-120000-aaaaaa", reach)
+    assert_match(/Slugs do/, earlier("20260101-120000-aaaaaa", reach("")))
+    assert_match(/Slugs do/, earlier("20260101-120000-bbbbbb", reach))
   end
 
   # ── by construction ──
+
+  test "what is tied to a memory brings nothing from outside" do
+    from, out, near = %i[ferns hostas mosses].map { named(it).node_id }
+    { out => 0.9, near => 0.8 }.each { |to, weight| HTM.db[:node_relationships].insert(source_id: from, target_id: to, origin: "embedding_similarity", weight:) }
+    walked = lambda do |reach|
+      with_models { @shelf.within { reach.recall("Slugs eat ferns.", strategy: :hybrid, limit: 50, sources: %i[vector relationships]) } }.select { it["relationship_weight"].to_f.positive? }.map { it["id"] }
+    end
+
+    # All are as close to the question, so each has to be a place where the walk may start
+    walk = HTM::LongTermMemory::RelationshipWalk.new(seed_limit: 50, min_similarity: -1, max_neighbors: 5)
+    HTM::LongTermMemory::RelationshipWalk.stub(:configured, walk) do
+      assert_includes walked.(reach("")), out
+      assert_equal [ from, near ].sort, walked.(reach).sort
+    end
+  end
+
+  test "the collection and its revision go along, whatever the thread is within" do
+    told, reach = nil, self.reach
+    Htmseek::Memory.stub(:with, ->(*, **given) { (told = given) && [] }) { reach.recall("shade", strategy: :fulltext) }
+
+    assert_equal({ namespace: @shelf.namespace, revision: @shelf.revision }, told)
+  end
 
   test "nothing else in the crew asks the memory" do
     asks = /Memory\.with|HTM\.db|Dataset\.(?:for|part|read)|Evidence\.of\(|\.recall\(|related_entities|Models::/
@@ -183,23 +250,31 @@ class CrewReachTest < ActiveSupport::TestCase
       assert_not_same all, Crew::Reach.of(set.("", true)).data
       assert_not_same all, Crew::Reach.of(set.("q=shade", false)).data
     end
-    assert_equal [ "q=shade", 6 ], Crew::Reach.of(result("q=shade&p=2")).card.values_at(:query, :total)
+    assert_equal({ query: "q=shade", total: 6, read: 6 }, Crew::Reach.of(result("q=shade&p=2")).card)
   end
 
   private
-    def run_of(question, text: "Slugs eat ferns [#{@kept}].")
+    # leading: a name that the first sentence begins with
+    def run_of(question, text: "Slugs eat ferns [#{@kept}].", reach: self.reach, after: nil, leading: nil)
+      text = format(text, leading:, kept: @kept) if leading
       Crew.model = ScriptedCrew.model(plan: { question:, searches: [ "slugs eat hostas", "shade" ], names: %w[slug hosta], chart: true }, text:,
                                       catalogue: { look_up: [ { name: "slug" }, { name: "hosta" } ], list_entities: [ { about: "shade", type: "plant" } ] }, chart: { shows: "articles_by_year", about: "" })
       with_models do
         @shelf.within do
-          on_one_connection { @office.ask(question) { reach }.tap { |run| run.follow { |_, _| nil } }.page }
+          on_one_connection { @office.ask(question, after:) { reach }.tap { |run| run.follow { |_, _| nil } }.page }
         end
       end
     end
 
-    def keep(question, article_ids, memories)
+    def footing(documents, memories) = Crew::Footing.new(documents:, memories:, query: "", bound: false)
+    def kept_for(reach, question) = with_models { @shelf.within { library(reach).kept(question).map(&:id) } }
+    def earlier(id, reach) = Crew::Brief.new(question: "And?", reach:, library: nil, model: nil, parent: reach.told(@office.pages.find(id))).earlier
+    # What the planner was told
+    def planner_of(_page) = Crew.model.asked[:planner].join("\n")
+
+    def keep(asked, article_ids, memories, question: asked)
       claims = memories.map { { text: "Slugs do.", verdict: "supported", cites: [ it ] } }
-      @office.kept.keep({ id: "p", asked: question, answer: { blocks: [ { type: "p", claims: } ], article_ids:, counts: { supported: claims.size, corrected: 0, stated: claims.size, removed: 0 } } })
+      @office.kept.keep({ id: "p", question:, asked:, answer: { blocks: [ { type: "p", claims: } ], article_ids:, counts: { supported: claims.size, corrected: 0, stated: claims.size, removed: 0 } } })
     end
 
     # Another document with the same text: it has the same memory

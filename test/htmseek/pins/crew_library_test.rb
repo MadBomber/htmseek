@@ -110,7 +110,8 @@ class CrewLibraryPinTest < Minitest::Test
     found = HTM::Models::Node.stub(:with_ids, [ node ]) { kept_with(durable).recall("knee pain", reach:) }
 
     assert_equal [ 1, 3 ], found.map(&:id)
-    assert_equal [ "knee pain", "Yes.", "p", [ 5 ] ], found.first.to_h.values_at(:question, :text, :page, :memory_ids)
+    assert_equal [ "knee pain", "Yes.", "p" ], found.first.to_h.values_at(:question, :text, :page)
+    assert_equal [ 5 ], found.first.memory_ids
     assert_equal "knee pain alone", found.last.text
     assert_equal({ id: 1, question: "knee pain", page: "p", sentence: "Yes." }, found.first.card)
   end
