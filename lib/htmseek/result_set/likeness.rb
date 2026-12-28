@@ -35,7 +35,7 @@ module Htmseek
         first = own.first(PIECES)
         return if HTM::Models::Node.where(id: first).exclude(embedding: nil).empty?
 
-        Memory::VectorIndex.trusted(first) { HTM.db.fetch(SQL, first:, own:, near: NEAR, document:, most: MOST).select_map(:id) }
+        Memory::VectorIndex.trusted(first, wanted: NEAR + own.size) { HTM.db.fetch(SQL, first:, own:, near: NEAR, document:, most: MOST).select_map(:id) }
       end
 
       # @return [Array<Integer>] the memories of its current text, in order

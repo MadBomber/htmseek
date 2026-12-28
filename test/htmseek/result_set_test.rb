@@ -264,6 +264,14 @@ class ResultSetTest < ActiveSupport::TestCase
     with_blind_index { assert_equal 11, result("f=like..#{ids(:ferns).first}").ids.size }
   end
 
+  # Its own pieces are the nearest to it, and are left out
+  test "like another one, when the index sees nothing but its own pieces" do
+    BOOKS.each_key.with_index { |key, at| mean(key, 3 => 1, 10 + at => 0.1) }
+    long = shelve_long
+    long.node_ids.each_with_index { |id, at| HTM.db[:nodes].where(id:).update(embedding: "{1:1,#{100 + at}:0.01}/2000") }
+    with_blind_index(finds: long.node_ids.size) { assert_equal BOOKS.size, result("f=like..#{long.id}").ids.size }
+  end
+
   test "what means nothing here is named, and nothing is found" do
     fill_attic
     elsewhere = Document.first(collection_id: @attic.id).id

@@ -15,6 +15,7 @@ module Htmseek
     # the memories: the page promises that nothing changes until somebody applies it.
     module InBatches
       BATCH   = 250
+      FEW     = 10     # memories in a batch without the index, see #near
       MOST    = 20_000 # memories
       SECONDS = 180    # after which no other batch is begun
 
@@ -45,7 +46,11 @@ module Htmseek
         ends = now + SECONDS
         rows = []
         begin_look(ids.size)
-        ids.first([ limit, MOST ].min).each_slice(BATCH) { |batch| now > ends ? break : rows.concat(near(batch) { super(take(batch)) }) }
+        ids.first([ limit, MOST ].min).each_slice(BATCH) do |batch|
+          break if now > ends
+
+          near(batch, ends) { |part| rows.concat(super(take(part))) }
+        end
         rows
       ensure
         @batch = nil
@@ -75,11 +80,19 @@ module Htmseek
       # the distance to every one of them and to sort those than to ask the index of
       # the vectors, and is wrong: 19 seconds for a batch instead of less than one.
       # So it is made to ask the index, unless that does not see what is there: the
-      # look would end with nothing found.
+      # look would end with nothing found. Then each memory is measured, a few in
+      # one query, so that it ends before HTM's time for a query is up and the look
+      # can stop in between.
       #
       # @param batch [Array<Integer>] memories
-      def near(batch, &)
-        Memory::VectorIndex.trusted(batch) { |sees| sees ? Memory::VectorIndex.with(enable_sort: "off", &) : yield }
+      # @param ends [Float] when no other query is begun
+      # @yieldparam part [Array<Integer>] those for one query
+      def near(batch, ends)
+        Memory::VectorIndex.trusted(batch) do |sees|
+          next Memory::VectorIndex.with(enable_sort: "off") { yield batch } if sees
+
+          batch.each_slice(FEW) { |few| now > ends ? break : yield(few) }
+        end
       end
 
       # @param batch [Array<Integer>] the memories the next query is about

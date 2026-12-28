@@ -50,6 +50,32 @@ class CaretakersInBatchesTest < Minitest::Test
     refute_kind_of InBatches, InBatches.on("tag_curator", Team.new)
   end
 
+  # Without the index each memory is compared with all, which takes long
+  def test_when_the_index_is_blind_fewer_are_compared_at_once
+    memories(5) do |ids|
+      blind { with(:FEW, 2) { assert_equal ids.sort, team.pending(50).map { it[:node_id] }.sort } }
+
+      assert_equal ids.each_slice(2).map(&:sort), team.asked
+      assert_empty team.looked.told
+    end
+  end
+
+  # The time is up within a batch: what was compared until then counts, and the next look goes on behind it
+  def test_a_blind_look_also_ends_in_time_and_leaves_its_notes
+    memories(5) do |ids|
+      clock = [ 0, 0, 0, 0, InBatches::SECONDS + 1 ]
+      team.define_singleton_method(:now) { clock.size > 1 ? clock.shift : clock.first }
+      blind { with(:FEW, 2) { assert_equal ids.first(4).sort, team.pending(50).map { it[:node_id] }.sort } }
+      team.remember(Set[])
+
+      assert_equal Looked.new(seen: 4, of: 5), team.looked
+      clock.replace([ 0 ])
+      assert_equal ids.last(1), team.pending(50).map { it[:node_id] }
+    end
+  end
+
+  def blind(&) = Htmseek::Memory::VectorIndex.stub(:sees?, false, &)
+
   def test_every_memory_is_looked_at_once_the_newest_first
     memories(5) do |ids|
       with(:BATCH, 2) { assert_equal ids.sort, team.pending(50).map { it[:node_id] }.sort }

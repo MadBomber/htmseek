@@ -29,6 +29,39 @@ class VectorIndexTest < Minitest::Test
     memories(8) { |ids| with_blind_index { refute VectorIndex.sees?(ids) } }
   end
 
+  # A few that are near each other and cut off from the rest, as the pieces of one document
+  def test_who_wants_more_than_it_finds_is_told
+    memories(30) do |ids|
+      with_blind_index(finds: 10) do
+        assert VectorIndex.sees?(ids.first(1), wanted: 5)
+        refute VectorIndex.sees?(ids.first(1), wanted: 30)
+      end
+    end
+  end
+
+  # A look has up to eighty batches
+  def test_the_log_is_told_once_in_a_while
+    said = []
+    HTM.logger.stub(:warn, ->(words) { said << words }) do
+      VectorIndex.instance_variable_set(:@told, nil)
+      [ 0, 10, VectorIndex::QUIET - 1, VectorIndex::QUIET, VectorIndex::QUIET + 5 ].each { VectorIndex.tell(now: 1000 + it) }
+    end
+
+    assert_equal 2, said.size
+    [ "VACUUM nodes", "REINDEX INDEX CONCURRENTLY idx_nodes_embedding", "small collection" ].each { assert_includes said.first, it }
+  end
+
+  def test_only_a_blind_index_is_told_of
+    memories(8) do |ids|
+      told = 0
+      VectorIndex.stub(:tell, -> { told += 1 }) do
+        assert VectorIndex.trusted(ids) { it }
+        refute with_blind_index { VectorIndex.trusted(ids) { it } }
+      end
+      assert_equal 1, told
+    end
+  end
+
   # Alone, or with one other, a memory has nothing more to be found
   def test_few_memories_are_no_sign_of_it
     memories(1) { |ids| assert VectorIndex.sees?(ids) }

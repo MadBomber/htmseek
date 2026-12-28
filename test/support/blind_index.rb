@@ -6,10 +6,12 @@ module BlindIndex
                "hnsw.ef_search" => 1, "hnsw.max_scan_tuples" => 1, "hnsw.iterative_scan" => "off" }.freeze
 
   # Within a transaction that is taken back
-  def with_blind_index
+  #
+  # @param finds [Integer] about so many memories, the nearest
+  def with_blind_index(finds: 1)
     before = SETTINGS.to_h { |name, _| [ name, HTM.db.fetch("SHOW #{name}").single_value ] }
     set    = ->(values) { values.each { |name, value| HTM.db.run("SET LOCAL #{name} = #{value}") } }
-    set.(SETTINGS)
+    set.({ **SETTINGS, "hnsw.ef_search" => finds })
     yield.tap { set.(before) }
   end
 end

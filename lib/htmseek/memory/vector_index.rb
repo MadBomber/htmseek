@@ -10,7 +10,11 @@ module Htmseek
     # little of a small collection beside large ones, as it gives up after
     # hnsw.max_scan_tuples. VACUUM mends the graph when the many are gone.
     module VectorIndex
-      NEAR = 5 # for each memory, itself included
+      NEAR  = 25  # for each memory: itself, and those of its own document that a comparison leaves out, are among them
+      QUIET = 300 # seconds in which the log is not told again
+      BLIND = "HTMseek: the index of the vectors finds less than there is, and was not used, which takes longer. " \
+              "After many memories were changed or taken back, VACUUM nodes mends it; if this stays, REINDEX INDEX CONCURRENTLY idx_nodes_embedding. " \
+              "For a small collection beside large ones it is no fault, and what was found is right."
 
       # The memories for which the index finds fewer than there are. Without a sort
       # only the index can answer.
@@ -30,18 +34,31 @@ module Htmseek
       # Asks with the index when it can be believed, and else without it, which takes longer
       #
       # @param ids [Array<Integer>] the memories whose neighbours are wanted
+      # @param wanted [Integer] how many of each, with those that are left out afterwards
       # @yieldparam sees [Boolean]
-      def trusted(ids)
-        return yield(true) if sees?(ids)
+      def trusted(ids, wanted: NEAR)
+        return yield(true) if sees?(ids, wanted:)
 
-        HTM.logger.warn "HTMseek: the index of the vectors does not find what is there, and was not used. VACUUM nodes may mend it."
+        tell
         without { yield(false) }
       end
 
       # @param ids [Array<Integer>]
+      # @param wanted [Integer]
       # @return [Boolean] whether the index finds as many as there are near each of them
-      def sees?(ids)
-        ids.empty? || with(enable_sort: "off", enable_indexscan: "on") { HTM.db.fetch(SQL, ids:, near: NEAR).single_value.zero? }
+      def sees?(ids, wanted: NEAR)
+        ids.empty? || with(enable_sort: "off", enable_indexscan: "on") { HTM.db.fetch(SQL, ids:, near: wanted).single_value.zero? }
+      end
+
+      # Warns in the log, but not for each of the many questions of one look
+      #
+      # @param now [Float] seconds
+      # @return [void]
+      def tell(now: Process.clock_gettime(Process::CLOCK_MONOTONIC))
+        return if @told && now - @told < QUIET
+
+        @told = now
+        HTM.logger.warn BLIND
       end
 
       # Nearest is then what a comparison with each memory says
