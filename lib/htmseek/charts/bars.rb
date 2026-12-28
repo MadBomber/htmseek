@@ -25,7 +25,7 @@ module Htmseek
         all    = group.more ? @counts.all_of(group.of) : group
         of     = all.of
         # HTM does not give all of them in the order of their counts, nor those of one count in the same order every time
-        values = all.values.reject { it.count.zero? }.sort_by { [ -it.count, it.text ] }
+        values = all.values.reject { it.count.zero? }.sort_by { |value| [ -value.count, value.text ] }
         shown  = values.first(@rows) | values.select(&:on)
         return if shown.empty?
 
