@@ -4,6 +4,13 @@ module Htmseek
   module Memory
     # A document as HTM is given it: cut into pieces, with what goes beside each
     class Draft
+      # Goes on the HTM instance that stores documents. Their tags come with the Annotation.
+      module StoredOnly
+        private
+
+        def enrich(*, **) = nil
+      end
+
       # @param document [::Document]
       # @param version [::Version] whose text it is
       def initialize(document, version)
@@ -11,13 +18,14 @@ module Htmseek
         @version  = version
       end
 
-      # The memory of each piece is noted at once, before the slow part, so that
-      # a second try goes on where the first one stopped. A piece whose memory was
-      # forgotten meanwhile is not done.
+      # The memory of each piece is noted at once, so that a second try goes on
+      # where the first one stopped. No step is asked for: that is for later, when the
+      # version is the current one (Steps.ask).
       #
       # @param htm [HTM]
       # @return [void]
       def put_into(htm)
+        htm.extend(StoredOnly)
         known = @version.pieces_dataset.where(node_id: HTM::Models::Node.select(:id)).select_map(:position)
         cut.each_with_index { |text, position| put(htm, text, position) unless known.include?(position) }
       end
@@ -39,12 +47,6 @@ module Htmseek
         { **Described.new.facets(row).except(*Described::UNSAID), "document_id" => @document.id, "piece" => piece, "kind" => row.kind, "source_ids" => row.source_ids }
       end
 
-      # @return [Array<String>] the tags of the document's terms, of vocabularies that HTM has
-      def tags
-        terms = @document.terms.map { it.values_at("code", "vocabulary") }
-        terms.filter_map { |code, vocabulary| HTM::TagVocabulary.heading(code, vocabulary)&.path }
-      end
-
       # @return [String] the robot that reads such documents, known by the kind of source
       def reader = "#{Htmseek.registry.source(@document.kind)&.about&.title || "Document"} Reader"
 
@@ -56,9 +58,9 @@ module Htmseek
 
       def put(htm, text, position)
         node = nil
-        htm.remember(text, metadata: metadata(position), tags:, occurred_at: @document.date&.iso8601) { |node_id| note(htm, node = node_id, position) }
+        htm.remember(text, metadata: metadata(position), occurred_at: @document.date&.iso8601) { |node_id| note(htm, node = node_id, position) }
       rescue Sequel::NoExistingObject
-        raise if there?(node) # else it was forgotten while the models read it, which is for the store to settle
+        raise if there?(node) # else it was forgotten by then, which is for the store to settle
       end
 
       def there?(node_id) = !HTM::Models::Node.where(id: node_id).empty?

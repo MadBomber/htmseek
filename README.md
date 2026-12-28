@@ -36,16 +36,21 @@ Sign in, make a collection, and add a source to it. On PubMed: search, choose "C
 
 ### Coming from version 0.4
 
-Before there were collections, feeds and articles were in SQLite. Stop the application, back up the memory and `storage/`, then:
+Version 0.4 was PubMed Atlas (`pubmed_atlas`). Its feeds and articles were in SQLite. [Moving from pubmed_atlas](docs/running/moving.md) is the full procedure, with backup, checks and the way back. Follow it; what differs, in short:
+
+- The database `pubmed_atlas_<env>` is now `htmseek_<env>`. Copy it to the new name before you run anything, or `htmseek:database` makes an empty one.
+- The crew's answers moved: `mv storage/atlas storage/htmseek`.
+- The `ATLAS_*` variables are ignored. They are now `HTMSEEK_*`.
+
+Then:
 
 ```bash
+bin/rails db:prepare         # accounts and jobs
 bin/rails htmseek:database   # brings the memory's tables up to date and adds those of the collections
 bin/rails htmseek:adopt      # feeds and articles become the collection "Down syndrome research"
 ```
 
 If you did this with an earlier version, run both commands once more, before the jobs are started: `adopt` puts right what that version left otherwise, and says what. It takes nothing over twice.
-
-`htmseek:adopt` only reads the SQLite file and can be run again: what is there already is left alone. It says how many it took over, and names the articles that share a memory or have none any more.
 
 ### MeSH headings
 
@@ -62,14 +67,20 @@ HTM_DATABASE__URL=postgresql://localhost/htmseek_development \
 1. Every minute `TickJob` looks which sources are due. `ReadSourceJob` has the plugin of the source list what is there. New documents are stored, up to the source's limit; the rest come with the next reading. Changed ones are fetched and compared.
 2. A document is known by its key, such as the PubMed number. If the collection has it already, from any source, it is only linked to this source as well.
 3. What becomes of a changed document (*keep a version* or *replace*) and of a deleted one (*keep* or *forget*) is a setting of each source. If more than half of a source's documents are missing at once, or all, nothing is taken for gone until a person says so on the Sources page. What a person forgot is never brought back by a source.
-4. `ImportNextDocumentJob` gives one document at a time to the models: embedding, tags, propositions, entities. That takes about a minute.
-5. `FindEnrichingJob` then looks what the enrichers of the plugins have still to do, and again every hour; an `EnrichJob` asks about one batch. PubMed adds headings weeks after an article appears, so it is asked again every day.
+4. `ImportNextDocumentJob` puts the documents that wait into the memory, one after the other. That takes moments, and from then on a document is found by its words.
+5. What the models do with it are jobs of their own, in the queue `htm`: embedding, tags, propositions, entities, and the relations between memories. The quick steps of all documents come before the slow ones of the first. The setting `htm_threads` says how many are done at once.
+6. `FindEnrichingJob` looks what the enrichers of the plugins have still to do, and again every hour; an `EnrichJob` asks about one batch. PubMed adds headings weeks after an article appears, so it is asked again every day.
+
+How far a document is, is written down nowhere: `Pipeline` works it out from what each step left behind, for the whole collection, a source or one document.
 
 What can go wrong:
 
-- **LM Studio does not answer:** the articles wait, the Sources page says so, and it is tried again every five minutes.
-- **An article fails:** it is tried three times, then listed as failed with the reason and a button to try again.
-- **The jobs are stopped in the middle:** the article goes on where it was when they start again.
+- **LM Studio does not answer:** no document is taken and the steps wait, the Sources page says so, and it is tried again every five minutes.
+- **A step fails:** what may pass is tried again up to five times over half an hour. Then the document is listed as failed with the step, the reason and a button to try again. `SweepJob` tries those again that failed because no model answered, on three days at most. After that a person has to press the button.
+- **The jobs are stopped in the middle, or killed:** `SweepJob` asks for the steps that got lost, ten minutes after the next start and once a day.
+- **Many documents arrive:** the views are read anew every few seconds at most (`Collection#changed!`). The last change is never left out.
+- **An installation has a `config/queue.yml` of its own that is older:** the Sources page names the queues that no worker takes.
+- **An enricher cannot cope with one document of a batch:** it is asked about each alone, and only that one counts as failed.
 
 A paused source is not read, and its waiting articles are left alone. Removing a source keeps its articles.
 

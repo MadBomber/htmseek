@@ -9,50 +9,53 @@ class ImportTest < ActiveSupport::TestCase
     @document = make_document(1)
   end
 
-  # Imports the next document with +import+ in the place of HTM
-  def import_next(models: -> { }, &import)
+  STORES = ->(document) { document.versions.last.current! }
+
+  # Imports what waits with +import+ in the place of HTM
+  def import_next(&import)
     stand_in = Struct.new(:document) { define_method(:call) { import.call(document) } }
-    DocumentImport.stub(:check_models!, models) { DocumentImport.stub(:new, ->(document) { stand_in.new(document) }) { ImportNextDocumentJob.perform_now } }
+    DocumentImport.stub(:new, ->(document) { stand_in.new(document) }) { ImportNextDocumentJob.perform_now }
     @document.refresh
   end
 
   test "a document is imported, and the enrichers are asked" do
-    import_next { [ 42 ] }
-    assert_predicate @document, :imported?
+    import_next(&STORES)
+    assert_equal [ true, nil ], [ @document.stored?, @document.started_at ]
     assert_enqueued_with(job: FindEnrichingJob)
   end
 
-  test "while articles wait, the next is asked for" do
-    make_document(2)
-    import_next { 42 }
+  test "one job takes some documents, and asks for another when more wait" do
+    ImportNextDocumentJob::AT_ONCE.times { make_document(it + 2) }
+    import_next(&STORES)
+    assert_equal 1, Document.waiting.where(collection_id: @collection.id).count
     assert_enqueued_with(job: ImportNextDocumentJob)
   end
 
-  test "without the models no article is touched and the queue waits" do
-    import_next(models: -> { raise Htmseek::Crew::Model::Unreachable, "LM Studio does not answer" }) { flunk }
-    assert_equal [ "waiting", 0 ], [ @document.state, @document.attempts ]
+  test "without the database no document is touched and the queue waits" do
+    import_next { raise Sequel::PoolTimeout, "no connection" }
+    assert_equal [ "waiting", 1 ], [ state_of(@document), @document.attempts ]
     assert_predicate ImportQueue.current, :held?
     import_next { flunk }
-    travel(6.minutes) { import_next { 42 } }
-    assert_predicate @document, :imported?
+    travel(6.minutes) { import_next(&STORES) }
+    assert_predicate @document, :stored?
     assert_nil ImportQueue.current.trouble
   end
 
   test "what may pass is tried three times, then the article failed" do
-    2.times { import_next { raise DocumentImport::Unfinished, "Not finished: tags" } && assert_predicate(@document, :waiting?) }
-    import_next { raise DocumentImport::Unfinished, "Not finished: tags" }
-    assert_equal [ "failed", "Unfinished: Not finished: tags" ], [ @document.state, @document.error ]
+    tries = 0
+    import_next { (tries += 1) && raise(IOError, "broken pipe") }
+    assert_equal [ 3, "failed", "IOError: broken pipe" ], [ tries, state_of(@document), @document.error ]
   end
 
   test "how often it is tried is a setting" do
     Htmseek::Settings.set("core", "import_tries", 1, by: "ann@example.org")
-    import_next { raise DocumentImport::Unfinished, "Not finished: tags" }
-    assert_predicate @document, :failed?
+    import_next { raise IOError, "broken pipe" }
+    assert_equal "failed", state_of(@document)
   end
 
   test "what will not pass fails at once" do
     import_next { raise HTM::ValidationError, "too long" }
-    assert_predicate @document, :failed?
+    assert_equal "failed", state_of(@document)
   end
 
   test "a feed is read and its articles queued" do
@@ -73,20 +76,12 @@ class ImportTest < ActiveSupport::TestCase
     end
   end
 
-  test "the trouble is over as soon as the models answer again" do
-    ImportQueue.hold("LM Studio does not answer")
-    during = :not_run
-    travel(6.minutes) { import_next { during = ImportQueue.current.trouble; 42 } }
-
-    assert_nil during
-  end
-
   test "every minute the feeds that are due are read and a stalled import goes on" do
     @source.update(next_read_at: 1.minute.ago)
     TickJob.perform_now
     assert_enqueued_with(job: ReadSourceJob)
     assert_enqueued_with(job: ImportNextDocumentJob)
-    @document.update(state: "importing")
+    @document.update(started_at: Time.current)
     clear_enqueued_jobs
     TickJob.perform_now
     assert_no_enqueued_jobs

@@ -2,6 +2,7 @@
 
 require_relative "enriching/gift"
 require_relative "enriching/work"
+require_relative "enriching/asking"
 require_relative "enriching/batch"
 
 module Htmseek

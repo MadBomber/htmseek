@@ -39,13 +39,13 @@ bin/rails db:prepare         # accounts and jobs
 bin/rails htmseek:database   # the memory; does nothing when it is up to date
 ```
 
-Until the memory is up to date, importing an article fails.
+Until the memory is up to date, importing an article fails. The jobs that still wait are kept. Those of a kind that the new version does not have are discarded when the jobs start, which the log says; what they were for is found again.
 
 ## Two processes
 
 The **web server** shows the pages. The **jobs** read sources and articles. `bin/dev` starts both, and stopping one stops the other. Separately they are `bin/rails server` and `bin/jobs`.
 
-You can stop at any time. An article at work goes on where it was after the next start.
+You can stop at any time. Nothing is lost, even when the jobs are killed: ten minutes after they start again, and once a day, HTMseek looks for steps that were not done and does them.
 
 ## Production
 

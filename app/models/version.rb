@@ -3,6 +3,15 @@ class Version < HtmseekRecord
   many_to_one :document
   one_to_many :pieces, order: :position
 
+  dataset_module do
+    # Those that wait to be the current one: a later one is not yet
+    def ahead
+      newest = Version.where(current: true).select(:document_id, Sequel[:number].as(:current_number))
+      waiting = where(current: false).from_self(alias: :waiting).left_join(newest.as(:newest), document_id: :document_id)
+      waiting.where { number >= Sequel.function(:coalesce, :current_number, 0) }.select_all(:waiting).from_self(alias: :htmseek_versions)
+    end
+  end
+
   # @param text [String]
   # @return [String] the same for texts that differ in white space only
   def self.digest(text) = Digest::SHA256.hexdigest(text.squish)

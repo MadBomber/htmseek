@@ -2,8 +2,14 @@ require "test_helper"
 
 class SourcesHelperTest < ActionView::TestCase
   test "a band says the document and its state" do
-    assert_dom_equal %(<i class="band failed" title="Knee (failed)"></i>), band(Document.new(title: "Knee", state: "failed"))
-    assert_includes band(Document.new(title: "x" * 200, state: "imported")), "#{"x" * 117}... (in HTMseek)"
+    assert_dom_equal %(<i class="band failed" title="Knee (failed)"></i>), band(Document.new(title: "Knee"), "failed")
+    assert_includes band(Document.new(title: "x" * 200), "done"), "#{"x" * 117}... (in HTMseek)"
+  end
+
+  test "a step is a line with a part for each state that has documents" do
+    step = Pipeline::Tally.new(name: "tags", title: "Tags", waiting: 1, done: 3, failed: 0)
+    assert_dom_equal %(<div class="share" role="img" aria-label="3 done, 1 waiting"><i class="done" style="flex-grow: 3"></i><i class="waiting" style="flex-grow: 1"></i></div>), share(step)
+    assert_equal 4, step.total
   end
 
   test "ago says how long ago or how soon, with the exact time" do

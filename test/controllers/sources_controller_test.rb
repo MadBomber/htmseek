@@ -51,7 +51,7 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
 
   test "the pages show each source and what became of its documents" do
     source = @source = make_source
-    %w[imported waiting failed importing].each_with_index { |state, n| make_document(n, title: "<b>T#{n}</b>", state:, started_at: Time.current, error: "why", address: "javascript:alert(1)") }
+    %i[stored waiting failed storing].each_with_index { |now, n| make_document(n, title: "<b>T#{n}</b>", now:, error: "why", address: "javascript:alert(1)") }
     source.add_reading({}).fail_with("PubMed could not be read")
     [ collection_sources_path(@collection), collection_source_path(@collection, source), edit_collection_source_path(@collection, source) ].each do |path|
       get path
@@ -62,15 +62,35 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".last.bad", /PubMed could not be read/
   end
 
+  test "a queue that no worker takes is named on the page" do
+    make_document 1, source: make_source
+    SolidQueue::Process.create!(kind: "Worker", name: "worker-1", pid: 1, last_heartbeat_at: Time.current, metadata: { queues: "import,feeds,solid_queue_recurring" })
+    get collection_sources_path(@collection)
+    assert_select "#queue-title", "Nobody does a part of the work"
+    assert_select ".queue code", "htm"
+  end
+
+  test "the pages show how many documents wait at each step, are done with it and failed" do
+    source = @source = make_source
+    %i[stored waiting waiting failed].each_with_index { |now, n| make_document(n, now:, error: "too long") }
+    [ collection_sources_path(@collection), collection_source_path(@collection, source) ].each do |path|
+      get path
+      assert_equal %w[2 1 1], css_select("#steps tr[data-step=store] td.num").map(&:text)
+      assert_equal %w[0 1 0], css_select("#steps tr[data-step=tags] td.num").map(&:text)
+    end
+    assert_select "td", "Stored"
+    assert_select "td", "too long"
+  end
+
   test "pause, go on, try again, read, remove" do
     source = @source = make_source
     post collection_source_pause_path(@collection, source)
     assert_predicate source.refresh, :paused?
     delete collection_source_pause_path(@collection, source)
     assert_not source.refresh.paused?
-    failed = make_document(1, state: "failed", attempts: 3)
+    failed = make_document(1, now: :failed, attempts: 3)
     post collection_source_retry_path(@collection, source)
-    assert_equal [ "waiting", 0 ], failed.refresh.then { [ it.state, it.attempts ] }
+    assert_equal [ "waiting", 0 ], [ state_of(failed), failed.refresh.attempts ]
     post collection_source_readings_path(@collection, source)
     assert_predicate source.last_reading, :queued?
     delete collection_source_path(@collection, source)
@@ -170,12 +190,12 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
 
   test "how much the pages list is a setting" do
     @source = make_source
-    2.times { |n| make_document(n, state: "failed", error: "why") && @source.add_reading({}).fail_with("no") }
+    2.times { |n| make_document(n, now: :failed, error: "why") && @source.add_reading({}).fail_with("no") }
     { latest_documents_shown: 0, readings_shown: 1, failures_shown: 1 }.each { |key, count| Htmseek::Settings.set("core", key.to_s, count, by: "ann@example.org") }
     get collection_sources_path(@collection)
     assert_select ".latest li", 0
     get collection_source_path(@collection, @source)
-    assert_select "td.bad", 1
+    assert_select "td.bad:not(.num)", 1
     assert_select "td", { text: "why", count: 1 }
     assert_select "h2", "2 documents failed"
   end

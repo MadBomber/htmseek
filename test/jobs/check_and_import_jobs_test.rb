@@ -7,9 +7,7 @@ class CheckAndImportJobsTest < ActiveSupport::TestCase
   setup { @source = make_source }
 
   def import_raising(error)
-    DocumentImport.stub(:check_models!, nil) do
-      DocumentImport.stub(:new, ->(_) { Object.new.tap { |one| one.define_singleton_method(:call) { raise error } } }) { ImportNextDocumentJob.perform_now }
-    end
+    DocumentImport.stub(:new, ->(_) { Object.new.tap { |one| one.define_singleton_method(:call) { raise error } } }) { ImportNextDocumentJob.perform_now }
   end
 
   test "a failure that is no matter of the source is noted and raised again" do
@@ -35,7 +33,7 @@ class CheckAndImportJobsTest < ActiveSupport::TestCase
     HTM::Jobs::Failure.stub(:outage?, true) do
       HTM::Jobs::Failure.stub(:temporary?, true) { import_raising(RuntimeError.new("the model is gone")) }
     end
-    assert_equal [ "waiting", 1, "the model is gone" ], document.refresh.then { [ it.state, it.attempts, it.error ] }
+    assert_equal [ "waiting", 1, "the model is gone" ], [ state_of(document.refresh), document.attempts, document.error ]
     assert_equal "the model is gone", ImportQueue.current.trouble
   end
 
@@ -43,22 +41,20 @@ class CheckAndImportJobsTest < ActiveSupport::TestCase
     document = make_document(1)
 
     import_raising(ArgumentError.new("bad"))
-    assert_equal [ "failed", "ArgumentError: bad" ], document.refresh.then { [ it.state, it.error ] }
+    assert_equal [ "failed", "ArgumentError: bad" ], [ state_of(document.refresh), document.error ]
     assert_enqueued_with(job: FindEnrichingJob)
     assert_no_enqueued_jobs only: ImportNextDocumentJob
   end
 
   test "a document whose source was removed during the import is no trouble" do
     document = make_document(1)
-    DocumentImport.stub(:check_models!, nil) do
-      DocumentImport.stub(:new, ->(_) { Object.new.tap { |one| one.define_singleton_method(:call) { document.this.delete; raise Sequel::NoExistingObject, "gone" } } }) { ImportNextDocumentJob.perform_now }
-    end
+    DocumentImport.stub(:new, ->(_) { Object.new.tap { |one| one.define_singleton_method(:call) { document.this.delete; raise Sequel::NoExistingObject, "gone" } } }) { ImportNextDocumentJob.perform_now }
 
     assert_enqueued_with(job: FindEnrichingJob)
   end
 
-  test "nothing to import asks no model" do
-    DocumentImport.stub(:check_models!, -> { flunk "the models were asked" }) { ImportNextDocumentJob.perform_now }
+  test "with nothing to import nothing else is asked for" do
+    ImportNextDocumentJob.perform_now
 
     assert_no_enqueued_jobs
   end
