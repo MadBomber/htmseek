@@ -1,11 +1,11 @@
 <% content_for :title, "Change #{@collection.name}" %>
 <% content_for :here, "collections" %>
 <div>
-  <header><div><h1>Change <%= @collection.name %></h1><p>Its address, <code><%= collection_path(@collection) %></code>, stays as it is, and so does its domain, <%= read_as(@collection) %>.</p></div></header>
-  <%= form_with model: @edited, url: change_collection_path(@collection), method: :patch, class: "panel form" do |form| %>
-    <%= render "errors", collection: @edited %>
+  <header><div><h1>Change <%= @collection.name %></h1><p>Its address, <code><%= collection_path(@collection) %></code>, stays as it is, and so does its domain, <%= @collection.read_as %>.</p></div></header>
+  <%= form_with model: @form, url: change_collection_path(@collection), method: :patch, class: "panel form" do |form| %>
+    <%= render "errors", collection: @form %>
     <div><%= form.label :name %><%= form.text_field :name, required: true, maxlength: Collection::LONGEST, class: "field" %></div>
-    <%= render "readers", form:, collection: @edited %>
+    <%= render "readers", form:, collection: @form %>
     <div class="row"><%= form.submit "Save", class: "btn primary" %><%= link_to "Cancel", collections_path, class: "btn bare" %></div>
   <% end %>
 </div>

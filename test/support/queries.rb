@@ -13,7 +13,7 @@ module Queries
     def error(_line) = nil
   end
 
-  # @return [Array<String>] the SELECTs and writes that the block sent, without what keeps a transaction
+  # @return [Array<String>] the reads and writes that the block sent, without what keeps a transaction
   def queries
     heard = Heard.new
     HTM.db.loggers << heard

@@ -28,27 +28,27 @@ class CollectionsController < ApplicationController
   # Its address, its memory and its domain stay. To open it to visitors takes a
   # second yes, which is asked for with the page.
   def update
-    @edited.set(params.expect(collection: %i[name public]).to_h)
-    return render(:edit, status: :unprocessable_content) unless @edited.valid?
+    @form.set(params.expect(collection: %i[name public]).to_h)
+    return render(:edit, status: :unprocessable_content) unless @form.valid?
     return ask_to_open if opening? && params[:confirmed].blank?
 
     # only what was changed: the revision is the import's to raise
-    @edited.save_changes
-    redirect_to collections_path, status: :see_other, notice: "#{@edited.name} was saved."
+    @form.save_changes
+    redirect_to collections_path, status: :see_other, notice: "#{@form.name} was saved."
   end
 
   # The address of the application itself
-  def home = redirect_to(usual ? collection_path(usual) : collections_path)
+  def home = redirect_to(usual.then { it ? collection_path(it) : collections_path })
 
   # Where bookmarks from before there were collections lead
-  def feeds = redirect_to(usual ? collection_sources_path(usual) : collections_path)
+  def feeds = redirect_to(usual.then { it ? collection_sources_path(it) : collections_path })
 
   private
     def blank = Collection.new(domain: Htmseek::Core::GENERAL.name, public: false)
 
-    # @collection is the one the page is about, as the header shows it; @edited takes what the form gives
+    # @collection is the one the page is about, as the header shows it; @form takes what the form gives
     def set_collection
-      @collection, @edited = Array.new(2) { found }
+      @collection, @form = Array.new(2) { found }
     end
 
     # @return [Collection]
@@ -56,15 +56,14 @@ class CollectionsController < ApplicationController
       Collection.visible(params[:slug], signed_in_user) || raise(ActionController::RoutingError, "No route matches #{request.path.inspect}")
     end
 
-    def opening? = @edited.public? && !@edited.initial_value(:public)
+    def opening? = @form.public? && !@form.initial_value(:public)
 
     def ask_to_open
-      @documents = @collection.documents_dataset.live.count
-      render :confirm, status: :unprocessable_content
+      render :confirm, status: :unprocessable_content, locals: { documents: @collection.documents_dataset.live.count }
     end
 
     # @return [Collection, nil] the one visited last, else the first one
     def usual
-      @usual ||= Collection.visible(session[:collection], signed_in_user) || Collection.open_to(signed_in_user).by_name.first
+      Collection.visible(session[:collection], signed_in_user) || Collection.open_to(signed_in_user).by_name.first
     end
 end

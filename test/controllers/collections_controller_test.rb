@@ -161,6 +161,7 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
     mine = make_collection("Mine")
     sign_in
     patch change_collection_path(mine), params: { collection: { public: "false" } }
+    follow_redirect! # else what it says is still to be read, by whoever comes next
     delete session_path
     answers = [ "mine", "none" ].map do |slug|
       [ collection_path(slug), collection_sources_path(slug), edit_collection_path(slug) ].map do |path|

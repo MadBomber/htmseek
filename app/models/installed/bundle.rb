@@ -14,7 +14,9 @@ class Installed::Bundle
   def sources = @plugin.sources.map { source_card(it) }
 
   # @return [Array<Card>]
-  def domains = @plugin.domains.map { card(it, it.title, "domain", picked(it.name), Installed::Facts.domain(it)) }
+  def domains
+    @plugin.domains.map { told(it, card(title: it.title, role: "domain", use: @usage.picked(it.name), facts: Installed::Facts.domain(it))) }
+  end
 
   # @return [Array<Card>] one for all of its themes, or none
   def themes
@@ -22,17 +24,17 @@ class Installed::Bundle
     return [] if themes.empty?
 
     facts = { "Themes" => themes.map { "#{it.title} (#{it.scheme})" }.join(", ") }
-    [ card(:themes, themes.map(&:title).to_sentence, "theme", "in the theme switch", facts) ]
+    [ told(:themes, card(title: themes.map(&:title).to_sentence, role: "theme", use: "in the theme switch", facts:)) ]
   end
 
   # @return [Array<Card>]
-  def extensions = @plugin.extensions.map { card(it, it.title, "extension", "in every collection", {}) }
+  def extensions = @plugin.extensions.map { told(it, card(title: it.title, role: "extension", use: "in every collection", facts: {})) }
 
   # @return [Array<Card>] one for what no other card can tell, or none
   def others
     return [] if home || leftovers.all?(&:empty?)
 
-    [ Card.new(title: @plugin.title, gem: @plugin.gem, role: "plugin", use: "", facts: with_leftovers({}), sections: other_sections) ]
+    [ card(title: @plugin.title, role: "plugin", use: "", facts: with_leftovers({}), sections: other_sections) ]
   end
 
   private
@@ -43,15 +45,18 @@ class Installed::Bundle
       @plugin.sources.first || @plugin.extensions.first || @plugin.domains.first
     end
 
-    def card(thing, title, role, use, facts, sections: [])
-      at_home = thing == home
-      Card.new(title:, gem: @plugin.gem, role:, use:, facts: at_home ? with_leftovers(facts) : facts, sections: at_home ? sections + other_sections : sections)
+    def card(**said) = Card.new(gem: @plugin.gem, sections: [], **said)
+
+    # @return [Card] with what has no card of its own, when this one is the home
+    def told(thing, card)
+      told_more = card.with(facts: with_leftovers(card.facts), sections: card.sections + other_sections)
+      { home => told_more }.fetch(thing, card)
     end
 
     def source_card(source)
       about = source.about
       facts = Installed::Facts.source(about, enrichers_of(source))
-      card(source, about.title, "source", attached(about.kind), facts, sections: [ @plugin.source_settings(about) ])
+      told(source, card(title: about.title, role: "source", use: @usage.attached(about.kind), facts:, sections: [ @plugin.source_settings(about) ]))
     end
 
     # An enricher is told with the first source that it works on, else at home
@@ -73,18 +78,4 @@ class Installed::Bundle
     def other_sections = @plugin.sections.reject { @plugin.kinds.include?(it.name) }
 
     def leftovers = [ @plugin.enrichers, @plugin.facets, @plugin.views, @plugin.vocabularies, @plugin.tables, other_sections ]
-
-    def attached(kind)
-      use = @usage.sources.fetch(kind, Installed::Usage::NONE)
-      return "not attached yet" if use.times.zero?
-
-      "attached #{counted(use.times, "time")} in #{counted(use.collections, "collection")}"
-    end
-
-    def picked(domain)
-      times = @usage.domains.fetch(domain, Installed::Usage::NONE).times
-      times.zero? ? "not picked yet" : "picked by #{counted(times, "collection")}"
-    end
-
-    def counted(number, noun) = "#{number} #{noun.pluralize(number)}"
 end

@@ -14,7 +14,14 @@ class Installed
   # what  - :source (a kind of source) or :domain
   # name  - as it was registered
   # users - Array of the names of the sources, or of the collections
-  Missing = Data.define(:what, :name, :users)
+  Missing = Data.define(:what, :name, :users) do
+    # @return [String] what is gone, and what that means
+    def sentence
+      thing, are, effect = what == :source ? [ "#{name} sources", "read", "not " ] : [ "the domain #{name}", "read as General", "" ]
+      verb = users.one? ? "is" : "are"
+      "The plugin of #{thing} is not installed: #{users.to_sentence} #{verb} #{effect}#{are}."
+    end
+  end
 
   HEADINGS = { "Sources" => :sources, "Domains" => :domains, "Themes" => :themes, "Extensions" => :extensions, "Also installed" => :others }.freeze
 

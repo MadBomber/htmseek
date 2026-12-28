@@ -2,9 +2,6 @@ require "test_helper"
 require "support/shelves"
 
 class InstalledTest < ActiveSupport::TestCase
-  # A usage that no database is asked for
-  Usage = Data.define(:sources, :domains)
-
   def use(times, collections = times, names = []) = Installed::Usage::Use.new(times:, collections:, names:)
 
   # The core and the two fakes
@@ -16,7 +13,7 @@ class InstalledTest < ActiveSupport::TestCase
     end
   end
 
-  def installed(sources: {}, domains: {}, of: registry) = Installed.new(registry: of, usage: Usage.new(sources:, domains:))
+  def installed(sources: {}, domains: {}, of: registry) = Installed.new(registry: of, usage: Installed::Usage.new(sources:, domains:))
 
   def cards(...) = installed(...).groups.values.flatten
 
@@ -57,6 +54,12 @@ class InstalledTest < ActiveSupport::TestCase
     used = installed(sources: { "waves" => use(2, 1, %w[Buoys Tides]) }, domains: { "sea" => use(1, 1, %w[Coast]), "general" => use(1) })
 
     assert_equal [ [ :source, "waves", %w[Buoys Tides] ], [ :domain, "sea", %w[Coast] ] ], used.missing.map { it.to_h.values }
+  end
+
+  test "what is gone is said, with what that means" do
+    missing = ->(what, users) { Installed::Missing.new(what:, name: "sea", users:).sentence }
+    assert_equal "The plugin of sea sources is not installed: Buoys is not read.", missing.call(:source, %w[Buoys])
+    assert_equal "The plugin of the domain sea is not installed: A and B are read as General.", missing.call(:domain, %w[A B])
   end
 
   test "with only the core there is no source and no extension" do

@@ -12,16 +12,7 @@ module PluginsHelper
   # @param section [Htmseek::Section]
   # @return [String] its title, as a link for who may change it
   def settings_of(section)
-    Current.user.admin? ? link_to(section.title, settings_section_path(section.name)) : section.title
-  end
-
-  # @param missing [Installed::Missing]
-  # @return [String] a sentence about what is gone and what that means
-  def missing_plugin(missing)
-    users = missing.users.to_sentence
-    case missing.what
-    when :source then "The plugin of #{missing.name} sources is not installed: #{users} #{missing.users.one? ? "is" : "are"} not read."
-    else "The plugin of the domain #{missing.name} is not installed: #{users} #{missing.users.one? ? "is" : "are"} read as General."
-    end
+    title = section.title
+    Current.user.admin? ? link_to(title, settings_section_path(section.name)) : title
   end
 end

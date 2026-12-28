@@ -33,9 +33,9 @@ class SourceOverviewTest < ActiveSupport::TestCase
   end
 
   test "the policies of each, its own before those of its kind" do
-    mine = attach_shelf(where: "cellar", when_deleted: "forget")
+    mine = attach_shelf(where: "cellar", when_deleted: "keep")
     overview = Source::Overview.new([ @one, mine ])
 
-    assert_equal [ "keep", "forget" ], [ @one, mine ].map { overview.policy(it, "when_deleted") }
+    assert_equal [ "forget", "keep" ], [ @one, mine ].map { overview.policy(it, "when_deleted") }
   end
 end

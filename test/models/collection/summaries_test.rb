@@ -1,6 +1,12 @@
 require "test_helper"
 
 class CollectionSummariesTest < ActiveSupport::TestCase
+  test "the sources in words, a kind that is gone by its name" do
+    said = ->(sources, kinds) { Collection::Summaries::Summary.new(documents: 0, sources:, kinds:).sources_in_words }
+    assert_equal "none", said.call(0, [])
+    assert_equal "3 · waves, Shelf", said.call(3, %w[waves shelf])
+  end
+
   test "documents that are not forgotten, sources and their kinds, for each" do
     one, other = make_collection, make_collection
     source = make_source("a", collection: one)

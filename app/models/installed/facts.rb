@@ -34,9 +34,9 @@ module Installed::Facts
   # @param about [Htmseek::EnricherInfo]
   # @return [String] its title, and what it needs
   def enricher(about)
-    domain, extension = about.to_h.values_at(:needs_domain, :needs_extension)
+    title, domain, extension = about.to_h.values_at(:title, :needs_domain, :needs_extension)
     needs = [ ("the #{domain} domain" if domain), ("the #{extension} extension" if extension) ].compact
-    needs.empty? ? "“#{about.title}”" : "“#{about.title}”, which needs #{needs.to_sentence}"
+    needs.empty? ? "“#{title}”" : "“#{title}”, which needs #{needs.to_sentence}"
   end
 
   # @return [Hash] without what there is nothing to say of

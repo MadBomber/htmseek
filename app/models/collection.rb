@@ -2,6 +2,7 @@
 # that no other collection sees
 class Collection < HtmseekRecord
   include Placed
+  include Words
 
   LONGEST    = 80 # characters of a name
   TELL_EVERY = 5 # seconds at least between two revisions

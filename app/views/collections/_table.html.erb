@@ -7,10 +7,10 @@
         <% summary = summaries.of(collection) %>
         <tr id="<%= dom_id(collection) %>">
           <td><%= link_to collection.name, collection_path(collection), data: { turbo: false } %><% if collection.slug == session[:collection] %> <span class="here-mark">you are here</span><% end %></td>
-          <td class="<%= "bad" unless collection.reading_domain %>"><%= read_as(collection) %></td>
-          <td><%= sources_of(summary) %></td>
+          <td class="<%= "bad" unless collection.reading_domain %>"><%= collection.read_as %></td>
+          <td><%= summary.sources_in_words %></td>
           <td class="num"><%= number_with_delimiter(summary.documents) %></td>
-          <td><%= seen_by(collection) %></td>
+          <td><%= collection.seen_by %></td>
           <% if Current.user&.admin? %><td><%= link_to "Change", edit_collection_path(collection), class: "btn bare", "aria-label": "Change #{collection.name}" %></td><% end %>
         </tr>
       <% end %>
