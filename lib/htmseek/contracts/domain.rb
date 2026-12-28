@@ -4,14 +4,20 @@ module Htmseek
   module Contracts
     # The test supplies:
     #
-    #   domain - a Domain
+    #   domain  - a Domain
+    #   domains - every Domain whose plugin may bring one of its profiles; the registry's unless given
     #
     # HTM must be loaded; its database is not used.
     module Domain
       COLOUR = /#(?:\h{3}|\h{6}|\h{8})\b|\b(?:rgb|hsl)a?\(/i
 
-      # @return [HTM::Domain::Active] the domain's profiles as HTM reads them
-      def profile = HTM::Domain.merged(domain.profiles, path: domain.profile_dir&.to_s)
+      def domains = @domains ||= Htmseek.registry.domains
+
+      # @return [HTM::Domain::Active] the domain's profiles as HTM reads them, from the folder of all plugins
+      def profile
+        folder = DomainFolder.build([ domain, *domains ], into: File.join(Dir.tmpdir, "htmseek-contracts"))
+        HTM::Domain.merged(domain.profiles, path: folder.to_s)
+      end
 
       def test_domain_has_a_name_and_profiles_that_htm_loads
         assert [ domain.name, domain.title ].all? { it.is_a?(String) && !it.empty? }
@@ -26,29 +32,23 @@ module Htmseek
         assert kinds.flat_map { [ it.label, it.plural ] }.none? { it.to_s.empty? }, "every kind needs its words"
       end
 
-      def test_domain_gives_each_place_in_the_palette_once
+      def test_domain_has_usable_places_cues_and_questions
         assert_empty domain.problems
       end
 
       def test_domain_reads_only_relations_of_its_profile
-        cues, *patterns, reversed = domain.relations.to_h.values_at(:cues, :cohort, :skip_subject, :reversed)
-
-        assert_empty (cues.keys + reversed).map(&:to_s) - profile.predicates.map(&:name)
-        assert (cues.values + patterns.compact).all?(Regexp)
+        assert_empty domain.relations.cues.map { it.predicate.to_s } - profile.predicates.map(&:name)
       end
 
       def test_domain_asks_only_for_kinds_of_its_profile
-        domain.questions.each do |question|
-          assert_instance_of Regexp, question.pattern
-          assert_includes question.text, "%s"
-          assert_empty [ question.asks, question.answers ] - profile.type_names
-        end
+        assert_empty domain.questions.flat_map { [ it.asks, it.answers ] } - profile.type_names
       end
 
       def test_domain_has_words_for_pages_and_robots
         wording = domain.wording
 
-        assert [ wording.reader, wording.documents, wording.mentions ].all? { it.is_a?(String) && !it.empty? }
+        assert wording.to_h.except(:examples).values.compact.all? { it.is_a?(String) && !it.empty? }
+        assert [ wording.reader, wording.documents, wording.mentions ].all?, "these have no neutral form that is empty"
         assert wording.examples.all?(String)
       end
 

@@ -5,16 +5,52 @@ module Htmseek
   #
   # prefix     - what their names begin with, without the last underscore: "authors"
   # migrations - Pathname of the folder with its migrations
-  Tables = Data.define(:prefix, :migrations) do
+  class Tables < Value.define(:prefix, :migrations)
+    # What the core's own tables begin with
+    RESERVED = "htmseek"
+
     # Of two prefixes where one begins with the other, both would own the longer one's tables
     def overlaps?(other)
       one, two = [ self, other ].map { "#{it.prefix.delete_suffix("_")}_" }
       one.start_with?(two) || two.start_with?(one)
     end
+
+    # @return [Boolean] whether only the core may have it
+    def reserved? = prefix.start_with?(RESERVED)
+
+    # @return [Array<String>] what is not possible, in words
+    def problems = prefix.match?(/\A[a-z][a-z0-9_]*\z/) ? [] : [ "The table prefix #{prefix.inspect} is not lower case letters, digits and _" ]
   end
 
   # An added ability over any collection
-  Extension = Data.define(:name, :title)
+  Extension = Value.define(:name, :title)
+
+  # What a class must have to be used as a source or an enricher
+  module Hook
+    module_function
+
+    # @param klass [Class]
+    # @param hook [Class] Source or Enricher
+    # @return [Class] the class
+    # @raise [PluginError] when it does not have all that the hook asks for
+    def fitting(klass, hook)
+      wanting = lacking(klass, hook)
+      return klass if wanting.empty?
+
+      raise PluginError, "#{klass} is no #{hook.name.split("::").last.downcase}, it lacks: #{wanting.join(", ")}"
+    end
+
+    # @param klass [Class]
+    # @param hook [Class] Source or Enricher
+    # @return [Array<String>] what it does not have
+    def lacking(klass, hook)
+      own, info = klass.singleton_class, hook::INFO
+      [ *("< #{hook}" unless klass < hook),
+        *hook::CLASS_METHODS.reject { own.method_defined?(it) }.map { ".#{it}" },
+        *hook::INSTANCE_METHODS.reject { klass.method_defined?(it) }.map { "##{it}" },
+        *(".about giving a #{info}" unless own.method_defined?(:about) && klass.about.is_a?(info)) ]
+    end
+  end
 
   # What Htmseek.register gives its block, to be told what the plugin brings.
   # Every call is optional and may be repeated.
@@ -28,11 +64,11 @@ module Htmseek
 
     # @param source [Class] a subclass of Source
     # @raise [PluginError] when it does not do what a source must
-    def source(source) = add(:sources, conforming(source, Source))
+    def source(source) = add(:sources, Hook.fitting(source, Source))
 
     # @param enricher [Class] a subclass of Enricher
     # @raise [PluginError] when it does not do what an enricher must
-    def enricher(enricher) = add(:enrichers, conforming(enricher, Enricher))
+    def enricher(enricher) = add(:enrichers, Hook.fitting(enricher, Enricher))
 
     # @param domain [Domain]
     def domain(domain) = add(:domains, domain)
@@ -72,16 +108,6 @@ module Htmseek
     def add(kind, *things)
       given[kind].concat(things)
       self
-    end
-
-    # @return [Class] the class, when it has the methods of the hook
-    def conforming(klass, hook)
-      wanting = hook::CLASS_METHODS.reject { klass.singleton_class.method_defined?(it) }.map { ".#{it}" } +
-                hook::INSTANCE_METHODS.reject { klass.method_defined?(it) }.map { "##{it}" }
-      wanting.unshift("< #{hook}") unless klass < hook
-      return klass if wanting.empty?
-
-      raise PluginError, "#{klass} is no #{hook.name.split("::").last.downcase}, it lacks: #{wanting.join(", ")}"
     end
   end
 end

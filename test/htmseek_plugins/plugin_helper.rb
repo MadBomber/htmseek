@@ -23,9 +23,9 @@ module PluginFixtures
   def refusal(**plugins) = assert_raises(Htmseek::PluginError) { registry(**plugins).check! }.message
 
   # @return [Class] a source of that kind which lists nothing
-  def source_class(kind, title: kind.capitalize)
+  def source_class(kind, title: kind.capitalize, **about)
     Class.new(Htmseek::Source) do
-      define_singleton_method(:about) { Htmseek::SourceInfo.new(kind:, title:, description: "A test", noun: "tests", where_label: "Where") }
+      define_singleton_method(:about) { Htmseek::SourceInfo.new(kind:, title:, description: "A test", noun: "tests", where_label: "Where", **about) }
       def self.check(_where) = []
       def list = Htmseek::Listing.new(entries: [], complete: true)
       def fetch(_entry) = raise(Htmseek::Gone)

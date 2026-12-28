@@ -9,3 +9,13 @@ keys:
     max: 50
     per_source: true
     help: New books taken in one reading.
+  dusty:
+    type: boolean
+    default: false
+    help: Whether books that nobody opened are listed first.
+  order:
+    type: choice
+    choices: [title, year]
+    default: title
+    per_source: true
+    help: What the books are sorted by.

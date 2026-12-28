@@ -5,12 +5,12 @@ require "digest"
 module Htmseek
   module Shelf
     class Source < Htmseek::Source
-      FACET_KEYS = %i[room year keywords].freeze
+      FACET_KEYS = %i[room year keywords isbn].freeze
 
       def self.about
         SourceInfo.new(kind: "shelf", title: "Shelf", description: "Books in memory", noun: "shelves",
                        where_label: "Name of the shelf", where_hint: "main", key_scope: :source,
-                       when_changed: "replace", when_deleted: "forget", every: 1)
+                       when_changed: "replace", when_deleted: "forget", every: 1, limit_setting: "limit")
       end
 
       def self.check(where) = where.to_s.match?(/\A\w+\z/) ? [] : [ "The name of a shelf is one word" ]

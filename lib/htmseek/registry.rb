@@ -3,6 +3,7 @@
 require_relative "registry/plugin"
 require_relative "registry/catalogue"
 require_relative "registry/ground"
+require_relative "registry/plugin_check"
 require_relative "registry/check"
 
 module Htmseek

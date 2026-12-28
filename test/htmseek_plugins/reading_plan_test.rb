@@ -45,8 +45,18 @@ class ReadingPlanTest < Minitest::Test
   def test_what_the_source_forgot_comes_back
     away = known("a", gone: true, forgotten_by: "source:3")
 
-    assert_equal({ seen: %w[a] }, parts(plan([ entry("a") ], [ away ])))
-    assert_equal({ changed: %w[a] }, parts(plan([ entry("a", "2") ], [ away ])))
+    assert_equal({ seen: %w[a], returned: %w[a] }, parts(plan([ entry("a") ], [ away ])))
+    assert_equal({ changed: %w[a], returned: %w[a] }, parts(plan([ entry("a", "2") ], [ away ])))
+  end
+
+  def test_what_one_source_forgot_comes_back_through_another
+    assert_equal({ seen: %w[a], returned: %w[a] }, parts(plan([ entry("a") ], [ known("a", nil, listed: false, forgotten_by: "source:3") ])))
+  end
+
+  def test_what_was_gone_but_kept_or_forgotten_by_a_person_does_not_come_back
+    all = [ known("kept", gone: true), known("person", gone: true, forgotten_by: "me@example.org") ]
+
+    assert_equal({ seen: %w[kept person] }, parts(plan([ entry("kept"), entry("person") ], all)))
   end
 
   def test_what_is_missing_from_a_complete_listing_is_gone

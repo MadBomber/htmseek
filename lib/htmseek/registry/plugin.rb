@@ -3,10 +3,8 @@
 module Htmseek
   class Registry
     # A plugin that is installed: who it is, and all it brings, each an Array
-    class Plugin < Data.define(:gem, :title, :role, :sources, :enrichers, :domains, :themes, :facets, :views,
-                               :vocabularies, :sections, :assets, :extensions, :tables, :engines)
-      BRINGS = (members - %i[gem title role]).freeze
-
+    class Plugin < Value.define(:gem, :title, :role, sources: [], enrichers: [], domains: [], themes: [], facets: [], views: [],
+                                vocabularies: [], sections: [], assets: [], extensions: [], tables: [], engines: [])
       # Heading on the Plugins page => what puts a plugin under it
       GROUPS = { "Sources" => :sources, "Domains" => :domains, "Themes" => :themes, "Extensions" => :extensions }.freeze
 
@@ -23,10 +21,6 @@ module Htmseek
         "Settings"     => ->(plugin) { plugin.settings.map(&:title) },
         "Tables"       => ->(plugin) { plugin.tables.map { "#{it.prefix}_*" } }
       }.freeze
-
-      def initialize(gem:, title:, role:, **given)
-        super(gem:, title:, role:, **BRINGS.to_h { [ it, given.fetch(it, []).dup.freeze ] })
-      end
 
       # @return [String] its short name, in addresses and in the ids of its views: "pubmed"
       def name = gem.delete_prefix("htmseek-")
@@ -50,8 +44,12 @@ module Htmseek
 
       # @return [Array<Section>] its sections, and one for each source, with what the core adds
       def settings
-        sections.reject { kinds.include?(it.name) } + sources.map(&:about).map { Section.for_source(it, section(it.kind)) }
+        sections.reject { kinds.include?(it.name) } + sources.map { source_settings(it.about) }
       end
+
+      # @param about [SourceInfo] of one of its sources
+      # @return [Section]
+      def source_settings(about) = Section.for_source(about, section(about.kind))
 
       # @param name [String]
       # @return [Section, nil] as the plugin defined it
@@ -60,11 +58,8 @@ module Htmseek
       # @return [Array<String>] the settings sections that are its own, twice when it defines one twice
       def section_names = sections.map(&:name).then { it + (kinds - it) }
 
-      # @return [Array<String>] what is wrong in it by itself, whatever else is installed
-      def problems
-        wrong = domains.flat_map(&:problems) + facets.select(&:reserved?).flat_map(&:problems) + settings.flat_map(&:repeats)
-        wrong.map { "#{it} (#{gem})" }
-      end
+      # @return [Section, nil] what its enrichers are handed: the one named after it, else its first
+      def main_settings = settings.then { |all| all.find { it.name == name } || all.first }
     end
   end
 end

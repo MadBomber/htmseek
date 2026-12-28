@@ -5,11 +5,7 @@ module Htmseek
   # A source as it is attached to a collection: all that a source class is told
   #
   # settings - Hash of its settings section, String keys
-  class Attached < Data.define(:id, :name, :where, :settings, :last_read_at)
-    DEFAULTS = { settings: {}.freeze, last_read_at: nil }.freeze
-
-    def initialize(**given) = super(**DEFAULTS, **given)
-  end
+  class Attached < Value.define(:id, :name, :where, settings: {}, last_read_at: nil); end
 
   # One document in a listing
   #
@@ -17,48 +13,32 @@ module Htmseek
   # stamp    - any String that differs when the document may differ; nil: fetch to find out
   # document - the Document, when the listing brings it already
   # gone     - the source says that it no longer exists
-  class Entry < Data.define(:key, :stamp, :document, :gone)
-    DEFAULTS = { stamp: nil, document: nil, gone: false }.freeze
-
-    def initialize(**given) = super(**DEFAULTS, **given)
-  end
+  class Entry < Value.define(:key, stamp: nil, document: nil, gone: false); end
 
   # What is there now. complete: only when everything is listed, so that a
   # document that is missing is gone.
-  Listing = Data.define(:entries, :complete)
+  class Listing < Value.define(:entries, :complete); end
 
-  # A document as fetched
+  # A document as fetched. Nobody changes it, the core neither: what the core
+  # adds, such as document_id and source_ids, goes into a Hash of its own that it
+  # makes from the facets.
   #
   # facets  - Hash: key of a declared Facet => value of its type
   # details - Hash of anything else worth keeping, plain JSON values
-  class Document < Data.define(:title, :text, :address, :date, :facets, :people, :terms, :links, :details)
-    DEFAULTS = { address: nil, date: nil, facets: {}.freeze, people: [].freeze, terms: [].freeze, links: [].freeze, details: {}.freeze }.freeze
-
-    def initialize(**given) = super(**DEFAULTS, **given)
-  end
+  class Document < Value.define(:title, :text, address: nil, date: nil, facets: {}, people: [], terms: [], links: [], details: {}); end
 
   # Who made a document, and where they work
-  class Person < Data.define(:name, :places)
-    def initialize(name:, places: []) = super
-  end
+  class Person < Value.define(:name, places: []); end
 
   # A term of a Vocabulary, by its code there
-  Term = Data.define(:vocabulary, :code, :name)
+  class Term < Value.define(:vocabulary, :code, :name); end
 
   # From one document to another. to: the other one's key
-  class Link < Data.define(:to, :kind)
-    def initialize(to:, kind: nil) = super
-  end
+  class Link < Value.define(:to, kind: nil); end
 
   # What an enricher found. nil: leave that as it is
-  class Enrichment < Data.define(:facets, :terms, :people, :details)
-    def initialize(facets: nil, terms: nil, people: nil, details: nil) = super
-  end
+  class Enrichment < Value.define(facets: nil, terms: nil, people: nil, details: nil); end
 
   # A document as an enricher gets it. id: what its answer is filed under
-  class Stored < Data.define(:id, :kind, :key, :title, :text, :facets, :people, :details)
-    DEFAULTS = { facets: {}.freeze, people: [].freeze, details: {}.freeze }.freeze
-
-    def initialize(**given) = super(**DEFAULTS, **given)
-  end
+  class Stored < Value.define(:id, :kind, :key, :title, :text, facets: {}, people: [], details: {}); end
 end

@@ -10,8 +10,10 @@ module Htmseek
   # when_changed - what happens to a changed document unless a setting says otherwise
   # when_deleted - and to a deleted one
   # every        - hours between readings, unless the attached source says otherwise
-  class SourceInfo < Data.define(:kind, :title, :description, :noun, :where_label, :where_hint,
-                                 :key_scope, :when_changed, :when_deleted, :every)
+  # limit_setting - the key, among the plugin's settings for this kind, of how many new documents
+  #                 are taken in one reading; nil: all
+  class SourceInfo < Value.define(:kind, :title, :description, :noun, :where_label, where_hint: "",
+                                  key_scope: :collection, when_changed: "keep a version", when_deleted: "keep", every: 24, limit_setting: nil)
     CHOICES = {
       key_scope:    %i[collection source],
       when_changed: [ "keep a version", "replace" ],
@@ -19,17 +21,29 @@ module Htmseek
     }.freeze
     WORDS = %i[title description noun where_label].freeze
 
-    DEFAULTS = { key_scope: :collection, when_changed: "keep a version", when_deleted: "keep", where_hint: "", every: 24 }.freeze
-
-    def initialize(**given) = super(**DEFAULTS, **given)
+    # @return [String] what it is known by, as other things that are registered
+    def name = kind
 
     # @return [Array<String>] what is missing or not possible, in words
     def problems
       [ *("kind must be lower case letters, digits and _" unless kind.to_s.match?(/\A[a-z][a-z0-9_]*\z/)),
         *WORDS.filter_map { "#{it} is empty" if to_h[it].to_s.strip.empty? },
         *CHOICES.filter_map { |name, choices| "#{name} must be one of #{choices.join(", ")}" unless choices.include?(to_h[name]) },
-        *("every must be more than 0 hours" unless every.to_f.positive?) ]
+        *("every must be more than 0 hours" unless every.to_f.positive?),
+        *("limit_setting must be the key of a setting" unless limit_setting.nil? || limit_setting.is_a?(String)) ]
     end
+
+    # @param section [Section] the settings of this kind
+    # @return [Array<String>] what keeps the limit from being read there, in words
+    def limit_problems(section)
+      return [] if limit_setting.nil? || section.setting(limit_setting)&.type == "integer"
+
+      [ "The source #{kind.inspect}: limit_setting #{limit_setting.inspect} is no integer among its settings" ]
+    end
+
+    # @param settings [Hash] of this kind, for the source that is read
+    # @return [Integer, nil] how many new documents one reading takes; nil: all
+    def limit(settings) = settings[limit_setting]
   end
 
   # What the class of a source inherits from. It only fetches: it never sees the
@@ -47,8 +61,9 @@ module Htmseek
   # later, and fetch raises Gone when the document no longer exists. Any other
   # error fails that one document.
   class Source
-    CLASS_METHODS    = %i[about check].freeze
+    CLASS_METHODS    = %i[check].freeze
     INSTANCE_METHODS = %i[list fetch].freeze
+    INFO             = SourceInfo
 
     # @return [Attached]
     attr_reader :attached

@@ -9,7 +9,7 @@ module Htmseek
   # per_source - whether an attached source may have its own
   # env        - the environment variable that takes the place of the default
   # restart    - whether a change needs a restart
-  class Setting < Data.define(:key, :type, :default, :help, :min, :max, :choices, :per_source, :env, :restart)
+  class Setting < Value.define(:key, :type, :default, help: nil, min: nil, max: nil, choices: nil, per_source: false, env: nil, restart: false)
     SWITCH = { "true" => true, "1" => true, "false" => false, "0" => false }.freeze
 
     # type => what makes a typed value of what a file, a form or the environment holds; nil when it is none
@@ -22,10 +22,6 @@ module Htmseek
     }.freeze
     WORDS = { "integer" => "a whole number", "boolean" => "true or false", "string" => "text",
               "time" => 'a time such as "04:00"', "choice" => "text" }.freeze
-
-    DEFAULTS = { help: nil, min: nil, max: nil, choices: nil, per_source: false, env: nil, restart: false }.freeze
-
-    def initialize(**given) = super(**DEFAULTS, **given)
 
     # @param value [Object] from a file, a form or the environment
     # @return [Integer, Boolean, String]

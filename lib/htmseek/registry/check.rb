@@ -33,7 +33,7 @@ module Htmseek
       end
 
       # @return [Array<String>] a sentence for each, naming the plugins
-      def problems = twice + torn_facets + @plugins.flat_map(&:problems) + overlapping_tables
+      def problems = twice + torn_facets + @plugins.flat_map { PluginCheck.new(it).problems } + overlapping_tables
 
       # @return [Array<String>] what is registered more than once
       def twice = ONCE.flat_map { |what, things| repeated(claims(&things)).map { "The #{what} #{it}" } }

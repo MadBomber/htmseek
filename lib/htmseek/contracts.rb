@@ -2,6 +2,7 @@
 
 require "json"
 require "socket"
+require "tmpdir"
 require "minitest/mock"
 require_relative "plugin_api"
 
@@ -14,32 +15,47 @@ module Htmseek
   #     def source    = Htmseek::Pubmed::Source.new(attached(where: ADDRESS))
   #     def bad_where = "https://example.com"
   #     def down!     = stub_request(:get, ADDRESS).to_timeout
+  #     def edit!     = ... # one of its documents has another text from now on
+  #     def vanish!   = ... # and one is no longer there
   #   end
   #
   # Only tests load this file; the application does not.
   module Contracts
-    # Something that must not be used was used
-    class Forbidden < StandardError; end
+    # Something that must not be used was used. No StandardError, so that the
+    # rescue of a careful plugin does not take it for a failure of the network.
+    class Forbidden < Exception; end # rubocop:disable Lint/InheritException
 
     module_function
 
     # @yield with every new network connection refused
     # @raise [Forbidden] when one is made
-    def without_network(&)
-      refuse = ->(*, **) { raise Forbidden, "it used the network" }
-      TCPSocket.stub(:open, refuse) { TCPSocket.stub(:new, refuse) { Socket.stub(:tcp, refuse, &) } }
+    def without_network(&) = refusing([ [ TCPSocket, :open ], [ TCPSocket, :new ], [ Socket, :tcp ] ], "the network", &)
+
+    # @yield with HTM and its database out of reach, also through the models
+    # @raise [Forbidden] when one is asked for
+    def without_memory(&) = refusing(memory, "HTM's database", &)
+
+    # @return [Array<Array(Object, Symbol)>] every way to the memory, of what is loaded
+    def memory
+      ways  = defined?(::HTM) ? [ [ ::HTM, :new ], [ ::HTM, :db ] ] : []
+      ways += [ [ ::Sequel, :connect ], *::Sequel::DATABASES.map { [ it, :synchronize ] } ] if defined?(::Sequel)
+      ways
     end
 
-    # @param memory [#new, #db, nil] HTM, when it is loaded
-    # @yield with HTM out of reach
-    # @raise [Forbidden] when it is asked for
-    def without_memory(memory = defined?(::HTM) && ::HTM, &)
-      return yield unless memory
+    # @param ways [Array<Array(Object, Symbol)>] objects and the methods of theirs that are refused
+    # @param what [String] what they lead to
+    # @yield
+    # @return [Object] what the block returns
+    # @raise [Forbidden] when one was called, also when the block hid it
+    def refusing(ways, what, &block)
+      tried  = []
+      refuse = ->(*, **) { raise Forbidden, tried.push("it used #{what}").last }
+      answer = ways.reduce(block) { |inner, (object, name)| proc { object.stub(name, refuse, &inner) } }.call
+      raise Forbidden, tried.first if tried.any?
 
-      refuse = ->(*, **) { raise Forbidden, "it used HTM" }
-      memory.stub(:new, refuse) { memory.stub(:db, refuse, &) }
+      answer
     end
   end
 end
 
-%w[source enricher domain facets views settings theme].each { require_relative "contracts/#{it}" }
+%w[exports declared source enricher domain facets views settings theme].each { require_relative "contracts/#{it}" }

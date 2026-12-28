@@ -7,7 +7,7 @@ module Htmseek
   # scheme  - :light or :dark, for what the browser draws itself
   # tokens  - Hash: each of TOKENS => "#rrggbb"
   # palette - Array of eight colours for kinds of name, --c1 to --c8
-  class Theme < Data.define(:name, :title, :scheme, :tokens, :palette)
+  class Theme < Value.define(:name, :title, :scheme, :tokens, :palette)
     TOKENS = %w[field panel raised hover line line-strong ink ink-2 ink-3 document entity tag proposition robot
                 good warn bad link ramp-1 ramp-2 ramp-3 ramp-4 ramp-5 ramp-6 ramp-7].freeze
     SCHEMES = %i[light dark].freeze
@@ -23,7 +23,11 @@ module Htmseek
     def colours = tokens.merge(palette.each_with_index.to_h { |colour, i| [ "c#{i + 1}", colour ] })
 
     # @return [String] its block of the style sheet
+    # @raise [PluginError] when a name or a value is none: nothing else may get into a style sheet
     def css
+      wrong = value_problems
+      raise PluginError, "The theme #{name.inspect}: #{wrong.join("; ")}" if wrong.any?
+
       <<~CSS
         [data-theme="#{name}"] {
           color-scheme: #{scheme};

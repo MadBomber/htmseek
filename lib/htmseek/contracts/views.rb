@@ -8,8 +8,6 @@ module Htmseek
     #   assets      - Pathname of the folder that is served from the root of the site
     #   plugin_name - "pubmed"
     module Views
-      MOUNT = /export\s+(?:async\s+)?(?:function\s+|(?:const|let|var)\s+)mount\b|export\s*\{[^}]*\bmount\b/
-
       def test_views_go_where_there_is_a_place
         views.each do |view|
           assert_includes View::SLOTS, view.slot
@@ -29,7 +27,7 @@ module Htmseek
           script = assets.join(address.delete_prefix("/"))
 
           assert_path_exists script
-          assert_match MOUNT, script.read, "#{address} does not export mount"
+          assert_includes Exports.of(script.read), "mount", "#{address} does not export mount"
         end
       end
     end

@@ -40,7 +40,10 @@ module Htmseek
     FACETS = [
       Facet.new(key: "room", label: "Room", type: :text, narrow: true),
       Facet.new(key: "year", label: "Year", type: :number),
-      Facet.new(key: "keywords", label: "Keywords", type: :list, narrow: true)
+      Facet.new(key: "keywords", label: "Keywords", type: :list, narrow: true),
+      Facet.new(key: "authors", label: "Authors", type: :list, read: ->(document) { document.people.map(&:name) }),
+      Facet.new(key: "isbn", label: "ISBN", type: :text, address: "https://books.example/isbn/%s"),
+      Facet.new(key: "sticker", label: "Has a sticker", type: :boolean)
     ].freeze
 
     VIEWS = [ View.new(id: "shelf.place", slot: :drawer, title: "On the shelf", script: "/plugins/shelf/place.js", kinds: %w[shelf]) ].freeze
@@ -49,3 +52,4 @@ end
 
 require_relative "shelf/source"
 require_relative "shelf/watering"
+require_relative "shelf/stickers"

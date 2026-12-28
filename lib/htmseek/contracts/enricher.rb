@@ -6,9 +6,20 @@ module Htmseek
     #
     #   enricher    - a new one
     #   stored_list - Array of Stored it can work on, at least as many as its batch
+    #   facets, vocabularies - those it may fill; the registry's unless given
+    #
+    # What it is handed at work are the settings of its plugin, so a test makes
+    # it with those: Htmseek::Settings.section("pubmed").
     module Enricher
+      include Declared
+
+      def facets = Htmseek.registry.facets_for(kinds: stored_list.map(&:kind).uniq)
+
       # @return [Hash] what it answers for a batch of that size, without HTM
       def answers(size) = Contracts.without_memory { enricher.call(stored_list.first(size)) }
+
+      # @return [Array<Enrichment>] what it found for a full batch
+      def enrichments = answers(enricher.class.about.batch).values.grep(Enrichment)
 
       def test_enricher_says_all_about_itself
         about, again = Array.new(2) { enricher.class.about }
@@ -33,11 +44,19 @@ module Htmseek
       end
 
       def test_enricher_gives_plain_values
-        answered = answers(enricher.class.about.batch).values.grep(Enrichment)
+        answered = enrichments
         details  = answered.filter_map(&:details)
 
         assert answered.flat_map { [ *it.terms, *it.people ] }.all? { it.is_a?(Term) || it.is_a?(Person) }
         assert_equal details, JSON.parse(JSON.generate(details))
+      end
+
+      def test_enricher_fills_only_declared_facets_with_values_of_their_type
+        assert_declared_facets enrichments.filter_map(&:facets)
+      end
+
+      def test_enricher_names_only_declared_vocabularies
+        assert_declared_vocabularies enrichments.flat_map { it.terms.to_a }
       end
 
       def test_enricher_knows_whether_a_document_needs_it

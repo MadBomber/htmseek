@@ -4,22 +4,35 @@ module Htmseek
   module Contracts
     # The test supplies:
     #
-    #   source    - a new source each time, of a place that lists at least one document
+    #   source    - a new source each time, of a place that lists at least two documents
     #   bad_where - a place that check must refuse
     #   down!     - makes what the source asks unreachable
+    #   edit!     - gives one of the documents another title or text, where the source finds it
+    #   vanish!   - takes one of them away there
     #   facets    - those its documents may carry; the registry's unless given
+    #   vocabularies - those its terms may be of; the registry's unless given
     module Source
+      include Declared
+
       SAMPLE = 5 # documents fetched
 
       def attached(where:, settings: {}) = Attached.new(id: 1, name: self.class.name, where:, settings:)
 
       def facets = Htmseek.registry.facets_for(kinds: [ source.class.about.kind ])
 
-      # @return [Array<Document>] the first few there are
-      def fetched
-        there = source.list.entries.reject(&:gone).first(SAMPLE)
-        there.map { it.document || source.fetch(it) }
-      end
+      # @return [Array<Entry>] the first few there are
+      def sample = source.list.entries.reject(&:gone).first(SAMPLE)
+
+      # @param entry [Entry]
+      # @return [Document]
+      def document_of(entry) = entry.document || source.fetch(entry)
+
+      # @param entries [Array<Entry>]
+      # @return [Array<Document>] in the same order
+      def fetched(entries = sample) = entries.map { document_of(it) }
+
+      # @return [Hash{String => Entry}] key => entry, as the source lists them now
+      def listed = source.list.entries.map { [ it.key, it ] }.to_h
 
       def test_source_says_all_about_itself
         about = source.class.about
@@ -48,7 +61,7 @@ module Htmseek
         keys    = listing.entries.map(&:key)
 
         assert_includes [ true, false ], listing.complete
-        refute_empty keys, "the contract needs a source with a document"
+        assert_operator keys.size, :>=, 2, "the contract needs a source with two documents"
         assert keys.all? { it.is_a?(String) && !it.empty? }, "keys must be texts"
         assert_equal keys.uniq, keys
       end
@@ -75,6 +88,14 @@ module Htmseek
         assert documents.filter_map(&:date).all? { it.instance_of?(Date) }, "date must be a Date"
       end
 
+      def test_source_fetches_the_document_of_the_entry
+        entries   = sample
+        documents = fetched(entries)
+
+        assert_equal documents.uniq, documents, "two entries must give two documents"
+        assert_equal documents.reverse, fetched(entries.reverse), "the order they are fetched in must not matter"
+      end
+
       def test_source_gives_details_as_plain_json_values
         details = fetched.map(&:details)
 
@@ -90,19 +111,38 @@ module Htmseek
       end
 
       def test_source_fills_only_declared_facets_with_values_of_their_type
-        declared = facets.map(&:key).zip(facets).to_h
-        fetched.flat_map { it.facets.to_a }.each do |key, value|
-          facet = declared[key]
+        assert_declared_facets fetched.map(&:facets)
+      end
 
-          assert facet, "the facet #{key} is not declared"
-          assert facet.fits?(value), "#{value.inspect} is no #{facet.type}, as #{key} must be"
-        end
+      def test_source_names_only_declared_vocabularies
+        assert_declared_vocabularies fetched.flat_map(&:terms)
       end
 
       def test_source_that_is_down_is_unavailable
         down!
 
         assert_raises(Unavailable) { source.list }
+      end
+
+      # The stamp is what makes the core look again, so it is not enough that the text differs
+      def test_source_tells_of_an_edited_document
+        before    = sample
+        documents = fetched(before)
+        edit!
+        changed = Reading::Plan.for(listing: source.list, known: remembered(before), limit: nil).changed
+
+        refute_empty changed, "an edited document must have another stamp, or none"
+        refute_empty fetched(changed) - documents, "an edited document must be fetched as it is now"
+      end
+
+      def test_source_tells_of_a_vanished_document
+        before = listed
+        vanish!
+        now    = listed
+        lost   = before.except(*now.keys).values
+
+        assert lost.any? || now.values.any?(&:gone), "vanish! must take a document away, or have it listed as gone"
+        lost.each { |entry| assert_raises(Gone, "#{entry.key} must be Gone") { source.fetch(entry) } }
       end
     end
   end

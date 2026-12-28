@@ -8,7 +8,7 @@ Shelf = Htmseek::Shelf
 module FilledShelf
   def setup
     Shelf.reset!
-    Shelf.items["ferns"] = { title: "Ferns", text: "Ferns like shade.", room: "hall", year: 1998, keywords: %w[shade green],
+    Shelf.items["ferns"] = { title: "Ferns", text: "Ferns like shade.", room: "hall", year: 1998, keywords: %w[shade green], isbn: "978-1",
                              date: Date.new(2024, 5, 1), people: [ Htmseek::Person.new(name: "Ann Lee", places: [ "Oslo" ]) ] }
     Shelf.items["slugs"] = { title: "Slugs", text: "The slug eats the hosta.", links: [ Htmseek::Link.new(to: "ferns") ], details: { "pages" => 12 } }
   end
@@ -23,21 +23,10 @@ class ShelfSourceTest < Minitest::Test
   def source    = Shelf::Source.new(attached(where: "main"))
   def bad_where = "two words"
   def down!     = Shelf.down!
+  def edit!     = Shelf.items["ferns"] = Shelf.items["ferns"].merge(text: "Ferns like rain.")
+  def vanish!   = Shelf.items.delete("ferns")
 
-  def test_an_edited_book_has_another_stamp
-    before = source.list.entries.first.stamp
-    Shelf.items["ferns"] = Shelf.items["ferns"].merge(text: "Ferns like rain.")
-
-    refute_equal before, source.list.entries.first.stamp
-  end
-
-  def test_a_book_taken_away_is_gone
-    entry = source.list.entries.first
-    Shelf.items.delete("ferns")
-
-    assert_equal %w[slugs], source.list.entries.map(&:key)
-    assert_raises(Htmseek::Gone) { source.fetch(entry) }
-  end
+  def test_it_takes_five_books_in_one_reading = assert_equal(5, Shelf::Source.about.limit(Htmseek::Settings.section("shelf")))
 
   def test_shelves_are_apart
     Shelf.items("attic")["maps"] = { title: "Maps", text: "Old maps." }
@@ -77,6 +66,21 @@ class ShelfWateringTest < Minitest::Test
   end
 end
 
+class ShelfStickersTest < Minitest::Test
+  include Htmseek::Contracts::Enricher
+
+  def enricher    = Shelf::Stickers.new(Htmseek::Settings.section("shelf"))
+  def stored_list = [ Htmseek::Stored.new(id: 1, kind: "shelf", key: "a", title: "A", text: "a") ]
+
+  def test_it_reads_the_settings_of_its_plugin = assert_equal("title", enricher.settings["order"])
+
+  def test_it_runs_wherever_the_extension_is_installed
+    reasons = Htmseek.registry.enrichers_for(domain: "general", kinds: %w[shelf]).to_h
+
+    assert_equal "the stickers extension is installed", reasons[Shelf::Stickers]
+  end
+end
+
 class ShelfFacetsTest < Minitest::Test
   include FilledShelf
   include Htmseek::Contracts::Facets
@@ -85,7 +89,7 @@ class ShelfFacetsTest < Minitest::Test
 
   def documents
     source = Shelf::Source.new(Htmseek::Attached.new(id: 1, name: "Main", where: "main"))
-    source.list.entries.map { source.fetch(it) }
+    source.list.entries.map { source.fetch(it) } + [ Htmseek::Document.new(title: "A", text: "a", facets: { "sticker" => true }) ]
   end
 end
 

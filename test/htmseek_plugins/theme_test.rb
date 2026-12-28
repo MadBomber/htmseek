@@ -28,6 +28,12 @@ class ThemeTest < Minitest::Test
     assert_equal %w[light dark], Htmseek::Theme.css(Htmseek::Core::THEMES).scan(/data-theme="(\w+)"/).flatten
   end
 
+  def test_no_style_sheet_is_written_from_what_is_no_name_or_no_colour
+    [ { name: "a\"] {} body" }, { tokens: DARK.tokens.merge("ink" => "red; } body {") } ].each do |wrong|
+      assert_raises(Htmseek::PluginError) { DARK.with(**wrong).css }
+    end
+  end
+
   def test_missing_and_unknown_colour_names
     assert_equal [ "has no value for ink", "has the unknown colour name article" ],
                  DARK.with(tokens: DARK.tokens.except("ink").merge("article" => "#000000")).problems

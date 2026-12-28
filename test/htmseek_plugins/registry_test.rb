@@ -56,6 +56,23 @@ class RegistryTest < Minitest::Test
     assert_equal [ "the people extension is installed" ], full.enrichers_for(domain: "general", kinds: []).map(&:last)
   end
 
+  def test_an_enricher_is_handed_the_settings_of_its_plugin
+    assert_equal "shelf", Htmseek.registry.settings_of(Htmseek::Shelf::Watering).name
+    assert_equal "waves", full.settings_of(full.enrichers.first).name
+    assert_nil registry(one: -> { it.enricher enricher_class("x") }).then { it.settings_of(it.enrichers.first) }
+  end
+
+  def test_of_several_sections_it_is_the_one_named_after_the_plugin
+    files = %w[aaa one].map { "section: #{it}\ntitle: #{it}\ngroup: Core\nkeys: {}\n" }
+    file_with(files.first) do |other|
+      file_with(files.last) do |own|
+        registry = registry(one: -> { it.settings(other).settings(own).enricher(enricher_class("x")) })
+
+        assert_equal "one", registry.settings_of(registry.enrichers.first).name
+      end
+    end
+  end
+
   def test_the_fake_enricher_runs_in_a_garden_only
     run = ->(domain) { Htmseek.registry.enrichers_for(domain:, kinds: %w[shelf]).map(&:first) }
 
@@ -91,7 +108,7 @@ class RegistryTest < Minitest::Test
   def test_a_source_s_own_settings_come_before_those_of_the_core
     shelf = Htmseek.registry.settings.find { it.name == "shelf" }
 
-    assert_equal %w[limit when_changed when_deleted], shelf.keys.map(&:key)
+    assert_equal %w[limit dusty order when_changed when_deleted], shelf.keys.map(&:key)
     assert_equal %w[replace forget], shelf.keys.last(2).map(&:default)
   end
 end
@@ -100,14 +117,14 @@ class RegisteredPluginTest < Minitest::Test
   def plugin(name) = Htmseek.registry.plugins.find { it.name == name }
 
   def test_a_plugin_says_what_it_does
-    assert_equal({ "Fetches" => "shelves", "Enriches" => "Watering", "Facets" => "Room, Year, Keywords", "Shows" => "On the shelf", "Settings" => "Shelf" },
+    assert_equal({ "Fetches" => "shelves", "Enriches" => "Watering, Stickers", "Facets" => "Room, Year, Keywords, Authors, ISBN, Has a sticker", "Shows" => "On the shelf", "Settings" => "Shelf" },
                  plugin("shelf").hooks)
-    assert_equal({ "Reads as" => "Garden", "Looks" => "Moss", "Vocabularies" => "Beds" }, plugin("garden").hooks)
+    assert_equal({ "Reads as" => "Garden", "Looks" => "Moss", "Extends" => "Stickers", "Vocabularies" => "Beds" }, plugin("garden").hooks)
   end
 
   def test_a_plugin_goes_under_the_headings_of_what_it_brings
     assert_equal %w[Sources], plugin("shelf").groups
-    assert_equal %w[Domains Themes], plugin("garden").groups
+    assert_equal %w[Domains Themes Extensions], plugin("garden").groups
   end
 
   def test_a_plugin_is_frozen_and_not_changed_afterwards
@@ -122,11 +139,17 @@ class RegistrationTest < Minitest::Test
   def test_a_class_that_is_no_source_is_refused_with_what_it_lacks
     error = assert_raises(Htmseek::PluginError) { Htmseek::Registration.new.source(Class.new { def list = nil }) }
 
-    assert_match(/lacks: < Htmseek::Source, \.about, \.check, #fetch\z/, error.message)
+    assert_match(/lacks: < Htmseek::Source, \.check, #fetch, \.about giving a Htmseek::SourceInfo\z/, error.message)
   end
 
   def test_a_class_that_is_no_enricher_is_refused
     assert_raises(Htmseek::PluginError) { Htmseek::Registration.new.enricher(source_class("x")) }
+  end
+
+  def test_a_class_whose_about_is_something_else_is_refused
+    silent = Class.new(source_class("x")) { def self.about = "x" }
+
+    assert_match(/lacks: \.about giving a Htmseek::SourceInfo/, assert_raises(Htmseek::PluginError) { Htmseek::Registration.new.source(silent) }.message)
   end
 
   def test_tables_assets_and_engines_are_kept
@@ -173,7 +196,7 @@ class RegistryCheckTest < Minitest::Test
   end
 
   def test_a_place_outside_the_palette_or_used_twice
-    assert_match(/"sea" gives kind1 the place 9.*\(one\)/, refusal(one: -> { it.domain domain(places: [ 1, 9 ]) }))
+    assert_match(/"sea": gives kind1 the place 9.*\(one\)/, refusal(one: -> { it.domain domain(places: [ 1, 9 ]) }))
     assert_match(/gives place 2 to kind0 and kind2/, refusal(one: -> { it.domain domain(places: [ 2, 1, 2 ]) }))
     registry(one: -> { it.domain domain(places: [ nil, nil, 8 ]) }).check!
   end
@@ -184,6 +207,57 @@ class RegistryCheckTest < Minitest::Test
     assert_both_named refusal(one: tables["authors"], two: tables["authors_old"]), "authors_old", "overlap"
     assert_both_named refusal(one: tables["authors"], two: tables["authors_"]), "overlap"
     registry(one: tables["authors"], two: tables["authorship"]).check!
+  end
+
+  def test_a_table_prefix_of_the_core
+    tables = ->(prefix) { -> { it.tables(prefix:, migrations: "db") } }
+
+    %w[htmseek htmseek_ htmseek_old htmseeker].each { |prefix| assert_match(/begins with htmseek, which is reserved.*\(one\)/, refusal(one: tables[prefix]), prefix) }
+    assert_match(/not lower case/, refusal(one: tables["Au thors"]))
+    registry(core: tables["htmseek"], one: tables["authors"]).check!
+  end
+
+  def test_a_source_or_an_enricher_that_says_something_impossible
+    source = source_class("Bad Kind")
+    late   = enricher_class("late", batch: 0)
+
+    assert_match(/The source "Bad Kind": kind must be lower case.*\(one\)/, refusal(one: -> { it.source source }))
+    assert_match(/The enricher "late": batch must be 1 or more \(one\)/, refusal(one: -> { it.enricher late }))
+  end
+
+  def test_a_policy_that_does_not_exist
+    source = source_class("waves", when_changed: "burn", when_deleted: "burn")
+
+    assert_equal 2, refusal(one: -> { it.source source }).scan(/when_\w+ must be one of/).size
+  end
+
+  def test_a_limit_that_is_no_number_of_its_settings
+    waves = source_class("waves", limit_setting: "limit")
+    file_with("section: waves\ntitle: W\ngroup: Sources\nkeys: { limit: { type: string, default: a } }\n") do |text|
+      [ -> { it.source waves }, -> { it.source(waves).settings(text) } ].each do |plugin|
+        assert_match(/The source "waves": limit_setting "limit" is no integer among its settings \(one\)/, refusal(one: plugin))
+      end
+    end
+  end
+
+  def test_a_facet_or_a_view_of_an_unknown_sort
+    assert_match(/"x" has the unknown type :colour \(one\)/, refusal(one: -> { it.facets facet("x", :colour) }))
+    assert_match(/"a.b" has the unknown slot :attic \(one\)/, refusal(one: -> { it.views view("a.b", slot: :attic) }))
+  end
+
+  def test_a_theme_that_cannot_be_used
+    theme = Htmseek::Core::DARK.with(name: "x\"] {", tokens: Htmseek::Core::DARK.tokens.merge("ink" => "red"))
+
+    assert_match(/The theme "x\\"\] \{": name must be.*\(one\)/, refusal(one: -> { it.theme theme }))
+    assert_match(/ink is "red", not a colour.*\(one\)/, refusal(one: -> { it.theme theme }))
+  end
+
+  def test_a_domain_with_a_question_or_a_cue_that_cannot_be_used
+    question = Htmseek::QuestionForm.new(pattern: /what/, asks: "a", answers: "b", text: "What %s?")
+    cue      = Htmseek::Cue.new(predicate: "eats", pattern: /eats/, direction: :up)
+
+    assert_match(/The domain "sea": the question "What %s\?" has no named capture/, refusal(one: -> { it.domain domain(questions: [ question ]) }))
+    assert_match(/The domain "sea": the cue "eats" must be forward or reverse/, refusal(one: -> { it.domain domain(relations: Htmseek::Relations.new(cues: [ cue ])) }))
   end
 
   def test_a_setting_the_core_adds

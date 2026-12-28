@@ -13,16 +13,19 @@ module Htmseek
   module DomainFolder
     module_function
 
-    # @param domains [Array<Domain>]
+    # A domain may name a profile that another plugin brings, or HTM; whether
+    # there is one is seen when HTM reads it. A file with the name of one of
+    # HTM's own takes its place, for every domain.
+    #
+    # @param domains [Array<Domain>] of all plugins
     # @return [Hash{String => Pathname}] file name => where it is
-    # @raise [PluginError] when two plugins use one name, or one hides a profile of HTM that a domain needs
+    # @raise [PluginError] when two plugins bring files of the same name
     def files(domains)
-      found = domains.flat_map(&:files).uniq.group_by { it.basename(".*").to_s }
-      same  = found.values
-      wrong = same.reject(&:one?).map { "Two plugins bring the same HTM profile: #{it.join(" and ")}" } + hidden(domains, found)
+      found = domains.flat_map(&:files).uniq.group_by { it.basename(".*").to_s }.values
+      wrong = found.reject(&:one?).map { "Two plugins bring the same HTM profile: #{it.join(" and ")}" }
       raise PluginError, wrong.join("\n") if wrong.any?
 
-      same.flatten.to_h { [ it.basename.to_s, it ] }
+      found.flatten.to_h { [ it.basename.to_s, it ] }
     end
 
     # @param files [Hash{String => Pathname}]
@@ -42,15 +45,6 @@ module Htmseek
       folder = Pathname(into).join(digest(files))
       fill(folder, files) unless folder.directory?
       folder
-    end
-
-    # @param domains [Array<Domain>]
-    # @param found [Hash{String => Array<Pathname>}] profile name => files
-    # @return [Array<String>] the profiles of HTM that a plugin's file would take the place of
-    def hidden(domains, found)
-      domains.flat_map do |domain|
-        (domain.bundled & found.keys).map { "#{found[it].first} takes the place of HTM's profile #{it}, which the domain #{domain.name} uses" }
-      end
     end
 
     # Copied beside it and then renamed, so that nobody sees it half full

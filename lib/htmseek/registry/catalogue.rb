@@ -14,6 +14,14 @@ module Htmseek
       # @return [Array<Class>]
       def enrichers = plugins.flat_map(&:enrichers)
 
+      # @param enricher [Class]
+      # @return [Section, nil] the settings it is handed, those of its plugin; nil when that has none.
+      #   Their values: Settings.section(name, source:)
+      def settings_of(enricher) = plugins.find { it.enrichers.include?(enricher) }&.main_settings
+
+      # @return [Array<Vocabulary>] those of every domain and of every source, each name once
+      def vocabularies = plugins.flat_map(&:known_vocabularies).uniq(&:name)
+
       # @return [Array<Domain>]
       def domains = plugins.flat_map(&:domains)
 

@@ -8,7 +8,7 @@ module Htmseek
   # name  - "pubmed"; of a source plugin the kind of its source
   # group - the heading on the Settings page, one of GROUPS
   # keys  - Array of Setting
-  class Section < Data.define(:name, :title, :group, :keys)
+  class Section < Value.define(:name, :title, :group, :keys)
     GROUPS  = %w[Core Sources Domains Extensions].freeze
     FIELDS  = %w[section title group keys].freeze
     OPTIONS = (Setting.members - %i[key]).map(&:to_s).freeze

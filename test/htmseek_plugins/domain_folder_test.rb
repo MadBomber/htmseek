@@ -52,10 +52,10 @@ class DomainFolderTest < Minitest::Test
     assert_equal %w[sea.yml], Folder.files([ sea, sea.with(name: "ocean") ]).keys
   end
 
-  def test_a_file_must_not_take_the_place_of_a_profile_another_domain_uses
-    error = assert_raises(Htmseek::PluginError) { Folder.files([ Htmseek::Core::GENERAL, domain("sea", profile: "general") ]) }
+  def test_a_domain_may_use_a_profile_that_another_plugin_brings
+    coast = Htmseek::Domain.new(name: "coast", title: "Coast", profiles: %w[sea land])
 
-    assert_match(/takes the place of HTM's profile general, which the domain general uses/, error.message)
+    assert_equal %w[land.yml sea.yml], Folder.files([ coast, domain("sea"), domain("land") ]).keys.sort
   end
 
   def test_another_process_may_be_faster

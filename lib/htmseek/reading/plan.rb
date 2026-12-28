@@ -8,13 +8,12 @@ module Htmseek
     # listed       - whether this source has listed it; false: only another source of the collection has
     # gone         - whether it was gone from this source already
     # forgotten_by - nil, the email of who forgot it, or "source:<id>"
-    class Known < Data.define(:key, :stamp, :listed, :gone, :forgotten_by)
-      DEFAULTS = { stamp: nil, listed: true, gone: false, forgotten_by: nil }.freeze
-
-      def initialize(**given) = super(**DEFAULTS, **given)
-
+    class Known < Value.define(:key, stamp: nil, listed: true, gone: false, forgotten_by: nil)
       # @return [Boolean] whether a person forgot it: then no source brings it back
       def kept_away? = !forgotten_by.nil? && !forgotten_by.start_with?("source:")
+
+      # @return [Boolean] whether it was forgotten because a source no longer had it: it comes back when one lists it
+      def dropped? = !forgotten_by.nil? && !kept_away?
 
       # @return [Boolean] whether this source should still have it
       def expected? = listed && !gone
@@ -37,9 +36,11 @@ module Htmseek
     # left_over - Array of new Entry beyond the limit
     # held      - true when so much is missing that nothing is taken for gone:
     #             a person has to look
+    # returned  - Array of Entry whose document a source had forgotten, this one or another:
+    #             restore it. Each is in changed or seen as well
     #
-    # An entry in changed or seen whose Known is gone has come back.
-    class Plan < Data.define(:new, :changed, :seen, :gone, :left_over, :held)
+    # Writing the listing of an entry in changed or seen also clears its gone_at.
+    class Plan < Value.define(:new, :changed, :seen, :returned, :gone, :left_over, :held)
       ENOUGH = 10 # known documents, from which on a listing may lose too many
 
       # @param listing [Listing]
@@ -50,9 +51,11 @@ module Htmseek
         gone, there   = listing.entries.uniq(&:key).partition(&:gone)
         fresh, old    = match(there, known)
         changed, seen = old.partition { |entry, before| before.stale?(entry) }.map { |pairs| pairs.map(&:first) }
+        returned      = old.select { |_, before| before.dropped? }.map(&:first)
         taken         = fresh.first([ limit, fresh.size ].compact.min)
 
-        new(new: taken, changed:, seen:, left_over: fresh.drop(taken.size), **losses(listing, known.select(&:expected?).map(&:key), gone.map(&:key)))
+        new(new: taken, changed:, seen:, returned:, left_over: fresh.drop(taken.size),
+            **losses(listing, known.select(&:expected?).map(&:key), gone.map(&:key)))
       end
 
       # @param entries [Array<Entry>]

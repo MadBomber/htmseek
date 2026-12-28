@@ -21,8 +21,9 @@ module Htmseek
       wording: Wording.new(mentions: "people, organizations, places, products and events")
     )
 
-    # The attached sources a document came from. The core writes their ids
-    # beside the facets; whoever shows them looks up the names.
+    # The attached sources a document came from. A plugin's Document does not have
+    # them: the core adds source_ids to the facets it stores, and this reads the
+    # stored document. Whoever shows the ids looks up the names.
     SOURCE = Facet.new(key: "source", label: "Source", type: :list, narrow: true,
                        read: ->(document) { document.facets["source_ids"]&.map(&:to_s) })
 

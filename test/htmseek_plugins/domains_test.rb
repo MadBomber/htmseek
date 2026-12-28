@@ -28,9 +28,45 @@ class DomainFolderInHtmTest < Minitest::Test
   end
 end
 
+# An enricher that reads or writes the memory is found out, however it goes about it
 class ContractsAndHtmTest < Minitest::Test
-  def test_htm_is_out_of_reach_while_an_enricher_works
-    assert_raises(Htmseek::Contracts::Forbidden) { Htmseek::Contracts.without_memory { HTM.db } }
-    assert_raises(Htmseek::Contracts::Forbidden) { Htmseek::Contracts.without_memory { HTM.new(robot_name: "x") } }
+  Contracts = Htmseek::Contracts
+
+  def refused(&) = assert_raises(Contracts::Forbidden) { Contracts.without_memory(&) }
+
+  def test_htm_itself
+    refused { HTM.db }
+    refused { HTM.new(robot_name: "x") }
   end
+
+  def test_the_models_and_the_database_they_already_have
+    database = HTM.db
+    refused { HTM::Models::Node.first }
+    refused { HTM::Models::Tag.where(name: "contract:x").delete }
+    refused { database[:nodes].where(id: -1).update(content: "x") }
+    refused { database.transaction { nil } }
+  end
+
+  def test_another_connection = refused { Sequel.connect(HTM.db.opts[:uri] || HTM.db.opts) }
+
+  def test_hiding_the_refusal_does_not_help
+    refused do
+      HTM::Models::Node.first
+    rescue Exception # rubocop:disable Lint/RescueException
+      nil
+    end
+  end
+
+  def test_the_memory_is_there_again_afterwards
+    refused { HTM.db }
+
+    assert_kind_of Integer, HTM::Models::Node.count
+  end
+end
+
+class DomainOnAnotherPluginsProfileTest < Minitest::Test
+  include Htmseek::Contracts::Domain
+
+  def domain  = Htmseek::Domain.new(name: "allotment", title: "Allotment", profiles: %w[garden general])
+  def domains = [ domain, Htmseek::Garden::DOMAIN ]
 end

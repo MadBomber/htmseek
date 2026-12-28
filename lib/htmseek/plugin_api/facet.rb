@@ -10,7 +10,7 @@ module Htmseek
   # narrow  - whether it is offered beside the results
   # address - makes the value a link, %s being the value; nil: no link
   # read    - ->(document) { value }, for one that is worked out; nil: document.facets[key]
-  class Facet < Data.define(:key, :label, :type, :narrow, :address, :read)
+  class Facet < Value.define(:key, :label, :type, narrow: false, address: nil, read: nil)
     TYPES = {
       text:    ->(value) { value.is_a?(String) },
       list:    ->(value) { value.is_a?(Array) && value.all?(String) },
@@ -21,10 +21,6 @@ module Htmseek
 
     # Written by the core on every piece of a document
     RESERVED = %w[document_id piece kind source_ids].freeze
-
-    DEFAULTS = { narrow: false, address: nil, read: nil }.freeze
-
-    def initialize(**given) = super(**DEFAULTS, **given)
 
     # @param document [Document]
     # @return [Object, nil] nil when the document has none
