@@ -34,6 +34,13 @@ module Htmseek
       # @return [Hash, nil] with Symbol keys; nil for an id that does not exist or is none
       def find(id) = path(id)&.then { read(it) }&.then { doubted(it) }
 
+      # Writes something onto a page as it is stored, and not as #find gives it: that is without
+      # the verdicts of a page from before each claim had to show its words in the source
+      #
+      # @param given [Hash] such as kept:
+      # @return [Hash, nil] the stored page with it; nil when there is none
+      def note(id, **given) = path(id)&.then { read(it) }&.then { save(it.merge(given)) }
+
       # @return [Array<Hash>] id:, question:, asked:, query: (none on a page from before 4.5), parent:, at:, state:, seconds:, kept:, run_id:, crew:, articles: of each, the newest first
       def list(limit: 60)
         Dir[File.join(@folder, "*.json")].max(limit).filter_map { read(it) }.map do |page|

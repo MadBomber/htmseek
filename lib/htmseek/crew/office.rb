@@ -44,11 +44,12 @@ module Htmseek
 
       # Keeps an answer as a memory, or lets it go again
       #
-      # @param page [Hash]
+      # @param page [Hash] as Pages#find gives it. The file gets kept: and stays as it is otherwise.
       # @return [Hash] the page, with kept: the id of the memory or nil
       def keep(page, keep: true)
         keep ? keep!(page) : let_go(page)
-        pages.save(page)
+        pages.note(page[:id], kept: page[:kept]) || pages.save(page)
+        page
       end
 
       # Removes a page, and the memory that was made of it: without the page
