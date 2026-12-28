@@ -53,8 +53,8 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
   test "every view and every search answers anew after forgetting and after restoring" do
     sign_in
     seen = lambda do
-      total, graph, names = %w[results?q=shade graph names].map { |path| get(at("/api/#{path}", @collection)) && body }
-      [ total["total"], graph["labels"].include?("Ferns"), names.pluck("name").include?("Ferns") ]
+      total, drawing, names = %w[results?q=shade drawing?q=shade names].map { |path| get(at("/api/#{path}", @collection)) && body }
+      [ total["total"], drawing["documents"].pluck("title").include?("Ferns"), names.pluck("name").include?("Ferns") ]
     end
     assert_equal [ 1, true, true ], seen.call
 

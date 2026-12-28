@@ -138,7 +138,8 @@ class DrawingsControllerTest < ActionDispatch::IntegrationTest
     kept = SPELLINGS.keys.to_h { [ it, spelled_finder([]).call(@shelf, it, 1_000) ] }
     with_finder(->(_, value, limit) { kept.fetch(value, []).first(limit) }) do
       queries_of("q=lawn") # what is looked up once for all requests
-      few, many = queries_of("f=facet.room.cellar"), queries_of("q=shade")
+      # All with words: a list in no order of matching is put in order by date, which is a statement of its own
+      few, many = queries_of("q=loam"), queries_of("q=shade")
       shelve_two_long
 
       assert_equal [ QUERIES, QUERIES, QUERIES ], [ few, many, queries_of("q=shade&y=1000-3000") ]
