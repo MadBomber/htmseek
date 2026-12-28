@@ -1,9 +1,11 @@
 require "test_helper"
 require "support/narrowing"
+require "support/blind_index"
 
 # The documents that match, and how they spread. In a database, without a model
 class ResultSetTest < ActiveSupport::TestCase
   include Narrowing
+  include BlindIndex
 
   Query   = Htmseek::Query
   QUERIES = [ "", "q=shade", "q=shade&f=facet.room.hall", "f=facet.keywords.shade&f=facet.room.attic", "f=term..beds%3Anorth", "f=name.plant.fern",
@@ -255,6 +257,11 @@ class ResultSetTest < ActiveSupport::TestCase
     assert_not_includes like.ids, ids(:ferns).first
     assert_equal [ :best, 11 ], [ like.sort, like.total ]
     assert_equal %i[mosses hostas], keys(result("q=shade&f=facet.room.hall&f=like..#{ids(:ferns).first}").ids)
+  end
+
+  test "like another one, also when the index of the vectors does not see the others" do
+    BOOKS.each_key.with_index { |key, at| mean(key, 3 => 1, 10 + at => 0.1) }
+    with_blind_index { assert_equal 11, result("f=like..#{ids(:ferns).first}").ids.size }
   end
 
   test "what means nothing here is named, and nothing is found" do

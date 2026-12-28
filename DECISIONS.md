@@ -315,3 +315,12 @@ The names that the plugins get in step 6.2, declared before anything acts on the
 ## What failed is kept
 
 - **What failed in a test run is added to `tmp/test_failures.log`** with the seed, the commit, the database, and the files written during the run. `test_output.txt` is that of the last run only. Nothing removes old entries.
+
+## When the index of the vectors is blind
+
+- **The index of the vectors is asked whether it sees before it is believed** (`Memory::VectorIndex`). It is a graph with one way in. Hundreds of memories with one vector can cut that off, also when they were taken back, and every search then finds nothing, without an error. The Memory view and "documents like this" then compare without the index, which is slower, and the log says so.
+- **The check is made for each batch**, not once for a while: a graph can be torn at any moment. It asks for the nearest five of each memory and compares how many come with how many there are.
+- **A blind look left nothing behind in the memories.** What it ticked is a number, and which memories a long look has compared is kept in the server only: a restart, or the look that reaches the end, forgets it. HTM's own robots do mark memories for good, and HTMseek does not start them.
+- **What it does not notice**: an index that finds enough memories of the collection, but not the nearest ones.
+- **Nothing runs VACUUM by itself.** That is for the owner of the database; PostgreSQL's autovacuum does it when a fifth of the rows are dead. It does not help when the memories with one vector are still there.
+- **HTM's own searches by vector are not covered.** They ask the same index, and that has to be mended in HTM.

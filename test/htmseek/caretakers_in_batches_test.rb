@@ -109,15 +109,19 @@ class CaretakersInBatchesTest < Minitest::Test
     end
   end
 
-  # HTM's query would else compare with all memories one by one, see #by_index
-  def test_a_batch_is_looked_up_in_the_index_and_only_that
+  # HTM's query would else compare with all memories one by one, see #near. When the index
+  # does not see what is there, that is what it has to do
+  def test_a_batch_is_looked_up_in_the_index_and_only_that_unless_it_is_blind
     memories(1) do
-      setting = -> { HTM.db.fetch("SHOW enable_sort").get(:enable_sort) }
-      during  = nil
-      team.define_singleton_method(:unreviewed_sql) { |table = "n"| (during = setting.call if @batch) && nil || super(table) }
-      team.pending(9)
+      settings = -> { %w[enable_sort enable_indexscan].map { |name| HTM.db.fetch("SHOW #{name}").single_value } }
+      before   = settings.call
+      during   = nil
+      team.define_singleton_method(:unreviewed_sql) { |table = "n"| (during = settings.call if @batch) && nil || super(table) }
 
-      assert_equal %w[off on], [ during, setting.call ]
+      { true => [ "off", before.last ], false => %w[on off] }.each do |sees, expected|
+        Htmseek::Memory::VectorIndex.stub(:sees?, sees) { team.pending(9) }
+        assert_equal [ expected, before ], [ during, settings.call ]
+      end
     end
   end
 

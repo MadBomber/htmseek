@@ -45,7 +45,7 @@ module Htmseek
         ends = now + SECONDS
         rows = []
         begin_look(ids.size)
-        ids.first([ limit, MOST ].min).each_slice(BATCH) { |batch| now > ends ? break : rows.concat(by_index { super(take(batch)) }) }
+        ids.first([ limit, MOST ].min).each_slice(BATCH) { |batch| now > ends ? break : rows.concat(near(batch) { super(take(batch)) }) }
         rows
       ensure
         @batch = nil
@@ -74,12 +74,12 @@ module Htmseek
       # With some ten thousand memories PostgreSQL may think it cheaper to measure
       # the distance to every one of them and to sort those than to ask the index of
       # the vectors, and is wrong: 19 seconds for a batch instead of less than one.
-      def by_index
-        db = HTM.db
-        db.transaction(savepoint: true) do
-          db.run("SET LOCAL enable_sort = off")
-          yield.tap { db.run("SET LOCAL enable_sort = on") }
-        end
+      # So it is made to ask the index, unless that does not see what is there: the
+      # look would end with nothing found.
+      #
+      # @param batch [Array<Integer>] memories
+      def near(batch, &)
+        Memory::VectorIndex.trusted(batch) { |sees| sees ? Memory::VectorIndex.with(enable_sort: "off", &) : yield }
       end
 
       # @param batch [Array<Integer>] the memories the next query is about

@@ -10,5 +10,6 @@ lib/htmseek/caretakers/undo.rb nodes .get(: of the memory a decision is about, w
 lib/htmseek/caretakers/undo.rb nodes .update(: of a decision that was applied, whose memories the team checked
 lib/htmseek/caretakers/sides.rb node_tags: of tags that were read within the namespace
 lib/htmseek/knowledge/readings.rb node_entities: of propositions of the dataset
-lib/htmseek/caretakers/in_batches.rb run = off: a setting of the planner for one query of the team, which names its namespace
-lib/htmseek/caretakers/in_batches.rb run = on: the same setting again
+lib/htmseek/memory/vector_index.rb fetch SHOW: a setting of the planner, no rows
+lib/htmseek/memory/vector_index.rb run: a setting of the planner for one question, which names its namespace
+lib/htmseek/memory/vector_index.rb fetch ids: counts what is near given memories, each within its own namespace
