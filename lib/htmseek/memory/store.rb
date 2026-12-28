@@ -1,7 +1,10 @@
 # frozen_string_literal: true
 
 require_relative "draft"
+require_relative "annotation"
+require_relative "changing"
 require_relative "revival"
+require_relative "revising"
 
 module Htmseek
   module Memory
@@ -14,6 +17,9 @@ module Htmseek
     # The models take a minute to read a document, and others go on meanwhile. So
     # each change looks at how things are when it is made, one change at a time.
     class Store
+      include Changing
+      include Revising
+
       # @param collection [::Collection]
       def initialize(collection)
         @collection = collection
@@ -37,26 +43,29 @@ module Htmseek
         raise
       end
 
-      # Takes a document out of the memory. Its text and its place in the sources stay.
+      # Takes a document out of the memory. Its text and its place in the sources
+      # stay. What a person forgot is not forgotten again by a source.
       #
       # @param document [::Document]
       # @param by [String] an email, or "source:<id>"
       # @return [void]
       def forget(document, by:)
         change do
-          document.update(forgotten_at: Time.now, forgotten_by: by)
-          forget_unused_of(document)
+          forget_unused_of(document) if document.give_up(by)
         end
       end
 
       # Takes back .forget
       #
       # @param document [::Document]
+      # @param by [String] an email, or "source:<id>", which cannot bring back what a person forgot
       # @return [void]
-      def restore(document)
+      def restore(document, by: "")
         change do
-          document.update(forgotten_at: nil, forgotten_by: nil)
+          next unless document.take_back(by)
+
           revive(document.versions_dataset.where(current: true))
+          Annotation.new(document).call
         end
       end
 
@@ -90,21 +99,12 @@ module Htmseek
       def switch(document, version)
         change do
           document.lock!
+          is_new = !version.refresh.current?
           version.current!
           revive(::Version.where(id: version.id)) unless document.forgotten?
           forget_unused_of(document)
-        end
-      end
-
-      # In one transaction, and whoever keeps what they read reads again. HTM's
-      # lock comes first, as everywhere: no other change goes on at the same time.
-      def change(&)
-        @collection.within do
-          HTM.db.transaction do
-            HTM::NodeMerge.lock
-            yield
-            @collection.changed!
-          end
+          document.another_text! if is_new
+          Annotation.new(document).call
         end
       end
 

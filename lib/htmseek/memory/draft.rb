@@ -41,7 +41,7 @@ module Htmseek
 
       # @return [Array<String>] the tags of the document's terms, of vocabularies that HTM has
       def tags
-        terms = @document.details["terms"].to_a.map { it.values_at("code", "vocabulary") }
+        terms = @document.terms.map { it.values_at("code", "vocabulary") }
         terms.filter_map { |code, vocabulary| HTM::TagVocabulary.heading(code, vocabulary)&.path }
       end
 

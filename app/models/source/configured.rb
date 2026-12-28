@@ -15,6 +15,21 @@ module Source::Configured
   # @return [Hash{String => Object}] the settings of its kind, with its own in their place
   def settings = Htmseek::Settings.section(kind, source: self)
 
+  POLICIES = %w[when_changed when_deleted].freeze
+
+  # What becomes of a document that has changed there, or is gone
+  #
+  # @param key [String] one of POLICIES
+  # @return [String] its own choice, else that of its kind
+  def policy(key) = settings.fetch(key)
+
+  # @return [String] what becomes of documents that it has no more, as part of a sentence
+  def fate = policy("when_deleted") == "forget" ? "those that no other source lists are forgotten" : "they are kept, and marked as gone from this source"
+
+  # @param key [String]
+  # @return [Boolean] whether it has a value of its own for that
+  def own?(key) = overrides.to_h.key?(key)
+
   # @return [Integer, nil] how many new documents one reading takes; nil: all
   def limit = plugin&.about&.limit(settings)
 

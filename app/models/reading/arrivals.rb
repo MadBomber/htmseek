@@ -1,9 +1,12 @@
-# The new documents of a reading, on their way into the collection. What is wrong
-# with one of them is a matter of that one: it is left out, and as nobody knows
-# it then, the next reading tries it again.
+# Documents that a reading has to look at, new ones or changed ones. What is wrong
+# with one of them is a matter of that one: it is left as it was, so the next
+# reading tries it again.
 class Reading::Arrivals
   # @return [Array<String>] what was wrong, each with the key of the document
   attr_reader :problems
+
+  # @return [Array<String>] keys of documents that were listed, but were gone when they were asked for
+  attr_reader :gone
 
   # @param entries [Array<Htmseek::Entry>]
   def initialize(entries)
@@ -19,21 +22,20 @@ class Reading::Arrivals
   # @return [self]
   # @raise [Htmseek::Unavailable] then nothing can be read now
   def fetch(reader)
-    @entries.each do |entry|
-      key = entry.key
-      attempt(key) { @given[key] = entry.document || reader.fetch(entry) }
-    end
+    @entries.each { |entry| attempt(entry.key) { @given[entry] = entry.document || reader.fetch(entry) } }
     self
   end
 
-  # @param source [Source]
-  # @return [Integer] how many the collection has now
-  def store(source)
-    @given.count { |key, document| attempt(key) { source.db.transaction(savepoint: true) { Document.receive(source, key, document) } } }
+  # Stores those of some entries that could be fetched, each by itself
+  #
+  # @param entries [Array<Htmseek::Entry>]
+  # @yieldparam entry [Htmseek::Entry]
+  # @yieldparam given [Htmseek::Document]
+  # @yieldreturn [Boolean] whether it counts
+  # @return [Integer] how many do
+  def store(entries)
+    @given.slice(*entries).count { |entry, given| attempt(entry.key) { Reading.db.transaction(savepoint: true) { yield entry, given } } }
   end
-
-  # @return [Integer] documents that were listed, but were gone when they were asked for
-  def gone = @gone.size
 
   private
     # @return [Object, nil] of the block; nil when it could not be done

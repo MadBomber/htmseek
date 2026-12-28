@@ -2,6 +2,8 @@
 # kept in versions; which memories hold the current one is in the pieces.
 class Document < HtmseekRecord
   include Progress
+  include Filled
+  include Standing
 
   many_to_one  :collection
   one_to_many  :versions, order: :number
@@ -14,6 +16,12 @@ class Document < HtmseekRecord
 
   dataset_module do
     def live = where(forgotten_at: nil)
+
+    # Forgotten by a person: no source brings them back
+    def kept_away = exclude(forgotten_at: nil).exclude(Sequel.like(:forgotten_by, "source:%"))
+
+    # Forgotten because a source had them no more: back when one lists them again
+    def dropped = exclude(forgotten_at: nil).where(Sequel.like(:forgotten_by, "source:%"))
 
     # Waits, and not only for paused sources
     def importable = waiting.live.where(id: Listing.where(source_id: Source.active.select(:id)).select(:document_id))
@@ -32,6 +40,15 @@ class Document < HtmseekRecord
         .tap { Version.receive(it, given.text) }
     end
 
+    # @param given [Htmseek::Document]
+    # @param kind [String] of its source
+    # @return [Hash] title:, address: and date: as in its row, and own: its "facets" and "details" as they are read from there
+    def plain(given, kind)
+      about = described(given, kind)
+      own   = JSON.parse(JSON.generate(about.slice(:facets, :details)))
+      { **about.except(:facets, :details), own: }
+    end
+
     # A facet that is not of its type is left out, which is noted among the details
     #
     # @param given [Htmseek::Document]
@@ -44,8 +61,6 @@ class Document < HtmseekRecord
     end
   end
 
-  def forgotten? = !forgotten_at.nil?
-
   # @return [Integer, nil] the memory that its current text begins with
   def node_id = node_ids.first
 
@@ -57,14 +72,14 @@ class Document < HtmseekRecord
     Piece.where(version_id: Version.where(document_id: id, current: true).select(:id)).order(:position).select_map(:node_id)
   end
 
-  # @return [Array<Integer>] of the sources that have it
+  # @return [Array<Integer>] of the sources that list it now
   def source_ids = listings_dataset.where(gone_at: nil).order(:source_id).select_map(:source_id)
+
+  # @return [Array<Integer>] of the sources that list it or ever did
+  def all_source_ids = listings_dataset.order(:source_id).select_map(:source_id)
 
   # @return [String] where it can be read; "#" for what is no web address: it is whatever the source said
   def web_address = address.to_s.match?(%r{\Ahttps?://}) ? address : "#"
-
-  # @return [Array<Hash>] who made it: { "name" => ..., "places" => [...] }
-  def people = details.to_h["people"].to_a
 
   # @return [Array<String>] what its source said and was left out
   def facet_notes = details.to_h["facet_notes"].to_a

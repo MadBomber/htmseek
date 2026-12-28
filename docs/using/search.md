@@ -50,7 +50,7 @@ Good to know:
 - If nothing has your spelling, the closest one is used, and the page says so.
 - Spellings of a name count as one person when they fit together and share a co-author. Two people with the same name cannot be told apart.
 - Interests come only from the articles in HTMseek, not from all that someone has written.
-- PubMed is asked for affiliations when an import ends, and every night. A few articles have none.
+- PubMed is asked for affiliations when an import ends, and once a day for articles that it has no record of yet. A few articles have none.
 
 ## A long document is one result
 

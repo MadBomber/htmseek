@@ -59,11 +59,25 @@ module Htmseek
     # @raise [Forbidden] when one was called, also when the block hid it
     def refusing(ways, what, &block)
       tried  = []
-      refuse = ->(*, **) { raise Forbidden, tried.push("it used #{what}").last }
-      answer = ways.reduce(block) { |inner, (object, name)| proc { object.stub(name, refuse, &inner) } }.call
+      others = Thread.list - [ Thread.current ]
+      answer = ways.reduce(block) do |inner, (object, name)|
+        proc { object.stub(name, refusal(object.method(name), others) { tried.push("it used #{what}").last }, &inner) }
+      end.call
       raise Forbidden, tried.first if tried.any?
 
       answer
+    end
+
+    # Work that was going on before is no matter of the block, so its threads get what they ask for
+    #
+    # @param way [Method] that is refused
+    # @param others [Array<Thread>] to whom it is not
+    # @yieldreturn [String] why
+    # @return [Proc] to be there instead
+    def refusal(way, others)
+      lambda do |*given, **more, &block|
+        others.include?(Thread.current) ? way.call(*given, **more, &block) : raise(Forbidden, yield)
+      end
     end
   end
 end
