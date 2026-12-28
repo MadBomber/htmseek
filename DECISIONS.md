@@ -100,7 +100,14 @@ Each says what, why, and what else was possible. The first part is about this ap
 - **An answer takes about 78 seconds** (27 to 133 over 20 questions), because every claim is checked by itself. You see the answer being written well before that; the checking follows. Alternative: check several claims at once, which is faster but puts more load on LM Studio.
 - **Only the skeptic thinks.** For the other robots thinking is switched off by putting an empty thought in Qwen's mouth, as LM Studio's own switches did nothing. The skeptic reads each claim against whole abstracts and must copy the words that prove it; Ruby then looks whether those words are really there.
 - **How far to trust it:** in the last run of 15 questions, 52 statements were shown as supported and all 52 were. The agent that built the crew did that reading itself, and changed three small things afterwards. Five other questions, read afterwards by the main session: 22 of 22 right. Before this round it was 18 of 22.
-- **Measured again after the domains came (step 2.5), with 471 articles instead of 174:** of 57 statements shown as supported, 56 were, again read by the building agent. The wrong one says that it "remains unknown" whether weight programs work as well with Down syndrome; the study it cites found that they may. The median was 72 seconds a question. On the same articles the version before showed 63 statements as supported, which nobody read; the robots' instructions are the same in both, and why there are fewer now was not found out.
+- **Measured again after the domains came (step 2.5), with 471 articles instead of 174.** The same 15 questions before and after that step; the building agent read every statement that was shown as supported against the whole abstracts:
+
+  | | Shown as supported | Really supported | Shown in a second run |
+  |---|---|---|---|
+  | Before the step | 63 | 63 | 59 |
+  | After it | 57 | 56 | 57 |
+
+  The wrong one says that it "remains unknown" whether weight programs work as well with Down syndrome; the study it cites found that they may. The step is not the cause. When the model's replies are recorded and played back, both versions send it the same requests to the letter and show the same answers, and the version before accepts the same wrong sentence, three times out of three. The robots do not write the same twice, which is also why the counts differ. The weak place is old: HTM took "it is unknown" from the first lines of an abstract, and the skeptic does not hold it against the last ones.
 - **The skeptic is now sometimes too strict**: it can remove a true opening, so that an answer starts with a bullet, and some sentences it corrects read stiffly.
 - **"The memory does not answer this" is a normal answer**, followed by what comes nearest.
 - **The question's tags are matched by name in Ruby**, because HTM asks a model for them at 5 to 7 seconds a search. Better: an option in HTM's `recall`.
