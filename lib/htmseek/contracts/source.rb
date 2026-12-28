@@ -13,6 +13,7 @@ module Htmseek
     #   vocabularies - those its terms may be of; the registry's unless given
     module Source
       include Declared
+      include Attaching
 
       SAMPLE = 5 # documents fetched
 
@@ -21,8 +22,6 @@ module Htmseek
       #
       # @return [Listing] what it lists now, all of it read
       def listing_now = Contracts.without_memory { source.list.then { it.with(entries: it.entries.to_a) } }
-
-      def attached(where:, settings: {}) = Attached.new(id: 1, name: self.class.name, where:, settings:)
 
       def facets = Htmseek.registry.facets_for(kinds: [ source.class.about.kind ])
 
@@ -73,13 +72,13 @@ module Htmseek
       end
 
       # @param entries [Array<Entry>]
-      # @return [Array<Reading::Known>] as they are known after a reading
-      def remembered(entries) = entries.map(&:to_h).map { Reading::Known.new(**it.slice(:key, :stamp, :gone)) }
+      # @return [Array<Htmseek::Reading::Known>] as they are known after a reading
+      def remembered(entries) = entries.map(&:to_h).map { Htmseek::Reading::Known.new(**it.slice(:key, :stamp, :gone)) }
 
       def test_source_listed_twice_has_nothing_to_read_again
         listing, again = Array.new(2) { listing_now }
         entries = listing.entries
-        plan    = Reading::Plan.for(listing: again, known: remembered(entries), limit: nil)
+        plan    = Htmseek::Reading::Plan.for(listing: again, known: remembered(entries), limit: nil)
 
         assert entries.filter_map(&:stamp).all?(String), "stamps must be texts"
         assert_empty plan.changed.select(&:stamp), "equal documents must have equal stamps"
@@ -139,7 +138,7 @@ module Htmseek
         before    = sample
         documents = fetched(before)
         edit!
-        changed = Reading::Plan.for(listing: listing_now, known: remembered(before), limit: nil).changed
+        changed = Htmseek::Reading::Plan.for(listing: listing_now, known: remembered(before), limit: nil).changed
 
         refute_empty changed, "an edited document must have another stamp, or none"
         refute_empty fetched(changed) - documents, "an edited document must be fetched as it is now"
