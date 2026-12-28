@@ -1,0 +1,21 @@
+# HTM profile of the fake domain
+name: garden
+description: Plants, what eats them and what they grow in
+
+entity_types:
+  - name: plant
+    description: A plant by its common or scientific name, e.g. hosta
+  - name: pest
+    description: An animal or disease that harms plants, e.g. slug
+  - name: soil
+    description: A kind of ground that plants grow in, e.g. loam
+
+predicates:
+  - name: eats
+    subject: [pest]
+    object: [plant]
+    description: The pest feeds on the plant
+  - name: grows_in
+    subject: [plant]
+    object: [soil]
+    description: The plant does well in the soil

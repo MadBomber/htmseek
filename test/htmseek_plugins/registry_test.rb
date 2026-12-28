@@ -1,0 +1,202 @@
+# frozen_string_literal: true
+
+require_relative "plugin_helper"
+
+class RegistryTest < Minitest::Test
+  include PluginFixtures
+
+  # The core, a source with all its trimmings, a domain and an extension
+  def full
+    @full ||= Htmseek::Core.register(Htmseek::Registry.new).tap do |registry|
+      sea, waves, tides = domain("sea", vocabularies: [ Htmseek::Vocabulary.new(name: "winds", title: "Winds") ]), source_class("waves"), enricher_class("tides", needs_domain: "sea", kinds: %w[waves])
+      divers = enricher_class("divers", needs_extension: "people")
+      registry.register("htmseek-sea", title: "Sea", role: "Reads waves") { it.domain(sea) }
+      registry.register("htmseek-waves", title: "Waves") do |plugin|
+        plugin.source(waves).enricher(tides).enricher(divers).facets([ facet("height", :number) ]).vocabularies(Htmseek::Vocabulary.new(name: "tags", title: "Tags"))
+        plugin.views([ view("waves.b", kinds: %w[waves]), view("waves.a"), view("waves.first", order: 1, domain: "sea"), view("waves.page", slot: :page) ])
+      end
+    end
+  end
+
+  def test_the_core_alone_has_a_domain_two_themes_and_its_settings
+    core = Htmseek::Core.register(Htmseek::Registry.new).check!
+
+    assert_equal %w[general], core.domains.map(&:name)
+    assert_equal %w[light dark], core.themes.map(&:name)
+    assert_equal %w[core], core.settings.map(&:name)
+    assert_empty core.sources
+  end
+
+  def test_the_global_registry_has_the_core_first_and_the_fakes
+    assert_equal "core", Htmseek.registry.plugins.first.name
+    assert_equal %w[garden shelf], Htmseek.registry.check!.plugins.map(&:name) & %w[garden shelf]
+  end
+
+  def test_things_are_found_by_name_or_not_at_all
+    assert_equal "Waves", full.source("waves").about.title
+    assert_equal "Sea", full.domain("sea").title
+    assert_equal :dark, full.theme("dark").scheme
+    assert_equal [ nil, nil, nil ], [ full.source("x"), full.domain("x"), full.theme("x") ]
+  end
+
+  def test_an_enricher_runs_where_its_needs_are_met_and_says_why
+    full.enrichers_for(domain: "sea", kinds: %w[waves]) => [ [ enricher, reason ] ]
+
+    assert_equal "tides", enricher.about.name
+    assert_equal "this collection's domain is sea and it has a Waves source", reason
+    assert_empty full.enrichers_for(domain: "general", kinds: %w[waves])
+    assert_empty full.enrichers_for(domain: "sea", kinds: %w[shelf])
+  end
+
+  def test_an_enricher_waits_for_its_extension
+    assert_empty full.enrichers_for(domain: "general", kinds: [])
+    full.register("htmseek-people", title: "People") { it.extension("people", title: "People") }
+
+    assert full.extension?("people")
+    assert_equal [ "the people extension is installed" ], full.enrichers_for(domain: "general", kinds: []).map(&:last)
+  end
+
+  def test_the_fake_enricher_runs_in_a_garden_only
+    run = ->(domain) { Htmseek.registry.enrichers_for(domain:, kinds: %w[shelf]).map(&:first) }
+
+    assert_includes run["garden"], Htmseek::Shelf::Watering
+    refute_includes run["general"], Htmseek::Shelf::Watering
+  end
+
+  def test_facets_of_a_source_are_for_its_documents_and_the_core_s_for_all
+    assert_equal %w[source height], full.facets_for(kinds: %w[waves]).map(&:key)
+    assert_equal %w[source], full.facets_for(kinds: []).map(&:key)
+  end
+
+  def test_vocabularies_are_the_domain_s_and_the_sources_own
+    assert_equal %w[winds tags], full.vocabularies_for(domain: "sea", kinds: %w[waves]).map(&:name)
+    assert_equal %w[tags], full.vocabularies_for(domain: "not installed", kinds: %w[waves]).map(&:name)
+    assert_empty full.vocabularies_for(domain: "general", kinds: [])
+  end
+
+  def test_views_of_a_slot_come_in_their_order
+    assert_equal %w[waves.first waves.a waves.b], full.views(:drawer, domain: "sea", kinds: %w[waves]).map(&:id)
+    assert_equal %w[waves.a], full.views(:drawer, domain: "general", kinds: []).map(&:id)
+  end
+
+  def test_every_source_has_settings_for_what_happens_to_changed_and_deleted_documents
+    waves = full.settings.find { it.name == "waves" }
+
+    assert_equal %w[core waves], full.settings.map(&:name)
+    assert_equal({ "when_changed" => "keep a version", "when_deleted" => "keep" }, waves.keys.to_h { [ it.key, it.default ] })
+    assert waves.keys.all?(&:per_source)
+    assert_empty waves.problems
+  end
+
+  def test_a_source_s_own_settings_come_before_those_of_the_core
+    shelf = Htmseek.registry.settings.find { it.name == "shelf" }
+
+    assert_equal %w[limit when_changed when_deleted], shelf.keys.map(&:key)
+    assert_equal %w[replace forget], shelf.keys.last(2).map(&:default)
+  end
+end
+
+class RegisteredPluginTest < Minitest::Test
+  def plugin(name) = Htmseek.registry.plugins.find { it.name == name }
+
+  def test_a_plugin_says_what_it_does
+    assert_equal({ "Fetches" => "shelves", "Enriches" => "Watering", "Facets" => "Room, Year, Keywords", "Shows" => "On the shelf", "Settings" => "Shelf" },
+                 plugin("shelf").hooks)
+    assert_equal({ "Reads as" => "Garden", "Looks" => "Moss", "Vocabularies" => "Beds" }, plugin("garden").hooks)
+  end
+
+  def test_a_plugin_goes_under_the_headings_of_what_it_brings
+    assert_equal %w[Sources], plugin("shelf").groups
+    assert_equal %w[Domains Themes], plugin("garden").groups
+  end
+
+  def test_a_plugin_is_frozen_and_not_changed_afterwards
+    assert plugin("shelf").frozen?
+    assert plugin("shelf").views.frozen?
+  end
+end
+
+class RegistrationTest < Minitest::Test
+  include PluginFixtures
+
+  def test_a_class_that_is_no_source_is_refused_with_what_it_lacks
+    error = assert_raises(Htmseek::PluginError) { Htmseek::Registration.new.source(Class.new { def list = nil }) }
+
+    assert_match(/lacks: < Htmseek::Source, \.about, \.check, #fetch\z/, error.message)
+  end
+
+  def test_a_class_that_is_no_enricher_is_refused
+    assert_raises(Htmseek::PluginError) { Htmseek::Registration.new.enricher(source_class("x")) }
+  end
+
+  def test_tables_assets_and_engines_are_kept
+    given = Htmseek::Registration.new.tables(prefix: "authors", migrations: "db").assets("public").engine(String).given
+
+    assert_equal Htmseek::Tables.new(prefix: "authors", migrations: Pathname("db")), given[:tables].first
+    assert_equal [ [ Pathname("public") ], [ String ] ], given.values_at(:assets, :engines)
+  end
+end
+
+class RegistryCheckTest < Minitest::Test
+  include PluginFixtures
+
+  def assert_both_named(message, *words) = [ "one", "two", *words ].each { assert_includes message, it }
+
+  def test_a_source_kind_twice
+    assert_both_named refusal(one: -> { it.source source_class("waves") }, two: -> { it.source source_class("waves") }), "source kind", "waves"
+  end
+
+  def test_a_domain_a_theme_or_an_enricher_twice
+    assert_both_named refusal(one: -> { it.domain domain }, two: -> { it.domain domain }), 'domain "sea"'
+    assert_both_named refusal(one: -> { it.theme Htmseek::Core::DARK }, two: -> { it.theme Htmseek::Core::DARK }), 'theme "dark"'
+    assert_both_named refusal(one: -> { it.enricher enricher_class("x") }, two: -> { it.enricher enricher_class("x") }), 'enricher "x"'
+  end
+
+  def test_a_view_or_a_settings_section_twice
+    assert_both_named refusal(one: -> { it.views [ view("a.b") ] }, two: -> { it.views view("a.b") }), 'view "a.b"'
+    assert_both_named refusal(one: -> { it.settings Htmseek::Core::SETTINGS }, two: -> { it.settings Htmseek::Core::SETTINGS }), 'section "core"'
+  end
+
+  def test_a_section_with_the_name_of_another_plugin_s_source
+    file_with("section: waves\ntitle: W\ngroup: Core\nkeys: {}\n") do |file|
+      assert_both_named refusal(one: -> { it.source source_class("waves") }, two: -> { it.settings file }), 'section "waves"'
+    end
+  end
+
+  def test_one_facet_with_two_types
+    assert_both_named refusal(one: -> { it.facets facet("year", :number) }, two: -> { it.facets facet("year") }), "year", "number in one", "text in two"
+    registry(one: -> { it.facets facet("year") }, two: -> { it.facets facet("year", label: "Jahr") }).check!
+  end
+
+  def test_a_facet_the_core_writes
+    assert_match(/"piece" is reserved for the core \(one\)/, refusal(one: -> { it.facets facet("piece", :number) }))
+  end
+
+  def test_a_place_outside_the_palette_or_used_twice
+    assert_match(/"sea" gives kind1 the place 9.*\(one\)/, refusal(one: -> { it.domain domain(places: [ 1, 9 ]) }))
+    assert_match(/gives place 2 to kind0 and kind2/, refusal(one: -> { it.domain domain(places: [ 2, 1, 2 ]) }))
+    registry(one: -> { it.domain domain(places: [ nil, nil, 8 ]) }).check!
+  end
+
+  def test_table_prefixes_that_overlap
+    tables = ->(prefix) { -> { it.tables(prefix:, migrations: "db") } }
+
+    assert_both_named refusal(one: tables["authors"], two: tables["authors_old"]), "authors_old", "overlap"
+    assert_both_named refusal(one: tables["authors"], two: tables["authors_"]), "overlap"
+    registry(one: tables["authors"], two: tables["authorship"]).check!
+  end
+
+  def test_a_setting_the_core_adds
+    file_with("section: waves\ntitle: W\ngroup: Sources\nkeys: { when_changed: { type: boolean, default: true } }\n") do |file|
+      assert_match(/"when_changed" of waves is added by the core \(one\)/, refusal(one: -> { it.source(source_class("waves")).settings(file) }))
+    end
+  end
+
+  def test_everything_wrong_is_said_at_once
+    assert_equal 2, refusal(one: -> { it.domain(domain).facets(facet("kind")) }, two: -> { it.domain domain }).lines.size
+  end
+
+  def test_a_need_for_something_not_installed_is_no_error
+    assert registry(one: -> { it.enricher enricher_class("x", needs_domain: "nowhere", needs_extension: "nothing") }).check!
+  end
+end

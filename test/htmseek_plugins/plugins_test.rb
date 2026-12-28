@@ -1,0 +1,41 @@
+# frozen_string_literal: true
+
+require "open3"
+require "rbconfig"
+require_relative "plugin_helper"
+
+class PluginsTest < Minitest::Test
+  Plugins = Htmseek::Plugins
+
+  def test_folders_are_a_list_from_the_root_of_the_application
+    assert_equal [ Pathname("/app/plugins"), Pathname("/else/where") ], Plugins.paths([ "plugins", "/else/where" ].join(File::PATH_SEPARATOR), root: "/app")
+    assert_equal [ Plugins::APP_ROOT.join("plugins") ], Plugins.paths("plugins")
+  end
+
+  def test_empty_means_no_plugins
+    assert_empty Plugins.paths("")
+    assert_empty Plugins.entries([])
+  end
+
+  def test_entries_are_sorted_and_a_missing_folder_has_none
+    entries = Plugins.entries([ Pathname("/nowhere"), PluginFixtures::FOLDER ])
+
+    assert_equal %w[htmseek-garden.rb htmseek-shelf.rb], entries.map { it.basename.to_s }
+  end
+
+  def test_loading_twice_registers_once
+    before = Htmseek.registry.plugins.size
+    Plugins.load([ PluginFixtures::FOLDER ])
+
+    assert_equal before, Htmseek.registry.plugins.size
+  end
+
+  # In a process of its own, as this one may have Rails and the database
+  def test_the_api_loads_without_rails_and_without_htm
+    code = %(require "./lib/htmseek/plugin_api"; Htmseek::Plugins.load(Htmseek::Plugins.paths("test/fixtures/plugins")); ) +
+           %(print Htmseek.registry.check!.plugins.size, defined?(Rails).inspect, defined?(HTM).inspect, defined?(Sequel).inspect)
+    output, = Open3.capture2e({ "RUBYOPT" => nil }, RbConfig.ruby, "-e", code, chdir: Plugins::APP_ROOT.to_s)
+
+    assert_equal "3nilnilnil", output
+  end
+end
