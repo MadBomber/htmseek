@@ -14,7 +14,7 @@ module Htmseek
 
     # @return [Hash] of plain JSON values
     def to_h
-      { collection:, views:, facets:, kinds: domain.kinds.map { it.to_h.except(:asked) }, vocabularies: @registry.vocabularies_for(**@ground).map(&:to_h),
+      { collection:, views:, facets:, kinds: domain.kinds.map { it.to_h.except(:asked) }, vocabularies: @registry.vocabularies_for(**@ground).map { it.to_h.except(:open) },
         themes:, wording:, longest_question: Settings.get("core", "question_length", registry: @registry) }
     end
 

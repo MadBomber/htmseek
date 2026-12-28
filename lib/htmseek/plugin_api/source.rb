@@ -10,16 +10,20 @@ module Htmseek
   # when_changed - what happens to a changed document unless a setting says otherwise
   # when_deleted - and to a deleted one
   # every        - hours between readings, unless the attached source says otherwise
+  # shortest     - the fewest hours that may be chosen between readings: 1/12r is 5 minutes. Not used until step 6.2 is done
+  # format       - how its texts are written, :plain or :markdown. Not used until step 6.2 is done
   # corpus       - what its documents are only a part of, such as the library they are from; nil: nothing that has a name
   # text         - what the text of one is called: "abstract"
   # limit_setting - the key, among the plugin's settings for this kind, of how many new documents
   #                 are taken in one reading; nil: all
   class SourceInfo < Value.define(:kind, :title, :description, :noun, :where_label, where_hint: "",
-                                  key_scope: :collection, when_changed: "keep a version", when_deleted: "keep", every: 24, limit_setting: nil, corpus: nil, text: "document")
+                                  key_scope: :collection, when_changed: "keep a version", when_deleted: "keep", every: 24, limit_setting: nil, corpus: nil, text: "document",
+                                  shortest: 6, format: :plain)
     CHOICES = {
       key_scope:    %i[collection source],
       when_changed: [ "keep a version", "replace" ],
-      when_deleted: %w[keep forget]
+      when_deleted: %w[keep forget],
+      format:       %i[plain markdown]
     }.freeze
     WORDS = %i[title description noun where_label text].freeze
 
@@ -32,6 +36,7 @@ module Htmseek
         *WORDS.filter_map { "#{it} is empty" if to_h[it].to_s.strip.empty? },
         *CHOICES.filter_map { |name, choices| "#{name} must be one of #{choices.join(", ")}" unless choices.include?(to_h[name]) },
         *("every must be more than 0 hours" unless every.to_f.positive?),
+        *("shortest must be a number of hours, more than 0" unless shortest.is_a?(Numeric) && shortest.positive?),
         *("limit_setting must be the key of a setting" unless limit_setting.nil? || limit_setting.is_a?(String)) ]
     end
 

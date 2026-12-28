@@ -12,7 +12,9 @@ module Htmseek
   # read    - ->(document) { value }, for one that is worked out; nil: document.facets[key]
   # ids     - ->(collection, value, limit) { [document ids] }, for one that finds the documents
   #           of a value itself; nil: those whose stored value is equal
-  class Facet < Value.define(:key, :label, :type, narrow: false, address: nil, read: nil, ids: nil)
+  # means   - ->(collection, value) { [stored values] }, for one whose values stand for several
+  #           stored ones, such as the spellings of a name; nil: for itself. Not used until step 6.2 is done
+  class Facet < Value.define(:key, :label, :type, narrow: false, address: nil, read: nil, ids: nil, means: nil)
     TYPES = {
       text:    ->(value) { value.is_a?(String) },
       list:    ->(value) { value.is_a?(Array) && value.all?(String) },
@@ -30,8 +32,8 @@ module Htmseek
       boolean: ->(value) { { "true" => true, "false" => false }[value] }
     }.freeze
 
-    # Written by the core on every piece of a document
-    OF_THE_CORE = %w[document_id piece kind source_ids dated].freeze
+    # Written by the core on every piece of a document; lacks, the facets it has no value for, from step 6.2 on
+    OF_THE_CORE = %w[document_id piece kind source_ids dated lacks].freeze
     # Written by HTM into the metadata of a memory
     OF_HTM = %w[enrichment write_gate robot_review cursor speaker].freeze
     RESERVED = [ *OF_THE_CORE, *OF_HTM ].freeze
@@ -68,7 +70,8 @@ module Htmseek
         *("is not lower case letters, digits and _" unless key.to_s.match?(/\A[a-z][a-z0-9_]*\z/)),
         *("has no label" if label.to_s.strip.empty?),
         *("has the unknown type #{type.inspect}" unless TYPES.key?(type)),
-        *("has an address without %s" unless address.nil? || address.include?("%s")) ].map { "The facet #{key.inspect} #{it}" }
+        *("has an address without %s" unless address.nil? || address.include?("%s")),
+        *("has a means that cannot be called" unless means.nil? || means.respond_to?(:call)) ].map { "The facet #{key.inspect} #{it}" }
     end
   end
 end
