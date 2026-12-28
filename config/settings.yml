@@ -149,8 +149,11 @@ keys:
   allow_intranet:
     type: boolean
     default: false
-    wired: false
-    help: Whether sources may read addresses of the network that this server is in, such as an intranet.
+    help: Whether sources may read addresses of the network that this server is in, such as an intranet. The server itself, and where cloud machines keep their keys, stay closed.
+  user_agent:
+    type: string
+    default: web-page-reader/1.0
+    help: What HTMseek calls itself when a source asks a web server. The part before the slash is the name that a site can address in its robots.txt.
   default_theme:
     type: string
     default: dark
