@@ -39,10 +39,10 @@ module Collections
   ensure
     Collections.taking_back = false
     Htmseek::Memory.reset! # also when nothing was taken back: such a test clears up itself, and its robots are gone
-    if takes_back
-      Htmseek::ResultSet::Asking.reset!
-      Htmseek::Dataset.parts.clear
-    end
+    # Kept by a collection's id and revision, and the fixture gives out the same ones again, see KeptAnswersTest
+    Htmseek::ResultSet::Asking.reset!
+    Htmseek::Health.reset!
+    Htmseek::Dataset.parts.clear if takes_back
   end
 
   # @param name [String]
