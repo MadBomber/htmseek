@@ -1,16 +1,126 @@
 # The settings of the core and their defaults. What a key may say:
 # lib/htmseek/plugin_api/setting.rb
+# wired: false marks what no code reads yet; whoever wires it takes the line out.
 section: core
 title: HTMseek
 group: Core
 keys:
   offer_forget:
+    wired: false
     type: boolean
     default: true
     help: Whether a person who has signed in is offered to forget the document on display.
+  graph_limit:
+    wired: false
+    type: integer
+    default: 60
+    min: 10
+    max: 500
+    help: Most documents a graph is drawn for. Above it, one is asked to narrow the search.
+  search_results:
+    wired: false
+    type: integer
+    default: 10
+    min: 3
+    max: 30
+    help: Results a search shows in each list unless the page asks for another number.
+  visitor_searches:
+    wired: false
+    type: integer
+    default: 20
+    min: 0
+    max: 1000
+    help: Searches somebody who is not signed in may make in 5 minutes.
+  visitor_questions:
+    wired: false
+    type: integer
+    default: 5
+    min: 0
+    max: 1000
+    help: Questions somebody who is not signed in may ask in an hour.
+  visitor_questions_remembered:
+    wired: false
+    type: integer
+    default: 20
+    min: 1
+    max: 100
+    help: Questions of their own that a visitor can go back to.
+  question_length:
+    wired: false
+    type: integer
+    default: 500
+    min: 100
+    max: 4000
+    help: Most characters a question may have.
+  ask_model:
+    wired: false
+    type: string
+    default: qwen4-35b-a3b-mlx
+    env: HTMSEEK_MODEL
+    restart: true
+    help: The model that answers questions and looks after the memory.
+  sign_in_tries:
+    type: integer
+    default: 10
+    min: 3
+    max: 100
+    help: Tries to sign in that one address may make in 3 minutes.
   whole_up_to:
     type: integer
     default: 8000
     min: 1000
     max: 100000
     help: Characters up to which a document is kept in one piece. A longer one is cut. Applies to what is stored from then on.
+  import_tries:
+    wired: false
+    type: integer
+    default: 3
+    min: 1
+    max: 10
+    help: Times a document is tried when it fails for a reason that may pass.
+  import_pause_minutes:
+    type: integer
+    default: 5
+    min: 1
+    max: 1440
+    help: Minutes until the next try when the models do not answer.
+  reading_lost_minutes:
+    type: integer
+    default: 60
+    min: 5
+    max: 1440
+    help: Minutes after which a reading whose job has not come is given up.
+  htm_threads:
+    wired: false
+    type: integer
+    default: 1
+    min: 1
+    max: 16
+    restart: true
+    help: Jobs that analyse documents at once. One keeps the models free for questions.
+  readings_shown:
+    wired: false
+    type: integer
+    default: 15
+    min: 1
+    max: 200
+    help: Readings listed on the page of a source.
+  failures_shown:
+    wired: false
+    type: integer
+    default: 50
+    min: 1
+    max: 500
+    help: Documents that failed, listed on the page of a source.
+  latest_documents_shown:
+    wired: false
+    type: integer
+    default: 6
+    min: 0
+    max: 50
+    help: Latest documents listed beside the sources.
+  default_theme:
+    wired: false
+    type: string
+    default: dark
+    help: 'The theme of somebody who has not chosen one: system, light, dark, or one that a plugin added.'

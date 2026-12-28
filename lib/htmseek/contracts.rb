@@ -31,9 +31,19 @@ module Htmseek
     # @raise [Forbidden] when one is made
     def without_network(&) = refusing([ [ TCPSocket, :open ], [ TCPSocket, :new ], [ Socket, :tcp ] ], "the network", &)
 
-    # @yield with HTM and its database out of reach, also through the models
+    # @yield with HTM and its database out of reach, also through the models. The
+    #   settings are still there to read: those of the files and the environment.
     # @raise [Forbidden] when one is asked for
-    def without_memory(&) = refusing(memory, "HTM's database", &)
+    def without_memory(&) = unsaved_settings { refusing(memory, "HTM's database", &) }
+
+    # @yield with no table of saved settings, so that reading a setting asks no database
+    def unsaved_settings
+      kept = Htmseek::Settings.store
+      Htmseek::Settings.store = Htmseek::Settings::Store::None.new
+      yield
+    ensure
+      Htmseek::Settings.store = kept
+    end
 
     # @return [Array<Array(Object, Symbol)>] every way to the memory, of what is loaded
     def memory
