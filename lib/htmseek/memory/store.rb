@@ -56,10 +56,12 @@ module Htmseek
       # Takes back .forget
       #
       # @param document [::Document]
+      # @param by [String] an email, or "source:<id>", which cannot bring back what a person forgot
       # @return [void]
-      def restore(document)
+      def restore(document, by: "")
         change do
-          document.take_back
+          next unless document.take_back(by)
+
           revive(document.versions_dataset.where(current: true))
           Annotation.new(document).call
         end
@@ -92,11 +94,19 @@ module Htmseek
       # everywhere: no other change goes on at the same time.
       #
       # @return [Object] of the block
-      def change(&)
+      def change = alone { yield.tap { @collection.changed! } }
+
+      # The same for what nobody reads yet, or that is not in the memory. Whoever
+      # writes to several documents, or to their listings and enrichments, which
+      # locks the documents as well, does so in here: the documents may be locked
+      # only after HTM's lock, else two of them wait for each other.
+      #
+      # @return [Object] of the block
+      def alone
         @collection.within do
           HTM.db.transaction do
             HTM::NodeMerge.lock
-            yield.tap { @collection.changed! }
+            yield
           end
         end
       end

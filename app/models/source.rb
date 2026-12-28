@@ -60,6 +60,9 @@ class Source < HtmseekRecord
   end
 
   def paused?       = paused
+
+  # @return [String] what it signs with where a person would with their email
+  def signature = "source:#{id}"
   def interval_name = INTERVALS.key(every_hours)
   def last_reading  = readings_dataset.first
 

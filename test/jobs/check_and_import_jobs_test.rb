@@ -62,4 +62,12 @@ class CheckAndImportJobsTest < ActiveSupport::TestCase
 
     assert_no_enqueued_jobs
   end
+
+  test "a job that comes after its reading was given up reads nothing" do
+    reading = @source.add_reading(created_at: 2.hours.ago)
+    Reading.release_lost
+
+    Htmseek::Pubmed::Feed.stub(:fetch, ->(_) { flunk "it was read" }) { ReadSourceJob.perform_now(@source.collection_id, reading.id) }
+    assert_equal [ "failed", "The job that should read it never came" ], reading.refresh.then { [ it.state, it.error ] }
+  end
 end

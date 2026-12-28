@@ -45,11 +45,22 @@ class Reading < HtmseekRecord
   # @return [self]
   # @raise [Htmseek::Unavailable] then nothing was written
   def take(listing, reader: source.reader)
-    plan   = Htmseek::Reading::Plan.for(listing:, known:, limit: source.limit)
-    taking = Taking.new(source, plan).fetch(reader)
-    counts = taking.call
-    there  = listing.entries.reject(&:gone).uniq(&:key).size
-    finish(found: there - taking.vanished, **counts)
+    finish(**Taking.fetch(source, listing:, known:, reader:).call)
+  end
+
+  # Lets its job go on, if it still waits for that. A source is read once at a
+  # time: what two readings find would contradict each other.
+  #
+  # @return [Boolean] false when it was given up meanwhile, or another is going on
+  def start
+    db.transaction do
+      next false unless Source.where(id: source_id).for_update.first # it was removed
+      next false if other_running? && fail_with("Another reading of this source was going on")
+
+      started = this.where(state: "queued").update(state: "running") == 1
+      refresh
+      started
+    end
   end
 
   def fail_with(message) = update(state: "failed", error: self.class.short(message), finished_at: Time.current)
@@ -64,6 +75,8 @@ class Reading < HtmseekRecord
   end
 
   private
+    def other_running? = queued? && !Reading.running.where(source_id:).exclude(id:).empty?
+
     # @return [self]
     def finish(**counts)
       now = Time.current

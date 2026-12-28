@@ -68,8 +68,11 @@ class Document < HtmseekRecord
     Piece.where(version_id: Version.where(document_id: id, current: true).select(:id)).order(:position).select_map(:node_id)
   end
 
-  # @return [Array<Integer>] of the sources it came from, also of one that has it no more
-  def source_ids = listings_dataset.order(:source_id).select_map(:source_id)
+  # @return [Array<Integer>] of the sources that list it now
+  def source_ids = listings_dataset.where(gone_at: nil).order(:source_id).select_map(:source_id)
+
+  # @return [Array<Integer>] of the sources that list it or ever did
+  def all_source_ids = listings_dataset.order(:source_id).select_map(:source_id)
 
   # @return [String] where it can be read; "#" for what is no web address: it is whatever the source said
   def web_address = address.to_s.match?(%r{\Ahttps?://}) ? address : "#"

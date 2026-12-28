@@ -160,4 +160,73 @@ class ReadingShelfTest < ActiveSupport::TestCase
     take.(one, entry, filler)
     assert_not Document.first(collection_id: @collection.id, key: "1").forgotten?
   end
+
+  test "a person who forgets a document while a source brings it back is right" do
+    @source = attach_shelf
+    put(ferns: "Shade.", hostas: "Slugs.")
+    read
+    store = Htmseek::Memory::Store.new(@collection)
+    store.forget(book("ferns"), by: @source.signature)
+    found = book("ferns")
+    store.forget(book("ferns"), by: "ann@example.org")
+
+    store.restore(found, by: @source.signature)
+    assert_equal "ann@example.org", book("ferns").forgotten_by
+    assert_empty remembered("ferns")
+    store.restore(found)
+    assert_not book("ferns").forgotten?
+  end
+
+  # The shelf lists its books, and then some cannot be fetched any more
+  def read_while_these_go(*keys)
+    listing = @source.reader.list
+    keys.each { books.delete(it) }
+    @source.add_reading({}).take(listing).tap { import }.refresh
+  end
+
+  test "books that go between the listing and the fetching are lost as if they had not been listed" do
+    @source = attach_shelf
+    put(ferns: "Shade.", hostas: "Slugs.")
+    read
+    put(ferns: "Damp shade.")
+    assert_equal [ 1, 0, 0, 1 ], counts(read_while_these_go("ferns"))
+    assert_equal @source.signature, book("ferns").forgotten_by
+  end
+
+  test "when most of them go before they are fetched, nothing is forgotten and somebody is asked" do
+    @source = attach_shelf
+    keys    = (1..12).map { "book#{it}" }
+    put(**keys.to_h { [ it.to_sym, "Text." ] })
+    read
+    put(**keys.first(8).to_h { [ it.to_sym, "Other text." ] })
+    reading = read_while_these_go(*keys.first(8))
+
+    assert_equal [ true, 0, 4, 8 ], [ reading.held?, reading.gone, reading.found, reading.missing.count ]
+    assert_equal 12, @collection.documents_dataset.live.count
+    assert_equal 8, reading.confirm(by: "ann@example.org")
+  end
+
+  test "with a listing that does not name everything, a book that is gone when it is fetched is not forgotten" do
+    @source = attach_shelf
+    put(ferns: "Shade.", hostas: "Slugs.")
+    read
+    Htmseek::Shelf.complete = false
+    put(ferns: "Damp shade.")
+
+    assert_equal [ 1, 0, 0, 0 ], counts(read_while_these_go("ferns"))
+    assert_not book("ferns").forgotten?
+  end
+
+  test "a source that has a document no more is one that it came from, and no more one that has it" do
+    @source = attach_shelf(when_deleted: "keep")
+    put(ferns: "Shade.", hostas: "Slugs.")
+    read
+    assert_equal [ @source.id ], beside("ferns")["source_ids"]
+    books.delete("ferns")
+    read
+    assert_equal [ [], [ @source.id ], [] ], [ book("ferns").source_ids, book("ferns").all_source_ids, beside("ferns")["source_ids"] ]
+    put(ferns: "Shade.")
+    read
+    assert_equal [ @source.id ], beside("ferns")["source_ids"]
+  end
 end

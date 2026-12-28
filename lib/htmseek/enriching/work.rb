@@ -56,7 +56,7 @@ module Htmseek
       #
       # @return [Array<Array<Integer>>] the numbers of the documents of each batch
       def take(now: Time.now)
-        ids     = ::Enrichment.claim(about.name, due(now).order(:id).select_map(:id), again_at: now + LOST, now:)
+        ids     = Memory::Store.new(@collection).alone { ::Enrichment.claim(about.name, due(now).order(:id).select_map(:id), again_at: now + LOST, now:) }
         sources = ::Listing.where(document_id: ids).group(:document_id).select_hash(:document_id, Sequel.function(:min, :source_id).as(:source_id))
         ids.sort.group_by { sources[it] }.values.flat_map { it.each_slice(about.batch).to_a }
       end

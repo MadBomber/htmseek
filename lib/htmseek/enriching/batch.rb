@@ -40,7 +40,7 @@ module Htmseek
       def settings
         section = Htmseek.registry.settings_of(@work.enricher) or return {}
         name    = section.name
-        source  = ::Source.first(id: ::Listing.where(document_id: @documents.first.id).select(Sequel.function(:min, :source_id)))
+        source  = ::Source.first(id: @documents.first.all_source_ids.first)
         source&.kind == name ? source.settings : Settings.section(name, source:)
       end
 

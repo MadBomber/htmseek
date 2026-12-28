@@ -16,7 +16,8 @@ class ReadSourceJob < CollectionJob
 
   private
     def read(reading)
-      reading.update(state: "running")
+      return unless reading.start
+
       reader = reading.source.reader
       reading.take(reader.list, reader:)
       ImportNextDocumentJob.perform_later if reading.brought_work?

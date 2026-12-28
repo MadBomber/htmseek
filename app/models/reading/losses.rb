@@ -15,16 +15,16 @@ class Reading::Losses
 
     # One change at a time: of two sources that lose the same document at once, the second one sees that it was the last
     @store.change do
-      forget(lost.select_map(:document_id)) if @source.policy("when_deleted") == "forget"
-      lost.update(gone_at: Time.current)
+      ids = lost.select_map(:document_id)
+      forget(ids) if @source.policy("when_deleted") == "forget"
+      lost.update(gone_at: Time.current).tap { @store.annotate(ids) } # they have one source less
     end
   end
 
   private
     # What a person forgot stays theirs, and is not brought back
     def forget(ids)
-      number    = @source.id
-      elsewhere = Listing.where(document_id: ids, gone_at: nil).exclude(source_id: number).select(:document_id)
-      Document.live.where(id: ids).exclude(id: elsewhere).all.each { @store.forget(it, by: "source:#{number}") }
+      elsewhere = Listing.where(document_id: ids, gone_at: nil).exclude(source_id: @source.id).select(:document_id)
+      Document.live.where(id: ids).exclude(id: elsewhere).all.each { @store.forget(it, by: @source.signature) }
     end
 end

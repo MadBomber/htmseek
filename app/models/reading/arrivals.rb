@@ -26,14 +26,15 @@ class Reading::Arrivals
     self
   end
 
-  # Stores them, each by itself
+  # Stores those of some entries that could be fetched, each by itself
   #
+  # @param entries [Array<Htmseek::Entry>]
   # @yieldparam entry [Htmseek::Entry]
   # @yieldparam given [Htmseek::Document]
   # @yieldreturn [Boolean] whether it counts
   # @return [Integer] how many do
-  def store
-    @given.count { |entry, given| attempt(entry.key) { Reading.db.transaction(savepoint: true) { yield entry, given } } }
+  def store(entries)
+    @given.slice(*entries).count { |entry, given| attempt(entry.key) { Reading.db.transaction(savepoint: true) { yield entry, given } } }
   end
 
   private
