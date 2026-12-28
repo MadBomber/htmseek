@@ -94,9 +94,10 @@ module Htmseek
       # Asks again for the steps that failed, for a person: also for those that the sweep has given up
       #
       # @param node_ids [Array<Integer>]
+      # @param steps [Array<Symbol>]
       # @return [Integer] how many jobs
-      def again(node_ids)
-        ALL.sum do |step|
+      def again(node_ids, steps = ALL)
+        steps.sum do |step|
           failed = HTM::StepFailures.node_ids(step) & node_ids
           Tries.forget(failed, step)
           once_more(failed.map { [ it, step ] })

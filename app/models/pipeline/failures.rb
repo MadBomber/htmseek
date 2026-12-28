@@ -1,58 +1,79 @@
-# The documents of which a step failed for good: why, and trying them again
+# What failed for good: a step of a memory, an enricher's question about a document, or storing one. Why, and
+# trying it again. #where narrows it down to some of that.
 class Pipeline::Failures
-  # step: its title, message: what went wrong, in one line
-  Failure = Data.define(:document, :step, :message)
+  # step: its title, message: what went wrong, in one line, error: the class of that
+  Failure = Data.define(:document, :step, :name, :error, :message, :at)
+
+  # What failed alike. steps: titles, message: of the last one
+  Kind = Data.define(:error, :count, :steps, :message)
 
   # @param collection [Collection]
   # @param documents [Sequel::Dataset] of it that are looked at
-  def initialize(collection, documents)
+  # @param only [Hash] of what failed with them, see Pipeline::Records
+  def initialize(collection, documents, only = {})
     @collection = collection
     @documents  = documents
+    @records    = Pipeline::Records.new(collection, documents, only)
+    @only       = only
+  end
+
+  # @param step [String, nil] as in Pipeline::Tally
+  # @param error [String, nil] a class
+  # @param document [Integer, String, nil] number
+  # @return [Pipeline::Failures] of what is looked at here those that are given
+  def where(step: nil, error: nil, document: nil)
+    self.class.new(@collection, document ? @documents.where(id: document.to_i) : @documents, { **@only, **{ name: step, error: }.compact })
   end
 
   # @return [Integer] how many documents
   def count = ids.size
 
+  # @return [Integer] how many failures: a memory that two documents share counts once
+  def size = by_error.sum(&:count)
+
   # @param limit [Integer] of documents
   # @return [Array<Failure>] each step that failed, the oldest document first
   def first(limit)
-    chosen = ids.first(limit)
-    known  = Document.where(id: chosen).as_hash(:id)
-    [ *unstored(chosen), *of_htm(chosen), *of_enrichers(chosen) ].sort_by.with_index { |(id), at| [ id, at ] }
-                                                                 .map { |id, step, message| Failure.new(document: known[id], step:, message:) }
+    chosen = Document.where(id: ids.first(limit))
+    order  = Pipeline::Levels::TITLES.keys.map(&:to_s)
+    known(Pipeline::Records.new(@collection, chosen, @only).all).uniq { it.to_h.values_at(:document, :name, :message) }
+                                                                .sort_by.with_index { |one, at| [ one.document.id, order.index(one.name) || order.size, at ] }
   end
 
-  # Has every step that failed done again. Not within a transaction, as it asks for jobs.
+  # @param limit [Integer]
+  # @return [Array<Failure>] each by itself, the last one first
+  def latest(limit) = known(@records.latest(limit))
+
+  # @return [Array<Kind>] what happened most, first
+  def by_error
+    @by_error ||= @records.by_error.map { |row| Kind.new(**row.slice(:error, :count, :message), steps: titles_of(row[:steps])) }
+  end
+
+  # Has it done again. Not within a transaction, as it asks for jobs.
   #
   # @return [Integer] how many documents
   def retry
-    documents = Document.where(id: ids)
-    documents.failed_to_store.all.each(&:retry)
-    @collection.within { Htmseek::Memory::Steps.again(memories(ids).select_map(:node_id)) }
-    Enrichment.failed.where(document_id: ids).ask_again
-    LeftoverJobs.clear
-    [ ImportNextDocumentJob, FindEnrichingJob ].each(&:perform_later)
-    count
+    count.tap { Pipeline::Again.new(@collection, @records.all).call }
   end
 
   private
-    def ids = @ids ||= Pipeline.new(@collection).failed(@documents)
+    def ids = @ids ||= @records.document_ids
 
-    # @return [Sequel::Dataset] document_id and node_id; to be read within the collection
-    def memories(ids) = Pipeline::Memories.of(Document.where(id: ids))
-
-    # @return [Array<Array(Integer, String, String)>] number of the document, step, message
-    def unstored(ids) = Document.where(id: ids).failed_to_store.select_map(%i[id error]).map { |id, error| [ id, title("store"), error ] }
-
-    def of_htm(ids)
-      failed = memories(ids).join(:step_failures, node_id: :node_id).distinct.order(:document_id, :step)
-      @collection.within { failed.select_map(%i[document_id step message]) }.map { |id, step, message| [ id, title(step), message ] }
+    # @param rows [Array<Hash>]
+    # @return [Array<Failure>]
+    def known(rows)
+      documents = documents_of(rows)
+      rows.map do |row|
+        row => { document_id:, name:, error:, message:, at: }
+        Failure.new(document: documents[document_id], step: titles[name], name:, error:, message:, at:)
+      end
     end
 
-    def of_enrichers(ids)
-      Enrichment.failed.where(document_id: ids).order(:enricher).select_map(%i[document_id enricher error]).map { |id, name, error| [ id, title("enricher:#{name}"), error ] }
-    end
+    def documents_of(rows) = Document.where(id: rows.pluck(:document_id).uniq).as_hash(:id)
 
-    # @param name [String] of a step; that of an enricher whose plugin is gone stays as it is
-    def title(name) = (@titles ||= Pipeline::Levels.new(@collection).steps.to_h { [ it.name, it.title ] }).fetch(name, name.humanize)
+    # @param names [Array<String>]
+    # @return [Array<String>]
+    def titles_of(names) = titles.values_at(*names)
+
+    def titles = @titles ||= Pipeline::Titles.new(@collection)
 end

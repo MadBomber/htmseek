@@ -114,7 +114,6 @@ keys:
     max: 90
     help: Days for which what was run in the background is kept.
   job_rows_shown:
-    wired: false
     type: integer
     default: 25
     min: 5

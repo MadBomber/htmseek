@@ -36,9 +36,14 @@ class Pipeline
   # @return [Hash{Integer => String}] number of each document that is not forgotten => its state
   def states(documents) = read { levels.of(documents).select_map(%i[document_id level]) }.to_h { |id, level| [ id, Step.state(level) ] }
 
-  # @param documents [Sequel::Dataset]
-  # @return [Array<Integer>] numbers of those of which some step failed
-  def failed(documents) = read { levels.of(documents).where(level: Step::FAILED).order(:document_id).select_map(:document_id) }
+  # @param step [String] name, see Tally
+  # @param limit [Integer]
+  # @return [Array<Integer>] numbers of documents that wait for it, the oldest first; none for a step that there is not
+  def waiting_for(step, limit)
+    columns = levels.steps.to_h { [ it.name, it.column ] }
+    column  = columns[step] or return []
+    read { levels.every_document.where(column => Step::WAITING).order(:document_id).limit(limit).select_map(:document_id) }
+  end
 
   # @param documents [Sequel::Dataset] that are in the memory
   # @return [Array<Integer>] numbers of those with which the models have nothing more to do

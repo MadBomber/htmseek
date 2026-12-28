@@ -1,0 +1,10 @@
+<section class="panel" id="processes">
+  <h2>Processes</h2>
+  <% if board.report && !board.report.running? || now.processes.empty? %><p class="bad">No worker was heard from, so nothing is done. Start the jobs with <code>bin/jobs</code>, or everything with <code>bin/dev</code>.</p>
+  <% elsif board.report&.unserved&.any? %><p class="bad">No worker takes: <%= board.report.unserved.to_sentence %>. See <b>config/queue.yml</b>.</p><% end %>
+  <% if now.processes.any? %>
+    <div class="wide"><table class="data"><thead><tr><th>Kind</th><th>Works on</th><th>Heard from</th></tr></thead><tbody>
+      <% now.processes.each do |process| %><tr><td><%= process.kind %></td><td><%= works_on(process, board.tasks.size) %></td><td class="<%= now.gone?(process) ? "bad" : "quiet" %>"><%= "gone, " if now.gone?(process) %><%= ago(process.last_heartbeat_at) %></td></tr><% end %>
+    </tbody></table></div>
+  <% end %>
+</section>

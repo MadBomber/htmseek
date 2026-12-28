@@ -1,0 +1,8 @@
+<% if queue.held_by %>
+  <section class="panel held" id="held">
+    <div><h2>The work of the models is held</h2><p><%= queue.held_by %> holds it for all collections. Nothing is stored or worked on until somebody lets it go on. Sources are still read.</p></div>
+    <% if Current.user.admin? %><%= button_to "Let it go on", jobs_hold_path, method: :delete, class: "btn primary" %><% end %>
+  </section>
+<% elsif queue.no_answer? %>
+  <section class="panel held" id="held"><div><h2>The models do not answer</h2><p><%= queue.trouble %></p><p class="quiet">The next try is <%= ago(queue.retry_at) %>.</p></div></section>
+<% end %>

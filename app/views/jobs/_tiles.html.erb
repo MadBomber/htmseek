@@ -1,0 +1,9 @@
+<% failed, oldest = board.errors.sum(&:count), now.oldest %>
+<div class="tiles">
+  <%= link_to board_path(board, anchor: "times"), class: "tile" do %><span>Finished</span><b><%= number_with_delimiter(board.came_to("done")) %></b><small><%= board.span.days? ? "in 7 days" : "in 24 hours" %></small><% end %>
+  <%= link_to board_path(board, anchor: "errors"), class: "tile #{"alarm" if failed.positive?}" do %><span>Failed</span><b><%= number_with_delimiter(failed) %></b><small><%= board.collection ? "in #{board.collection.name}" : "no collection yet" %></small><% end %>
+  <%= link_to jobs_list_path(state: "waiting"), class: "tile" do %><span>Waiting</span><b><%= number_with_delimiter(now.waiting) %></b><small><%= now.by_queue.map { |queue, count| "#{queue} #{count}" }.join(", ").presence || "in no queue" %></small><% end %>
+  <%= link_to jobs_list_path(state: "running"), class: "tile" do %><span>Running</span><b><%= number_with_delimiter(now.running) %></b><small>just now</small><% end %>
+  <%= link_to jobs_list_path(state: "later"), class: "tile" do %><span>Later</span><b><%= number_with_delimiter(now.later) %></b><small><%= now.later.zero? ? "none waits for a time" : safe_join([ "the next ", ago(now.next_later) ]) %></small><% end %>
+  <%= link_to jobs_list_path(state: "waiting"), class: "tile" do %><span>Oldest waiting</span><b><%= board.queue.held? ? "held" : oldest ? distance_of_time_in_words_to_now(oldest) : "none" %></b><small><%= oldest ? safe_join([ "since ", ago(oldest) ]) : "nothing waits" %></small><% end %>
+</div>

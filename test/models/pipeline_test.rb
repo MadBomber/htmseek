@@ -120,7 +120,7 @@ class PipelineTest < ActiveSupport::TestCase
 
     assert_equal [ [ "Stored", "too long" ], [ "Watering", "dry" ] ], failures.first(9).map { [ it.step, it.message ] }
     failures.retry
-    assert_equal [ 0, "waiting" ], [ pipeline.failed(@collection.documents_dataset).size, Enrichment.first(document_id: book("ferns").id).state ]
+    assert_equal [ 0, "waiting" ], [ Pipeline::Failures.new(@collection, @collection.documents_dataset).count, Enrichment.first(document_id: book("ferns").id).state ]
     [ ImportNextDocumentJob, FindEnrichingJob ].each { assert_enqueued_with(job: it) }
   end
 

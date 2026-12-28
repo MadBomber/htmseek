@@ -26,9 +26,25 @@ class Pipeline::Memories
            .select(:document_id, waits, *each_step { Sequel.function(:max, it) })
     end
 
+    # Of whatever collection
+    #
+    # @param node_ids [Array<Integer>]
+    # @return [Hash{Integer => Array<Integer>}] each memory => numbers of the documents it belongs to
+    def owners(node_ids)
+      return {} if node_ids.empty?
+
+      pieces = pieces_of(Document.dataset)
+      taken  = taken_from(pieces, node_ids)
+      pieces.where(node_id: node_ids).union(taken, from_self: false).select_hash_groups(:node_id, :document_id)
+    end
+
     # @param step [Symbol] of STEPS
     # @return [Sequel::SQL::BooleanExpression] whether the step can be done with a memory, and neither was nor failed
     def waits(step) = Sequel.&({ level(step) => Pipeline::Step::WAITING }, READY.fetch(step, true))
+
+    # @param named [Object] SQL for the name of a step
+    # @return [Sequel::SQL::BooleanExpression] whether that step failed with a memory
+    def fails(named) = Sequel.|(*STEPS.map { |step| Sequel.&({ named => step.to_s }, { level(step) => Pipeline::Step::FAILED }) })
 
     private
       # @yieldparam step [Symbol]
