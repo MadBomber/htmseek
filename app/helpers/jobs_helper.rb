@@ -51,7 +51,7 @@ module JobsHelper
     source, collection, place = subject.to_h.values_at(:source, :collection, :place)
     return collection_source_path(collection, source) if source
 
-    place ? "#{collection_path(collection)}#/graph?article=#{place}" : subject.document.web_address
+    place ? graph_path_of(place, collection) : subject.document.web_address
   end
 
   # @param row [JobBoard::Behind::Row]
