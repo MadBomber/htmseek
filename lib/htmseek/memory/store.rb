@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "draft"
+require_relative "steps"
 require_relative "annotation"
 require_relative "changing"
 require_relative "revival"
@@ -14,7 +15,7 @@ module Htmseek
     # HTM keeps equal texts of a namespace as one memory, so a memory may belong
     # to several documents. Whose it is, is only in the table of pieces.
     #
-    # The models take a minute to read a document, and others go on meanwhile. So
+    # Storing a document takes several changes, and others go on in between. So
     # each change looks at how things are when it is made, one change at a time.
     class Store
       include Changing

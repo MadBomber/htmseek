@@ -7,9 +7,7 @@ class CheckAndImportJobsTest < ActiveSupport::TestCase
   setup { @source = make_source }
 
   def import_raising(error)
-    DocumentImport.stub(:check_models!, nil) do
-      DocumentImport.stub(:new, ->(_) { Object.new.tap { |one| one.define_singleton_method(:call) { raise error } } }) { ImportNextDocumentJob.perform_now }
-    end
+    DocumentImport.stub(:new, ->(_) { Object.new.tap { |one| one.define_singleton_method(:call) { raise error } } }) { ImportNextDocumentJob.perform_now }
   end
 
   test "a failure that is no matter of the source is noted and raised again" do
@@ -50,15 +48,13 @@ class CheckAndImportJobsTest < ActiveSupport::TestCase
 
   test "a document whose source was removed during the import is no trouble" do
     document = make_document(1)
-    DocumentImport.stub(:check_models!, nil) do
-      DocumentImport.stub(:new, ->(_) { Object.new.tap { |one| one.define_singleton_method(:call) { document.this.delete; raise Sequel::NoExistingObject, "gone" } } }) { ImportNextDocumentJob.perform_now }
-    end
+    DocumentImport.stub(:new, ->(_) { Object.new.tap { |one| one.define_singleton_method(:call) { document.this.delete; raise Sequel::NoExistingObject, "gone" } } }) { ImportNextDocumentJob.perform_now }
 
     assert_enqueued_with(job: FindEnrichingJob)
   end
 
-  test "nothing to import asks no model" do
-    DocumentImport.stub(:check_models!, -> { flunk "the models were asked" }) { ImportNextDocumentJob.perform_now }
+  test "with nothing to import nothing else is asked for" do
+    ImportNextDocumentJob.perform_now
 
     assert_no_enqueued_jobs
   end

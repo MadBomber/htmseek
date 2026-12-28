@@ -23,7 +23,7 @@ module Document::Progress
     end
   end
 
-  # Puts it into the memory, which takes about a minute
+  # Puts it into the memory
   #
   # @raise [StandardError] see DocumentImport#call
   def import

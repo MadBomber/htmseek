@@ -10,9 +10,9 @@ class ImportTest < ActiveSupport::TestCase
   end
 
   # Imports the next document with +import+ in the place of HTM
-  def import_next(models: -> { }, &import)
+  def import_next(&import)
     stand_in = Struct.new(:document) { define_method(:call) { import.call(document) } }
-    DocumentImport.stub(:check_models!, models) { DocumentImport.stub(:new, ->(document) { stand_in.new(document) }) { ImportNextDocumentJob.perform_now } }
+    DocumentImport.stub(:new, ->(document) { stand_in.new(document) }) { ImportNextDocumentJob.perform_now }
     @document.refresh
   end
 
@@ -22,15 +22,16 @@ class ImportTest < ActiveSupport::TestCase
     assert_enqueued_with(job: FindEnrichingJob)
   end
 
-  test "while articles wait, the next is asked for" do
-    make_document(2)
+  test "one job takes some documents, and asks for another when more wait" do
+    ImportNextDocumentJob::AT_ONCE.times { make_document(it + 2) }
     import_next { 42 }
+    assert_equal 1, Document.waiting.where(collection_id: @collection.id).count
     assert_enqueued_with(job: ImportNextDocumentJob)
   end
 
-  test "without the models no article is touched and the queue waits" do
-    import_next(models: -> { raise Htmseek::Crew::Model::Unreachable, "LM Studio does not answer" }) { flunk }
-    assert_equal [ "waiting", 0 ], [ @document.state, @document.attempts ]
+  test "without the database no document is touched and the queue waits" do
+    import_next { raise Sequel::PoolTimeout, "no connection" }
+    assert_equal [ "waiting", 1 ], [ @document.state, @document.attempts ]
     assert_predicate ImportQueue.current, :held?
     import_next { flunk }
     travel(6.minutes) { import_next { 42 } }
@@ -39,14 +40,14 @@ class ImportTest < ActiveSupport::TestCase
   end
 
   test "what may pass is tried three times, then the article failed" do
-    2.times { import_next { raise DocumentImport::Unfinished, "Not finished: tags" } && assert_predicate(@document, :waiting?) }
-    import_next { raise DocumentImport::Unfinished, "Not finished: tags" }
-    assert_equal [ "failed", "Unfinished: Not finished: tags" ], [ @document.state, @document.error ]
+    tries = 0
+    import_next { (tries += 1) && raise(IOError, "broken pipe") }
+    assert_equal [ 3, "failed", "IOError: broken pipe" ], [ tries, @document.state, @document.error ]
   end
 
   test "how often it is tried is a setting" do
     Htmseek::Settings.set("core", "import_tries", 1, by: "ann@example.org")
-    import_next { raise DocumentImport::Unfinished, "Not finished: tags" }
+    import_next { raise IOError, "broken pipe" }
     assert_predicate @document, :failed?
   end
 
@@ -71,14 +72,6 @@ class ImportTest < ActiveSupport::TestCase
       assert_predicate reading.refresh, :failed?
       assert_match "PubMed could not be read", reading.error
     end
-  end
-
-  test "the trouble is over as soon as the models answer again" do
-    ImportQueue.hold("LM Studio does not answer")
-    during = :not_run
-    travel(6.minutes) { import_next { during = ImportQueue.current.trouble; 42 } }
-
-    assert_nil during
   end
 
   test "every minute the feeds that are due are read and a stalled import goes on" do

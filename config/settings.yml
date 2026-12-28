@@ -87,11 +87,10 @@ keys:
     max: 1440
     help: Minutes after which a reading whose job has not come is given up.
   htm_threads:
-    wired: false
     type: integer
     default: 1
     min: 1
-    max: 16
+    max: 8
     restart: true
     help: Jobs that analyse documents at once. One keeps the models free for questions.
   readings_shown:

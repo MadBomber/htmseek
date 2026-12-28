@@ -5,8 +5,11 @@ default: &default
     - polling_interval: 1
       batch_size: 500
   workers:
-    - queues: import # one thread: the models work on one article at a time
+    - queues: import # one thread: puts documents into the memory, one after the other
       threads: 1
+      polling_interval: 1
+    - queues: htm # what the models do with them, and with the robots' notes
+      threads: <%= ImportQueue.htm_threads %> # the setting htm_threads
       polling_interval: 1
     - queues: [ feeds, default ]
       threads: 2
