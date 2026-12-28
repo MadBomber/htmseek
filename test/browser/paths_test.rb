@@ -143,7 +143,7 @@ class PathsTest < BrowserTest
   end
 
   test "the rail marks the page that is open, and the tab Ask is its Ask" do
-    marked = -> { all("#rail a.view[aria-current]").map { it[:id] } }
+    marked = -> { all("#rail a.view[aria-current='page']").map { it[:id] } }
     open FOUND
     assert_equal %w[rail-search], marked.call
     find(".tabs a", text: "Ask").click

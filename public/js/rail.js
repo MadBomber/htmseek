@@ -15,7 +15,7 @@ export const askFrom = (now, href) => now.view === 'search' ? href({ tab: 'ask',
 export function mark(links, now, href) {
   const here = `rail-${entryOf(now)}`;
   for (const link of links) {
-    link.toggleAttribute('aria-current', link.id === here);
+    if (link.id === here) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
     if (link.id === 'rail-ask') link.hash = askFrom(now, href);
   }
 }

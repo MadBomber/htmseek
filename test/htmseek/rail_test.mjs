@@ -7,7 +7,7 @@ const { askFrom, entryOf, mark } = await import('../../public/js/rail.js');
 const { href, now } = await import('../../public/js/state.js');
 
 const at = hash => { location.hash = hash; return now(); };
-const link = id => ({ id, current: false, hash: '#/ask', toggleAttribute(name, on) { if (name === 'aria-current') this.current = on; } });
+const link = id => ({ id, current: false, hash: '#/ask', setAttribute(name, value) { this.current = name === 'aria-current' && value === 'page'; }, removeAttribute(name) { if (name === 'aria-current') this.current = false; } });
 
 test('the tab Ask is the entry Ask, every other tab the entry Search', () => {
   assert.deepEqual(['results', 'charts', 'graph', 'ask'].map(tab => entryOf({ view: 'search', tab })), ['search', 'search', 'search', 'ask']);
@@ -38,4 +38,13 @@ test('the entry Ask leads there, and no other entry is changed', () => {
   assert.deepEqual(links.map(one => one.hash), ['#/ask', '#/search/ask?q=shade']);
   mark(links, at('#/start'), href);
   assert.deepEqual(links.map(one => one.hash), ['#/ask', '#/ask']);
+});
+
+test('the entry that is open says so as the entries of the server do: aria-current is "page", or not there', () => {
+  const set = {}, entry = id => ({ id, hash: '', setAttribute(name, value) { set[id] = { ...set[id], [name]: value }; }, removeAttribute(name) { delete set[id]?.[name]; } });
+  const links = ['rail-start', 'rail-search'].map(entry);
+  mark(links, { view: 'search', tab: 'graph' }, href);
+  assert.deepEqual(set, { 'rail-search': { 'aria-current': 'page' } });
+  mark(links, { view: 'start', tab: null }, href);
+  assert.deepEqual(set, { 'rail-start': { 'aria-current': 'page' }, 'rail-search': {} });
 });
