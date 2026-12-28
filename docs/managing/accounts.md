@@ -11,6 +11,8 @@ Looking around needs no account. An account is for people who look after HTMseek
 | Keep or remove answers | no | yes |
 | Memory, Sources, private collections | no | yes |
 | Settings | no | administrators only |
+| Making a collection, changing its name or who sees it | no | administrators only |
+| Attaching, changing and removing sources; **Ask again** of an enricher | no | administrators only |
 
 An account is an administrator unless it is made with `ADMIN=no`. Only that sets the two apart.
 

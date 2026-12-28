@@ -5,14 +5,18 @@ class SourcesController < ApplicationController
 
   FIELDS = [ :name, :where, :every_hours, :limit, { own_settings: {} } ].freeze
 
+  BANDS = 500 # documents that the page of a source draws, the newest
+
   before_action :require_administrator, except: %i[index show]
   before_action :set_source, only: %i[show edit update destroy]
 
   def index
-    @sources = collection.sources_dataset.by_name.all
-    @report  = Pipeline::Report.new(collection)
-    @works   = Htmseek::Enriching.all(collection)
-    @latest  = with_states(first_of(collection.documents_dataset.live.stored.reverse(:updated_at), "latest_documents"))
+    @sources   = collection.sources_dataset.by_name.all
+    @overview  = Source::Overview.new(@sources)
+    @report    = Pipeline::Report.new(collection)
+    @works     = Htmseek::Enriching.all(collection)
+    @latest    = with_states(first_of(collection.documents_dataset.live.stored.reverse(:updated_at), "latest_documents"))
+    @forgotten = Htmseek::Reader::Forgotten.new(collection).to_h
   end
 
   def show
@@ -20,8 +24,9 @@ class SourcesController < ApplicationController
     @readings  = first_of(@source.readings_dataset, "readings")
     @failures  = Pipeline::Failures.new(collection, documents)
     @failed    = @failures.first(shown("failures"))
-    @documents = with_states(documents.reverse(:date, :id).all)
+    @documents = with_states(documents.order(Sequel.desc(:date, nulls: :last), Sequel.desc(:id)).limit(BANDS).all)
     @report    = Pipeline::Report.new(collection)
+    @overview  = Source::Overview.new([ @source ])
   end
 
   def new

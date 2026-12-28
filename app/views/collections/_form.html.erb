@@ -1,0 +1,11 @@
+<%= form_with model: collection, url: collections_path, class: "panel form" do |form| %>
+  <%= render "errors", collection: %>
+  <div><%= form.label :name %><%= form.text_field :name, required: true, maxlength: Collection::LONGEST, class: "field" %></div>
+  <div>
+    <%= form.label :domain, "Read its documents as" %>
+    <%= form.select :domain, Htmseek.registry.domains.map { [ it.title, it.name ] }, {}, class: "field", "aria-describedby": "domain-help" %>
+    <p class="quiet" id="domain-help">Says which kinds of names are looked for in the documents, and how they are related. It is chosen for good.</p>
+  </div>
+  <%= render "readers", form:, collection: %>
+  <div class="row"><%= form.submit "Create, then attach sources", class: "btn primary" %></div>
+<% end %>

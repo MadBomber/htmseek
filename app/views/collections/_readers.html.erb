@@ -1,0 +1,5 @@
+<fieldset class="choices">
+  <legend>Seen by</legend>
+  <label><%= form.radio_button :public, false, checked: !collection.public? %> Private: only who is signed in can read it</label>
+  <label><%= form.radio_button :public, true, checked: collection.public? %> Public: everybody can read it</label>
+</fieldset>

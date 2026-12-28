@@ -1,0 +1,3 @@
+<% if collection.errors.any? %>
+  <ul class="errors" role="alert"><% collection.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul>
+<% end %>
