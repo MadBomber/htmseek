@@ -36,7 +36,7 @@ class Document < HtmseekRecord
       scope = source.id if source.plugin.about.key_scope == :source
       kind  = source.kind
       create(collection_id: source.collection_id, kind:, scope_source_id: scope, key:, **described(given, kind))
-        .tap { Version.receive(it, given.text) }
+        .tap { Version.receive(it, given.text) && Link.note(it) }
     end
 
     # @param given [Htmseek::Document]
@@ -59,6 +59,14 @@ class Document < HtmseekRecord
       { title: given.title, address: given.address, date: given.date, facets:, details: { **given.details, **more.reject { |_, list| list.empty? } } }
     end
   end
+
+  # @param limit [Integer]
+  # @return [Array<Link::End>] the documents it leads to, in its own order
+  def links_to(limit: 100) = Link.from(self, limit:)
+
+  # @param limit [Integer]
+  # @return [Array<Link::End>] the documents that lead to it, by title
+  def linked_from(limit: 100) = Link.to(self, limit:)
 
   # @return [Integer, nil] the memory that its current text begins with
   def node_id = node_ids.first
