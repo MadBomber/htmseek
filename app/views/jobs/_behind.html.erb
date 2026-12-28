@@ -1,0 +1,14 @@
+<div class="behind">
+  <div class="row"><h3>Behind "<%= behind.title %>"</h3>
+    <span class="quiet"><%= behind.total.zero? ? "nothing any more" : behind.total > behind.rows.size ? "the first #{behind.rows.size} of #{number_with_delimiter(behind.total)}" : behind.total %></span>
+    <% if (only = behind.all_again) %><%= button_to "Run all that failed again", jobs_retries_path, params: { collection: board.collection.slug, **only }, class: "btn" %><% end %>
+    <%= link_to "Close", board_path(board, mark: nil), class: "btn bare", data: { turbo_action: "replace" } %></div>
+  <% if behind.rows.any? %>
+    <div class="wide"><table class="data"><thead><tr><th>Job</th><th>Document or source</th><th>When</th><th>State</th><th><span class="sr">Do</span></th></tr></thead><tbody>
+      <% behind.rows.each do |row| %>
+        <tr><td><%= row.what %></td><td><%= about_job(row.about) %></td><td class="quiet"><%= ago(row.at, none: "") %></td><td><%= job_state(row) %></td>
+          <td><% if row.again %><%= button_to "Run again", jobs_retries_path, params: { collection: board.collection.slug, **row.again }, class: "btn" %><% end %></td></tr>
+      <% end %>
+    </tbody></table></div>
+  <% end %>
+</div>

@@ -53,6 +53,22 @@ class QuestionsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "while an administrator holds the work of the models it says so" do
+    ImportQueue.stub(:refusal, "An administrator holds the work.") { ask_with("q=shade") }
+    assert_response :bad_request
+    assert_equal "An administrator holds the work.", response.parsed_body["error"]
+  end
+
+  test "only a question changes whose question it is" do
+    ask_with("q=shade")
+    assert_includes response.headers["Set-Cookie"].to_s, "_session"
+    [ "/api/ask/current", "/api/ask/pages" ].each do
+      get at(it, @shelf)
+      assert_not_includes response.headers["Set-Cookie"].to_s, "_session"
+    end
+    assert_equal 1, response.parsed_body.size
+  end
+
   private
     # The run goes on in a thread of its own
     def answering(&) = super { on_one_connection(&) }

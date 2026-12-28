@@ -112,4 +112,66 @@ class ImportQueueTest < ActiveSupport::TestCase
 
     assert_equal [ nil, nil ], ImportQueue.current.then { [ it.trouble, it.retry_at ] }
   end
+
+  # ── held by a person ──
+
+  def ann = User.new(email_address: "ann@example.org")
+
+  test "what a person holds stays held, whatever the jobs and the models do" do
+    ImportQueue.hold_for(ann)
+    quiet = Htmseek::Memory::Breakers
+    [ -> { ImportQueue.align }, -> { ImportQueue.clear }, -> { ImportQueue.look }, -> { ImportQueue.forget_trouble }, -> { TickJob.perform_now },
+      -> { quiet.stub(:trouble, "no model") { ImportQueue.look } }, -> { ImportQueue.hold("gone") && travel(6.minutes) && ImportQueue.look } ].each do |act|
+      act.call
+      assert_equal [ "ann@example.org", true, true ], ImportQueue.current.then { [ it.held_by, it.held?, ImportQueue.steps.paused? ] }
+    end
+  end
+
+  test "it is still held after the jobs were started again, as it is written down" do
+    ImportQueue.hold_for(ann)
+    ImportQueue.steps.resume # whatever a new process begins with
+    ImportQueue.find(ImportQueue.current.id).then { assert_predicate it, :held? }
+    TickJob.perform_now
+    assert_predicate ImportQueue.steps, :paused?
+  end
+
+  test "released it goes on, unless a model does not answer" do
+    ImportQueue.hold_for(ann)
+    ImportQueue.release
+    assert_equal [ nil, false, false ], ImportQueue.current.then { [ it.held_by, it.held?, ImportQueue.steps.paused? ] }
+
+    ImportQueue.hold("gone")
+    ImportQueue.hold_for(ann)
+    ImportQueue.release
+    assert_equal [ true, "gone", true ], ImportQueue.current.then { [ it.held?, it.trouble, ImportQueue.steps.paused? ] }
+  end
+
+  test "nothing new is stored while a person holds it" do
+    document = make_document(1)
+    ImportQueue.hold_for(ann)
+    2.times { ImportNextDocumentJob.perform_now }
+    assert_equal "waiting", state_of(document)
+  end
+
+  test "who asks for a model at once is told that a person holds the work, but not who" do
+    assert_no_difference("ImportQueue.count") { assert_nil ImportQueue.refusal }
+    ImportQueue.hold("no server")
+    assert_nil ImportQueue.refusal
+    ImportQueue.hold_for(ann)
+    assert_match(/\AAn administrator holds/, ImportQueue.refusal)
+    assert_no_match(/@/, ImportQueue.refusal)
+    ImportQueue.release
+    assert_nil ImportQueue.refusal
+  end
+
+  test "the crew and the robots of the caretakers ask no model while a person holds the work" do
+    collection = make_collection
+    ImportQueue.hold_for(ann)
+    Htmseek::Crew.stub(:start, -> { flunk "the crew began" }) do
+      assert_equal ImportQueue.refusal, assert_raises(Htmseek::Crew::Refused) { Htmseek::Crew.for(collection).ask("Why?") { flunk "It is read for nothing." } }.message
+    end
+    robots = ->(*, **) { flunk "a robot was asked" }
+    asker  = Htmseek::Caretakers::Proposals::Asker.new(Object.new, settings: {}, robots:)
+    assert_equal ImportQueue.refusal, assert_raises(Htmseek::Caretakers::Proposals::Busy) { asker.ask("tag_curator", "a", nil) }.message
+  end
 end

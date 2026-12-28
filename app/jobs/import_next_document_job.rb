@@ -15,7 +15,18 @@ class ImportNextDocumentJob < ApplicationJob
     documents_wait? && places > 1 ? self.class.perform_later : FindEnrichingJob.perform_later
   end
 
+  # @return [Hash] for the row of its run; no collection when it had documents of several
+  def notes
+    return {} if documents.empty?
+
+    here = documents.map(&:collection_id).uniq
+    { step: "store", about: { documents: documents.map(&:id) }, collection_id: (here.first if here.one?) }
+  end
+
   private
+    # @return [Array<Document>] that it worked on
+    def documents = @documents ||= []
+
     # While it is being tried whether a model answers again, one document a minute is enough (TickJob)
     def places         = Htmseek::Memory::Breakers.quiet? ? AT_ONCE : 1
     def documents_wait? = !Document.importable.empty?
@@ -23,6 +34,7 @@ class ImportNextDocumentJob < ApplicationJob
     # @return [Boolean] whether there may be more to do
     def import_next
       document = Document.claim or return false
+      documents << document
       import(document)
       !ImportQueue.current.held?
     end
@@ -31,6 +43,7 @@ class ImportNextDocumentJob < ApplicationJob
       document.import
       ImportQueue.look
     rescue StandardError => e
+      self.trouble ||= e
       settle(document, ImportProblem.new(e))
     end
 

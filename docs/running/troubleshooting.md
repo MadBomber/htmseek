@@ -23,6 +23,20 @@
 **An article I expect is missing**
 :   Perhaps it is still left for the next reading, or the feed lists fewer items than the search has. See [the number of items](../managing/sources.md#add-a-source).
 
+**"The work of the models is held"**
+:   An administrator holds it, for all collections. An administrator lets it go on on the page [Jobs](jobs.md).
+
+## On the Jobs page
+
+**"No worker was heard from"**
+:   The jobs aren't running. Start them with `bin/jobs`, or everything with `bin/dev`.
+
+**"The job was lost"**
+:   The step was started several times and never came to its end. Use *Run again*. If the jobs stop each time, look in the log what happened to them, and leave that document alone.
+
+**A failure comes back after "Run again"**
+:   The reason is beside it. A text that is too long for a model, for example, stays too long.
+
 ## In the views
 
 **"There is nothing here yet"**

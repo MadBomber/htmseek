@@ -6,11 +6,13 @@ require_relative "tries"
 require_relative "steps"
 require_relative "landing"
 require_relative "breakers"
+require_relative "answers"
 require_relative "sweep"
 require_relative "annotation"
 require_relative "changing"
 require_relative "revival"
 require_relative "revising"
+require_relative "restoring"
 
 module Htmseek
   module Memory
@@ -25,6 +27,7 @@ module Htmseek
     class Store
       include Changing
       include Revising
+      include Restoring
 
       # @param collection [::Collection]
       def initialize(collection)
@@ -58,21 +61,6 @@ module Htmseek
       def forget(document, by:)
         change do
           forget_unused_of(document) if document.give_up(by)
-        end
-      end
-
-      # Takes back .forget
-      #
-      # @param document [::Document]
-      # @param by [String] an email, or "source:<id>", which cannot bring back what a person forgot
-      # @return [void]
-      def restore(document, by: "")
-        change do
-          next unless document.take_back(by)
-
-          revive(document.versions_dataset.where(current: true))
-          Annotation.new(document).call
-          ::HtmseekRecord.after_commit { @collection.within { finish(document) } }
         end
       end
 
