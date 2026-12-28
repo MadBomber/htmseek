@@ -145,6 +145,15 @@ test "the rail marks the page that is open, and the tab Ask is its Ask" do
     assert_equal %w[rail-start], marked.call
   end
 
+in_each_theme "on a phone a visitor has the whole rail before him" do
+    resize NARROW
+    open FOUND
+    edges = page.evaluate_script("[...document.querySelectorAll('#rail > a.view, #rail > .theme-switch')].map(it => { const box = it.getBoundingClientRect(); return [it.id || 'theme', Math.round(box.left), Math.round(box.right)]; })")
+    assert_equal "rail-session", edges.last.first
+    assert_empty edges.reject { |_, left, right| left >= 0 && right <= NARROW.first }, "these are cut off"
+    assert_empty edges.each_cons(2).select { |before, after| after[1] < before[2] }, "these overlap"
+  end
+
   test "the addresses from before lead to what took their place" do
     one = Document.where(collection_id: place.id).min(:id)
     { "/ask" => "/search/ask", "/graph" => "/search/graph", "/graph?article=#{one}" => "/search/graph?f=only..#{one}&d=#{one}", "/observatory" => "/search/charts", "/knowledge?entity=3" => "/search/graph",
