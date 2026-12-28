@@ -190,14 +190,15 @@ What had been left for Phase 5:
 ## Step 4.5: Ask
 
 - **One place decides what the crew may see** (`Crew::Reach`). Every tool reads through it, and it adds a condition to HTM's own SQL: only memories of these documents. That holds for the parts of a document and its propositions, which do not name the document themselves. Alternative: filter what HTM found, which would lose results when few documents match.
-- **An empty search is the whole collection, however large.** Of a search that narrows, the crew reads the first 1,000 documents, as every view does, and the page says so.
+- **An empty search is the whole collection, however large.** Of a search that narrows, the crew reads at most 1,000 documents, as every view does. The page says which ones, such as "the 1,000 newest of the 1,200", and "at least" where the search stopped counting.
 - **Of two documents with the same text the crew cites the first**, as the search finds only that one.
-- **A kept answer is shown only if all it rests on is among the documents asked about.** Of a narrowed search 50 kept answers are looked at instead of 6, as most may rest on something else. A question that asks more about an answer is given that answer under the same rule, and otherwise only the question before.
+- **A kept answer is shown only if all it rests on is among the documents asked about.** Of a narrowed search 50 kept answers are looked at instead of 6, as most may rest on something else. A question that asks more about an answer is given that answer under the same rule, and otherwise only the question before, as the visitor wrote it.
+- **An answer that rests on a chart holds for the same search only.** A chart counts all documents that were asked about, so its numbers are wrong for fewer and for more of them. The same goes for a kept answer whose question the planner put in other words. A kept answer now says what it was asked of; one from before counts as asked of the whole collection, and appears only there.
 - **Names that occur together are counted in the documents asked about**, no longer by HTM, which knows only the whole collection.
 - **The answer that is read is in the address** (`r=`), beside the search it was asked with. Opening an earlier answer brings its search back. Another search starts with an empty form, and a crew at work goes on.
 - **The old addresses lead to the tab.** `#/ask?q=` still asks at once, of the whole collection.
 - **A question counts for a visitor twice:** as a question, and as something that asks a model, with the searches by meaning.
-- **Only a question writes the visitor's session.** It is a cookie, and a request that ended just after a question took away whose it was: the visitor could not open their own answer any more.
+- **Whose question it is stands in a cookie of its own**, encrypted, and sent only when a question was accepted. In the session it could get lost: every request that looks into the session sends it back, and one that ended just after a question took away whose it was. Visitors lose sight of the questions they asked before this change.
 - **"What treats …?" is offered for the names that the most documents have**, up to three for each form of question, the forms in turn. The domain's own examples are offered only for the whole collection.
 
 
