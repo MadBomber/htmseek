@@ -5,9 +5,9 @@ class TickJob < ApplicationJob
   queue_as :feeds
 
   def perform
+    ImportQueue.align # first, as a source that cannot be checked must not keep HTM's jobs waiting
     Reading.release_lost
     Source.due.all.each(&:check)
-    ImportQueue.align
     ImportNextDocumentJob.perform_later if import_stands_still?
   end
 

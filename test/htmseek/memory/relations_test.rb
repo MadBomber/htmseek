@@ -17,6 +17,17 @@ class MemoryRelationsTest < ActiveSupport::TestCase
     assert found?
   end
 
+  test "a job that ran while the memory was forgotten does not count" do
+    Relations.asked(@node)
+    node = HTM.db[:nodes].where(id: @node)
+    Relations.doing(@node) { node.update(deleted_at: Time.now) }
+    node.update(deleted_at: Time.now)
+    Relations.doing(@node) { node.update(deleted_at: nil) }
+    assert_not found?
+    Relations.doing(@node) { nil }
+    assert found?
+  end
+
   test "one that fails leaves them to be looked for" do
     Relations.asked(@node)
     assert_raises(IOError) { Relations.doing(@node) { raise IOError } }

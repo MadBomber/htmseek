@@ -16,11 +16,12 @@ module Htmseek
         note(HTM.db[:nodes].where(id: node_id).select(:id), update: { asked: Sequel[:htmseek_relations][:asked] + 1 })
       end
 
-      # Around a job that is done
+      # Around a job that is done. HTM does nothing for a memory that is forgotten, and does not say so:
+      # that does not count, whether it was forgotten before the job or during it.
       #
       # @return [Object] of the block
       def doing(node_id)
-        mine  = table.where(node_id:)
+        mine  = table.where(node_id: HTM.db[:nodes].where(id: node_id, deleted_at: nil).select(:id))
         began = mine.get(:asked)
         yield.tap { mine.update(done: Sequel.function(:greatest, :done, began)) }
       end

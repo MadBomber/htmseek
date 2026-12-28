@@ -26,8 +26,14 @@ module Htmseek
       module Queued
         def self.included(job)
           job.queue_with_priority { Steps.priority(arguments.first, HTM::Namespace.home) }
-          job.before_enqueue { Relations.asked(memories.first) if relations? }
+          job.before_enqueue { await_relations if relations? }
           job.around_perform { |one, work| one.noting { work.call } }
+        end
+
+        # HTM asks for relations by itself, after a step that may have been the last one of the document
+        def await_relations
+          Relations.asked(memories.first)
+          Landing.of(memories)&.await(memories)
         end
 
         # Writes down what HTM does not, and looks what follows, also when the job fails
@@ -106,7 +112,8 @@ module Htmseek
       # @param rebuild [Array<Array(Integer, Symbol)>] those of them that are done, but anew
       # @return [Integer] how many jobs
       def request(pairs, rebuild: [])
-        Landing.new(::Collection.first(namespace: HTM::Namespace.home)).await(pairs.map(&:first)) if pairs.any?
+        ids = pairs.map(&:first)
+        Landing.of(ids)&.await(ids)
         pairs.count { |node_id, step| HTM::StepFailures.enqueue(node_id, step, rebuild: rebuild.include?([ node_id, step ])) }
       end
 
