@@ -11,21 +11,22 @@ module Htmseek
     #
     # words: without citations
     class Remark
-      # Words that open by speaking about the claim, or by saying that there is nothing to put right
+      # How a claim is said to be right. Nothing else that is said of a claim makes a remark:
+      # "The claim that exercise helps was not tested" is a sentence.
+      AGREES = /(?:matches|agrees|stands|holds|is\s+(?:already\s+|fully\s+)?(?:supported|correct|accurate|fine|unchanged|verbatim))/i
+      # Words that open by saying that the claim is right, or that there is nothing to put right
       OPENS = /\A[^\p{L}\p{N}]*(?:
-        (?:(?:the|this|that)\s+)?claim\b
-        | (?:(?:the|this|that)\s+)?(?:statement|sentence)\s+(?:is|was|matches|agrees|holds|stands|needs|already|accurately|correctly|fully)\b
+        (?:(?:the|this|that)\s+)?(?:claim|statement|sentence)\s+#{AGREES}\b
         | no\s+(?:change|correction|fix|edit|revision|rewrite)s?\s*(?:(?:is|are|was|were)\s+)?(?:needed|required|necessary|made|warranted|[^\p{L}\p{N}\s]|\z)
+        | nothing\s+to\s+(?:fix|correct|change)\b
         | (?:already|fully)\s+(?:correct|accurate|supported)\b
         | (?:correct|accurate|fine|ok|okay|supported|keep|leave|kept|left)\s+(?:it\s+)?as\s+(?:is|it\s+is|written|stated)\b
-        | as\s+(?:is|written|stated)\s*(?:[^\p{L}\p{N}\s]|\z)
-        | (?:match(?:es|ed)?|agrees\s+with|consistent\s+with|same\s+as|identical\s+to)\s+(?:the\s+|its\s+)?(?:source|claim|original|sentence|statement)\b
-        | (?:note|remark|comment)\s*[:—–-]
+        | as\s+(?:is|written|stated)[^\p{L}\p{N}]*\z
+        | (?:matches|agrees\s+with|consistent\s+with|same\s+as|identical\s+to)\s+(?:the\s+|its\s+)?(?:source|claim|sentence|statement)\b
       )/ix
       # The same anywhere in it: "…, so the claim matches the source"
-      SPOKEN = /\b(?:claim|statement|sentence)\s+(?:(?:already|fully|accurately|correctly|exactly)\s+)?
-                (?:match(?:es|ed)?|agrees|is\s+(?:already\s+|fully\s+)?(?:supported|correct|accurate|fine|unchanged|verbatim))\b
-                |\bmatch(?:es|ed)?\s+(?:the\s+|its\s+)?(?:source|claim|original)\b/ix
+      SPOKEN = /\bclaim\s+(?:(?:already|fully|accurately|correctly|exactly)\s+)?#{AGREES}\b|\bmatches\s+(?:the\s+|its\s+)?(?:source|claim)\b/ix
+      NUMBER = /\d+(?:[.,]\d+)*/
 
       # @return [String] as it was written, without citations
       attr_reader :words
@@ -33,10 +34,6 @@ module Htmseek
       attr_reader :outside
       # @return [Array<String>] what stands in each of the outermost brackets
       attr_reader :groups
-
-      # @param text [String] a statement with its citations
-      # @return [Remark]
-      def self.in(text) = new(words: text.to_s.gsub(Answer::CITATION, "").gsub("**", "").strip)
 
       # @param words [String] without citations
       def initialize(words:)
@@ -55,29 +52,31 @@ module Htmseek
       # Whether it speaks about the claim, in brackets or in none
       def about? = words.match?(SPOKEN) || [ outside, *groups ].any? { it.match?(OPENS) }
 
+      # The claim's own words with other brackets: "(as the source says)" is a remark. A number in
+      # them that the claim has not is a correction, "(31 articles)" for "(34 articles)", and whether
+      # a source has that number is checked later, see Judgement#on.
+      #
       # @param claim [String] without citations
-      # @return [Boolean] whether they differ only in what is in brackets
-      def echo?(claim) = Text.plain(outside) == Text.plain(Brackets.new(claim).outside)
+      # @return [Boolean] whether they differ only in what is in brackets, and in no number there
+      def echo?(claim)
+        Text.plain(outside) == Text.plain(Brackets.new(claim).outside) && (groups.join(" ").scan(NUMBER) - claim.scan(NUMBER)).empty?
+      end
 
       # @param claim [String] what the skeptic was to put right, without citations
       # @return [Boolean] whether this is no other sentence to show in its place
       def instead_of?(claim) = short? || hollow? || about? || echo?(claim)
-
-      # A page that was written does not say where the words of a corrected statement are from: the
-      # skeptic, the claim itself with the source it lacked, or a new opening. Only the first can be a
-      # remark, so a short sentence and one that is the claim's own are let be.
-      #
-      # @param was [String] what the statement said before, without citations
-      # @return [Boolean] whether a statement that was shown as corrected is a remark
-      def shown_for?(was) = Text.plain(words) != Text.plain(was) && (hollow? || about? || echo?(was))
     end
 
     # The brackets in a line, read once from left to right: round, square or curly, and of any depth.
-    # One that is not closed goes on to the end. One that closes without having opened began before
-    # the first word, as in "(it says p < 0.05) and no more)" from a model that lost count.
+    # One that is not closed goes on to the end. One that closes without having opened, after
+    # another bracket, began before the first word: "(it says p < 0.05) and no more)" is from a
+    # model that lost count. Without a bracket before it, or after one letter or a number as in
+    # "a) strength and 2) balance", it is no bracket.
     class Brackets
       OPENING = "([{（［"
       CLOSING = ")]}）］"
+      # What stands before the bracket of a list: seen in the last letters only, so that a long line is not read again for each
+      MARKER  = /\s(?:\p{L}|\d{1,3})\z/
 
       # @return [String] the words in no bracket, a space where one was
       attr_reader :outside
@@ -112,6 +111,7 @@ module Htmseek
 
       def close
         return @depth -= 1 if @depth.positive?
+        return if @groups.empty? || " #{@outside[-4..] || @outside}".match?(MARKER)
 
         @groups << @outside
         @outside = +""

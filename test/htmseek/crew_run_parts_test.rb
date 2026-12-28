@@ -263,10 +263,16 @@ class CrewRunPartsTest < Minitest::Test
               "— (claim matches source: p < 0.05) and more)", "— (as its source says: p < 0.05) and all of this is well put)", "— [claim matches source: it treats leukemia, as it says]",
               "1. (claim matches source: it treats leukemia)", "Note (claim matches source: it treats leukemia)", "— claim matches source: it treats leukemia, as it says",
               "The claim is supported as written", "No change needed, the sentence is fine", "Cytarabine treats all leukemia (the claim matches the source)",
-              "(it is fine) not applicable to this one" ].freeze
-  # Sentences with brackets in them
+              "(it is fine) not applicable to this one", "Nothing to fix in this sentence", "Nothing to correct here at all", "Already correct as it stands", "No correction needed for this one",
+              "Leave it as it is, the source says so" ].freeze
+  # Sentences with brackets in them, or with words that a remark has too
   CORRECTIONS = [ "(R)-cytarabine treats some leukemia (n = 12)", "(1) Exercise improves strength", "It treats some leukemia (not all)", "Leukemia responds (in 12 of 20 patients)",
-                  "It treats some leukemia (95% CI (0.2, 0.4))", "It treats a) some leukemia and b) lymphoma in children", "No change in leukemia was found" ].freeze
+                  "It treats some leukemia (95% CI (0.2, 0.4))", "It treats a) some leukemia and b) lymphoma in children", "No change in leukemia was found",
+                  "The claim that exercise helps was not tested in this trial", "Note: only 12 of 20 patients responded to treatment", "Note-taking improved recall in older adults",
+                  "As stated, the trial enrolled 40 adults", "Claim-based analyses showed lower mortality", "The biosimilar matched the original drug in efficacy",
+                  "The consensus statement is supported by three randomized trials", "Mortality was lower (consistent with the original trial)",
+                  "The generic was effective (identical to the original formulation)", "The intervention improved a) strength and b) balance.",
+                  "Patients received either 1) placebo or 2) cytarabine.", "(R)-cytarabine improved a) strength and 2) balance", "It lowered mortality versus control, p < 0.05)" ].freeze
 
   def test_a_remark_of_any_shape_is_no_correction
     fixed = ->(text) { exhibit(check: check(fixed: text)).correction }
@@ -275,13 +281,19 @@ class CrewRunPartsTest < Minitest::Test
     CORRECTIONS.each { |said| assert_equal said, fixed[said] }
   end
 
-  # The claim's own words with something in brackets may be a remark or a number: nobody can tell, so it is none
+  # The claim's own words with other brackets: a remark, unless the brackets bring a number
   def test_the_claim_with_a_remark_at_its_end_is_no_correction
     fixed = ->(claim, text) { exhibit(claim, check: check(fixed: text)).correction }
+    count = "Leukemia was the most common topic (34 articles) [11]."
 
-    [ "(claim matches source)", "(as its source says)", "[21] (n = 12)" ].each { |said| assert_nil fixed["Exercise under study improves strength [21].", "Exercise under study improves strength #{said}"], said }
-    assert_nil fixed["Leukemia (in adults) responds [11].", "Leukemia responds (in 12 of 20 patients)"]
-    assert_equal "Leukemia in adults responds (in 12 of 20 patients)", fixed["Leukemia responds [11].", "Leukemia in adults responds (in 12 of 20 patients)"]
+    [ "(claim matches source)", "(as its source says)", "(claim matches source: p < 0.05)" ].each { |said| assert_nil fixed["Exercise under study improves strength [21].", "Exercise under study improves strength #{said}"], said }
+    assert_nil fixed[count, "Leukemia was the most common topic (34 articles, as the chart says)"]
+    assert_nil fixed["Leukemia (in adults) responds [11].", "Leukemia responds (in children)"]
+    # A number that the claim has not is what the skeptic puts right; whether a source has it is checked afterwards
+    assert_equal "Leukemia was the most common topic (31 articles)", fixed[count, "Leukemia was the most common topic (31 articles)"]
+    assert_equal "Mortality fell (HR 0.86, 95% CI 0.72–1.02)", fixed["Mortality fell (HR 0.72, 95% CI 0.60–0.86) [11].", "Mortality fell (HR 0.86, 95% CI 0.72–1.02)"]
+    assert_equal "Exercise under study improves strength (n = 12)", fixed["Exercise under study improves strength [21].", "Exercise under study improves strength (n = 12)"]
+    assert_equal "Leukemia responds (in 12 of 20 patients)", fixed["Leukemia (in adults) responds [11].", "Leukemia responds (in 12 of 20 patients)"]
   end
 
   def test_the_parts_of_a_remark
@@ -291,12 +303,15 @@ class CrewRunPartsTest < Minitest::Test
     assert_equal [ "-cytarabine treats", "R", "n = 12 a b" ], parts["(R)-cytarabine treats (n = 12 [a {b}])"]
     assert_equal [ "— it", "is not closed" ], parts["— it (is not closed"]
     assert_equal [ "more", "one", "— and" ], parts["— (one) and) more"]
+    assert_equal [ "It helps a strength and 2 balance, p < 0.05" ], parts["It helps a) strength and 2) balance, p < 0.05)"]
+    assert_equal [ "-drug helps a strength", "R" ], parts["(R)-drug helps a) strength"]
+    assert_equal [ "", "R", "-drug helps, p < 0.05" ], parts["(R)-drug helps, p < 0.05)"]
     assert_equal [ "", "full width" ], parts["（full width）"]
   end
 
   # Counted, and not timed: no pattern goes back over what it read, and the brackets are read once
   def test_a_remark_of_any_length_is_read_once
-    long = [ "(" * 20_000, "(a" * 10_000, "#{'(a' * 6_000}#{')' * 8_000}", "a) " * 6_667, "claim " * 3_334, "no change needed " * 1_200, "— (#{'(n = 3) ' * 2_600})", "[1#{',1' * 9_999}" ]
+    long = [ "(" * 20_000, "(a" * 10_000, "#{'(a' * 6_000}#{')' * 8_000}", "(x) #{'and more) ' * 2_000}", "(the claim matches) #{'a) ' * 6_667}", "so the claim matches " * 1_000, "no change needed " * 1_200, "— (#{'(n = 3) ' * 2_600})", "[1#{',1' * 9_999}" ]
 
     assert_equal [ true ] * 3, [ Remark::OPENS, Remark::SPOKEN, Reading::EMPTY ].map { Regexp.linear_time?(it) }
     long.each { |said| assert_operator said.size, :>=, 20_000 }
@@ -314,50 +329,37 @@ class CrewRunPartsTest < Minitest::Test
     assert_nil exhibit(opening: true, check: check(fixed: "No change needed, the sentence is fine")).correction
   end
 
-  # ── pages that were written before ──
+  # ── pages as they are stored ──
 
-  def stored(text, was: "Exercise under study improves strength [21].", verdict: "corrected") = { number: 2, text:, was:, verdict:, why: "Its sources do not say this: under study.", cites: [ 21 ] }
-
-  def page_with(*claims)
-    { id: "20261228-101500-abcdef", asked: "What helps?", markdown: "It helps.",
-      answer: { blocks: [ { type: "p", claims: [ { number: 1, text: "Cytarabine treats leukemia [11].", verdict: "supported", was: nil } ] }, { type: "ul", claims: } ], removed: [],
-                counts: { stated: 1 + claims.size, supported: 1, corrected: claims.count { it[:verdict] == "corrected" }, partly: 0, unchecked: 0, removed: 0 } } }
+  Shelf = Struct.new(:gone) do
+    def let_go(node) = self.gone = node
   end
 
-  def test_a_remark_on_a_page_that_was_written_before_gives_way_to_the_claim
-    page  = page_with(stored("— (claim matches source: exercise improves strength, as the source says) [21]."), stored("Exercise improves strength in adults [21]."))
-    read  = Pages.without_remarks(page)
-    shown = read[:answer][:blocks].last[:claims]
+  # A page from before the verdicts counted is read without them, see Pages#find. Keeping must not write that.
+  def test_keeping_or_letting_go_changes_nothing_else_in_the_file
+    Dir.mktmpdir do |folder|
+      pages  = Pages.new(folder)
+      id     = "20261228-101500-abcdef"
+      office = Office.new("x", "atlas", pages:, kept: shelf = Shelf.new)
+      pages.save({ id:, state: "answered", kept: 7, markdown: "It helps.", answer: { blocks: [ { type: "p", claims: [ { text: "It helps [1].", verdict: "supported", was: nil, why: nil } ] } ], removed: [] } })
+      before = File.read(File.join(folder, "#{id}.json"))
 
-    assert_equal [ "Exercise under study improves strength [21].", "partly", nil, "Its sources do not say this: under study." ], shown.first.values_at(:text, :verdict, :was, :why)
-    assert_equal stored("Exercise improves strength in adults [21]."), shown.last
-    assert_equal({ stated: 3, supported: 1, corrected: 1, partly: 1, unchecked: 0, removed: 0 }, read[:answer][:counts])
-    assert_nil read[:markdown]
-    assert_equal [ "Cytarabine treats leukemia [11].", "Exercise improves strength in adults [21]." ], Kept.sound(read[:answer]).map { it[:text] }
-    assert_equal "Earlier question: What helps?\nIts answer: Cytarabine treats leukemia . Exercise improves strength in adults .", brief(parent: read).earlier
+      assert_equal [ nil, nil ], pages.find(id).then { [ it[:markdown], it.dig(:answer, :blocks, 0, :claims, 0, :verdict) ] }
+      assert_nil office.keep(pages.find(id), keep: false)[:kept]
+      assert_equal [ 7, before.sub('"kept":7', '"kept":null') ], [ shelf.gone, File.read(File.join(folder, "#{id}.json")) ]
+      assert_equal [ "#{id}.json" ], Dir.children(folder)
+    end
   end
 
-  def test_which_statements_of_a_page_are_remarks
-    remark = ->(text, **given) { Pages.restored(stored(text, **given))[:verdict] == "partly" }
-
-    [ *REMARKS, "Exercise under study improves strength (as its source says) [21]." ].each { |said| assert remark[said], said }
-    [ *CORRECTIONS, "Exercise under study improves strength [21][11].", "Yes [21].", "Exercise (some) helps [21]." ].each { |said| refute remark[said], said }
-    refute remark["— (claim matches source) [21].", was: nil]
-    refute remark["— (claim matches source) [21].", verdict: "supported"]
-    assert_same page = page_with(stored("Exercise improves strength in adults [21].")), Pages.without_remarks(page)
-    assert_equal({ id: "p" }, Pages.without_remarks({ id: "p" }))
-  end
-
-  def test_a_page_is_read_without_its_remarks_and_stays_as_it_was_written
+  def test_a_note_on_a_stored_page
     Dir.mktmpdir do |folder|
       pages = Pages.new(folder)
-      page  = pages.save(page_with(stored("— (claim matches source: exercise improves strength, as the source says) [21].")))
-      file  = File.join(folder, "#{page[:id]}.json")
-      before = File.read(file)
+      pages.save({ id: "20261228-101500-abcdef", question: "Why?" })
 
-      assert_equal [ "partly", "Exercise under study improves strength [21]." ], pages.find(page[:id])[:answer][:blocks].last[:claims].first.values_at(:verdict, :text)
-      assert_equal before, File.read(file)
-      assert_equal [ "#{page[:id]}.json" ], Dir.children(folder)
+      assert_equal({ id: "20261228-101500-abcdef", question: "Why?", kept: 3 }, pages.note("20261228-101500-abcdef", kept: 3))
+      assert_equal 3, pages.find("20261228-101500-abcdef")[:kept]
+      assert_nil pages.note("20261228-101500-000000", kept: 3)
+      assert_nil pages.note("no id", kept: 3)
     end
   end
 
