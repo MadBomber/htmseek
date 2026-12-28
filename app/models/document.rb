@@ -55,18 +55,11 @@ class Document < HtmseekRecord
     # @return [Hash] all of it but the text
     def described(given, kind)
       facets, notes = Htmseek::Described.new.received(kind, given.facets)
-      more = { people: given.people, terms: given.terms, links: given.links }.transform_values { |list| list.map(&:to_h) }.merge(facet_notes: notes + Htmseek::FreeTags.notes(given.terms))
+      terms = given.terms
+      more  = { people: given.people, terms:, links: given.links }.transform_values { |list| list.map(&:to_h) }.merge(facet_notes: notes + Htmseek::FreeTags.notes(terms))
       { title: given.title, address: given.address, date: given.date, facets:, details: { **given.details, **more.reject { |_, list| list.empty? } } }
     end
   end
-
-  # @param limit [Integer]
-  # @return [Array<Link::End>] the documents it leads to, in its own order
-  def links_to(limit: 100) = Link.from(self, limit:)
-
-  # @param limit [Integer]
-  # @return [Array<Link::End>] the documents that lead to it, by title
-  def linked_from(limit: 100) = Link.to(self, limit:)
 
   # @return [Integer, nil] the memory that its current text begins with
   def node_id = node_ids.first

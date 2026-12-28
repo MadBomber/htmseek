@@ -11,6 +11,14 @@ module Document::Filled
   # @return [Array<Hash>] to other documents, by their keys: { "to" => ..., "kind" => ... }. See Link for those that are there
   def links = details.to_h["links"].to_a
 
+  # @param limit [Integer]
+  # @return [Array<Link::End>] the documents it leads to, in its own order
+  def links_to(limit: 100) = Link.from(self, limit:)
+
+  # @param limit [Integer]
+  # @return [Array<Link::End>] the documents that lead to it, by title
+  def linked_from(limit: 100) = Link.to(self, limit:)
+
   # @param given [Htmseek::Document] as its source has it now
   # @return [Boolean] whether anything is another. Of the text only its words count.
   def differs?(given)

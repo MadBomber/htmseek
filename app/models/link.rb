@@ -20,12 +20,13 @@ class Link < HtmseekRecord
     # @param document [Document]
     # @return [void]
     def note(document)
-      own  = where(document_id: document.id)
+      document_id = document.id
+      own  = where(document_id:)
       rows = rows(document)
       return if own.order(:id).select_map(%i[to_key kind]) == rows
 
       own.delete
-      dataset.import(%i[document_id to_key kind], rows.map { [ document.id, *it ] })
+      dataset.import(%i[document_id to_key kind], rows.map { [ document_id, *it ] })
     end
 
     # @param document [Document]
@@ -41,8 +42,9 @@ class Link < HtmseekRecord
     # @param ids [Array<Integer>] documents
     # @return [Array<Between>] the links that begin and end among them
     def among(ids)
-      from, to, link = %i[from to link].map { Sequel[it] }
-      whole.where(from[:id] => ids, to[:id] => ids).order(link[:id]).select_map([ from[:id].as(:from), to[:id].as(:to), link[:kind] ]).map { Between.new(*it) }
+      from, to = %i[from to].map { Sequel[it][:id] }
+      link     = Sequel[:link]
+      whole.where(from => ids, to => ids).order(link[:id]).select_map([ from.as(:from), to.as(:to), link[:kind] ]).map { Between.new(*it) }
     end
 
     private
@@ -58,7 +60,7 @@ class Link < HtmseekRecord
         there = Document.live.stored.naked
         scope = ->(table) { Sequel.function(:coalesce, table[:scope_source_id], 0) }
         same  = { to[:collection_id] => from[:collection_id], to[:kind] => from[:kind], scope[to] => scope[from], to[:key] => link[:to_key] }
-        db[Sequel[:htmseek_links].as(:link)].join(there.as(:from), id: link[:document_id]).join(there.as(:to), Sequel.&(*same.map { |one, other| { one => other } }))
+        naked.from_self(alias: :link).join(there.as(:from), id: link[:document_id]).join(there.as(:to), Sequel.&(*same.map { |one, other| { one => other } }))
       end
 
       def ends(links, side, limit)

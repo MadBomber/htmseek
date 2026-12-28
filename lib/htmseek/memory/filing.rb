@@ -15,7 +15,7 @@ module Htmseek
 
       # @param terms [Array<Hash>]
       # @return [Array<HTM::Models::VocabularyTerm>] those of lists that HTM has
-      def headings(terms) = terms.reject { FreeTags.vocabulary(it["vocabulary"]) }.filter_map { HTM::TagVocabulary.heading(it["code"], it["vocabulary"]) }
+      def headings(terms) = terms.map { it.values_at("code", "vocabulary") }.filter_map { |code, list| HTM::TagVocabulary.heading(code, list) unless FreeTags.vocabulary(list) }
     end
   end
 end

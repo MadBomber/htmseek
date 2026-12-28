@@ -17,9 +17,12 @@ module Htmseek
         # @param set [ResultSet]
         # @return [ResultSet] only the documents that have such a tag
         def in(set)
-          only = Query::Filter.new(kind: :only, key: "", value: documents.join("-"))
-          set.narrowed { |query| Query.new(**query.to_h, filters: [ *query.filters, only ], page: 1) }
+          query = set.query
+          set.narrowed { Query.new(**query.to_h, page: 1, filters: [ *query.filters, only ]) }
         end
+
+        # @return [Query::Filter]
+        def only = Query::Filter.new(kind: :only, key: "", value: documents.join("-"))
 
         # @return [Array<Integer>] of the collection the work is within
         def documents

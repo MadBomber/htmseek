@@ -67,9 +67,9 @@ module Htmseek
 
       # @return [Object] SQL, whether a proposition has the tag of another memory as well
       def from_another(node_id)
-        source, link = Sequel[:source], Sequel[:link]
-        HTM.db[Sequel[:node_links].as(:link)].join(Sequel[:node_tags].as(:source), node_id: :to_node_id).exclude(link[:to_node_id] => node_id)
-           .where(link[:kind] => "derived_from", link[:from_node_id] => Sequel[:node_tags][:node_id], source[:tag_id] => Sequel[:node_tags][:tag_id], source[:deleted_at] => nil)
+        source, link, own = %i[source link node_tags].map { Sequel[it] }
+        HTM.db[Sequel[:node_links].as(:link)].join(own.as(:source), node_id: :to_node_id).exclude(link[:to_node_id] => node_id)
+           .where(link[:kind] => "derived_from", link[:from_node_id] => own[:node_id], source[:tag_id] => own[:tag_id], source[:deleted_at] => nil)
            .select(1).exists
       end
 

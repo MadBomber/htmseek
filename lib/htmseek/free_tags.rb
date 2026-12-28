@@ -22,7 +22,7 @@ module Htmseek
 
     # @param path [String] of a tag
     # @return [Boolean] whether it is one of these, or has any of them below it
-    def touch?(path) = vocabularies.any? { TagPath.within?(path, it.prefix) || TagPath.below?(it.prefix, path) }
+    def touch?(path) = vocabularies.map(&:prefix).any? { TagPath.within?(path, it) || TagPath.below?(it, path) }
 
     # @param term [Hash] "vocabulary" and "code", the tag as it is written in the document
     # @return [String, nil] its path; nil when nothing of it can be one, or the vocabulary is not open
