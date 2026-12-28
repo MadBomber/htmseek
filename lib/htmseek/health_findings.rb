@@ -117,15 +117,17 @@ module Htmseek
                     advice: "Run: htm db rebuild_embeddings")
       end
 
-      # Nothing to say while it sees
+      # Nothing to say while it sees. Worth knowing and no more: beside another
+      # collection a whole index finds too few as well, and nothing mends that.
       def index(numbers)
         return if numbers[:index][:sees]
 
-        Finding.new(id: "index", level: "act", title: "The index of the vectors does not find what is there",
+        Finding.new(id: "index", level: "know", title: "The index of the vectors does not find what is there",
                     meaning: "It finds fewer memories than there are. This view and “documents like this” compare without it, which is slower. " \
                              "Search by meaning may miss documents.",
-                    advice: "Run VACUUM nodes on the memory database. If this stays, run REINDEX INDEX CONCURRENTLY idx_nodes_embedding. " \
-                            "If it still stays, and this collection is small beside others, the index gives up before it gets to it.")
+                    advice: "After many memories were changed or taken back, run VACUUM nodes on the memory database, " \
+                            "and if this stays, REINDEX INDEX CONCURRENTLY idx_nodes_embedding. " \
+                            "Beside another collection whose memories are alike it can stay although nothing is torn, and neither helps then.")
       end
 
       # ── how HTM came to know it ──
