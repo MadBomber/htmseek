@@ -290,10 +290,24 @@ The first empty query after a change stays at about 1 second. It is one question
 - **A person or institution of more than 1,000 documents is not offered**, as a filter holds only so many and the number beside it would be another than the one after the click. The panel says how many it left out. Lifting the limit is the core's (step 6.2).
 - **A misspelling is corrected in three words at most, in ten ways**, as a visitor can ask for it.
 - **The panel asks after the results have come**, so that with `m=1` the results have the visitor's allowance first. It asks again only when the words, filters, years or `m` change.
-- **For the graph tab:** it draws authors by the stored spelling, while the filter finds every spelling of a person. To draw one node for each person, call `Htmseek::Authors.of(collection)`: `.person(spelling)&.name` is the one name, and `.person_ids(name)` the documents, which is what `facet.authors.<name>` narrows to. A link to the drawing of a person is `#/search/graph?f=facet.authors.<name>`.
+- **The Graph tab draws a person once** although the spellings are stored apart, as it asks the facet's finder. A document that names a person by two spellings keeps them as two nodes there.
 - **The plugin counts, not the core.** The core counts stored values of facets only, so `api/values?of=facet.authors` counts each spelling by itself and knows no institutions.
 - **The search by author and institution is gone**, with what it showed beside the articles: interests, the institution's authors, a person's spellings and places. `api/x/authors` and `api/x/authors/count` are gone, and their recordings; `by_name` was taken out of the recorded searches.
 - **Who wrote what is read once for each revision of a collection**, about 0.2 s for 470 documents. Only documents that have a text in the memory count. No page of a visitor needs the whole collection for it.
+
+## Step 4.4: the Graph tab
+
+- **`GET api/drawing`** (`Htmseek::Drawing`): the documents of the result and what they share, or `too_many` with suggestions. It is read from the result's documents, their memories and no more. No migration.
+- **What is shared** is what two or more of the drawn documents have, and not all of them unless there are fewer than four, at most 28, the most shared first: names, terms, and every facet that is offered beside the results or is a list (so authors, though their facet is not yet `narrow`). What the search is already narrowed by is left out. `left_out` says how many are not drawn.
+- **The number of a shared thing is what choosing it gives.** So a term joins also what is filed below it (rolled up before the chosen term is left out), and names and terms are those of the memories that match the query by themselves, as a search needs one memory with all of it. Those memories are asked of HTM in one question; above 1,000 of them the documents are asked in halves. Of one document with more than 1,000 matching memories the newest 1,000 are read. A model that does not answer this question either leaves the words to do, as for the results.
+- **A facet that finds its documents itself** (`ids:`) is counted by what it finds. Values that find the same documents and are never on one document together are one node, under the most common spelling. A finder is asked at most 100 times for one drawing (per facet): first about values stored on two or more of the drawn documents, then about those on a document that such a value finds but does not have (other spellings), then the rest. A value beyond that is not drawn, and a spelling beyond it is not merged; no number is wrong for it. A value that finds more than 1,000 documents is not offered, as choosing it gives a list that is cut. The finder is called within the request, so `ids:` must answer from what it keeps; the fixed number of database queries holds only then.
+- **Facet values are read from the memories' metadata**, which is what HTM counts and narrows by.
+- **Above the limit** the suggestions are values that leave the limit or fewer, also from among the 200 names HTM is asked for and not only those listed. When there is none, those that narrow well are offered and the tab says that each still leaves more. So the limit is not promised after one click. Other values of a chosen facet with a single value are not suggested: they would widen the search.
+- **Of two documents with the same text** only the one that is found is drawn.
+- **Links between documents** (a source's `links`) are not read. They would be a `links:` list of pairs of document ids in `Drawing#picture`, and a fourth layer in `public/js/graph/model.js`.
+- **`#/graph` leads to `#/search/graph`**, one that names an article to that article, so that older links work. The rail has no Graph entry any more. `topic=`, `tag=` and `entity=` of old links are dropped.
+- **Gone** with the old page: lighting, time slider, lasso, chains between two points, colouring by year or evidence, topics. `/export/graph.html` stays, linked below the picture; it draws the whole collection until the export takes a query. A visitor's requests for it count as the views' steps do, and it has an ETag of the collection's revision and name.
+- **The layout** runs in a worker of each picture's own. It is stopped while an answer is on its way, when the tab or the page is not looked at, and ended with its picture.
 
 ## Step 4.2: the start page, the results, the drawer and the forgotten
 
@@ -307,7 +321,9 @@ The first empty query after a change stays at about 1 second. It is one question
 - **A source says why its search finds fewer than it has**: waiting, failed, or the same text as another. Only when the source is the whole search, as with words nobody can say.
 - **A search by meaning that was cut short says that there may be more**, no longer that the first 1,000 are listed.
 - **The first terms of a vocabulary come with the most documents first**, also when it has no prefix of its own. They came in the order of its table, so the column could leave out the largest.
-- **Documents without a date come last** in a list by date, whether the order was asked for or not. HTM takes them for as new as their import, and lists 1,000 at most. Of more documents than that, some of which have no date, the page does not call the list "Newest first" and says that there are too many to sort; "The newest" on the start page are then asked for with a span of years, which only dated documents are in.
+- **Documents without a date come last** in a list by date, whether the order was asked for or not. HTM takes them for as new as their import, and lists 1,000 at most. Of more documents than that, some of which have no date, the page does not call the list "Newest first" and says that there are too many to sort; "The newest" on the start page are then asked for with a span of years, which only dated documents are in. When no document has a date, the panel lists the last ones that arrived and says so.
+- **A tag that only a forgotten document has is not there**, nor below or beside another tag. HTM keeps it for the day the document is restored.
+- **"Show in graph" of a document leads to that document**, open, and that of a topic to as many of its first as a graph is drawn for (`graph_limit`, at most 100), which the button says.
 
 ## Step 6.2, step 0
 
@@ -329,3 +345,23 @@ The names that the plugins get in step 6.2, declared before anything acts on the
 ## What failed is kept
 
 - **What failed in a test run is added to `tmp/test_failures.log`** with the seed, the commit, the database, and the files written during the run. `test_output.txt` is that of the last run only. Nothing removes old entries.
+
+## Step 4.3: Distributions
+
+- **The counts of a chart are those of the column.** `api/charts` asks the same objects that answer `api/results` and `api/values`, so a bar and a line beside the results agree. A test compares them.
+- **A bar chart shows 12 values**, and always the chosen ones. The column shows `column_values`.
+- **The grid has the nine names that most documents have, and at most eight spans of years** of one length, within the years that are chosen. It asks HTM once for each name (its dated documents, counted by year), so a square counts exactly what narrowing to its name and years finds.
+- **The charts of an empty search are counted once per revision**, as its results are.
+- **A click on a chosen value lets it go**, as in the column. A click on a square adds its name and replaces the years, in one step. A drag over the years chooses a span.
+- **A click on a year in which these documents have nothing does nothing**, on the drawing and in the table, unless it is the chosen year, which it lets go. It could only end in no result.
+- **Nothing can be clicked while another search is counted**: the old marks are `inert` until the new ones are drawn, as a second click would undo the first. A table stays a table and keeps the focus.
+- **Where a second value widens** (a facet with one value per document), the chart says its numbers are counted as if none were chosen, and no number is called part of the total.
+- **Keyboard and screen readers use "Table"**, where what narrows is a button: the marks of a drawing cannot be reached.
+- **Gone with the lighting**: the map of meaning, topics by year and their likeness, the grid of entities by topic, the ring of entities, the icicle of headings, rise and fall, propositions by length, and recurring entities. The approved design has none of them. `lib/htmseek/observatory/**` stays, unlinked, for a later map.
+- **The chart of the journals of the PubMed plugin is gone**: `journal` is a facet that narrows, so it has a chart without it.
+- **Teams are of the documents of the query**: of more than 1,000 the first 1,000, and the chart says so. Only the date, title and authors are read, by one statement, and the teams of the last 8 searches of a collection are kept until it changes. Of a document with more than 50 authors the first 50 are paired, and the chart says so.
+- **Names are compared within small groups**: those of one surname by first initial and last given name, at most 50 of a group. Where more share them, a short name stays as written, also in the drawer of authors. Without the limit the names of 1,000 documents took seconds.
+- **A collection that grows past 50 names in a group can split a person** who was one before, and a saved filter on the author then finds fewer documents.
+- **The years of the whole collection are counted once per revision**, and a model that did not answer is not asked again in the same request.
+- **A team narrows to all of its documents (`only..`) or not at all.** One filter names at most 100 documents in 500 characters (about 83 with 5-digit numbers, 62 with 7). A larger team cannot be clicked and says why: naming its most frequent author instead gave other documents, and fewer for a person with several spellings.
+- **`#/observatory` leads to `#/search/charts`.**

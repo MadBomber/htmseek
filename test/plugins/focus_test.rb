@@ -7,9 +7,7 @@ require "support/lights"
 class PluginsFocusTest < ActiveSupport::TestCase
   include Lights
 
-  OWED = {
-    "4.3" => %w[plugins/authors/public/plugins/authors/teams.js plugins/pubmed/public/plugins/pubmed/journals.js]
-  }.freeze
+  OWED = {}.freeze
 
   test "only the views that are still to go light anything up" do
     assert_only_owed_lights("plugins/*/public/**/*.js", OWED)

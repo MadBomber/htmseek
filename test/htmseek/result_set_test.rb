@@ -235,6 +235,17 @@ class ResultSetTest < ActiveSupport::TestCase
     assert_equal result("s=newest").ids, result.ids
   end
 
+  test "when nothing has a date, the latest to arrive come first and no year is told" do
+    Document.dataset.where(collection_id: @shelf.id).each do |document|
+      document.update(date: nil)
+      HTM.db[:nodes].where(id: document.node_ids).update(metadata: Sequel.lit("metadata - 'dated'"))
+    end
+    set = result
+
+    assert_equal Document.where(collection_id: @shelf.id).reverse(:id).select_map(:id), set.ids
+    assert_equal [ {}, :newest, [ nil ] ], [ set.counts.years.all, set.sort, set.hits.map(&:date).uniq ]
+  end
+
   # HTM lists the first thousand, for which a document without a date is as new as its import
   test "when not all are listed, they are the newest only if each has a date" do
     { "s=newest" => nil, "s=oldest" => nil, "" => nil, "y=1990-2020" => :newest, "q=shade&s=newest" => :best }.each do |query, order|

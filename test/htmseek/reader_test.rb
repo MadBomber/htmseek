@@ -252,6 +252,17 @@ class ReaderOfShelvesTest < ActiveSupport::TestCase
     assert_nil read_one(:entity, number_of("peppermint")), "only a forgotten document names it"
   end
 
+  test "a term that only a forgotten document has is not there, nor below or beside another" do
+    @shelf.within { HTM::Models::NodeTag.link_names(node_id: named(:mint).node_id, names: %w[beds:north:shed beds:cellar]) }
+    shown = -> { read_one(:tag, tag_of("beds:north")).then { [ it[:children], it[:siblings] ].map { |tags| tags.pluck(:name) } } }
+    assert_equal [ %w[east shed], %w[cellar south] ], shown.call.map(&:sort)
+    assert_equal 1, read_one(:tag, tag_of("beds:cellar"))[:total]
+
+    Htmseek::Memory::Store.new(@shelf).forget(named(:mint), by: "me@example.org")
+    assert_equal [ %w[east], %w[south] ], shown.call
+    %w[beds:north:shed beds:cellar].each { assert_nil read_one(:tag, tag_of(it)), it }
+  end
+
   # ── the palette ──
 
   def called(text) = @shelf.within { Htmseek::Reader::Finder.new(text, titles: { "beds" => "Beds" }).to_a.map { it.values_at(:kind, :name, :note) } }

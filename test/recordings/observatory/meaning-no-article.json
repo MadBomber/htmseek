@@ -1,6 +1,0 @@
-{
-  "request": {"method":"GET","path":"/api/observatory/meaning?from=1950&to=1951"},
-  "status": 200,
-  "type": "application/json",
-  "body": {"map":{"points":[],"without":0,"faithful":"<varies>","agree":null},"likeness":{"topics":[],"cells":[]}}
-}
