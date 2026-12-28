@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/fake_models"
 
 # A result is a document: a long one, whose text is in many memories, is one
 # everywhere, and a document that two collections have is in each its own.
@@ -100,6 +101,21 @@ class OneDocumentTest < ActionDispatch::IntegrationTest
       ask("articles/#{own.node_id}", here) && assert_response(:not_found)
       points = JSON.parse(get(at("/export/graph.html", here)) && response.body[%r{<script[^>]*type="application/json"[^>]*>(.*?)</script>}m, 1])["points"]
       assert_equal [ own.id ], points.select { it["kind"] == "article" }.map { it["id"] }
+    end
+  end
+
+  test "a search finds what is in the collection it is asked in, and nothing of another" do
+    garden, general = %w[garden general].map { make_collection("#{it.capitalize} one", domain: it) }
+    fern  = shelve(garden, text: "Ferns like shade.")
+    other = shelve(general, text: "Ferns like shade, and so do hostas.")
+
+    { garden => fern, general => other }.each do |here, own|
+      FakeModels.new(MemoryFixture.new).during { post at("/api/search", here), params: { q: "ferns shade" }, as: :json }
+      columns = response.body.scan(/^event: column\ndata: (.*)$/).map { JSON.parse(it.first) }
+      assert_empty columns.filter_map { it["error"] }
+      columns = columns.to_h { |column| [ column["strategy"], column["found"].map { it["id"] } ] }
+      assert_equal [ own.id ], columns["fulltext"]
+      assert_empty columns.values.flatten - [ own.id ]
     end
   end
 
