@@ -20,7 +20,18 @@ module Htmseek
   # item    - what one of them is called: "heading"
   # address - where a code is explained, %s being the code; nil: nowhere
   # prefix  - what its tags begin with, or nil
-  Vocabulary = Value.define(:name, :title, item: "term", address: nil, prefix: nil)
+  # open    - whether anybody may add a term, as with free tags; it then needs a prefix, to keep its
+  #           tags apart from all others. Not used until step 6.2 is done
+  class Vocabulary < Value.define(:name, :title, item: "term", address: nil, prefix: nil, open: false)
+    # Of lower case letters, digits and -, in one part or several with : between them, as HTM's tags are
+    PREFIX = /\A[a-z0-9-]+(?::[a-z0-9-]+)*\z/
+
+    # @return [Array<String>] what is not possible, in words
+    def problems
+      [ *("has an open that is neither true nor false" unless [ true, false ].include?(open)),
+        *("is open, but has no prefix of lower case letters, digits and -" if open == true && !prefix.to_s.match?(PREFIX)) ]
+    end
+  end
 
   # How a collection's documents are read
   #

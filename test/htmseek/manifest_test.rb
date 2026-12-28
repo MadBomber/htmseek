@@ -27,6 +27,11 @@ class ManifestTest < Minitest::Test
     assert_equal manifest[:wording], manifest(domain: "gone")[:wording]
   end
 
+  # The pages have no use for it yet
+  def test_a_vocabulary_is_told_without_whether_it_is_open
+    assert_equal [ %i[name title item address prefix] ], manifest(domain: "garden")[:vocabularies].map(&:keys)
+  end
+
   def test_it_survives_json
     assert_equal manifest.keys.map(&:to_s), JSON.parse(JSON.generate(manifest)).keys
   end
