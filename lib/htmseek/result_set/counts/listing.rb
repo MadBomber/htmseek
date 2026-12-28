@@ -19,20 +19,24 @@ module Htmseek
           @like  = like.to_s.downcase
         end
 
-        # @return [Integer] as many as have to be asked for: one more tells that there are more, and to
-        #   look for a text all have to be there
-        def asked = @like.empty? ? limit + 1 : KEPT
+        # HTM orders those of one number in its own way. So all it gives are asked for, and the list is cut here
+        #
+        # @return [Integer] as many as have to be asked for
+        def asked = KEPT
 
-        # @param values [Array<Value>] the most frequent first
+        # @param values [Array<Value>] in any order; the most frequent come first, those of one number by their text
         # @param spare [Array<Value>] the chosen ones, for those that are not among the values
         # @return [Hash] values: and more: of a Group
         def pick(values, spare = [])
-          values = values.select { it.text.downcase.include?(@like) }
+          values = ranked(values.select { it.text.downcase.include?(@like) })
           rest   = values.drop(limit)
           there  = values.map(&:filter)
           shown  = [ *values.first(limit), *rest.select(&:on), *(spare.reject { there.include?(it.filter) } if @like.empty?) ]
           { values: shown, more: rest.any? }
         end
+
+        # @return [Array<Value>] the most frequent first, those of one number by their text
+        def ranked(values) = values.sort_by { [ -it.count, it.text ] }
 
         # @param filter [Query::Filter]
         # @param text [String] for people

@@ -201,6 +201,30 @@ class ResultSetTest < ActiveSupport::TestCase
     assert_empty result("f=facet.room.hall").suggestions
   end
 
+  test "a suggestion does not widen what is chosen, and a second value of a list still narrows" do
+    rooms = fill_two_rooms(hall: 20, attic: 10)
+    offered = ->(string) { result(string, rooms).suggestions.map(&:filter) }
+
+    assert_equal 30, result("f=facet.room.hall&f=facet.room.attic", rooms).total
+    assert_empty offered.("f=facet.room.hall").grep(/\Afacet\.room\./)
+    assert_includes offered.("f=facet.room.hall"), "facet.keywords.damp"
+    assert_includes offered.("f=facet.keywords.shade"), "facet.keywords.damp"
+  end
+
+  test "equal numbers stand in one order, by their text, also where the list is cut" do
+    Htmseek::Settings.set("core", "column_values", 3, by: "me@example.org")
+    collection = make_collection("Ties", domain: "garden")
+    source = attach_shelf(collection:, where: "ties")
+    Htmseek::Shelf.items("ties")["one"] = { title: "One", text: "A bed.", keywords: %w[apple berry cherry date Zinnia] }
+    read(source)
+    collection.refresh
+    counts = result("", collection).counts
+    keywords = ->(group) { group.values.map(&:text) }
+
+    assert_equal %w[Zinnia apple berry cherry date], keywords.(counts.all_of("facet.keywords"))
+    assert_equal %w[Zinnia apple berry], keywords.(counts.facets.find { it.of == "facet.keywords" })
+  end
+
   test "the page of results, with what the words found" do
     hit = result("q=deep+shade").hits.sole
 
@@ -416,4 +440,20 @@ class ResultSetTest < ActiveSupport::TestCase
   test "whether they are few enough" do
     assert_equal [ true, true, false ], [ result.complete?, result.at_most?(12), result.at_most?(11) ]
   end
+
+  private
+    # A collection with so many books in each room. The first 14 have the keyword "shade", the first 7 "damp" too.
+    # More than 10 are too many to draw
+    def fill_two_rooms(rooms)
+      Htmseek::Settings.set("core", "graph_limit", 10, by: "me@example.org")
+      make_collection("Two rooms", domain: "garden").tap do |collection|
+        source = attach_shelf(collection:, where: "rooms", limit: 50)
+        rooms.flat_map { |room, held| [ room.to_s ] * held }.each_with_index do |room, number|
+          keywords = [ ("shade" if number < 14), ("damp" if number < 7) ].compact
+          Htmseek::Shelf.items("rooms")["room-#{number}"] = { title: "Room #{number}", text: "Bed #{number} is one of many.", room:, keywords: }
+        end
+        read(source)
+        collection.refresh
+      end
+    end
 end
