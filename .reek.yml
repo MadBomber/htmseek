@@ -158,6 +158,8 @@ detectors:
       # ── step 4.1: narrowing ──
       # Equality is about the other one
       - "Htmseek::Query#=="
+      # A filter is only text; the declared facets are here
+      - "Htmseek::Matching#column_of"
 
   TooManyMethods:
     exclude:
@@ -168,6 +170,8 @@ detectors:
       # ── step 4.1: narrowing ──
       # The interface of the design, and its twin in the browser: one small method for each question a page asks of a query
       - "Htmseek::Query"
+      # One small method for each line of the table of filters
+      - "Htmseek::Matching"
 
   RepeatedConditional:
     exclude:
