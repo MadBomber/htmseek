@@ -34,7 +34,7 @@ The words of a field come from its domain. The word for one text comes from the 
 | `looked_up` | `nil` | the same as the page says it of the *Cataloguer* robot's job; `nil`: `mentions` |
 | `examples` | `[]` | searches and questions to try |
 | `subject` | `nil` | what a question may be about; `nil`: anything |
-| `hub` | `nil` | a name that nearly every text has, shown as an example in the graph |
+| `hub` | `nil` | a name that nearly every text has. Nothing in the core shows it at present |
 | `dated` | `nil` | an example of a day that a text names beside its own, used by the Memory view |
 
 The members of the small classes are explained in `lib/htmseek/plugin_api/`: `domain.rb`, `relations.rb` and `wording.rb`.

@@ -2,7 +2,7 @@
 
 The **Graph** tab of a search draws the documents that the search finds, and what two or more of them have: names, terms, sources, authors and the like. Documents that have much in common lie close together.
 
-It is drawn for 60 documents or fewer (the setting `graph_limit`). Above that the tab says how many there are and offers filters that lead to few enough. A click takes one, and the browser's Back button undoes it.
+It is drawn for 60 documents or fewer (the setting `graph_limit`). Above that the tab says how many there are and offers filters. Each shows the number of documents it leaves. Usually that is few enough; in a very large collection none of them may be, and the tab then says so: take one and narrow again. A click takes one, and the browser's Back button undoes it.
 
 ## In the picture
 
@@ -13,6 +13,8 @@ It is drawn for 60 documents or fewer (the setting `graph_limit`). Above that th
 | Click a document | opens it in the drawer |
 | Drag | moves the picture |
 | Pinch, or ++ctrl++ or ++cmd++ and scroll | zooms; **+**, **−** and **Fit** do the same |
+
+The number beside a shared thing is what a click on it leaves. With words to search for, a name therefore counts in a long document only where one passage has both.
 
 At most 28 shared things are drawn, the most shared first. What all the documents have is left out, as it says nothing about them, unless there are fewer than four.
 

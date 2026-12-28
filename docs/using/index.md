@@ -25,7 +25,7 @@ Clicking a thing anywhere opens it in the drawer on the right.
 The buttons under the title:
 
 - **Only these** opens a search with just the articles of this thing, up to 100. For an article it is **Only it and similar ones**.
-- **Show in graph** goes to it in the graph.
+- **Show in graph** opens the **Graph** tab. From an article that is the graph of the article alone, with its drawer open. From a name, a term or a topic it opens without a filter for now.
 - **Centre in knowledge graph** draws the Knowledge view around an entity.
 - **Ask about it** starts a question at once.
 
