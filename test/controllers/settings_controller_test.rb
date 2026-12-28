@@ -10,7 +10,13 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
 
   def saved = Setting.order(:key).select_map(%i[section key value updated_by])
 
-  def save(section, **values) = patch(settings_section_path(section), params: { settings: values })
+  def save(section, was: {}, **values) = patch(settings_section_path(section), params: { settings: values, was: })
+
+  # What the form on the page would send, unchanged
+  def shown(section)
+    get settings_section_path(section)
+    css_select("input[type=hidden][name^='was[']").to_h { [ it["name"][/\[(.*)\]/, 1], it["value"].to_s ] }.symbolize_keys
+  end
 
   test "a visitor is sent to sign in and changes nothing" do
     ADDRESSES.each do |address|
@@ -56,7 +62,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#setting-graph_limit input[type=submit]", 0
     assert_select "#setting-offer_forget input[type=checkbox][checked]"
     assert_select "#setting-htm_threads .badge", "needs a restart"
-    assert_select "#setting-graph_limit .badge", 0
+    assert_select "#setting-sign_in_tries .badge", 0
   end
 
   test "a section of a source, from a fake plugin" do
@@ -87,6 +93,53 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :see_other
     assert_empty saved
     assert_equal 60, Htmseek::Settings.get("core", "graph_limit")
+  end
+
+  test "a page that was shown before somebody else saved writes only what was changed on it" do
+    sign_in
+    was = shown("core")
+    assert_equal "60", was[:graph_limit]
+    Htmseek::Settings.set("core", "graph_limit", 80, by: "other@example.org")
+    save("core", was:, **was, search_results: "12")
+    assert_equal [ [ "core", "graph_limit", 80, "other@example.org" ], [ "core", "search_results", 12, "me@example.org" ] ], saved
+  end
+
+  test "after a refusal what was typed is still there and still counts as changed" do
+    sign_in
+    was = shown("core")
+    save("core", was:, **was, graph_limit: "5000", search_results: "12")
+    assert_select "#setting-search_results input[type=number][value='12']"
+    assert_select "#setting-search_results input[name='was[search_results]'][value='10']"
+    assert_select "#setting-graph_limit input[name='was[graph_limit]'][value='60']"
+  end
+
+  test "a box or a list with an impossible environment value chooses nothing" do
+    sign_in
+    broken = Htmseek::Section.from("section" => "odd", "title" => "Odd", "group" => "Core", "keys" => {
+      "flag" => { "type" => "boolean", "default" => true, "env" => "ODD_FLAG", "help" => "h" },
+      "which" => { "type" => "choice", "choices" => %w[p q], "default" => "p", "env" => "ODD_WHICH", "help" => "h" },
+      "name" => { "type" => "string", "default" => "x", "help" => "h" }
+    })
+    ENV.update("ODD_FLAG" => "maybe", "ODD_WHICH" => "z")
+    Htmseek.registry.stub(:settings, [ broken ]) do
+      was = shown("odd")
+      assert_equal({ flag: "", which: "", name: "x" }, was)
+      assert_select "#setting-flag select option[selected][value='']"
+      assert_select "#setting-which select option[selected][value='']"
+      save("odd", was:, **was, name: "y")
+      assert_redirected_to settings_section_path("odd")
+    end
+    assert_equal [ [ "odd", "name", "y", "me@example.org" ] ], saved
+  ensure
+    ENV.delete("ODD_FLAG")
+    ENV.delete("ODD_WHICH")
+  end
+
+  test "a setting that nothing reads yet says so" do
+    sign_in
+    get settings_section_path("core")
+    assert_select "#setting-graph_limit .badge", "not in use yet"
+    assert_select "#setting-whole_up_to .badge", 0
   end
 
   test "what cannot be is said in words and nothing is saved" do

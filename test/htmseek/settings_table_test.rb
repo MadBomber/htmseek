@@ -46,10 +46,34 @@ class SettingsTableTest < ActiveSupport::TestCase
     assert_empty source.overrides.to_h
   end
 
-  test "a source cannot have what does not fit, or what is for all" do
-    source = Source.new(collection_id: make_collection.id, kind: "shelf", name: "Main", where: "main", every_hours: 24, overrides: { "limit" => 99, "dusty" => true })
+  def shelf(**) = Source.new(collection_id: make_collection.id, kind: "shelf", name: "Main", where: "main", every_hours: 24, **)
+
+  test "a source cannot be given what does not fit" do
+    source = shelf(overrides: { "limit" => 99 })
     assert_not source.valid?
-    assert_equal [ "Limit must be 50 or less", "Dusty cannot be set for one source" ].sort, source.errors.full_messages.sort
+    assert_equal [ "Limit must be 50 or less" ], source.errors.full_messages
+  end
+
+  # As after an update of a plugin: dusty is for all sources, and the limit's bounds are narrower
+  test "what a source holds and can no longer have blocks nothing and goes at the next save of its values" do
+    source = shelf.tap(&:save)
+    Source.where(id: source.id).update(overrides: Sequel.pg_jsonb_wrap({ "limit" => 99, "dusty" => true, "gone" => 1 }))
+    source.refresh
+    assert_equal [ 5, false ], source.settings.values_at("limit", "dusty")
+    source.update(last_read_at: Time.current)
+    assert_equal %w[dusty gone limit], source.refresh.overrides.to_h.keys.sort
+    source.own_settings = { order: "year" }
+    source.save
+    assert_equal({ "limit" => 99, "order" => "year" }, source.refresh.overrides.to_h)
+    source.own_settings = { limit: "200" }
+    assert_not source.valid?
+  end
+
+  test "several are saved together or not at all" do
+    table = Settings::Store::Table.new(-> { Setting })
+    table.define_singleton_method(:write) { |section, key, value, by:| key == "whole_up_to" ? raise("no") : super(section, key, value, by:) }
+    assert_raises(RuntimeError) { Settings.set_all("core", { "graph_limit" => 80, "whole_up_to" => 2000 }, by: WHO, store: table) }
+    assert_equal 0, Setting.count
   end
 
   test "what was saved for a plugin that is gone is kept" do

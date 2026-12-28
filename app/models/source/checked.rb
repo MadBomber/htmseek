@@ -6,6 +6,12 @@ module Source::Checked
     super
   end
 
+  # Saving its own values drops those it can no longer have
+  def before_save
+    self.overrides = Htmseek::Settings::Overrides.kept(Htmseek::Settings.find(kind), overrides.to_h) if installed? && (new? || column_changed?(:overrides))
+    super
+  end
+
   def validate
     super
     validates_presence :name
@@ -29,6 +35,12 @@ module Source::Checked
     end
 
     def validate_overrides
-      Htmseek::Settings::Overrides.problems(Htmseek::Settings.find(kind), overrides.to_h).each { errors.add(:base, it.humanize) }
+      Htmseek::Settings::Overrides.problems(Htmseek::Settings.find(kind), new_overrides).each { errors.add(:base, it.humanize) }
+    end
+
+    # @return [Hash] what somebody gives it now; what it held before is not judged again
+    def new_overrides
+      held = new? ? {} : initial_value(:overrides).to_h
+      overrides.to_h.reject { |key, value| held[key] == value }
     end
 end

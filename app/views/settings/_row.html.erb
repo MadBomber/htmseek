@@ -4,8 +4,12 @@
     <label class="mono" for="settings_<%= row.key %>"><%= row.key %></label>
     <span class="quiet small"><%= definition.type %></span>
     <% if definition.restart %><span class="badge">needs a restart</span><% end %>
+    <% unless definition.wired %><span class="badge">not in use yet</span><% end %>
   </div>
-  <div><%= setting_control("settings[#{row.key}]", definition, row.value, id: "settings_#{row.key}", "aria-describedby": "help-#{row.key}") %></div>
+  <div>
+    <%= setting_control("settings[#{row.key}]", definition, row.value, blank: ("not set" if row.value.nil?), id: "settings_#{row.key}", "aria-describedby": "help-#{row.key}") %>
+    <%= hidden_field_tag "was[#{row.key}]", row.shown, id: nil %>
+  </div>
   <div class="quiet" id="help-<%= row.key %>">
     <%= definition.help %>
     <% if row.problem %><p class="bad problem"><%= row.problem %></p><% end %>

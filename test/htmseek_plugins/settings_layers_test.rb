@@ -13,6 +13,8 @@ class HashStore
   end
 
   def delete(section, key) = @rows[section]&.delete(key)
+
+  def transaction = yield
 end
 
 # A source as far as the settings care
@@ -128,12 +130,19 @@ class SettingsPageValuesTest < Minitest::Test
     end
   end
 
+  def test_a_row_knows_what_its_field_shows
+    with_section do
+      assert_equal "1", row("number").shown
+      assert_equal "", row("plain", env: { "A_PLAIN" => "x" }).shown
+    end
+  end
+
   def test_a_row_says_what_is_wrong
     with_section do
       assert_match(/A_PLAIN is not usable: plain must be a whole number/, row("plain", env: { "A_PLAIN" => "x" }).problem)
       @store.write("a", "number", 500, by: WHO)
       assert_match(/saved value 500 is not used: number must be 100 or less/, row("number").problem)
-      assert_equal [ "typed", "why" ], row("number").typed("typed", "why").then { [ it.value, it.problem ] }
+      assert_equal [ "typed", "why", "500" ], row("number").typed("typed", "why", "500").then { [ it.value, it.problem, it.shown ] }
     end
   end
 
@@ -146,6 +155,31 @@ class SettingsPageValuesTest < Minitest::Test
 
       assert_equal({ "flag" => false, "name" => "y" }, read_form(given).changes)
       assert_empty read_form(given).problems
+    end
+  end
+
+  def test_only_what_the_person_changed_is_written
+    with_section do
+      shown = { "number" => "1", "plain" => "1", "name" => "x" }
+      save("number", 80) # somebody else, after the page was shown
+      sent = Settings::Submission.read(section, shown.merge("name" => "y"), layers, was: shown)
+
+      assert_equal({ "name" => "y" }, sent.changes)
+    end
+  end
+
+  def test_a_field_left_as_it_was_shown_is_not_read
+    with_section do
+      sent = Settings::Submission.read(section, { "flag" => "", "which" => "" }, layers, was: { "flag" => "", "which" => "" })
+
+      assert_equal [ {}, {} ], [ sent.changes, sent.problems ]
+    end
+  end
+
+  def test_all_are_looked_at_before_any_is_written
+    with_section do
+      assert_raises(Settings::Invalid) { Settings.set_all("a", { "number" => 3, "which" => "z" }, by: WHO, registry: @registry, store: @store) }
+      assert_equal 1, read("number")
     end
   end
 
@@ -182,8 +216,8 @@ class SettingsPageValuesTest < Minitest::Test
   def test_what_a_source_cannot_have_of_its_own
     with_section do
       assert_empty Settings::Overrides.problems(section, { "number" => 5, "gone" => "x" })
-      assert_equal [ "number must be 100 or less", "plain cannot be set for one source" ],
-                   Settings::Overrides.problems(section, { "number" => 500, "plain" => 2 })
+      assert_equal [ "number must be 100 or less" ], Settings::Overrides.problems(section, { "number" => 500, "plain" => 2 })
+      assert_equal({ "number" => 500 }, Settings::Overrides.kept(section, { "number" => 500, "plain" => 2, "gone" => 1 }))
     end
   end
 end

@@ -20,6 +20,8 @@ module Htmseek
         # @return [Hash{String => Saved}] key => what was saved of a section
         def rows(_section) = {}
 
+        def transaction = yield
+
         # @raise [Unsaved]
         def write(section, key, value, by:)
           raise Unsaved, "#{section} #{key} cannot be set to #{value.inspect} for #{by}: there is no settings table"
@@ -42,6 +44,9 @@ module Htmseek
         def rows(section)
           model.where(section:).all.to_h { [ it.key, Saved.new(value: it.value, by: it.updated_by, at: it.updated_at) ] }
         end
+
+        # What the block writes is stored together, or not at all
+        def transaction(&) = model.db.transaction(savepoint: true, &)
 
         # One statement, so that two who save at once do not collide
         def write(section, key, value, by:)

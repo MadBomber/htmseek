@@ -41,6 +41,11 @@ class SettingTest < Minitest::Test
     assert_equal 5, setting("integer", 5).value_in({ "IT" => "7" })
   end
 
+  def test_a_setting_is_in_use_unless_it_says_not
+    assert_equal [ true, false ], [ setting("integer", 1), setting("integer", 1, wired: false) ].map(&:wired)
+    assert_equal [ "it has a wired that is neither true nor false" ], setting("integer", 1, wired: "no").problems
+  end
+
   def test_a_definition_that_does_not_hold_together
     assert_equal [ 'it has the unknown type "float"' ], setting("float", 1).problems
     assert_equal [ "it needs choices, a list of texts" ], setting("choice", "a").problems

@@ -12,7 +12,7 @@ class SettingsController < ApplicationController
   end
 
   def update
-    submission = Htmseek::Settings::Submission.read(@section, params.expect(settings: {}).to_h, layers)
+    submission = Htmseek::Settings::Submission.read(@section, params.expect(settings: {}).to_h, layers, was:)
     problems   = submission.problems
     return show_again(problems) if problems.any?
 
@@ -47,13 +47,20 @@ class SettingsController < ApplicationController
 
     # What was typed is shown again, with what is wrong with it; nothing is saved
     def show_again(problems)
-      given = params[:settings]
-      @rows = rows.map do |row|
-        key = row.key
-        problems.key?(key) ? row.typed(given[key], problems[key]) : row
-      end
+      @rows = rows.map { again(it, problems) }
       render :show, status: :unprocessable_content
     end
+
+    # @return [Htmseek::Settings::Row] with what was typed, when the person changed it
+    def again(row, problems)
+      key   = row.key
+      given = params[:settings][key]
+      shown = was[key]
+      given.nil? || given == shown ? row : row.typed(given, problems[key], shown)
+    end
+
+    # @return [Hash{String => String}] what the fields held when the page was shown
+    def was = params.permit(was: {})[:was].to_h
 
     def back(notice) = redirect_to(settings_section_path(@section.name), notice:, status: :see_other)
 end

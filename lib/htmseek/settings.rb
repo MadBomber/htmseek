@@ -23,7 +23,7 @@ module Htmseek
 
     %w[store layers row submission overrides field].each { require_relative "settings/#{it}" }
 
-    # @return [#rows, #write, #delete] where saved values are; the application says, see Store
+    # @return [#rows, #write, #delete, #transaction] where saved values are; the application says, see Store
     def self.store = @store ||= Store::None.new
 
     def self.store=(store)
@@ -73,9 +73,14 @@ module Htmseek
       typed
     end
 
-    # Saves several of one section, key => value
+    # Saves several of one section, key => value: all of them, or none
+    #
+    # @raise [Unknown]
+    # @raise [Invalid] before anything is written
     def set_all(section, changes, by:, registry: Htmseek.registry, store: Settings.store)
-      changes.each { |key, value| set(section, key, value, by:, registry:, store:) }
+      email = signature(by)
+      typed = changes.to_h { |key, value| [ key, setting(section, key, registry).cast(value) ] }
+      store.transaction { typed.each { |key, value| store.write(section, key, value, by: email) } }
     end
 
     # Forgets the saved value, so that the environment or the default answers

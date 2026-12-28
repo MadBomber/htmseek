@@ -31,16 +31,20 @@ module Htmseek
         text
       end
 
+      # A plugin that was updated may no longer let a source have a key of its
+      # own. What it holds of that is not read, stops nothing, and goes when the
+      # source's values are next saved.
+      #
       # @param section [Section]
       # @param current [Hash] what the source has
-      # @return [Array<String>] why that cannot be, in words
-      def problems(section, current)
-        current.filter_map do |key, value|
-          definition = section.setting(key) or next # of a plugin that was changed: kept, not used
-          next "#{key} cannot be set for one source" unless definition.per_source
+      # @return [Hash] what a source may have of its own
+      def kept(section, current) = current.select { |key, _| section.setting(key)&.per_source }
 
-          problem(definition, value)
-        end
+      # @param section [Section]
+      # @param given [Hash] what somebody gives the source now
+      # @return [Array<String>] why that cannot be, in words
+      def problems(section, given)
+        kept(section, given).filter_map { |key, value| problem(section.setting(key), value) }
       end
 
       # @return [String, nil]

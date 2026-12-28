@@ -2,7 +2,7 @@
 
 ## The Settings page
 
-An administrator changes these under **Settings**, while HTMseek runs. Each plugin brings a section of its own. A key shows its default, and who changed it and when; **reset** goes back.
+An administrator changes these under **Settings**, while HTMseek runs. Each plugin brings a section of its own. A key shows its default, and who changed it and when; **reset** goes back. Saving writes only the fields you changed. A key marked *not in use yet* has no effect.
 
 The first of these that has a value wins:
 

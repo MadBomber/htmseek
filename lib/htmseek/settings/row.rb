@@ -9,23 +9,26 @@ module Htmseek
     # origin     - :saved, :environment or :default
     # saved      - Store::Saved of a value that somebody saved, else nil
     # problem    - String, what is wrong with what is there
-    class Row < Data.define(:definition, :value, :origin, :saved, :problem)
+    # shown      - String, what the field held when the page was first shown
+    class Row < Data.define(:definition, :value, :origin, :saved, :problem, :shown)
       # @param definition [Setting]
       # @param layers [Layers]
       # @return [Row]
       def self.of(definition, layers)
         value, origin = layers.find(definition)
         saved = layers.saved[definition.key]
-        new(definition:, value:, origin:, saved:, problem: saved&.complaint(definition))
+        new(definition:, value:, origin:, saved:, problem: saved&.complaint(definition), shown: value.to_s)
       rescue Invalid => e
-        new(definition:, value: nil, origin: :environment, saved: nil, problem: "#{definition.env} is not usable: #{e.message}.")
+        new(definition:, value: nil, origin: :environment, saved: nil, problem: "#{definition.env} is not usable: #{e.message}.", shown: "")
       end
 
       def key = definition.key
 
-      # @param given [Object] what somebody typed, shown again with what is wrong
+      # What somebody typed, shown again. It still counts as changed: shown stays
+      # what the field held before they typed.
+      #
       # @return [Row]
-      def typed(given, problem) = with(value: given, problem:)
+      def typed(given, problem, shown) = with(value: given, problem:, shown:)
     end
   end
 end

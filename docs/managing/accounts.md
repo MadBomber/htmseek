@@ -28,7 +28,7 @@ bin/rails htmseek:account EMAIL=you@example.org
 
 It asks for a password of at least ten characters.
 
-**An account that may not change the settings** gets `ADMIN=no` after its email. `ADMIN=yes` gives the right back; without `ADMIN` an account keeps what it has.
+**An account that may not change the settings** gets `ADMIN=no` after its email. `ADMIN=yes` gives the right back; without `ADMIN` an account keeps what it has. Nothing but `yes` or `no` is taken.
 
 **A forgotten password** is replaced with the same command. The person is then signed out everywhere.
 
