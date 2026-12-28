@@ -62,6 +62,8 @@ module Htmseek
       # @return [String, nil] what the skeptic would say instead, when that is a sentence and another one
       def correction
         words = check.fixed.to_s.gsub(Answer::CITATION, "").strip
+        return if words.match?(Reading::REMARK)
+
         words.sub(/\A\p{Ll}(?=\p{Ll}*\s)/, &:upcase) unless words.split.size < 4 || Text.plain(words) == Text.plain(claim.plain)
       end
 
