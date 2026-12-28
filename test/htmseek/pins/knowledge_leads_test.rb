@@ -9,7 +9,7 @@ class KnowledgeLeadsPinTest < Minitest::Test
 
   # All the graph asks of a dataset. No propositions, so only co-mentions count.
   World = Data.define(:entities, :articles, :topics) do
-    def domain = Htmseek::Biomedical::DOMAIN
+    def domain = Htmseek::Ward::DOMAIN
     def propositions = []
     def proposition(_id) = nil
     def entity(id) = entities.find { it.id == id }

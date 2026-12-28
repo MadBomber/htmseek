@@ -10,7 +10,7 @@ class ExtractorPinTest < Minitest::Test
   # @param specs [Array(String, String)] surface and type, the entity's id being its position from 1
   def triples(text, *specs, allows: ->(*) { true })
     mentions = specs.each_with_index.map { |(surface, type), i| Extractor::Mention.new(entity_id: i + 1, type:, surface:, at: text.index(surface)) }
-    Extractor.new(Htmseek::Biomedical::DOMAIN.relations, allows:).triples(text, mentions)
+    Extractor.new(Htmseek::Ward::DOMAIN.relations, allows:).triples(text, mentions)
   end
 
   def test_a_triple_has_the_words_between_without_their_spaces

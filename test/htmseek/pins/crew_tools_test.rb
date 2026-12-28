@@ -12,7 +12,7 @@ class CrewToolsPinTest < Minitest::Test
   class Run
     attr_reader :collected, :plan, :data, :library, :asked, :charts
 
-    def words = Htmseek::Crew::Words.new(Htmseek::Biomedical::DOMAIN)
+    def words = Htmseek::Crew::Words.new(Htmseek::Ward::DOMAIN)
 
     def initialize(data: nil, library: nil, plan: { chart: false })
       @data, @library, @plan, @asked = data, library, plan, "Which drugs help in leukemia?"

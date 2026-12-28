@@ -20,7 +20,7 @@ class HtmseekOverviewPartsTest < Minitest::Test
   def question(*articles) = Overview::Question.new(Topic.new(id: 0, name: "Apnea, sleep", article_ids: articles), data)
 
   def test_what_a_question_may_be_about
-    treatment, substance, = Htmseek::Biomedical::DOMAIN.offers
+    treatment, substance, = Htmseek::Ward::DOMAIN.offers
 
     assert_equal({ "apnea" => [ 1, 2 ] }, question(1, 2).of_kind("disease"))
     assert_equal({ "donepezil" => [ 1 ] }, question(1, 2).firsts(substance))
@@ -29,7 +29,7 @@ class HtmseekOverviewPartsTest < Minitest::Test
   end
 
   def test_each_kind_of_question
-    treatment, substance, topic = Htmseek::Biomedical::DOMAIN.offers
+    treatment, substance, topic = Htmseek::Ward::DOMAIN.offers
 
     assert_equal "Does exercise help people with apnea?", question(1, 2).taken(treatment)[:text]
     assert_nil question(1, 2).taken(substance)

@@ -81,5 +81,5 @@ module HtmseekTestRows
   end
 
   # @return [Htmseek::Dataset]
-  def dataset(domain: Htmseek::Biomedical::DOMAIN, **) = Htmseek::Dataset.new(rows(**), domain:)
+  def dataset(domain: Htmseek::Ward::DOMAIN, **) = Htmseek::Dataset.new(rows(**), domain:)
 end

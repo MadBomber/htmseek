@@ -12,7 +12,7 @@ module PinWorld
   # @param mentions [Hash{Integer => Array<Integer>}] memory => its entities
   # @param taggings [Hash{Integer => Array<Integer>}] memory => its tags
   # @param links [Hash{Integer => Integer}] proposition => its article
-  def dataset(articles: [ 1, 2 ], propositions: [], entities: [], tags: [], mentions: {}, taggings: {}, links: {}, aliases: [], domain: Htmseek::Biomedical::DOMAIN)
+  def dataset(articles: [ 1, 2 ], propositions: [], entities: [], tags: [], mentions: {}, taggings: {}, links: {}, aliases: [], domain: Htmseek::Ward::DOMAIN)
     documents = articles.map { it.is_a?(Hash) ? it : HtmseekTestRows.article(it, "Article #{it}", date: Date.new(2020, 1, 1)) }
     rows = {
       documents:, pieces: HtmseekTestRows.pieces(documents), listings: [], memories: propositions.map { HtmseekTestRows.proposition(it, "Fact #{it}.") },

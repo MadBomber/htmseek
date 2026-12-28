@@ -21,7 +21,7 @@ class HtmseekKnowledgePartsTest < Minitest::Test
     World.new(entities:, propositions:, topics:)
   end
 
-  def wording = Htmseek::Biomedical::DOMAIN.relations
+  def wording = Htmseek::Ward::DOMAIN.relations
   def corpus(**) = Corpus.new(world(**))
   def mention(id, surface, text, type = "disease") = Mention.new(entity_id: id, type:, surface:, at: text.index(surface))
 

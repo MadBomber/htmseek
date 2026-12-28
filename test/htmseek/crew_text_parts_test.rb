@@ -58,7 +58,7 @@ class CrewTextPartsTest < Minitest::Test
 
   # ── evidence ──
 
-  def article(text, title: "On knees") = Crew::Evidence.new(id: 1, kind: "article", status: "asserted", title:, article_id: 1, year: 2020, text: "#{title}. #{text}", briefing: Htmseek::Biomedical::DOMAIN.briefing)
+  def article(text, title: "On knees") = Crew::Evidence.new(id: 1, kind: "article", status: "asserted", title:, article_id: 1, year: 2020, text: "#{title}. #{text}", briefing: Htmseek::Ward::DOMAIN.briefing)
 
   def test_the_whole_of_a_memory_is_its_text_unless_it_is_from_an_article
     fact = Crew::Evidence.new(id: 5, kind: "proposition", status: "extracted", text: "A fact.")

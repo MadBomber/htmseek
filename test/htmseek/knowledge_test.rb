@@ -26,7 +26,7 @@ class HtmseekKnowledgeTest < Minitest::Test
     }.fetch(predicate, []).include?([ subject.to_s, object.to_s ])
   end
 
-  def extractor = Extractor.new(Htmseek::Biomedical::DOMAIN.relations, allows: ALLOW)
+  def extractor = Extractor.new(Htmseek::Ward::DOMAIN.relations, allows: ALLOW)
 
   def read(text, *specs) = extractor.triples(text, mentions(text, *specs))
 
@@ -143,7 +143,7 @@ class HtmseekKnowledgeTest < Minitest::Test
   end
 
   def test_uses_the_real_domain_profile_by_default
-    found = Extractor.new(Htmseek::Biomedical::DOMAIN.relations).triples("Cytarabine treats leukemia.",
+    found = Extractor.new(Htmseek::Ward::DOMAIN.relations).triples("Cytarabine treats leukemia.",
                                   mentions("Cytarabine treats leukemia.", [ "Cytarabine", :chemical ], [ "leukemia", :disease ]))
     assert_equal [ :treats ], found.map(&:predicate)
     # has_phenotype(chemical, disease) is not in the profile, so a chemical cohort reads nothing by that predicate

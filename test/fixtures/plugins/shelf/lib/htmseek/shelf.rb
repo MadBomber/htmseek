@@ -51,5 +51,6 @@ module Htmseek
 end
 
 require_relative "shelf/source"
+require_relative "shelf/catalogue"
 require_relative "shelf/watering"
 require_relative "shelf/stickers"

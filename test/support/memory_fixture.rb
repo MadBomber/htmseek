@@ -11,6 +11,8 @@ class MemoryFixture
   FOLDER = File.expand_path("../fixtures/memory", __dir__)
   # The collection that the memory is
   SLUG = "down-syndrome-research"
+  # Its domain, where the one it was read with is not installed
+  INSTEAD = %w[ward general].freeze
   # In the order they can be filled
   TABLES = %w[robots vocabulary_terms authority_records nodes entities entity_identifiers entity_aliases tags
               node_tags node_entities node_links node_relationships robot_nodes recall_logs
@@ -161,12 +163,12 @@ class MemoryFixture
       indexes.each { @db.run(it[:indexdef]) }
     end
 
-    # The collection reads with the domain that the files name. A run without its
-    # plugin (see lib/tasks/core.rake) has the core's own domain instead: nothing
-    # of the core's tests may need another. The sources come with FeedFixture.
+    # The collection reads with the domain that the files name, or with the first of
+    # these that is there: all of them are needed by the tests in test/plugins only.
+    # The sources come with FeedFixture.
     def settle_domain
       collection = Collection.first(slug: SLUG)
-      collection.this.update(domain: "general") unless collection.reading_domain
+      collection.this.update(domain: INSTEAD.find { Htmseek.registry.domain(it) }) unless collection.reading_domain
       collection.refresh
       [ collection.namespace, collection.answers_namespace ].each { HTM::Domain.assign(it, collection.reading_domain.profiles) }
     end
