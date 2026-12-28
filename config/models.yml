@@ -1,5 +1,5 @@
 # Which model does what. All of them run in LM Studio (provider: lms).
-# The crew that answers questions uses HTMSEEK_MODEL, see lib/htmseek/crew/model.rb.
+# The crew that answers questions uses the setting ask_model (HTMSEEK_MODEL), see lib/htmseek/crew/model.rb.
 shared:
   embedding:   { provider: lms, model: text-embedding-nomic-embed-text-v1.5 }
   tag:         { provider: lms, model: qwen4-35b-a3b-mlx }
