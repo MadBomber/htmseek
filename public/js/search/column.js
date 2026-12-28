@@ -15,7 +15,8 @@ export function mount(place, given) {
 
 export function update({ query, answer }) {
   if (!answer) {
-    // What was counted stays and fades; at first there is only what is chosen
+    // The lines stay, without their counts, and show what is chosen now; at first there is nothing else
+    for (const line of element.querySelectorAll('[data-filter]')) line.setAttribute('aria-pressed', String(query.has(line.dataset.filter)));
     if (!element.children.length) element.append(...(query.filters.length ? [group('Chosen', query.filters.map(filter => ({ text: called(filter), filter, on: true })))] : []));
     return;
   }
@@ -28,7 +29,7 @@ export function update({ query, answer }) {
 }
 
 const button = ({ text, count: number, filter, on }, choose = () => state.narrow(filter)) =>
-  h('button.value', { type: 'button', 'aria-pressed': String(Boolean(on)), onclick: choose }, h('span', text), number != null && h('span.num', count(number)));
+  h('button.value', { type: 'button', 'data-filter': filter, 'aria-pressed': String(Boolean(on)), onclick: choose }, h('span', text), number != null && h('span.num', count(number)));
 
 function group(label, values, ...more) {
   return h('section', h('h3', capital(label)), h('ul', values.map(value => h('li', button(value)))), more);

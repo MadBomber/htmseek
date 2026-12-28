@@ -35,9 +35,12 @@
 .view-search .close { margin-top: var(--s7); } .view-search .close header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
 .view-search .foot { margin-top: var(--s6); font-size: 13px; }
 
-/* an answer is on its way: what is chosen stays, what was counted fades */
+/* an answer is on its way: what is chosen stays, what was counted is not shown, and what was found fades */
 .view-search .num, .view-search .tab { transition: opacity .15s; }
-.view-search[data-waiting] .value .num, .view-search[data-waiting] .total, .view-search[data-waiting] .tab { opacity: .45; }
+.view-search[data-waiting=all] :is(.side, .tab) .num { visibility: hidden; } .view-search[data-waiting=all] .tab { opacity: .35; }
+.view-search .main { position: relative; } .view-search[data-waiting] .main::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, transparent, var(--document), transparent) 0 / 40% 100% no-repeat; animation: search-busy 1.2s linear infinite; }
+@keyframes search-busy { from { background-position: -70% 0; } to { background-position: 170% 0; } }
+@media (prefers-reduced-motion: reduce) { .view-search[data-waiting] .main::before { animation: none; background-size: 100% 100%; } }
 
 @container (max-width: 760px) {
   .view-search .search { grid-template-columns: minmax(0, 1fr); } .view-search .main { padding: var(--s4); }

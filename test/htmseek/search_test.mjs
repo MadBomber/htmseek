@@ -17,7 +17,7 @@ globalThis.document = {
 };
 const { read } = await import('../../public/js/query.js');
 const { called, chips, names, span, steps } = await import('../../public/js/search/trail.js');
-const { howMany, remarks } = await import('../../public/js/views/search.js');
+const { howMany, opener, remarks, rounds } = await import('../../public/js/views/search.js');
 const { add } = await import('../../public/js/components/extensions.js');
 
 const query = read('q=deep+shade&f=facet.room.hall&f=term..beds%3Anorth-side&f=only..3-4&y=2001-2005&m=1');
@@ -67,4 +67,55 @@ test('a view that can be told is told, and another is mounted again', async () =
     view.leave();
   }
   assert.deepEqual(globalThis.seen, [['mount', 'a'], ['update', 'b'], ['unmount'], ['mount', 'a'], ['unmount'], ['mount', 'b'], ['unmount']]);
+});
+
+// Answers come when the test says so, and stopping a request does nothing: the worst case
+const asked = [];
+const later = name => new Promise((done, fail) => asked.push({ name, done, fail }));
+const page = () => {
+  asked.length = 0;
+  const drawn = [], failed = [], state = { query: read('q=one'), now() { return this; }, results() { return later(this.query.toString()); }, ask: (path, query) => later(`${query}`) };
+  return { drawn, failed, state, refresh: rounds(state, { signal: new AbortController().signal, draw: (answer, note = '') => { drawn.push(note ? [answer, note] : answer); }, failed: error => failed.push(error.message) }) };
+};
+const settle = () => new Promise(done => setTimeout(done, 1));
+
+test('a slow answer never takes the place of a newer one', async () => {
+  const { drawn, failed, state, refresh } = page();
+  refresh();
+  state.query = read('q=two');
+  refresh();
+  asked[1].done('two'); await settle();
+  asked[0].done('one'); await settle();
+  assert.deepEqual(drawn, [null, null, 'two']);
+  refresh();
+  state.query = read('q=three');
+  refresh();
+  asked[3].done('three'); await settle();
+  asked[2].fail(new Error('too late')); await settle();
+  assert.deepEqual([drawn.at(-1), failed], ['three', []]);
+});
+
+test('nothing is shown as current while an answer is on its way', () => {
+  const { drawn, refresh } = page();
+  refresh();
+  assert.deepEqual(drawn, [null]);
+});
+
+test('the words come before what is close in meaning, unless they are late', async () => {
+  const { drawn, state, refresh } = page();
+  state.query = read('q=one&m=1');
+  refresh();
+  asked[0].done('words'); await settle();
+  assert.equal(asked[1].name, 'q=one&m=1');
+  asked[1].done('both'); await settle();
+  assert.deepEqual(drawn, [null, ['words', 'Looking for what is close in meaning…'], 'both']);
+});
+
+test('a tab that is still loading is given the latest', async () => {
+  let loaded;
+  const told = [], tab = opener(new Element(), new AbortController().signal, () => new Promise(done => { loaded = done; }));
+  tab.update({ tab: 'charts', answer: null });
+  tab.update({ tab: 'charts', answer: 'new' });
+  loaded({ mount() {}, update: given => told.push(given.answer) }); await settle();
+  assert.deepEqual(told, ['new']);
 });

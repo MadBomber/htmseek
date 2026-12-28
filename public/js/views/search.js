@@ -44,9 +44,11 @@ export async function mount(root, ctx) {
   function draw(answer, note = '') {
     const { query, tab: open } = state.now(), given = { query, answer, tab: open };
     trail.replaceChildren(...chips(query, answer, state));
-    total.replaceChildren(...(answer ? howMany(answer) : []));
+    total.replaceChildren(...(answer ? howMany(answer) : ['Searching…']));
     said.textContent = note || remarks(answer).join(' ');
-    root.toggleAttribute('data-waiting', !answer || Boolean(note));
+    const waiting = answer ? note && 'more' : 'all'; // all: nothing of what is shown is of this search
+    waiting ? root.setAttribute('data-waiting', waiting) : root.removeAttribute('data-waiting');
+    root.setAttribute('aria-busy', String(Boolean(waiting)));
     tabs.replaceChildren(...Object.entries(TABS).map(([name, text]) => h('a', { href: state.href({ tab: name }), 'aria-current': name === open && 'page' }, text)));
     foot.replaceChildren(h('a', { href: `#/compare?${new URLSearchParams(query.words ? { q: query.words } : {})}` }, 'Compare what each way to search finds'));
     for (const [part] of parts) part.update(given);
@@ -54,10 +56,36 @@ export async function mount(root, ctx) {
     return tab.update(given);
   }
 
+  const refresh = rounds(state, {
+    signal, draw,
+    failed(error) {
+      root.removeAttribute('data-waiting');
+      root.removeAttribute('aria-busy');
+      total.replaceChildren();
+      said.textContent = '';
+      stage.replaceChildren(h('div.empty', { role: 'alert' }, h('p', error.message), h('button.btn', { type: 'button', onclick: () => { tab.leave(); refresh(); } }, 'Try again')));
+    }
+  });
+
+  state.watch((now, before) => {
+    if (now.view !== 'search') return;
+    if (!now.query.equals(before.query)) input.value = now.query.words ?? '';
+    else if (now.tab === before.tab) return;
+    refresh();
+  }, { signal });
+  input.value = address.query.words ?? '';
+  await refresh();
+  if (lost.length) said.textContent = `Part of this address could not be read, and was left out: ${lost.join(', ')}`;
+  if (address.query.isEmpty && matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
+}
+
+/** Asks for the present query and draws what comes. A round that was overtaken draws nothing any more,
+ *  however late its answer comes.
+ *  @param draw(answer, note)  answer: null while it is on its way. note: what to say meanwhile */
+export function rounds(state, { draw, failed, signal }) {
   let turn = 0;
-  async function refresh() {
+  return async function refresh() {
     const mine = ++turn, { query } = state.now(), late = () => mine !== turn || signal.aborted;
-    if (document.activeElement !== input) input.value = query.words ?? '';
     try {
       draw(null);
       // The words alone are quick. They are shown while a model reads
@@ -68,21 +96,8 @@ export async function mount(root, ctx) {
       }
       const answer = await state.results();
       if (!late()) await draw(answer);
-    } catch (error) {
-      if (error.name === 'AbortError' || late()) return;
-      root.removeAttribute('data-waiting');
-      said.textContent = '';
-      stage.replaceChildren(h('div.empty', { role: 'alert' }, h('p', error.message), h('button.btn', { type: 'button', onclick: () => { tab.leave(); refresh(); } }, 'Try again')));
-    }
-  }
-
-  state.watch((now, before) => {
-    if (now.view !== 'search') return;
-    if (!now.query.equals(before.query)) { input.value = now.query.words ?? ''; refresh(); } else if (now.tab !== before.tab) refresh();
-  }, { signal });
-  await refresh();
-  if (lost.length) said.textContent = `Part of this address could not be read, and was left out: ${lost.join(', ')}`;
-  if (address.query.isEmpty && matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
+    } catch (error) { if (error.name !== 'AbortError' && !late()) failed(error); }
+  };
 }
 
 /** What has to be said of an answer, in sentences */
@@ -97,23 +112,23 @@ export function remarks(answer) {
 }
 
 /** The module of the open tab. Another tab takes the place of the one before */
-function opener(stage, signal) {
+export function opener(stage, signal, load = name => import(`../search/tabs/${name}.js`)) {
   let open = null;
   const leave = () => { open?.module?.unmount?.(); open = null; stage.replaceChildren(); };
   return {
     leave,
     async update(given) {
-      if (open?.name !== given.tab) {
+      if (open?.name === given.tab) open.given = given; // it may still be loading, and then takes the latest
+      else {
         leave();
         const mine = open = { name: given.tab, module: null, given };
-        const module = await import(`../search/tabs/${given.tab}.js`);
+        const module = await load(given.tab);
         if (open !== mine || signal.aborted) return;
         const element = h(`div.${given.tab}`);
         stage.replaceChildren(element);
         module.mount(element, { signal, state });
         mine.module = module;
       }
-      open.given = given;
       open.module?.update(open.given);
     }
   };
