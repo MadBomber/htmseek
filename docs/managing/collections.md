@@ -18,7 +18,7 @@ Making and changing a collection is for administrators.
 
 Press **Change** in the list. The address of the collection, `/c/…`, and its domain stay as they were.
 
-Opening a private collection to visitors is asked for twice: the page says how many documents they will be able to read. Making it private again takes effect at once; to a visitor it is then as if there were none.
+Opening a private collection to visitors is asked for twice: the page says how many documents they will be able to read, and that they can read the answers that were kept, too. Making it private again takes effect at once; to a visitor it is then as if there were none.
 
 A collection cannot be deleted. To put one away, make it private and remove its sources.
 

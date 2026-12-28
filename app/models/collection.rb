@@ -70,6 +70,8 @@ class Collection < HtmseekRecord
     validates_presence :name
     validates_max_length LONGEST, :name
     validates_unique :name, where: ->(all, one, _) { all.where(Sequel.function(:lower, :name) => one.name.downcase) }
+    # a form that sends nothing for it would store nothing; one that was never given is private
+    errors.add(:base, "Say who sees it") if values.key?(:public) && public.nil?
     # one whose plugin has gone since can still be renamed
     errors.add(:domain, "is not installed") if (new? || column_changed?(:domain)) && !reading_domain
   end

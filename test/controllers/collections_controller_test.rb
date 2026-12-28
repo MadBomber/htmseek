@@ -145,6 +145,17 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Older", old.refresh.name
   end
 
+  test "who sees it cannot be left out of what is sent" do
+    mine = make_collection("Mine", public: false)
+    sign_in
+    patch change_collection_path(mine), params: { collection: { public: "" } }
+    assert_response :unprocessable_content
+    assert_select ".errors li", "Say who sees it"
+    post collections_path, params: { collection: { name: "New", domain: "general", public: "" } }
+    assert_response :unprocessable_content
+    assert_equal [ false, nil ], [ mine.refresh.public, Collection.first(name: "New") ]
+  end
+
   test "to open one to visitors is asked for first" do
     mine = make_collection("Mine", public: false)
     @source = attach_shelf(collection: mine)
@@ -153,7 +164,7 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
     sign_in
     patch change_collection_path(mine), params: { collection: { name: "Mine", public: "true" } }
     assert_response :unprocessable_content
-    assert_select ".notice p", /Visitors can then read its 1 document,/
+    assert_select ".notice p", /Visitors can then read its 1 document, and the answers that were kept,/
     assert_not mine.refresh.public
     patch change_collection_path(mine), params: { confirmed: 1, collection: { name: "Mine", public: "true" } }
     assert_redirected_to collections_path

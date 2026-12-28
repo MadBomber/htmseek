@@ -213,6 +213,20 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".legend li", text: "in HTMseek: 600"
   end
 
+  test "documents without a date come after those with one" do
+    @source = attach_shelf
+    rows = 510.times.map do |n|
+      { collection_id: @collection.id, kind: "shelf", key: n.to_s, title: n < 20 ? "Dated #{n}" : "Undated #{n}",
+        date: (Date.new(2020, 1, 1) + n if n < 20), created_at: Time.current, updated_at: Time.current }
+    end
+    ids = HTM.db[:htmseek_documents].multi_insert(rows, return: :primary_key)
+    HTM.db[:htmseek_listings].multi_insert(ids.map { { source_id: @source.id, document_id: it, last_seen_at: Time.current } })
+    get collection_source_path(@collection, @source)
+    titles = css_select(".strip .band").map { it["title"] }
+    assert_equal 500, titles.size
+    assert_equal (0...20).map { "Dated #{it}" }.reverse, titles.first(20).map { it[/\ADated \d+/] }
+  end
+
   test "the list of the sources asks as much for five as for one" do
     add = ->(where) { attach_shelf(where:).tap { it.add_reading({}).fail_with("no") } }
     add.call("main")
