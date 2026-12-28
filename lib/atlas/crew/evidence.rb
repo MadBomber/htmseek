@@ -30,6 +30,12 @@ module Atlas
         { whole: "#{title.delete_suffix('.')}. #{article.abstract}", article_id: article.id, title:, year: article.year, journal: article.journal, pmid: article.pmid }
       end
 
+      # Memories of one article are one source
+      def source_id = article_id || id
+
+      # @return [String] all that a number in a claim can be from
+      def all_said = "#{title} #{year} #{text} #{whole}"
+
       # What this memory says about something: an article's title and closest sentences, anything else whole
       #
       # @param count [Integer] how many sentences; with more than one the article's last as well, where the conclusion is
@@ -63,6 +69,11 @@ module Atlas
         Text.shorten(found || sentence(quote), 600)
       end
 
+      # @param claim [String] what cites this memory
+      # @param quote [String, nil] the words of it that were found to say so
+      # @return [String] what is shown with the citation
+      def passage(claim, quote) = quote ? sentence_with(quote) : Text.shorten(sentence(claim), 600)
+
       # @return [String] one line of a robot's prompt
       def line(wanted, count = 2, max: 700)
         source = [ year, journal && Text.shorten(journal, 40) ].compact.join(", ")
@@ -71,7 +82,7 @@ module Atlas
 
       # @param wanted [String] the claim that cites it, or the question
       # @return [Hash] for the page
-      def card(wanted) = to_h.except(:text, :whole).merge(sentence: Text.shorten(sentence(wanted), 600))
+      def card(wanted) = to_h.except(:text, :whole).merge(sentence: passage(wanted, nil))
 
       private
 
