@@ -59,17 +59,25 @@ class QuestionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "An administrator holds the work.", response.parsed_body["error"]
   end
 
-  test "only a question changes whose question it is" do
+  test "only a question that is taken changes whose question it is" do
     ask_with("q=shade")
-    assert_includes response.headers["Set-Cookie"].to_s, "_session"
-    [ "/api/ask/current", "/api/ask/pages" ].each do
-      get at(it, @shelf)
-      assert_not_includes response.headers["Set-Cookie"].to_s, "_session"
-    end
+    assert_match(/\Aasked=.*httponly/i, set_cookies.sole)
+    [ "/api/ask/current", "/api/ask/pages" ].each { get(at(it, @shelf)) && assert_empty(set_cookies) }
+    assert_equal 1, response.parsed_body.size
+
+    Htmseek::Crew.stub(:start, ->(*) { raise Htmseek::Crew::Busy, "at work" }) { ask_with("q=shade") }
+    assert_response :conflict
+    assert_empty set_cookies
+    get at("/", @shelf) # the page notes the collection, and leaves this alone
+    assert_empty set_cookies.grep(/\Aasked=/)
+    get at("/api/ask/pages", @shelf)
     assert_equal 1, response.parsed_body.size
   end
 
   private
+    # @return [Array<String>]
+    def set_cookies = Array(response.headers["Set-Cookie"]).flat_map(&:lines)
+
     # The run goes on in a thread of its own
     def answering(&) = super { on_one_connection(&) }
 end

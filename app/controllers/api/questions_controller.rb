@@ -12,14 +12,13 @@ class Api::QuestionsController < Api::BaseController
 
   allow_unauthenticated_access only: %i[create follow stop current index show]
   skip_before_action :limit_steps, except: :create
-  before_action :leave_the_session, except: :create
   limit_by_setting "visitor_questions", within: 1.hour, only: :create, unless: :authenticated?, with: :too_many
 
   # Events: start (with query, total and how many are read), robot, plan, tool, tool_result, earlier, evidence, chart, delta, answer, page
   def create
     given = body_json
     run   = ask(given["question"], given["after"].to_s.presence)
-    session[:asked] = [ *session[:asked], run.id ].last(Htmseek::Settings.get("core", "visitor_questions_remembered"))
+    note(run)
     stream(run)
   rescue Htmseek::Crew::Refused => e
     refuse 400, e.message
@@ -53,7 +52,7 @@ class Api::QuestionsController < Api::BaseController
     def crew           = Htmseek::Crew.for(collection)
     def find(id)       = crew.pages.find(id)
     def my_run         = crew.current&.then { it if mine?(it.id) }
-    def mine?(id)      = authenticated? || session[:asked].to_a.include?(id)
+    def mine?(id)      = authenticated? || asked.include?(id)
 
     # @param after [String, nil] id of the page it follows up on, if that may be seen
     # @return [Htmseek::Crew::Run]
@@ -61,9 +60,18 @@ class Api::QuestionsController < Api::BaseController
 
     def asks_a_model? = true
 
-    # The session is a cookie, and each answer brings the one its request came with. One that was asked for
-    # just before a question and ends after it would take away whose question that is
-    def leave_the_session = request.session_options[:skip] = true
+    # The questions of this browser have a cookie of their own, which is sent only when one was taken. The
+    # session goes with every answer that looked into it, as it was when that was asked for: one that ends
+    # after a question would take away whose it is.
+    #
+    # @return [Array<String>] ids of runs
+    def asked = cookies.encrypted[:asked].to_s.split(",")
+
+    # @param run [Htmseek::Crew::Run]
+    def note(run)
+      ids = [ *asked, run.id ].last(Htmseek::Settings.get("core", "visitor_questions_remembered"))
+      cookies.encrypted[:asked] = { value: ids.join(","), httponly: true, same_site: :lax }
+    end
 
     # @param page [Hash, nil]
     def visible?(page)
