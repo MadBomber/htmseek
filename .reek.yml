@@ -1,12 +1,11 @@
 ---
-# Reek configuration for PubMed Atlas:
-# https://github.com/troessner/reek/blob/master/docs/Basic-Smell-Options.md
+# Reek configuration for HTMseek: https://github.com/troessner/reek/blob/master/docs/Basic-Smell-Options.md
 #
-# These settings match the project's conventions, the same as HTM's. Anything
-# Reek still reports is a real warning to fix, not to baseline. An exception
-# names one method or class under its detector's exclude: and gives the reason.
+# These settings match the conventions of HTM's own .reek.yml. Anything Reek
+# still reports is a real warning to fix, not to baseline. An exception names
+# one class or method and says why.
 detectors:
-  # Keyword arguments name themselves.
+  # Keyword arguments name themselves
   LongParameterList:
     max_params: 5
 
@@ -19,7 +18,6 @@ detectors:
   DuplicateMethodCall:
     allow_calls:
       - HTM.logger
-      - Rails.logger
       - e.message
       - e.class
 
@@ -37,10 +35,22 @@ detectors:
   NilCheck:
     enabled: false
 
-  # A bang marks a method that raises or writes, without a non-bang twin.
+  # A bang marks a method that raises or changes the run (check!, stop!,
+  # verdict!), without a non-bang twin.
   MissingSafeMethod:
     enabled: false
 
-  # A private helper may be a plain function of its arguments.
+  # A stateless private helper stays beside the code that uses it.
   UtilityFunction:
     public_methods_only: true
+
+  # ── slice B: observatory, knowledge, overview, dataset ──
+  Attribute:
+    exclude:
+      # The one setting of Dataset, made by config/initializers/atlas.rb
+      - "Atlas::Dataset::Keeping#revision"
+
+  UncommunicativeParameterName:
+    exclude:
+      # n: is what the request /api/knowledge/matrix calls it too
+      - "Atlas::Knowledge::Graph#matrix"

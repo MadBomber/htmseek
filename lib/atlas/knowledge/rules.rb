@@ -119,20 +119,20 @@ module Atlas
       #
       # @param between [String] the text from the end of the first mention to
       #   the start of the second, as written
-      # @param before [String] the text just before the first mention (for the
-      #   cohort test); the last ~48 characters are enough
       # @return [Array<Match>] one per cue found, in priority order; empty when
       #   the wording supports nothing
-      def read(between, before = '')
-        gap = between.to_s
-        low = gap.downcase
-        negated = NEGATION.match?(low)
-        CUES.filter_map do |cue|
-          next unless cue.pattern.match?(low)
-
-          Match.new(predicate: cue.predicate, subject: cue.direction == :forward ? :first : :second, negated:)
-        end
+      def read(between)
+        low     = between.to_s.downcase
+        negated = negated?(low)
+        CUES.select { it.pattern.match?(low) }
+            .map { Match.new(predicate: it.predicate, subject: it.direction == :forward ? :first : :second, negated:) }
       end
+
+      # Does the wording deny what it says?
+      #
+      # @param between [String] see .read
+      # @return [Boolean]
+      def negated?(between) = NEGATION.match?(between.downcase)
 
       # Is the earlier of the two mentions named as the population studied?
       # Used to point has_phenotype from the whole-patient disease to the finding.
