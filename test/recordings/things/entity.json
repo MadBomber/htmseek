@@ -96,6 +96,7 @@
       }
     ],
     "sentences": 11,
+    "sentences_read": 11,
     "related": [
       {"id":12,"name":"Down syndrome","type":"disease","weight":10},
       {"id":127,"name":"myeloid leukemia of Down syndrome","type":"disease","weight":7},

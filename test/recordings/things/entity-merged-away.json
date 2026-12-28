@@ -130,6 +130,7 @@
       {"id":3519,"text":"Function in the trial of three exercise interventions for patellofemoral pain was measured using the Anterior Knee Pain Scale."}
     ],
     "sentences": 21,
+    "sentences_read": 21,
     "related": [
       {"id":104,"name":"hip","type":"anatomy","weight":12},
       {"id":105,"name":"knee","type":"anatomy","weight":11},

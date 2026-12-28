@@ -446,6 +446,7 @@
       }
     ],
     "sentences": 153,
+    "sentences_read": 153,
     "related": [
       {"id":127,"name":"myeloid leukemia of Down syndrome","type":"disease","weight":38},
       {"id":340,"name":"obstructive sleep apnea","type":"disease","weight":18},

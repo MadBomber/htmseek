@@ -6,13 +6,14 @@ import { day, h, plural, toast } from '../ui.js';
 import { reread } from '../main.js';
 import { section } from './parts.js';
 
+const UNDO = 10_000; // milliseconds to press it
 const STATES = { current: 'current', former: '', new: 'on its way into the memory' };
 
 /** After the memory has another set of documents: whatever is on the page is asked for again. */
 async function changed(message, back) {
   // It is no step: going back would open what is not there any more
   now().open === null ? select(null) : go({ open: null }, { replace: true });
-  toast(back ? h('span', message, ' ', h('button.link', { type: 'button', onclick: back }, 'Undo')) : message);
+  back ? toast(h('span', message, ' ', h('button.link', { type: 'button', onclick: back }, 'Undo')), false, UNDO) : toast(message);
   await reread();
 }
 

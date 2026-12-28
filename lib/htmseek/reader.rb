@@ -54,13 +54,18 @@ module Htmseek
     end
 
     # @param id [Integer] one merged into another entity gives that one
+    # @return [Hash, nil] nil also when only forgotten documents name it
     def entity(id)
       entity = HTM::EntityLookup.find(id) or return
       id, name, type = entity.values.values_at(:id, :name, :entity_type)
+      found = found_by(kind: :name, key: type, value: name)
+      return if found[:total].zero? && @lookup.documents_naming([ id ]).empty?
+
       said = @lookup.sentences_naming(id)
       {
-        kind: "entity", id:, name:, type:, aliases: @lookup.aliases(id) - [ name ], **found_by(kind: :name, key: type, value: name),
-        propositions: said.first(MOST).map { { id: it[:id], text: it[:text] } }, sentences: said.size,
+        kind: "entity", id:, name:, type:, aliases: @lookup.aliases(id) - [ name ], **found,
+        propositions: said.first(MOST).map { { id: it[:id], text: it[:text] } },
+        sentences: @lookup.count_naming(id), sentences_read: said.size,
         related: @facts.related(id), goes_with: Company.beside(id, HTM::EntityLookup.by_node(said.pluck(:id)))
       }
     end

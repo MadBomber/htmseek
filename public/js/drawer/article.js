@@ -7,7 +7,7 @@ import { filter } from '../state.js';
 import { facetsOf, filterOf } from './facets.js';
 import { said } from './people.js';
 import { versions } from './versions.js';
-import { entityThing, facts, go, narrowTo, onlyThese, list, marked, memoryPart, name, paragraphs, section, typeColor, typesOf, upper } from './parts.js';
+import { entityThing, facts, inGraph, narrowTo, onlyThese, list, marked, memoryPart, name, paragraphs, section, typeColor, typesOf, upper } from './parts.js';
 
 const out = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
 
@@ -44,7 +44,7 @@ export function article(it) {
       facets.said.length > 0 && facts(facets.said.map(valued)),
       more.map(one => one.place)
     ],
-    actions: [narrowTo(filter('like', '', it.id), 'More like this one'), it.similar.length > 0 && onlyThese([it.id, ...it.similar.map(other => other.id)], 'Only it and similar ones'), go(`#/graph?article=${it.id}`, 'Show in graph')],
+    actions: [narrowTo(filter('like', '', it.id), 'More like this one'), it.similar.length > 0 && onlyThese([it.id, ...it.similar.map(other => other.id)], 'Only it and similar ones'), inGraph(filter('like', '', it.id))],
     parts: [
       section('Text', it.pieces > 1 ? `in ${it.pieces} parts` : null, h('div.abstract', paragraphs(it.abstract, types))),
       section('Propositions', it.propositions.length, list(it.propositions, one =>

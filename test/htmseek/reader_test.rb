@@ -196,6 +196,13 @@ class ReaderOfShelvesTest < ActiveSupport::TestCase
     assert_equal({ "plant" => %w[fern], "soil" => %w[loam] }, slug[:goes_with].to_h { [ it[:type], it[:top].pluck(:name) ] })
   end
 
+  test "of a name in very many sentences all are counted, though not all are read" do
+    3.times { |number| say(:ferns, "Slug #{number} eats a fern.", slug: "pest", fern: "plant") }
+    slug = stub_const(Htmseek::Reader::Lookup, :SENTENCES, 2) { read_one(:entity, number_of("slug")) }
+
+    assert_equal [ 3, 2, 2 ], [ slug[:sentences], slug[:sentences_read], slug[:goes_with].sum { it[:sentences] } ]
+  end
+
   test "what was merged into another name gives that one, with both ways to write it" do
     id = number_of("slug")
     @shelf.within do
@@ -238,6 +245,11 @@ class ReaderOfShelvesTest < ActiveSupport::TestCase
     assert_equal [ 1, [ "Ferns" ] ], read_one(:entity, number_of("slug")).then { [ it[:total], it[:articles].pluck(:name) ] }
     assert_equal 3, read_one(:tag, tag_of("beds:north"))[:total]
     assert_not_includes read_one(:article, named(:ferns).id)[:similar].pluck(:id), gone
+
+    @shelf.within { mention(named(:mint).node_id, "peppermint" => "plant") }
+    assert_equal "peppermint", read_one(:entity, number_of("peppermint"))[:name]
+    Htmseek::Memory::Store.new(@shelf).forget(named(:mint), by: "me@example.org")
+    assert_nil read_one(:entity, number_of("peppermint")), "only a forgotten document names it"
   end
 
   # ── the palette ──

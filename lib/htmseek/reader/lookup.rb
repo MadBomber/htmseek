@@ -32,12 +32,11 @@ module Htmseek
           JOIN htmseek_documents document ON document.id = version.document_id AND document.forgotten_at IS NULL
           ORDER BY version.document_id
         SQL
-        # What names one of them, without the texts themselves
+        # The sentences that name one of them, not the texts themselves
         said: <<~SQL,
           #{FAMILY} SELECT node.id, node.content AS text FROM nodes node
           WHERE node.deleted_at IS NULL AND node.namespace = :home AND node.id IN (SELECT node_id FROM node_entities WHERE entity_id IN (SELECT id FROM family))
             AND NOT EXISTS (SELECT 1 FROM htmseek_pieces piece WHERE piece.node_id = node.id)
-          ORDER BY node.id LIMIT :most
         SQL
         # The tags in one place of the tree, and which documents have each. HTM counts by the document that a memory says
         within: <<~SQL,
@@ -79,8 +78,12 @@ module Htmseek
       def documents_naming(entities) = entities.empty? ? {} : ask(SQL[:naming], entities:).to_hash_groups(:root, :document_id)
 
       # @param entity [Integer]
-      # @return [Array<Hash>] id: and text: of the sentences that name it
-      def sentences_naming(entity) = ask(SQL[:said], entities: [ entity ], most: SENTENCES).all
+      # @return [Array<Hash>] id: and text: of the first SENTENCES that name it
+      def sentences_naming(entity) = ask(SQL[:said], entities: [ entity ]).from_self.order(:id).limit(SENTENCES).all
+
+      # @param entity [Integer]
+      # @return [Integer] all sentences that name it
+      def count_naming(entity) = ask(SQL[:said], entities: [ entity ]).count
 
       # @param entity [Integer]
       # @return [Array<String>] other ways to write its name
