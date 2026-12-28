@@ -46,7 +46,7 @@
 :   They appear after every tenth and at the end. Then reload the page.
 
 **The first visit after a start is slow**
-:   Topics, layout and the map are being calculated. Afterwards it is quick.
+:   What is counted of the collection is being calculated: the numbers beside the filters, the distributions, the layout of the graph. Afterwards it is quick.
 
 **What is close in meaning comes late**
 :   A model reads your words first. Reading articles at the same time slows it further.
