@@ -21,6 +21,23 @@ class MemoryFixtureTest < ActiveSupport::TestCase
     assert_predicate @fixture, :loaded?
   end
 
+  test "a database that an older htm made is brought up to date" do
+    HTM.db.drop_table(:step_failures)
+    HTM.db[:schema_migrations].where(version: "00027").delete
+    assert_predicate @fixture, :behind?
+    capture_io { @fixture.load! }
+    refute_predicate @fixture, :behind?
+    assert HTM.db.table_exists?(:step_failures)
+  end
+
+  test "a database that is not for tests is never migrated" do
+    @fixture.stub(:name, "htm_pubmed") do
+      @fixture.stub(:behind?, true) do
+        HTM::Database.stub(:migrate, -> { flunk "migrated" }) { assert_raises(MemoryFixture::Refused) { @fixture.load! } }
+      end
+    end
+  end
+
   test "new rows go after those of the fixture" do
     id = HTM.db[:tags].insert(name: "made-in-a-test")
     assert_operator id, :>, @fixture.rows(:tags).map { it["id"] }.max

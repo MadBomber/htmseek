@@ -69,6 +69,7 @@ class MemoryFixture
   # @raise [Refused]
   def load!(replace: false)
     for_tests!
+    migrate! # before the rows go in: what HTM writes to them later needs its newest tables
     raise Foreign, foreign unless replace || ours?
 
     @db.transaction do
@@ -77,6 +78,23 @@ class MemoryFixture
     end
     # The planner's own idea of the tables comes at a time of its own choosing otherwise
     @db.run("ANALYZE #{TABLES.join(", ")}")
+    self
+  end
+
+  # @return [Boolean] whether the htm at hand has migrations that the memory has not had
+  def behind?
+    HTM::Database::Migrations.sets.any? do |set|
+      (HTM::Database::Migrations.available(set).map { it[:version] } - HTM::Database::Migrations.applied_versions(set)).any?
+    end
+  end
+
+  # Brings the tables of HTM's own database up to date; a database made by an older htm lacks some
+  #
+  # @return [self]
+  # @raise [Refused]
+  def migrate!
+    for_tests!
+    HTM::Database.migrate if behind?
     self
   end
 

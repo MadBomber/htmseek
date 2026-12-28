@@ -14,7 +14,7 @@ RAILS_ENV=test bin/rails htmseek:database                # creates it, once
 RAILS_ENV=test bin/rails htmseek:fixture:load            # REPLACE=1 also when it holds other memories: they are deleted
 ```
 
-In a test: `MemoryFixture.new.load!`. It only ever empties a database whose name ends in `_test`, and without `replace` only one that is empty or holds the fixture. What a test leaves in it otherwise has to go: roll it back, or load again.
+A database made by an older htm is migrated first. In a test: `MemoryFixture.new.load!`. It only ever empties a database whose name ends in `_test`, and without `replace` only one that is empty or holds the fixture. What a test leaves in it otherwise has to go: roll it back, or load again.
 
 Feeds are in SQLite and are not loaded for every test. `FeedFixture.load!` makes the three of `test/fixtures/feeds.json`, with these articles in them, inside the test's transaction.
 
