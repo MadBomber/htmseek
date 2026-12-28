@@ -145,7 +145,7 @@ class DeclaredForLaterTest < Minitest::Test
     assert_nil facet("x").means
     assert_equal %w[a A], facet("x", means: ->(_collection, value) { [ value, value.upcase ] }).means.call(nil, "a")
     assert_empty facet("x", means: ->(_collection, value) { [ value ] }).problems
-    assert_equal [ 'The facet "x" has a means that cannot be called' ], facet("x", means: %w[a]).problems
+    assert_equal [ 'The facet "x" has a means that is no Proc' ], facet("x", means: %w[a]).problems
   end
 
   def test_lacks_is_a_facet_of_the_core = assert_equal([ 'The facet "lacks" is reserved for the core' ], facet("lacks", :list).problems)

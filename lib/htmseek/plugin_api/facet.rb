@@ -71,7 +71,7 @@ module Htmseek
         *("has no label" if label.to_s.strip.empty?),
         *("has the unknown type #{type.inspect}" unless TYPES.key?(type)),
         *("has an address without %s" unless address.nil? || address.include?("%s")),
-        *("has a means that cannot be called" unless means.nil? || means.respond_to?(:call)) ].map { "The facet #{key.inspect} #{it}" }
+        *("has a means that is no Proc" unless means.nil? || means.is_a?(Proc)) ].map { "The facet #{key.inspect} #{it}" }
     end
   end
 end
