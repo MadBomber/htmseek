@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "inherited"
+
 module Htmseek
   module Memory
     # Whose a memory is, as HTM knows it: document_id in its metadata. HTM counts by
@@ -45,9 +47,8 @@ module Htmseek
         lost = paths - paths(::Document.where(id: having(node_id)).all) if paths.any?
         return if lost.blank?
 
-        links = HTM::Models::NodeTag.with_deleted.where(tag_id: HTM::Models::Tag.where(name: lost).select(:id))
-        links.where(node_id: propositions(node_id)).exclude(from_another(node_id)).delete
-        links.where(node_id:).delete
+        Inherited.untag(node_id, lost)
+        HTM::Models::NodeTag.with_deleted.where(node_id:, tag_id: HTM::Models::Tag.where(name: lost).select(:id)).delete
       end
 
       private
@@ -61,16 +62,6 @@ module Htmseek
       # @return [Hash{Integer => Hash}] memory => the first document that has it, and as which piece
       def first
         @first ||= self.class.current.where(node_id: @node_ids).order(:document_id, :position).all.group_by { it[:node_id] }.transform_values(&:first)
-      end
-
-      def propositions(node_id) = HTM::Models::Node.extracted_propositions.from_sources([ node_id ]).select(:id)
-
-      # @return [Object] SQL, whether a proposition has the tag of another memory as well
-      def from_another(node_id)
-        source, link, own = %i[source link node_tags].map { Sequel[it] }
-        HTM.db[Sequel[:node_links].as(:link)].join(own.as(:source), node_id: :to_node_id).exclude(link[:to_node_id] => node_id)
-           .where(link[:kind] => "derived_from", link[:from_node_id] => own[:node_id], source[:tag_id] => own[:tag_id], source[:deleted_at] => nil)
-           .select(1).exists
       end
 
       def having(node_id) = self.class.current.where(node_id:).select(:document_id)

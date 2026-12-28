@@ -14,15 +14,12 @@ module Htmseek
           @like  = like
         end
 
-        # @param set [ResultSet]
-        # @return [ResultSet] only the documents that have such a tag
-        def in(set)
-          query = set.query
-          set.narrowed { Query.new(**query.to_h, page: 1, filters: [ *query.filters, only ]) }
+        # @param query [Query]
+        # @return [Query] of those that have such a tag, whatever else it says
+        def in(query)
+          only = Query::Filter.new(kind: :only, key: "", value: documents.join("-"))
+          Query.new(**query.to_h.merge(filters: [ only ], page: 1) { |name, own, more| name == :filters ? own + more : more })
         end
-
-        # @return [Query::Filter]
-        def only = Query::Filter.new(kind: :only, key: "", value: documents.join("-"))
 
         # @return [Array<Integer>] of the collection the work is within
         def documents

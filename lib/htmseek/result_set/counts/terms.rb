@@ -92,7 +92,7 @@ module Htmseek
           counts = set.facets(by: { tags: below(under) })[:tags]
           return counts unless set == @set && under && FreeTags.owner(under) && @listing.short?(counts.keys)
 
-          counted(under, Rare.new(under, @listing.like).in(set))
+          counted(under, set.narrowed { Rare.new(under, @listing.like).in(it) })
         end
 
         def below(under) = { under:, depth: 1, limit: under ? @listing.asked : ROOTS }
