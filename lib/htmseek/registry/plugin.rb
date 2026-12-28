@@ -34,6 +34,9 @@ module Htmseek
       # @return [Array<String>] the kinds of its sources
       def kinds = sources.map { it.about.kind }
 
+      # @return [Array] what it declares that documents are counted by
+      def countable = [ gem, facets.map { it.to_h.slice(:key, :label, :type, :narrow) }, known_vocabularies, domains.map(&:kinds) ]
+
       # @return [Array<Vocabulary>] those of its domains, and those its sources fill
       def known_vocabularies = domains.flat_map(&:vocabularies) + vocabularies
 

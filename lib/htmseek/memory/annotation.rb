@@ -1,11 +1,15 @@
 # frozen_string_literal: true
 
+require_relative "holding"
+require_relative "settling"
+require_relative "leftovers"
+
 module Htmseek
   module Memory
-    # What HTM keeps beside the memories of a document: its facets as metadata,
-    # its terms as tags. Brings both in line with the document, within a change of
-    # the store. A memory that another document had first keeps that one's
-    # metadata: from a memory to its documents one goes through the pieces.
+    # What HTM keeps beside the memories of a document: its facets as metadata, its date
+    # as their time, its terms as tags. Brings all in line with the document, within a change of
+    # the store. A memory of several documents has the metadata of the first, see Holding:
+    # from a memory to its documents one goes through the pieces.
     class Annotation
       # @param document [::Document]
       def initialize(document)
@@ -14,14 +18,15 @@ module Htmseek
       end
 
       # Does the block, which may change the document, and then writes what the
-      # document has. What it had before the block and has no more is taken away.
+      # document has. What it had before the block and has no more is taken away. For one that is
+      # forgotten nothing is written: its memories are another's, or gone.
       #
       # @return [Object, nil] of the block
       def call
         facets, tags = said
         answer       = yield if block_given?
         now          = said
-        if @version
+        if @version && !@document.forgotten?
           describe(facets - now.first)
           tag(tags - now.last)
         end
@@ -39,27 +44,28 @@ module Htmseek
 
       # @param lost [Array<String>] keys of facets that it has no more
       def describe(lost)
+        Holding.new(pieces.keys).settle
         draft = Draft.new(@document, @version)
+        dated = { occurred_at: draft.time, occurred_until: nil } if @document.date
         pieces.each do |node_id, position|
-          wanted = Sequel.lit("(metadata - ?::text[]) || ?::jsonb", Sequel.pg_array(lost, :text), JSON.generate(draft.metadata(position)))
-          own(node_id).exclude(metadata: wanted).update(metadata: wanted)
+          metadata = Sequel.lit("(metadata - ?::text[]) || ?::jsonb", Sequel.pg_array(lost, :text), JSON.generate(draft.metadata(position)))
+          wanted   = { metadata:, **dated.to_h }
+          own(node_id).exclude(wanted).update(wanted)
         end
       end
 
-      # @return [Sequel::Dataset] the memory, unless it is another document's first
-      def own(node_id)
-        id = @document.id.to_s
-        HTM::Models::Node.where(id: node_id).where(Sequel.lit("coalesce(metadata->>'document_id', ?) = ?", id, id))
-      end
+      # @return [Sequel::Dataset] the memory, unless it is another document's
+      def own(node_id) = HTM::Models::Node.where(id: node_id).where(Sequel.lit("metadata->>'document_id' = ?", @document.id.to_s))
 
       # @param lost [Array<String>] names of tags that it has no more
       def tag(lost)
         found = terms
-        there = HTM::Models::Node.where(id: pieces.keys).select_map(:id)
-        there.each { HTM::Models::NodeTag.link_names(node_id: it, names: found.map(&:path)) } if found.any?
+        names = found.map(&:path)
+        HTM::Models::Node.where(id: pieces.keys).select_map(:id).each do |node_id|
+          HTM::Models::NodeTag.link_names(node_id:, names:) if names.any?
+          Holding.new([ node_id ]).untag(node_id, lost)
+        end
         found.each(&:claim_tag)
-        gone = HTM::Models::Tag.where(name: lost).select(:id)
-        HTM::Models::NodeTag.where(node_id: there, tag_id: gone).update(deleted_at: Time.now) if lost.any?
       end
 
       # @return [Array<HTM::Models::VocabularyTerm>] the document's, of vocabularies that HTM has

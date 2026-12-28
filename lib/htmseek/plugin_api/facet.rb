@@ -10,7 +10,9 @@ module Htmseek
   # narrow  - whether it is offered beside the results
   # address - makes the value a link, %s being the value; nil: no link
   # read    - ->(document) { value }, for one that is worked out; nil: document.facets[key]
-  class Facet < Value.define(:key, :label, :type, narrow: false, address: nil, read: nil)
+  # ids     - ->(collection, value, limit) { [document ids] }, for one that finds the documents
+  #           of a value itself; nil: those whose stored value is equal
+  class Facet < Value.define(:key, :label, :type, narrow: false, address: nil, read: nil, ids: nil)
     TYPES = {
       text:    ->(value) { value.is_a?(String) },
       list:    ->(value) { value.is_a?(Array) && value.all?(String) },
@@ -29,7 +31,7 @@ module Htmseek
     }.freeze
 
     # Written by the core on every piece of a document
-    OF_THE_CORE = %w[document_id piece kind source_ids].freeze
+    OF_THE_CORE = %w[document_id piece kind source_ids dated].freeze
     # Written by HTM into the metadata of a memory
     OF_HTM = %w[enrichment write_gate robot_review cursor speaker].freeze
     RESERVED = [ *OF_THE_CORE, *OF_HTM ].freeze

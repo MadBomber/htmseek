@@ -47,7 +47,7 @@ What an inspection found, in three groups: worth doing something about, good to 
 
 ## Life so far
 
-What was stored when, and what was asked. **Light up** beside a question lights the articles it found.
+What was stored when, and what was asked. Click a question to search for it again.
 
 ## Robot notes
 

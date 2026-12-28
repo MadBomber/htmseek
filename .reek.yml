@@ -84,6 +84,11 @@ detectors:
       - "Htmseek::Settings::Layers#self.own_of"
       # Step 2.5. The menu of charts: the venue's name is the domain's, so it cannot be a table
       - "Htmseek::Crew::Charting#draw"
+      # ── step 4.1: narrowing ──
+      # Selects by what it is given
+      - "Htmseek::Query#filters_of"
+      # Some of them cannot be sorted by date
+      - "Htmseek::ResultSet::Order#of"
 
   UnusedParameters:
     exclude:
@@ -102,6 +107,9 @@ detectors:
       - "Htmseek::Crew"
       # A pair's roles and the predicate become a Triple only once the domain allows them
       - "Htmseek::Knowledge::Extractor"
+      # ── step 4.1: narrowing ──
+      # What is asked, and of which documents
+      - "Htmseek::ResultSet::Asking"
 
   # ── slice C: the rest of lib/htmseek, and app/ ──
   ManualDispatch:
@@ -133,6 +141,11 @@ detectors:
       - "Htmseek::Crew::Heard"
       - "Htmseek::Crew::Words"
       - "Htmseek::Dataset"
+      # ── step 4.1: narrowing ──
+      # Each thing is asked once and kept
+      - "Htmseek::ResultSet"
+      # What it is given, and what it looked up
+      - "Htmseek::ResultSet::Hits"
 
   FeatureEnvy:
     exclude:
@@ -149,6 +162,20 @@ detectors:
       # ── step 2.3: reading and enriching ──
       # The store does with a document what it is told to: it only sees to the lock and the order
       - "Htmseek::Memory::Revising#revise"
+      # ── step 4.1: narrowing ──
+      # Equality is about the other one
+      - "Htmseek::Query#=="
+      # A filter is only text; the declared facets are here
+      - "Htmseek::Matching#column_of"
+      # Puts together what was counted: it is about the rows it is given
+      - "Htmseek::ResultSet::Counts::Listing#value"
+      - "Htmseek::ResultSet::Counts::Terms#group"
+      - "Htmseek::ResultSet::Counts::Terms#value"
+      - "Htmseek::ResultSet::Counts::Names#typed"
+      - "Htmseek::ResultSet::Found#names"
+      - "Htmseek::ResultSet::Order#dated"
+      # A collection says which documents, a dataset what is in them
+      - "Htmseek::Dataset::Keeping#part"
 
   TooManyMethods:
     exclude:
@@ -156,13 +183,35 @@ detectors:
       - "Htmseek::Crew::Words"
       - "Htmseek::Crew::Charting"
       - "Htmseek::Crew::Member"
+      # ── step 4.1: narrowing ──
+      # The interface of the design, and its twin in the browser: one small method for each question a page asks of a query
+      - "Htmseek::Query"
+      # One small method for each line of the table of filters
+      - "Htmseek::Matching"
+      # The interface of the design: one small method for each thing a view asks of the documents that match
+      - "Htmseek::ResultSet"
+      # A tree has more questions than a list
+      - "Htmseek::ResultSet::Counts::Terms"
 
   RepeatedConditional:
     exclude:
       # A domain without a corpus leaves out three phrases, each in its own place
       - "Htmseek::Crew::Words"
+      # ── step 4.1: narrowing ──
+      # A filter that is there, or is not: with, without and toggle each start from that
+      - "Htmseek::Query"
 
   TooManyConstants:
     exclude:
       # The rules of reading, each under its name
       - "Htmseek::Biomedical::Reading"
+      # ── step 4.1: narrowing ──
+      # The grammar of an address, all in one place
+      - "Htmseek::Query::Reading"
+
+  NestedIterators:
+    exclude:
+      # ── step 4.1: narrowing ──
+      # A list for each document
+      - "Htmseek::ResultSet::Hits::Marks#to_h"
+      - "Htmseek::ResultSet::Hits::Passages#beginnings"

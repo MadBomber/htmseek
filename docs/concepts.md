@@ -37,7 +37,7 @@ Everything belongs to a **collection**: its sources, its articles, and what was 
 
 These two are easy to mix up:
 
-- **Lit** articles stand out in every view until you stop it. Use it to carry a group of articles from one view to another. The label at the top says what is lit.
+- **Lit** articles stand out in every view until you stop it. Use it to carry a group of articles from one view to another. Press ++esc++ with the drawer closed to stop it.
 - **Selected** is the one thing that is open in the drawer.
 
 ## How far to trust it

@@ -1,6 +1,6 @@
 # Looking around
 
-Six views show the same articles in different ways. What you light up in one is lit in the others, so you can move between them without losing your place.
+Search is where you find and narrow down articles. The other views show all of them in different ways.
 
 ![The drawer beside the graph](../images/drawer.webp)
 
@@ -24,7 +24,7 @@ Clicking a thing anywhere opens it in the drawer on the right.
 
 The buttons under the title:
 
-- **Light up** lights the articles in every view. For an article, **With similar ones** adds those like it.
+- **Only these** opens a search with just the articles of this thing, up to 100. For an article it is **Only it and similar ones**.
 - **Show in graph** goes to it in the graph.
 - **Centre in knowledge graph** draws the Knowledge view around an entity.
 - **Ask about it** starts a question at once.
@@ -43,7 +43,7 @@ The list at the foot of the rail sets the theme: **Light**, **Dark**, any theme 
 
 ## Coming back to where you were
 
-A reload in the same tab brings back what was lit and what was open. A copied link doesn't carry what was lit.
+The address holds a search, with everything that narrows it and the article that is open. Reload the page, keep a bookmark, or send the link to someone: it opens the same. Whoever opens it has to be allowed to see the collection.
 
 ## On a phone
 

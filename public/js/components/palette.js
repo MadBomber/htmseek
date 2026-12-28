@@ -1,6 +1,6 @@
 // ⌘K: find anything by name and open it. Works on names only; the Search view asks HTM.
 import { get } from '../api.js';
-import { select, focus } from '../bus.js';
+import { select } from '../bus.js';
 import { h, mark, capital, KINDS } from '../ui.js';
 import { panelAddress, panels } from '../search/panels.js';
 
@@ -15,7 +15,6 @@ export async function openPalette() {
     if (item.panel) { location.hash = panelAddress(item.panel, item.words); return; }
     if (item.search) { location.hash = `#/search?q=${encodeURIComponent(item.search)}`; return; }
     select(item.kind, item.id);
-    if (item.kind === 'topic') focus(item.articles, capital(item.name));
   };
   const paint = () => {
     list.replaceChildren(...found.map((item, i) => h('li', { id: `palette-${i}`, role: 'option', 'aria-selected': String(i === at), onclick: () => open(item), onmousemove: () => { if (at !== i) { at = i; paint(); } } },

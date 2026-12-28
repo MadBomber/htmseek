@@ -162,13 +162,18 @@ Pages of the crew that were moved: 12.
 You may also see these lines:
 
 `PMID … has the same text as another article, and shares its memory …`
-:   Both are kept as documents. One has a new number.
+:   Both are kept as documents. One has a new number. A search finds one of the two, so it may count one less than the page of the source, which says so.
 
 `PMID … has no memory any more, and waits to be imported again.`
 :   Fine for a few. If it names every article, you are on the wrong database.
 
 `Nothing was taken over. The collection "…" was made by hand …`
 :   A collection of that name or address is in the way. The message shows the command that renames it. Then run `htmseek:adopt` again.
+
+`htmseek:adopt` also writes beside each memory when its article is from and which sources list it. The years and the sources of a search are counted by that. For a collection that was taken over by an earlier version, `htmseek:database` does it, and says `Down syndrome research: 470 memories were brought in line with their documents.`
+
+!!! warning "Taken over by an earlier version?"
+    Run `htmseek:adopt` again before you forget or remove an article, or detach a source. Earlier versions left some of what the old application knew, such as where an author works, only beside the memory. `htmseek:adopt` brings it into the article. When an article is forgotten, all that is beside its memory goes, but for HTM's own notes.
 
 You can run `htmseek:adopt` again. What is there already is left alone, and the second time it says `New: 0 sources, 0 documents, 0 listings, 0 readings.`
 

@@ -18,6 +18,18 @@ class StoreTest < ActiveSupport::TestCase
                  node[:metadata].to_h.slice("document_id", "piece", "kind", "source_ids", "room"))
   end
 
+  test "a memory says whether its document has a date, and follows when that is another" do
+    said = -> { [ nodes.first[:metadata]["dated"], nodes.first[:occurred_at].to_date ] }
+    assert_equal [ true, Date.new(2026, 1, 2) ], said.call
+
+    @collection.within { Htmseek::Memory::Annotation.new(@one).call { @one.update(date: "1998-04-01") } }
+    assert_equal [ true, Date.new(1998, 4, 1) ], said.call
+
+    @collection.within { Htmseek::Memory::Annotation.new(@one).call { @one.update(date: nil) } }
+    assert_nil nodes.first[:metadata]["dated"]
+    assert_nil remember_document(2).then { HTM.db[:nodes].first(id: it.node_id)[:metadata]["dated"] }
+  end
+
   test "storing it again changes no memory" do
     was = nodes.all
 
