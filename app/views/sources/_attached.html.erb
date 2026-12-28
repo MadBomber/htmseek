@@ -1,4 +1,4 @@
-<section class="panel">
+<section class="panel scroll">
   <header class="inline"><h2>Attached sources</h2><% if Current.user.admin? %><%= link_to "Attach a source", new_collection_source_path(collection), class: "btn primary" %><% end %></header>
   <% if sources.empty? %>
     <p class="empty">No sources yet. Documents appear here once there is a place to read them from.</p>
@@ -12,11 +12,11 @@
             <td><%= source.plugin&.about&.title || source.kind %></td>
             <td><span title="<%= source.where %>"><%= source.where.truncate(40) %></span></td>
             <td><%= source.interval_name %>, next: <%= next_reading(source) %></td>
-            <td><% if (reading = source.last_reading) %><div class="last <%= "bad" if reading.failed? %>"><%= ago(reading.finished_at || reading.created_at) %>: <%= reading_result(reading) %></div><% else %>never<% end %></td>
+            <td><% if (reading = overview.last_reading(source)) %><div class="last <%= "bad" if reading.failed? %>"><%= ago(reading.finished_at || reading.created_at) %>: <%= reading_result(reading) %></div><% else %>never<% end %></td>
             <td><%= render "counts", source:, counts: counts.fetch(source.id, {}) %></td>
-            <% Source::POLICIES.each do |key| %><td><%= render("policy", source:, key:) %></td><% end %>
+            <% Source::POLICIES.each do |key| %><td><%= render("policy", source:, key:, overview:) %></td><% end %>
             <td><%= source.paused? ? "paused" : "on" %></td>
-            <td><%= render "actions", source: %></td>
+            <td><%= render "actions", source:, going_on: overview.going_on?(source) %></td>
           </tr>
         <% end %>
       </tbody>

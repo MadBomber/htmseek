@@ -1,6 +1,9 @@
 require "test_helper"
+require "support/queries"
 
 class CollectionsControllerTest < ActionDispatch::IntegrationTest
+  include Queries
+
   test "the address of HTMseek leads to the collection of the last visit, else to the first" do
     make_collection("Aardvarks")
     get root_path
@@ -49,7 +52,7 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
     old = make_collection("Old")
     HTM.db[:htmseek_collections].where(id: old.id).update(domain: "gone")
     get collections_path
-    assert_select "#collection_#{old.id} dd.bad", "General. The plugin of its domain, gone, is missing"
+    assert_select "#collection_#{old.id} td.bad", "General. The plugin of its domain, gone, is missing"
     get collection_path(old)
     assert_response :success
     assert_equal "gone", manifest["collection"]["domain"]
@@ -69,6 +72,131 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "</script><b>x", manifest["collection"]["name"]
   end
 
+  test "the list says of each its domain, sources, documents and readers" do
+    garden = make_collection("Beds", domain: "garden", public: false)
+    source = make_source("a", collection: garden)
+    make_source("b", collection: garden)
+    make_document(1, source:, now: :stored)
+    sign_in
+    get collection_path(garden)
+    get collections_path
+    assert_equal [ "Beds you are here", "Garden", "2 · PubMed", "1", "Signed in only", "Change" ], css_select("#collection_#{garden.id} td").map { it.text.squish }
+    assert_select "aside form.form input[type=submit][value='Create, then attach sources']"
+  end
+
+  test "a visitor sees the public ones only, and no form" do
+    hidden = make_collection("Hidden", public: false)
+    get collections_path
+    assert_select "#collection_#{fixture_collection.id}"
+    assert_select "#collection_#{hidden.id}", 0
+    assert_select "aside form, th:nth-child(6), a[href$='collections/new'], a[href$='/edit']", 0
+    assert_not_includes response.body, "Hidden"
+  end
+
+  test "who is no administrator sees no form, and makes and changes nothing" do
+    mine = make_collection("Mine", public: false)
+    sign_in_as_somebody
+    get collections_path
+    assert_select "#collection_#{mine.id}"
+    assert_select "aside form, a[href$='collections/new'], a[href$='/edit']", 0
+    [ [ :get, new_collection_path ], [ :post, collections_path ], [ :get, edit_collection_path(mine) ], [ :patch, change_collection_path(mine) ] ].each do |verb, path|
+      process verb, path, params: { collection: { name: "Taken", domain: "general", public: "true" } }
+      assert_response :forbidden, "#{verb} #{path}"
+    end
+    assert_equal [ "Mine", false ], mine.refresh.then { [ it.name, it.public ] }
+    assert_nil Collection.first(name: "Taken")
+  end
+
+  test "another name keeps the address, and the revision stays the import's" do
+    sleep = make_collection("Sleep", public: false)
+    sign_in
+    get edit_collection_path(sleep)
+    assert_select "input[name='collection[name]'][value=Sleep]"
+    assert_select "code", "/c/sleep"
+    assert_select "select[name^=collection]", 0
+    HTM.db[:htmseek_collections].where(id: sleep.id).update(revision: 41)
+    patch change_collection_path(sleep), params: { collection: { name: " Rest ", domain: "garden" } }
+    assert_redirected_to collections_path
+    assert_equal [ "Rest", "sleep", "general", 41 ], sleep.refresh.then { [ it.name, it.slug, it.domain, it.values[:revision] ] }
+  end
+
+  test "a name that is taken, or none, is said, and nothing changes" do
+    make_collection("Taken")
+    mine = make_collection("Mine")
+    sign_in
+    [ "taken", "" ].each do |name|
+      patch change_collection_path(mine), params: { collection: { name: } }
+      assert_response :unprocessable_content
+      assert_select ".errors li", 1
+      assert_select "details.switch summary", "Mine"
+    end
+    assert_equal "Mine", mine.refresh.name
+  end
+
+  test "one whose domain is gone can still be renamed" do
+    old = make_collection("Old")
+    HTM.db[:htmseek_collections].where(id: old.id).update(domain: "gone")
+    sign_in
+    patch change_collection_path(old), params: { collection: { name: "Older" } }
+    assert_redirected_to collections_path
+    assert_equal "Older", old.refresh.name
+  end
+
+  test "to open one to visitors is asked for first" do
+    mine = make_collection("Mine", public: false)
+    make_document(1, source: make_source(collection: mine))
+    sign_in
+    patch change_collection_path(mine), params: { collection: { name: "Mine", public: "true" } }
+    assert_response :unprocessable_content
+    assert_select ".notice p", /Visitors can then read its 1 document,/
+    assert_not mine.refresh.public
+    patch change_collection_path(mine), params: { confirmed: 1, collection: { name: "Mine", public: "true" } }
+    assert_redirected_to collections_path
+    assert mine.refresh.public
+    patch change_collection_path(mine), params: { collection: { name: "Mine", public: "true" } }
+    assert_redirected_to collections_path
+  end
+
+  test "made private, a visitor gets the same answer as for none" do
+    mine = make_collection("Mine")
+    sign_in
+    patch change_collection_path(mine), params: { collection: { public: "false" } }
+    delete session_path
+    answers = [ "mine", "none" ].map do |slug|
+      [ collection_path(slug), collection_sources_path(slug), edit_collection_path(slug) ].map do |path|
+        get path
+        [ response.status, response.location ]
+      end
+    end
+    assert_equal answers.first, answers.last
+    assert_equal [ 404, 404, 302 ], answers.first.map(&:first)
+    get collections_path
+    assert_not_includes response.body, "Mine"
+  end
+
+  test "the switch says the domain of the open collection and who sees it" do
+    sign_in
+    get collection_sources_path(make_collection("Beds", domain: "garden", public: false))
+    assert_equal %w[garden private], css_select("#bar .of-collection span").map(&:text)
+    get collection_path(fixture_collection)
+    assert_equal %w[biomedical public], css_select("#bar .of-collection span").map(&:text)
+    get collections_path
+    assert_select ".of-collection", 0
+  end
+
+  test "the list asks as much for ten collections as for one" do
+    sign_in
+    add = ->(name) { make_document(1, source: make_source(name, collection: make_collection(name))) }
+    one = queries { get collections_path }.size
+    10.times { add.call("c#{it}") }
+    assert_equal one, queries { get collections_path }.size
+  end
+
   private
     def manifest = JSON.parse(css_select("script#htmseek").first.text)
+
+    def sign_in_as_somebody
+      User.create!(email_address: "other@example.org", password: "long enough", admin: false)
+      post session_path, params: { email_address: "other@example.org", password: "long enough" }
+    end
 end

@@ -1,0 +1,90 @@
+require "test_helper"
+require "support/shelves"
+
+class InstalledTest < ActiveSupport::TestCase
+  # A usage that no database is asked for
+  Usage = Data.define(:sources, :domains)
+
+  def use(times, collections = times, names = []) = Installed::Usage::Use.new(times:, collections:, names:)
+
+  # The core and the two fakes
+  def registry
+    Htmseek::Registry.new.tap do |made|
+      Htmseek::Core.register(made)
+      fakes = Htmseek.registry.plugins.select { %w[htmseek-shelf htmseek-garden].include?(it.gem) }
+      made.plugins.concat(fakes)
+    end
+  end
+
+  def installed(sources: {}, domains: {}, of: registry) = Installed.new(registry: of, usage: Usage.new(sources:, domains:))
+
+  def cards(...) = installed(...).groups.values.flatten
+
+  test "every source, domain, theme, enricher and extension once, under its heading" do
+    groups = installed.groups
+
+    assert_equal [ "Sources", "Domains", "Themes", "Extensions", "Also installed" ], groups.keys
+    assert_equal [ "Shelf" ], groups["Sources"].map(&:title)
+    assert_equal [ "General", "Garden" ], groups["Domains"].map(&:title)
+    assert_equal registry.themes.map(&:title).sort, groups["Themes"].flat_map { it.facts["Themes"].split(", ").map { |one| one[/\A(.*) \(/, 1] } }.sort
+    assert_equal [ "Stickers" ], groups["Extensions"].map(&:title)
+  end
+
+  test "everything that a plugin brings is told once" do
+    said = cards.flat_map { it.facts.values }.join("\n")
+    plugins = registry.plugins
+
+    plugins.flat_map(&:enrichers).each { assert_equal 1, said.scan("“#{it.about.title}”").size, it.about.title }
+    facets = cards.flat_map { it.facts.fetch("Facets", "").split(/[,;] /) }
+    assert_equal plugins.flat_map(&:facets).map(&:label).sort, facets.sort
+    plugins.flat_map(&:views).each { assert_equal 1, said.scan(it.title).size, it.title }
+    plugins.flat_map(&:tables).each { assert_equal 1, said.scan("#{it.prefix}_*").size }
+    assert_equal plugins.flat_map(&:settings).map(&:name).sort, cards.flat_map(&:sections).map(&:name).sort
+  end
+
+  test "where each is used" do
+    used = installed(sources: { "shelf" => use(3, 1) }, domains: { "garden" => use(2), "general" => use(1) }).groups
+
+    assert_equal "attached 3 times in 1 collection", used["Sources"].first.use
+    assert_equal [ "picked by 1 collection", "picked by 2 collections" ], used["Domains"].map(&:use)
+    assert_equal [ "in every collection" ], used["Extensions"].map(&:use)
+    assert_equal [ "in the theme switch" ], used["Themes"].map(&:use).uniq
+    unused = installed.groups
+    assert_equal [ "not attached yet", "not picked yet" ], [ unused["Sources"].first.use, unused["Domains"].first.use ]
+  end
+
+  test "what a plugin is gone for is named with those that use it" do
+    used = installed(sources: { "waves" => use(2, 1, %w[Buoys Tides]) }, domains: { "sea" => use(1, 1, %w[Coast]), "general" => use(1) })
+
+    assert_equal [ [ :source, "waves", %w[Buoys Tides] ], [ :domain, "sea", %w[Coast] ] ], used.missing.map { it.to_h.values }
+  end
+
+  test "with only the core there is no source and no extension" do
+    core = Htmseek::Registry.new.tap { Htmseek::Core.register(it) }
+    groups = installed(of: core).groups
+
+    assert_empty groups["Sources"] + groups["Extensions"]
+    assert_equal [ "General" ], groups["Domains"].map(&:title)
+    assert_equal [ "HTMseek" ], groups["Also installed"].map(&:title)
+    assert_equal [ "core" ], groups["Also installed"].first.sections.map(&:name)
+  end
+
+  test "an enricher that a plugin brings alone is also installed" do
+    alone = Htmseek::Registry.new
+    alone.register("htmseek-watering", title: "Watering") { it.enricher Htmseek::Shelf::Watering }
+    card = cards(of: alone).sole
+
+    assert_equal [ "Watering", "plugin" ], [ card.title, card.role ]
+    assert_match Htmseek::Shelf::Watering.about.title, card.facts["Enrichers"]
+  end
+
+  test "the two counts are one query each, with the names" do
+    garden = make_collection("Beds", domain: "garden")
+    other  = make_collection("Sleep")
+    [ garden, other ].each { |collection| Source.create(collection_id: collection.id, kind: "shelf", name: "Shelf of #{collection.name}", where: "main", every_hours: 24) }
+    usage = Installed::Usage.new
+
+    assert_equal [ 2, 2, [ "Shelf of Beds", "Shelf of Sleep" ] ], usage.sources.fetch("shelf").to_h.values
+    assert_equal [ 1, [ "Beds" ] ], usage.domains.fetch("garden").to_h.values_at(:times, :names)
+  end
+end

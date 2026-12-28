@@ -1,0 +1,41 @@
+# What is installed, as the Plugins page shows it: a card for each thing that a
+# plugin brings, under one of four headings, and where each is used.
+class Installed
+  # One thing that a plugin brings
+  #
+  # role     - "source", "domain", "theme", "extension" or "plugin"
+  # use      - where it is used, a few words
+  # facts    - Hash{String => String}: what it brings => the names of it
+  # sections - Array of Htmseek::Section: the settings that are its own
+  Card = Data.define(:title, :gem, :role, :use, :facts, :sections)
+
+  # What is in use and not installed
+  #
+  # what  - :source (a kind of source) or :domain
+  # name  - as it was registered
+  # users - Array of the names of the sources, or of the collections
+  Missing = Data.define(:what, :name, :users)
+
+  HEADINGS = { "Sources" => :sources, "Domains" => :domains, "Themes" => :themes, "Extensions" => :extensions, "Also installed" => :others }.freeze
+
+  # @param registry [Htmseek::Registry]
+  # @param usage [Installed::Usage]
+  def initialize(registry:, usage: Usage.new)
+    @registry = registry
+    @usage    = usage
+  end
+
+  # @return [Hash{String => Array<Card>}] heading => its cards; "Also installed" only when there is any
+  def groups
+    sorted = HEADINGS.transform_values { |kind| bundles.flat_map(&kind) }
+    sorted.reject { |heading, cards| heading == "Also installed" && cards.empty? }
+  end
+
+  # @return [Array<Missing>] the sources and collections whose plugin is gone
+  def missing = lacking(:source, @usage.sources) { @registry.source(it) } + lacking(:domain, @usage.domains) { @registry.domain(it) }
+
+  private
+    def bundles = @bundles ||= @registry.plugins.map { Bundle.new(it, @usage) }
+
+    def lacking(what, used) = used.reject { |name, _| yield name }.map { |name, use| Missing.new(what:, name:, users: use.names) }
+end

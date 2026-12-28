@@ -1,9 +1,11 @@
 require "test_helper"
 require "support/shelves"
+require "support/queries"
 
 class SourcesControllerTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
   include Shelves
+  include Queries
 
   URL = "https://pubmed.ncbi.nlm.nih.gov/rss/search/abc/?limit=100"
 
@@ -198,6 +200,59 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
     assert_select "td.bad:not(.num)", 1
     assert_select "td", { text: "why", count: 1 }
     assert_select "h2", "2 documents failed"
+  end
+
+  test "of very many documents the newest 500 are drawn, and all are counted" do
+    @source = make_source
+    documents = 600.times.map { { collection_id: @collection.id, kind: "pubmed", key: it.to_s, title: "Article #{it}", created_at: Time.current, updated_at: Time.current } }
+    ids = HTM.db[:htmseek_documents].returning(:id).multi_insert(documents, return: :primary_key)
+    HTM.db[:htmseek_listings].multi_insert(ids.map { { source_id: @source.id, document_id: it, last_seen_at: Time.current } })
+    get collection_source_path(@collection, @source)
+    assert_select ".strip .band", 500
+    assert_select "h2", "The newest 500 of 600 documents"
+    assert_select ".legend li", text: "in HTMseek: 600"
+  end
+
+  test "the list of the sources asks as much for five as for one" do
+    add = ->(where) { attach_shelf(where:).tap { it.add_reading({}).fail_with("no") } }
+    add.call("main")
+    one = queries { get collection_sources_path(@collection) }.size
+    %w[attic cellar shed hall].each(&add)
+    assert_equal one, queries { get collection_sources_path(@collection) }.size
+  end
+
+  test "what a person and what a source forgot is shown, the last three" do
+    @source = attach_shelf
+    get collection_sources_path(@collection)
+    assert_select "#forgotten p", "Nothing was forgotten."
+    put(a: "One.", b: "Two.", c: "Three.", d: "Four.")
+    read
+    store = Htmseek::Memory::Store.new(@collection)
+    store.forget(book("a"), by: "ann@example.org")
+    store.forget(book("b"), by: @source.signature)
+    %w[c d].each { store.forget(book(it), by: "ann@example.org") }
+    HTM.db[:htmseek_documents].where(id: book("a").id).update(forgotten_at: 1.day.ago)
+    get collection_sources_path(@collection)
+    assert_select "#forgotten p", /4 documents taken out of the memory.*The last 3/m
+    assert_select "#forgotten li", 3
+    assert_select "#forgotten li", /B.*by Shelf main/m
+    assert_select "#forgotten li", { text: /ann@example.org/, count: 2 }
+  end
+
+  test "beside what goes on one gets to the jobs of the collection" do
+    get collection_sources_path(@collection)
+    assert_select "a[href=?]", "/jobs?collection=sleep", "See the jobs"
+  end
+
+  test "who is no administrator does not ask an enricher about everything again" do
+    @collection = make_collection("Beds", domain: "garden")
+    attach_shelf
+    sign_in_as_somebody
+    get collection_sources_path(@collection)
+    assert_select "#enricher-watering"
+    assert_select "#enrichers button", 0
+    assert_no_enqueued_jobs(only: FindEnrichingJob) { patch collection_enricher_path(@collection, "watering") }
+    assert_response :forbidden
   end
 
   # @return [Array<Array(Symbol, String)>] what only an administrator may do with the source

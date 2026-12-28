@@ -1,0 +1,4 @@
+/* What is said of the open collection, beside the switch: its domain and who sees it. */
+.of-collection { display: flex; flex: none; gap: var(--s2); }
+.of-collection span { font-size: 11px; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line-strong); color: var(--ink-2); white-space: nowrap; }
+@media (max-width: 700px) { .of-collection { display: none; } }

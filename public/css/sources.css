@@ -44,3 +44,13 @@ code { font: 12px var(--mono); font-stretch: 80%; color: var(--ink); }
 .kinds { margin-bottom: var(--s4); } .kinds [aria-current] { border-color: var(--link); }
 .collection h2 { margin-bottom: var(--s2); }
 .choices label { display: flex; gap: var(--s2); align-items: baseline; font-weight: 400; }
+.scroll { overflow-x: auto; }
+.to-jobs { text-align: right; }
+.forgotten li { padding: 6px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; } .forgotten li:last-child { border: 0; }
+/* the collections: the table, and beside it the form that makes one */
+.beside { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); gap: var(--s4); align-items: start; }
+.beside aside h2 { margin-bottom: var(--s3); }
+.here-mark { font-size: 11px; padding: 1px 7px; border-radius: 99px; background: var(--raised); color: var(--good); white-space: nowrap; }
+.choices { border: 0; margin: 0; padding: 0; } .choices legend { padding: 0; margin-bottom: 4px; font-weight: 560; }
+.narrow-only { display: none; }
+@media (max-width: 960px) { .beside { grid-template-columns: minmax(0, 1fr); } .wide-only { display: none; } .narrow-only { display: inline-flex; } }

@@ -1,6 +1,10 @@
 # The enrichers that run in a collection
 class EnrichersController < ApplicationController
   include CollectionScoped
+  include ForAdministrators
+
+  # it is work for every document of the collection
+  before_action :require_administrator
 
   # Asks one about every document again
   def update
