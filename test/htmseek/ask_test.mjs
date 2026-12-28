@@ -41,6 +41,7 @@ test('a page says what it was asked of, with a link to it', () => {
   assert.equal(words(link), 'Asked of the 57 garden notes that match “shade”, Room: hall.');
   assert.equal(link[1].href, '#/search/results?q=shade&f=facet.room.hall');
   assert.equal(words(askedOf({ query: SHADE, total: 1200, exact: true, read: 1000, sort: 'newest' }, state)), 'Asked of the 1,000 newest of the 1,200 garden notes that match “shade”, Room: hall.');
+  assert.equal(words(askedOf({ query: SHADE, total: 1200, exact: true, read: 1000, sort: null }, state)), 'Asked of the 1,000 first of the 1,200 garden notes that match “shade”, Room: hall.');
   assert.equal(words(askedOf({ query: SHADE, total: 1000, exact: false, read: 1000, sort: 'best' }, state)), 'Asked of the 1,000 best matches of at least 1,000 garden notes that match “shade”, Room: hall.');
   assert.equal(words(askedOf({ query: '', total: 471 }, state)), 'Asked of the whole collection, 471 garden notes.');
   assert.equal(words(askedOf({}, state)), 'Asked of the whole collection.'); // from before there was a query
@@ -55,9 +56,14 @@ test('some of its documents are a narrower search of the same', () => {
   assert.equal(only({}, Array.from({ length: 101 }, (_, each) => each + 1)), null);
 });
 
+test('they are seen in the graph of the search', () => {
+  assert.equal(href({ query: only({ query: SHADE }, [12, 7]), tab: 'graph', run: null }), '#/search/graph?q=shade&f=facet.room.hall&f=only..7-12');
+});
+
 test('before a question it is said what will be read', () => {
   assert.equal(reads(read(''), { total: 471, listed: 471 }), 'The crew reads the whole collection, 471 garden notes.');
   assert.equal(reads(read(SHADE), { total: 1200, exact: true, listed: 1000, sort: 'newest' }), 'The crew reads only the 1,000 newest of the 1,200 garden notes that match “shade”, Room: hall.');
+  assert.equal(reads(read(SHADE), { total: 1200, exact: true, listed: 1000, sort: null }), 'The crew reads only the 1,000 first of the 1,200 garden notes that match “shade”, Room: hall.');
   assert.match(reads(read(SHADE), { total: 0, listed: 0 }), /nothing to ask/);
   assert.equal(reads(read(SHADE), null), '');
 });
