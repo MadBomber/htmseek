@@ -64,6 +64,14 @@ class ChartsTest < ActiveSupport::TestCase
     assert_equal [ 2, true ], Charts::Bars.new(counts, rows: 2).to_a.find { it[:of] == "facet.keywords" }.then { [ it[:values].size, it[:more] ] }
   end
 
+  test "the bars stand from the most to the fewest, those of one count as they came" do
+    value  = Data.define(:text, :count, :filter, :on)
+    values = [ [ "a", 1 ], [ "b", 5 ], [ "c", 1 ], [ "d", 0 ] ].map { |text, count| value.new(text:, count:, filter: text, on: false) }
+    group  = Data.define(:of, :label, :about, :more, :values).new("term.beds", "Beds", {}, false, values)
+
+    assert_equal %w[b a c], Charts::Bars.new(nil).chart(group)[:values].map { it[:text] }
+  end
+
   test "a chosen value is there however rare it is, and one that nothing has is not" do
     chosen = Charts::Bars.new(result("f=facet.keywords.lawn").counts, rows: 0).to_a.find { it[:of] == "facet.keywords" }
 

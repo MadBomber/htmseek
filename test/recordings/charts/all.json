@@ -59,21 +59,21 @@
         "under": null,
         "more": true,
         "values": [
-          {"text":"anatomy","count":15,"filter":"term..anatomy","on":false},
-          {"text":"phenomena and processes","count":27,"filter":"term..phenomena-and-processes","on":false},
           {
             "text": "analytical diagnostic and therapeutic techniques and equipment",
             "count": 40,
             "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment",
             "on": false
           },
-          {"text":"geographicals","count":4,"filter":"term..geographicals","on":false},
-          {"text":"anthropology education sociology and social phenomena","count":10,"filter":"term..anthropology-education-sociology-and-social-phenomena","on":false},
-          {"text":"chemicals and drugs","count":17,"filter":"term..chemicals-and-drugs","on":false},
+          {"text":"diseases","count":39,"filter":"term..diseases","on":false},
+          {"text":"phenomena and processes","count":27,"filter":"term..phenomena-and-processes","on":false},
           {"text":"named groups","count":25,"filter":"term..named-groups","on":false},
+          {"text":"chemicals and drugs","count":17,"filter":"term..chemicals-and-drugs","on":false},
+          {"text":"anatomy","count":15,"filter":"term..anatomy","on":false},
+          {"text":"anthropology education sociology and social phenomena","count":10,"filter":"term..anthropology-education-sociology-and-social-phenomena","on":false},
           {"text":"psychiatry and psychology","count":10,"filter":"term..psychiatry-and-psychology","on":false},
           {"text":"health care","count":9,"filter":"term..health-care","on":false},
-          {"text":"diseases","count":39,"filter":"term..diseases","on":false},
+          {"text":"geographicals","count":4,"filter":"term..geographicals","on":false},
           {"text":"disciplines and occupations","count":3,"filter":"term..disciplines-and-occupations","on":false},
           {"text":"information science","count":1,"filter":"term..information-science","on":false}
         ]

@@ -39,18 +39,18 @@
         "under": null,
         "more": false,
         "values": [
-          {"text":"anatomy","count":3,"filter":"term..anatomy","on":false},
-          {"text":"phenomena and processes","count":4,"filter":"term..phenomena-and-processes","on":false},
           {
             "text": "analytical diagnostic and therapeutic techniques and equipment",
             "count": 11,
             "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment",
             "on": false
           },
-          {"text":"chemicals and drugs","count":7,"filter":"term..chemicals-and-drugs","on":false},
           {"text":"named groups","count":10,"filter":"term..named-groups","on":false},
-          {"text":"health care","count":3,"filter":"term..health-care","on":false},
-          {"text":"diseases","count":10,"filter":"term..diseases","on":false}
+          {"text":"diseases","count":10,"filter":"term..diseases","on":false},
+          {"text":"chemicals and drugs","count":7,"filter":"term..chemicals-and-drugs","on":false},
+          {"text":"phenomena and processes","count":4,"filter":"term..phenomena-and-processes","on":false},
+          {"text":"anatomy","count":3,"filter":"term..anatomy","on":false},
+          {"text":"health care","count":3,"filter":"term..health-care","on":false}
         ]
       }
     ],
