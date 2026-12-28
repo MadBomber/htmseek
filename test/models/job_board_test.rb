@@ -174,6 +174,7 @@ class JobBoardTest < ActiveSupport::TestCase
   test "however many rows a list has, it asks the same number of queries" do
     asked = [ 1, 20 ].map do |count|
       count.times { |at| in_queue(step("GenerateTagsJob", node_id: remember_document("#{count}-#{at}").node_id)) }
+      list("waiting").rows # the first time, the columns of the tables are asked for as well
       statements_of { list("waiting").rows }.size
     end
     assert_equal asked.first, asked.last
