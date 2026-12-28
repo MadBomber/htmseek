@@ -53,7 +53,32 @@ class ContractsAndHtmTest < Minitest::Test
     refused { Collection.first }
   end
 
-  def test_another_connection = refused { Sequel.connect(HTM.db.opts[:uri] || HTM.db.opts) }
+  def test_another_connection
+    refused { Sequel.connect(HTM.db.opts[:uri] || HTM.db.opts) }
+    refused { Sequel::Database.connect(adapter: "sqlite") }
+  end
+
+  def test_the_drivers_themselves
+    where = HTM.db.synchronize { { host: it.host, port: it.port, dbname: it.db, user: it.user } }
+
+    refused { PG.connect(where) }
+    %i[new open connect connect_start].each { |way| refused { PG::Connection.public_send(way, where) } }
+    refused { SQLite3::Database.new(":memory:") }
+    refused { SQLite3::Database.open(":memory:") }
+  end
+
+  def test_a_pool_and_a_connection_that_somebody_has_already
+    pool = User.connection_pool
+    one  = pool.lease_connection
+
+    refused { pool.with_connection { it.select_value("SELECT 1") } }
+    refused { pool.lease_connection }
+    refused { pool.checkout }
+    refused { one.select_value("SELECT 1") }
+    refused { one.execute("SELECT 1") }
+    refused { one.raw_connection }
+    assert_equal 1, one.select_value("SELECT 1"), "and afterwards it answers again"
+  end
 
   def test_hiding_the_refusal_does_not_help
     refused do

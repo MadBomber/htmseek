@@ -59,11 +59,33 @@ module Htmseek
       Htmseek::Settings.store = kept
     end
 
-    # @return [Array<Array(Object, Symbol)>] every way to a database, of what is loaded
-    def memory
-      ways  = defined?(::HTM) ? [ [ ::HTM, :new ], [ ::HTM, :db ] ] : []
-      ways += [ [ ::Sequel, :connect ], *::Sequel::DATABASES.map { [ it, :synchronize ] } ] if defined?(::Sequel)
-      ways += [ [ ::ActiveRecord::Base.connection_handler, :retrieve_connection_pool ] ] if defined?(::ActiveRecord::Base)
+    # @return [Array<Array(Object, Symbol)>] every way to a database, of what is loaded: new
+    #   connections, and those that somebody has already
+    def memory = htm_ways + sequel_ways + record_ways + driver_ways
+
+    def htm_ways = defined?(::HTM) ? [ [ ::HTM, :new ], [ ::HTM, :db ] ] : []
+
+    def sequel_ways
+      return [] unless defined?(::Sequel)
+
+      [ [ ::Sequel, :connect ], [ ::Sequel::Database, :connect ], *::Sequel::DATABASES.map { [ it, :synchronize ] } ]
+    end
+
+    # A pool or a connection may have been taken before. Whatever a connection is
+    # asked for goes through its with_raw_connection, which is private.
+    def record_ways
+      return [] unless defined?(::ActiveRecord::Base)
+
+      handler = ::ActiveRecord::Base.connection_handler
+      pools   = handler.connection_pool_list(:all)
+      [ [ handler, :retrieve_connection_pool ], *pools.product(%i[checkout lease_connection with_connection]), *pools.flat_map(&:connections).map { [ it, :with_raw_connection ] } ]
+    end
+
+    # The drivers themselves, by every name that opens a connection
+    def driver_ways
+      ways = []
+      ways += [ [ ::PG, :connect ], *%i[new open connect async_connect sync_connect connect_start setdb setdblogin].map { [ ::PG::Connection, it ] } ] if defined?(::PG::Connection)
+      ways += [ [ ::SQLite3::Database, :new ], [ ::SQLite3::Database, :open ] ] if defined?(::SQLite3::Database)
       ways
     end
 
