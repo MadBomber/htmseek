@@ -76,6 +76,9 @@ detectors:
       - "Htmseek::Crew::Model#robot"
       # A tool's arguments are its JSON schema, booleans included
       - "Htmseek::Crew::Tools::Plan#execute"
+      # ── step 6.2, batch A: reading ──
+      # The interface for plugins: raise Skip.new("it is empty now", keep: false)
+      - "Htmseek::Skip#initialize"
 
   ControlParameter:
     exclude:
@@ -92,12 +95,6 @@ detectors:
       - "Htmseek::Query#filters_of"
       # Some of them cannot be sorted by date
       - "Htmseek::ResultSet::Order#of"
-
-  BooleanParameter:
-    exclude:
-      # ── step 6.2, batch A: reading ──
-      # The interface for plugins: raise Skip.new("it is empty now", keep: false)
-      - "Htmseek::Skip#initialize"
 
   UnusedParameters:
     exclude:
