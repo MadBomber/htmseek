@@ -215,14 +215,14 @@ class ResultSetTest < ActiveSupport::TestCase
     Htmseek::Settings.set("core", "column_values", 3, by: "me@example.org")
     collection = make_collection("Ties", domain: "garden")
     source = attach_shelf(collection:, where: "ties")
-    Htmseek::Shelf.items("ties")["one"] = { title: "One", text: "A bed.", keywords: %w[apple berry cherry date Zinnia] }
+    Htmseek::Shelf.items("ties")["one"] = { title: "One", text: "A bed.", keywords: %w[apple berry Cherry date Elder] }
     read(source)
     collection.refresh
     counts = result("", collection).counts
     keywords = ->(group) { group.values.map(&:text) }
 
-    assert_equal %w[Zinnia apple berry cherry date], keywords.(counts.all_of("facet.keywords"))
-    assert_equal %w[Zinnia apple berry], keywords.(counts.facets.find { it.of == "facet.keywords" })
+    assert_equal %w[Cherry Elder apple berry date], keywords.(counts.all_of("facet.keywords"))
+    assert_equal %w[Cherry Elder apple], keywords.(counts.facets.find { it.of == "facet.keywords" })
   end
 
   test "the page of results, with what the words found" do

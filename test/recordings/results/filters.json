@@ -401,9 +401,9 @@
             },
             {"text":"chromosomal disorders","count":3,"filter":"term..diseases:chromosomal-disorders","on":false,"below":true},
             {"text":"Neoplasms","count":2,"filter":"term..diseases:neoplasms","on":false,"below":true},
-            {"text":"genetic diseases","count":1,"filter":"term..diseases:genetic-diseases","on":false,"below":true},
             {"text":"Musculoskeletal Diseases","count":1,"filter":"term..diseases:musculoskeletal-diseases","on":false,"below":true},
-            {"text":"Nutritional and Metabolic Diseases","count":1,"filter":"term..diseases:nutritional-and-metabolic-diseases","on":false,"below":true}
+            {"text":"Nutritional and Metabolic Diseases","count":1,"filter":"term..diseases:nutritional-and-metabolic-diseases","on":false,"below":true},
+            {"text":"Pathological Conditions, Signs and Symptoms","count":1,"filter":"term..diseases:pathological-conditions-signs-and-symptoms","on":false,"below":true}
           ]
         }
       ],
