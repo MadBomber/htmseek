@@ -14,6 +14,7 @@ class CaretakersInBatchesTest < Minitest::Test
     attr_reader :asked
 
     def initialize = @asked = []
+    def slug = "consolidator"
 
     def pending(limit)
       HTM.db[Sequel[:nodes].as(:n)].where(unreviewed_sql).order(:id).limit(limit).select_map(:id).tap { @asked << it }.map { { node_id: it } }
@@ -21,7 +22,7 @@ class CaretakersInBatchesTest < Minitest::Test
 
     private
 
-    def unreviewed_sql(table = "n") = Sequel.lit("#{table}.metadata->'robot_review'->>? IS NULL", "team")
+    def unreviewed_sql(table = "n") = Sequel.lit("#{table}.metadata->'robot_review'->>? IS NULL", slug)
   end
 
   def team = @team ||= InBatches.on("consolidator", Team.new)
@@ -29,7 +30,7 @@ class CaretakersInBatchesTest < Minitest::Test
   # Memories of a namespace of their own, the newest first
   def memories(count)
     in_memory do
-      ids = Array.new(count) { insert_node("m#{it}", updated_at: Time.now + it, embedding: "{1:0.5,#{it + 2}:0.5}/2000") }
+      ids = Array.new(count) { insert_node("m#{it}", updated_at: Time.now - 100 + it, embedding: "{1:0.5,#{it + 2}:0.5}/2000") }
       HTM.with_namespace(@namespace) { yield ids.reverse }
     end
   end
@@ -64,6 +65,70 @@ class CaretakersInBatchesTest < Minitest::Test
       with(:BATCH, 2) { with(:MOST, 3) { assert_equal ids.first(3).sort, team.pending(50).map { it[:node_id] }.sort } }
 
       assert_equal({ looked_at: 3, of: 5 }, team.looked.told)
+    end
+  end
+
+  # @param open [Array<Integer>] of what is found
+  # @return [Array<Integer>] what one look compared, in the order it did
+  def look(open = [])
+    team.asked.clear
+    team.pending(50)
+    team.remember(open.to_set)
+    team.asked.flatten
+  end
+
+  def test_the_next_look_goes_on_where_this_one_stopped_and_starts_over_at_the_end
+    memories(5) do |ids|
+      with(:BATCH, 1) do
+        with(:MOST, 2) { assert_equal [ ids[0, 2], ids[2, 2], ids[4, 1], ids[0, 2] ], Array.new(4) { look } }
+      end
+    end
+  end
+
+  # A case is there again at the next look, but does not keep the others from being compared
+  def test_what_waits_for_somebody_comes_after_what_nobody_has_compared
+    memories(5) do |ids|
+      with(:BATCH, 1) do
+        with(:MOST, 3) do
+          assert_equal ids.first(3), look(ids.first(2))
+          assert_equal [ *ids.last(2), ids.first ], look(ids.first(1))
+          assert_equal ids.first(3), look, "it starts over"
+        end
+      end
+    end
+  end
+
+  def test_a_memory_that_changed_is_compared_again
+    memories(4) do |ids|
+      with(:MOST, 2) do
+        look
+        HTM.db[:nodes].where(id: ids.first).update(updated_at: Time.now + 60)
+
+        assert_equal ids.values_at(0, 2).sort, look.sort
+      end
+    end
+  end
+
+  # HTM's query would else compare with all memories one by one, see #by_index
+  def test_a_batch_is_looked_up_in_the_index_and_only_that
+    memories(1) do
+      setting = -> { HTM.db.fetch("SHOW enable_sort").get(:enable_sort) }
+      during  = nil
+      team.define_singleton_method(:unreviewed_sql) { |table = "n"| (during = setting.call if @batch) && nil || super(table) }
+      team.pending(9)
+
+      assert_equal %w[off on], [ during, setting.call ]
+    end
+  end
+
+  # What a look compared is its own business
+  def test_a_look_writes_nothing_to_the_memories
+    memories(3) do
+      rows   = -> { HTM.db[:nodes].where(namespace: @namespace).select_order_map(%i[id updated_at metadata]) }
+      before = rows.call
+      with(:MOST, 1) { 2.times { look } }
+
+      assert_equal before, rows.call
     end
   end
 

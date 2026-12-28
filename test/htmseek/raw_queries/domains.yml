@@ -10,3 +10,4 @@ lib/htmseek/caretakers_bounds.rb node_links: of memories of a case, which the qu
 lib/htmseek/caretakers/undo.rb nodes: of a decision that was applied, whose memories the team checked
 lib/htmseek/caretakers/sides.rb node_tags: of tags that were read within the namespace
 lib/htmseek/knowledge/readings.rb node_entities: of propositions of the dataset
+lib/htmseek/caretakers/in_batches.rb run: a setting of the planner for one query of the team, which names its namespace

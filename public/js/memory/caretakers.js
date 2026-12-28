@@ -65,7 +65,7 @@ export function caretakers(root, ctx, { told }) {
 
   function about(team) {
     const rest = team.ticked ? ` ${team.slug === 'consolidator' ? plural(team.ticked, 'other pair needs', 'other pairs need') : plural(team.ticked, 'other memory needs', 'other memories need')} nothing.` : '';
-    return h('div.about', h('p', h('b.cases-left', team.waiting ? `${plural(team.waiting, 'case')}. ` : ''), team.acts, team.waiting ? rest : '', team.of ? ` It looked at the ${count(team.looked_at)} newest of ${plural(team.of, 'memory', 'memories')} so far; what is decided makes room for the rest.` : ''),
+    return h('div.about', h('p', h('b.cases-left', team.waiting ? `${plural(team.waiting, 'case')}. ` : ''), team.acts, team.waiting ? rest : '', team.of ? ` This look compared ${count(team.looked_at)} of ${plural(team.of, 'memory', 'memories')} that were waiting, the newest first. Look again goes on with the rest.` : ''),
       h('button.btn.bare', { type: 'button', onclick: again }, 'Look again'));
   }
   async function again() {
