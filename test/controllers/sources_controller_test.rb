@@ -75,6 +75,19 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
     assert_empty @collection.sources_dataset.all
   end
 
+  test "before a source is removed one reads what becomes of its documents" do
+    own, other = [ { kind: "shelf", where: "main" }, { kind: "pubmed", where: URL } ].map { Source.create(collection_id: @collection.id, name: it[:kind], every_hours: 24, **it) }
+    Document.receive(own, "ferns", Htmseek::Document.new(title: "Ferns", text: "Shade."))
+    get edit_collection_source_path(@collection, own)
+    assert_select ".remove p", /Its 1 document will be removed with it, from the memory too/
+    delete collection_source_path(@collection, own)
+    assert_equal "shelf was removed, and its 1 document with it.", flash[:notice]
+    get edit_collection_source_path(@collection, other)
+    assert_select ".remove p", /Its documents stay in the collection/
+    delete collection_source_path(@collection, other)
+    assert_equal "pubmed was removed. Its documents stay in the collection.", flash[:notice]
+  end
+
   test "a source of another collection is not there" do
     other = make_source(collection: make_collection)
     [ [ :get, collection_source_path(@collection, other) ], [ :post, collection_source_pause_path(@collection, other) ], [ :delete, collection_source_path(@collection, other) ] ].each do |verb, path|

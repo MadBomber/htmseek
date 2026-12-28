@@ -19,7 +19,10 @@ class Reading::Arrivals
   # @return [self]
   # @raise [Htmseek::Unavailable] then nothing can be read now
   def fetch(reader)
-    @entries.each { |entry| attempt(entry.key) { @given[entry.key] = entry.document || reader.fetch(entry) } }
+    @entries.each do |entry|
+      key = entry.key
+      attempt(key) { @given[key] = entry.document || reader.fetch(entry) }
+    end
     self
   end
 

@@ -1,6 +1,7 @@
 # How the pages of the sources say things
 module SourcesHelper
   STATES = { "imported" => "in HTMseek", "importing" => "being read", "waiting" => "waiting", "failed" => "failed" }.freeze
+  LEFTOVERS = { changed: "%<count>d of them changed", left_over: "%<count>d left for the next time", failed: "%<count>d could not be read (%<error>s)" }.freeze
 
   # A document as a band, the way the Overview draws one
   def band(document)
@@ -52,13 +53,6 @@ module SourcesHelper
   def reading_counts(reading)
     found, added, present = %i[found added present].map { reading.public_send(it) }
     new = added.zero? ? "nothing new" : "#{added} new"
-    [ "#{pluralize(found, "document")}: #{new}", "#{present} already here", *reading_leftovers(reading) ].join(", ")
-  end
-
-  # @return [Array<String>] what is only worth a word when there is any
-  def reading_leftovers(reading)
-    changed, left_over, failed = %i[changed left_over failed].map { reading.public_send(it) }
-    [ *("#{changed} of them changed" if changed.positive?), *("#{left_over} left for the next time" if left_over.positive?),
-      *("#{failed} could not be read (#{reading.error})" if failed.positive?) ]
+    [ "#{pluralize(found, "document")}: #{new}", "#{present} already here", *reading.leftovers.map { |what, count| format(LEFTOVERS[what], count:, error: reading.error) } ].join(", ")
   end
 end

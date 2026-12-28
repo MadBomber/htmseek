@@ -142,7 +142,7 @@ class StoreTest < ActiveSupport::TestCase
 
   test "after a crash, what a forgotten document left in the memory is forgotten" do
     two = make_document(2, source: @source, text: "They dreamt.", state: "importing")
-    without_models { store.send(:remember, two, two.versions.last) }
+    without_models { store.send(:remember, Htmseek::Memory::Draft.new(two, two.versions.last)) }
     two.update(forgotten_at: Time.current, forgotten_by: "ann@example.com")
     Document.release_interrupted
 

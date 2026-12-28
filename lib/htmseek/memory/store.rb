@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "draft"
+require_relative "revival"
 
 module Htmseek
   module Memory
@@ -27,7 +28,7 @@ module Htmseek
       # @return [Array<Integer>] its memories, in order
       def store(document, version)
         @collection.within do
-          remember(document, version)
+          remember(Draft.new(document, version))
           switch(document, version)
           nodes_of(::Version.where(id: version.id))
         end
@@ -83,10 +84,7 @@ module Htmseek
 
       private
 
-      def remember(document, version)
-        draft = Draft.new(document, version)
-        memory(draft.reader) { draft.put_into(it) }
-      end
+      def remember(draft) = memory(draft.reader) { draft.put_into(it) }
 
       # The document is read again: somebody may have forgotten it meanwhile
       def switch(document, version)
@@ -110,32 +108,18 @@ module Htmseek
         end
       end
 
-      # Brings back the memories of versions that were forgotten. HTM has one
-      # memory for a text; when another has the text now, the piece gets that one.
-      # What a caretaker has merged or replaced stays so.
-      #
       # @param versions [Sequel::Dataset]
-      def revive(versions)
-        pieces    = ::Piece.where(version_id: versions.select(:id))
-        gone      = HTM::Models::Node.deleted.where(id: pieces.select(:node_id))
-        forgotten = gone.unretired.select_map(:id)
-        now       = HTM::Models::Node.where(content_hash: gone.select(:content_hash)).as_hash(:content_hash, :id)
-        gone.select_map(%i[id content_hash]).each do |node_id, text|
-          if now.key?(text) then pieces.where(node_id:).update(node_id: now[text])
-          elsif forgotten.include?(node_id) then memory { it.restore(node_id) }
-          end
-        end
-      end
+      def revive(versions) = memory { Revival.new(versions).call(it) }
 
       # Forgets what a document has or had in the memory, and does not need
-      def forget_unused_of(document) = forget_unused(nodes_of(document.versions_dataset), of: document.id)
+      def forget_unused_of(document) = forget_unused(nodes_of(document.versions_dataset), but: document.id)
 
       # Forgets those that are there and that nobody needs
       #
       # @param node_ids [Array<Integer>]
-      # @param of [Integer, nil] the document whose they were
-      def forget_unused(node_ids, of: nil)
-        unused = node_ids - ::Piece.where(node_id: node_ids, version_id: needed(of).select(:id)).select_map(:node_id)
+      # @param but [Integer] see #needed
+      def forget_unused(node_ids, but: 0)
+        unused = node_ids - ::Piece.where(node_id: node_ids, version_id: needed(but).select(:id)).select_map(:node_id)
         there  = HTM::Models::Node.where(id: unused).select_map(:id)
         memory { |htm| there.each { htm.forget(it) } }
       end
@@ -143,11 +127,11 @@ module Htmseek
       # The current versions of all live documents, and every version of those that
       # are being imported now, as one of them will be the current one
       #
-      # @param document_id [Integer, nil] of this one, the current version only
+      # @param but [Integer] of this document, the current version only
       # @return [Sequel::Dataset]
-      def needed(document_id)
+      def needed(but)
         live      = ::Document.live
-        importing = live.importing.exclude(id: document_id || 0)
+        importing = live.importing.exclude(id: but)
         ::Version.where(current: true, document_id: live.select(:id)).or(document_id: importing.select(:id))
       end
 

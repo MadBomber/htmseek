@@ -24,6 +24,9 @@ class Reading < HtmseekRecord
   # @return [Integer] documents it listed that the collection had already
   def present = found - added - left_over - failed
 
+  # @return [Hash{Symbol => Integer}] what is only worth a word when there is any
+  def leftovers = values.slice(:changed, :left_over, :failed).select { |_, count| count.to_i.positive? }
+
   # Takes note of what the source lists. A document that is known already, from
   # this source or another, is not imported again; of the rest, as many as the
   # source allows begin to wait. That others have changed is only counted, until
