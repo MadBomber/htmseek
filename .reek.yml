@@ -8,6 +8,9 @@ detectors:
   # Keyword arguments name themselves
   LongParameterList:
     max_params: 5
+    exclude:
+      # Slice A. A public keyword API: what to count, and who signs the chart
+      - "Atlas::Crew::Chart#self.build"
 
   # Short methods, but not five-statement methods.
   TooManyStatements:
@@ -43,3 +46,40 @@ detectors:
   # A stateless private helper stays beside the code that uses it.
   UtilityFunction:
     public_methods_only: true
+    exclude:
+      # Slice A. RubyLLM calls a tool's execute on an instance
+      - "Atlas::Crew::Tools::Verdict#execute"
+
+  # ── slice B: observatory, knowledge, overview, dataset ──
+  Attribute:
+    exclude:
+      # Slice A. The crew's model, pages and kept answers: the seam where tests put their own
+      - "Atlas::Crew"
+      # Slice B.
+      # The one setting of Dataset, made by config/initializers/atlas.rb
+      - "Atlas::Dataset::Keeping#revision"
+
+  UncommunicativeParameterName:
+    exclude:
+      # n: is what the request /api/knowledge/matrix calls it too
+      - "Atlas::Knowledge::Graph#matrix"
+
+  # ── slice A: the crew (see also Attribute, LongParameterList and UtilityFunction) ──
+  BooleanParameter:
+    exclude:
+      # The page's Keep button is one switch: keep: true or false comes with the request
+      - "Atlas::Crew#keep"
+      # A setting of the robot that is made, as HTM's API flags with a documented default
+      - "Atlas::Crew::Model#robot"
+      # A tool's arguments are its JSON schema, booleans included
+      - "Atlas::Crew::Tools::Plan#execute"
+
+  ControlParameter:
+    exclude:
+      # As for BooleanParameter: the switch of the request
+      - "Atlas::Crew#keep"
+
+  UnusedParameters:
+    exclude:
+      # claim: is in the tool's schema for the trace and the log, which record the arguments
+      - "Atlas::Crew::Tools::Verdict#execute"

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "shortest_paths"
+
 module Atlas
   module Knowledge
     # What makes the graph interesting, read from an undirected adjacency of
@@ -12,9 +14,25 @@ module Atlas
     # used, so caller should pass the edges it wants counted (typed + strong
     # untyped) already filtered.
     module Analysis
-      Gap = Data.define(:a, :c, :shared) # a, c: entity ids; shared: common neighbour ids
+      # Two entities that never meet. a, c: entity ids; shared: common neighbour ids
+      Gap = Data.define(:a, :c, :shared) do
+        def size = shared.size
+      end
 
       module_function
+
+      # @param nodes [Array<Object>] each has a place, also without an edge
+      # @param edges [Array<Array(Object, Object)>]
+      # @return [Hash{Object => Array}] distinct neighbours of each node
+      def adjacency(nodes, edges)
+        found = Hash.new { |hash, key| hash[key] = [] }
+        nodes.each { found[it] }
+        edges.each do |one, other|
+          found[one] << other
+          found[other] << one
+        end
+        found.transform_values(&:uniq)
+      end
 
       # Communities by label propagation (Raghavan 2007), made repeatable by
       # visiting nodes in id order and breaking ties by smallest label.
@@ -23,30 +41,29 @@ module Atlas
       # @param rounds [Integer] passes before giving up on a stable labelling
       # @return [Hash{Object => Integer}] node => community label (a member id)
       def communities(adjacency, rounds: 20)
-        label = adjacency.keys.to_h { [it, it] }
-        order = adjacency.keys.sort
-        rounds.times do
-          changed = false
-          order.each do |node|
-            best = dominant_label(adjacency[node], label, label[node])
-            next if best == label[node]
-
-            label[node] = best
-            changed = true
-          end
-          break unless changed
-        end
+        label   = adjacency.keys.to_h { [ it, it ] }
+        ordered = adjacency.sort_by(&:first)
+        rounds.times { break unless relabel(ordered, label) }
         label
+      end
+
+      # One pass of label propagation, changing +label+ as it goes
+      #
+      # @param ordered [Array<Array(Object, Enumerable)>] each node and its neighbours
+      # @return [Boolean] whether a node got another label
+      def relabel(ordered, label)
+        before = label.dup
+        ordered.each { |node, neighbours| label[node] = dominant_label(neighbours, label, label[node]) }
+        label != before
       end
 
       # @return [Object] the label most of +neighbours+ carry; +current+ on a tie or when alone
       def dominant_label(neighbours, label, current)
-        tally = Hash.new(0)
-        neighbours.each { tally[label[it]] += 1 }
+        tally = neighbours.map { label[it] }.tally
         return current if tally.empty?
 
         top = tally.values.max
-        tally.select { |_lab, n| n == top }.keys.min
+        tally.select { |_label, count| count == top }.keys.min
       end
 
       # Betweenness centrality (Brandes 2001) on the unweighted graph: how often
@@ -56,38 +73,14 @@ module Atlas
       # @return [Hash{Object => Float}] node => score (undirected, so halved)
       def betweenness(adjacency)
         nodes = adjacency.keys
-        score = nodes.to_h { [it, 0.0] }
+        score = nodes.to_h { [ it, 0.0 ] }
         nodes.each { |source| accumulate(source, adjacency, score) }
         score.transform_values { it / 2.0 }
       end
 
       # One Brandes single-source pass, adding its dependencies into +score+.
       def accumulate(source, adjacency, score)
-        stack, paths, dist = [], Hash.new(0), {}
-        preds = Hash.new { |hash, key| hash[key] = [] }
-        paths[source] = 1
-        dist[source] = 0
-        queue = [source]
-        until queue.empty?
-          node = queue.shift
-          stack << node
-          adjacency[node].each do |nbr|
-            unless dist.key?(nbr)
-              dist[nbr] = dist[node] + 1
-              queue << nbr
-            end
-            if dist[nbr] == dist[node] + 1
-              paths[nbr] += paths[node]
-              preds[nbr] << node
-            end
-          end
-        end
-        delta = Hash.new(0.0)
-        until stack.empty?
-          node = stack.pop
-          preds[node].each { delta[it] += (paths[it].to_f / paths[node]) * (1 + delta[node]) }
-          score[node] += delta[node] if node != source
-        end
+        ShortestPaths.new(source, adjacency).dependencies.each { |node, share| score[node] += share unless node == source }
       end
 
       # Swanson's ABC gaps: entities A and C that never share an article yet
@@ -99,18 +92,16 @@ module Atlas
       # @param limit [Integer] most leads to return
       # @return [Array<Gap>] most shared neighbours first
       def gaps(adjacency, min_shared: 3, limit: 120)
-        neighbour = adjacency.transform_values { |list| list.to_a.to_set }
-        found = []
-        nodes = adjacency.keys.sort
-        nodes.combination(2) do |a, c|
-          next if neighbour[a].include?(c) # already appear together
+        neighbours = adjacency.transform_values(&:to_set)
+        found = adjacency.keys.sort.combination(2).filter_map { |ends| gap(ends, *neighbours.values_at(*ends)) }
+        found.select { |gap| gap.size >= min_shared }.sort_by { -it.size }.first(limit)
+      end
 
-          shared = neighbour[a] & neighbour[c]
-          shared.delete(a)
-          shared.delete(c)
-          found << Gap.new(a:, c:, shared: shared.to_a.sort) if shared.size >= min_shared
-        end
-        found.sort_by { -it.shared.size }.first(limit)
+      # @param ends [Array(Object, Object)] two nodes, and then the neighbours of each
+      # @return [Gap, nil] nil when they already appear together
+      def gap(ends, near_one, near_other)
+        one, other = ends
+        Gap.new(a: one, c: other, shared: ((near_one & near_other) - ends).sort) unless near_one.include?(other)
       end
     end
   end
