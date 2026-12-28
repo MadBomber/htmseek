@@ -8,8 +8,8 @@
     </div>
   </header>
 
-  <% @sources.each do |source| %><% if (reading = source.held_reading) %><%= render "held", source:, reading: %><% end %><% end %>
-  <%= render "attached", sources: @sources, counts: @report.counts_by_source %>
+  <% @sources.each do |source| %><% if (reading = @overview.held_reading(source)) %><%= render "held", source:, reading: %><% end %><% end %>
+  <%= render "attached", sources: @sources, counts: @report.counts_by_source, overview: @overview %>
 
   <div class="desk">
     <div class="sources">
@@ -27,6 +27,8 @@
     </div>
     <aside>
       <%= render "queue", report: @report %>
+      <p class="to-jobs"><%= link_to "See the jobs", jobs_path(collection: collection.slug) %></p>
+      <%= render "forgotten", forgotten: @forgotten %>
       <% if @latest.any? %>
         <section class="panel">
           <h2>Latest documents</h2>

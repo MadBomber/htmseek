@@ -1,0 +1,7 @@
+<article class="panel plug">
+  <header class="inline"><h3><%= card.title %></h3><code><%= card.gem %></code><span class="role"><%= card.role %></span><% if card.use.present? %><span class="quiet use"><%= card.use %></span><% end %></header>
+  <dl>
+    <% card.facts.each do |what, names| %><dt><%= what %></dt><dd><%= names %></dd><% end %>
+    <% if card.sections.any? %><dt>Settings</dt><dd><%= safe_join(card.sections.map { settings_of(it) }, ", ") %></dd><% end %>
+  </dl>
+</article>

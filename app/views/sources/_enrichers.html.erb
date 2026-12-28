@@ -5,7 +5,7 @@
   <% works.each do |work| %>
     <% about, coverage = work.about, work.coverage %>
     <article id="enricher-<%= about.name %>">
-      <header class="inline"><h3><%= about.title %></h3><span class="num"><%= coverage.percent %>%</span><%= button_to "Ask again", collection_enricher_path(collection, about.name), method: :patch, class: "btn bare", form: { data: { turbo_confirm: "Ask about every document again?" } } %></header>
+      <header class="inline"><h3><%= about.title %></h3><span class="num"><%= coverage.percent %>%</span><% if Current.user.admin? %><%= button_to "Ask again", collection_enricher_path(collection, about.name), method: :patch, class: "btn bare", form: { data: { turbo_confirm: "Ask about every document again?" } } %><% end %></header>
       <div class="share" role="img" aria-label="<%= coverage %>">
         <% { "done" => coverage.done, "waiting" => coverage.waiting, "failed" => coverage.failed }.each do |look, count| %><% if count.positive? %><i class="<%= look %>" style="flex-grow: <%= count %>"></i><% end %><% end %>
       </div>
