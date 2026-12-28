@@ -70,4 +70,4 @@ To go on, use **Ask more about this** below the answer. The crew then knows what
 
 ## Limits
 
-The crew takes one question at a time. If it is busy with one of yours, you can watch it or stop it. If it is busy with someone else's, try again in a minute or two; with an account you can stop that too. While an administrator holds the work of the models, the crew takes no new questions and says so. Without an account you have five questions an hour, unless the [settings](../running/settings.md) say otherwise, and you see only your own answers and those that were kept.
+The crew takes one question at a time. If it is busy with one of yours, you can watch it or stop it. If it is busy with someone else's, try again in a minute or two; with an account you can stop that too. While an administrator holds the work of the models, the crew takes no new questions and says so. Without an account you have five questions an hour, unless the [settings](../running/settings.md) say otherwise, and you see only your own answers and those that were kept. Signing out makes the browser forget which questions were asked with it.

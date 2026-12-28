@@ -69,6 +69,16 @@ class AccessTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "who signs out leaves no question behind for whoever sits there next" do
+    sign_in
+    cookies[:asked] = "whatever was asked"
+    delete session_path
+
+    assert_redirected_to new_session_path
+    assert_empty cookies[:asked].to_s
+  end
+
+
   test "requests that make no sense are refused in words" do
     get at("/api/articles/12345678901234567890")
     assert_response 404

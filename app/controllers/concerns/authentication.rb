@@ -50,8 +50,9 @@ module Authentication
       end
     end
 
+    # What was asked goes too: the next one at this browser is somebody else
     def terminate_session
       Current.session.destroy
-      cookies.delete(:session_id)
+      %i[session_id asked].each { cookies.delete(it) }
     end
 end
