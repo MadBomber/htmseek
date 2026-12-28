@@ -36,16 +36,21 @@ Sign in, make a collection, and add a source to it. On PubMed: search, choose "C
 
 ### Coming from version 0.4
 
-Before there were collections, feeds and articles were in SQLite. Stop the application, back up the memory and `storage/`, then:
+Version 0.4 was PubMed Atlas (`pubmed_atlas`). Its feeds and articles were in SQLite. [Moving from pubmed_atlas](docs/running/moving.md) is the full procedure, with backup, checks and the way back. Follow it; what differs, in short:
+
+- The database `pubmed_atlas_<env>` is now `htmseek_<env>`. Copy it to the new name before you run anything, or `htmseek:database` makes an empty one.
+- The crew's answers moved: `mv storage/atlas storage/htmseek`.
+- The `ATLAS_*` variables are ignored. They are now `HTMSEEK_*`.
+
+Then:
 
 ```bash
+bin/rails db:prepare         # accounts and jobs
 bin/rails htmseek:database   # brings the memory's tables up to date and adds those of the collections
 bin/rails htmseek:adopt      # feeds and articles become the collection "Down syndrome research"
 ```
 
 If you did this with an earlier version, run both commands once more, before the jobs are started: `adopt` puts right what that version left otherwise, and says what. It takes nothing over twice.
-
-`htmseek:adopt` only reads the SQLite file and can be run again: what is there already is left alone. It says how many it took over, and names the articles that share a memory or have none any more.
 
 ### MeSH headings
 
