@@ -42,12 +42,11 @@ class HealthFindingsTest < Minitest::Test
     assert_equal "One model, nomic, made all 2.", Findings.one_way(2, { model: "nomic", prefix: nil }).meaning
   end
 
-  def test_a_blind_index_is_worth_knowing_with_what_to_do_and_one_that_sees_is_not_told
+  def test_a_blind_index_is_told_with_what_to_do_and_one_that_sees_is_not
     blind = Findings.index({ index: { sees: false } })
 
-    assert_equal [ "index", "know" ], [ blind.id, blind.level ]
+    assert_equal [ "index", "act" ], [ blind.id, blind.level ]
     assert_includes blind.advice, "VACUUM nodes"
-    assert_includes blind.advice, "although nothing is torn"
     assert_nil Findings.index({ index: { sees: true } })
   end
 
