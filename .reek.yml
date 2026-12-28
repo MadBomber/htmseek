@@ -53,6 +53,9 @@ detectors:
     exclude:
       # Slice A. RubyLLM calls a tool's execute on an instance
       - "Htmseek::Crew::Tools::Verdict#execute"
+      # ── step 6.2, batch A: reading ──
+      # A contract is mixed into a test, which calls this as its own
+      - "Htmseek::Contracts::Reading#read_twice"
 
   Attribute:
     exclude:
@@ -89,6 +92,12 @@ detectors:
       - "Htmseek::Query#filters_of"
       # Some of them cannot be sorted by date
       - "Htmseek::ResultSet::Order#of"
+
+  BooleanParameter:
+    exclude:
+      # ── step 6.2, batch A: reading ──
+      # The interface for plugins: raise Skip.new("it is empty now", keep: false)
+      - "Htmseek::Skip#initialize"
 
   UnusedParameters:
     exclude:

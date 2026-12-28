@@ -273,3 +273,15 @@ class ReadingTheShelfTest < Minitest::Test
     assert_empty plan.gone
   end
 end
+
+class SkipTest < Minitest::Test
+  def test_a_skip_keeps_what_was_read_before_unless_it_says_otherwise
+    assert_predicate Htmseek::Skip.new, :keep?
+    assert_equal [ "no text in it", true ], (raise Htmseek::Skip, "no text in it" rescue [ $!.message, $!.keep? ])
+    refute_predicate Htmseek::Skip.new("it is empty now", keep: false), :keep?
+  end
+
+  def test_keep_is_true_or_false
+    [ nil, "no", 0 ].each { |keep| assert_match(/keep must be true or false/, assert_raises(ArgumentError) { Htmseek::Skip.new("odd", keep:) }.message) }
+  end
+end
