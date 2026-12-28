@@ -261,3 +261,34 @@ The names that the plugins get in step 6.2, declared before anything acts on the
 - **The page's manifest leaves `open` out**, so that what the scripts get is as it was.
 - **`allow_intranet` is marked `wired: false`**, so the Settings page says "not in use yet". That page is for administrators only, and no source can have a value of its own.
 - **The queue `readings` has two threads** which do nothing until the readings are put there. An installation with a `config/queue.yml` of its own needs that worker from then on.
+
+## Step 6.2, batch B: the HTTP client, the web plugin and PubMed
+
+### The client
+
+- **Whole networks are open or closed, by number, and what nobody thought of is closed.** Of the new internet only `2000::/3` is public. Closed for good, also with `allow_intranet`: the server itself, link-local addresses, `100.64.0.0/10` (providers, some clouds' keys, and Tailscale), test networks, tunnels, and the single numbers where clouds keep keys (`168.63.129.16`, `fd00:ec2::/32`, `fd20:ce::/32`).
+- **One closed number is enough** to refuse a name that has several.
+- **No proxy is used**, as the proxy would look the name up again. PubMed was read through the proxy of the environment until now (`https_proxy`): an installation that needs one cannot read it any more.
+- **A redirect stays on its server** unless the caller says `elsewhere: true`, and never goes from https to http.
+- **Everybody in one process who asks the same server stands in one line**: two readings of a site take turns, and wait for each other's pause. Two processes do not know of each other.
+- **`robots.txt` is an option of what is asked for (`Want`)**, since a sitemap is read even where the rules close its path, and a feed that a person gave is no crawling.
+- **Another type, and what `robots.txt` closes, is `Skip`**, so that a source can let it pass.
+- **Messages show an address without its password**, and without the values in its query whose names sound like a secret.
+- **One time for one answer**, not for a chain of redirects: that has six times as much at most.
+- **`user_agent` is a setting of the installation.** Its default stays `web-page-reader/1.0`, which names neither the program nor its owner.
+
+### The web plugin
+
+- **A thin page is in doubt when links are followed, and skipped when it is fetched.** Its links are followed, so the listing stays complete.
+- **A page that did not come still makes the listing incomplete**, since others may be reachable through it only. With `Attached#known` those could be asked themselves.
+- **A page that was kept and asks not to be indexed now** stays, when it comes by a sitemap: it is skipped, not gone. When links are followed it is not listed any more, and so gone.
+- **Only the page's own word counts for what is hidden**: `hidden`, `aria-hidden`, an own style, and simple rules in its `<style>`. A rule for a printer or a small screen is passed over, and what another rule shows again stays. Colours, sizes and style sheets elsewhere are not looked at.
+- **All pages are read again once**, as the text can be another now (`READER` is `r3`).
+- **The stamp of a page that was found by a link does not have its note in it**, or a new ETag alone would be a change.
+- **Where links are followed, pages are still asked for whole.** Without the body there are no links.
+- **With `allow_intranet` on, names without a dot and those such as `wiki.intranet` may be attached**, with https only, as everywhere.
+
+### PubMed
+
+- **A pause of 0.35 seconds between two requests**: NCBI allows three in a second.
+- **Limits: 20 MB and 2 minutes for a feed, 100 MB and 5 minutes for the records of 200 articles.**
