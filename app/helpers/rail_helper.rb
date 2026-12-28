@@ -2,7 +2,7 @@
 module RailHelper
   # Name and icon (SVG paths, 24 by 24) of each view of HTMseek
   VIEWS = {
-    overview: [ "Overview", [ "M8 3c0 5 3 6 3 9s-3 4-3 9", "M16 3c0 5-3 6-3 9s3 4 3 9" ] ],
+    start: [ "Start", [ "M4 11l8-7 8 7", "M6 9.500V20h12V9.500", "M10 20v-6h4v6" ] ],
     graph: [ "Graph", [ "M6 6m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0", "M18 8m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0", "M10 18m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0", "M8.4 6.6l7.2 1", "M7 8.3l2.2 7.3", "M16.5 10l-4.8 6.200" ] ],
     knowledge: [ "Knowledge", [ "M12 3l4 4-4 4-4-4z", "M5 14l3 3-3 3-3-3z", "M19 14l3 3-3 3-3-3z", "M9.500 9.500l-3 5", "M14.500 9.500l3 5", "M8.500 17h7" ] ],
     observatory: [ "Charts", [ "M4 20V4", "M4 20h16", "M8 16v-4", "M12.500 16V7", "M17 16v-6" ] ],

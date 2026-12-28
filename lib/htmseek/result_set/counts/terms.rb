@@ -63,7 +63,7 @@ module Htmseek
           prefix = vocabulary.prefix
           # What was asked first will do, unless this is about more values than the column shows
           counts = below(prefix) == self.class.new(@set, @place).question[:tags] ? @set.first[:tags] : counted(prefix)
-          Level.new(vocabulary:, under: nil, counts: prefix ? counts : counts.slice(*Tags.roots(vocabulary, @place)))
+          Level.new(vocabulary:, under: nil, counts: prefix ? counts : counts.slice(*(counts.keys & Tags.roots(vocabulary, @place))))
         end
 
         # @param path [String] of a term
