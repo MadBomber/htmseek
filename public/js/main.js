@@ -44,8 +44,8 @@ function leave() {
 }
 
 async function show() {
-  const { view } = address(), query = location.hash.split(/\?(.*)/s)[1];
-  const instead = placeOf(view, query);
+  const { view } = address(), [path, query] = location.hash.split(/\?(.*)/s);
+  const instead = placeOf(view, query, path.split('/')[2]);
   if (instead) { location.replace(instead); return; }
   const name = Object.hasOwn(VIEWS, view) ? view : 'start';
   leave();

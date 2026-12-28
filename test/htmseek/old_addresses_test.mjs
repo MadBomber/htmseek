@@ -14,3 +14,8 @@ test('each leads to what took its place', () => {
 test('one that is still there leads nowhere else', () => {
   assert.deepEqual([['search', 'q=ferns'], ['start'], ['memory'], ['nonsense'], ['toString']].map(one => placeOf(...one)), [null, null, null, null, null]);
 });
+
+test('a search with a tab is of today, whatever else its address says', () => {
+  assert.deepEqual([['search', 'in=authors.people&q=lee', 'graph'], ['search', 'f=facet.room.hall&in=x', 'results'], ['search', 'in=x', 'ask']].map(one => placeOf(...one)), [null, null, null]);
+  assert.deepEqual([undefined, ''].map(tab => placeOf('search', 'in=authors.people&q=lee', tab)), ['#/search/results?q=lee', '#/search/results?q=lee']);
+});
