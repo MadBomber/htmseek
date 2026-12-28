@@ -58,21 +58,19 @@ class ReaderPartsTest < Minitest::Test
   end
 
   def test_company_counts_the_sentences
-    company = Htmseek::Reader::Company.new(data)
+    company = Htmseek::Reader::Company
+    fern, slug = { id: 1, name: "fern", type: "plant" }, { id: 2, name: "slug", type: "pest" }
 
-    assert_equal({ 1 => 2, 2 => 1, 3 => 1 }, company.tally([ 11, 12 ]).sort.to_h)
-    assert_equal [ { id: 1, name: "leukemia", type: "disease", sentences: 2 } ], company.most_named([ [ 2, 1 ], [ 1, 2 ] ], limit: 1)
+    assert_equal({ 1 => 2, 2 => 1, 3 => 1 }, company.new(data).tally([ 11, 12 ]).sort.to_h)
+    assert_equal [ { type: "pest", entities: 1, sentences: 2, top: [ { **slug, sentences: 2 } ] } ], company.beside(1, { 7 => [ fern, slug ], 8 => [ fern, slug ], 9 => [ fern ] })
   end
 
   def test_an_entity_that_most_articles_have_is_not_shared
-    facts    = Data.define(:near) { def neighbours(_id) = near }
-    likeness = Htmseek::Reader::Likeness.new(data, facts.new({ 2 => 0.5 }))
+    lookup   = Data.define(:size)
+    likeness = Htmseek::Reader::Likeness.new(data, nil, lookup.new(10))
+    naming   = { 1 => [ 1, 2, 3, 4 ], 2 => [ 1, 2 ], 3 => [ 1, 2, 3 ] }
 
-    assert_equal [ [ 2, 0.5, [] ] ], likeness.articles(data.article(1)).map { it.values_at(:id, :text, :shared) }
-    assert_empty likeness.shared_entities(data.article(1))
-  end
-
-  def test_a_topic_in_a_few_words
-    assert_equal({ id: 4, name: "t", size: 2 }, Htmseek::Reader::Briefs.topic(Htmseek::Dataset::Topic.new(id: 4, name: "t", article_ids: [ 1, 2 ])))
+    assert_equal({ 2 => [ 2 ] }, likeness.shared_entities(data.article(1), naming))
+    assert_equal({ 2 => [ 2, 3, 1 ] }, Htmseek::Reader::Likeness.new(data, nil, lookup.new(20)).shared_entities(data.article(1), naming).slice(2))
   end
 end

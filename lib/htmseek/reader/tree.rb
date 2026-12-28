@@ -4,10 +4,10 @@ module Htmseek
   class Reader
     # The tags as the tree their names make
     class Tree
-      # @param data [Dataset]
+      # @param tags [Array<Dataset::Tag>] all that are in the same first level of the tree
       # @param facts [#terms] see Reader::Facts
-      def initialize(data, facts)
-        @tags  = data.tags
+      def initialize(tags, facts)
+        @tags  = tags
         @facts = facts
       end
 
@@ -46,7 +46,7 @@ module Htmseek
       def branches(path, tag)
         return [] unless path
 
-        (used_below(path) - [ tag ]).map { { **Briefs.branch(it, path), articles: articles_under(it.name) } }
+        used_below(path).reject { it.id == tag.id }.map { { **Briefs.branch(it, path), articles: articles_under(it.name) } }
       end
 
       def tags_below(path) = @tags.select { TagPath.below?(it.name, path) }

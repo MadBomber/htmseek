@@ -70,10 +70,11 @@ export const capital = text => text ? text[0].toUpperCase() + text.slice(1) : ''
 export const shorten = (text, max) => text.length > max ? text.slice(0, max - 1).trimEnd() + '…' : text;
 export const day = iso => iso ? new Date(`${iso.slice(0, 10)}T12:00`).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
 
-export function toast(message, bad = false) {
+/** @param stays  milliseconds; longer for one with something to press */
+export function toast(message, bad = false, stays = bad ? 9000 : 4000) {
   const made = h('div.toast' + (bad ? '.bad' : ''), message);
   document.getElementById('toasts').append(made);
-  setTimeout(() => made.remove(), bad ? 9000 : 4000);
+  setTimeout(() => made.remove(), stays);
 }
 
 /** Shows a glow in el while promise is open; an error is written there with a way to try again. */

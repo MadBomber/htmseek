@@ -4,18 +4,15 @@ Ten minutes, in the order that makes most sense the first time. The examples com
 
 ## 1. See what is there
 
-Open **Overview**. Each pair of chromosomes is a topic, the largest first. The bands are its articles, older ones above the waist and newer ones below.
+Open **Start**. Below the field for words are the articles by year, and the journals, headings and names that come up most, each with its number of articles.
 
-Click the pair of a topic that interests you. Two things happen:
-
-- its articles **light up**, here and in every other view. Press ++esc++ twice to stop: once for the drawer, once for the light.
-- the **drawer** opens on the right with the topic's details.
+Click one that interests you. **Search** opens with the articles that have it.
 
 ## 2. Open an article
 
-Click a band, or an article in the drawer. You see its abstract with the named things underlined, the facts that were read from it, its MeSH headings and similar articles. **PubMed**, **DOI** and **Full text** lead to the original.
+Click a title. The **drawer** opens on the right with the abstract, the named things underlined, the facts that were read from it, its MeSH headings and similar articles. **PubMed number** and **DOI** lead to the original.
 
-Click any underlined name. The drawer now shows that disease, drug or gene, and all articles that name it. The arrows at the top of the drawer go back and forward.
+Click any underlined name. The drawer now shows that disease, drug or gene, and the articles that name it. The arrows at the top of the drawer go back and forward.
 
 ## 3. Follow the connections
 
@@ -33,6 +30,6 @@ Open **Ask**, choose one of the questions to start from, and watch the robots wo
 
 ## 6. Come back later
 
-HTMseek grows while you're away. The newest articles are at the bottom of the Overview.
+HTMseek grows while you're away. The newest articles are at the bottom of **Start**.
 
 Next: [what is in HTMseek](concepts.md) explains the words used above.

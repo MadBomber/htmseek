@@ -73,7 +73,7 @@ test('the facets that the drawer says are those that are not said above', async 
   const facets = [facet('Bed', { text: 'North' }), facet('Gardeners', { text: 'Ann' }, { text: 'Bo' }), facet('Row', { text: '4' }), facet('Number', { text: '9', address: 'https://n.example/9' })];
   const { links, said } = facetsOf({ venue: 'North', people: ['Ann', 'Bo'], facets });
   assert.deepEqual(links.map(one => one.label), ['Number']);
-  assert.deepEqual(said, [['Row', '4']]);
+  assert.deepEqual(said.map(one => [one.label, one.values[0].text]), [['Row', '4']]);
 });
 
 test('the core says what the domain and the sources call things', () => {

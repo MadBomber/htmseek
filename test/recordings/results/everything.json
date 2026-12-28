@@ -766,8 +766,6 @@
           "of": "term.mesh.",
           "more": true,
           "values": [
-            {"text":"anatomy","count":15,"filter":"term..anatomy","on":false,"below":true},
-            {"text":"phenomena and processes","count":27,"filter":"term..phenomena-and-processes","on":false,"below":true},
             {
               "text": "analytical diagnostic and therapeutic techniques and equipment",
               "count": 40,
@@ -775,15 +773,11 @@
               "on": false,
               "below": true
             },
-            {"text":"geographicals","count":4,"filter":"term..geographicals","on":false,"below":true},
-            {
-              "text": "anthropology education sociology and social phenomena",
-              "count": 10,
-              "filter": "term..anthropology-education-sociology-and-social-phenomena",
-              "on": false,
-              "below": true
-            },
-            {"text":"chemicals and drugs","count":17,"filter":"term..chemicals-and-drugs","on":false,"below":true}
+            {"text":"diseases","count":39,"filter":"term..diseases","on":false,"below":true},
+            {"text":"phenomena and processes","count":27,"filter":"term..phenomena-and-processes","on":false,"below":true},
+            {"text":"named groups","count":25,"filter":"term..named-groups","on":false,"below":true},
+            {"text":"chemicals and drugs","count":17,"filter":"term..chemicals-and-drugs","on":false,"below":true},
+            {"text":"anatomy","count":15,"filter":"term..anatomy","on":false,"below":true}
           ]
         }
       ],
