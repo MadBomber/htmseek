@@ -18,6 +18,7 @@ Facet.new(key: "authors", label: "Authors", type: :list, read: ->(document) { do
 | `narrow` | offered to narrow by |
 | `address` | makes the value a link; `%s` is the value |
 | `read` | a lambda that works the value out from the `Document`. Without it, `document.facets[key]` |
+| `ids` | `->(collection, value, limit) { [ids] }`, for a facet that finds the documents of a value itself, such as a person under any spelling. `nil` when nobody knows the value. Such a facet is not counted beside the results |
 
 | `type` | Ruby value |
 |---|---|
@@ -69,7 +70,7 @@ With `assets`, the file `public/plugins/shelf/place.js` is served as `/plugins/s
 |---|---|---|
 | `:drawer` | the drawer, of a document only | the document: `name` (its title), `id`, `url`, `venue`, `date`, `people` (names), `facets` |
 | `:observatory` | among the charts of the Distributions tab | `null`: see `query`, `ask` and `narrow` below |
-| `:search_panel` | another way to search | `{ q, params, address(words, more) }` |
+| `:search_panel` | below the column of the search page | nothing on the search page; `{ q }` in the comparison of searches. Export `update(element, context)` to follow the search |
 | `:overview` | **nowhere any more**; the start page took the place of the overview | |
 | `:page` | **nowhere yet** | |
 

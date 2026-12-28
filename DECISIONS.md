@@ -289,6 +289,20 @@ The first empty query after a change stays at about 1 second. It is one question
 - **The web server and the jobs note their time zones in `storage`** and warn in the log when they differ.
 - **The numbers of documents under Collections and Sources lead to the search.** That of a source includes documents that still wait or failed, and both of two with the same text, so the search may find fewer.
 
+## Step 4.6: people
+
+- **A person is the facet `authors` with `ids:`**, not a second facet. `facet.authors.<name>` finds the documents of the person under every spelling that the plugin takes for one, so the drawer and whatever else offers this facet get it without knowing. The values are still stored on every memory.
+- **An institution is a facet `institution` with nothing stored.** Its value is words; it finds every affiliation with all of them (whole words, else beginnings), as the old search did. The panel offers the affiliations of the documents as they are written, one line for those with the same words, and after Find the words themselves. Affiliations are not split or matched in any other way.
+- **A misspelling is corrected in the find box only**, never in a filter: an address means one thing.
+- **The panel counts over the documents of the result** while all of them are listed. Of the whole collection a person's count is the number of their documents. Of a larger narrowed result HTM's counts of the spellings are added up where it listed them and no document names the person twice; anybody else is asked for by narrowing the search by the name, at most 20 in a request, and the panel says when there were more. Each such question costs about as much as a search: measured at 3,822 of 4,000 made-up documents, with many of the most frequent authors named twice in a document, the panel took 5 s (7 s with More), and 0.4 s for the whole collection or a typed name. Affiliations are not listed then, but the words typed after Find are offered and counted the same way.
+- **A person or institution of more than 1,000 documents is not offered**, as a filter holds only so many and the number beside it would be another than the one after the click. The panel says how many it left out. Lifting the limit is the core's (step 6.2).
+- **A misspelling is corrected in three words at most, in ten ways**, as a visitor can ask for it.
+- **The panel asks after the results have come**, so that with `m=1` the results have the visitor's allowance first. It asks again only when the words, filters, years or `m` change.
+- **The Graph tab draws a person once** although the spellings are stored apart, as it asks the facet's finder. A document that names a person by two spellings keeps them as two nodes there.
+- **The plugin counts, not the core.** The core counts stored values of facets only, so `api/values?of=facet.authors` counts each spelling by itself and knows no institutions.
+- **The search by author and institution is gone**, with what it showed beside the articles: interests, the institution's authors, a person's spellings and places. `api/x/authors` and `api/x/authors/count` are gone, and their recordings; `by_name` was taken out of the recorded searches.
+- **Who wrote what is read once for each revision of a collection**, about 0.2 s for 470 documents. Only documents that have a text in the memory count. No page of a visitor needs the whole collection for it.
+
 ## Step 4.4: the Graph tab
 
 - **`GET api/drawing`** (`Htmseek::Drawing`): the documents of the result and what they share, or `too_many` with suggestions. It is read from the result's documents, their memories and no more. No migration.

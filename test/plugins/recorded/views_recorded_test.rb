@@ -68,14 +68,6 @@ class ViewsRecordedTest < RecordedTest
   recorded "knowledge/matrix-small", "/api/knowledge/matrix?rows=disease&cols=disease&n=6"
   recorded "knowledge/matrix-none", "/api/knowledge/matrix?rows=nothing&cols=disease&n=14"
 
-  # People and institutions
-  { "author" => { q: "klusmann" }, "author-chosen" => { q: "donnelly", name: "Joseph E Donnelly" }, "institution" => { q: "university of kansas" },
-    "beginning" => { q: "ptom" }, "misspelled" => { q: "klusman" }, "several" => { q: "ordonez" }, "initials" => { q: "Donnelly JE" }, "none" => { q: "zzzzqqqq" },
-    "empty" => { q: " " }, "too-long" => { q: "a" * 201 }, "name-unknown" => { q: "klusmann", name: "Nobody" } }.each do |name, query|
-    recorded "authors/#{name}", "/api/authors?#{query.to_query}"
-  end
-  recorded "authors/not-asked", "/api/authors"
-
   # What went wrong is told to who is signed in only
   recorded("errors/broken-visitor") { broken { get "/api/overview" } }
   recorded("errors/broken") { sign_in && broken { get "/api/overview" } }

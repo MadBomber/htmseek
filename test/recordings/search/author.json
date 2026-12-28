@@ -14,7 +14,6 @@
         "relevance": false,
         "narrowed": false,
         "unknown_entity": null,
-        "by_name": 3,
         "call": "htm.recall(\"Klusmann\", strategy: :hybrid, limit: 10, explain: true)"
       }
     },

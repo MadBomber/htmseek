@@ -1,6 +1,5 @@
 require_relative "recording"
 require_relative "recorded_shape"
-require_relative "moved_answers"
 require_relative "stable_sorting"
 require_relative "fake_models"
 

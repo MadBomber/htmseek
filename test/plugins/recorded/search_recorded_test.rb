@@ -3,8 +3,6 @@ require_relative "../../support/recorded_test"
 
 # The search view, with every filter its form has
 class SearchRecordedTest < RecordedTest
-  include MovedAnswers
-
   EXERCISE = "anthropology-education-sociology-and-social-phenomena:human-activities:exercise"
 
   { "plain" => { q: "resistance training in adults with Down syndrome" },
@@ -49,8 +47,7 @@ class SearchRecordedTest < RecordedTest
   recorded "search/choices", "/api/search/choices"
 
   private
-    # What was asked is noted before more is asked, see MovedAnswers
-    def assert_searched(name) = assert_recorded(name) { with_names(it).then { |events| name == "search/articles" ? articles_as_they_were(events) : events } }
+    def assert_searched(name) = assert_recorded(name) { name == "search/articles" ? articles_as_they_were(it) : it }
 
     # Articles were told by where they were from, now by who states them: nobody but a source does
     def articles_as_they_were(events)
