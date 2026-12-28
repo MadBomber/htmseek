@@ -48,7 +48,8 @@ test('articles are measured by year and by evidence', () => {
   assert.equal(measureOf(m, 'kind'), null);
   assert.deepEqual([year.low, year.high, year.value(5)], [2020, 2024, 2020]);
   assert.equal(measureOf(m, 'evidence').value(5), 2);
-  assert.ok(ramp(0)[0] < ramp(1)[0]);
+  const grey = name => `#${name.at(-1).repeat(6)}`; // ramp-3 is #333333
+  assert.ok(ramp(0, grey)[0] < ramp(1, grey)[0]);
 });
 
 test('the shortest chain has the fewest steps, and the telling one goes around hubs', () => {

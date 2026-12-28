@@ -21,20 +21,20 @@
   .below { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s7) clamp(32px, 5vw, 80px); padding-top: var(--s6); border-top: 1px solid var(--line); }
 
   .legend { display: flex; flex-wrap: wrap; align-items: center; margin: 4px 0 var(--s4); color: var(--ink-2); }
-  .legend i { width: 10px; height: 10px; margin-right: 7px; border-radius: 2px; } .legend .on { background: var(--article); } .legend .off { background: #33455f; margin-left: var(--s4); }
+  .legend i { width: 10px; height: 10px; margin-right: 7px; border-radius: 2px; } .legend .on { background: var(--document); } .legend .off { background: var(--line-strong); margin-left: var(--s4); }
   .reach { margin-top: var(--s3); color: var(--ink-2); }
   .reach select { padding: 3px 4px; background: var(--panel); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 4px; }
 
   .graph { display: flex; flex-direction: column; align-items: start; }
   .graph p { margin-top: 4px; max-width: 62ch; }
   .net { width: 100%; max-height: 330px; margin-top: var(--s2); }
-  .net .wire { fill: none; stroke: #519ced; stroke-opacity: .26; stroke-width: .8; } .net .near { stroke-opacity: .42; }
-  .net .hull { fill: #338ced14; stroke: transparent; }
-  .net .dot { fill: var(--article); }
+  .net .wire { fill: none; stroke: var(--ramp-5); stroke-opacity: .26; stroke-width: .8; } .net .near { stroke-opacity: .42; }
+  .net .hull { fill: color-mix(in srgb, var(--document) 8%, transparent); stroke: transparent; }
+  .net .dot { fill: var(--document); }
   .net text { paint-order: stroke; stroke: var(--field); stroke-width: 3px; fill: var(--ink-2); font-size: 11px; font-variant-numeric: tabular-nums; }
-  .net a { outline: none; } .net a:is(:hover, :focus-visible) .hull { fill: #338ced2e; stroke: var(--link); } .net a:is(:hover, :focus-visible) text { fill: var(--ink); }
-  .net.focused .dot { fill: #2b4263; } .net.focused .wire { stroke-opacity: .08; }
-  .net.focused .dot.lit { fill: #cce3fd; } .net.focused .wire.lit { stroke-opacity: .8; }
+  .net a { outline: none; } .net a:is(:hover, :focus-visible) .hull { fill: color-mix(in srgb, var(--document) 18%, transparent); stroke: var(--link); } .net a:is(:hover, :focus-visible) text { fill: var(--ink); }
+  .net.focused .dot { fill: var(--line); } .net.focused .wire { stroke-opacity: .08; }
+  .net.focused .dot.lit { fill: var(--ramp-7); } .net.focused .wire.lit { stroke-opacity: .8; }
 
   .questions li { padding: 11px 0; border-bottom: 1px solid var(--line); }
   .questions li a { display: block; color: var(--ink); font-size: 17px; line-height: 1.35; font-weight: 520; text-decoration: none; text-wrap: pretty; }

@@ -38,4 +38,23 @@ class PageThemeTest < ActionDispatch::IntegrationTest
     assert_equal "text/css", response.media_type
     assert_includes response.body, '[data-theme="light"]'
   end
+
+  # @return [Array<Array(String, Boolean)>] each theme the switch of a page offers, and whether it is the chosen one
+  def offered(page)
+    get page
+    css_select("#rail select[data-theme-switch] option").map { [ it["value"], it["selected"].present? ] }
+  end
+
+  test "the switch offers every theme, a plugin's too, and has the chosen one" do
+    cookies[:theme] = "moss"
+    PAGES.each do |page|
+      assert_equal [ [ "light", false ], [ "dark", false ], [ "moss", true ], [ "system", false ] ], offered(page)
+    end
+  end
+
+  test "the sheet has a block for every theme, so a plugin's needs no code" do
+    get "/themes.css"
+    Htmseek.registry.themes.each { assert_includes response.body, "[data-theme=\"#{it.name}\"] {" }
+    assert_includes response.body, '[data-theme="moss"]'
+  end
 end

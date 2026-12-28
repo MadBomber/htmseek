@@ -22,10 +22,10 @@ code { font: 12px var(--mono); font-stretch: 80%; color: var(--ink); }
 .share { display: flex; gap: 2px; height: 10px; } .share i { min-width: 3px; border-radius: 2px; }
 .strip { display: flex; flex-wrap: wrap; gap: 2px; }
 .band { display: inline-block; flex: none; width: 6px; height: 26px; border-radius: 2px; }
-.imported.band, .share .imported { background: var(--article); }
+.imported.band, .share .imported { background: var(--document); }
 .waiting.band, .share .waiting { background: var(--line-strong); }
 .failed.band, .share .failed { background: var(--bad); }
-.importing.band, .share .importing { background: var(--ink); box-shadow: 0 0 10px var(--article); animation: glow-band 1.4s ease-in-out infinite alternate; }
+.importing.band, .share .importing { background: var(--ink); box-shadow: 0 0 10px var(--document); animation: glow-band 1.4s ease-in-out infinite alternate; }
 @keyframes glow-band { from { opacity: .45; } to { opacity: 1; } }
 .legend { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin-top: var(--s3); color: var(--ink-2); }
 .legend li { display: flex; align-items: center; gap: 6px; } .legend .band { height: 12px; }

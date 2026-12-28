@@ -5,9 +5,10 @@ module Htmseek
     # The drawing of a chart in Vega-Lite. A row has the ids of its articles, so
     # that a click on its mark lights them up.
     module Vega
-      BLUE   = "#338ced"
-      GREY   = "#a3b1c6"
-      SERIES = %w[#338ced #e76624 #00a888].freeze
+      # Names of colours of the page's theme, which charts.js puts in: no value
+      BLUE   = "token:document"
+      GREY   = "token:ink-2"
+      SERIES = %w[token:c1 token:c2 token:c3].freeze
 
       module_function
 

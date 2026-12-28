@@ -1,1 +1,4 @@
-<%# The theme switch goes here, in the rail of every page: step 2.7. It writes the cookie "theme", see ThemeHelper. %>
+<%# Which theme the page has: light, dark, what plugins bring, or what the system has. public/js/theme.js acts on a choice. %>
+<div class="theme-switch">
+  <%= select_tag :theme, options_for_select(theme_options, theme_choice), id: "theme-switch", "aria-label": "Theme", autocomplete: "off", data: { theme_switch: true } %>
+</div>
