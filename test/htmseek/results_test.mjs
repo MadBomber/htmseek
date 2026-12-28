@@ -25,7 +25,7 @@ const { read } = await import('../../public/js/query.js');
 const { between, bins, named, typed, within, yearsChart } = await import('../../public/js/search/years.js');
 const { colourOf, row } = await import('../../public/js/search/values.js');
 const { groupsOf, newestOf } = await import('../../public/js/views/start.js');
-const { missingOf, silence, soleSource } = await import('../../public/js/search/tabs/results.js');
+const { missingOf, offersNear, silence, soleSource } = await import('../../public/js/search/tabs/results.js');
 const { finder, searches } = await import('../../public/js/components/palette.js');
 const { filterOf } = await import('../../public/js/drawer/facets.js');
 const { narrowTo } = await import('../../public/js/drawer/parts.js');
@@ -106,6 +106,14 @@ test('why a source has more documents than are found', () => {
   assert.equal(missingOf({ waiting: 0, failed: 0, twins: 0 }), null);
   assert.equal(missingOf({ waiting: 3, failed: 1, twins: 0 }), 'This source has 4 more documents: 3 wait to be read into the memory, 1 could not be read.');
   assert.match(missingOf({ waiting: 0, failed: 0, twins: 1 }), /1 more document: 1 has the same text/);
+});
+
+test('what is close in meaning is asked for only while it is not taken in', () => {
+  const offered = { meaning: { offered: true } }, not = { meaning: { offered: false } };
+  assert.equal(offersNear(read('q=shade'), offered), true);
+  assert.equal(offersNear(read('q=shade'), not), false);
+  // the words alone are drawn first, and their answer offers what the search has taken in already
+  assert.equal(offersNear(read('q=shade&m=1'), offered), false);
 });
 
 test('what is close in meaning is not left out without a word', () => {

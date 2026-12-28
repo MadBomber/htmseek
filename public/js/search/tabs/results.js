@@ -14,16 +14,20 @@ export function mount(place, given) {
   ({ state, signal } = given);
 }
 
+/** Whether to ask for what is close in meaning. A search that takes it in has it among the results:
+ *  the answer for its words alone, which is drawn first, would offer it once more */
+export const offersNear = (query, answer) => answer.meaning.offered && !query.meaning;
+
 export function update({ query, answer }) {
   if (!answer) return; // what is there stays, and fades
-  const close = h('section.close', { 'aria-live': 'polite', hidden: !answer.meaning.offered }), missing = h('p.quiet.missing', { hidden: true });
+  const offered = offersNear(query, answer), close = h('section.close', { 'aria-live': 'polite', hidden: !offered }), missing = h('p.quiet.missing', { hidden: true });
   element.replaceChildren(...[
     answer.suggestions.length > 0 && h('p.further', 'Narrow further: ', answer.suggestions.map(one => h('button.sug', { type: 'button', title: one.of, onclick: () => state.narrow(one.filter) }, one.text, h('span.num', count(one.count))))),
     answer.total > 1 && sorts(query, answer), missing,
     answer.hits.length ? h('ol.hits', answer.hits.map(hit)) : h('div.empty', h('h2', answer.total ? 'There is no such page' : 'Nothing matches all of that'), h('p', 'Take something away above, or use other words.')),
     pages(query, answer), close
   ].filter(Boolean));
-  if (answer.meaning.offered) near(close, query, answer.total);
+  if (offered) near(close, query, answer.total);
   const source = soleSource(query);
   if (source) unfound(missing, source);
 }
