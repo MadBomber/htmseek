@@ -133,7 +133,8 @@ class PathsTest < BrowserTest
 
   test "the addresses from before lead to what took their place" do
     one = Document.where(collection_id: place.id).min(:id)
-    { "/ask" => "/search/ask", "/graph" => "/search/graph", "/graph?article=#{one}" => "/search/graph?f=only..#{one}&d=#{one}", "/observatory" => "/search/charts" }.each do |old, now|
+    { "/ask" => "/search/ask", "/graph" => "/search/graph", "/graph?article=#{one}" => "/search/graph?f=only..#{one}&d=#{one}", "/observatory" => "/search/charts",
+      "/compare?q=ferns" => "/search/results?q=ferns", "/search?in=authors.people&q=lee" => "/search/results?q=lee" }.each do |old, now|
       visit "about:blank"
       visit collection_path(place, anchor: old)
       until_true { address == now }

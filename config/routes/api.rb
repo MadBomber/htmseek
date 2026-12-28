@@ -14,9 +14,6 @@ scope "knowledge", controller: :knowledge do
   get "graph" => "knowledge#graph_view"
 end
 
-get  "search/choices" => "searches#choices"
-post "search"         => "searches#create"
-
 scope "memory", controller: :memory do
   %i[caretakers proposals health closeness life].each { get it }
   post :look

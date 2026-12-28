@@ -5,7 +5,6 @@ What every JSON endpoint answers, asked as the views ask it, one file for each q
 | Folder | View | Test |
 |---|---|---|
 | `htmseek`, `graph`, `things`, `observatory`, `knowledge`, `authors`, `errors` | overview, palette, graph, drawer, observatory, knowledge, authors | `views_recorded_test.rb` |
-| `search` | Search | `search_recorded_test.rb` |
 | `ask` | Ask | `ask_recorded_test.rb` |
 | `memory` | Memory | `memory_recorded_test.rb` |
 | `empty` | all of them, before the first article | `empty_recorded_test.rb` |
@@ -37,4 +36,4 @@ One line in one of the tests, then record: `recorded "folder/name", "/api/path?w
 
 The database has to order names as a dictionary does (`en_US.UTF-8`, the default of PostgreSQL's images and of Homebrew), not by their bytes (`C`).
 
-Everything else is made to stay the same: the clock stands at `MemoryFixture::NOW`, times are UTC, a vector search looks at all vectors (`enable_indexscan=off`), and `StableSorting` keeps equal things in their order. The models are scripts: `FakeModels` for the search, `ScriptedCrew` for the crew, `CaretakersAtWork` for the caretakers.
+Everything else is made to stay the same: the clock stands at `MemoryFixture::NOW`, times are UTC, a vector search looks at all vectors (`enable_indexscan=off`), and `StableSorting` keeps equal things in their order. The models are scripts: `FakeModels` for what is close in meaning, `ScriptedCrew` for the crew, `CaretakersAtWork` for the caretakers.

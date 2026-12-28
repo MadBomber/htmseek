@@ -200,18 +200,4 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     ask "forgotten", other
     assert_equal 0, body["count"]
   end
-
-  test "a setting says how many searches a visitor may make" do
-    Rails.cache.clear
-    Htmseek::Settings.set("core", "visitor_searches", "1", by: "me@example.org")
-    asked = Array.new(2) { post at("/api/search"), params: { q: "" }, as: :json; response.status }
-
-    assert_equal [ 400, 429 ], asked
-  end
-
-  test "a setting says how many results a search shows" do
-    Htmseek::Settings.set("core", "search_results", "12", by: "me@example.org")
-
-    assert_equal [ 12, 5 ], [ {}, { "limit" => 5 } ].map { Htmseek::Search::Request.from({ "q" => "ferns", **it }).limit }
-  end
 end

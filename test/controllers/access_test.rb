@@ -75,9 +75,9 @@ class AccessTest < ActionDispatch::IntegrationTest
     assert_response 404
     get at("/api/nothing")
     assert_equal "There is nothing here.", response.parsed_body["error"]
-    post at("/api/search"), params: %({"q":"#{"a" * Api::BaseController::LARGEST_BODY}"}), headers: { "CONTENT_TYPE" => "text/plain" }
+    post at("/api/ask"), params: %({"q":"#{"a" * Api::BaseController::LARGEST_BODY}"}), headers: { "CONTENT_TYPE" => "text/plain" }
     assert_response 413
-    post at("/api/search"), params: "{nonsense", headers: { "CONTENT_TYPE" => "application/json" }
+    post at("/api/ask"), params: "{nonsense", headers: { "CONTENT_TYPE" => "application/json" }
     assert_response 400
     get "/vendor/..%2F..%2FGemfile"
     assert_response 404
@@ -85,7 +85,7 @@ class AccessTest < ActionDispatch::IntegrationTest
 
   test "every view gets its data" do
     id = Htmseek::Dataset.for(fixture_collection).articles.first.id
-    paths = %w[names status overview drawing charts search/choices ask/current ask/pages
+    paths = %w[names status overview drawing charts ask/current ask/pages
                knowledge/meta knowledge/graph knowledge/relations knowledge/leads knowledge/matrix]
     [ *paths, "articles/#{id}", "topics/0" ].each { get(at("/api/#{it}")) && assert_response(:success, it) }
     sign_in
@@ -95,7 +95,7 @@ class AccessTest < ActionDispatch::IntegrationTest
 
   test "another site cannot write" do
     ActionController::Base.allow_forgery_protection = true
-    post at("/api/search"), params: { q: "x" }.to_json, headers: { "CONTENT_TYPE" => "application/json" }
+    post at("/api/ask"), params: { q: "x" }.to_json, headers: { "CONTENT_TYPE" => "application/json" }
     assert_response 403
   ensure
     ActionController::Base.allow_forgery_protection = false

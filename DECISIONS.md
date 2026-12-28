@@ -384,3 +384,9 @@ The names that the plugins get in step 6.2, declared before anything acts on the
 - **The years of the whole collection are counted once per revision**, and a model that did not answer is not asked again in the same request.
 - **A team narrows to all of its documents (`only..`) or not at all.** One filter names at most 100 documents in 500 characters (about 83 with 5-digit numbers, 62 with 7). A larger team cannot be clicked and says why: naming its most frequent author instead gave other documents, and fewer for a person with several spellings.
 - **`#/observatory` leads to `#/search/charts`.**
+
+## Step 4.7: the gate
+
+- **The paths are walked by a real browser in the suite** (`test/browser`): search, narrow, graph and ask, one step back, a copied link and a search of filters only, in every theme. They run with the plugins as shipped and with the made-up ones, need Chrome and no model, and take about a minute each time.
+- **"Compare searches" is gone**, with `api/search`, `api/search/choices` and `Htmseek::Search`: the old search view, one question looked up in three ways. The results have the words, and "Close in meaning" what says something similar. `#/compare?q=…` leads to the results for those words; its other filters (time, status, branch) had no counterpart and are left out.
+- **A view in `:search_panel` is drawn on the search page, always.** One that does not export `update` had a page of its own in the comparison and is now mounted again for each search. `hint(q, context)`, a sentence that such a view could show beside an ordinary search, is no longer asked for. No plugin here exported it.

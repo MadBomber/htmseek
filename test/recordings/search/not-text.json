@@ -1,6 +1,0 @@
-{
-  "request": {"method":"POST","path":"/api/search","sent":{"q":"sleep","entity":5}},
-  "status": 400,
-  "type": "application/json",
-  "body": {"error":"\"entity\" is not text."}
-}

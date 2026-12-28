@@ -132,8 +132,8 @@ test('the palette says when it cannot look, and always offers the search', async
   find.typed('x');
   await new Promise(done => setTimeout(done, 10));
   assert.deepEqual(said, ['Too many']);
-  assert.deepEqual(searches('a&b', [{ id: 'authors.people', title: 'People' }]).map(({ href }) => href), ['#/search/results?q=a%26b', '#/compare?in=authors.people&q=a%26b']);
-  assert.deepEqual(searches('', []), []);
+  assert.deepEqual(searches('a&b').map(({ href }) => href), ['#/search/results?q=a%26b']);
+  assert.deepEqual(searches(''), []);
 });
 
 test('a facet in the drawer narrows when it is one to narrow by', () => {
