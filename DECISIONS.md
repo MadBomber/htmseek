@@ -125,14 +125,15 @@ Each says what, why, and what else was possible. The first part is about this ap
   | After it | 57 | 56 | 57 |
 
   The wrong one says that it "remains unknown" whether weight programs work as well with Down syndrome; the study it cites found that they may. The step is not the cause. When the model's replies are recorded and played back, both versions send it the same requests to the letter and show the same answers, and the version before accepts the same wrong sentence, three times out of three. The robots do not write the same twice, which is also why the counts differ. The weak place is old: HTM took "it is unknown" from the first lines of an abstract, and the skeptic does not hold it against the last ones.
-- **Measured again after the crew was confined to the search (step 4.5).** The same 15 questions of the whole collection, twice; the building agent read every statement that was shown as supported, in both runs, against the whole abstracts:
+- **Measured again after the crew was confined to the search (step 4.5).** The same 15 questions of the whole collection, twice; the building agent read every statement that was shown as supported, in both runs, against the whole abstracts. Counted by the rule that is written down below, from the saved answers:
 
-  | | Shown as supported | Really supported |
-  |---|---|---|
-  | First run | 63 | 62 |
-  | Second run | 65 | 64 |
+  | | Shown as supported | Right | Weak |
+  |---|---|---|---|
+  | First run | 63 | 61 | 16 |
+  | Second run | 65 | 64 | 19 |
+  | Together | 128 | 125 | 35 |
 
-  The two wrong ones: that too much of the precursor protein is itself "a major upstream pathway" to Alzheimer's (the abstract says that of the amyloid made from it), and that vitamin E "produced deterioration" (both groups got worse, with no difference). An answer took 92 and 90 seconds on average, while tests ran beside it. Two questions were also asked of the 40 articles that match "leukemia": all that was found, cited and counted was among the 40. Asked there about exercise, the crew says that the memory does not answer it.
+  That is 125 of 128 (98 %). The three wrong ones: that too much of the precursor protein is itself "a major upstream pathway" to Alzheimer's (the abstract says that of the amyloid made from it); that vitamin E "produced deterioration" (both groups got worse, with no difference); and that amyloid and tau were "assessed with" a tracer that shows tau only. Before there was a rule, 126 were counted as right. An answer took 92 and 90 seconds on average, while tests ran beside it. Two questions were also asked of the 40 articles that match "leukemia": all that was found, cited and counted was among the 40. Asked there about exercise, the crew says that the memory does not answer it.
 - **Measured on narrowed searches (step 4.5).** Five questions, twice. The numbers are statements that were shown as supported, how many of them were right, and how many of the right ones were weak:
 
   | Narrowed by | Articles | First run | Right | Weak | Second run | Right | Weak |
@@ -154,7 +155,56 @@ Each says what, why, and what else was possible. The first part is about this ap
 
   The five wrong ones: that "two treatments have been tested", where the same answer names a third; that a pilot study "was designed to test" prevention, when it tested whether such a trial can be done; and three times that leucovorin helped. That trial found nothing among all 113 patients, and an effect only among the 87 that its protocol was kept for. Two of the three repeat the authors' own conclusion, "at least in some subgroups".
 
-  This was first counted as 56 of 58, with leucovorin as right. With only the statement about the per-protocol analysis as wrong it is 55. **The 126 of 128 for the whole collection were counted before the rule was written down**, and not again, so the two shares cannot be compared.
+  This was first counted as 56 of 58, with leucovorin as right. With only the statement about the per-protocol analysis as wrong it is 55.
+- **The same five questions of the whole collection, twice (step 4.5).** The 15 questions above are others, so they say little about what narrowing does. Counted by the same rule, by the same agent:
+
+  | Question about | First run | Right | Weak | Second run | Right | Weak |
+  |---|---|---|---|---|---|---|
+  | what exercise changes | 4 | 4 | 0 | 9 | 9 | 2 |
+  | cell-free DNA screening | 4 | 4 | 0 | 9 | 9 | 1 |
+  | treatments against Alzheimer's | 8 | 8 | 5 | 7 | 7 | 6 |
+  | drugs for cognition | 5 | 4 | 3 | 9 | 9 | 6 |
+  | weight loss and activity programs | 3 | 3 | 2 | 4 | 4 | 2 |
+  | Together | 24 | 23 | 10 | 38 | 38 | 17 |
+
+  | | Shown | Right | Weak | Right and not weak |
+  |---|---|---|---|---|
+  | The five questions, whole collection | 62 | 61 (98 %) | 27 | 34 (55 %) |
+  | The five questions, narrowed | 58 | 53 (91 %) | 16 | 37 (64 %) |
+  | The 15 questions, whole collection | 128 | 125 (98 %) | 35 | 90 (70 %) |
+
+  | Kind of wrong | 15 questions, whole | Five, whole | Five, narrowed |
+  |---|---|---|---|
+  | leaves out that nothing was found | 0 | 1 | 3 |
+  | overstates what a study was for | 0 | 0 | 1 |
+  | counts wrongly | 0 | 0 | 1 |
+  | says something of the wrong thing | 3 | 0 | 0 |
+  | from outside the search | 0 | 0 | 0 |
+
+  The one wrong statement: that memantine "improved one secondary measure", without a word on the two primary ones, where it did nothing.
+
+  **This does not show that narrowing makes answers worse, or better.** Narrowed answers had more wrong statements, answers from the whole collection more weak ones.
+
+  - The numbers are small. A difference of 1 in 62 to 5 in 58 can be chance (Fisher's exact test: p = 0.11, and it takes the statements as independent, which those of one answer are not).
+  - One article (5278, leucovorin) makes three of the five wrong ones. From the whole collection the five questions never led to it. The pages were also written by different versions of the program.
+  - Of the 128 statements, 21 only repeat what a chart counted, and those are hard to get wrong. Without them it is 104 of 107.
+  - One reader counted, the agent that built it. A few calls between right, weak and wrong are close.
+
+  Asked straight out whether leucovorin improves development, twice of the whole collection, the crew found article 5278 and told both of its results. All 7 statements that were shown were right.
+- **The skeptic can let a selective reading through (found in step 4.5; a proposal, nothing is changed).** It had the whole abstract of article 5278 before it, with "did not show a positive effect", and three times it accepted that leucovorin helped. Its prompt forbids that: "A claim is not supported in full if it leaves out something that changes what the source found: … or a result that was not significant." Two ways were tried outside the program, on the three wrong statements, three times each (once at temperature 0, twice at 0.4), and once on 13 right ones:
+
+  | | Wrong ones caught, for this reason | At temperature 0 | Right ones stopped |
+  |---|---|---|---|
+  | The prompt as it is | 0 of 9 | 0 of 3 | 0 of 13 |
+  | One more line in the prompt | 2 of 9 | 0 of 3 | 0 of 13 |
+  | A narrow question of its own | 9 of 9 | 3 of 3 | 0 of 13 |
+
+  The line: "When the source gives one result for all who took part and another for some of them, the claim must tell the one for all too: "it helped" is not supported in full when it helped only some and no effect was found among all."
+
+  The question: "Does the source say that there was no effect among all who took part, for the very thing that the claim calls an effect? And does the claim say so, too?" The skeptic copies the words that say it. A program stops the claim only if they are really in the source and the claim leaves them out.
+
+  The proposal is to ask this question of each claim that holds. It costs one more call for each, about 7 seconds on average here. The three wrong statements are all of one article, and the question was written with that article in mind, so it should be tried on others first.
+- **A remark of the skeptic can be shown as a statement (found in step 4.5, not repaired).** Once in these runs its line "fixed" held no sentence but "— (claim matches source: …)", and the page showed that as the corrected statement.
 - **The skeptic is now sometimes too strict**: it can remove a true opening, so that an answer starts with a bullet, and some sentences it corrects read stiffly.
 - **"The memory does not answer this" is a normal answer**, followed by what comes nearest.
 - **The question's tags are matched by name in Ruby**, because HTM asks a model for them at 5 to 7 seconds a search. Better: an option in HTM's `recall`.
