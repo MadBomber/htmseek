@@ -31,6 +31,32 @@ module BrokenThings
   end
 end
 
+class RefusingTest < Minitest::Test
+  Contracts = Htmseek::Contracts
+
+  # Something that can be refused
+  class Way
+    def self.open(word, loud: false) = loud ? word.upcase : word
+  end
+
+  def refusing(&) = Contracts.refusing([ [ Way, :open ] ], "the way", &)
+
+  def test_what_the_block_does_is_refused_also_in_a_thread_of_its_own_and_when_it_hides_it
+    [ -> { Way.open("a") }, -> { Thread.new { Way.open("a") rescue nil }.join }, -> { Way.open("a") rescue nil } ].each do |block| # rubocop:disable Style/RescueModifier
+      assert_equal "it used the way", assert_raises(Contracts::Forbidden) { refusing { block.call } }.message
+    end
+  end
+
+  def test_a_thread_that_was_there_before_goes_on
+    asked, told = Queue.new, Queue.new
+    thread      = Thread.new { told << Way.open(asked.pop, loud: true) }
+
+    assert_equal "A", refusing { (asked << "a") && told.pop }
+  ensure
+    thread.join
+  end
+end
+
 class SourceContractTest < Minitest::Test
   include BrokenThings
 
