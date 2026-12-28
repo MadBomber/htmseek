@@ -29,6 +29,18 @@ rm -r storage && tar xzf htmseek-storage.tgz
 
 These last commands replace what is there now.
 
+## After an update
+
+A newer HTMseek may bring a newer htm, and htm may bring changes to the memory's tables. With the application stopped, after a backup:
+
+```bash
+bundle install
+bin/rails db:prepare         # feeds, accounts and jobs
+bin/rails htmseek:database   # the memory; does nothing when it is up to date
+```
+
+Until the memory is up to date, importing an article fails.
+
 ## Two processes
 
 The **web server** shows the pages. The **jobs** read feeds and articles. `bin/dev` starts both, and stopping one stops the other. Separately they are `bin/rails server` and `bin/jobs`.

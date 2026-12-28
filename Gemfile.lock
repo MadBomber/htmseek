@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/MadBomber/htm.git
-  revision: f4fb19e7cff98e49035ac954f51bac23fe198908
+  revision: 01d954a261b3038e547445a78b1c15e3d2155ebd
   branch: develop
   specs:
     htm (0.3.0)
