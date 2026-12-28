@@ -11,7 +11,14 @@ class AnyPluginsTest < ActionDispatch::IntegrationTest
               /api/ask/pages /api/memory/caretakers /api/memory/proposals /api/memory/health /api/memory/closeness /api/memory/life /api/memory/notes ].unshift("").freeze
 
   setup { sign_in }
-  teardown { [ Htmseek::Dataset.shelves, Htmseek::Crew.offices, Htmseek::Caretakers.offices ].each(&:clear) }
+  teardown { settle }
+
+  # The caretakers look in a thread of their own, with a connection of its own: it is
+  # done before the tables are emptied, here and by the next test
+  def settle
+    Htmseek::Caretakers.offices.values.each { it.queue.finish }
+    [ Htmseek::Dataset.shelves, Htmseek::Crew.offices, Htmseek::Caretakers.offices ].each(&:clear)
+  end
 
   # @return [Hash{String => Integer}] address => status, of those that do not answer as they should
   def failing(paths, prefix = "", status: 200) = paths.to_h { |path| [ "#{prefix}#{path}", get("#{prefix}#{path}") ] }.reject { |_, answered| answered == status }
