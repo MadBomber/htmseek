@@ -1,28 +1,14 @@
 # What the views of a collection ask for: /c/:collection/api/...
 #
 # A new route needs a recording (test/controllers/api/recordings_test.rb).
-get  "results"  => "results#index"
-get  "close"    => "results#close"
-get  "values"   => "results#values"
+# Each part of the search has a file of its own.
+%w[results charts drawing asking things].each { draw "api/#{it}" }
 
 get  "names"    => "htmseek#names"
 get  "status"   => "htmseek#status"
 get  "overview" => "htmseek#overview"
 post "reload"   => "htmseek#reload"
 get  "graph"    => "graphs#show"
-
-{ articles: "article", propositions: "proposition", entities: "entity", tags: "tag", topics: "topic" }.each do |plural, kind|
-  get "#{plural}/:id" => "things#show", kind:
-end
-
-# What is stored of an article, and taking it out of the memory and back
-scope "documents", controller: :documents do
-  get  :forgotten
-  get  ":id/history"          => "documents#history"
-  get  ":id/versions/:number" => "documents#version"
-  post ":id/forget"           => "documents#forget"
-  post ":id/restore"          => "documents#restore"
-end
 
 scope "observatory", controller: :observatory do
   get :charts
@@ -37,18 +23,6 @@ end
 
 get  "search/choices" => "searches#choices"
 post "search"         => "searches#create"
-
-scope "ask", controller: :questions do
-  post "/"       => "questions#create"
-  post :follow
-  post :stop
-  get  :current
-  get  :runs
-  get    "pages"          => "questions#index"
-  get    "pages/:id"      => "questions#show"
-  delete "pages/:id"      => "questions#destroy"
-  post   "pages/:id/keep" => "questions#keep"
-end
 
 scope "memory", controller: :memory do
   %i[caretakers proposals health closeness life].each { get it }
