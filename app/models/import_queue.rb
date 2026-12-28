@@ -13,6 +13,21 @@ class ImportQueue < ApplicationRecord
     steps.pause
   end
 
+  # A person has all work of the models wait, over every restart, until somebody lets it go on. What
+  # is at work is finished. Nothing that a model does or a job writes down here ends it.
+  #
+  # @param person [User]
+  def self.hold_for(person)
+    current.update!(held_by: person.email_address)
+    steps.pause
+  end
+
+  # Takes back .hold_for. When a model does not answer, it still holds the queue.
+  def self.release
+    current.update!(held_by: nil)
+    align
+  end
+
   def self.clear
     current.update!(trouble: nil, retry_at: nil)
     align
@@ -51,5 +66,8 @@ class ImportQueue < ApplicationRecord
     Htmseek::Settings.setting("core", "htm_threads").default
   end
 
-  def held?(now = Time.current) = retry_at.present? && retry_at > now
+  def held?(now = Time.current) = held_by.present? || no_answer?(now)
+
+  # Whether it is held because something does not answer
+  def no_answer?(now = Time.current) = retry_at.present? && retry_at > now
 end

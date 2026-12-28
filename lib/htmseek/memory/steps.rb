@@ -48,10 +48,12 @@ module Htmseek
         def relations? = step == :relationships
 
         # @return [Symbol, nil] nil for a job that is none of them
-        def step = ::QueuedSteps::STEPS[arguments.first]
+        def step = about.first
 
         # @return [Array<Integer>]
-        def memories = arguments.last.values_at("node_id", "node_ids").flatten.compact
+        def memories = about.last
+
+        def about = ::QueuedSteps.of(*arguments)
       end
 
       module_function

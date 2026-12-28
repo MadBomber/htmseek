@@ -30,6 +30,7 @@ class Pipeline::Failures
     documents.failed_to_store.all.each(&:retry)
     @collection.within { Htmseek::Memory::Steps.again(memories(ids).select_map(:node_id)) }
     Enrichment.failed.where(document_id: ids).ask_again
+    LeftoverJobs.clear
     [ ImportNextDocumentJob, FindEnrichingJob ].each(&:perform_later)
     count
   end

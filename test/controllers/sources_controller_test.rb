@@ -250,4 +250,12 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
     end
     assert_empty @source.readings_dataset.all
   end
+
+  test "the page says who holds the work of the models" do
+    SolidQueue::Process.create!(kind: "Worker", name: "worker", pid: 1, last_heartbeat_at: Time.current, metadata: { queues: "*" })
+    ImportQueue.hold_for(User.first)
+    get collection_sources_path(make_source.collection)
+    assert_select "#queue-title", "The work of the models is held"
+    assert_select ".queue", /me@example.org holds it/
+  end
 end

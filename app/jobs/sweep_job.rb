@@ -8,6 +8,7 @@ class SweepJob < ApplicationJob
   def perform
     Document.release_interrupted(after: STALE)
     Collection.order(:id).all.each { sweep(it) }
+    LeftoverJobs.clear
   end
 
   private

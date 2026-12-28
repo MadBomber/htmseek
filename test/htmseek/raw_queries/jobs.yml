@@ -2,3 +2,4 @@
 # "file table", or "file fetch": why it cannot bring what is of another collection.
 lib/htmseek/memory/restoring.rb step_failures: of the memories of one document
 lib/htmseek/memory/sweep.rb step_failures: of memories that are read within the namespace
+app/models/leftover_jobs.rb step_failures: whether a job of the queue, which all collections share, still says something; nothing of it is shown
