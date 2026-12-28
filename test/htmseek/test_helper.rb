@@ -48,7 +48,7 @@ module HtmseekTestRows
   #
   # @param facets [Hash] and authors:, where: { name => places }
   def article(id, title, date: Date.new(2024, 3, id), authors: [ "Ann Lee", "Bo Chen" ], where: {}, text: "Abstract of #{title}.", **facets)
-    { id:, kind: "pubmed", key: id.to_s, title:, text:, address: nil, date:, facets: { "pmid" => id.to_s, "journal" => "Blood", **facets.transform_keys(&:to_s) },
+    { id:, kind: "pubmed", key: id.to_s, title:, text:, address: "https://pubmed.ncbi.nlm.nih.gov/#{id}/", date:, facets: { "pmid" => id.to_s, "journal" => "Blood", **facets.transform_keys(&:to_s) },
       details: { "people" => authors.map { { "name" => it, "places" => Array(where[it]) } } } }
   end
 
@@ -81,5 +81,5 @@ module HtmseekTestRows
   end
 
   # @return [Htmseek::Dataset]
-  def dataset(**) = Htmseek::Dataset.new(rows(**))
+  def dataset(domain: Htmseek::Biomedical::DOMAIN, **) = Htmseek::Dataset.new(rows(**), domain:)
 end

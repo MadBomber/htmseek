@@ -82,6 +82,8 @@ detectors:
       - "Collection#open_to"
       # Step 2.6. A source's own values are of the section of its kind, and of no other
       - "Htmseek::Settings::Layers#self.own_of"
+      # Step 2.5. The menu of charts: the venue's name is the domain's, so it cannot be a table
+      - "Htmseek::Crew::Charting#draw"
 
   UnusedParameters:
     exclude:
@@ -93,6 +95,13 @@ detectors:
       # A setting is named by its section and its key, in get, set and reset alike: the
       # signatures of the approved design (2.1, Settings)
       - "Htmseek::Settings"
+      # Step 2.5. What is looked for in a text, and the domain's names that have numbers in them, go together through
+      # all of the module's functions; it has no object to keep them in
+      - "Htmseek::Crew::Text"
+      # The same: what a sentence is chosen by, and how many of them
+      - "Htmseek::Crew"
+      # A pair's roles and the predicate become a Triple only once the domain allows them
+      - "Htmseek::Knowledge::Extractor"
 
   # ── slice C: the rest of lib/htmseek, and app/ ──
   ManualDispatch:
@@ -101,6 +110,8 @@ detectors:
       - "Htmseek::Caretakers#tell_chunk"
       # RobotLab gives a tool's result as a message, a Hash or a String
       - "Htmseek::Caretakers#tell_result"
+      # Step 2.5. A tool tells its shape itself, or has it from the class as ruby_llm declares it
+      - "Htmseek::Crew::Tools::Tool#parameters_schema"
 
   InstanceVariableAssumption:
     exclude:
@@ -116,6 +127,12 @@ detectors:
       - "SourcesController"
       # What it was made with, what it found, and the thread that looks
       - "Htmseek::Caretakers::Queue"
+      # Step 2.5. What the collection's domain adds: its words in an answer and in what was heard,
+      # the domain of a dataset, and the parts of a domain that the robots' words are made of
+      - "Htmseek::Crew::Answer"
+      - "Htmseek::Crew::Heard"
+      - "Htmseek::Crew::Words"
+      - "Htmseek::Dataset"
 
   FeatureEnvy:
     exclude:
@@ -132,3 +149,23 @@ detectors:
       # ── step 2.3: reading and enriching ──
       # The store does with a document what it is told to: it only sees to the lock and the order
       - "Htmseek::Memory::Revising#revise"
+      # ── step 2.5: domains ──
+      # A question is made of what an offer says
+      - "Htmseek::Overview::Question#firsts"
+
+  TooManyMethods:
+    exclude:
+      # One small method for each word the instructions have a place for, each chart on the menu, each thing a robot does
+      - "Htmseek::Crew::Words"
+      - "Htmseek::Crew::Charting"
+      - "Htmseek::Crew::Member"
+
+  RepeatedConditional:
+    exclude:
+      # A domain without a corpus leaves out three phrases, each in its own place
+      - "Htmseek::Crew::Words"
+
+  TooManyConstants:
+    exclude:
+      # The rules of reading, each under its name
+      - "Htmseek::Biomedical::Reading"

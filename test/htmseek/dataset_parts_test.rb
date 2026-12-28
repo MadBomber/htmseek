@@ -14,7 +14,7 @@ class HtmseekDatasetPartsTest < Minitest::Test
   def test_a_proposition_belongs_to_its_article_and_only_to_an_article
     more = rows[:links] + [ { from_node_id: 30, to_node_id: 11 }, { from_node_id: 11, to_node_id: 2 } ]
 
-    assert_equal({ 1 => [ 1 ], 2 => [ 2 ], 11 => [ 1 ], 12 => [ 1 ], 21 => [ 2 ] }, links(rows(links: more)).owners)
+    assert_equal({ 1 => [ 1 ], 2 => [ 2 ], 11 => [ 1, 2 ], 12 => [ 1 ], 21 => [ 2 ] }, links(rows(links: more)).owners)
   end
 
   def test_what_each_memory_and_article_names

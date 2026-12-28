@@ -5,7 +5,7 @@ import { draw } from '../charts.js';
 import { h, KINDS, loading, thing, count, plural } from '../ui.js';
 
 const LANE = 46;
-const COLOR = { article: KINDS.article.color, proposition: KINDS.proposition.color, entity: KINDS.entity.color, tag: KINDS.tag.color, mesh: KINDS.tag.color, note: '#e9eef6', recall: '#84b9f3' };
+const COLOR = { article: KINDS.article.color, proposition: KINDS.proposition.color, entity: KINDS.entity.color, tag: KINDS.tag.color, filed: KINDS.tag.color, note: 'var(--ink)', recall: 'var(--link)' };
 const STRATEGIES = { vector: 'by meaning', fulltext: 'by words', hybrid: 'by meaning and words' };
 const clock = seconds => new Date(seconds * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 const date = seconds => new Date(seconds * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -56,11 +56,11 @@ async function timeline(el, { bin, stretches, lanes }, ctx) {
   const tail = labels.some(label => label.y > lanes.length + .5) ? .9 : .5, plot = h('div');
   el.replaceChildren(h('ul', { style: { '--lane': `${LANE}px` } }, lanes.map(lane => h('li', h('b', { style: { '--kind': COLOR[lane.kind] } }, lane.name), h('span.num', count(lane.total))))), plot);
   const x = { field: 'x', type: 'quantitative', axis: null, scale: { domain: [0, width], nice: false } }, y = { field: 'y', type: 'quantitative', axis: null, scale: { domain: [lanes.length + tail, 0], nice: false } };
-  const text = align => ({ transform: [{ filter: `datum.align === '${align}'` }], mark: { type: 'text', align, baseline: 'middle', color: '#a3b1c6' }, encoding: { x, y, text: { field: 'text' } } });
+  const text = align => ({ transform: [{ filter: `datum.align === '${align}'` }], mark: { type: 'text', align, baseline: 'middle', color: 'var(--ink-2)' }, encoding: { x, y, text: { field: 'text' } } });
   const made = await draw(plot, {
     width: 'container', height: LANE * (lanes.length + tail), autosize: { type: 'fit', contains: 'padding' },
     layer: [
-      { data: { values: spans.flatMap(span => lanes.map((_, at) => ({ x: span.start, x2: span.end, y: at + .92 }))) }, mark: { type: 'rule', color: '#24324a' }, encoding: { x, x2: { field: 'x2' }, y } },
+      { data: { values: spans.flatMap(span => lanes.map((_, at) => ({ x: span.start, x2: span.end, y: at + .92 }))) }, mark: { type: 'rule', color: 'var(--line)' }, encoding: { x, x2: { field: 'x2' }, y } },
       { data: { values }, mark: { type: 'rect', cornerRadius: 1 }, encoding: { x, x2: { field: 'x2' }, y, y2: { field: 'y2' },
         color: { field: 'kind', type: 'nominal', legend: null, scale: { domain: Object.keys(COLOR), range: Object.values(COLOR) } },
         tooltip: [{ field: 'time', title: 'From' }, { field: 'count', title: 'Stored in 5 minutes', format: ',' }, { field: 'name', title: 'Kind' }] } },

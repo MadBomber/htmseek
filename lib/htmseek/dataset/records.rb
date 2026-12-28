@@ -31,8 +31,6 @@ module Htmseek
     # name is the whole path ("diseases:...:down-syndrome"); vocabulary: the name of
     # the one it is a term of (Htmseek::Vocabulary), nil for a tag that HTM made
     Tag         = Data.define(:id, :name, :vocabulary, :article_ids) do
-      # The old name, for what step 2.5 has still to change
-      def mesh = !vocabulary.nil?
       def levels = name.split(":")
       def label = levels.last.tr("-", " ")
     end

@@ -1,25 +1,56 @@
-// The karyogram: topics drawn as pairs of chromosomes, lined up at the waist.
-//
-//   const svg = karyogram(topics, { split: 2022, onselect: (kind, id) => …, compact: false });
-//   svg.probe({ name, found: [ids], mesh: [ids] })   light its spots; null: none
-//   svg.light(set)                                   these articles stand out; null: all alike
-//   svg.stop()                                       when it is taken off the page
-//
-// topics: [{ id, name, articles: [{ id, title, date, entities }] }], largest first.
+// The karyogram, a view of the overview: topics drawn as pairs of chromosomes,
+// lined up at the waist. It borrows two ideas from the laboratory. Chromosomes
+// are lined up at the centromere: here that is a date, the same for every topic,
+// so an arm's length is a number of articles before or after it. And a probe
+// lights up where one thing is.
 //
 // Both chromosomes of a pair have the same bands: one for each article, oldest
 // at the top. The waist is the first day of the year `split`, so what is above
-// it is older. A band is brighter the more entities its article names. A probe
+// it is older. A band is stronger the more entities its article names. A probe
 // marks the left one where the text names a subject and the right one where
-// MeSH lists it. compact leaves out names and spots, for a small picture.
+// MeSH lists it.
 //
 // Keys: left and right go from topic to topic, down and up through its bands.
-import { s, h, day, plural } from '../ui.js';
-import { RAMP } from '../charts.js';
+//
+// The colours are names, so it follows the theme by itself.
+import { s, h, day, plural } from '/js/ui.js';
 
-const BAND = 9.5, HALF = 8.4, APART = 14.5, NECK = 8, CAP = 5.5, LABEL = 12, LINE = 15;
+const RAMP = [1, 2, 3, 4, 5, 6, 7].map(step => `var(--ramp-${step})`);
+const FOUND = 'var(--entity)', LISTED = 'var(--tag)', EDGE = 'var(--field)', BODY = `color-mix(in srgb, ${RAMP[0]}, ${RAMP[1]})`, GLOW = RAMP[3];
+const BAND = 9.5, HALF = 8.4, APART = 14.5, NECK = 8, CAP = 5.5, LABEL = 12, LINE = 15, REACH = 26;
 const BRIGHTEST = 16; // entities: only a few articles name more
 let made = 0;
+
+// ── in the page ──
+
+const drawn = new WeakMap(); // element => what stops it
+
+/** item: { topics, split, choose(kind, id), key: where the legend goes, probed(fn), lit(fn) } */
+export function mount(element, { item }) {
+  const picture = karyogram(item.topics, { split: item.split, onselect: item.choose }), legend = key(item.split);
+  element.append(h('div.plate', picture));
+  item.key.append(legend);
+  item.probed(picture.probe);
+  item.lit(picture.light);
+  drawn.set(element, () => { picture.stop(); legend.remove(); });
+}
+export function unmount(element) { drawn.get(element)?.(); drawn.delete(element); }
+
+/** The legend: a pair drawn with the parts it names. */
+function key(split) {
+  const sign = (...parts) => s('svg', { viewBox: '0 0 14 14', 'aria-hidden': 'true' }, ...parts);
+  const swatch = color => sign(s('circle', { cx: 7, cy: 7, r: 7, fill: color, opacity: .3 }), s('circle', { cx: 7, cy: 7, r: 3.4, fill: color }));
+  const ramp = sign([RAMP[1], RAMP[3], RAMP[5], RAMP[6]].map((fill, i) => s('rect', { x: 1, y: i * 3.6, width: 12, height: 2.8, rx: .8, fill })));
+  const pair = sign([3.5, 10.5].map(cx => s('rect', { x: cx - 2.2, y: 0, width: 4.4, height: 14, rx: 2.2, fill: 'var(--document)' })));
+  const waist = sign(s('path', { d: 'M4.500 0Q4.500 5 6 7Q4.500 9 4.500 14H9.500Q9.500 9 8 7Q9.500 5 9.500 0Z', fill: 'var(--document)' }));
+  const row = (mark, term, text) => h('div', h('dt', mark, term), h('dd', text));
+  return h('dl.key', { 'aria-label': 'How to read the karyogram' },
+    row(pair, 'Pair', 'a topic, the largest first'),
+    row(ramp, 'Band', 'an article, stronger when it names more entities'),
+    split && row(waist, 'Waist', `January ${split}: older above, newer below`),
+    row(swatch(FOUND), 'Left spot', 'the text names the probe'),
+    row(swatch(LISTED), 'Right spot', 'MeSH lists the probe'));
+}
 
 const STYLE = `
 .karyogram { display: block; width: 100%; overflow: visible; font-family: var(--sans); -webkit-tap-highlight-color: transparent; }
@@ -38,7 +69,7 @@ const STYLE = `
 .karyogram .topic:has(.label:hover, .label:focus-visible) .glow { opacity: 1; }
 .karyogram .band { transition: opacity .3s; }
 .karyogram .band .stripe { stroke: transparent; stroke-width: 1.5; stroke-linejoin: round; }
-.karyogram .band:is(:hover, :focus-visible) .stripe { stroke: #fff; }
+.karyogram .band:is(:hover, :focus-visible) .stripe { stroke: var(--ink); }
 .karyogram .band .leader { stroke: transparent; stroke-width: 1; }
 .karyogram .band:is(:hover, :focus-visible) .leader { stroke: var(--ink-2); }
 .karyogram.focused .band:not(.lit) { opacity: .16; }
@@ -56,7 +87,7 @@ const STYLE = `
 @keyframes appear { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .karyogram.entering :is(.pair, .label) { animation: none; } }
 .karyogram-tip { position: fixed; left: 0; top: 0; z-index: 40; max-width: min(320px, calc(100vw - 24px)); padding: 9px 12px; pointer-events: none; background: var(--raised);
-  border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: 0 8px 24px #0008; font-size: 13px; line-height: 1.4; }
+  border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--shadow); font-size: 13px; line-height: 1.4; }
 .karyogram-tip p { color: var(--ink-2); margin-top: 3px; }`;
 
 // ── shape ──
@@ -71,7 +102,8 @@ export function halfWidth(y, top, bottom) {
 /** Where its middle is at y: the two of a pair bend away from each other, each a little differently. */
 export function middle(y, side, seed) {
   const bend = 3 + (seed * 7 % 5) * .5, sway = ((seed * 13 + side) % 3) * .7;
-  return side * (APART + bend * (y / 80) ** 2) + sway * Math.sin(y / 26);
+  const away = REACH * (1 - Math.exp(-bend * (y / 80) ** 2 / REACH)); // a long arm does not lean over to the next pair
+  return side * (APART + away) + sway * Math.sin(y / 26);
 }
 
 /** An outline of the part from y0 to y1. sag bows its ends, as bands are. */
@@ -97,10 +129,9 @@ export function arms(articles, split) {
   return { older, newer: sorted.slice(older.length) };
 }
 
-function brightness(entities) {
+export function brightness(entities) {
   const at = Math.min(1, entities / BRIGHTEST) * (RAMP.length - 2) + 1, low = Math.min(RAMP.length - 2, Math.floor(at));
-  const part = (hex, i) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
-  return `rgb(${[0, 1, 2].map(i => Math.round(part(RAMP[low], i) + (part(RAMP[low + 1], i) - part(RAMP[low], i)) * (at - low))).join(' ')})`;
+  return `color-mix(in srgb, ${RAMP[low]} ${Math.round((1 - (at - low)) * 100)}%, ${RAMP[low + 1]})`;
 }
 
 const pen = document.createElement('canvas').getContext('2d');
@@ -132,15 +163,15 @@ function drawTopic(topic, number, { split, compact, id, choose }) {
       s('rect', { x: -APART - 14, y, width: 2 * (APART + 14), height: BAND, fill: 'transparent' }),
       s('path', { class: 'leader', d: `M${-APART + HALF + 2} ${center}H${APART - HALF - 2}` }),
       [-1, 1].map(side => s('path', { class: 'stripe', fill: brightness(article.entities), d: outline(y + .55, y + BAND - .55, { ...shape(side), sag: y < 0 ? -.8 : .8 }) })),
-      compact ? [] : [-1, 1].map(side => s('g', { class: `spot ${side < 0 ? 'found' : 'mesh'}` },
-        s('circle', { cx: middle(center, side, number), cy: center, r: 7.5, fill: `url(#${id}-${side < 0 ? 'found' : 'mesh'})` }),
-        s('circle', { cx: middle(center, side, number), cy: center, r: 3, fill: side < 0 ? '#ff8a47' : '#17d6ae', stroke: '#070b13', 'stroke-width': .9 }))));
+      compact ? [] : [-1, 1].map(side => s('g', { class: `spot ${side < 0 ? 'found' : 'filed'}` },
+        s('circle', { cx: middle(center, side, number), cy: center, r: 7.5, fill: `url(#${id}-${side < 0 ? 'found' : 'filed'})` }),
+        s('circle', { cx: middle(center, side, number), cy: center, r: 3, fill: side < 0 ? FOUND : LISTED, stroke: EDGE, 'stroke-width': .9 }))));
   });
   const pair = s('g', { class: 'pair' },
-    s('g', { class: 'glow', filter: `url(#${id}-glow)` }, bodies.map(d => s('path', { d, fill: '#257de0' }))),
-    bodies.map(d => s('path', { class: 'body', d, fill: '#123a78' })), bands,
+    s('g', { class: 'glow', filter: `url(#${id}-glow)` }, bodies.map(d => s('path', { d, fill: GLOW }))),
+    bodies.map(d => s('path', { class: 'body', d, fill: BODY })), bands,
     // Darker at the edges, as a thing with depth is under the microscope
-    bodies.map(d => s('path', { d, fill: 'none', stroke: '#070b13', 'stroke-opacity': .5, 'stroke-width': 1.6, 'pointer-events': 'none' })));
+    bodies.map(d => s('path', { d, fill: 'none', stroke: EDGE, 'stroke-opacity': .5, 'stroke-width': 1.6, 'pointer-events': 'none' })));
   const label = s('g', { class: 'label', role: 'button', tabindex: -1, 'aria-label': `Topic ${number}: ${topic.name}, ${plural(topic.articles.length, 'article')}`,
     onclick: event => { event.stopPropagation(); choose('topic', topic.id); } });
   const hit = s('rect', { class: 'topic-hit' });
@@ -172,7 +203,7 @@ export function karyogram(topics, { split = null, onselect = () => {}, compact =
   const svg = s('svg', { class: 'karyogram entering', role: 'group', 'aria-label': 'Karyogram: each pair of chromosomes is a topic, each band an article. Arrow keys go from topic to topic and through the articles.' },
     s('style', {}, STYLE),
     s('defs', {}, s('filter', { id: `${id}-glow`, x: '-80%', y: '-20%', width: '260%', height: '140%' }, s('feGaussianBlur', { stdDeviation: 7 })),
-      halo(`${id}-found`, '#e76624'), halo(`${id}-mesh`, '#00a888')),
+      halo(`${id}-found`, FOUND), halo(`${id}-filed`, LISTED)),
     lines, drawn.map(it => it.group));
 
   let width = 0;
@@ -208,9 +239,9 @@ export function karyogram(topics, { split = null, onselect = () => {}, compact =
   function describe(target) {
     const band = target.closest?.('.band'), at = band ? null : drawn.find(it => it.label.contains(target));
     if (band) {
-      const article = articles.get(Number(band.dataset.id)), found = probe?.found.has(article.id), mesh = probe?.mesh.has(article.id);
+      const article = articles.get(Number(band.dataset.id)), found = probe?.found.has(article.id), listed = probe?.filed.has(article.id);
       return [article.title, `${day(article.date)}. ${article.entities ? `Names ${plural(article.entities, 'entity', 'entities')}.` : 'Names no entity.'}`,
-        !compact && (found || mesh) && `${capital(probe.name)}: ${found && mesh ? 'in the text and in MeSH' : found ? 'in the text, not in MeSH' : 'in MeSH, not in the text'}.`];
+        !compact && (found || listed) && `${capital(probe.name)}: ${found && listed ? 'in the text and in MeSH' : found ? 'in the text, not in MeSH' : 'in MeSH, not in the text'}.`];
     }
     return at && [capital(at.topic.name), plural(at.topic.articles.length, 'article')];
   }
@@ -249,8 +280,8 @@ export function karyogram(topics, { split = null, onselect = () => {}, compact =
 
   // ── what the page may change ──
   svg.probe = now => {
-    probe = now && { name: now.name, found: new Set(now.found), mesh: new Set(now.mesh) };
-    for (const { bands } of drawn) for (const band of bands) for (const kind of ['found', 'mesh'])
+    probe = now && { name: now.name, found: new Set(now.found), filed: new Set(now.filed) };
+    for (const { bands } of drawn) for (const band of bands) for (const kind of ['found', 'filed'])
       band.querySelector(`.${kind}`)?.classList.toggle('on', !!probe?.[kind].has(Number(band.dataset.id)));
   };
   svg.light = ids => {

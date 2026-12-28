@@ -32,7 +32,7 @@ module Htmseek
       def stem(word) = word.delete_suffix("'s").sub(/ies\z/, "y").sub(/(?<=[^su])s\z/, "")
 
       # @return [Array<String>] numbers as digits, "1,093" as "1093" and "75.0" as "75"
-      def numbers(text) = Numbers.digits(text)
+      def numbers(text, numbered = Numbers::NAMED) = Numbers.digits(text, numbered)
 
       # "Twenty-seven participants" has 27 in it. Abstracts write numbers out where a sentence begins.
       #
@@ -65,16 +65,36 @@ module Htmseek
       # The sentences of a text that share most with some words, in the order of the text
       #
       # @param wanted [String] a question, a search or a claim
+      # @param numbered [Regexp] names that a number is a part of
       # @return [Array<String>]
-      def closest(text, wanted, count = 1)
+      def closest(text, wanted, count = 1, numbered: Numbers::NAMED)
         parts = sentences(text)
-        best  = parts.each_index.max_by(count) { |place| [ nearness(parts[place], wanted), -place ] }
+        best  = parts.each_index.max_by(count) { |place| [ nearness(parts[place], wanted, numbered), -place ] }
         parts.values_at(*best.sort)
       end
 
       # @return [Integer] words that a sentence shares with +wanted+; two more for each number
-      def nearness(sentence, wanted)
-        (words(sentence) & words(wanted)).size + (2 * (numbers(sentence) & numbers(wanted)).size)
+      def nearness(sentence, wanted, numbered = Numbers::NAMED)
+        (words(sentence) & words(wanted)).size + (2 * (numbers(sentence, numbered) & numbers(wanted, numbered)).size)
+      end
+
+      # The part of a long text that is nearest to some words: the closest
+      # sentence and those around it, as many as there is room for
+      #
+      # @param room [Integer] characters
+      # @return [String] the text itself when there is room for it
+      def around(text, wanted, room, numbered: Numbers::NAMED)
+        return text if text.size <= room
+
+        parts = sentences(text)
+        sizes = parts.map(&:size)
+        from  = to = parts.index(closest(text, wanted, 1, numbered:).first)
+        centre, size = from, sizes[from]
+        while (place = [ from - 1, to + 1 ].select { it >= 0 && size + sizes.fetch(it, room) < room }.min_by { (it - centre).abs })
+          size += sizes[place] + 1
+          from, to = [ from, place ].min, [ to, place ].max
+        end
+        shorten(parts[from..to].join(" "), room)
       end
 
       # @return [Float] share of +wanted+'s words that are in +text+

@@ -27,8 +27,15 @@ module Htmseek
           id, name, term = tag.values.values_at(:id, :name, :vocabulary_term_id)
           found = @dataset.tag(id)&.article_ids.to_a
           { kind: "tag", id:, name:, text: name, article_ids: found,
-            facts: [ "On #{Words.plural(uses, "memory", "memories")} of #{Words.plural(found.size, "article")}", ("MeSH term" if term) ].compact,
+            facts: [ "On #{Words.plural(uses, "memory", "memories")} of #{Words.plural(found.size, "article")}", ("#{title_of(id)} term" if term) ].compact,
             examples: found.first(2).filter_map { @dataset.article(it)&.title } }
+        end
+
+        # @param id [Integer] of a tag
+        # @return [String] what its vocabulary is called
+        def title_of(id)
+          name = @dataset.tag(id)&.vocabulary
+          @dataset.vocabularies.find { it.name == name }&.title || name || "Vocabulary"
         end
 
         private

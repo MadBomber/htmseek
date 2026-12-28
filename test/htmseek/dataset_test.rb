@@ -24,7 +24,6 @@ class HtmseekDatasetTest < Minitest::Test
 
   def test_a_tag_says_which_vocabulary_it_is_of
     assert_equal [ "mesh", nil ], [ data.tag(1).vocabulary, data.tag(2).vocabulary ]
-    assert_equal [ true, false ], [ data.tag(1).mesh, data.tag(2).mesh ], "the old name"
     assert_equal "down syndrome", data.tag(3).label
     assert_equal [ 1, 2 ], data.tag(3).article_ids.sort
   end

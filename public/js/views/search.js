@@ -20,7 +20,7 @@ const SOURCES = {
   entities: { name: 'entities', color: 'var(--entity)' }, relationships: { name: 'links', color: 'var(--c5)' }
 };
 // Searches that suit the collection's domain, if it has any
-const EXAMPLES = manifest.wording?.examples ?? [];
+const EXAMPLES = (manifest.wording?.examples ?? []).filter(text => !text.endsWith('?')); // those are for views/ask.js
 const FILTERS = ['scope', 'timeframe', 'now', 'entity', 'entity_type', 'branch', 'branch_mode', 'status', 'min_confidence', 'rerank', 'limit'];
 const NARROW = 700;
 const place = rank => `${rank}${rank % 100 > 10 && rank % 100 < 14 ? 'th' : { 1: 'st', 2: 'nd', 3: 'rd' }[rank % 10] || 'th'}`;

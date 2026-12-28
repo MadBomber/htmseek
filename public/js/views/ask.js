@@ -3,7 +3,7 @@
 //
 // #/ask            a new question        #/ask?q=text   asks it at once
 // #/ask?page=id    a page made earlier
-import { signedIn, remove as erase, events, get, post } from '../api.js';
+import { signedIn, manifest, remove as erase, events, get, post } from '../api.js';
 import { h, day, plural, toast } from '../ui.js';
 import { diagram, ROLES } from '../ask/diagram.js';
 import { popover } from '../ask/popover.js';
@@ -11,15 +11,8 @@ import { sheet } from '../ask/sheet.js';
 
 export const title = 'Ask';
 
-// Questions of different kinds that the memory can answer, and one that it cannot
-const EXAMPLES = [
-  ['What does the immune system look like in people with Down syndrome?', 'Explains'],
-  ['Which drugs are studied in leukemia?', 'Lists'],
-  ['How did the number of articles about exercise change over the years?', 'Counts'],
-  ['What is known about Alzheimer disease in adults with Down syndrome?', 'Explains'],
-  ['Does exercise help balance in people with Down syndrome?', 'Weighs'],
-  ['Which genes on chromosome 21 are linked to disease?', 'Lists']
-];
+// The domain's examples that are questions; the others are searches, for views/search.js
+const EXAMPLES = (manifest.wording?.examples ?? []).filter(text => text.endsWith('?'));
 
 export async function mount(root, ctx) {
   const pop = popover(root);
@@ -77,13 +70,13 @@ export async function mount(root, ctx) {
   function empty(...content) { pop.hide(); current?.stop(); current = null; desk.replaceChildren(...content); }
 
   function fresh(text = '') {
-    const input = h('textarea', { id: 'question', rows: 2, maxLength: 500, placeholder: 'What do you want to know?', value: text, 'aria-label': 'Your question' });
+    const input = h('textarea', { id: 'question', rows: 2, maxLength: manifest.longest_question, placeholder: 'What do you want to know?', value: text, 'aria-label': 'Your question' });
     const form = h('form.question', { onsubmit: event => { event.preventDefault(); if (input.value.trim()) ask(input.value.trim()); else input.focus(); } },
       input, h('div', h('p', 'Enter asks. Shift and Enter begins a new line.'), h('button.btn.primary', 'Ask the crew')));
     input.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); form.requestSubmit(); } });
     empty(h('div.findings.new', form,
-      h('h2', 'Questions to start from'),
-      h('ul.examples', EXAMPLES.map(([question, kind]) => h('li', h('button', { type: 'button', onclick: () => ask(question) }, h('span', question), h('small', kind)))))),
+      EXAMPLES.length ? h('h2', 'Questions to start from') : null,
+      h('ul.examples', EXAMPLES.map(question => h('li', h('button', { type: 'button', onclick: () => ask(question) }, h('span', question)))))),
     h('aside.crew', diagram().el, h('p.about', 'Six robots share the work. They know only what is in the memory, cite it, and check each statement against its source.'),
       h('dl.roles', Object.values(ROLES).map(([name, does]) => [h('dt', name), h('dd', does)]))));
     mark(null);

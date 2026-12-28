@@ -21,6 +21,7 @@ class HtmseekKnowledgePartsTest < Minitest::Test
     World.new(entities:, propositions:, topics:)
   end
 
+  def wording = Htmseek::Biomedical::DOMAIN.relations
   def corpus(**) = Corpus.new(world(**))
   def mention(id, surface, text, type = "disease") = Mention.new(entity_id: id, type:, surface:, at: text.index(surface))
 
@@ -56,16 +57,16 @@ class HtmseekKnowledgePartsTest < Minitest::Test
   end
 
   def test_the_one_studied_comes_first_in_a_cohort
-    assert_equal [ 1, 2 ], pair("Patients with trisomy had leukemia.", "trisomy", "leukemia").cohort.map(&:entity_id)
-    assert_equal [ 2, 1 ], pair("Leukemia in trisomy patients.", "Leukemia", "trisomy").cohort.map(&:entity_id)
-    assert_equal [ 1, 2 ], pair("Trisomy patients with leukemia.", "Trisomy", "leukemia").cohort.map(&:entity_id)
+    assert_equal [ 1, 2 ], pair("Patients with trisomy had leukemia.", "trisomy", "leukemia").studied(wording.cohort).map(&:entity_id)
+    assert_equal [ 2, 1 ], pair("Leukemia in trisomy patients.", "Leukemia", "trisomy").studied(wording.cohort).map(&:entity_id)
+    assert_equal [ 1, 2 ], pair("Trisomy patients with leukemia.", "Trisomy", "leukemia").studied(wording.cohort).map(&:entity_id)
   end
 
   def test_no_cohort
-    assert_nil pair("Trisomy and leukemia.", "Trisomy", "leukemia").cohort
-    assert_nil pair("DiGeorge and Down patients.", "DiGeorge", "Down").cohort
-    assert_nil pair("Patients with trisomy rather than leukemia.", "trisomy", "leukemia").cohort
-    assert_nil pair("Patients with trisomy had cytarabine.", "trisomy", "cytarabine", "disease", "chemical").cohort
+    assert_nil pair("Trisomy and leukemia.", "Trisomy", "leukemia").studied(wording.cohort)
+    assert_nil pair("DiGeorge and Down patients.", "DiGeorge", "Down").studied(wording.cohort)
+    assert_nil pair("Patients with trisomy rather than leukemia.", "trisomy", "leukemia").studied(wording.cohort)
+    assert_nil pair("Patients with trisomy had cytarabine.", "trisomy", "cytarabine", "disease", "chemical").studied(wording.cohort)
   end
 
   def test_what_cannot_be_read
@@ -77,8 +78,8 @@ class HtmseekKnowledgePartsTest < Minitest::Test
   end
 
   def test_negation_does_not_mind_capitals
-    assert Rules.negated?("did NOT treat")
-    refute Rules.negated?("treats")
+    assert Rules.new(wording).negated?("did NOT treat")
+    refute Rules.new(wording).negated?("treats")
   end
 
   # ── readings and relations ──
@@ -87,7 +88,7 @@ class HtmseekKnowledgePartsTest < Minitest::Test
     dataset = world(propositions: [ Proposition.new(5, text, 9, [ 1, 2 ]) ])
     rows    = { 5 => [ { entity_id: 1, surface_text: "Cytarabine", start_offset: nil }, { entity_id: 2, surface_text: "beta", start_offset: 18 },
                        { entity_id: 77, surface_text: "treats", start_offset: 11 } ] }
-    reading = Readings.new(dataset, rows, extractor: Extractor.new(allows: ->(*) { true })).all.sole
+    reading = Readings.new(dataset, rows, extractor: Extractor.new(wording, allows: ->(*) { true })).all.sole
 
     assert_equal [ 1, :treats, 2 ], reading.relation
     assert_equal({ proposition: 5, article: 9, text:, subject: { surface: "Cytarabine", at: 0 }, object: { surface: "beta", at: 18 }, negated: false },
@@ -105,9 +106,9 @@ class HtmseekKnowledgePartsTest < Minitest::Test
   def test_of_two_directions_the_surer_stays_and_of_equals_none
     sure, unsure, treats = relation(1, 2, 3), relation(2, 1, 1), relation(2, 1, 1, "treats")
 
-    assert_equal [ sure, treats ], Relations.resolve_directions([ sure, unsure, treats ])
-    assert_equal [ treats ], Relations.resolve_directions([ relation(1, 2, 1), unsure, treats ])
-    assert_equal [ unsure ], Relations.resolve_directions([ unsure ])
+    assert_equal [ sure, treats ], Relations.resolve_directions([ sure, unsure, treats ], "has_phenotype")
+    assert_equal [ treats ], Relations.resolve_directions([ relation(1, 2, 1), unsure, treats ], "has_phenotype")
+    assert_equal [ unsure ], Relations.resolve_directions([ unsure ], "has_phenotype")
   end
 
   # ── graph arithmetic ──

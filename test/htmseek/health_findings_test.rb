@@ -8,7 +8,7 @@ class HealthFindingsTest < Minitest::Test
   Findings = Htmseek::Health::Findings
 
   def test_authorities_are_named_with_their_records
-    assert_equal "MeSH (12 records), own (1 record)", Findings.authorities({ "mesh" => 12, "own" => 1 })
+    assert_equal "MeSH (12 records), own (1 record)", Findings.authorities({ "MeSH" => 12, "own" => 1 })
   end
 
   def test_identifiers_say_how_many_are_linked
@@ -20,13 +20,13 @@ class HealthFindingsTest < Minitest::Test
   end
 
   def test_home_made_tags_are_only_a_problem_when_they_repeat_mesh
-    apart  = Findings.homemade({ vocabulary: { own: 5, same: 0, mesh: 7, terms: 1000 } })
-    repeat = Findings.homemade({ vocabulary: { own: 5, same: 1, mesh: 7, terms: 1000 } })
+    apart  = Findings.homemade({ vocabulary: { title: "MeSH", own: 5, same: 0, filed: 7, terms: 1000 } })
+    repeat = Findings.homemade({ vocabulary: { title: "MeSH", own: 5, same: 1, filed: 7, terms: 1000 } })
 
     assert_equal [ "know", nil, nil ], [ apart.level, apart.advice, apart.figure ]
     assert_equal [ "act", { part: 1, whole: 5 } ], [ repeat.level, repeat.figure ]
     assert_equal "7 tags come from MeSH, 0.7% of its 1,000 terms. The model made up 5 more.", apart.meaning
-    assert_nil Findings.homemade({ vocabulary: { own: 5, same: 0, mesh: 0, terms: 0 } })
+    assert_nil Findings.homemade({ vocabulary: { own: 5, same: 0, filed: 0, terms: 0 } })
   end
 
   def test_coverage_counts_the_propositions_without_an_entity
@@ -70,7 +70,7 @@ class HealthFindingsTest < Minitest::Test
 
   def test_a_fresh_report_reads_the_numbers_again
     health = Htmseek::Health
-    place  = Data.define(:id, :namespace, :answers_namespace, :revision).new(id: 0, namespace: "n", answers_namespace: "a", revision: 1)
+    place  = Data.define(:id, :namespace, :answers_namespace, :revision, :ground).new(id: 0, namespace: "n", answers_namespace: "a", revision: 1, ground: { domain: "general", kinds: [] })
     builds = 0
     health.stub(:build, ->(_) { builds += 1 }) do
       health::Numbers.stub(:new, Data.define(:read).new(read: {})) do

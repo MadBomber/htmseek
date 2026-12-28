@@ -12,6 +12,9 @@ Collection
 Crew
 :   The six robots that answer questions. See [Ask](../using/ask.md).
 
+Domain
+:   What a collection's texts are about, such as *Biomedical* or *General*. It says which named things are looked for, how relations are read, what they are called and what the crew is told. Plugins bring domains.
+
 Drawer
 :   The panel on the right with the details of what you selected.
 
@@ -19,7 +22,7 @@ Embedding
 :   Numbers that stand for the meaning of a text. Texts with similar numbers say similar things.
 
 Entity
-:   A named thing: a disease, chemical, gene, process, part of the body, cell type, variant or species.
+:   A named thing. Its kinds come from the domain; for medical texts they are diseases, chemicals, genes, processes, parts of the body, cell types, variants and species.
 
 HTM
 :   The library that stores and searches the memory.

@@ -8,7 +8,7 @@ You don't have to do anything here. HTMseek works without it; tidying makes it b
 
 ![A caretaker's proposal](../images/memory.webp)
 
-Six caretakers each look for one sort of trouble. Opening the view starts the search, which takes up to 15 seconds.
+Six caretakers each look for one sort of trouble. Opening the view starts the search. Most take seconds; the two that compare every memory with the others take about a second for every 250 memories, and stop after 20,000 of them or three minutes. The page says so then, and **Look again** goes on with the older ones, until the server is started anew.
 
 | Caretaker | Looks for | If you apply it |
 |---|---|---|

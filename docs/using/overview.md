@@ -6,8 +6,10 @@ The first page. It says in one picture what the collection is about.
 
 ## Reading the chromosomes
 
+Collections of medical texts have this picture. Those of other domains begin with the charts below.
+
 - A **pair** is a topic. The largest comes first.
-- A **band** is an article. The brighter it is, the more entities it names.
+- A **band** is an article. The stronger its colour, the more entities it names.
 - The **waist** is the same date for all pairs. Articles above it are older, those below are newer. Long below the waist means a young topic.
 - The **spots** show the probe, explained next.
 

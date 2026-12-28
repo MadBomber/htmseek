@@ -13,7 +13,7 @@
       <h2><%= link_to collection.name, collection_path(collection), data: { turbo: false } %></h2>
       <dl class="facts">
         <div><dt>Documents</dt><dd class="num"><%= number_with_delimiter(collection.documents_dataset.live.count) %></dd></div>
-        <div><dt>Read as</dt><dd class="<%= "bad" unless collection.reading_domain %>"><%= collection.reading_domain&.title || "#{collection.domain} (not installed)" %></dd></div>
+        <div><dt>Read as</dt><dd class="<%= "bad" unless collection.reading_domain %>"><%= collection.reading_domain&.title || "General. The plugin of its domain, #{collection.domain}, is missing" %></dd></div>
         <div><dt>Open to</dt><dd><%= collection.public? ? "everybody" : "who is signed in" %></dd></div>
       </dl>
     </section>

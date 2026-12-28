@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "health_coverage"
+
 module Htmseek
   module Health
     # What happened to the memory: when it was filled, what was asked of it,
@@ -11,11 +13,12 @@ module Htmseek
 
       # Kinds in the order the page draws them, and where their times are
       LANES = {
-        article: [ "Articles", "SELECT created_at AS at FROM nodes WHERE namespace = :home AND epistemic_status = 'asserted'" ],
+        # When the first piece of each was stored
+        article: [ "Articles", "SELECT min(n.created_at) AS at FROM #{TEXTS} AND n.namespace = :home AND n.epistemic_status = 'asserted' GROUP BY #{DOCUMENT}" ],
         proposition: [ "Propositions", "SELECT created_at AS at FROM nodes WHERE namespace = :home AND epistemic_status = 'extracted'" ],
         entity: [ "Entities", "SELECT created_at AS at FROM entities WHERE namespace = :home" ],
         tag: [ "Tags", "SELECT created_at AS at FROM tags WHERE namespace = :home AND vocabulary_term_id IS NULL" ],
-        mesh: [ "MeSH terms", "SELECT created_at AS at FROM tags WHERE namespace = :home AND vocabulary_term_id IS NOT NULL" ],
+        filed: [ "%s terms", "SELECT created_at AS at FROM tags WHERE namespace = :home AND vocabulary_term_id IS NOT NULL" ],
         note: [ "Robot notes", "SELECT created_at AS at FROM nodes WHERE namespace = :own" ],
         recall: [ "Recalls", "SELECT created_at AS at FROM recall_logs WHERE namespace = :home" ]
       }.freeze
@@ -26,12 +29,13 @@ module Htmseek
       module_function
 
       # @param own [String] the namespace of the robots' notes
+      # @param title [String] of the vocabularies, see Lists#title
       # @return [Hash] stretches: [{ from:, until: }], lanes: [{ kind:, name:, total:, bins: [{ at:, count: }] }]
-      def timeline(own, db = HTM.db)
+      def timeline(own, db = HTM.db, title: "Vocabulary")
         lanes = LANES.map do |kind, (name, sql)|
           rows = db.fetch("SELECT floor(extract(epoch FROM at) / #{BIN})::bigint * #{BIN} AS at, count(*) AS count FROM (#{sql}) t GROUP BY 1 ORDER BY 1",
                           home: HTM::Namespace.home, own:).all
-          { kind: kind.to_s, name:, total: rows.sum { it[:count] }, bins: rows.map { it.slice(:at, :count) } }
+          { kind: kind.to_s, name: format(name, title), total: rows.sum { it[:count] }, bins: rows.map { it.slice(:at, :count) } }
         end
         lanes.reject! { it[:total].zero? }
         { bin: BIN, stretches: stretches(lanes.flat_map { |lane| lane[:bins].map { it[:at] } }), lanes: }

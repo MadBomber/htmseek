@@ -1,9 +1,11 @@
-// The landing view: the karyogram, and a way into each of the other views.
-import { get } from '../api.js';
+// The landing view: what the collection is about, and a way into each of the
+// other views. A plugin may draw the topics above them (slot "overview").
+import { get, manifest } from '../api.js';
 import { state, select, focus } from '../bus.js';
 import { draw } from '../charts.js';
 import { h, s, thing, mark, loading, day, count, plural, typeName, ENTITY_TYPES } from '../ui.js';
-import { karyogram } from '../components/karyogram.js';
+import { add, viewsOf } from '../components/extensions.js';
+import { sole } from '../vocabularies.js';
 
 export const title = 'Overview';
 
@@ -11,6 +13,7 @@ const month = iso => new Date(`${iso}T12:00`).toLocaleDateString('en-US', { year
 const first = name => name.split(', ')[0];
 const capital = text => text[0].toUpperCase() + text.slice(1);
 const year = article => Number(article.date?.slice(0, 4)) || null;
+const listedBy = sole ? sole.title : 'a vocabulary';
 const more = (href, text) => h('a.more', { href }, text);
 
 export async function mount(root, ctx) {
@@ -20,36 +23,48 @@ export async function mount(root, ctx) {
   const byId = new Map(data.articles.map(article => [article.id, article]));
   const topics = data.topics.map((topic, i) => ({ ...topic, number: i + 1, articles: data.articles.filter(article => article.topic === topic.id) }));
 
-  // A chromosome lights its articles in every view; a band opens its article
+  // A topic lights its articles in every view; an article opens
   const choose = (kind, id) => {
     if (kind === 'topic') focus(topics[id].articles.map(article => article.id), capital(topics[id].name));
     select(kind, id);
   };
-  const picture = karyogram(topics, { split: data.split, onselect: choose });
+  const probe = told(), lit = told(), legend = h('div');
+  const pictures = viewsOf('overview').map(view => {
+    const place = h('div');
+    return { place, leave: add(view, place, { topics, split: data.split, choose, key: legend, probed: probe.follow, lit: lit.follow }).leave };
+  });
   const net = network(topics, data.lines);
   const years = yearly(data);
-  const probes = probePicker(data.probes, probe => { picture.probe(probe); years.probe(probe); });
+  const probes = probePicker(data.probes, chosen => { probe.tell(chosen); years.probe(chosen); });
 
   page.append(
-    h('header', h('div', h('h1', headline(data)), h('p', ...summary(data, topics))), key(data)),
-    probes, h('div.plate', picture),
+    h('header', h('div', h('h1', headline(data)), h('p', ...summary(data, topics))), legend),
+    probes, ...pictures.map(picture => picture.place),
     h('div.below', years.el, net.el, questions(data.questions, topics), newest(data.newest.map(id => byId.get(id)), topics)),
     entities(data.entities), h('p.kept', `HTM keeps ${plural(data.counts.propositions, 'proposition')}, ${plural(data.counts.entities, 'entity', 'entities')} and ${plural(data.counts.tags, 'tag')} from these articles. `,
       more('#/memory', 'See how the memory works')));
 
-  const light = now => { picture.light(now?.ids); net.light(now?.ids); years.light(now); };
+  const light = now => { lit.tell(now?.ids); net.light(now?.ids); years.light(now); };
   light(state.focus);
   ctx.on('focus', light);
-  ctx.after(() => { picture.stop(); years.stop(); });
+  ctx.after(() => { pictures.forEach(picture => picture.leave()); years.stop(); });
   await years.start(ctx.signal);
+}
+
+/** Something that changes, and those who follow it: each hears what it is now, then every change. */
+function told() {
+  const followers = [];
+  let now = null;
+  return { follow(hear) { followers.push(hear); hear(now); }, tell(next) { now = next ?? null; followers.forEach(hear => hear(now)); } };
 }
 
 // ── words ──
 
-const total = probe => new Set([...probe.found, ...probe.mesh]).size;
+const total = probe => new Set([...probe.found, ...probe.filed]).size;
 
 function headline({ probes: [probe], articles }) {
-  return probe ? `${capital(probe.name)} runs through ${total(probe)} of ${count(articles.length)} articles` : `${plural(articles.length, 'article')} from PubMed`;
+  const corpus = manifest.wording?.corpus;
+  return probe ? `${capital(probe.name)} runs through ${total(probe)} of ${count(articles.length)} articles` : [plural(articles.length, 'article'), corpus && `from ${corpus}`].filter(Boolean).join(' ');
 }
 
 function summary({ articles, growing, split }, topics) {
@@ -60,29 +75,14 @@ function summary({ articles, growing, split }, topics) {
   return said;
 }
 
-/** The legend: a pair drawn with the parts it names. */
-function key({ split }) {
-  const swatch = color => s('svg', { viewBox: '0 0 14 14', 'aria-hidden': 'true' }, s('circle', { cx: 7, cy: 7, r: 7, fill: color, opacity: .3 }), s('circle', { cx: 7, cy: 7, r: 3.4, fill: color }));
-  const ramp = s('svg', { viewBox: '0 0 14 14', 'aria-hidden': 'true' }, ['#0f4a96', '#257de0', '#84b9f3', '#cce3fd'].map((fill, i) => s('rect', { x: 1, y: i * 3.6, width: 12, height: 2.8, rx: .8, fill })));
-  const pair = s('svg', { viewBox: '0 0 14 14', 'aria-hidden': 'true' }, [3.5, 10.5].map(cx => s('rect', { x: cx - 2.2, y: 0, width: 4.4, height: 14, rx: 2.2, fill: '#338ced' })));
-  const waist = s('svg', { viewBox: '0 0 14 14', 'aria-hidden': 'true' }, s('path', { d: 'M4.500 0Q4.500 5 6 7Q4.500 9 4.500 14H9.500Q9.500 9 8 7Q9.500 5 9.500 0Z', fill: '#338ced' }));
-  const row = (sign, term, text) => h('div', h('dt', sign, term), h('dd', text));
-  return h('dl.key', { 'aria-label': 'How to read the karyogram' },
-    row(pair, 'Pair', 'a topic, the largest first'),
-    row(ramp, 'Band', 'an article, brighter when it names more entities'),
-    split && row(waist, 'Waist', `January ${split}: older above, newer below`),
-    row(swatch('#ff8a47'), 'Left spot', 'the text names the probe'),
-    row(swatch('#17d6ae'), 'Right spot', 'MeSH lists the probe'));
-}
-
 function probePicker(probes, change) {
   if (!probes.length) return null;
   const said = h('p', { 'aria-live': 'polite' });
   const choices = h('div.choices', { role: 'group', 'aria-label': 'Probe' }, probes.map(probe => h('button', { type: 'button', onclick: event => pick(probe, event.currentTarget) }, capital(probe.name))));
   function pick(probe, button) {
     for (const other of choices.children) other.setAttribute('aria-pressed', String(other === button));
-    const both = probe.mesh.filter(id => probe.found.includes(id)).length;
-    said.replaceChildren(`Named in the text of ${probe.found.length}, listed by MeSH for ${probe.mesh.length}, both in ${both}.`);
+    const both = probe.filed.filter(id => probe.found.includes(id)).length;
+    said.replaceChildren(`Named in the text of ${probe.found.length}, listed by ${listedBy} for ${probe.filed.length}, both in ${both}.`);
     change(probe);
   }
   pick(probes[0], choices.children[0]);
@@ -116,7 +116,7 @@ function yearly({ articles, split }) {
       else if (brush && now?.label === brush) { brush = null; focus(null); }
     }, 120);
   };
-  const marked = () => now?.ids || (probe ? new Set([...probe.found, ...probe.mesh]) : new Set());
+  const marked = () => now?.ids || (probe ? new Set([...probe.found, ...probe.filed]) : new Set());
   const rows = () => all.flatMap(value => {
     const those = dated.filter(article => year(article) === value), on = those.filter(article => marked().has(article.id)).length;
     return [{ year: value, part: 'on', order: 0, articles: on, of: those.length }, { year: value, part: 'off', order: 1, articles: those.length - on, of: those.length }];
@@ -129,14 +129,14 @@ function yearly({ articles, split }) {
   const tallest = Math.max(1, ...rows().map(row => row.of));
   const spec = () => ({
     width: 'container', height: 250, data: { name: 'years', values: rows() },
-    params: [{ name: 'span', select: { type: 'interval', encodings: ['x'], mark: { fill: '#cce3fd', fillOpacity: .1, stroke: '#84b9f3', strokeOpacity: .8 } } }],
+    params: [{ name: 'span', select: { type: 'interval', encodings: ['x'], mark: { fill: 'var(--ramp-7)', fillOpacity: .1, stroke: 'var(--link)', strokeOpacity: .8 } } }],
     // No round corners: Vega-Lite then puts each stack in a group, and the brush measures from there
     mark: { type: 'bar', cursor: 'crosshair', cornerRadiusEnd: 0 },
     encoding: {
       x: { field: 'year', type: 'ordinal', title: null, scale: { domain: all, paddingInner: .22 }, axis: { labelAngle: 0, labelOverlap: true, labelSeparation: 6 } },
       y: { field: 'articles', type: 'quantitative', title: null, scale: { domain: [0, tallest], nice: true }, axis: { tickCount: 4, domain: false, ticks: false } },
       order: { field: 'order' },
-      color: { field: 'part', type: 'nominal', legend: null, scale: { domain: ['on', 'off'], range: ['#338ced', '#33455f'] } },
+      color: { field: 'part', type: 'nominal', legend: null, scale: { domain: ['on', 'off'], range: ['var(--document)', 'var(--line-strong)'] } },
       tooltip: [{ field: 'year', type: 'ordinal', title: 'Year' }, { field: 'articles', title: 'Articles here' }, { field: 'of', title: 'All that year' }]
     }
   });
@@ -208,7 +208,7 @@ function network(topics, lines) {
     s('text', { x: at[i].x + (radius(topic.articles.length) + 3) * .74 + 3, y: at[i].y - (radius(topic.articles.length) + 3) * .74 }, topic.number)));
   const svg = s('svg', { class: 'net', viewBox: `${left} ${top} ${right - left} ${bottom - top}`, role: 'group', 'aria-label': 'Topics and the articles in them, joined by similar text' }, wires.map(wire => wire.el), groups);
   return {
-    el: h('section.graph', h('h2', 'How they hang together'), h('p.quiet', 'Lines join articles with similar text. The numbers are those of the karyogram; each cluster opens in the graph.'), topics.length ? svg : null, more('#/graph', 'Open the whole graph')),
+    el: h('section.graph', h('h2', 'How they hang together'), h('p.quiet', 'Lines join articles with similar text. The numbers are those of the topics, the largest first; each cluster opens in the graph.'), topics.length ? svg : null, more('#/graph', 'Open the whole graph')),
     light(ids) {
       svg.classList.toggle('focused', !!ids);
       points.forEach((dot, id) => dot.classList.toggle('lit', !!ids?.has(id)));
@@ -230,7 +230,7 @@ function questions(list, topics) {
 
 function newest(list, topics) {
   return h('section.newest', h('h2', 'Newest articles'),
-    h('ol', list.map(article => h('li', h('time', { dateTime: article.date }, day(article.date)), h('div', thing('article', article.id, article.title), h('p', article.journal, topicLink(topics[article.topic])))))),
+    h('ol', list.map(article => h('li', h('time', { dateTime: article.date }, day(article.date)), h('div', thing('article', article.id, article.title), h('p', article.venue, topicLink(topics[article.topic])))))),
     more('#/search', 'Search all articles'));
 }
 

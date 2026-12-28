@@ -35,7 +35,7 @@ class ViewsRecordedTest < RecordedTest
   recorded("things/entity-everywhere") { get "/api/entities/#{entity("Down syndrome")}" }
   recorded("things/entity-merged-away") { get "/api/entities/#{data.rows[:entities].find { it[:merged_into_id] }[:id]}" }
   recorded("things/tag-mesh") { get "/api/tags/#{tag("exercise therapy")}" }
-  recorded("things/tag-home-made") { get "/api/tags/#{data.tags.reject(&:mesh).max_by { [ it.article_ids.size, -it.id ] }.id}" }
+  recorded("things/tag-home-made") { get "/api/tags/#{data.tags.reject(&:vocabulary).max_by { [ it.article_ids.size, -it.id ] }.id}" }
   recorded "things/topic", "/api/topics/0"
   recorded("things/topic-last") { get "/api/topics/#{data.topics.size - 1}" }
   %w[articles propositions entities tags topics].each { |kind| recorded "things/no-#{kind}", "/api/#{kind}/999999999" }
@@ -61,7 +61,7 @@ class ViewsRecordedTest < RecordedTest
 
   test "the map of meanings has its articles on the page, near those that mean the same" do
     first, second = Array.new(2) do
-      use_dataset(Htmseek::Dataset.new(data.rows)) # drawn anew
+      use_dataset(Htmseek::Dataset.new(data.rows, domain: data.domain)) # drawn anew
       get "/api/observatory/meaning"
       response.parsed_body["map"]
     end

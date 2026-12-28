@@ -93,7 +93,7 @@ class CrewChartPartsTest < Minitest::Test
     charting = Crew::Charting.new(data, "knee", nil, 1, "analyst")
     article  = data.articles.first
 
-    assert_equal %w[hip], charting.send(:headings_of, article)
+    assert_equal %w[hip], charting.send(:terms_of, article)
     assert_equal [ { name: "x", articles: 1, ids: [ 1 ] } ], Crew::Charting.new(data, "", nil, 1, "analyst").send(:tally) { [ "x", nil ] }
   end
 

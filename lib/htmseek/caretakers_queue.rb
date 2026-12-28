@@ -4,6 +4,7 @@ require "digest"
 require "forwardable"
 require "json"
 require_relative "caretakers/board"
+require_relative "caretakers/in_batches"
 
 module Htmseek
   module Caretakers
@@ -103,6 +104,15 @@ module Htmseek
         def key(slug, kase) = Digest::SHA256.hexdigest(JSON.generate([ slug, kase.except(:distance, :similarity) ]))[0, 12]
       end
 
+      # A team that compares goes on from here at the next look
+      #
+      # @param team [HTM::Robots::Team]
+      # @param open [Array<Hash>] the cases somebody has to decide
+      # @return [void]
+      def self.remember(team, open)
+        team.remember(open.to_set { it[:node_id] }) if team.is_a?(InBatches)
+      end
+
       private
 
       def start
@@ -115,7 +125,7 @@ module Htmseek
         @found[slug] = Found.none("looking")
         started = now
         cases, ticked = cases_of(slug)
-        @found[slug] = Found.new(state: "ready", cases:, ticked:, seconds: (now - started).round(1), error: nil)
+        @found[slug] = Found.new(state: "ready", cases:, ticked:, seconds: (now - started).round(1), error: nil, looked: looked(slug))
       rescue StandardError => e
         HTM.logger.error "HTMseek: #{slug}: #{e.class}: #{e.message}"
         @found[slug] = Found.none("failed").with(error: e.message)
@@ -129,8 +139,11 @@ module Htmseek
         kind.distances(rows)&.then { @found.keep_distances(it) }
         rows    = kind.ordered(rows)
         sources = @sources.call(rows.flat_map { kind.new(it).retirable }.uniq)
-        Queue.sort(team, Queue.without_sources(slug, rows, sources))
+        Queue.sort(team, Queue.without_sources(slug, rows, sources)).tap { |open, _ticked| Queue.remember(team, open.values) }
       end
+
+      # @return [InBatches::Looked, nil]
+      def looked(slug) = @teams.fetch(slug).then { it.looked if it.is_a?(InBatches) }
 
       def now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     end

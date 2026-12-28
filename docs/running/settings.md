@@ -24,7 +24,7 @@ A form of a source renders the fields with `render "settings/overrides", source:
 | `HTMSEEK_DATABASE_URL` | PostgreSQL on another server, or another user. HTM insists on the database name `<service>_<environment>` | this computer |
 | `HTMSEEK_SERVICE_NAME` | the memory's service name, and so the start of its database's name | `htmseek` |
 | `HTM_PROVIDERS__LMS__URL` | where LM Studio is | `http://localhost:1234/v1` |
-| `HTMSEEK_MODEL` | the model of the crew in *Ask* and of the caretakers | `qwen4-35b-a3b-mlx` |
+| `HTMSEEK_MODEL` | the model of the crew in *Ask* and of the caretakers, unless one was saved on the Settings page | `qwen4-35b-a3b-mlx` |
 | `HTMSEEK_PARALLEL` | how many robots may ask the model at once, 1 to 4 | 1 |
 | `HTMSEEK_STORAGE` | where answers and the run log are kept | `storage/htmseek` |
 | `PORT` | the web server's port | 3000 |

@@ -2,6 +2,7 @@
 
 require "forwardable"
 require_relative "evidence"
+require_relative "words"
 require_relative "talk"
 require_relative "block"
 require_relative "citing"
@@ -40,8 +41,9 @@ module Htmseek
       def quote_of(id) = quotes[id] || quotes.find { |other, _| yield other }&.last
 
       # @param said [String] all that its sources say
+      # @param numbered [Regexp] see Briefing
       # @return [Array<String>] the numbers in it that are not there; none when it cites nothing
-      def numbers_beyond(said) = cited? ? Text.numbers(plain) - Text.numbers(said) - Text.spelled(said) : []
+      def numbers_beyond(said, numbered = Numbers::NAMED) = cited? ? Text.numbers(plain, numbered) - Text.numbers(said, numbered) - Text.spelled(said) : []
 
       # @param chart [Integer] its number
       # @return [Claim] with this chart as its source, unless it has one or can have none
@@ -78,9 +80,11 @@ module Htmseek
       # @param pool [#[]] gives the Evidence with an id, or nil: that citation is dropped
       # @param charts [Array<Integer>] numbers of the charts there are
       # @param only [Integer, nil] the one chart the writer was given, and nothing else: each sentence rests on it
-      def initialize(text, pool:, charts: [], only: nil)
+      # @param words [Words] of the collection's domain
+      def initialize(text, pool:, charts: [], only: nil, words: Words.new(Core::GENERAL))
         @pool    = pool
-        @citing  = Citing.new(pool, charts)
+        @words   = words
+        @citing  = Citing.new(pool, charts, words.briefing.numbered)
         @removed = []
         @blocks  = @citing.blocks(text.to_s.sub(LABEL, ""))
         change { it.resting_on(only) } if only
@@ -138,7 +142,7 @@ module Htmseek
 
       # @param question [String]
       # @return [String] see Markdown
-      def markdown(question) = Markdown.new(self).text(question)
+      def markdown(question) = Markdown.new(self, @words.texts).text(question)
 
       private
 

@@ -14,21 +14,20 @@ module Htmseek
     # It takes mentions as plain data, so it is tested without a database:
     #   Mention.new(entity_id:, type:, surface:, at:)   # at: character offset
     #
-    # +allows+ is injected (defaults to HTM::Domain.allows?) so a test can pass
-    # its own predicate table.
+    # The wording is that of a domain. +allows+ is injected (defaults to
+    # HTM::Domain.allows?) so a test can pass its own predicate table.
     class Extractor
       Mention = Knowledge::Mention
 
       # A read relation: subject and object are entity ids.
       Triple = Data.define(:subject_id, :subject_type, :predicate, :object_id, :object_type, :negated, :cue_text) do
         # @param roles [Array(Mention, Mention)] subject and object
-        # @param pair [Pair] whose wording says so, or denies it
+        # @param between [String] the wording that says so, or denies it
         # @return [Triple]
-        def self.read(roles, predicate, pair)
+        def self.read(roles, predicate, between, negated)
           subject, object = roles
-          between = pair.between
           new(subject_id: subject.entity_id, subject_type: subject.type, predicate:,
-              object_id: object.entity_id, object_type: object.type, negated: Rules.negated?(between), cue_text: between.strip)
+              object_id: object.entity_id, object_type: object.type, negated:, cue_text: between.strip)
         end
 
         # @return [Array(Integer, Integer)] ids of subject and object
@@ -37,11 +36,12 @@ module Htmseek
 
       DEFAULT_ALLOWS = ->(subject, predicate, object) { HTM::Domain.allows?(subject, predicate, object) }
 
-      # Entities that are controls or bare group labels, never a real subject.
-      SKIP_SUBJECT = /\A(?:placebo|control|usual care|saline|vehicle|sham)\b/i
-
+      # @param relations [Htmseek::Relations] of the domain
       # @param allows [#call] call(subject_type, predicate, object_type) -> Boolean
-      def initialize(allows: DEFAULT_ALLOWS) = (@allows = allows)
+      def initialize(relations, allows: DEFAULT_ALLOWS)
+        @rules  = Rules.new(relations)
+        @allows = allows
+      end
 
       # Reads every triple a proposition supports.
       #
@@ -65,13 +65,15 @@ module Htmseek
       # @return [Triple, nil]
       def read_pair(pair) = read_cohort(pair) || read_cue(pair)
 
-      # A disease named as the people studied has the other disease as a
-      # finding; the cohort wording settles the direction with no cue needed.
+      # Two names of one kind, one of them named as those who were studied: the
+      # other is a finding, and the wording settles the direction with no cue needed.
       #
       # @return [Triple, nil]
       def read_cohort(pair)
-        roles = pair.cohort
-        Triple.read(roles, :has_phenotype, pair) if roles && allowed?(roles, :has_phenotype)
+        cohort    = @rules.cohort or return
+        predicate = cohort.predicate.to_sym
+        roles     = pair.studied(cohort)
+        triple(roles, predicate, pair) if roles && allowed?(roles, predicate)
       end
 
       # The first cue between the two that gives a subject and a predicate the
@@ -80,11 +82,13 @@ module Htmseek
       # @return [Triple, nil]
       def read_cue(pair)
         roles = pair.roles
-        match = Rules.read(pair.between).find { acceptable?(roles[it.subject], it.predicate) }
-        Triple.read(roles[match.subject], match.predicate, pair) if match
+        match = @rules.read(pair.between).find { acceptable?(roles[it.subject], it.predicate) }
+        triple(roles[match.subject], match.predicate, pair) if match
       end
 
-      def acceptable?(roles, predicate) = !SKIP_SUBJECT.match?(roles.first.surface) && allowed?(roles, predicate)
+      def triple(roles, predicate, pair) = pair.between.then { Triple.read(roles, predicate, it, @rules.negated?(it)) }
+
+      def acceptable?(roles, predicate) = !@rules.no_subject?(roles.first.surface) && allowed?(roles, predicate)
 
       def allowed?(roles, predicate)
         subject, object = roles.map(&:type)

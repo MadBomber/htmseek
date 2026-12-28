@@ -50,14 +50,14 @@ class CrewTextPartsTest < Minitest::Test
 
   # ── evidence ──
 
-  def article(text, title: "On knees") = Crew::Evidence.new(id: 1, kind: "article", status: "asserted", title:, article_id: 1, year: 2020, text: "#{title}. #{text}")
+  def article(text, title: "On knees") = Crew::Evidence.new(id: 1, kind: "article", status: "asserted", title:, article_id: 1, year: 2020, text: "#{title}. #{text}", briefing: Htmseek::Biomedical::DOMAIN.briefing)
 
   def test_the_whole_of_a_memory_is_its_text_unless_it_is_from_an_article
     fact = Crew::Evidence.new(id: 5, kind: "proposition", status: "extracted", text: "A fact.")
 
     assert_equal [ "A fact.", nil, 5 ], [ fact.whole, fact.article_id, fact.source_id ]
     assert_equal 1, Crew::Evidence.of(11, data).source_id
-    assert_equal "  A fact. A fact.", fact.all_said
+    assert_equal "  A fact. A fact.", fact.all_said("A claim.")
   end
 
   def test_what_every_memory_of_an_article_has_from_it
@@ -65,6 +65,55 @@ class CrewTextPartsTest < Minitest::Test
 
     assert_equal [ 1, "Article 1", 2020 ], source.values_at(:article_id, :title, :year)
     assert_equal source[:whole], Crew::Evidence.of(1, data).text
+  end
+
+  # ── a document in several pieces ──
+
+  def book(size: 600)
+    chapters = (1..size).map { "Chapter #{it} is about nothing much." }
+    chapters[200] = "Slugs eat hostas in 12 gardens."
+    text = chapters.join(" ")
+    rows = HtmseekTestRows.rows
+    rows[:documents] = [ HtmseekTestRows.article(1, "Book", text:), HtmseekTestRows.article(2, "Leaf") ]
+    rows[:pieces]    = [ [ 1, 0 ], [ 501, 1 ], [ 502, 2 ] ].map { |node_id, position| { node_id:, document_id: 1, position: } } + [ { node_id: 2, document_id: 2, position: 0 } ]
+    Htmseek::Dataset.new(rows)
+  end
+
+  def test_a_document_in_several_pieces_is_one_memory_with_the_passages_that_were_found
+    data = book
+    pool = Crew::Pool.new
+    all  = [ [ 502, "Slugs eat hostas. They like rain." ], [ 1, "Chapter 1." ], [ 502, "Slugs eat hostas. They like rain." ] ]
+    news = pool.add(all.map { |id, found| Crew::Evidence.of(id, data, found:) })
+
+    assert_equal [ [ 1 ], 1 ], [ news.map(&:id), pool.size ]
+    assert_equal [ "Slugs eat hostas. They like rain.", "Chapter 1." ], pool[1].passages
+    assert_equal "Book. Slugs eat hostas.", pool[1].excerpt("what eats hostas", 1)
+    assert_empty Crew::Evidence.of(2, data, found: "Leaf").passages, "a text in one piece is read whole"
+  end
+
+  def test_of_a_long_document_a_robot_reads_the_part_that_matters
+    one = Crew::Evidence.of(1, book)
+    read = one.reading("Slugs eat hostas")
+
+    assert_operator one.whole.size, :>, Crew::READ_AT_ONCE
+    assert_includes read, "Slugs eat hostas in 12 gardens."
+    assert_operator read.size, :<=, Crew::READ_AT_ONCE + 10
+    refute_includes read, "Chapter 1 is"
+    refute_includes one.all_said("Slugs eat hostas"), "Chapter 399 is"
+  end
+
+  def test_a_statement_from_a_long_document_is_read_with_what_is_around_it
+    fact = Crew::Evidence.of(1, book).with(kind: "proposition", text: "Slugs eat hostas in 12 gardens.")
+
+    assert_includes fact.reading("They do."), "Slugs eat hostas in 12 gardens."
+  end
+
+  def test_around_the_closest_sentence_there_is_as_much_as_there_is_room_for
+    text = "One is here. Two is there. Knees bend. Four is far. Five is gone."
+
+    assert_equal text, Crew::Text.around(text, "knees", 100)
+    assert_equal "Knees bend.", Crew::Text.around(text, "knees", 12)
+    assert_equal "Two is there. Knees bend. Four is far.", Crew::Text.around(text, "knees", 40)
   end
 
   def test_the_conclusion_is_the_last_sentence_about_the_study

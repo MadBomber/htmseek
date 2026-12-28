@@ -5,16 +5,17 @@ module Htmseek
     # The numbers in a text, however they are written
     module Numbers
       DIGITS  = /(?<![\w.])\d+(?:[.,]\d+)*(?!\w)/
-      # The numbers of these are names
-      NAMED   = /\b(?:trisomy|chromosomes?|hsa|type|phase|grade|covid)[- ]\d+\b/i
+      # The numbers of these are names, unless a domain says otherwise
+      NAMED   = Briefing.new.numbered
       UNITS   = %w[zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen].freeze
       TENS    = %w[twenty thirty forty fifty sixty seventy eighty ninety].freeze
       SPELLED = /\b(?:(#{TENS.join('|')})(?:[- ](#{UNITS[1..9].join('|')}))?|(#{UNITS.join('|')}))\b/i
 
       module_function
 
+      # @param numbered [Regexp] names that a number is a part of
       # @return [Array<String>] numbers as digits, each once
-      def digits(text) = text.to_s.gsub(NAMED, " ").scan(DIGITS).map { normal(it) }.uniq
+      def digits(text, numbered = NAMED) = text.to_s.gsub(numbered, " ").scan(DIGITS).map { normal(it) }.uniq
 
       # @param number [String]
       # @return [String] "1,093" as "1093" and "75.0" as "75"

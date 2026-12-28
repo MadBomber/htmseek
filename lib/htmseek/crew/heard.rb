@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require "robot_lab"
-require_relative "mentions"
 
 module Htmseek
   module Crew
@@ -15,14 +14,16 @@ module Htmseek
         "shelve" => ->(_) { "Chooses what the writer reads" },
         "enough" => ->(_) { "Looks no further" },
         "look_up" => ->(given) { "Looks up #{given[:name]}" },
-        "list_entities" => ->(given) { "Lists #{Mentions::TYPES.fetch(given[:type].to_s, given[:type])} in articles about #{given[:about]}" },
+        "list_entities" => ->(given) { "Lists #{given[:asked]} in articles about #{given[:about]}" },
         "draw_chart" => ->(given) { "Counts #{given[:shows].to_s.tr('_', ' ')}#{" for #{given[:about]}" unless given[:about].to_s.strip.empty?}" },
         "verdict" => ->(given) { "Checks “#{given[:claim]}”" }
       }.freeze
 
       # @param robot [Symbol]
       # @param event [RobotLab::Web::Event]
-      def initialize(robot, event)
+      # @param types [Hash{String => String}] what each type of entity is called, see Words#types
+      def initialize(robot, event, types = {})
+        @types   = types
         @robot   = robot
         @role    = event.role
         @tool    = event.tool_name
@@ -40,7 +41,14 @@ module Htmseek
 
       private
 
-      def call = CALLS.fetch(@tool, ->(_) { @tool }).call(@content[:args].to_h.transform_keys(&:to_sym))
+      def call = CALLS.fetch(@tool, ->(_) { @tool }).call(given)
+
+      # @return [Hash] what the tool was given, and what the type it was asked for is called
+      def given
+        arguments = @content[:args].to_h.transform_keys(&:to_sym)
+        type      = arguments[:type]
+        { **arguments, asked: @types.fetch(type.to_s, type) }
+      end
 
       def error = @content[:error]
 

@@ -20,17 +20,21 @@ class HtmseekOverviewPartsTest < Minitest::Test
   def question(*articles) = Overview::Question.new(Topic.new(id: 0, name: "Apnea, sleep", article_ids: articles), data)
 
   def test_what_a_question_may_be_about
-    assert_equal({ "apnea" => [ 1, 2 ] }, question(1, 2).diseases)
-    assert_equal({ "donepezil" => [ 1 ] }, question(1, 2).substances)
-    assert_equal({ "exercise" => [ 1, 2 ] }, question(1, 2).treatments)
-    assert_equal({ "apnea" => [ 2 ] }, question(2).diseases)
+    treatment, substance, = Htmseek::Biomedical::DOMAIN.offers
+
+    assert_equal({ "apnea" => [ 1, 2 ] }, question(1, 2).of_kind("disease"))
+    assert_equal({ "donepezil" => [ 1 ] }, question(1, 2).firsts(substance))
+    assert_equal({ "exercise" => [ 1, 2 ] }, question(1, 2).firsts(treatment))
+    assert_equal({ "apnea" => [ 2 ] }, question(2).of_kind("disease"))
   end
 
   def test_each_kind_of_question
-    assert_equal "Does exercise help people with apnea?", question(1, 2).about_a_treatment[:text]
-    assert_nil question(1, 2).about_a_substance
-    assert_equal "What do the articles say about sleep and apnea?", question(1, 2).about_a_disease[:text]
-    assert_nil question(1).about_a_disease
+    treatment, substance, topic = Htmseek::Biomedical::DOMAIN.offers
+
+    assert_equal "Does exercise help people with apnea?", question(1, 2).taken(treatment)[:text]
+    assert_nil question(1, 2).taken(substance)
+    assert_equal "What do the articles say about sleep and apnea?", question(1, 2).taken(topic)[:text]
+    assert_nil question(1).taken(topic)
   end
 
   def test_spellings_of_one_name
@@ -44,7 +48,7 @@ class HtmseekOverviewPartsTest < Minitest::Test
     entity = data.entity(1)
 
     assert_nil Overview.probe(entity, nil)
-    assert_equal({ name: "apnea", entity: 1, found: [ 1, 2 ], mesh: [ 1, 2 ] }, Overview.probe(entity, [ data.tag(7), data.tag(7) ]))
+    assert_equal({ name: "apnea", entity: 1, found: [ 1, 2 ], filed: [ 1, 2 ] }, Overview.probe(entity, [ data.tag(7), data.tag(7) ]))
   end
 
   def test_a_trend_is_the_articles_since_the_split

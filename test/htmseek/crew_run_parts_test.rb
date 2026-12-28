@@ -171,7 +171,9 @@ class CrewRunPartsTest < Minitest::Test
 
   # ── what the skeptic works with ──
 
-  Answered = Data.define(:answer, :verdicts, :pool, :chart_facts, :asked)
+  Answered = Data.define(:answer, :verdicts, :pool, :chart_facts, :asked) do
+    def words = Words.new(Htmseek::Biomedical::DOMAIN)
+  end
 
   def docket(text, verdicts: {}, facts: {}) = Docket.new(Answered.new(Answer.new(text, pool:, charts: facts.keys), verdicts, pool, facts, "Does it?"))
 
@@ -206,7 +208,7 @@ class CrewRunPartsTest < Minitest::Test
   def test_a_hint_for_the_skeptic
     one = docket("It is 77 [11]. In that trial it is so [21].")
 
-    assert_equal "\nNo source has the number 77.\n\n#{format(Skeptic::ANSWERS, 'Does it?')}", one.hint(one.exhibit(one.waiting.last))
+    assert_equal "\nNo source has the number 77.\n\n#{one.instance_variable_get(:@run).words.put(Skeptic::ANSWERS, question: 'Does it?')}", one.hint(one.exhibit(one.waiting.last))
     assert_match(/\A\n“In that trial” would be another study/, one.hint(one.exhibit(one.waiting.first)))
   end
 
