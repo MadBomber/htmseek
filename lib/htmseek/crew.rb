@@ -20,8 +20,6 @@ module Htmseek
   # There is one crew, and one question at a time, as there is one model. Each
   # collection has an Office of its own, with the pages that were written there.
   module Crew
-    LONGEST = 500 # characters of a question
-
     # The crew is at work on another question
     class Busy < StandardError; end
     # A question that cannot be asked. The message is for the page.
@@ -64,12 +62,15 @@ module Htmseek
       # @param run [Run] unless another is at work by now
       def free(run) = @guard.synchronize { @run = nil if @run.equal?(run) }
 
+      # @return [Integer] characters a question may have
+      def longest = Settings.get("core", "question_length")
+
       # @return [String] the question as it is asked
       # @raise [Refused]
       def askable(question)
         question = question.to_s.squeeze(" \n\t").strip
         raise Refused, "Type a question first." if question.empty?
-        raise Refused, "That is too long for one question. Shorten it to #{LONGEST} characters." if question.size > LONGEST
+        raise Refused, "That is too long for one question. Shorten it to #{longest} characters." if question.size > longest
 
         question
       end

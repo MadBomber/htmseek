@@ -3,34 +3,39 @@
 require_relative "mentions"
 require_relative "timeline"
 require_relative "vega"
+require_relative "words"
 
 module Htmseek
   module Crew
-    # Words that name everything, and no subject
-    ALL = %w[all everything any disease drug chemical gene treatment topic journal pubmed entity heading year].freeze
-
     # The charts the analyst can ask for. It names one of a few things to count
     # and what the articles are about; the numbers and the drawing come from here.
     #
     # by: the robot that drew it; title:, caption: in words; facts: the numbers as the writer reads them;
     # spec: Vega-Lite, with the article ids of each mark so that a click lights them up
     Chart = Data.define(:number, :by, :shows, :title, :caption, :facts, :spec, :article_ids) do
-      # What can be counted => what the analyst is told about it
-      def self.menu
-        { "articles_by_year" => "how many articles appeared each year", "entities" => "which entities of one type are in the most articles",
-          "headings" => "the most common MeSH headings", "journals" => "which journals published them", "topics" => "which topics of the memory they belong to" }
+      # What can be counted => what the analyst is told about it. The terms of the
+      # vocabulary and where the documents appeared only when the collection has any.
+      #
+      # @param words [Words]
+      # @return [Hash{String => String}]
+      def self.menu(words)
+        noun, terms, venue = words.noun, words.terms, words.venue
+        { "articles_by_year" => "how many #{noun} appeared each year", "entities" => "which entities of one type are in the most #{noun}",
+          **(terms ? { "#{terms.item}s" => "the most common #{terms.title} #{terms.item}s" } : {}), **(venue ? { venue.key => "which #{venue.key} published them" } : {}),
+          "topics" => "which topics of the memory they belong to" }
       end
 
       # @param shows [String] a key of .menu
       # @param about [String, nil] what the articles are about; "a vs b" or "a, b" gives a line for each, by year only
-      # @param type [String, nil] of the entities: a key of Mentions::TYPES
+      # @param type [String, nil] of the entities: a key of Words#types
       # @return [Chart, nil] nil when there is nothing to count
       # @raise [ArgumentError] for anything not on the menu
       def self.build(data, shows:, about: nil, type: nil, number: 1, by: "analyst")
-        must_be_one_of!(menu.keys, "chart", shows)
-        must_be_one_of!(Mentions::TYPES.keys, "entity type", type) if type
+        words = Words.of(data)
+        must_be_one_of!(menu(words).keys, "chart", shows)
+        must_be_one_of!(words.types.keys, "entity type", type) if type
 
-        Charting.new(data, subject(about), type, number, by).public_send(shows)
+        Charting.new(data, subject(about, words), type, number, by).draw(shows)
       end
 
       # @raise [ArgumentError] for the robot, which may choose again
@@ -39,9 +44,9 @@ module Htmseek
       end
 
       # "The most common diseases" are counted in all articles, not in those with the word "disease"
-      def self.subject(about)
+      def self.subject(about, words)
         about = about.to_s
-        (Text.words(about.tr("_", " ")) - ALL).empty? ? "" : about.strip
+        (Text.words(about.tr("_", " ")) - words.everything).empty? ? "" : about.strip
       end
       private_class_method :subject
 
@@ -86,16 +91,25 @@ module Htmseek
 
     # Counts what is asked for. See Chart.build.
     class Charting
-      # As ENTITY_TYPES in ui.js
-      COLORS = { "disease" => "#338ced", "chemical" => "#e76624", "gene" => "#00a888", "biological_process" => "#d28e05",
-                 "anatomy" => "#e24d8b", "cell_type" => "#0aac23", "variant" => "#9887ef", "species" => "#eb6263" }.freeze
-
       def inspect = "#<#{self.class}>"
 
       def initialize(data, about, type, number, by)
         @data     = data
+        @words    = Words.of(data)
         @order    = Order.new(about:, type:, number:, by:)
         @mentions = Mentions.new(data)
+      end
+
+      # @param shows [String] a key of Chart.menu
+      # @return [Chart, nil]
+      def draw(shows)
+        case shows
+        when "articles_by_year" then articles_by_year
+        when "entities"         then entities
+        when "topics"           then topics
+        when @words.venue&.key  then venues
+        else terms
+        end
       end
 
       def articles_by_year
@@ -106,12 +120,18 @@ module Htmseek
       def entities
         type = @order.type
         rows = @mentions.entities(about, type:).map { { name: it.name, type: it.entity.type.tr("_", " "), articles: it.count, ids: it.article_ids } }
-        bars("entities", Mentions::TYPES.fetch(type, "entities").capitalize, rows, COLORS.fetch(type, "#e76624"))
+        bars("entities", @words.types.fetch(type, "entities").capitalize, rows, @words.color(type) || "token:c2")
       end
 
-      def headings = bars("headings", "MeSH headings", tally { headings_of(it) }, "#00a888")
-      def journals = bars("journals", "Journals", tally { [ it.venue ] })
-      def topics   = bars("topics", "Topics", tally { [ topic_of(it) ] })
+      # The terms of the vocabulary that the documents are filed under
+      def terms
+        title, item = @words.terms.to_h.values_at(:title, :item)
+        bars("#{item}s", "#{title} #{item}s", tally { terms_of(it) }, "token:c3")
+      end
+
+      # Where the documents appeared
+      def venues = @words.venue.then { |venue| bars(venue.key, venue.title, tally { [ it.venue ] }) }
+      def topics = bars("topics", "Topics", tally { [ topic_of(it) ] })
 
       private
 
@@ -130,10 +150,10 @@ module Htmseek
 
       def topic_of(article) = @data.topic(article.topic)&.name&.split(", ")&.first
 
-      # @return [Array<String>] its MeSH headings, without the subject itself
-      def headings_of(article)
-        subject = Text.words(about)
-        article.tag_ids.filter_map { @data.tag(it) }.select(&:mesh).map(&:label).reject { Text.words(it) == subject }.uniq
+      # @return [Array<String>] its terms of the vocabulary, without the subject itself
+      def terms_of(article)
+        subject, name = Text.words(about), @words.terms.name
+        article.tag_ids.filter_map { @data.tag(it) }.select { it.vocabulary == name }.map(&:label).reject { Text.words(it) == subject }.uniq
       end
 
       def bars(shows, what, all, color = Vega::BLUE)

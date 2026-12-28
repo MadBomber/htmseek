@@ -43,7 +43,7 @@ class CrewTest < Minitest::Test
   def answer(text, charts: [])
     pool = Pool.new
     pool.add([ 11, 12, 21, 1 ].map { Evidence.of(it, data) })
-    Answer.new(text, pool:, charts:)
+    Answer.new(text, pool:, charts:, words: Words.of(data))
   end
 
   # ── citations ──

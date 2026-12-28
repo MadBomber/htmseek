@@ -31,9 +31,22 @@ module Htmseek
         # Without the modules it is in, which ruby_llm would put in front
         def name = self.class.name.split("::").last.gsub(/(?<=[a-z])(?=[A-Z])/, "_").downcase
 
+        # A tool whose parameters are told in the words of the domain answers with
+        # #shape, and one whose description is with #description
+        #
+        # @return [Hash] JSON schema
+        def parameters_schema = respond_to?(:shape) ? @parameters_schema ||= schema(shape) : super
+
         private
 
         attr_reader :run
+
+        # @return [Words]
+        def words = run.words
+
+        # @param shape [Hash] JSON schema
+        # @return [Hash] as RubyLLM hands one over that a class declares
+        def schema(shape) = SchemaDefinition.new(schema: shape).json_schema
 
         # @param found [Array<Evidence>]
         # @param wanted [String] decides which sentences of an article are shown
@@ -50,13 +63,16 @@ module Htmseek
       # The planner's
       class Plan < Tool
         description "Hands your plan to the crew. Call it once."
-        parameters({ type: "object", required: %w[question searches names chart],
-                     properties: {
-                       question: { type: "string", description: 'The question, complete in itself: put in what "they" or "it" stands for' },
-                       searches: { type: "array", items: { type: "string" }, description: "2 to 4 different search phrases of 2 to 6 words" },
-                       names: { type: "array", items: { type: "string" }, description: "1 to 3 names of diseases, genes, drugs or treatments the question is about" },
-                       chart: { type: "boolean", description: "true only if the question asks how many, how often, which are most common, or how something changed over the years" }
-                     } })
+
+        def shape
+          { type: "object", required: %w[question searches names chart],
+            properties: {
+              question: { type: "string", description: 'The question, complete in itself: put in what "they" or "it" stands for' },
+              searches: { type: "array", items: { type: "string" }, description: "2 to 4 different search phrases of 2 to 6 words" },
+              names: { type: "array", items: { type: "string" }, description: "1 to 3 names of #{words.several_named} the question is about" },
+              chart: { type: "boolean", description: "true only if the question asks how many, how often, which are most common, or how something changed over the years" }
+            } }
+        end
 
         def execute(question: nil, searches: [], names: [], chart: false)
           plan = run.plan!(question:, searches: Array(searches), names: Array(names), chart: chart == true || chart.to_s == "true")
@@ -123,8 +139,9 @@ module Htmseek
 
       # The cataloguer's
       class LookUp < Tool
-        description "Looks up one disease, gene, drug or treatment by its name."
         parameter :name, type: "string", description: "The name"
+
+        def description = "Looks up one #{words.one_named} by its name."
 
         def execute(name:)
           found = run.library.entity(name, about: run.asked)
@@ -137,13 +154,20 @@ module Htmseek
 
       # The cataloguer's, for questions that ask for all of a kind
       class ListEntities < Tool
-        description 'Lists everything of one type in the articles about something, for questions like "which drugs" or "which genes".'
-        parameters({ type: "object", required: %w[about type],
-                     properties: { about: { type: "string", description: "What the articles are about, one or two words, such as leukemia" },
-                                   type: { type: "string", enum: Mentions::TYPES.keys, description: "The type of the things that are asked for, not of the subject. chemical: drugs; biological_process: treatments and procedures" } } })
+        def description
+          examples = words.sought.first(2).map { %("which #{it}") }.join(" or ")
+          "Lists everything of one type in the articles about something, for questions like #{examples}."
+        end
+
+        def shape
+          { type: "object", required: %w[about type],
+            properties: { about: { type: "string", description: "What the articles are about, one or two words#{words.subjects.first&.then { ", such as #{it}" }}" },
+                          type: { type: "string", enum: words.types.keys,
+                                  description: [ "The type of the things that are asked for, not of the subject", words.stand_for ].compact.join(". ") } } }
+        end
 
         def execute(about:, type:)
-          kind = Mentions::TYPES[type] or return halt("There is no type #{type}.")
+          kind = words.types[type] or return halt("There is no type #{type}.")
 
           about = Text.as_asked(about, run.asked)
           found = run.library.entities(about:, type:)
@@ -163,11 +187,13 @@ module Htmseek
       # The analyst's. The model says what to count; Chart counts.
       class DrawChart < Tool
         description "Draws one chart. The numbers are counted for you."
-        parameters({ type: "object", required: %w[shows about],
-                     properties: { shows: { type: "string", enum: Chart.menu.keys, description: Chart.menu.map { |key, text| "#{key}: #{text}" }.join("; ") },
-                                   about: { type: "string", description: "What the articles are about, one or two words, such as exercise. Empty for all articles. " \
-                                                                         "To compare over the years: exercise vs leukemia" },
-                                   type: { type: "string", enum: Mentions::TYPES.keys, description: "Only for entities. chemical is also for drugs" } } })
+
+        def shape
+          menu = Chart.menu(words)
+          { type: "object", required: %w[shows about],
+            properties: { shows: { type: "string", enum: menu.keys, description: menu.map { |key, text| "#{key}: #{text}" }.join("; ") },
+                          about: { type: "string", description: about_told }, **type_told } }
+        end
 
         def execute(shows:, about: "", type: nil)
           about = as_asked(about)
@@ -180,6 +206,19 @@ module Htmseek
         end
 
         private
+
+        # @return [String] what the parameter is for
+        def about_told
+          one, other = words.subjects
+          "What the articles are about, one or two words#{", such as #{other}" if other}. Empty for all articles. " \
+            "To compare over the years: #{other ? "#{other} vs #{one}" : "one vs the other"}"
+        end
+
+        # @return [Hash] the parameter for the type of entity; none when the domain has none to choose from
+        def type_told
+          types = words.types.keys
+          types.empty? ? {} : { type: { type: "string", enum: types, description: [ "Only for entities", words.also_for ].compact.join(". ") } }
+        end
 
         # @param about [String, nil] one subject, or some: "exercise vs leukemia"
         # @return [String] each in no more words than the question has

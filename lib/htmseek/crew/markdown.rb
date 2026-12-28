@@ -8,8 +8,10 @@ module Htmseek
     # copy has no colours, and the references are the articles.
     class Markdown
       # @param answer [Answer]
-      def initialize(answer)
+      # @param texts [String] what it was written from: "PubMed abstracts"
+      def initialize(answer, texts)
         @answer  = answer
+        @texts   = texts
         @numbers = answer.numbers
       end
 
@@ -26,7 +28,7 @@ module Htmseek
         stated, supported, corrected, partly, unchecked = @answer.counts.values_at(:stated, :supported, :corrected, :partly, :unchecked)
         parts = [ "#{supported + corrected} of #{Text.plural(stated, 'statement')} #{stated == 1 ? 'was' : 'were'} checked against the sources and supported",
                  ("#{partly} only in part" if partly.positive?), ("#{unchecked} not checked" if unchecked.positive?) ].compact
-        "_Written by a language model from PubMed abstracts. #{parts.join(', ')}._"
+        "_Written by a language model from #{@texts}. #{parts.join(', ')}._"
       end
 
       private
@@ -59,9 +61,8 @@ module Htmseek
 
       # @param card [Hash] see Evidence#card
       def reference(card)
-        title, journal, year, pmid = card.values_at(:title, :journal, :year, :pmid)
-        link = "https://pubmed.ncbi.nlm.nih.gov/#{pmid}/" if pmid
-        [ title.delete_suffix("."), [ journal, year ].compact.join(", "), link ].compact.join(". ")
+        title, venue, year, url = card.values_at(:title, :venue, :year, :url)
+        [ title.delete_suffix("."), [ venue, year ].compact.join(", "), url ].compact.join(". ")
       end
     end
   end

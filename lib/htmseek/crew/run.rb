@@ -16,7 +16,7 @@ module Htmseek
     class Run
       extend Forwardable
 
-      def_delegators :@brief, :id, :crew, :question, :parent, :data, :library, :about, :earlier
+      def_delegators :@brief, :id, :crew, :question, :parent, :data, :library, :about, :earlier, :words
       def_delegators :@events, :follow
       def_delegators :@robots, :stopped?, :over?, :during, :trouble, :trouble!
       def_delegators :@desk, :look_again, :look_again!, :pool, :plan, :charts, :answer, :network, :state, :verdicts, :verdict!, :unanswered!, :judge!, :chart_facts
@@ -28,7 +28,7 @@ module Htmseek
         @brief  = Brief.new(question:, **given)
         @events = Events.new(@brief)
         @robots = Shift.new(@events)
-        @desk   = Desk.new
+        @desk   = Desk.new(words: @brief.words)
       end
 
       # Goes through the crew
@@ -121,7 +121,7 @@ module Htmseek
       #
       # @param robot [Symbol]
       # @param event [RobotLab::Web::Event]
-      def heard(robot, event) = Heard.new(robot, event).event&.then { |name, payload| emit(name, payload) }
+      def heard(robot, event) = Heard.new(robot, event, words.types).event&.then { |name, payload| emit(name, payload) }
 
       private
 

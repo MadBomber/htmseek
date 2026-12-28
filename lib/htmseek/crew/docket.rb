@@ -43,7 +43,7 @@ module Htmseek
       def sources_of(claim)
         from  = claim.cited? ? [ claim ] : answer.claims
         facts = @run.chart_facts
-        memories(from.flat_map(&:cites).uniq).merge(from.flat_map(&:charts).to_h { [ "chart #{it}", facts[it] ] })
+        memories(from.flat_map(&:cites).uniq, from.map(&:plain).join(" ")).merge(from.flat_map(&:charts).to_h { [ "chart #{it}", facts[it] ] })
       end
 
       # @param exhibit [Exhibit]
@@ -53,7 +53,7 @@ module Htmseek
         odd = answer.strange_numbers(claim, @run.chart_facts)
         [ ("\nNo source has the number #{Text.list(odd)}." if odd.any?),
           ("\n“#{astray}” would be another study, that of the statement before. In fixed, name who was studied instead." if astray),
-          ("\n\n#{format(Skeptic::ANSWERS, @run.asked)}" if opening) ].join
+          ("\n\n#{@run.words.put(Skeptic::ANSWERS, question: @run.asked)}" if opening) ].join
       end
 
       private
@@ -61,8 +61,9 @@ module Htmseek
       def answer   = @run.answer
       def verdicts = @run.verdicts
 
-      # @return [Hash{Integer => String}] the whole texts of six at most, one for each article
-      def memories(ids) = ids.map { @run.pool[it] }.uniq(&:source_id).first(6).to_h { [ it.id, it.whole ] }
+      # @param wanted [String] what is held against them
+      # @return [Hash{Integer => String}] the texts of six at most, one for each article: see Evidence#reading
+      def memories(ids, wanted) = ids.map { @run.pool[it] }.uniq(&:source_id).first(6).to_h { [ it.id, it.reading(wanted) ] }
     end
   end
 end

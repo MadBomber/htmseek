@@ -1,0 +1,108 @@
+# frozen_string_literal: true
+
+require_relative "text"
+
+module Htmseek
+  module Crew
+    # What the robots are told about the documents they work with: the words of
+    # the collection's domain, put so that they fit into the instructions. A
+    # sentence that needs a word the domain does not have is left out.
+    class Words
+      # A name that the pages narrow by, such as the journal: what a chart counts by, and its title
+      Venue = Data.define(:key, :title)
+
+      # @param domain [Htmseek::Domain]
+      # @param vocabularies [Array<Htmseek::Vocabulary>] those of the collection
+      # @param facets [Array<Htmseek::Facet>] those of its documents
+      def initialize(domain, vocabularies: domain.vocabularies, facets: [])
+        @domain       = domain
+        @wording      = domain.wording
+        @briefing     = domain.briefing
+        @vocabularies = vocabularies
+        @facets       = facets
+      end
+
+      # @param data [Htmseek::Dataset]
+      # @return [Words] of its domain and the kinds of its sources
+      def self.of(data) = new(data.domain, vocabularies: data.vocabularies, facets: Htmseek.registry.facets_for(kinds: data.kinds))
+
+      attr_reader :domain, :briefing
+
+      # @param more [Hash] what else the instructions have places for
+      # @return [String] the instructions with the words in place
+      def put(instructions, **more) = format(instructions, **fields, **more)
+
+      # Every place there is in the instructions
+      #
+      # @return [Hash{Symbol => String}]
+      def fields
+        corpus, subject = @wording.corpus, @wording.subject
+        { documents:, noun:, source_documents: [ corpus, corpus ? noun : documents ].compact.join(" "), text: with_article(@briefing.text),
+          reader: with_article(@wording.reader), on_subject: (" about #{subject}" if subject).to_s, topic: @briefing.topic, act: @briefing.act,
+          kinds: sought.join(", "), leading: sought.first, listing: @briefing.listing&.then { " #{it}" }.to_s,
+          beyond: (", not in all of #{corpus}" if corpus).to_s, beyond_all: (", not all of #{corpus}" if corpus).to_s }
+      end
+
+      # What is read, in the plural: "medical articles"
+      def documents = @wording.documents
+      # The same in one word: "articles"
+      def noun = @wording.noun
+
+      # @return [String] what the texts are that an answer was written from: "PubMed abstracts"
+      def texts = [ @wording.corpus, "#{@briefing.text}s" ].compact.join(" ")
+
+      # @return [Hash{String => String}] type of each kind a question can ask for => what those are called
+      def types = @domain.placed.to_h { [ it.type, it.asked ] }
+
+      # @param type [String]
+      # @return [String, nil] the colour of its place, as a name
+      def color(type) = @domain.kind(type)&.place&.then { "token:c#{it}" }
+
+      # @return [Array<String>] what a question may ask for all of
+      def sought = @briefing.sought.then { it.any? ? it : @domain.kinds.map { |kind| kind.plural.downcase } }.then { it.any? ? it : [ "names" ] }
+
+      # @return [Hash{String => String}] what a question may name: one => many
+      def named
+        given = @briefing.named
+        given = @domain.kinds.to_h { [ it.label.downcase, it.plural.downcase ] } if given.empty?
+        given.empty? ? { "name" => "names" } : given
+      end
+
+      # @return [String] "diseases, genes or drugs"
+      def several_named = Words.either(named.values)
+      # @return [String] "disease, gene or drug"
+      def one_named = Words.either(named.keys)
+
+      # @return [String, nil] what the kinds stand for besides: "chemical: drugs; ..."
+      def stand_for = @briefing.types.map { |type, words| "#{type}: #{words}" }.join("; ").then { it unless it.empty? }
+
+      # @return [String, nil] the same of the first, in a sentence
+      def also_for = @briefing.types.first&.then { |type, words| "#{type} is also for #{words}" }
+
+      # @return [Array(String, String)] two subjects as examples
+      def subjects = @briefing.subjects
+
+      # Words that name everything, and no subject
+      #
+      # @return [Array<String>] as from Text.words
+      def everything
+        own = [ *named.keys, *named.values, *sought, *types.keys, *@wording.corpus, *terms&.item, *venue&.key ]
+        Text.words([ "all everything any topic entity year", *own.grep_v(/[_\s]/) ].join(" "))
+      end
+
+      # @return [Htmseek::Vocabulary, nil] whose terms are counted in a chart
+      def terms = @vocabularies.first
+
+      # @return [Venue, nil] where the documents appeared, see Described#venue
+      def venue = @facets.find { it.type == :text && it.narrow }&.then { Venue.new(key: "#{it.label.downcase}s", title: "#{it.label}s") }
+
+      # @param words [Array<String>]
+      # @return [String] "a, b or c"
+      def self.either(words) = words.size < 2 ? words.join : "#{words[..-2].join(", ")} or #{words.last}"
+
+      private
+
+      def with_article(noun) = "#{noun.match?(/\A[aeiou]/i) ? "an" : "a"} #{noun}"
+    end
+  end
+end

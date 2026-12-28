@@ -28,10 +28,6 @@ module Htmseek
     # An article is about "exercise" when its title or abstract has the word, or
     # when one of its entities or tags does ("exercise therapy").
     class Mentions
-      # The kinds of entity a question can ask for, and what they are called
-      TYPES = { "disease" => "diseases", "chemical" => "drugs and chemicals", "gene" => "genes and proteins", "biological_process" => "processes and procedures",
-                "anatomy" => "parts of the body", "cell_type" => "cell types", "variant" => "variants", "species" => "species" }.freeze
-
       def initialize(data) = @data = data
 
       # @param about [String, nil] nil or blank: all articles
@@ -46,7 +42,7 @@ module Htmseek
       # The entities in the articles about something, those in the most articles first
       #
       # @param about [String, nil]
-      # @param type [String, nil] one of TYPES
+      # @param type [String, nil] of the domain
       # @return [Array<Mentioned>]
       def entities(about = nil, type: nil)
         ids = articles(about).map(&:id)
