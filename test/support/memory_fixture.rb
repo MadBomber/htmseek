@@ -13,7 +13,8 @@ class MemoryFixture
   SLUG = "down-syndrome-research"
   # In the order they can be filled
   TABLES = %w[robots vocabulary_terms authority_records nodes entities entity_identifiers entity_aliases tags
-              node_tags node_entities node_links node_relationships robot_nodes recall_logs].freeze
+              node_tags node_entities node_links node_relationships robot_nodes recall_logs
+              htmseek_collections htmseek_documents htmseek_versions htmseek_pieces htmseek_enrichments].freeze
   # When the tests that depend on the time take place: after everything in the fixture
   NOW = Time.utc(2027, 1, 1, 12)
   # HTM's column for embeddings
@@ -77,7 +78,7 @@ class MemoryFixture
     @db.transaction do
       truncate
       without_vector_index { TABLES.each { fill(it) } }
-      collect
+      settle_domain
     end
     # The planner's own idea of the tables comes at a time of its own choosing otherwise
     @db.run("ANALYZE #{TABLES.join(", ")}")
@@ -114,7 +115,8 @@ class MemoryFixture
     raise Foreign, foreign unless ours?
 
     truncate
-    collect(rows: [])
+    fill("htmseek_collections")
+    settle_domain
     self
   end
 
@@ -159,19 +161,14 @@ class MemoryFixture
       indexes.each { @db.run(it[:indexdef]) }
     end
 
-    # Makes the collection and its documents, as the application does it with the
-    # articles it had before there were collections. No source: see FeedFixture.
-    def collect(rows: articles)
-      Htmseek::Pubmed::Adoption.new(->(table) { table == :articles ? rows : [] }).call
-    end
-
-    # @return [Array<Hash>] the articles, as the old table had them
-    def articles
-      rows(:nodes).select { it["metadata"].to_h["source"] == "pubmed" }.each_with_index.map do |node, at|
-        metadata = node["metadata"].except("enrichment", "affiliations")
-        { "id" => at + 1, "pmid" => metadata["pmid"], "title" => metadata["title"], "content" => node["content"], "metadata" => metadata, "published_on" => node["occurred_at"],
-          "state" => "imported", "attempts" => 1, "node_id" => node["id"], "imported_at" => node["created_at"], "created_at" => node["created_at"] }
-      end
+    # The collection reads with the domain that the files name. A run without its
+    # plugin (see lib/tasks/core.rake) has the core's own domain instead: nothing
+    # of the core's tests may need another. The sources come with FeedFixture.
+    def settle_domain
+      collection = Collection.first(slug: SLUG)
+      collection.this.update(domain: "general") unless collection.reading_domain
+      collection.refresh
+      [ collection.namespace, collection.answers_namespace ].each { HTM::Domain.assign(it, collection.reading_domain.profiles) }
     end
 
     # PostgreSQL turns the JSON into the columns' types

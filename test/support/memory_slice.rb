@@ -63,7 +63,8 @@ class MemorySlice
       cut["nodes"].concat(notes(cut["nodes"]))
       cut["recall_logs"] = recalls(cut["nodes"])
       cut["robots"]      = robots
-      MemoryFixture::TABLES.to_h { [ it, dated(cut.fetch(it)) ] }
+      cut = cut.transform_values { dated(it) }.merge(timed(cut["nodes"]))
+      cut.slice(*MemoryFixture::TABLES)
     end
   end
 
@@ -93,7 +94,21 @@ class MemorySlice
     def rows(table, conditions) = json(@db[table].where(conditions))
     def json(dataset)           = dataset.order(:id).select_map(Sequel.function(:to_jsonb, dataset.first_source_alias).cast(:text)).map { JSON.parse(it) }
 
-    def articles = json(@db[:nodes].where(deleted_at: nil).where(Sequel.lit("metadata->>'source' = 'pubmed' AND metadata->>'pmid' IN ?", @pmids)))
+    # The memories of the documents
+    def articles = @articles ||= rows(:nodes, deleted_at: nil, id: documents["htmseek_pieces"].map { it["node_id"] })
+
+    # @return [Hash{String => Array<Hash>}] the collection, its documents about the articles, and what each of those has
+    def documents
+      @documents ||= begin
+        collections = rows(:htmseek_collections, slug: MemoryFixture::SLUG)
+        documents   = rows(:htmseek_documents, collection_id: ids(collections), key: @pmids).map { it.merge("scope_source_id" => nil) }
+        versions    = rows(:htmseek_versions, document_id: ids(documents), current: true)
+        { "htmseek_collections" => collections, "htmseek_documents" => documents, "htmseek_versions" => versions,
+          "htmseek_pieces" => rows(:htmseek_pieces, version_id: ids(versions)), "htmseek_enrichments" => rows(:htmseek_enrichments, document_id: ids(documents), state: "done") }
+      end
+    end
+
+    def ids(rows) = rows.map { it["id"] }
 
     def propositions
       parents = articles.map { it["id"] }
@@ -143,7 +158,7 @@ class MemorySlice
         proof = base.rotate(at * 40).first(2)
         text  = "#{question}\n\n#{answer}"
         proof.first.merge("id" => nodes.last["id"] + at + 1, "content" => text, "content_hash" => Digest::SHA256.hexdigest(text), "token_count" => text.split.size,
-                          "namespace" => Htmseek::Pubmed::Adoption::COLLECTION[:answers_namespace], "epistemic_status" => "inferred", "confidence" => 0.8, "time_source" => "recorded",
+                          "namespace" => documents["htmseek_collections"].first["answers_namespace"], "epistemic_status" => "inferred", "confidence" => 0.8, "time_source" => "recorded",
                           "occurred_at" => FIRST.iso8601, "deleted_at" => (FIRST.iso8601 if forgotten),
                           "metadata" => { "source" => "atlas_crew", "question" => question, "reasoning" => "Two statements were checked.", "page" => "20261226-1200#{10 + at}-abcdef",
                                           "memory_ids" => proof.map { it["id"] } })
@@ -167,6 +182,27 @@ class MemorySlice
         row.to_h { |name, value| [ name, own_time?(name, value) ? time.iso8601 : redated(value, time) ] }
       end
     end
+
+    # What a document has is of the time at which its memory was stored
+    #
+    # @param nodes [Array<Hash>] with their invented times
+    def timed(nodes)
+      times    = nodes.to_h { it.values_at("id", "created_at") }
+      versions = documents["htmseek_pieces"].to_h { [ it["version_id"], times[it["node_id"]] ] }
+      stored   = documents["htmseek_versions"].to_h { [ it["document_id"], versions[it["id"]] ] }
+      documents.to_h { |table, rows| [ table, rows.map { |row| stamped(row, stored_at(table, row, times, stored)) } ] }
+    end
+
+    def stored_at(table, row, memories, documents)
+      case table
+      when "htmseek_collections" then FIRST.iso8601
+      when "htmseek_documents"   then documents[row["id"]]
+      when "htmseek_pieces"      then memories[row["node_id"]]
+      else documents[row["document_id"]]
+      end
+    end
+
+    def stamped(row, time) = row.to_h { |name, value| [ name, value && name.end_with?("_at") ? time : value ] }
 
     # A row that was never deleted stays so
     def own_time?(name, value) = name.match?(/_at\z|\Alast_a/) && name != "occurred_at" && !(name == "deleted_at" && value.nil?)

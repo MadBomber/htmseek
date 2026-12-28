@@ -16,14 +16,14 @@ RAILS_ENV=test bin/rails htmseek:fixture:load            # REPLACE=1 also when i
 
 A database made by an older htm is migrated first. In a test: `MemoryFixture.new.load!`. It only ever empties a database whose name ends in `_test`, and without `replace` only one that is empty or holds the fixture. What a test leaves in it otherwise has to go: roll it back, or load again.
 
-The articles are loaded as the collection "Down syndrome research", without a source. `FeedFixture.load!(collection)` makes the three of `test/fixtures/feeds.json`, with these articles in them, inside the test's transaction.
+The articles are the documents of the collection "Down syndrome research" (`htmseek_*.jsonl`), without a source. No plugin is needed to load them: where the collection's domain is not installed, it gets the core's own, "general". `FeedFixture.load!(collection)` makes the three of `test/fixtures/feeds.json`, with these articles in them, inside the test's transaction.
 
 ## Make it anew
 
 After HTM changed its tables, or to add an article: put its number in `pmids.txt`, and
 
 ```bash
-bin/rails htmseek:fixture:cut FROM=postgresql://localhost/htmseek_development     # any filled memory; it is only read
+bin/rails htmseek:fixture:cut FROM=postgresql://localhost/htmseek_development     # any filled memory that has the collection; it is only read
 RECORD=1 bin/rails test test/controllers/api
 ```
 
