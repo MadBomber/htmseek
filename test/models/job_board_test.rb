@@ -115,6 +115,17 @@ class JobBoardTest < ActiveSupport::TestCase
     assert_operator tasks["odd"].next, :>, Time.current
   end
 
+  test "when a task was done last is looked up for each, not read from all runs" do
+    run_of("done", 3.hours, job: "SweepJob", step: nil)
+    run_of("done", 9.days, job: "FindEnrichingJob", step: nil)
+    SolidQueue::RecurringTask.create!(key: "enrichers", schedule: "every hour", class_name: "FindEnrichingJob")
+    assert_nil board.tasks.sole.last, "too long ago to look for"
+
+    query = statements_of { board.tasks }.grep(/htmseek_runs/).sole
+    plan  = Run.db.transaction { Run.db.run("SET LOCAL enable_seqscan = off") || Run.db.fetch("EXPLAIN #{query[/SELECT.*/m]}").map(:"QUERY PLAN").join("\n") }
+    assert_match(/htmseek_runs_job/, plan)
+  end
+
   test "the kept answers that wait or failed" do
     assert_equal({ waiting: 0, failed: 0 }, board.answers)
   end

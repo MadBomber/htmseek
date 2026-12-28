@@ -2,6 +2,11 @@
 
 module Htmseek
   module Memory
+    # Propositions belong to a robot, the first that remembered the text they are taken from
+    class NoRobot < HTM::Error
+      def initialize = super("No robot remembers this text, so there is none its propositions could belong to")
+    end
+
     # What HTM does with a memory once it is stored, each step a job of its own. That a step is done
     # is a stamp that HTM leaves on the memory (for the relations see Relations), that it failed a
     # record of HTM::StepFailures. Everything is within a collection.
@@ -31,10 +36,17 @@ module Htmseek
         end
 
         # Its document is waited for again, whoever asks: a person, the sweep, a caretaker that gave a memory
-        # another text, or HTM itself, as for the relations after a step that may have been the last one
+        # another text, or HTM itself, as for the relations after a step that may have been the last one.
+        #
+        # A job that is tried again goes into the queue whatever happens here: PostgreSQL may be what it failed
+        # for, and its document is waited for since the first time.
         def await_end
           Relations.asked(memories.first) if relations?
           Landing.of(memories)&.await(memories)
+        rescue StandardError => e
+          raise unless executions.positive?
+
+          HTM.logger.warn "HTMseek: before #{step} of #{memories} is tried again: #{e.class}: #{e.message}"
         end
 
         # Writes down what HTM does not, and looks what follows, also when the job fails
@@ -108,21 +120,38 @@ module Htmseek
       #
       # @param pairs [Array<Array(Integer, Symbol)>] memory and step
       # @return [Integer] how many jobs
-      def once_more(pairs)
+      def once_more(pairs, &)
         rebuild = pairs.select { |node_id, step| HTM::StepFailures.list(node_id:, step:).any?(&:rebuild) }
         pairs.each { |node_id, step| HTM::StepFailures.clear(node_id, step) }
-        request(pairs, rebuild:)
+        request(pairs, rebuild:, &)
       end
 
       # Every step is asked for here. Its document is waited for again before, as the job may be quick.
       #
       # @param pairs [Array<Array(Integer, Symbol)>] memory and step
       # @param rebuild [Array<Array(Integer, Symbol)>] those of them that are done, but anew
+      # @yieldparam pair [Array(Integer, Symbol)] each that is in the queue now
       # @return [Integer] how many jobs
       def request(pairs, rebuild: [])
         ids = pairs.map(&:first)
         Landing.of(ids)&.await(ids)
-        pairs.count { |node_id, step| HTM::StepFailures.enqueue(node_id, step, rebuild: rebuild.include?([ node_id, step ])) }
+        queued = pairs.select do |pair|
+          HTM::StepFailures.enqueue(*pair, rebuild: rebuild.include?(pair)).tap { yield pair if it && block_given? }
+        end
+        without_robot((pairs - queued).filter_map { |node_id, step| node_id if step == :propositions })
+        queued.size
+      end
+
+      # HTM puts no job into the queue for propositions that would belong to nobody, and does not say so
+      #
+      # @param node_ids [Array<Integer>] of which some may be forgotten by now
+      # @return [void]
+      def without_robot(node_ids)
+        there = node_ids.any? ? HTM::Models::Node.with_ids(node_ids).select_map(HTM::Models::Node::ID) : []
+        return if there.empty?
+
+        HTM::StepFailures.record(there, :propositions, NoRobot.new)
+        look_after(there)
       end
 
       # @param job [String] name of one of HTM's

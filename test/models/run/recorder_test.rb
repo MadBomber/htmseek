@@ -44,6 +44,17 @@ class Run::RecorderTest < ActiveSupport::TestCase
     assert_not_equal "HTM::Jobs::PermanentFailure", runs(step: "entities").first.error
   end
 
+  class Again < ApplicationJob
+    retry_on(IOError, wait: 5) { }
+    before_enqueue { raise ArgumentError, "no queue" if executions.positive? }
+    def perform = raise(IOError, "away")
+  end
+
+  test "a job that could not be put into the queue again failed" do
+    assert_raises(ArgumentError) { Again.perform_now }
+    assert_equal "failed", runs.sole.outcome
+  end
+
   test "what a job deals with itself counts as failed" do
     Htmseek::Memory::Store.stub(:new, ->(*) { raise HTM::ValidationError, "odd text" }) { ImportNextDocumentJob.perform_now }
     assert_equal [ [ "ImportNextDocumentJob", "store", "failed", @collection.id ] ], runs.map { told(it) }

@@ -27,6 +27,18 @@ module Htmseek
         pairs & more.map { [ it[:node_id], it[:step].to_sym ] }
       end
 
+      # Of those that .another counted, the ones for which no job got into the queue
+      #
+      # @param pairs [Array<Array(Integer, Symbol)>]
+      # @param reason [Symbol] of REASONS
+      # @return [Integer]
+      def take_back(pairs, reason)
+        return 0 if pairs.empty?
+
+        counted = Sequel[reason]
+        table.where(%i[node_id step] => pairs.map { |node_id, step| [ node_id, step.to_s ] }).where { counted > 0 }.update(reason => counted - 1)
+      end
+
       # The step was done, or a person has it done again
       #
       # @param node_ids [Array<Integer>]

@@ -20,4 +20,16 @@ class TriesTest < ActiveSupport::TestCase
     assert_equal pair, tries.another(pair)
     assert_empty tries.another([])
   end
+
+  test "a try that came to nothing is given back" do
+    pair  = [ [ remember_document(1).node_id, :tags ] ]
+    tries = Htmseek::Memory::Tries
+
+    3.times { tries.another(pair, :lost) }
+    tries.take_back(pair, :lost)
+    assert_equal [ pair, [] ], Array.new(2) { tries.another(pair, :lost) }
+    assert_equal 0, tries.take_back([], :lost)
+    tries.take_back(pair, :tries)
+    assert_equal pair, tries.another(pair), "never below nothing"
+  end
 end

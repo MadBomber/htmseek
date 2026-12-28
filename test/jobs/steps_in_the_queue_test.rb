@@ -65,6 +65,32 @@ class StepsInTheQueueTest < ActiveSupport::TestCase
     end
   end
 
+  # Runs the tags of the one document with a model that does not answer, and with PostgreSQL away for what is
+  # noted down about the document
+  def fail_without_database
+    with_models(broken: { tag_extractor: IOError.new("no server") }) do
+      ImportNextDocumentJob.perform_now
+      tags = waiting_steps.find { it["arguments"].first.end_with?("TagsJob") }
+      clear_enqueued_jobs
+      Htmseek::Memory::Landing.stub(:of, ->(*) { raise Sequel::DatabaseConnectionError, "away" }) { yield tags }
+    end
+  end
+
+  test "a step is tried again although PostgreSQL is away when it goes back into the queue" do
+    fail_without_database do |tags|
+      assert_nothing_raised { do_step(tags) }
+      assert_equal [ [ "GenerateTagsJob", book("ferns").node_id ] ], queued_steps
+    end
+    assert_equal "again", Run.where(step: "tags").first.outcome
+  end
+
+  test "a step that is asked for while PostgreSQL is away is not put into the queue" do
+    fail_without_database do |tags|
+      assert_raises(Sequel::DatabaseConnectionError) { HTM::Jobs::ActiveJobRunner.perform_later("HTM::Jobs::GenerateTagsJob", { "node_id" => book("ferns").node_id }) }
+      assert_empty queued_steps
+    end
+  end
+
   test "a document that was forgotten has no step to do" do
     with_models do
       ImportNextDocumentJob.perform_now

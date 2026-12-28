@@ -152,4 +152,25 @@ class ImportQueueTest < ActiveSupport::TestCase
     2.times { ImportNextDocumentJob.perform_now }
     assert_equal "waiting", state_of(document)
   end
+
+  test "who asks for a model at once is told that a person holds the work, but not who" do
+    ImportQueue.hold("no server")
+    assert_nil ImportQueue.refusal
+    ImportQueue.hold_for(ann)
+    assert_match(/\AAn administrator holds/, ImportQueue.refusal)
+    assert_no_match(/@/, ImportQueue.refusal)
+    ImportQueue.release
+    assert_nil ImportQueue.refusal
+  end
+
+  test "the crew and the robots of the caretakers ask no model while a person holds the work" do
+    collection = make_collection
+    ImportQueue.hold_for(ann)
+    Htmseek::Crew.stub(:start, -> { flunk "the crew began" }) do
+      assert_equal ImportQueue.refusal, assert_raises(Htmseek::Crew::Refused) { Htmseek::Crew.for(collection).ask("Why?", data: nil) }.message
+    end
+    robots = ->(*, **) { flunk "a robot was asked" }
+    asker  = Htmseek::Caretakers::Proposals::Asker.new(Object.new, settings: {}, robots:)
+    assert_equal ImportQueue.refusal, assert_raises(Htmseek::Caretakers::Proposals::Busy) { asker.ask("tag_curator", "a", nil) }.message
+  end
 end

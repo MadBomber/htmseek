@@ -28,7 +28,7 @@ A failure "The job was lost" means that the job was started several times and ne
 
 ## Hold the work of the models
 
-An administrator can have all of it wait, for instance to have the computer for something else. What is at work is finished first. Sources are still read, but nothing is stored or worked on until an administrator lets it go on, also after a restart. The pages say who holds it.
+An administrator can have all of it wait, for instance to have the computer for something else. What is at work is finished first. Sources are still read, but nothing is stored or worked on until an administrator lets it go on, also after a restart. The crew takes no question meanwhile, and the caretakers' robots look at no case. A search by meaning still asks the small model that makes embeddings. The pages say who holds it.
 
 ## Job lists
 

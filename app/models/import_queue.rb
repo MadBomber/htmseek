@@ -22,6 +22,12 @@ class ImportQueue < ApplicationRecord
     steps.pause
   end
 
+  # For work of the models that is no job: the crew and the caretakers ask before each. Visitors read it as well,
+  # so it does not say who.
+  #
+  # @return [String, nil] nil: no person holds it
+  def self.refusal = ("An administrator holds the work of the models for now. Try again later." if current.held_by.present?)
+
   # Takes back .hold_for. When a model does not answer, it still holds the queue.
   def self.release
     current.update!(held_by: nil)

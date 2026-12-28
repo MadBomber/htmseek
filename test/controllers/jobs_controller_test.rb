@@ -123,7 +123,7 @@ class JobsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action='#{jobs_hold_path}']", 0
     get jobs_list_path(state: "failed")
     assert_select "td form", 1
-    [ -> { post jobs_hold_path }, -> { delete jobs_hold_path }, -> { delete jobs_leftover_path(left) } ].each { it.call && assert_response(:forbidden) }
+    [ -> { post jobs_hold_path }, -> { delete jobs_hold_path }, -> { delete jobs_leftover_path(left) } ].each { it.call && assert_response(:forbidden) && assert_select(".empty", /not an administrator's, and may not do this/) }
     assert_not_predicate ImportQueue.current, :held?
     patch jobs_leftover_path(left)
     assert_redirected_to jobs_list_path(state: "failed")

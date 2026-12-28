@@ -129,7 +129,10 @@ The page Jobs, and what earlier steps had left for it.
 - **The time of a job with several things to do is shared among them**, so that the median of a step is for one memory or document.
 - **Hours and days begin by the clock of the web server.** They are cut in Ruby, not in PostgreSQL, whose time zone may be another.
 - **What a person holds stays held** until an administrator lets it go on, whatever the jobs or the models do, and over restarts. Nothing new is stored meanwhile either.
+- **The crew and the caretakers' robots refuse while a person holds the work**, but finish what they began. The page names who holds it only to those who have signed in.
 - **A lost job is asked for three times more, then its step fails.** Lost jobs are counted apart from models that did not answer, so that neither uses up the other's tries. Somebody who kills the jobs on four days in a row at the same step sees it as failed and has to run it again.
+- **Propositions that no robot can own fail at once and say so.** HTM puts no job into the queue for them, so they would have counted as lost. A try is counted only for a job that got into the queue.
+- **A job that is tried again goes into the queue even when PostgreSQL is away**, although its document cannot be marked as waited for then.
 - **Everybody who has signed in may run a failed step again; only an administrator may hold the work or discard a job.**
 - **To run a failed reading again reads its source anew**, as a reading that failed is over.
 - **"Tasks" says when the queue took them, or when they last ended**, as Solid Queue forgets the first after a day.

@@ -8,7 +8,7 @@
       <% { "24h" => "Last 24 hours", "7d" => "Last 7 days" }.each do |span, words| %><%= link_to words, board_path(@board, span:, mark: nil), "aria-current": ("true" if @board.span.name == span) %><% end %>
     </nav>
     <%= link_to "Job lists", jobs_list_path, class: "btn" %>
-    <% if Current.user.admin? && !@board.queue.held_by %><%= button_to "Hold the work of the models", jobs_hold_path, class: "btn", data: { turbo_confirm: "Hold it for all collections? Nothing is stored or worked on until somebody lets it go on." } %><% end %>
+    <% if Current.user.admin? && !@board.queue.held_by %><%= button_to "Hold the work of the models", jobs_hold_path, class: "btn", data: { turbo_confirm: "Hold it for all collections? Nothing is stored or worked on, and no question is answered, until somebody lets it go on." } %><% end %>
   </header>
 
   <% if @all.many? %>

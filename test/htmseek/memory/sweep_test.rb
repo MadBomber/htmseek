@@ -159,6 +159,44 @@ class SweepTest < ActiveSupport::TestCase
     assert_equal 4, asked_for { slices.call }.size
   end
 
+  test "a step that no model answered for is asked for once, also when a later slice has the memory too" do
+    source = make_source(collection: @collection)
+    shared = Array.new(2) { |at| make_document(at, source:, title: "Same", text: "Same.").tap { |one| without_models { Htmseek::Memory::Store.new(@collection).store(one, one.versions.last) } } }
+    node   = shared.map { it.refresh.node_id }.uniq.sole
+    @collection.within { HTM::StepFailures.record([ node ], :tags, IOError.new("timeout"), attempts: 6) }
+    sweeps = Htmseek::Memory::Sweep.new(@collection, {})
+    sweeps.define_singleton_method(:slices) { shared.map { |one| Document.where(id: one.id) } }
+
+    assert_equal 1, asked_for { sweeps.call }.count([ node, :tags ])
+    assert_equal [ 1, 0 ], HTM.db[:htmseek_tries].where(node_id: node, step: "tags").get(%i[tries lost])
+  end
+
+  test "propositions that no robot can own fail at once and say so, and no try is counted" do
+    with_models do
+      ImportNextDocumentJob.perform_now
+      work
+      node = book("ferns").node_id
+      @collection.within { HTM::EnrichmentStamp.clear(node, :propositions) }
+      HTM.db[:robot_nodes].where(node_id: node).delete
+      clear_enqueued_jobs
+
+      assert_equal [ 0, [] ], [ sweep, queued_steps ]
+      failure = Pipeline::Failures.new(@collection, @source.listed_documents).first(9).sole
+      assert_equal [ "Propositions", true ], [ failure.step, failure.message.start_with?("No robot remembers") ]
+      assert_equal 0, HTM.db[:htmseek_tries].where(node_id: node).sum(:lost).to_i
+      assert book("ferns").imported_at, "nobody waits for it any more"
+    end
+  end
+
+  test "a try is counted only for a job that got into the queue" do
+    with_models do
+      ImportNextDocumentJob.perform_now
+      clear_enqueued_jobs
+      HTM::StepFailures.stub(:enqueue, ->(*, **) { raise IOError, "disk full" }) { assert_raises(IOError) { sweep } }
+      assert_equal 0, HTM.db[:htmseek_tries].sum(:lost).to_i
+    end
+  end
+
   test "a job that is lost again and again fails in the end, and a person can have it tried anew" do
     with_models do
       ImportNextDocumentJob.perform_now

@@ -53,28 +53,50 @@ module Htmseek
       # @param nodes [Sequel::Dataset]
       # @return [Integer] how many jobs
       def look(nodes, steps: Steps::ALL)
-        lost = Steps.missing(nodes, steps).flat_map { |step, ids| not_queued(step, ids) }
-        [ *in_slices(lost) { search_for(it) }, *in_slices(unanswered(nodes)) { Steps.once_more(Tries.another(it)) } ].sum
+        lost  = not_queued(Steps.missing(nodes, steps).flat_map { |step, ids| ids.map { [ it, step ] } })
+        again = not_queued(unanswered(nodes))
+        [ *in_slices(lost) { search_for(it) }, *in_slices(again) { answer(it) } ].sum
       end
 
       def in_slices(pairs, &) = pairs.each_slice(SLICE).map(&)
 
       # From now on they wait in the queue: a memory may belong to a document of a later slice as well
       #
+      # @param pairs [Array<Array(Integer, Symbol)>] memory and step
       # @return [Array<Array(Integer, Symbol)>]
-      def not_queued(step, ids)
-        waiting = @queued[step] ||= Set.new
-        ids.select { waiting.add?(it) }.map { [ it, step ] }
-      end
+      def not_queued(pairs) = pairs.select { |node_id, step| (@queued[step] ||= Set.new).add?(node_id) }
 
       # Asks for steps that were lost, but not for ever: one may be what kills its worker
       #
       # @param pairs [Array<Array(Integer, Symbol)>] memory and step
       # @return [Integer] how many jobs
       def search_for(pairs)
-        again = Tries.another(pairs, :lost)
-        (pairs - again).group_by(&:last).each { |step, given_up| HTM::StepFailures.record(given_up.map(&:first), step, Lost.new(Tries::MOST), attempts: Tries::MOST) }
-        Steps.request(again)
+        counted(pairs, :lost) do |again, queued|
+          give_up(pairs - again)
+          Steps.request(again) { queued << it }
+        end
+      end
+
+      # @param pairs [Array<Array(Integer, Symbol)>] memory and step
+      def give_up(pairs)
+        most = Tries::MOST
+        pairs.group_by(&:last).each { |step, lost| HTM::StepFailures.record(lost.map(&:first), step, Lost.new(most), attempts: most) }
+      end
+
+      # @return [Integer] how many jobs
+      def answer(pairs) = counted(pairs, :tries) { |again, queued| Steps.once_more(again) { queued << it } }
+
+      # Counts a try before its job is in the queue, as the job may be quick, and takes that back where none got there
+      #
+      # @param pairs [Array<Array(Integer, Symbol)>] memory and step
+      # @param reason [Symbol] of Tries::REASONS
+      # @yieldparam again [Array<Array(Integer, Symbol)>] those that may be tried once more
+      # @yieldparam queued [Array] for those of them that got into the queue
+      def counted(pairs, reason)
+        again, queued = Tries.another(pairs, reason), []
+        yield again, queued
+      ensure
+        Tries.take_back(again.to_a - queued.to_a, reason)
       end
 
       # The steps that were given up because a model did not answer for too long, a few

@@ -7,11 +7,11 @@ ActiveSupport.on_load(:active_job) do
   def notes = {}
 end
 
-# Comes before the end of the run, which then knows nothing of the error any more
+# Comes before the end of the run, which then knows nothing of the error any more. The queue may not have taken it.
 ActiveSupport::Notifications.subscribe("enqueue_retry.active_job") do |event|
   job, error = event.payload.values_at(:job, :error)
   job.trouble     = error
-  job.tried_again = true
+  job.tried_again = job.successfully_enqueued?
 end
 
 ActiveSupport::Notifications.subscribe("perform.active_job") do |event|
