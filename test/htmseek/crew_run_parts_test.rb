@@ -251,6 +251,13 @@ class CrewRunPartsTest < Minitest::Test
     assert_nil fixed[nil]
   end
 
+  def test_a_remark_is_no_correction
+    fixed = ->(text) { exhibit(check: check(fixed: text)).correction }
+
+    [ "", "—", "— Cytarabine: treats leukemia!", "— (claim matches source: it treats leukemia (some of it), as it says) [11].", "(claim matches source: it treats" ].each { |said| assert_nil fixed[said], said }
+    [ "(R)-cytarabine treats some leukemia (n = 12)", "It treats some leukemia (not all)", "No change in leukemia was found" ].each { |said| assert_equal said, fixed[said] }
+  end
+
   def test_the_rival_of_a_claim_has_its_number_and_no_check
     answer = Answer.new("Cytarabine treats leukemia [11].", pool:)
     one    = exhibit(check: check(fixed: "It treats some leukemia", why: "Too much"))
