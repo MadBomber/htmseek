@@ -194,8 +194,10 @@ class RegistryCheckTest < Minitest::Test
   def test_one_vocabulary_with_two_meanings
     plants = ->(title) { -> { it.vocabularies Htmseek::Vocabulary.new(name: "plants", title:, item: "plant") } }
 
-    assert_both_named refusal(one: plants["Plants"], two: plants["Herbs"]), 'vocabulary "plants"'
-    registry(one: plants["Plants"], two: plants["Plants"]).check!
+    torn   = registry(one: plants["Plants"], two: plants["Herbs"]).check!
+
+    assert_both_named torn.warnings.sole, 'vocabulary "plants"'
+    assert_empty registry(one: plants["Plants"], two: plants["Plants"]).check!.warnings
   end
 
   def test_a_facet_the_core_writes

@@ -33,7 +33,10 @@ module Htmseek
       end
 
       # @return [Array<String>] a sentence for each, naming the plugins
-      def problems = twice + torn_facets + torn_vocabularies + @plugins.flat_map { PluginCheck.new(it).problems } + overlapping_tables
+      def problems = twice + torn_facets + @plugins.flat_map { PluginCheck.new(it).problems } + overlapping_tables
+
+      # @return [Array<String>] a sentence for each difference that does no harm
+      def warnings = torn_vocabularies
 
       # @return [Array<String>] what is registered more than once
       def twice = ONCE.flat_map { |what, things| repeated(claims(&things)).map { "The #{what} #{it}" } }
@@ -44,12 +47,13 @@ module Htmseek
         by_key.map { |key, claims| "The facet #{key.inspect} has two types: #{typed(claims)}" }
       end
 
-      # Two plugins may bring the same vocabulary, but not two of one name
+      # Two plugins may bring the same vocabulary. Where they describe it otherwise,
+      # a collection shows what its own bring, its domain first (see Ground).
       #
       # @return [Array<String>]
       def torn_vocabularies
         torn = claims(&:known_vocabularies).group_by { it.thing.name }.reject { |_, same| same.uniq(&:thing).one? }
-        torn.map { |name, claims| "The vocabulary #{name.inspect} is not the same in #{claims.map(&:gem).uniq.join(" and ")}" }
+        torn.map { |name, claims| "The vocabulary #{name.inspect} is described differently by #{claims.map(&:gem).uniq.join(" and ")}. Each collection shows it as its domain does, or else its first source." }
       end
 
       # @return [Array<String>]
