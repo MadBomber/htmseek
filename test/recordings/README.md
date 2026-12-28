@@ -4,7 +4,7 @@ What every JSON endpoint answers, asked as the views ask it, one file for each q
 
 | Folder | View | Test |
 |---|---|---|
-| `atlas`, `graph`, `things`, `observatory`, `knowledge`, `authors`, `errors` | overview, palette, graph, drawer, observatory, knowledge, authors | `views_recorded_test.rb` |
+| `htmseek`, `graph`, `things`, `observatory`, `knowledge`, `authors`, `errors` | overview, palette, graph, drawer, observatory, knowledge, authors | `views_recorded_test.rb` |
 | `search` | Search | `search_recorded_test.rb` |
 | `ask` | Ask | `ask_recorded_test.rb` |
 | `memory` | Memory | `memory_recorded_test.rb` |

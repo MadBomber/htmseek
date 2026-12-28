@@ -1,6 +1,6 @@
 # Decisions to reconsider
 
-Each says what, why, and what else was possible. The first part is about this application; the rest came with the Atlas from HTM's demo 15.
+Each says what, why, and what else was possible. The first part is about this application, which was called PubMed Atlas until 2026-12-27; the rest came with the Atlas from HTM's demo 15. The decisions keep the old name.
 
 ## Chosen by the owner
 
@@ -101,6 +101,6 @@ Each says what, why, and what else was possible. The first part is about this ap
 - **The skeptic is now sometimes too strict**: it can remove a true opening, so that an answer starts with a bullet, and some sentences it corrects read stiffly.
 - **"The memory does not answer this" is a normal answer**, followed by what comes nearest.
 - **The question's tags are matched by name in Ruby**, because HTM asks a model for them at 5 to 7 seconds a search. Better: an option in HTM's `recall`.
-- **Only answers you keep become memories** (namespace `atlas`, status inferred). They name their articles in their metadata, not as evidence links, as HTM keeps namespaces apart. All answers are JSON files in `storage/atlas`.
-- **One model call at a time**; `ATLAS_PARALLEL=2` to 4 allows more.
-- **Local model only**: `qwen4-35b-a3b-mlx` through LM Studio; `ATLAS_MODEL` names another.
+- **Only answers you keep become memories** (namespace `atlas`, status inferred). They name their articles in their metadata, not as evidence links, as HTM keeps namespaces apart. All answers are JSON files in `storage/htmseek`.
+- **One model call at a time**; `HTMSEEK_PARALLEL=2` to 4 allows more.
+- **Local model only**: `qwen4-35b-a3b-mlx` through LM Studio; `HTMSEEK_MODEL` names another.

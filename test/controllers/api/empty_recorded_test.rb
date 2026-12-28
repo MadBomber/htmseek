@@ -7,7 +7,7 @@ class EmptyRecordedTest < RecordedTest
 
   setup do
     fixture.empty!
-    use_dataset(Atlas::Dataset.read)
+    use_dataset(Htmseek::Dataset.read)
   end
 
   test "an empty memory answers every view" do
@@ -19,7 +19,7 @@ class EmptyRecordedTest < RecordedTest
 
   test "an empty memory has a Memory view" do
     sign_in
-    Atlas::Caretakers.queue.look.finish
+    Htmseek::Caretakers.queue.look.finish
     %w[memory/caretakers memory/cases/tag_curator memory/closeness memory/life memory/notes memory/proposals].each { |path| recorded_empty(path) }
     get "/api/memory/health"
     assert_recorded("empty/memory-health") { sort_storage(it) }

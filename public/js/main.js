@@ -52,7 +52,7 @@ async function show() {
   if (covers.matches) drawer.hidden = true;
   const mine = current = { controller: new AbortController(), left: [] };
   for (const link of document.querySelectorAll('#rail a.view')) link.toggleAttribute('aria-current', link.id === `rail-${name}`);
-  document.title = `${VIEWS[name].name} · PubMed Atlas`;
+  document.title = `${VIEWS[name].name} · HTMseek`;
   const root = h(`div.view.view-${name}`);
   stage.replaceChildren(root);
   stage.scrollTop = 0;
@@ -75,7 +75,7 @@ async function show() {
 
 // The first visit of all: there is no article to draw
 function welcome(root) {
-  root.replaceChildren(h('div.empty', h('h2', 'The atlas is empty'),
+  root.replaceChildren(h('div.empty', h('h2', 'HTMseek is empty'),
     h('p', signedIn ? 'Add a PubMed search as a feed. Its articles appear here as they are read, about one a minute.' : 'Its articles come from PubMed searches. Sign in to add the first one.'),
     h('a.btn.primary', { href: '/feeds' }, signedIn ? 'Go to the feeds' : 'Sign in')));
 }
@@ -125,7 +125,7 @@ export const status = get('/api/status', { keep: true });
 export const reread = async () => { refresh(); await show(); };
 
 // ── a reload in this tab brings back what was lit and what was open ──
-const KEPT = 'atlas-kept';
+const KEPT = 'htmseek-kept';
 function keep() {
   const { selection, focus: lit } = state;
   try { sessionStorage.setItem(KEPT, JSON.stringify({ selection, focus: lit && { ids: [...lit.ids], label: lit.label } })); } catch { /* private mode: nothing is kept */ }

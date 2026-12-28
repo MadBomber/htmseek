@@ -15,7 +15,7 @@ class ImportNextArticleJob < ApplicationJob
     ImportQueue.clear # the models answer
     import(article)
     articles_wait? ? self.class.perform_later : ask_pubmed_for_more
-  rescue Atlas::Crew::Model::Unreachable => e
+  rescue Htmseek::Crew::Model::Unreachable => e
     ImportQueue.hold(e.message)
   end
 

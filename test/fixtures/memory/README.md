@@ -9,9 +9,9 @@ One file for each table: the first line names the columns, every other line is a
 Every test run does. By hand, into a database of your own:
 
 ```bash
-export ATLAS_SERVICE_NAME=htmseek3                     # the database is htmseek3_test
-RAILS_ENV=test bin/rails atlas:database                # creates it, once
-RAILS_ENV=test bin/rails atlas:fixture:load            # REPLACE=1 also when it holds other memories: they are deleted
+export HTMSEEK_SERVICE_NAME=htmseek3                     # the database is htmseek3_test
+RAILS_ENV=test bin/rails htmseek:database                # creates it, once
+RAILS_ENV=test bin/rails htmseek:fixture:load            # REPLACE=1 also when it holds other memories: they are deleted
 ```
 
 In a test: `MemoryFixture.new.load!`. It only ever empties a database whose name ends in `_test`, and without `replace` only one that is empty or holds the fixture. What a test leaves in it otherwise has to go: roll it back, or load again.
@@ -23,7 +23,7 @@ Feeds are in SQLite and are not loaded for every test. `FeedFixture.load!` makes
 After HTM changed its tables, or to add an article: put its number in `pmids.txt`, and
 
 ```bash
-bin/rails atlas:fixture:cut FROM=postgresql://localhost/pubmed_atlas_development     # any filled memory; it is only read
+bin/rails htmseek:fixture:cut FROM=postgresql://localhost/htmseek_development     # any filled memory; it is only read
 RECORD=1 bin/rails test test/controllers/api
 ```
 

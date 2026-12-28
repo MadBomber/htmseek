@@ -81,9 +81,9 @@ kbd { font: 11px var(--mono); font-stretch: 80%; color: var(--ink-3); }
                   background: radial-gradient(circle, var(--article), transparent 65%); animation: glow 1.4s ease-in-out infinite alternate; }
 @keyframes glow { from { opacity: .15; transform: scale(.6); } to { opacity: .8; transform: scale(1); } }
 .chart { width: 100%; min-width: 0; } .chart summary { display: none; } .chart .vega-embed { width: 100%; padding: 0; }
-#vg-tooltip-element.atlas-theme { font: 13px/1.4 var(--sans); background: var(--raised); color: var(--ink); border: 1px solid var(--line-strong);
+#vg-tooltip-element.htmseek-theme { font: 13px/1.4 var(--sans); background: var(--raised); color: var(--ink); border: 1px solid var(--line-strong);
                                   border-radius: var(--radius); box-shadow: 0 8px 24px #0008; max-width: 360px; }
-#vg-tooltip-element.atlas-theme td.key { color: var(--ink-2); }
+#vg-tooltip-element.htmseek-theme td.key { color: var(--ink-2); }
 #vg-tooltip-element h2 { margin: 0 0 4px; font-size: 14px; line-height: 1.35; text-wrap: pretty; }
 #vg-tooltip-element tr { display: grid; grid-template-columns: 1fr auto; gap: var(--s4); }
 #vg-tooltip-element table { width: 100%; }

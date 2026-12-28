@@ -1,0 +1,58 @@
+# frozen_string_literal: true
+
+# For the tests of lib/htmseek and its endpoints. They need no model. The database
+# is filled with the fixture, see test/fixtures/memory/README.md.
+require_relative "../test_helper"
+require "rack/test"
+
+# Requests as HTMseek's page makes them. Rack::Test's words, on the whole application.
+module HtmseekRequests
+  include Rack::Test::Methods
+
+  def app = Rails.application
+
+  # Most endpoints of Ask and all of Memory are for who has an account
+  def sign_in
+      Rails.cache.clear # where failed and repeated logins are counted
+    User.find_or_create_by!(email_address: "htmseek@example.org") { it.password = "long enough" }
+    post "/session", email_address: "htmseek@example.org", password: "long enough"
+  end
+end
+
+# A small world: two articles, three propositions, three entities (one merged away), three tags
+module HtmseekTestRows
+  module_function
+
+  def article(id, title, occurred_at: Time.new(2024, 3, id), **metadata)
+    { id:, content: "#{title}\n\nAbstract of #{title}.", occurred_at:,
+      metadata: { "source" => "pubmed", "title" => title, "pmid" => id.to_s, "journal" => "Blood", "authors" => [ "Ann Lee", "Bo Chen" ] }
+        .merge(metadata.transform_keys(&:to_s)) }
+  end
+
+  def proposition(id, text) = { id:, content: text, metadata: {}, occurred_at: nil }
+
+  def rows(**changes)
+    {
+      memories: [ article(1, "Trisomy and leukemia"), article(2, "Trisomy and exercise", occurred_at: Time.new(2020, 1, 2)),
+                 proposition(11, "Cytarabine treats leukemia."), proposition(12, "GATA1 variants cause leukemia."),
+                 proposition(21, "Exercise improves strength.") ],
+      entities: [ { id: 1, name: "leukemia", entity_type: "disease", merged_into_id: nil },
+                 { id: 2, name: "cytarabine", entity_type: "chemical", merged_into_id: nil },
+                 { id: 3, name: "GATA1", entity_type: "gene", merged_into_id: nil },
+                 { id: 4, name: "leukaemia", entity_type: "disease", merged_into_id: 1 } ],
+      aliases: [ { entity_id: 1, alias: "blood cancer" } ],
+      tags: [ { id: 1, name: "diseases:neoplasms:leukemia", vocabulary_term_id: 9 }, { id: 2, name: "health:exercise", vocabulary_term_id: nil },
+             { id: 3, name: "diseases:down-syndrome", vocabulary_term_id: 8 } ],
+      robots: [ { id: 1, name: "Reader" } ],
+      links: [ { from_node_id: 11, to_node_id: 1 }, { from_node_id: 12, to_node_id: 1 }, { from_node_id: 21, to_node_id: 2 } ],
+      mentions: [ { node_id: 1, entity_id: 1 }, { node_id: 11, entity_id: 2 }, { node_id: 11, entity_id: 4 }, { node_id: 12, entity_id: 3 },
+                 { node_id: 12, entity_id: 1 } ],
+      taggings: [ { node_id: 1, tag_id: 1 }, { node_id: 1, tag_id: 3 }, { node_id: 2, tag_id: 3 }, { node_id: 2, tag_id: 2 }, { node_id: 21, tag_id: 2 } ],
+      relationships: [ { source_id: 1, target_id: 2, origin: "embedding_similarity", weight: 0.8 } ],
+      robot_nodes: [ { robot_id: 1, node_id: 1 } ]
+    }.merge(changes)
+  end
+
+  # @return [Htmseek::Dataset]
+  def dataset(**) = Htmseek::Dataset.new(rows(**))
+end

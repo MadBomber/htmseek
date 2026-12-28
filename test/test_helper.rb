@@ -3,7 +3,7 @@ ENV["RAILS_ENV"] ||= "test"
 # zone, and searches that look at every vector instead of asking an index that
 # is built with chance (HNSW). Which database it is, config/htm.rb decides.
 require_relative "../config/htm"
-ENV.delete_if { |name, _| (name.start_with?("HTM_") && !MemoryNames.for(ENV).key?(name)) || %w[ATLAS_MODEL ATLAS_PROVIDER ATLAS_PARALLEL].include?(name) }
+ENV.delete_if { |name, _| (name.start_with?("HTM_") && !MemoryNames.for(ENV).key?(name)) || %w[HTMSEEK_MODEL HTMSEEK_PROVIDER HTMSEEK_PARALLEL].include?(name) }
 ENV["TZ"]        = "UTC"
 ENV["PGOPTIONS"] = "-c timezone=UTC -c enable_indexscan=off"
 require_relative "../config/environment"

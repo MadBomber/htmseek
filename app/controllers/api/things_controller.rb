@@ -1,6 +1,6 @@
 # One thing, for the drawer
 class Api::ThingsController < Api::BaseController
-  KINDS = %w[article proposition entity tag topic].freeze # each is a method of Atlas::Reader
+  KINDS = %w[article proposition entity tag topic].freeze # each is a method of Htmseek::Reader
 
   allow_unauthenticated_access
 
@@ -11,5 +11,5 @@ class Api::ThingsController < Api::BaseController
   end
 
   private
-    def find(kind, number) = (Atlas::Reader.new(data).public_send(kind, number) if KINDS.include?(kind))
+    def find(kind, number) = (Htmseek::Reader.new(data).public_send(kind, number) if KINDS.include?(kind))
 end

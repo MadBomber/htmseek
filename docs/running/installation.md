@@ -1,6 +1,6 @@
 # Installation
 
-This part is for the person who sets the atlas up. It assumes that you are at home on a command line.
+This part is for the person who sets HTMseek up. It assumes that you are at home on a command line.
 
 ## What you need
 
@@ -25,12 +25,12 @@ Everything is computed on this computer. Over the network only PubMed is asked, 
 ```bash
 bundle install
 bin/rails db:prepare                           # feeds, accounts and jobs (SQLite)
-bin/rails atlas:database                       # the memory (PostgreSQL), empty
-bin/rails atlas:account EMAIL=you@example.org  # asks for a password
+bin/rails htmseek:database                       # the memory (PostgreSQL), empty
+bin/rails htmseek:account EMAIL=you@example.org  # asks for a password
 bin/dev                                        # the web server and the jobs
 ```
 
-Open <http://localhost:3000>. The atlas is empty and says so. Sign in and [add a feed](../managing/feeds.md).
+Open <http://localhost:3000>. HTMseek is empty and says so. Sign in and [add a feed](../managing/feeds.md).
 
 ??? note "Beside a checkout of HTM"
     HTM comes from GitHub. To use the sibling directory `../htm` instead, set `BUNDLE_GEMFILE=Gemfile.local`. In the htm_project, `asgard dev` does that.
@@ -40,11 +40,11 @@ Open <http://localhost:3000>. The atlas is empty and says so. Sign in and [add a
 If another HTM database already holds PubMed articles, such as the `htm_pubmed` of HTM's demo 14, begin with a copy of it. The original isn't changed, but nothing may be connected to it while it is copied.
 
 ```bash
-createdb -T htm_pubmed pubmed_atlas_development   # instead of atlas:database
-bin/rails atlas:adopt NAME="Down syndrome" URL="https://pubmed.ncbi.nlm.nih.gov/rss/search/…"
+createdb -T htm_pubmed htmseek_development   # instead of htmseek:database
+bin/rails htmseek:adopt NAME="Down syndrome" URL="https://pubmed.ncbi.nlm.nih.gov/rss/search/…"
 ```
 
-`atlas:adopt` puts the articles that are there under that feed, so they aren't read a second time.
+`htmseek:adopt` puts the articles that are there under that feed, so they aren't read a second time.
 
 ## The first hours
 

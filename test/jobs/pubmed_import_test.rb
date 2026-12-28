@@ -23,7 +23,7 @@ class PubmedImportTest < ActiveSupport::TestCase
     HTM::Jobs::Runner.connect!
     HTM.db.transaction(rollback: :always) { yield }
   rescue Sequel::DatabaseConnectionError
-    skip "pubmed_atlas_test is not there"
+    skip "htmseek_test is not there"
   end
 
   def article = @article ||= Article.create!(pmid: "invented-1", title: "Invented", content: "An invented article.", metadata: { source: "pubmed", pmid: "invented-1" }, published_on: "2026-01-02")

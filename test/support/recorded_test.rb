@@ -25,20 +25,20 @@ class RecordedTest < ActionDispatch::IntegrationTest
   end
 
   setup do
-    Atlas::Dataset.settle
+    Htmseek::Dataset.settle
     self.class.changes_memory? || RecordedTest.shared.nil? ? renew : fixture.forget_searches!
     @ours = true
-    @before = { pages: Atlas::Crew.pages }
+    @before = { pages: Htmseek::Crew.pages }
     use_dataset(RecordedTest.shared)
-    Atlas::Crew.pages = Atlas::Crew::Pages.new(@folder = Dir.mktmpdir)
+    Htmseek::Crew.pages = Htmseek::Crew::Pages.new(@folder = Dir.mktmpdir)
     StableSorting.on = true
     travel_to MemoryFixture::NOW
   end
 
   teardown do
     StableSorting.on = false
-    Atlas::Crew.pages = @before[:pages] if @before
-    Atlas::Crew.model = nil
+    Htmseek::Crew.pages = @before[:pages] if @before
+    Htmseek::Crew.model = nil
     forget_everything
     FileUtils.remove_entry(@folder) if @folder
     # Only what setup found to be the fixture's is replaced: what a test wrote is its own
@@ -54,25 +54,25 @@ class RecordedTest < ActionDispatch::IntegrationTest
     def renew
       fixture.load!
       forget_everything
-      RecordedTest.shared = StableSorting.during { travel_to(MemoryFixture::NOW) { Atlas::Dataset.read } }
+      RecordedTest.shared = StableSorting.during { travel_to(MemoryFixture::NOW) { Htmseek::Dataset.read } }
     end
 
     # The application keeps what it read; the memory it read may be gone
     def forget_everything
-      Atlas::Memory.instance_variable_get(:@instances).clear
-      Atlas::Crew.kept = nil
-      Atlas::Health.instance_variable_set(:@report, nil)
-      Atlas::Caretakers.queue.finish
-      Atlas::Caretakers.reset!
+      Htmseek::Memory.instance_variable_get(:@instances).clear
+      Htmseek::Crew.kept = nil
+      Htmseek::Health.instance_variable_set(:@report, nil)
+      Htmseek::Caretakers.queue.finish
+      Htmseek::Caretakers.reset!
       use_dataset(nil)
     end
 
     def use_dataset(dataset)
-      Atlas::Dataset.instance_variable_set(:@seen, ImportQueue.revision)
-      Atlas::Dataset.instance_variable_set(:@current, dataset)
+      Htmseek::Dataset.instance_variable_set(:@seen, ImportQueue.revision)
+      Htmseek::Dataset.instance_variable_set(:@current, dataset)
     end
 
-    def data = Atlas::Dataset.current
+    def data = Htmseek::Dataset.current
 
     # @return [Integer] the id of what has the name, so that a request says what it is about
     def entity(name)  = (data.entities.find { it.name == name } || flunk("There is no entity #{name}.")).id

@@ -85,7 +85,7 @@ jobs:
         options: --health-cmd "pg_isready" --health-interval 10s --health-timeout 5s --health-retries 5
     env:
       RAILS_ENV: test
-      ATLAS_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/pubmed_atlas_test
+      HTMSEEK_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/htmseek_test
     steps:
       - name: Install packages
         run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libpq-dev libxml2-dev libxslt1-dev
@@ -99,6 +99,6 @@ jobs:
           ruby-version: ${{ env.RUBY_VERSION }}
           bundler-cache: true
 
-      # The service's database is empty: atlas:fixture:load puts the articles in, or says why it cannot
+      # The service's database is empty: htmseek:fixture:load puts the articles in, or says why it cannot
       - name: Run tests
-        run: bin/rails db:test:prepare atlas:database atlas:fixture:load test
+        run: bin/rails db:test:prepare htmseek:database htmseek:fixture:load test

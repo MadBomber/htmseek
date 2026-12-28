@@ -1,4 +1,4 @@
-// Vega and Vega-Lite charts in the Atlas's colours.
+// Vega and Vega-Lite charts in HTMseek's colours.
 //
 //   const chart = await draw(el, spec, { click: (datum, view) => …, signals: { name: value => … } });
 //   chart.view   the Vega view;  chart.stop()  call it in unmount
@@ -43,7 +43,7 @@ export async function draw(el, spec, { click, signals = {}, actions = false } = 
   const result = await vegaEmbed(el, spec, {
     mode: vega ? 'vega' : 'vega-lite', renderer: 'svg', actions, config: THEME, theme: undefined,
     ast: true, expr: interpreter, // no eval: see POLICY in app.rb
-    tooltip: { theme: 'atlas' }
+    tooltip: { theme: 'htmseek' }
   });
   const { view } = result;
   if (click) view.addEventListener('click', (_event, item) => { if (item?.datum) click(item.datum, view, item); });

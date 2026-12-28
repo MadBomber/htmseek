@@ -31,7 +31,7 @@ class ImportTest < ActiveSupport::TestCase
   end
 
   test "without the models no article is touched and the queue waits" do
-    import_next(models: -> { raise Atlas::Crew::Model::Unreachable, "LM Studio does not answer" }) { flunk }
+    import_next(models: -> { raise Htmseek::Crew::Model::Unreachable, "LM Studio does not answer" }) { flunk }
     assert_equal [ "waiting", 0 ], [ @article.state, @article.attempts ]
     assert_predicate ImportQueue.current, :held?
     import_next { flunk }

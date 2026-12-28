@@ -39,9 +39,9 @@ gem "kamal", require: false
 # Add HTTP asset caching/compression and X-Sendfile acceleration to Puma [https://github.com/basecamp/thruster/]
 gem "thruster", require: false
 
-# The memory. Gemfile.local takes it from the sibling checkout. The Atlas needs
+# The memory. Gemfile.local takes it from the sibling checkout. HTMseek needs
 # what is on develop, not yet in a release.
-gem "htm", **(ENV["ATLAS_HTM_PATH"] ? { path: ENV["ATLAS_HTM_PATH"] } : { github: "MadBomber/htm", branch: "develop" })
+gem "htm", **(ENV["HTMSEEK_HTM_PATH"] ? { path: ENV["HTMSEEK_HTM_PATH"] } : { github: "MadBomber/htm", branch: "develop" })
 gem "ruby_llm", "< 2.3" # its claude_code provider cannot log in on macOS
 
 # The robots

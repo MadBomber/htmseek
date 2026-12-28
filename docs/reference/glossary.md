@@ -37,7 +37,7 @@ MeSH
 :   *Medical Subject Headings*, the vocabulary PubMed files articles under.
 
 PMID
-:   An article's number in PubMed. The atlas knows an article by it.
+:   An article's number in PubMed. HTMseek knows an article by it.
 
 Probe
 :   A subject whose occurrences are marked in the [Overview](../using/overview.md).
@@ -55,4 +55,4 @@ Tag
 :   A subject label: a MeSH heading, or one made up by a model.
 
 Topic
-:   A group of articles that belong together, worked out by the atlas.
+:   A group of articles that belong together, worked out by HTMseek.

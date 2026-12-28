@@ -15,11 +15,11 @@ class AskRecordedTest < RecordedTest
   TEXT
   PAGES    = %w[20261230-120000-aaaaaa 20261230-120001-bbbbbb 20261230-120002-cccccc].freeze
 
-  setup    { Atlas::Crew.kept = nil }
+  setup    { Htmseek::Crew.kept = nil }
   teardown { RobotLab::Audit::Hook.event_log = nil }
 
   test "a question is answered, with a chart, and everything is checked" do
-    Atlas::Crew.model = ScriptedCrew.model(
+    Htmseek::Crew.model = ScriptedCrew.model(
       plan: { question: LEUKEMIA, searches: [ "therapy reduction myeloid leukemia", "low-dose cytarabine" ], names: %w[cytarabine], chart: true }, shelve: [ 3901, 3510 ],
       catalogue: { look_up: [ { name: "cytarabine" }, { name: "unobtainium" } ], list_entities: [ { about: "leukemia", type: "chemical" } ] },
       chart: { shows: "articles_by_year", about: "leukemia" }, text: ANSWER
@@ -33,7 +33,7 @@ class AskRecordedTest < RecordedTest
   end
 
   test "a list is asked for, an answer was kept before, and a follow-up goes with the first question" do
-    Atlas::Crew.model = ScriptedCrew.model(plan: { question: EXERCISE, searches: [ "resistance training" ] },
+    Htmseek::Crew.model = ScriptedCrew.model(plan: { question: EXERCISE, searches: [ "resistance training" ] },
                                            catalogue: { list_entities: [ { about: "resistance training", type: "disease" } ] })
     ask(EXERCISE)
     assert_recorded("ask/with-kept-answer", names: run_name) { by_robot(it) }
@@ -44,27 +44,27 @@ class AskRecordedTest < RecordedTest
   end
 
   test "the memory has no answer" do
-    Atlas::Crew.model = ScriptedCrew.model(plan: { question: "Who won the cup?", searches: [ "cup" ] }, text: Atlas::Crew::Answer::UNKNOWN)
+    Htmseek::Crew.model = ScriptedCrew.model(plan: { question: "Who won the cup?", searches: [ "cup" ] }, text: Htmseek::Crew::Answer::UNKNOWN)
     ask("Who won the cup?")
     assert_recorded("ask/unknown", names: run_name) { by_robot(it) }
   end
 
   test "what nothing supports is struck out" do
     denies = ->(message) { { text: message.start_with?("Question:") ? "NONE" : "cure | #{message[/^Source (\d+)/, 1]} | | no\nverdict | unsupported\nproblem | Not said" } }
-    Atlas::Crew.model = ScriptedCrew.model(plan: { question: LEUKEMIA, searches: [ "low-dose cytarabine" ] }, shelve: [ 3510 ], text: "Vitamins cure leukemia [3510].", skeptic: denies)
+    Htmseek::Crew.model = ScriptedCrew.model(plan: { question: LEUKEMIA, searches: [ "low-dose cytarabine" ] }, shelve: [ 3510 ], text: "Vitamins cure leukemia [3510].", skeptic: denies)
     ask(LEUKEMIA)
     assert_recorded("ask/struck-out", names: run_name) { by_robot(it) }
   end
 
   test "without the model there are only the texts that a word search finds" do
-    Atlas::Crew.model = CrewFakes::Model.new(gone: "LM Studio does not answer.")
+    Htmseek::Crew.model = CrewFakes::Model.new(gone: "LM Studio does not answer.")
     ask("cytarabine")
     assert_recorded("ask/offline", names: run_name) { by_robot(it) }
   end
 
   test "a run is followed, is in nobody else's way, and is stopped" do
-    Atlas::Crew.model = CrewFakes::Model.new(planner: ->(_) { { silent: true } })
-    run   = Atlas::Crew.ask(LEUKEMIA, data:)
+    Htmseek::Crew.model = CrewFakes::Model.new(planner: ->(_) { { silent: true } })
+    run   = Htmseek::Crew.ask(LEUKEMIA, data:)
     names = { run.id => "<page>" }
     get "/api/ask/current"
     assert_recorded("ask/current-of-somebody-else", names:)
@@ -84,12 +84,12 @@ class AskRecordedTest < RecordedTest
   end
 
   test "somebody stops their run" do
-    Atlas::Crew.model = CrewFakes::Model.new(planner: ->(_) { { silent: true } })
+    Htmseek::Crew.model = CrewFakes::Model.new(planner: ->(_) { { silent: true } })
     sign_in
-    Atlas::Crew.ask(LEUKEMIA, data:)
+    Htmseek::Crew.ask(LEUKEMIA, data:)
     post_json "/api/ask/stop"
     assert_recorded "ask/stop"
-    50.times { Atlas::Crew.current ? sleep(0.02) : break }
+    50.times { Htmseek::Crew.current ? sleep(0.02) : break }
   end
 
   recorded "ask/current-none", "/api/ask/current"
@@ -120,7 +120,7 @@ class AskRecordedTest < RecordedTest
 
   private
     def ask(question, **more) = FakeModels.new(fixture).during { post_json "/api/ask", { question:, **more } }
-    def run_id                = Atlas::Crew.pages.list.first[:id]
+    def run_id                = Htmseek::Crew.pages.list.first[:id]
     def run_name              = { run_id => "<page>" }
     def robot_at_work?(run)   = run.instance_variable_get(:@robots).any?
 
@@ -131,7 +131,7 @@ class AskRecordedTest < RecordedTest
       claim = ->(verdict, id) { { text: "It helps [#{id}].", verdict:, cites: [ id ] } }
       PAGES.zip([ {}, { kept: 7 }, { counts: nil } ]).each do |id, more|
         counts = more.key?(:counts) ? {} : { counts: { stated: 1, supported: 1, corrected: 0, partly: 0, unchecked: 0, removed: 0 } }
-        Atlas::Crew.pages.save({ id:, question: "Does it help?", asked: "Does it help?", state: "answered", at: "2026-12-30T12:00:00Z", seconds: 9.5, run_id: "run-#{id}",
+        Htmseek::Crew.pages.save({ id:, question: "Does it help?", asked: "Does it help?", state: "answered", at: "2026-12-30T12:00:00Z", seconds: 9.5, run_id: "run-#{id}",
                                  crew: [ { robot: "writer", state: "done", tokens_in: 7, tokens_out: 3 } ],
                                  answer: { blocks: [ { type: "p", claims: [ claim.call("supported", article("28400376")) ] } ], article_ids: [ article("28400376") ], **counts },
                                  **more.slice(:kept) })
@@ -157,7 +157,7 @@ class KeepRecordedTest < RecordedTest
   test "an answer is kept, found among the notes, and let go again" do
     id = "20261230-120000-aaaaaa"
     source = data.articles.first.id
-    Atlas::Crew.pages.save({ id:, question: "Does it help?", asked: "Does it help?", state: "answered", at: "2026-12-30T12:00:00Z",
+    Htmseek::Crew.pages.save({ id:, question: "Does it help?", asked: "Does it help?", state: "answered", at: "2026-12-30T12:00:00Z",
                              answer: { blocks: [ { type: "p", claims: [ { text: "It helps [#{source}].", verdict: "supported", cites: [ source ] } ] } ], article_ids: [ source ],
                                        counts: { stated: 1, supported: 1, corrected: 0, partly: 0, unchecked: 0, removed: 0 } } })
     sign_in

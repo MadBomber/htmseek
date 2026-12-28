@@ -15,7 +15,7 @@ Rails.application.configure do
   # Turn on fragment caching in view templates.
   config.action_controller.perform_caching = true
 
-  # The Atlas's scripts in public/js have no digest in their names, so browsers
+  # HTMseek's scripts in public/js have no digest in their names, so browsers
   # must ask whether they have changed.
   config.public_file_server.headers = { "cache-control" => "public, no-cache" }
 

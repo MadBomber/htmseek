@@ -1,5 +1,5 @@
 <nav id="rail" aria-label="Views" data-turbo="false">
-  <div class="mark"><img src="/icon.svg" alt="PubMed Atlas"></div>
+  <div class="mark"><img src="/icon.svg" alt="HTMseek"></div>
   <% rail_views.each do |view, (name, paths)| %>
     <a class="view" href="/#/<%= view %>" id="rail-<%= view %>"><%= rail_icon(paths) %><%= name %></a>
   <% end %>

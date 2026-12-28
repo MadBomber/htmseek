@@ -1,4 +1,4 @@
-require_relative "../atlas/crew_fakes"
+require_relative "../htmseek/crew_fakes"
 
 # The crew with robots that follow a script (CrewFakes), on the real library:
 # what they look up is really looked up. Three of them work at the same time;
@@ -33,7 +33,7 @@ class ScriptedCrew
 
   # Waits until a member of the crew at work has done its part
   def self.after(member)
-    run = Atlas::Crew.current
+    run = Htmseek::Crew.current
     500.times { run.page[:crew].any? { it[:robot] == member } ? break : sleep(0.005) }
     true
   end

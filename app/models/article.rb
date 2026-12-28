@@ -23,8 +23,8 @@ class Article < ApplicationRecord
   # @return [Integer] how many were new here
   def self.adopt(db, feed)
     known = pluck(:pmid).to_set
-    rows  = db[:nodes].where(deleted_at: nil, namespace: HTM::Namespace.home).where(Sequel.lit("metadata @> ?::jsonb", { source: "pubmed" }.to_json))
-                      .select(:id, :content, :metadata, :occurred_at, :created_at).order(:id).all
+    rows  = Htmseek::Origin.pubmed(db[:nodes].where(deleted_at: nil, namespace: HTM::Namespace.home))
+                             .select(:id, :content, :metadata, :occurred_at, :created_at).order(:id).all
     transaction { rows.each { feed.feed_articles.find_or_create_by!(article: from_memory(it)) } }
     rows.count { !known.include?(it[:metadata]["pmid"]) }
   end

@@ -1,8 +1,8 @@
-site_name: PubMed Atlas
-site_description: User's manual for PubMed Atlas, a map of the articles that your PubMed searches find
-site_url: https://madbomber.github.io/pubmed_atlas/
-repo_url: https://github.com/MadBomber/pubmed_atlas
-repo_name: MadBomber/pubmed_atlas
+site_name: HTMseek
+site_description: User's manual for HTMseek, a map of the articles that your PubMed searches find
+site_url: https://madbomber.github.io/htmseek/
+repo_url: https://github.com/MadBomber/htmseek
+repo_name: MadBomber/htmseek
 docs_dir: docs
 site_dir: site
 
@@ -26,7 +26,7 @@ theme:
     - content.code.copy
 
 extra_css:
-  - stylesheets/atlas.css
+  - stylesheets/htmseek.css
 
 plugins:
   - search
@@ -50,7 +50,7 @@ validation:
 nav:
   - Welcome: index.md
   - A first tour: tour.md
-  - What is in the atlas: concepts.md
+  - What is in HTMseek: concepts.md
   - Looking around:
       - using/index.md
       - Overview: using/overview.md

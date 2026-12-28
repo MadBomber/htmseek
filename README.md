@@ -1,4 +1,4 @@
-# PubMed Atlas
+# HTMseek
 
 <img src="docs/images/logo.svg" alt="Atlas, his body a chromosome, carries a globe of linked knowledge" width="260" align="right">
 
@@ -9,9 +9,9 @@ Reads PubMed searches (RSS feeds) into a memory, [HTM](https://github.com/MadBom
 | Overview, Graph, Knowledge, Charts, Search | looking around | everyone |
 | Ask | a question, answered from the articles | everyone; without an account 5 an hour |
 | Memory | what HTM's caretakers would tidy up | with an account |
-| Feeds | the PubMed searches that fill the atlas | with an account |
+| Feeds | the PubMed searches that fill HTMseek | with an account |
 
-Read the [user's manual](https://madbomber.github.io/pubmed_atlas/). Its source is in `docs/`; `mkdocs serve` shows it locally (needs [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/)).
+Read the [user's manual](https://madbomber.github.io/htmseek/). Its source is in `docs/`; `mkdocs serve` shows it locally (needs [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/)).
 
 ## Requirements
 
@@ -26,8 +26,8 @@ In the htm_project, `asgard dev` chooses `Gemfile.local`, which takes htm from `
 ```bash
 bundle install
 bin/rails db:prepare                          # accounts, feeds, jobs: SQLite
-bin/rails atlas:database                      # the memory: PostgreSQL, empty
-bin/rails atlas:account EMAIL=you@example.org # asks for a password
+bin/rails htmseek:database                      # the memory: PostgreSQL, empty
+bin/rails htmseek:account EMAIL=you@example.org # asks for a password
 bin/dev                                       # web server and jobs, http://localhost:3000
 ```
 
@@ -38,19 +38,19 @@ Sign in, open **Feeds**, and add one. On PubMed: search, choose "Create RSS" und
 Such as the one of HTM's demo 14. The copy is independent; the original is not changed. Nothing may be connected to the original while it is copied.
 
 ```bash
-createdb -T htm_pubmed pubmed_atlas_development   # instead of atlas:database
-bin/rails atlas:adopt NAME="Down syndrome" URL="https://pubmed.ncbi.nlm.nih.gov/rss/search/…"
+createdb -T htm_pubmed htmseek_development   # instead of htmseek:database
+bin/rails htmseek:adopt NAME="Down syndrome" URL="https://pubmed.ncbi.nlm.nih.gov/rss/search/…"
 ```
 
-`atlas:adopt` lists the articles that are there already under that feed, so that they are not read again.
+`htmseek:adopt` lists the articles that are there already under that feed, so that they are not read again.
 
 ### MeSH headings
 
 PubMed's subject headings are added as tags once MeSH is in the database. With `htm-cli`, and [desc2026.gz](https://nlmpubs.nlm.nih.gov/projects/mesh/MESH_FILES/xmlmesh/desc2026.gz) downloaded:
 
 ```bash
-HTM_ENV=development HTM_SERVICE__NAME=pubmed_atlas \
-HTM_DATABASE__URL=postgresql://localhost/pubmed_atlas_development \
+HTM_ENV=development HTM_SERVICE__NAME=htmseek \
+HTM_DATABASE__URL=postgresql://localhost/htmseek_development \
   htm domains import mesh desc2026.gz --as vocabulary --name mesh
 ```
 
@@ -73,17 +73,17 @@ A paused feed is not read, and its waiting articles are left alone. Removing a f
 
 | Variable | Meaning |
 |---|---|
-| `ATLAS_DATABASE_URL` | another PostgreSQL server or user. HTM insists on the database name `<service>_<environment>` |
-| `ATLAS_SERVICE_NAME` | the memory's service name, and so the start of its database's name; default `pubmed_atlas` |
+| `HTMSEEK_DATABASE_URL` | another PostgreSQL server or user. HTM insists on the database name `<service>_<environment>` |
+| `HTMSEEK_SERVICE_NAME` | the memory's service name, and so the start of its database's name; default `htmseek` |
 | `HTM_PROVIDERS__LMS__URL` | LM Studio elsewhere, default `http://localhost:1234/v1` |
-| `ATLAS_MODEL`, `ATLAS_PARALLEL` | the crew's model, and how many robots may ask it at once (1 to 4) |
+| `HTMSEEK_MODEL`, `HTMSEEK_PARALLEL` | the crew's model, and how many robots may ask it at once (1 to 4) |
 
 The models that read the articles are in `config/models.yml`. Another embedding model needs all embeddings made anew.
 
 ## Tests
 
 ```bash
-RAILS_ENV=test bin/rails atlas:database   # once
+RAILS_ENV=test bin/rails htmseek:database   # once
 bin/rails test
 ```
 
@@ -93,18 +93,18 @@ What the JSON endpoints answer is recorded in `test/recordings` and compared who
 
 ### A database of your own
 
-Two checkouts that test at the same time each need their own. `ATLAS_SERVICE_NAME` names it: with `htmseek3` it is `htmseek3_test` (and `htmseek3_development`). The SQLite files are in the checkout already.
+Two checkouts that test at the same time each need their own. `HTMSEEK_SERVICE_NAME` names it: with `htmseek3` it is `htmseek3_test` (and `htmseek3_development`). The SQLite files are in the checkout already.
 
 ```bash
-ATLAS_SERVICE_NAME=htmseek3 RAILS_ENV=test bin/rails atlas:database
-ATLAS_SERVICE_NAME=htmseek3 bin/rails test
+HTMSEEK_SERVICE_NAME=htmseek3 RAILS_ENV=test bin/rails htmseek:database
+HTMSEEK_SERVICE_NAME=htmseek3 bin/rails test
 ```
 
-`ATLAS_DATABASE_URL`, when set, wins, and its database name has to fit the service name.
+`HTMSEEK_DATABASE_URL`, when set, wins, and its database name has to fit the service name.
 
 ## Production
 
-HTM asks for an encrypted connection to PostgreSQL in production; for a server without SSL end `ATLAS_DATABASE_URL` with `?sslmode=prefer`. `SOLID_QUEUE_IN_PUMA=1` runs the jobs inside the web server. Run one web process only: the crew's work and the caretakers' proposals live in its memory. The Dockerfile and `config/deploy.yml` have not been tried.
+HTM asks for an encrypted connection to PostgreSQL in production; for a server without SSL end `HTMSEEK_DATABASE_URL` with `?sslmode=prefer`. `SOLID_QUEUE_IN_PUMA=1` runs the jobs inside the web server. Run one web process only: the crew's work and the caretakers' proposals live in its memory. The Dockerfile and `config/deploy.yml` have not been tried.
 
 What was decided along the way, and what else was possible: [DECISIONS.md](DECISIONS.md).
 

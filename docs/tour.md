@@ -31,6 +31,6 @@ Open **Ask**, choose one of the questions to start from, and watch the robots wo
 
 ## 6. Come back later
 
-The atlas grows while you're away. The newest articles are at the bottom of the Overview.
+HTMseek grows while you're away. The newest articles are at the bottom of the Overview.
 
-Next: [what is in the atlas](concepts.md) explains the words used above.
+Next: [what is in HTMseek](concepts.md) explains the words used above.

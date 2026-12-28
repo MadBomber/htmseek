@@ -3,7 +3,7 @@
 # Mark the database schema as having been generated.
 db/schema.rb linguist-generated
 
-# Data for the tests: made by atlas:fixture:cut and by RECORD=1
+# Data for the tests: made by htmseek:fixture:cut and by RECORD=1
 test/fixtures/memory/*.jsonl linguist-generated
 test/recordings/**/*.json linguist-generated
 

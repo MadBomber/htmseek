@@ -26,10 +26,10 @@ class PubmedImport
 
   # Whether LM Studio is there with the model that reads the articles
   #
-  # @raise [Atlas::Crew::Model::Unreachable]
+  # @raise [Htmseek::Crew::Model::Unreachable]
   def self.check_models!
     entity = HTM.config.entity
-    Atlas::Crew::Model.new(name: entity.model, provider: entity.provider.to_sym).check!(setting: "config/models.yml")
+    Htmseek::Crew::Model.new(name: entity.model, provider: entity.provider.to_sym).check!(setting: "config/models.yml")
   end
 
   attr_reader :article
@@ -58,8 +58,7 @@ class PubmedImport
   private
     # @return [Integer, nil] the article's memory, if there is one already
     def stored
-      HTM.db[:nodes].where(deleted_at: nil, namespace: HTM::Namespace.home)
-         .where(Sequel.lit("metadata @> ?::jsonb", { source: "pubmed", pmid: article.pmid }.to_json)).get(:id)
+      Htmseek::Origin.pubmed(HTM.db[:nodes].where(deleted_at: nil, namespace: HTM::Namespace.home), pmid: article.pmid).get(:id)
     end
 
     # Its id is noted at once, before the slow part

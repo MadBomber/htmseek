@@ -5,7 +5,7 @@ class AddAffiliationsJob < ApplicationJob
 
   def perform
     HTM::Jobs::Runner.connect!
-    rows = PubmedAffiliations.missing({ "source" => "pubmed" })
+    rows = PubmedAffiliations.missing(Htmseek::Origin::PUBMED)
     ImportQueue.changed! if rows.any? && PubmedAffiliations.add(rows).positive?
   rescue *PubmedMesh::ERRORS => e
     logger.error "PubMed could not be asked for affiliations: #{e.class}: #{ErrorReport.new(e).first_line}"

@@ -1,6 +1,6 @@
 # Graph
 
-Everything in the atlas as points and lines. Things that have much to do with each other pull each other close.
+Everything in HTMseek as points and lines. Things that have much to do with each other pull each other close.
 
 ![The whole graph, topics kept together](../images/graph.webp)
 
@@ -52,4 +52,4 @@ The strip at the bottom shows when the articles were published. Press ▶ to wat
 
 ## Taking it with you
 
-**Save as a page of its own** at the end of the controls downloads the graph as one HTML file. It opens in any browser, without the atlas. It contains the data of the graph, so share it only with people who may see that.
+**Save as a page of its own** at the end of the controls downloads the graph as one HTML file. It opens in any browser, without HTMseek. It contains the data of the graph, so share it only with people who may see that.
