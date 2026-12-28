@@ -2,7 +2,7 @@
 
 module Htmseek
   class ResultSet
-    # Asks HTM to count. What is counted over a whole collection is asked for most often,
+    # Asks HTM to count. What the page shows of a whole collection is asked for most often,
     # takes longest and is the same for everybody, so it is kept until the collection changes.
     class Asking
       ROBOT = "Atlas Results"
@@ -46,7 +46,8 @@ module Htmseek
 
         words, options = matching.to_a
         ask = -> { with_memory(matching) { |htm| htm.facets(words, by:, **asked, **options) } }
-        matching.query.empty? ? keep([ by, asked ], &ask) : ask.call
+        # Only the first question, the one with ids: a visitor could ask for any number of others
+        matching.query.empty? && asked[:ids] ? keep([ by, asked ], &ask) : ask.call
       end
 
       # @param matching [Matching]

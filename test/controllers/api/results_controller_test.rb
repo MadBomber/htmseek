@@ -13,9 +13,18 @@ class ResultsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ 3, true, 12, 1, 1, 25, "best", [] ], answer.values_at("total", "exact", "of", "page", "pages", "size", "sort", "unknown")
     assert_equal({ "asked" => false, "offered" => true, "trouble" => nil }, answer["meaning"])
     assert_equal({ "graph" => 60, "listed" => 1000 }, answer["limits"])
+    assert_equal 3, answer["listed"]
     assert_equal HIT.sort, answer["hits"].first.keys.sort
     assert_includes answer["hits"].first["passage"], [ "shade", true ]
     assert_equal %w[filter of text], answer["hits"].first["marks"].first.keys.sort
+  end
+
+  test "a name in the address may be escaped, and is read as the browser reads it" do
+    assert_equal [ "q=shade&f=facet.room.hall", 3 ], ask_with("%71=shade&%66=facet.room.hall&%6Ff=x").values_at("query", "total")
+    [ "%7=shade", "%FF=shade", "%00q=shade", "%71=shade&q=sun" ].each do |address|
+      send_query(address)
+      assert_response :bad_request, address
+    end
   end
 
   test "each count has its filter" do

@@ -56,6 +56,19 @@ module Htmseek
         URI.decode_www_form_component(text).tap { raise ArgumentError, "not UTF-8" unless it.valid_encoding? }
       end
 
+      # @param address [String]
+      # @return [String] without what is not of a query, such as of= and like=. What has no readable name stays, and is refused
+      def self.own(address) = address.split("&").select { ours?(it[/\A[^=]*/]) }.join("&")
+
+      # @param name [String] escaped
+      # @return [Boolean]
+      def self.ours?(name)
+        name = plain(name)
+        NAMES.include?(name) || name.include?("\0")
+      rescue ArgumentError
+        true
+      end
+
       # @param string [String]
       def initialize(string)
         @string = string.to_s.dup.force_encoding(Encoding::UTF_8)

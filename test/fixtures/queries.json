@@ -22,7 +22,11 @@
   { "given": "y=-2010&p=1", "canonical": "y=-2010", "fingerprint": "y=-2010", "malformed": false },
   { "given": "y=1-9999", "canonical": "y=1-9999", "fingerprint": "y=1-9999", "malformed": false },
   { "given": "colour=green&q=shade&of=facet.room", "canonical": "q=shade", "fingerprint": "q=shade", "malformed": false },
+  { "given": "%71=shade&%66=facet.room.hall&%6Ff=x", "canonical": "q=shade&f=facet.room.hall", "fingerprint": "q=shade&f=facet.room.hall", "malformed": false },
 
+  { "given": "%7=shade&q=sun", "canonical": "q=sun", "fingerprint": "q=sun", "malformed": true },
+  { "given": "%71=sun&q=shade", "canonical": "q=sun", "fingerprint": "q=sun", "malformed": true },
+  { "given": "f=facet.room.1&f=facet.room.2&f=facet.room.3&f=facet.room.4&f=facet.room.5&f=facet.room.6&f=facet.room.7&f=facet.room.8&f=facet.room.9&f=facet.room.10&f=facet.room.11&f=facet.room.12&f=facet.room.13&f=facet.room.14&f=facet.room.15&f=facet.room.16&f=facet.room.17&f=facet.room.18&f=facet.room.19&f=facet.room.20&f=facet.room.21", "canonical": "f=facet.room.1&f=facet.room.2&f=facet.room.3&f=facet.room.4&f=facet.room.5&f=facet.room.6&f=facet.room.7&f=facet.room.8&f=facet.room.9&f=facet.room.10&f=facet.room.11&f=facet.room.12&f=facet.room.13&f=facet.room.14&f=facet.room.15&f=facet.room.16&f=facet.room.17&f=facet.room.18&f=facet.room.19&f=facet.room.20", "fingerprint": "f=facet.room.1&f=facet.room.10&f=facet.room.11&f=facet.room.12&f=facet.room.13&f=facet.room.14&f=facet.room.15&f=facet.room.16&f=facet.room.17&f=facet.room.18&f=facet.room.19&f=facet.room.2&f=facet.room.20&f=facet.room.3&f=facet.room.4&f=facet.room.5&f=facet.room.6&f=facet.room.7&f=facet.room.8&f=facet.room.9", "malformed": true },
   { "given": "q=shade&f=mood.x.sad", "canonical": "q=shade", "fingerprint": "q=shade", "malformed": true },
   { "given": "f=constructor.x.y", "canonical": "", "fingerprint": "", "malformed": true },
   { "given": "f=", "canonical": "", "fingerprint": "", "malformed": true },

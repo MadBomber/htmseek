@@ -17,11 +17,11 @@ globalThis.document = {
 };
 const { read } = await import('../../public/js/query.js');
 const { called, chips, names, span, steps } = await import('../../public/js/search/trail.js');
-const { howMany, opener, remarks, rounds } = await import('../../public/js/views/search.js');
+const { howMany, opener, reader, remarks, rounds } = await import('../../public/js/views/search.js');
 const { add } = await import('../../public/js/components/extensions.js');
 
 const query = read('q=deep+shade&f=facet.room.hall&f=term..beds%3Anorth-side&f=only..3-4&y=2001-2005&m=1');
-const answer = { total: 57, exact: true, of: 4710, unknown: [], meaning: { trouble: null }, limits: { listed: 1000 },
+const answer = { total: 57, exact: true, of: 4710, unknown: [], meaning: { trouble: null }, listed: 57,
   counts: { facets: [{ label: 'Room', values: [{ text: 'Great hall', filter: 'facet.room.hall', on: true }, { text: 'Attic', filter: 'facet.room.attic', on: false }] }],
     terms: [{ label: 'Beds', values: [{ text: 'North side', filter: 'term..beds:north-side', on: true }] }] } };
 
@@ -51,8 +51,27 @@ test('how many there are, and what has to be said of it', () => {
   assert.equal(words(howMany({ ...answer, exact: false })), '57 or more of 4,710 garden notes');
   assert.deepEqual(remarks(answer), []);
   assert.deepEqual(remarks(null), []);
-  assert.match(remarks({ ...answer, total: 4212 })[0], /first 1,000/);
+  assert.match(remarks({ ...answer, total: 4212, listed: 1000 })[0], /first 1,000 are/);
+  assert.match(remarks({ ...answer, exact: false })[0], /first 57 are/);
   assert.match(remarks({ ...answer, unknown: ['facet.x.y'] })[0], /not known/);
+});
+
+test('what cannot be read of an address is said, also of one that comes later, until the search is another', () => {
+  const state = { query: read('q=one&f=mood.x.sad'), now() { return this; }, go() { this.query = read(String(this.query)); } };
+  const address = reader(state);
+  assert.ok(address.read());
+  assert.match(address.said(), /left out: mood\.x\.sad$/);
+  assert.ok(!address.read()); // told of its own correction
+  assert.match(address.said(), /mood/);
+  state.query = read('q=two');
+  assert.ok(!address.read());
+  assert.equal(address.said(), '');
+  state.query = read('q=two&y=soon');
+  assert.ok(address.read());
+  assert.match(address.said(), /soon/);
+  state.query = read(Array.from({ length: 20 }, (_, each) => `f=facet.room.${each}`).join('&'));
+  address.read();
+  assert.match(address.said(), /at most 20/);
 });
 
 test('a view that can be told is told, and another is mounted again', async () => {

@@ -51,11 +51,14 @@ export class Query {
 
   has(filter) { return this.filters.includes(filter); }
 
-  /** A document it shall be like takes the place of the one before */
+  /** Another filter has no place any more */
+  get isFull() { return this.filters.length >= MOST_FILTERS; }
+
+  /** A document it shall be like takes the place of the one before. Nothing changes when it is full */
   with(filter) {
     if (this.has(filter)) return this;
     const others = isLike(filter) ? this.filters.filter(each => !isLike(each)) : this.filters;
-    return this.#changed({ filters: [...others, filter] });
+    return others.length < MOST_FILTERS ? this.#changed({ filters: [...others, filter] }) : this;
   }
 
   without(filter) { return this.has(filter) ? this.#changed({ filters: this.filters.filter(each => each !== filter) }) : this; }

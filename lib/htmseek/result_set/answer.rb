@@ -14,7 +14,7 @@ module Htmseek
 
       # @return [Hash]
       def to_h
-        { **about, exact: @set.exact?, of: @set.whole.total, page: @set.query.page, pages: @set.pages, size: @set.size, sort: @set.sort,
+        { **about, exact: @set.exact?, of: @set.whole.total, page: @set.query.page, pages: @set.pages, size: @set.size, listed: @set.ids.size, sort: @set.sort,
           unknown: @set.unknown.map(&:to_s), meaning:, hits: hits(@set.hits), counts:, suggestions: @set.suggestions.map(&:to_h),
           limits: { graph: @settings["graph_limit"], listed: KEPT } }
       end

@@ -71,6 +71,14 @@ test('one document to be like takes the place of the other', () => {
   assert.equal(String(read('f=like..1&f=facet.room.hall').with('like..2')), 'f=facet.room.hall&f=like..2');
 });
 
+test('there is an end to adding', () => {
+  const full = read(many(20, each => `f=facet.room.${each}`)), like = read(`${many(19, each => `f=facet.room.${each}`)}&f=like..1`);
+  assert.deepEqual([full.isFull, full.without('facet.room.1').isFull], [true, false]);
+  assert.equal(full.with('facet.room.hall'), full);
+  assert.equal(full.toggle('facet.room.20').filters.length, 19);
+  assert.ok(like.with('like..2').has('like..2'));
+});
+
 test('the same search, and an empty one', () => {
   assert.ok(read('f=facet.room.hall&f=name.plant.fern').equals(read('f=name.plant.fern&f=facet.room.hall')));
   assert.ok(!read('q=shade').equals(read('q=shade&p=2')));

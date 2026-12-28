@@ -22,13 +22,10 @@ module Narrowed
     #
     # @return [Htmseek::Query]
     def query
-      @query ||= Htmseek::Query.read(request.get? || request.head? ? own_part(request.query_string) : body_json.fetch("query", "").to_s)
+      @query ||= Htmseek::Query.read(request.get? || request.head? ? Htmseek::Query::Reading.own(request.query_string) : body_json.fetch("query", "").to_s)
     rescue Htmseek::Query::Malformed => e
       refuse 400, e.message
     end
-
-    # @return [String] the address without what is not of the query, such as of= and like=
-    def own_part(address) = address.split("&").select { it.start_with?(/(?:#{Htmseek::Query::Reading::NAMES.join("|")})(?:=|\z)/) }.join("&")
 
     # @return [Htmseek::ResultSet]
     def result_set = @result_set ||= Htmseek::ResultSet.new(query, collection)

@@ -156,6 +156,27 @@ class ResultSetTest < ActiveSupport::TestCase
     assert_equal [ nil ], %w[facet.color term.none. name mood.x].map { counts.all_of(it) }.uniq
   end
 
+  test "all first levels of a vocabulary, not only as many as the column shows" do
+    names = (1..9).map { "beds:row-#{it}" }
+    @shelf.within { HTM::Models::NodeTag.link_names(node_id: named(:notes).node_id, names:) }
+    limit = Htmseek::Settings.section("core")["column_values"]
+    assert_operator names.size, :>, limit
+
+    column = result.counts.terms.first
+    assert_equal [ limit, true ], [ column.values.size, column.more ]
+    assert_equal [ 11, false ], result.counts.all_of("term.beds.").then { [ it.values.size, it.more ] }
+    assert_equal 9, result.counts.all_of("term.beds.", like: "row").values.size
+  end
+
+  test "of the whole collection only the first answer is kept, whatever a visitor asks for" do
+    Htmseek::ResultSet::Asking.reset!
+    paths = (1..30).map { "term..beds:no-#{it}" }
+    2.times { paths.each { |path| result.counts.all_of(path) } }
+
+    kept = Htmseek::ResultSet::Asking::ANSWERS[@shelf].at(@shelf.revision).instance_variable_get(:@slots)
+    assert_operator kept.size, :<=, 2, kept.keys.inspect
+  end
+
   test "suggestions narrow well, are not chosen yet, and come only when there is too much to draw" do
     assert_empty result.suggestions
     Htmseek::Settings.set("core", "graph_limit", 10, by: "me@example.org")
@@ -236,12 +257,19 @@ class ResultSetTest < ActiveSupport::TestCase
     facet = Htmseek::Facet.new(key: "maker", label: "Maker", type: :text, ids: finds)
     Htmseek.registry.stub(:facets_for, [ *Htmseek.registry.facets_for(kinds: %w[shelf]), facet ]) do
       assert_equal %i[ferns roses], found("f=facet.maker.x")
-      assert_equal [ [ @shelf.id, "x", 1000 ] ], seen.uniq
+      assert_equal [ [ @shelf.id, "x", 1001 ] ], seen.uniq
       assert_equal %i[ferns], found("q=shade&f=facet.maker.x")
       assert_equal %w[facet.maker.y], result("f=facet.maker.y").unknown.map(&:to_s)
       assert_predicate result("f=facet.maker.x"), :exact?
-      many = Htmseek::ResultSet::Found.new(Query.read("f=facet.maker.x"), nil)
-      many.stub(:listed, { 1 => (1..1000).to_a }) { assert_predicate many, :capped? }
+    end
+  end
+
+  test "what a facet finds itself is all of it up to a thousand" do
+    { 1000 => false, 1001 => true }.each do |size, more|
+      facet = Htmseek::Facet.new(key: "maker", label: "Maker", type: :text, ids: ->(_, _, limit) { (1..size).first(limit) })
+      place = Struct.new(:collection, :facets).new(@shelf, [ facet ])
+      found = Htmseek::ResultSet::Found.new(Query.read("f=facet.maker.x"), place)
+      assert_equal [ more, 1000 ], [ found.capped?, found.to_h.values.sole.size ]
     end
   end
 

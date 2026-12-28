@@ -60,7 +60,8 @@ module Htmseek
         # @return [Level] its first one, without the tags that are none of its terms
         def roots(vocabulary)
           prefix = vocabulary.prefix
-          counts = prefix == @place.vocabularies.first.prefix ? @set.first[:tags] : counted(prefix)
+          # What was asked first will do, unless this is about more values than the column shows
+          counts = below(prefix) == self.class.new(@set, @place).question[:tags] ? @set.first[:tags] : counted(prefix)
           Level.new(vocabulary:, under: nil, counts: prefix ? counts : counts.slice(*Tags.roots(vocabulary, @place)))
         end
 

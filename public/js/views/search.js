@@ -23,9 +23,8 @@ const DOCUMENTS = manifest.wording?.documents || 'documents';
 export const howMany = ({ total, exact, of }) => [h('b.num', exact ? count(total) : `${count(total)} or more`), ` of ${count(of)} ${DOCUMENTS}`];
 
 export async function mount(root, ctx) {
-  const address = state.now(), { signal } = ctx;
-  const lost = address.query.dropped;
-  state.go({}, { replace: true }); // as every address has it
+  const { query: first } = state.now(), { signal } = ctx, address = reader(state);
+  address.read();
 
   const input = h('input.field', { type: 'search', name: 'q', placeholder: `Search ${manifest.collection?.name ?? ''}`, 'aria-label': 'Words', autocomplete: 'off', maxLength: 300 });
   const form = h('form.words', { role: 'search', onsubmit: event => { event.preventDefault(); state.go({ query: state.now().query.search(input.value) }); } }, input, h('button.btn.primary', { type: 'submit' }, 'Search'));
@@ -46,7 +45,7 @@ export async function mount(root, ctx) {
     if (answer?.of === 0) return ctx.empty();
     trail.replaceChildren(...chips(query, answer, state));
     total.replaceChildren(...(answer ? howMany(answer) : ['Searching…']));
-    said.textContent = note || remarks(answer).join(' ');
+    said.textContent = [note || remarks(answer).join(' '), address.said()].filter(Boolean).join(' ');
     const waiting = answer ? note && 'more' : 'all'; // all: nothing of what is shown is of this search
     waiting ? root.setAttribute('data-waiting', waiting) : root.removeAttribute('data-waiting');
     root.setAttribute('aria-busy', String(Boolean(waiting)));
@@ -70,14 +69,35 @@ export async function mount(root, ctx) {
 
   state.watch((now, before) => {
     if (now.view !== 'search') return;
+    const unreadable = address.read();
     if (!now.query.equals(before.query)) input.value = now.query.words ?? '';
-    else if (now.tab === before.tab) return;
+    else if (now.tab === before.tab && !unreadable) return;
     refresh();
   }, { signal });
-  input.value = address.query.words ?? '';
+  input.value = first.words ?? '';
   await refresh();
-  if (lost.length) said.textContent = `Part of this address could not be read, and was left out: ${lost.join(', ')}`;
-  if (address.query.isEmpty && matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
+  if (first.isEmpty && matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
+}
+
+/** Brings the address into the form that all have, and knows what of it could not be read. That is
+ *  said until the search is another one. read() is for every change, and returns whether something was lost */
+export function reader(state) {
+  let lost = [], last = null;
+  return {
+    read() {
+      const { query } = state.now(), { dropped } = query;
+      if (dropped.length || !query.equals(last)) lost = dropped;
+      last = query;
+      state.go({}, { replace: true }); // tells of itself, and then nothing is dropped
+      return dropped.length > 0;
+    },
+    said() {
+      return [
+        lost.length > 0 && `Part of this address could not be read, and was left out: ${lost.join(', ')}`,
+        last?.isFull && 'A search can have at most 20 filters. Take one away to add another.'
+      ].filter(Boolean).join('. ');
+    }
+  };
 }
 
 /** Asks for the present query and draws what comes. A round that was overtaken draws nothing any more,
@@ -104,11 +124,11 @@ export function rounds(state, { draw, failed, signal }) {
 /** What has to be said of an answer, in sentences */
 export function remarks(answer) {
   if (!answer) return [];
-  const { unknown, meaning, total, limits, exact } = answer;
+  const { unknown, meaning, total, listed, exact } = answer;
   return [
     unknown.length > 0 && 'Something this search narrows by is not known here, so nothing can match.',
     meaning.trouble && `Only the words were searched. ${meaning.trouble}`,
-    (total > limits.listed || !exact) && `The first ${count(limits.listed)} are listed. Narrow the search to see the rest.`
+    (total > listed || !exact) && `The first ${count(listed)} are listed. Narrow the search to see the rest.`
   ].filter(Boolean);
 }
 

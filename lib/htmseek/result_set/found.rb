@@ -13,17 +13,17 @@ module Htmseek
       end
 
       # @return [Hash{Query::Filter => Object}] nil for what nobody knows
-      def to_h = @to_h ||= { **names, **likes, **listed }
+      def to_h = @to_h ||= { **names, **likes, **listed.transform_values { it&.first(KEPT) } }
 
       # @return [Array<Integer>, nil] the documents like the one that is asked for, the nearest first
       def nearest = likes.values.first
 
       # @return [Boolean] whether a facet may have found more documents than are used
-      def capped? = listed.values.any? { it && it.size >= KEPT }
+      def capped? = listed.values.any? { it && it.size > KEPT }
 
       private
 
-      # One name may be that of several, such as a gene and a disease: HTM then takes any of them
+      # One name may be that of several, such as a plant and a person: HTM then takes any of them
       def names
         @names ||= @query.filters_of(:name).to_h do |filter|
           type, name = filter.key, filter.value
@@ -34,10 +34,11 @@ module Htmseek
 
       def likes = @likes ||= @query.filters_of(:like).to_h { [ it, Likeness.of(it.documents.first, @place.collection) ] }
 
+      # One more than are used, which tells that there are more
       def listed
         @listed ||= @query.filters_of(:facet).filter_map do |filter|
           ids = @place.facets.find { it.key == filter.key }&.ids
-          [ filter, ids.call(@place.collection, filter.value, KEPT)&.first(KEPT) ] if ids
+          [ filter, ids.call(@place.collection, filter.value, KEPT + 1) ] if ids
         end.to_h
       end
     end
