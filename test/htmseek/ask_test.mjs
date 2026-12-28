@@ -6,7 +6,8 @@ class Element extends EventTarget {
   children = []; style = { setProperty() {} }; dataset = {}; hidden = false; disabled = false; href = '';
   append(...all) { this.children.push(...all); }
   replaceChildren(...all) { this.children = all; }
-  remove() {} setAttribute() {}
+  classList = { add() {}, remove() {}, toggle() {} };
+  remove() {} setAttribute() {} removeAttribute() {} querySelector() { return null; }
   get textContent() { return this.children.map(child => child.textContent ?? child).join(''); }
   set textContent(text) { this.children = [text]; }
 }
@@ -17,6 +18,8 @@ globalThis.document = {
   getElementById: id => id === 'htmseek' ? { textContent: JSON.stringify(told) } : null, querySelector: () => null, querySelectorAll: () => [],
   createElement: () => new Element(), createElementNS: () => new Element(), body: new Element(), documentElement: { dataset: {} },
 };
+globalThis.requestAnimationFrame = () => 1;
+globalThis.cancelAnimationFrame = () => {};
 const { read } = await import('../../public/js/query.js');
 const { href } = await import('../../public/js/state.js');
 const { askedOf, many, only, within } = await import('../../public/js/ask/asked_of.js');
@@ -53,6 +56,21 @@ test('some of its documents are a narrower search of the same', () => {
   assert.equal(`${only({}, [7])}`, 'f=only..7');
   assert.equal(only({ query: SHADE }, []), null);
   assert.equal(only({}, Array.from({ length: 101 }, (_, each) => each + 1)), null);
+});
+
+/** Every element below this one */
+const below = element => (element.children ?? []).flatMap(child => [child, ...below(child)]);
+
+test('an answer leads to the graph of what it cites', async () => {
+  const { sheet } = await import('../../public/js/ask/sheet.js');
+  const made = sheet('What eats hostas?', { state: { href }, pop: null, changed() {} });
+  made.fill({
+    id: RUN, question: 'What eats hostas?', asked: 'What eats hostas?', state: 'answered', query: SHADE, total: 57, read: 57, at: '2026-01-01T12:00:00Z',
+    answer: { article_ids: [12, 7], counts: { supported: 0, corrected: 0, stated: 0 }, blocks: [], numbers: {}, sources: [], removed: [], dropped: [] },
+    charts: [], crew: [], evidence: [], earlier: []
+  });
+  const link = below(made.middle).find(element => element.textContent === 'See them in the graph');
+  assert.equal(link.href, '#/search/graph?q=shade&f=facet.room.hall&f=only..7-12');
 });
 
 test('before a question it is said what will be read', () => {

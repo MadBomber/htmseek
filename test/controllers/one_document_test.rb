@@ -33,9 +33,7 @@ class OneDocumentTest < ActionDispatch::IntegrationTest
     assert_operator book.node_ids.size, :>, 3
 
     assert_equal [ [ book.id, TITLE ] ], ask("names", garden).select { it["kind"] == "article" }.map { it.values_at("id", "name") }
-    graph = ask("graph", garden)
-    assert_equal 1, graph["kinds"].to_h["article"]
-    assert_nil graph["kinds"].to_h["proposition"]
+    assert_equal [ book.id ], ask("drawing", garden)["documents"].pluck("id")
     charts = ask("observatory/charts", garden)
     assert_equal [ 1, [ book.id ] ], [ charts["slice"]["articles"], charts["time"]["years"].sole["articles"] ]
     assert_equal [ { "value" => "hall", "articles" => [ book.id ] } ], ask("observatory/facets/room", garden)["rows"]
@@ -78,7 +76,8 @@ class OneDocumentTest < ActionDispatch::IntegrationTest
     assert_equal one.node_ids, two.node_ids
 
     assert_equal [ one.id, two.id ], found(garden).map { it[:id] }.sort
-    assert_equal 2, ask("graph", garden)["kinds"].to_h["article"]
+    assert_equal 1, ask("drawing", garden)["total"], "they are found as one"
+    assert_equal 1, ask("drawing", garden)["documents"].size
     assert_equal [ one.id, two.id ], ask("observatory/facets/room", garden)["rows"].sole["articles"].sort
     [ one, two ].each { ask("articles/#{it.id}", garden) && assert_response(:success) }
   end
@@ -92,7 +91,7 @@ class OneDocumentTest < ActionDispatch::IntegrationTest
       own, other = books.values_at(here, there)
       assert_equal [ own.id ], ask("names", here).select { it["kind"] == "article" }.map { it["id"] }
       assert_equal [ own.id ], found(here).map { it[:id] }
-      assert_equal [ own.id ], ask("graph", here)["ids"].zip(ask("graph", here)["labels"]).select { |_id, label| label == TITLE }.map(&:first)
+      assert_equal [ own.id ], ask("drawing", here)["documents"].pluck("id")
       assert_equal [ own.id ], ask("observatory/facets/room", here)["rows"].sole["articles"]
       ask("articles/#{own.id}", here) && assert_response(:success)
       ask("articles/#{other.id}", here) && assert_response(:not_found)

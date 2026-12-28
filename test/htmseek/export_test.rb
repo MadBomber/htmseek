@@ -3,34 +3,11 @@
 require_relative "test_helper"
 require "open3"
 
-# What the server sends of the graph, and the page to take away
+# The graph of the whole collection as a page to take away, and the scripts of the Graph tab
 class HtmseekExportTest < Minitest::Test
   include HtmseekRequests
 
-  def graph   = @graph ||= HtmseekTestRows.dataset.graph
-  def columns = Htmseek::Export.columns(graph)
-
-  def test_there_is_one_id_label_and_topic_for_each_point
-    size = graph[:points].size
-
-    assert_equal [ size ] * 3, columns.values_at(:ids, :labels, :membership).map(&:size)
-    assert_equal size, columns[:kinds].sum(&:last)
-  end
-
-  def test_columns_of_a_kind_are_in_the_order_of_its_points
-    assert_equal %w[disease chemical gene], columns[:types]
-    assert_equal [ [ "blood cancer" ], [], [] ], columns[:aliases]
-    assert_equal %w[2024-03-01 2020-01-02], columns[:dates]
-  end
-
-  def test_abstracts_are_not_sent
-    refute_includes JSON.generate(columns), "Abstract of"
-  end
-
-  def test_runs
-    assert_equal [ [ "a", 2 ], [ "b", 1 ], [ "a", 1 ] ], Htmseek::Export.runs(%w[a a b a])
-    assert_empty Htmseek::Export.runs([])
-  end
+  def graph = @graph ||= HtmseekTestRows.dataset.graph
 
   def test_the_page_brings_the_colours_of_a_theme
     page = Htmseek::Export.page(graph, title: "Sleep", database: "somewhere")
@@ -47,14 +24,6 @@ class HtmseekExportTest < Minitest::Test
   end
 
   def teardown = forget_shelves
-
-  def test_the_view_gets_json
-    shelve(HtmseekTestRows.dataset)
-    get at("/api/graph")
-
-    assert_predicate last_response, :ok?
-    assert_equal %w[aliases clusters dates ids kinds labels layers membership types weights], JSON.parse(last_response.body).keys.sort
-  end
 
   def test_the_page_is_a_download
     shelve(HtmseekTestRows.dataset)
