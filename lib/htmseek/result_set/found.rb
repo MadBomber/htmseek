@@ -44,6 +44,7 @@ module Htmseek
     end
 
     # The order of the documents. HTM sorts by how well they match, or the newest first when there is nothing to match.
+    # What has no date it takes for as new as its import, so by date the documents are put in order here.
     class Order
       # @param query [Query]
       # @param found [Found]
@@ -52,11 +53,14 @@ module Htmseek
         @found = found
       end
 
+      # @return [Boolean] whether there is something that a document matches better than another
+      def self.ranked?(query) = query.words? || query.filters_of(:like).any?
+
       # @param ids [Array<Integer>] in HTM's order
       # @param all [Boolean] whether they are all of the set. By date the first of some would not be the first of all
       # @return [Array<Integer>]
       def of(ids, all:)
-        return dated(ids) if @query.sort && all
+        return dated(ids, oldest: all && @query.sort == :oldest) if (@query.sort && all) || !self.class.ranked?(@query)
 
         nearest = @found.nearest
         nearest ? nearest & ids : ids
@@ -65,9 +69,9 @@ module Htmseek
       private
 
       # Those without a date come last
-      def dated(ids)
-        date = Sequel[:date]
-        order = @query.sort == :newest ? [ date.desc(nulls: :last), Sequel.desc(:id) ] : [ date.asc(nulls: :last), :id ]
+      def dated(ids, oldest:)
+        date  = Sequel[:date]
+        order = oldest ? [ date.asc(nulls: :last), :id ] : [ date.desc(nulls: :last), Sequel.desc(:id) ]
         HTM.db[:htmseek_documents].where(id: ids).order(*order).select_map(:id)
       end
     end

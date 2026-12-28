@@ -24,7 +24,7 @@ globalThis.addEventListener ??= () => {};
 const { read } = await import('../../public/js/query.js');
 const { between, bins, named, typed, within, yearsChart } = await import('../../public/js/search/years.js');
 const { colourOf, row } = await import('../../public/js/search/values.js');
-const { groupsOf } = await import('../../public/js/views/start.js');
+const { groupsOf, newestOf } = await import('../../public/js/views/start.js');
 const { missingOf, silence, soleSource } = await import('../../public/js/search/tabs/results.js');
 const { finder, searches } = await import('../../public/js/components/palette.js');
 const { filterOf } = await import('../../public/js/drawer/facets.js');
@@ -79,6 +79,17 @@ test('the start page leaves out what tells no documents apart', () => {
   const value = (text, below) => ({ text, below }), eight = Array.from({ length: 8 }, (_, i) => value(`${i}`));
   const groups = groupsOf({ facets: [{ of: 'facet.room', more: false, values: eight }, { of: 'facet.source', more: false, values: [value('One')] }], terms: [{ of: 'term.beds.', more: false, values: [value('Beds', true)] }], names: [] });
   assert.deepEqual(groups.map(({ of, more, values }) => [of, more, values.length]), [['facet.room', true, 7], ['term.beds.', false, 1]]);
+});
+
+test('the newest have a date, also when there are too many to sort them all', async () => {
+  const hit = (id, date) => ({ id, date }), counts = { years: { all: [[1998, 3], [2005, 4]] } }, asked = [];
+  const ask = async query => { asked.push(query.toString()); return { hits: [hit(7, '2005-02-01')] }; };
+  const ids = async answer => (await newestOf(answer, ask, 2)).map(one => one.id);
+  assert.deepEqual(await ids({ counts, sort: 'newest', hits: [hit(1, '2005-01-01'), hit(2, null), hit(3, '2001-01-01'), hit(4, '1998-01-01')] }), [1, 3]);
+  assert.deepEqual(asked, []);
+  assert.deepEqual(await ids({ counts, sort: null, hits: [hit(2, null)] }), [7]);
+  assert.deepEqual(asked, ['y=1998-2005']);
+  assert.deepEqual(await ids({ counts: { years: { all: [] } }, sort: null, hits: [hit(2, null)] }), []);
 });
 
 test('why a source has more documents than are found', () => {

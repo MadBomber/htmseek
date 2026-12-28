@@ -230,6 +230,22 @@ class ResultSetTest < ActiveSupport::TestCase
     assert_equal [ 1998, nil ], result("q=shade&s=oldest").hits.values_at(0, -1).map(&:year)
   end
 
+  test "what has no date comes last also when no order is asked for" do
+    assert_equal [ 2005, :notes ], [ result.hits.first.year, keys(result.ids).last ]
+    assert_equal result("s=newest").ids, result.ids
+  end
+
+  # HTM lists the first thousand, for which a document without a date is as new as its import
+  test "when not all are listed, they are the newest only if each has a date" do
+    { "s=newest" => nil, "s=oldest" => nil, "" => nil, "y=1990-2020" => :newest, "q=shade&s=newest" => :best }.each do |query, order|
+      set = result(query)
+      set.stub(:complete?, false) do
+        order.nil? ? assert_nil(set.sort, query) : assert_equal(order, set.sort, query)
+        assert_equal :notes, keys(set.ids).last, query if order.nil?
+      end
+    end
+  end
+
   test "like another one, the nearest first, and not that one itself" do
     { ferns: { 1 => 1 }, mosses: { 1 => 1, 2 => 1 }, roses: { 1 => 1, 2 => 5 } }.each { |key, numbers| mean(key, numbers) }
     BOOKS.keys.without(:ferns, :mosses, :roses).each { mean(it, 3 => 1) }

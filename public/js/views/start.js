@@ -31,15 +31,29 @@ export async function mount(root, ctx) {
     rest));
   if (matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
 
-  // Asked for by date, the documents without one come last
-  const answer = await loading(rest, state.ask('/api/results', new Query().sortedBy('newest'), { signal: ctx.signal }));
+  const answer = await loading(rest, state.ask('/api/results', new Query(), { signal: ctx.signal }));
   if (ctx.signal.aborted) return;
   if (answer.of === 0) { ctx.empty(); return; }
   about.replaceChildren(h('b.num', count(answer.total)), ` ${DOCUMENTS} in ${manifest.collection.name}. Search, then narrow until you have what you need.`);
-  rest.append(...drawn(answer));
+  const newest = h('section.panel.newest', { hidden: true });
+  rest.append(...drawn(answer, newest));
+  const hits = await newestOf(answer, query => state.ask('/api/results', query, { signal: ctx.signal })).catch(() => []); // the page is whole without them
+  if (ctx.signal.aborted || !hits.length) return;
+  newest.append(h('h3', 'The newest'), h('ul', hits.map(hit => h('li', thing('article', hit.id, hit.title), h('small', [hit.venue, day(hit.date)].filter(Boolean).join(', '))))));
+  newest.hidden = false;
 }
 
-function drawn({ counts, hits, sort }) {
+/** The newest documents, of those that have a date. When there are too many to sort them all, what is
+ *  asked for has a span of years, which leaves out the others.
+ *  @param ask(query)  gives an answer */
+export async function newestOf(answer, ask, first = NEWEST) {
+  const years = answer.counts.years.all.map(([year]) => year);
+  if (!years.length) return [];
+  const { hits } = answer.sort === 'newest' ? answer : await ask(new Query().inYears(Math.min(...years), Math.max(...years)));
+  return hits.filter(hit => hit.date).slice(0, first);
+}
+
+function drawn({ counts }, newest) {
   const how = { choose: filter => search(new Query().with(filter)), ask: path => get(path) };
   const chart = yearsChart(counts.years, { tall: true, what: DOCUMENTS, choose: (from, to) => search(new Query().inYears(from, to)) });
   return [
@@ -47,7 +61,7 @@ function drawn({ counts, hits, sort }) {
     h('div.ways',
       chart && h('section.panel.wide', h('h3', `${capital(DOCUMENTS)} by year`), chart),
       groupsOf(counts).map(each => h('div.panel', group(each, how))),
-      sort === 'newest' && hits.length > 0 && h('section.panel.newest', h('h3', 'The newest'), h('ul', hits.slice(0, NEWEST).map(hit => h('li', thing('article', hit.id, hit.title), h('small', [hit.venue, hit.date && day(hit.date)].filter(Boolean).join(', '))))))
+      newest
     )
   ];
 }
