@@ -30,7 +30,7 @@ export function update({ query, answer }) {
 
 function sorts(query, answer) {
   const offered = Object.entries(SORTS).filter(([sort]) => sort || query.words || query.filters.some(filter => filter.startsWith('like.')));
-  return h('p.sorts', offered.map(([sort, text]) => h('a', { href: state.href({ query: query.sortedBy(sort) }), 'aria-current': answer.sort === (sort || 'best') && 'true' }, text)),
+  return h('p.sorts', h('button.btn.narrower', { type: 'button', onclick: () => document.querySelector('.view-search .side')?.scrollIntoView() }, 'Narrow'), offered.map(([sort, text]) => h('a', { href: state.href({ query: query.sortedBy(sort) }), 'aria-current': answer.sort === (sort || 'best') && 'true' }, text)),
     query.sort && answer.sort !== query.sort && h('span.quiet', 'There are too many to sort them all by date.'));
 }
 

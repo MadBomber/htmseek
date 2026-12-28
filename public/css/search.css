@@ -42,7 +42,10 @@
 @keyframes search-busy { from { background-position: -70% 0; } to { background-position: 170% 0; } }
 @media (prefers-reduced-motion: reduce) { .view-search[data-waiting] .main::before { animation: none; background-size: 100% 100%; } }
 
+/* On a narrow screen the column comes after the results, so a button leads there */
+.view-search .narrower { display: none; }
 @container (max-width: 760px) {
   .view-search .search { grid-template-columns: minmax(0, 1fr); } .view-search .main { padding: var(--s4); }
+  .view-search .narrower { display: inline-flex; }
   .view-search .side { order: 1; border: 0; border-top: 1px solid var(--line); }
 }

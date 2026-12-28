@@ -59,7 +59,7 @@
 .added:has(> div:empty), .history:empty { display: none; }
 .versions { display: grid; gap: 4px; } .versions li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 var(--s3); min-height: 30px; }
 .versions .btn { min-height: 28px; padding: 0 10px; font-size: 13px; } .versions .abstract { grid-column: 1 / -1; padding: 6px 0 10px; color: var(--ink-2); }
-.forget { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s5); } .forget .btn { min-height: 30px; padding: 0 10px; font-size: 13px; } .forget .danger { color: var(--bad); }
+.forget { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s5); } .forget .btn { min-height: 30px; padding: 0 10px; font-size: 13px; } :is(.forget, .sure) .danger { color: var(--bad); }
 
 .tags { position: relative; } .tag-row { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); padding: 1px 0; }
 .tag-row .path { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 2px); z-index: 2; padding: 8px 10px; font-size: 12.5px; line-height: 1.45; color: var(--ink-2);

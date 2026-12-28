@@ -2,7 +2,7 @@
 .value { position: relative; display: flex; justify-content: space-between; gap: var(--s3); width: 100%; min-height: 28px; padding: 3px 8px 6px; background: none; border: 0; border-radius: 4px; text-align: left; overflow-wrap: anywhere; }
 .value::before { content: ""; position: absolute; left: 8px; right: 8px; bottom: 2px; height: 2px; border-radius: 1px; background: var(--line); }
 .value::after { content: ""; position: absolute; left: 8px; bottom: 2px; right: 8px; height: 2px; border-radius: 1px; background: linear-gradient(90deg, var(--of) var(--share), transparent 0); }
-.value:hover { background: var(--hover); } .value .num { color: var(--ink-2); }
+.value:hover { background: var(--hover); } .value .num { flex: none; color: var(--ink-2); }
 .value[aria-pressed=true] { background: color-mix(in oklab, var(--of) 22%, var(--field)); font-weight: 560; }
 .more { padding: 0 8px; color: var(--ink-2); }
 .find { width: 100%; min-height: 28px; margin-bottom: 4px; padding: 2px 8px; font-size: 13px; }
