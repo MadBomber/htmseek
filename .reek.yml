@@ -54,7 +54,9 @@ detectors:
   Attribute:
     exclude:
       # Slice A. The crew's model, pages and kept answers: the seam where tests put their own
-      - "Atlas::Crew"
+      - "Atlas::Crew#model"
+      - "Atlas::Crew#pages"
+      - "Atlas::Crew#kept"
       # Slice B.
       # The one setting of Dataset, made by config/initializers/atlas.rb
       - "Atlas::Dataset::Keeping#revision"

@@ -22,9 +22,9 @@ module Atlas
       # @param run [Run]
       # @param model [Model, #robot, #turn]
       def initialize(name, run, model)
-        @name  = name
-        @run   = run
-        @model = model
+        @name   = name
+        @run    = run
+        @model  = model
         @tokens = [ 0, 0 ]
       end
 

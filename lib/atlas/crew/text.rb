@@ -72,7 +72,7 @@ module Atlas
         parts.values_at(*best.sort)
       end
 
-      # @return [Integer] words that a sentence shares with +wanted+; a number counts twice
+      # @return [Integer] words that a sentence shares with +wanted+; two more for each number
       def nearness(sentence, wanted)
         (words(sentence) & words(wanted)).size + (2 * (numbers(sentence) & numbers(wanted)).size)
       end
