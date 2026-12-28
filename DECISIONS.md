@@ -266,15 +266,20 @@ The names that the plugins get in step 6.2, declared before anything acts on the
 
 ### The client
 
-- **Whole networks are open or closed, by number, and what nobody thought of is closed.** Of the new internet only `2000::/3` is public. Closed for good, also with `allow_intranet`: the server itself, link-local addresses, `100.64.0.0/10` (providers, some clouds' keys, and Tailscale), test networks, tunnels, and the single numbers where clouds keep keys (`168.63.129.16`, `fd00:ec2::/32`, `fd20:ce::/32`).
+- **Whole networks are open or closed, by number, and what nobody thought of is closed.** Of the new internet only `2000::/3` is public. Closed for good, also with `allow_intranet`: link-local addresses, test networks, tunnels, and the single numbers where clouds keep keys (`168.63.129.16`, `100.100.100.200`, `fd00:ec2::/32`, `fd20:ce::/32`).
+- **This server is closed by each of its numbers**, not only as `127.0.0.1`: they are looked up at every connection, as they may change while it runs. `100.100.100.100` and `fd7a:115c:a1e0::53`, which mean the computer itself in a tailnet, are closed too.
+- **`100.64.0.0/10` counts as an own network** (providers, and Tailscale): closed as shipped, open with `allow_intranet`. The setting is the administrator's word that the own networks may be read, and a tailnet is one.
 - **One closed number is enough** to refuse a name that has several.
 - **No proxy is used**, as the proxy would look the name up again. PubMed was read through the proxy of the environment until now (`https_proxy`): an installation that needs one cannot read it any more.
 - **A redirect stays on its server** unless the caller says `elsewhere: true`, and never goes from https to http.
 - **Everybody in one process who asks the same server stands in one line**: two readings of a site take turns, and wait for each other's pause. Two processes do not know of each other.
 - **`robots.txt` is an option of what is asked for (`Want`)**, since a sitemap is read even where the rules close its path, and a feed that a person gave is no crawling.
 - **Another type, and what `robots.txt` closes, is `Skip`**, so that a source can let it pass.
-- **Messages show an address without its password**, and without the values in its query whose names sound like a secret.
-- **One time for one answer**, not for a chain of redirects: that has six times as much at most.
+- **Messages show server and path of an address, and nothing else.** A query and a fragment may hold a secret under any name, and messages are kept with the readings.
+- **One time for one answer, with all redirects on the way to it.** What the client waits for its turn does not count.
+- **The client gives every address one spelling before it does anything with it**, and so every redirect. A rule of `robots.txt` holds for `/./private` and `/%70rivate` as for `/private`, whichever plugin asks.
+- **`robots.txt` is matched without regular expressions**, in one pass from left to right. Of a rule with more than 2,000 letters or 10 stars only the beginning counts if it forbids, and nothing if it allows: too much is closed rather than too little. A site with more than 1,000 rules for us is not read, and the reading says so; leaving some of them out would be reading what it forbids.
+- **An answer that ends before its `Content-Length`, or is packed in a way that `Net::HTTP` does not unpack, is an error.** `net-http` has a lower limit in the Gemfile (0.11.1), as the limit for the size of all headers comes with it.
 - **`user_agent` is a setting of the installation.** Its default stays `web-page-reader/1.0`, which names neither the program nor its owner.
 
 ### The web plugin
@@ -282,7 +287,10 @@ The names that the plugins get in step 6.2, declared before anything acts on the
 - **A thin page is in doubt when links are followed, and skipped when it is fetched.** Its links are followed, so the listing stays complete.
 - **A page that did not come still makes the listing incomplete**, since others may be reachable through it only. With `Attached#known` those could be asked themselves.
 - **A page that was kept and asks not to be indexed now** stays, when it comes by a sitemap: it is skipped, not gone. When links are followed it is not listed any more, and so gone.
-- **Only the page's own word counts for what is hidden**: `hidden`, `aria-hidden`, an own style, and simple rules in its `<style>`. A rule for a printer or a small screen is passed over, and what another rule shows again stays. Colours, sizes and style sheets elsewhere are not looked at.
+- **Nothing is asked of Nokogiri but to parse.** A selector or an XPath can take hours on a page that is made for it, and while libxml2 works no other thread of the process runs and no time limit counts. The page becomes a tree of plain Ruby objects (`Web::Tree`), and each step goes over it once. A page of more than 200,000 elements, texts and attributes is refused.
+- **A page has ten seconds**, and then fails alone. This is the second line: it cannot interrupt `Nokogiri::HTML5`, `Nokogiri::XML` and `JSON.parse`. Those are held by the size of what they get (5 MB, 10 MB): the longest that other threads waited was 0.6 seconds.
+- **2,000 links of one page are followed.** With more the listing is incomplete, so nothing counts as gone.
+- **Hidden text is made rarer, not kept out.** Only the page's own word counts: `hidden`, `aria-hidden`, an own style, and rules in its `<style>` for one name, class or id (`p`, `.low`, `#x`, `p.low`). `visibility: hidden`, rules within `@media`, escapes in CSS, longer selectors, colours, sizes and style sheets elsewhere get through. Whoever wants to hide orders to a model in a page can, so nothing may rely on this. It costs something, too: closed tabs and accordions lose their text, and a page whose container is `display: none` until its scripts run counts as one without text.
 - **All pages are read again once**, as the text can be another now (`READER` is `r3`).
 - **The stamp of a page that was found by a link does not have its note in it**, or a new ETag alone would be a change.
 - **Where links are followed, pages are still asked for whole.** Without the body there are no links.

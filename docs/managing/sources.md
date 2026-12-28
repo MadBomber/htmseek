@@ -20,6 +20,23 @@ A source is a place that HTMseek reads on a schedule, such as a PubMed search. W
 
 An article takes the models about a minute. With 50 new articles, your computer works for close to an hour. What is above the limit isn't lost: it comes with the next reading, as long as the feed still lists it. Start with a low number to see whether the search finds what you want.
 
+### Websites
+
+Give the starting address, such as `https://example.org/blog/`. Only that page and those below it are read: those that the site's sitemap names, or, where it has none, those that its links lead to. HTMseek obeys the site's `robots.txt`, waits between two pages, and keeps the text without menus and other things around it.
+
+Some pages are not read, and the reading says why: those that only fill when their scripts run, those with hardly any words, those that only lead to other pages, and those that ask not to be indexed.
+
+!!! warning "What a page hides can still come in"
+    Text that a page hides from its readers may be meant to give orders to the models. HTMseek leaves out what is hidden in a simple way. That makes such text rarer, but keeps nobody out who wants to hide some. Attach only sites that you trust. Text in closed tabs and folded sections is lost with it.
+
+### What sources need of the network
+
+**Direct access to the internet.** PubMed and websites are read without a proxy; `https_proxy` is not used. Where only a proxy leads outside, these sources can't be read.
+
+**Your own network is closed.** An address in the network of the server, such as an intranet or a tailnet, is refused unless an administrator turns on `allow_intranet` in the [settings](../running/settings.md). It holds for all collections, not for one source: whatever a source reads there can be seen by everybody who can see its collection, and goes to the models. The server itself, and the places where cloud machines keep their keys, stay closed.
+
+**Every site is told who asks.** The setting `user_agent` goes to every server with every request. Put nothing private in it.
+
 ## Overlapping sources
 
 Sources may find the same articles. Each article is stored once and belongs to all sources that found it. The result of a reading tells you: *15 documents: 1 new, 3 already here, 11 left for the next time*.
