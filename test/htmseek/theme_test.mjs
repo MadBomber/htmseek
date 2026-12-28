@@ -171,6 +171,6 @@ test('only a card of 8 bits on a light field lays instead of summing', () => {
 test('the graph adds light on a dark field and lays colour on a light one', () => {
   const theme = values => name => values[name];
   const dark = look(theme({ field: '#070b13', ink: '#e9eef6' })), light = look(theme({ field: '#f3f6fa', ink: '#000000' }));
-  assert.deepEqual([dark.light, dark.bright], [false, [1, 1, 1]]);
-  assert.deepEqual([light.light, light.bright], [true, [0, 0, 0]]);
+  assert.deepEqual([dark.light, dark.field.map(part => Math.round(part * 255))], [false, [7, 11, 19]]);
+  assert.deepEqual([light.light, light.field.map(part => Math.round(part * 255))], [true, [243, 246, 250]]);
 });

@@ -1,0 +1,380 @@
+{
+  "request": {"method":"GET","path":"/api/drawing"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "query": "",
+    "total": 43,
+    "exact": true,
+    "limit": 60,
+    "too_many": false,
+    "documents": [
+      {"id":10074,"title":"Fragile X Syndrome","date":"2026-12-27"},
+      {
+        "id": 6757,
+        "title": "Developmental origins and clinical translation in myeloid leukemia of Down syndrome: a framework for prioritizing therapeutic vulnerabilities",
+        "date": "2026-12-14"
+      },
+      {"id":7325,"title":"Correction: Long-term benefits of early obstructive sleep apnea treatment in infants with Down syndrome","date":"2026-12-03"},
+      {"id":7854,"title":"Noninvasive prenatal testing as first-tier trisomy screening in a general pregnant population in Southwest Finland","date":"2026-11-27"},
+      {
+        "id": 9049,
+        "title": "Parents' experiences of supporting their child with down syndrome and obstructive sleep apnea syndrome undergoing non-invasive ventilation",
+        "date": "2026-11-12"
+      },
+      {
+        "id": 9319,
+        "title": "Positional Obstructive Sleep Apnea in Children With Down Syndrome: Prevalence, Clinical Characteristics, and Polysomnographic Features",
+        "date": "2026-11-10"
+      },
+      {"id":9570,"title":"Long-term benefits of early obstructive sleep apnea treatment in infants with Down syndrome","date":"2026-11-05"},
+      {
+        "id": 203,
+        "title": "The impact of a 12-month randomized exercise intervention on cognitive function and brain volume in adults with down syndrome",
+        "date": "2026-07-30"
+      },
+      {
+        "id": 392,
+        "title": "Effects of foot core training combined with hip and knee strengthening on patients with patellofemoral pain: a randomized controlled trial",
+        "date": "2026-05-01"
+      },
+      {"id":460,"title":"Outcomes of an Exercise Intervention in Adults With Down Syndrome and Congenital Heart Disease: A Secondary Analysis","date":"2026-02-03"},
+      {"id":552,"title":"CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial","date":"2025-10-21"},
+      {
+        "id": 598,
+        "title": "Efficacy of adding manual therapy to hip and knee exercises in patients with patellofemoral pain syndrome: a double-blinded randomized controlled clinical trial",
+        "date": "2025-09-23"
+      },
+      {"id":684,"title":"Blunted exercise hyperemic response to lower limb exercise in individuals with Down syndrome","date":"2025-06-30"},
+      {
+        "id": 1424,
+        "title": "The combination of atomoxetine and oxybutynin for the treatment of obstructive sleep apnea in children with Down syndrome",
+        "date": "2023-08-09"
+      },
+      {
+        "id": 1535,
+        "title": "Electromyostimulation With Blood Flow Restriction for Patellofemoral Pain Syndrome in Active Duty Military Personnel: A Randomized Controlled Trial",
+        "date": "2023-02-22"
+      },
+      {"id":1568,"title":"The effect of a telehealth exercise intervention on balance in adults with Down syndrome","date":"2022-12-30"},
+      {"id":2130,"title":"Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome","date":"2021-09-10"},
+      {"id":2344,"title":"A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome","date":"2021-02-03"},
+      {
+        "id": 3390,
+        "title": "Effect of Cell-Free DNA Screening vs Direct Invasive Diagnosis on Miscarriage Rates in Women With Pregnancies at High Risk of Trisomy 21: A Randomized Clinical Trial",
+        "date": "2018-08-19"
+      },
+      {"id":3488,"title":"Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study","date":"2018-07-01"},
+      {
+        "id": 3512,
+        "title": "Is hip strengthening the best treatment option for females with patellofemoral pain? A randomized controlled trial of three different types of exercises",
+        "date": "2018-04-18"
+      },
+      {"id":3558,"title":"Changes in cognitive function after a 12-week exercise intervention in adults with Down syndrome","date":"2018-03-05"},
+      {
+        "id": 3653,
+        "title": "First-trimester risk assessment based on ultrasound and cell-free DNA vs combined screening: a randomized controlled trial",
+        "date": "2017-09-20"
+      },
+      {"id":3901,"title":"Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial","date":"2017-04-13"},
+      {"id":3924,"title":"Improved outcomes for myeloid leukemia of Down syndrome: a report from the Children's Oncology Group AAML0431 trial","date":"2017-04-09"},
+      {
+        "id": 4275,
+        "title": "Infectious complications in children with acute myeloid leukemia: decreased mortality in multicenter trial AML-BFM 2004",
+        "date": "2016-01-16"
+      },
+      {
+        "id": 4542,
+        "title": "Infection-related mortality in children with acute lymphoblastic leukemia: an analysis of infectious deaths on UKALL2003",
+        "date": "2014-06-07"
+      },
+      {"id":4608,"title":"Salivary testosterone and immunoglobulin A were increased by resistance training in adults with Down syndrome","date":"2014-04-10"},
+      {"id":4661,"title":"Resistance circuit training reduced inflammatory cytokines in a cohort of male adults with Down syndrome","date":"2013-11-08"},
+      {
+        "id": 4716,
+        "title": "Normal karyotype is a poor prognostic factor in myeloid leukemia of Down syndrome: a retrospective, international study",
+        "date": "2013-08-13"
+      },
+      {"id":4775,"title":"Chromosomal microarray versus karyotyping for prenatal diagnosis","date":"2012-12-11"},
+      {"id":4888,"title":"A 21-week bone deposition promoting exercise programme increases bone mass in young people with Down syndrome","date":"2012-03-14"},
+      {
+        "id": 4906,
+        "title": "Favorable survival maintained in children who have myeloid leukemia associated with Down syndrome using reduced-dose chemotherapy on Children's Oncology Group trial A2971: a report from the Children's Oncology Group",
+        "date": "2012-03-07"
+      },
+      {"id":4978,"title":"Myelosuppression and infectious complications in children with Down syndrome and acute lymphoblastic leukemia","date":"2011-11-23"},
+      {
+        "id": 5202,
+        "title": "A student-led progressive resistance training program increases lower limb muscle strength in adolescents with Down syndrome: a randomised controlled trial",
+        "date": "2010-08-28"
+      },
+      {
+        "id": 5237,
+        "title": "A study protocol of a randomised controlled trial to investigate if a community based strength training programme improves work task performance in young adults with Down syndrome",
+        "date": "2010-03-26"
+      },
+      {"id":5310,"title":"Role of second-trimester genetic sonography after Down syndrome screening","date":"2009-11-26"},
+      {"id":5347,"title":"Microfluidic digital PCR enables rapid prenatal diagnosis of fetal aneuploidy","date":"2009-04-21"},
+      {"id":5453,"title":"Oxidative stress and metabolism at rest and during exercise in persons with Down syndrome","date":"2008-02-16"},
+      {
+        "id": 5603,
+        "title": "A prospective study of the natural history of transient leukemia (TL) in neonates with Down syndrome (DS): Children's Oncology Group (COG) study POG-9481",
+        "date": "2006-02-14"
+      },
+      {"id":5626,"title":"First-trimester or second-trimester screening, or both, for Down's syndrome","date":"2005-11-12"},
+      {
+        "id": 5876,
+        "title": "A screening program for trisomy 21 at 10-14 weeks using fetal nuchal translucency, maternal serum free beta-human chorionic gonadotropin and pregnancy-associated plasma protein-A",
+        "date": "1999-05-26"
+      },
+      {"id":5978,"title":"Screening of maternal serum for fetal Down's syndrome in the first trimester","date":"1998-04-02"}
+    ],
+    "shared": [
+      {
+        "kind": "name",
+        "group": "disease",
+        "label": "Diseases",
+        "token": "c1",
+        "text": "Down syndrome",
+        "filter": "name.disease.Down syndrome",
+        "documents": [203,460,552,684,1424,1568,2130,2344,3488,3558,3901,3924,4275,4542,4608,4661,4716,4775,4888,4906,4978,5202,7325,5237,5310,5453,5603,5626,5876,5978,6757,9049,9319,9570,10074]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Down Syndrome",
+        "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome",
+        "documents": [203,460,552,684,1424,1568,2130,2344,3390,3488,3558,3653,3901,3924,4542,4608,4661,4716,4775,4888,4906,4978,5202,5237,5310,5453,5603,5626,5876,5978,7854,9049,9570]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Exercise Therapy",
+        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:physical-therapy-modalities:exercise-therapy",
+        "documents": [203,460,598,3512,1568,4888,392,2130,2344,3558,4608,4661,5202,5237,1535]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Prognosis",
+        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:prognosis",
+        "documents": [552,392,598,1424,4542,5202,5237,9570,3390,3901,3924,4716,4906]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Young Adult",
+        "filter": "term..named-groups:persons:age-groups:adult:young-adult",
+        "documents": [203,392,460,552,598,684,3512,2130,2344,3558,4888,5237,5310]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Treatment Outcome",
+        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:prognosis:treatment-outcome",
+        "documents": [392,598,1424,4542,5202,5237,9570,3901,3924,4716,4906]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Child, Preschool",
+        "filter": "term..named-groups:persons:age-groups:child:child-preschool",
+        "documents": [552,3901,3924,4275,4542,4716,4906,4978,9049,9570]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Exercise",
+        "filter": "term..anthropology-education-sociology-and-social-phenomena:human-activities:exercise",
+        "documents": [203,460,684,1568,2130,5453,3558,4608,5237]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Pregnancy",
+        "filter": "term..phenomena-and-processes:reproductive-and-urinary-physiological-phenomena:reproductive-physiological-phenomena:reproduction:pregnancy",
+        "documents": [3653,4775,5310,5347,5626,5876,5978,7854,3390]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Leukemia, Myeloid",
+        "filter": "term..diseases:neoplasms:neoplasms-by-histologic-type:leukemia:leukemia-myeloid",
+        "documents": [552,3488,3901,4716,4906,3924,4275,5603]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Muscle Strength",
+        "filter": "term..phenomena-and-processes:musculoskeletal-and-neural-physiological-phenomena:musculoskeletal-physiological-phenomena:muscle-strength",
+        "documents": [392,598,1535,3512,2130,5202,5237,2344]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Resistance Training",
+        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:physical-therapy-modalities:exercise-therapy:resistance-training",
+        "documents": [392,2130,2344,3558,4608,4661,5202,5237]
+      },
+      {
+        "kind": "name",
+        "group": "variant",
+        "label": "Variants",
+        "token": "c7",
+        "text": "trisomy 21",
+        "filter": "name.variant.trisomy 21",
+        "documents": [3390,3653,4716,5347,5603,6757,7854]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Ultrasonography",
+        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-techniques-and-procedures:diagnostic-imaging:ultrasonography",
+        "documents": [5876,684,3653,5626,4775,5310,5978]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Antineoplastic Combined Chemotherapy Protocols",
+        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:clinical-protocols:antineoplastic-protocols:antineoplastic-combined-chemotherapy-protocols",
+        "documents": [552,3901,3924,4275,4906,4978]
+      },
+      {
+        "kind": "name",
+        "group": "disease",
+        "label": "Diseases",
+        "token": "c1",
+        "text": "myeloid leukemia of Down syndrome",
+        "filter": "name.disease.myeloid leukemia of Down syndrome",
+        "documents": [552,3901,3924,4716,4906,6757]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Prenatal Diagnosis",
+        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-techniques-and-procedures:diagnostic-techniques-obstetrical-and-gynecological:prenatal-diagnosis",
+        "documents": [4775,5347,5626,5876,5978,3653]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Prospective Studies",
+        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:cohort-studies:prospective-studies",
+        "documents": [3901,5310,5603,5626,5978,7854]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Cytarabine",
+        "filter": "term..chemicals-and-drugs:nucleic-acids-nucleotides-and-nucleosides:nucleosides:arabinonucleosides:cytarabine",
+        "documents": [552,3488,3901,3924,4906]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Follow-Up Studies",
+        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:cohort-studies:follow-up-studies",
+        "documents": [4716,4888,5237,5603,9570]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Lower Extremity",
+        "filter": "term..anatomy:body-regions:extremities:lower-extremity",
+        "documents": [684,5202,392,598,3512]
+      },
+      {
+        "kind": "name",
+        "group": "disease",
+        "label": "Diseases",
+        "token": "c1",
+        "text": "obstructive sleep apnea",
+        "filter": "name.disease.obstructive sleep apnea",
+        "documents": [1424,7325,9049,9319,9570]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Pregnancy Trimester, First",
+        "filter": "term..phenomena-and-processes:reproductive-and-urinary-physiological-phenomena:reproductive-physiological-phenomena:pregnancy-trimesters:pregnancy-trimester-first",
+        "documents": [3653,5626,5876,5978,7854]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Ultrasonography, Prenatal",
+        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-techniques-and-procedures:diagnostic-imaging:ultrasonography:ultrasonography-prenatal",
+        "documents": [4775,5310,5978,3653,5626]
+      },
+      {
+        "kind": "name",
+        "group": "disease",
+        "label": "Diseases",
+        "token": "c1",
+        "text": "acute myeloid leukemia",
+        "filter": "name.disease.acute myeloid leukemia",
+        "documents": [4275,4716,4906,6757]
+      },
+      {"kind":"name","group":"variant","label":"Variants","token":"c7","text":"aneuploidy","filter":"name.variant.aneuploidy","documents":[3653,4775,5310,5347]},
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Biomarkers",
+        "filter": "term..chemicals-and-drugs:biological-factors:biomarkers",
+        "documents": [2130,5626,5978,5876]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Case-Control Studies",
+        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:case-control-studies",
+        "documents": [684,5453,4542,4716]
+      }
+    ],
+    "left_out": 149
+  }
+}

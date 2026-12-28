@@ -16,7 +16,7 @@ Click any underlined name. The drawer now shows that disease, drug or gene, and 
 
 ## 3. Follow the connections
 
-Press **Show in graph** in the drawer. The graph moves to the thing you chose. Under **Show**, press **1 step** to hide everything it isn't directly tied to. Press **Everything** to have it all back.
+Open the **Graph** tab of a search. When it finds 60 documents or fewer, they are drawn with what they share; above that it offers filters that lead there. Click a shared name to narrow by it, or a document to read it.
 
 ## 4. Search, and narrow it down
 

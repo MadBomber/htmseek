@@ -16,7 +16,7 @@ class TwoCollectionsTest < ActionDispatch::IntegrationTest
   def body = JSON.parse(response.body)
 
   # Every address of a collection that is asked with GET
-  PAGES = %w[ /export/graph.html /sources /api/graph /api/names /api/status /api/overview /api/observatory/charts /api/knowledge/meta /api/search/choices
+  PAGES = %w[ /export/graph.html /sources /api/drawing /api/names /api/status /api/overview /api/observatory/charts /api/knowledge/meta /api/search/choices
               /api/results?q=sea /api/close?q=sea /api/values?of=facet.source /api/x/authors?q=x /api/memory/health /api/memory/notes /api/x/shelf/items /api/nothing ].unshift("").freeze
 
   test "to a visitor a private collection is as one that does not exist, wherever he asks" do
@@ -45,8 +45,8 @@ class TwoCollectionsTest < ActionDispatch::IntegrationTest
   test "who is signed in opens both, and each has its own" do
     sign_in
     { @ferns => [ @fern, @sea ], @seas => [ @sea, @fern ] }.each do |collection, (own, other)|
-      get at("/api/graph", collection)
-      assert_equal [ own.title, "Catalogue Reader" ], body["labels"]
+      get at("/api/drawing", collection)
+      assert_equal [ own.title ], body["documents"].pluck("title")
       get at("/api/articles/#{own.id}", collection)
       assert_response :success
       get at("/api/articles/#{other.id}", collection)
