@@ -1,4 +1,5 @@
 // What the kinds of things in the drawer have in common.
+import { manifest } from '../api.js';
 import { select } from '../bus.js';
 import { filter, href, now } from '../state.js';
 import { Query } from '../query.js';
@@ -102,8 +103,11 @@ export const found = ({ total, articles }) => section('Articles', plural(total, 
  *  @param text  the filter that finds them; null when no address can say it */
 export const inGraph = (text, { open = null, words = 'Show in graph' } = {}) => text ? go(href({ tab: 'graph', query: new Query().with(text), open }), words) : null;
 
+// More than this the graph does not draw, or an address cannot name
+const DRAWN = Math.min(manifest.graph_limit ?? MOST, MOST);
+
 /** The same for documents by their numbers. A single one is opened there too */
-export const documentsInGraph = ids => inGraph(only(ids), { open: ids.length === 1 ? ids[0] : null, words: ids.length > MOST ? `Show the first ${count(MOST)} in graph` : undefined });
+export const documentsInGraph = ids => inGraph(only(ids.slice(0, DRAWN)), { open: ids.length === 1 ? ids[0] : null, words: ids.length > DRAWN ? `Show the first ${count(DRAWN)} in graph` : undefined });
 
 export const go = (address, text) => h('a.btn', { href: address }, text);
 

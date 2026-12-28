@@ -19,7 +19,7 @@ globalThis.Node = Element;
 globalThis.matchMedia = () => ({ matches: false, addEventListener() {} });
 globalThis.localStorage = { getItem: () => null, setItem() {} };
 globalThis.document = {
-  getElementById: id => id === 'htmseek' ? { textContent: JSON.stringify({ collection: { name: 'Garden', path: '/c/garden' }, signed_in: true }) } : new Element(), addEventListener() {}, querySelector: () => null, querySelectorAll: () => [],
+  getElementById: id => id === 'htmseek' ? { textContent: JSON.stringify({ collection: { name: 'Garden', path: '/c/garden' }, graph_limit: 60, signed_in: true }) } : new Element(), addEventListener() {}, querySelector: () => null, querySelectorAll: () => [],
   createElement: tag => new Element(tag), createElementNS: (_, tag) => new Element(tag), body, documentElement: { dataset: {}, style: {} }, head: new Element(),
 };
 globalThis.addEventListener ??= () => {};
@@ -49,8 +49,8 @@ test('what is in the drawer is shown in the graph of a search', () => {
   assert.equal(address(tag({ id: 1, filter: 'term..beds:north', path: [], children: [], siblings: [], years: [], total: 0, articles: [] })), '#/search/graph?f=term..beds%3Anorth');
   const articles = Array.from({ length: 120 }, (_, i) => ({ id: i + 1, name: `${i}` }));
   const link = topic({ id: 1, name: 'shade', articles, tags: [], entities: [], years: [] }).actions.filter(Boolean).find(one => /graph/.test(one.text));
-  assert.match(link.href, /^#\/search\/graph\?f=only\.\.1-2-3-.*-100$/);
-  assert.equal(link.text, 'Show the first 100 in graph');
+  assert.match(link.href, /^#\/search\/graph\?f=only\.\.1-2-3-.*-60$/);
+  assert.equal(link.text, 'Show the first 60 in graph');
   assert.equal(documentsInGraph([1, 2]).text, 'Show in graph');
   assert.equal(inGraph(null), null);
 });
