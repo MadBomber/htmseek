@@ -41,10 +41,12 @@ module Htmseek
 
       # @param piece [Integer] its position
       # @return [Hash] what HTM keeps beside the text: every facet that has a value, and what the core
-      #   adds. By source is counted with source_ids.
+      #   adds. By source is counted with source_ids. HTM gives a memory without a date the time it was
+      #   stored; only one that is dated belongs to a year.
       def metadata(piece)
         row = described_row
-        { **Described.new.facets(row).except(*Described::UNSAID), "document_id" => @document.id, "piece" => piece, "kind" => row.kind, "source_ids" => row.source_ids }
+        { **Described.new.facets(row).except(*Described::UNSAID), "document_id" => @document.id, "piece" => piece, "kind" => row.kind, "source_ids" => row.source_ids,
+          **(@document.date ? { "dated" => true } : {}) }
       end
 
       # @return [String] the robot that reads such documents, known by the kind of source

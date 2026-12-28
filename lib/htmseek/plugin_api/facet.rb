@@ -31,7 +31,7 @@ module Htmseek
     }.freeze
 
     # Written by the core on every piece of a document
-    OF_THE_CORE = %w[document_id piece kind source_ids].freeze
+    OF_THE_CORE = %w[document_id piece kind source_ids dated].freeze
     # Written by HTM into the metadata of a memory
     OF_HTM = %w[enrichment write_gate robot_review cursor speaker].freeze
     RESERVED = [ *OF_THE_CORE, *OF_HTM ].freeze

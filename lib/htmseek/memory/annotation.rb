@@ -2,8 +2,8 @@
 
 module Htmseek
   module Memory
-    # What HTM keeps beside the memories of a document: its facets as metadata,
-    # its terms as tags. Brings both in line with the document, within a change of
+    # What HTM keeps beside the memories of a document: its facets as metadata, its date
+    # as their time, its terms as tags. Brings all in line with the document, within a change of
     # the store. A memory that another document had first keeps that one's
     # metadata: from a memory to its documents one goes through the pieces.
     class Annotation
@@ -41,8 +41,9 @@ module Htmseek
       def describe(lost)
         draft = Draft.new(@document, @version)
         pieces.each do |node_id, position|
-          wanted = Sequel.lit("(metadata - ?::text[]) || ?::jsonb", Sequel.pg_array(lost, :text), JSON.generate(draft.metadata(position)))
-          own(node_id).exclude(metadata: wanted).update(metadata: wanted)
+          metadata = Sequel.lit("(metadata - ?::text[]) || ?::jsonb", Sequel.pg_array(lost, :text), JSON.generate(draft.metadata(position)))
+          wanted   = { metadata:, occurred_at: @document.date&.to_time }.compact
+          own(node_id).exclude(wanted).update(wanted)
         end
       end
 
