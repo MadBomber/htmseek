@@ -90,6 +90,31 @@ class StoreTest < ActiveSupport::TestCase
     assert_equal [ false, nil ], [ @one.refresh.forgotten?, @one.forgotten_by ]
   end
 
+  # @return [Array<Symbol>] the steps that count as failed
+  def failed_steps = @collection.within { HTM::StepFailures.list.map(&:step) }.sort
+
+  def fail_step(step) = @collection.within { HTM::EnrichmentStamp.clear(@one.node_id, step) && HTM::StepFailures.record([ @one.node_id ], step, HTM::NotFoundError.new("gone")) }
+
+  test "what failed while a document was forgotten waits once it is restored, what failed before stays failed" do
+    fail_step(:tags)
+    travel(1.minute) do
+      store.forget(@one, by: "ann@example.com")
+      Time.stub(:now, 2.minutes.from_now.to_time) { fail_step(:entities) }
+      without_models { store.restore(@one) }
+    end
+
+    assert_equal [ %i[tags], [ @one.node_id ] ], [ failed_steps, @collection.within { Htmseek::Memory::Steps.missing([ @one.node_id ]) }[:entities] ]
+  end
+
+  test "relations that were being looked for while a document was forgotten and restored are looked for again" do
+    Htmseek::Memory::Relations.asked(@one.node_id)
+    Htmseek::Memory::Relations.doing(@one.node_id) do
+      store.forget(@one, by: "ann@example.com")
+      without_models { store.restore(@one) }
+    end
+    assert_equal "waiting", state_of(@one)
+  end
+
   test "a memory that two documents share stays as long as one of them needs it" do
     twin = remember_document(2, source: @source, title: "Sleep", text: "They slept.")
     assert_equal @one.node_id, twin.node_id

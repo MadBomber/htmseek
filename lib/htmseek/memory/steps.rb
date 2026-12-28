@@ -26,13 +26,14 @@ module Htmseek
       module Queued
         def self.included(job)
           job.queue_with_priority { Steps.priority(arguments.first, HTM::Namespace.home) }
-          job.before_enqueue { await_relations if relations? }
+          job.before_enqueue { await_end if step }
           job.around_perform { |one, work| one.noting { work.call } }
         end
 
-        # HTM asks for relations by itself, after a step that may have been the last one of the document
-        def await_relations
-          Relations.asked(memories.first)
+        # Its document is waited for again, whoever asks: a person, the sweep, a caretaker that gave a memory
+        # another text, or HTM itself, as for the relations after a step that may have been the last one
+        def await_end
+          Relations.asked(memories.first) if relations?
           Landing.of(memories)&.await(memories)
         end
 
