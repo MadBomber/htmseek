@@ -261,3 +261,4 @@ The first empty query after a change stays at about 1 second. It is one question
 - **Teams are of the documents of the query**: of more than 1,000 the first 1,000, and the chart says so. Only the date, title and authors are read, by one statement, and the teams of the last 8 searches of a collection are kept until it changes. Of a document with more than 50 authors the first 50 are paired, and the chart says so.
 - **A team narrows to all of its documents (`only..`) or not at all.** One filter names at most 100 documents in 500 characters (about 83 with 5-digit numbers, 62 with 7). A larger team cannot be clicked and says why: naming its most frequent author instead gave other documents, and fewer for a person with several spellings.
 - **`#/observatory` leads to `#/search/charts`.**
+

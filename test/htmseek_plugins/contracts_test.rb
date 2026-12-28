@@ -198,8 +198,21 @@ class SourceContractTest < Minitest::Test
   def test_a_source_with_terms_of_a_vocabulary_nobody_declared
     found = broken { def fetch(entry) = super.with(terms: [ Htmseek::Term.new(vocabulary: "x", code: "1", name: "X") ]) }
 
-    assert_equal %i[test_source_names_only_declared_vocabularies], found
-  end
+        assert_equal %i[test_source_names_only_declared_vocabularies], found
+    end
+
+    # The contract's failures for a source whose entries all have that
+    def with_entries(**given)
+      broken { define_method(:list) { super().then { |listing| listing.with(entries: listing.entries.map { it.with(**given) }) } } }
+    end
+
+    def test_a_source_with_a_note_or_a_doubt_that_cannot_be_kept
+      long = broken { def fetch(entry) = super.with(note: "x" * 3000) }
+
+      [ with_entries(note: { etag: "x" }), with_entries(doubt: ""), long ].each { assert_equal %i[test_source_gives_notes_and_doubts_that_can_be_kept], it }
+    end
+
+    def test_a_source_may_give_notes_and_doubts = assert_empty(with_entries(note: { "etag" => "x" }, doubt: "it was slow") + broken { def fetch(entry) = super.with(note: "x") })
 end
 
 class EnricherContractTest < Minitest::Test

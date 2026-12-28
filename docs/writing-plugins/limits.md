@@ -23,3 +23,22 @@ Do not work around these inside a plugin. Say that you need them.
 | A supported way for a controller to read documents | the authors plugin uses core internals (`data`, `result_set.dataset`) |
 | A plugin as a gem, with its own tests | a plugin is a folder. Its tests are in the application's `test/plugins` |
 | Your own tables | the hook is there, but no plugin uses it |
+
+## Coming in 6.2
+
+You can write these already, and they are checked. **They have no effect yet**: what the second column says comes with step 6.2.
+
+| Name | What it will be for |
+|---|---|
+| `raise Htmseek::Skip, "no text in it"` | from `fetch`: there is nothing to keep, and it is not asked for again until its stamp differs. Until then the document fails, as with any other error |
+| `Htmseek::UNCHANGED` | what `fetch` returns for a document that is as it was. Until then the document fails |
+| `attached.known` | a Hash of what the source has listed before: key => `Htmseek::KnownEntry` with `stamp`, `note`, `asked_at` and `gone`. Until then it is empty |
+| `Entry#note`, `Document#note` | a plain JSON value of at most 2048 bytes, such as an ETag, that you get back at the next reading |
+| `Entry#doubt` | why you cannot say now whether it is there, in words. It is then neither fetched nor lost. Not together with `gone: true` |
+| `SourceInfo#shortest` | the fewest hours between two readings, 6 unless you say otherwise. `1/12r` is 5 minutes |
+| `SourceInfo#format` | how your texts are written: `:plain`, or `:markdown` to have it drawn |
+| `Vocabulary#open` | `true`: terms that nobody imported become tags too. It needs a `prefix` of lower case letters, digits and `-` |
+| `Facet#means` | `->(collection, value) { [stored values] }`, for a value that stands for several stored ones |
+| `title` of a setting | what the pages call it, instead of its key |
+| the facet key `lacks` | the core's own, for documents without a value. This one is refused from now on |
+| the setting `allow_intranet` | whether sources may read addresses inside the server's own network. Only an administrator can change it |
