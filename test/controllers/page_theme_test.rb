@@ -20,6 +20,15 @@ class PageThemeTest < ActionDispatch::IntegrationTest
     assert_equal %w[dark dark], themes(%("><script>))
   end
 
+  test "the settings say which one it is until then, if there is such a theme" do
+    { "moss" => %w[moss moss], "system" => %w[dark system], "gone" => %w[dark dark] }.each do |name, shown|
+      Htmseek::Settings.set("core", "default_theme", name, by: "ann@example.org")
+      assert_equal shown, themes, name
+    end
+    Htmseek::Settings.set("core", "default_theme", "moss", by: "ann@example.org")
+    assert_equal %w[light light], themes("light")
+  end
+
   test "for that of the system the script decides, before anything is painted" do
     assert_equal %w[dark system], themes("system")
     PAGES.each do |page|
