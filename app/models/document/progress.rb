@@ -1,6 +1,28 @@
-# How far a document is on its way into the memory
+# How far a document is on its way into the memory. Whether its text is there says
+# the table of versions: the newest is the current one, or not yet. What the models
+# do with it then is not written down here either, see Pipeline.
+#
+# started_at  - somebody is storing it now
+# failed_at   - storing it failed for good, until there is another text; with error and attempts
+# imported_at - its last step was done, and whoever keeps what they read was told
 module Document::Progress
   extend ActiveSupport::Concern
+
+  ID = Sequel[:htmseek_documents][:id] # the documents of a source are joined with its listings
+
+  included do
+    dataset_module do
+      # Its text is in the memory; there may be a newer one that waits
+      def stored = where(ID => Version.where(current: true).select(:document_id))
+
+      # It has a text that is not in the memory yet
+      def unstored = where(ID => Version.ahead.select(:document_id))
+
+      def waiting         = unstored.where(started_at: nil, failed_at: nil)
+      def being_stored    = exclude(started_at: nil)
+      def failed_to_store = unstored.where(started_at: nil).exclude(failed_at: nil)
+    end
+  end
 
   class_methods do
     # Takes the next one. Two workers never get the same.
@@ -9,7 +31,7 @@ module Document::Progress
     def claim
       while (id = importable.order(:id).get(:id))
         now     = Time.current
-        claimed = waiting.where(id:).update(state: "importing", started_at: now, error: nil, updated_at: now)
+        claimed = waiting.where(id:).update(started_at: now, error: nil, updated_at: now)
         return self[id] if claimed == 1
       end
     end
@@ -18,10 +40,13 @@ module Document::Progress
     #
     # @return [Integer] how many
     def release_interrupted
-      importing.exclude(forgotten_at: nil).all.each { Htmseek::Memory::Store.new(it.collection).clear_forgotten(it) }
-      importing.update(state: "waiting", updated_at: Time.current)
+      being_stored.exclude(forgotten_at: nil).all.each { Htmseek::Memory::Store.new(it.collection).clear_forgotten(it) }
+      being_stored.update(started_at: nil, updated_at: Time.current)
     end
   end
+
+  # Whether its text can be found
+  def stored? = !current_version_dataset.empty?
 
   # Puts it into the memory
   #
@@ -29,7 +54,7 @@ module Document::Progress
   def import
     update(attempts: attempts + 1)
     DocumentImport.new(self).call
-    imported!
+    stored!
   end
 
   # Waits again when another try may do it, but not for ever
@@ -40,26 +65,25 @@ module Document::Progress
     attempts < tries && problem.passing? ? put_back(problem.message) : fail_with(problem.short)
   end
 
-  def imported! = settle(state: "imported", error: nil, imported_at: Time.current)
+  def stored! = settle(error: nil, attempts: 0)
 
   # Tries again later; for what is not the document's fault
-  def put_back(message = nil) = settle(state: "waiting", error: message&.truncate(300))
-  def fail_with(message)      = settle(state: "failed", error: self.class.short(message))
-  def retry                   = update(state: "waiting", error: nil, attempts: 0)
+  def put_back(message = nil) = settle(error: message&.truncate(300))
+  def fail_with(message)      = settle(failed_at: Time.current, error: self.class.short(message))
+  def retry                   = update(failed_at: nil, error: nil, attempts: 0)
 
   private
-    # When its source brought another text while the models were at work, that one waits now
+    # When its source brought another text meanwhile, what became of the old one says nothing about that
     def settle(**outcome)
       db.transaction do
         lock!
-        update(**outcome)
-        importing_again? ? self.retry : self
+        another = another_text_since?(started_at)
+        update(started_at: nil, **outcome)
+        another ? self.retry : self
       end
     end
 
+    # @param began [Time, nil]
     # @return [Boolean]
-    def importing_again?
-      began = started_at or return false
-      !versions_dataset.where { fetched_at > began }.empty?
-    end
+    def another_text_since?(began) = !began.nil? && !versions_dataset.where { fetched_at > began }.empty?
 end

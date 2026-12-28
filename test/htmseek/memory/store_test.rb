@@ -123,7 +123,7 @@ class StoreTest < ActiveSupport::TestCase
 
     assert_equal [ "Sleep\n\nThey slept." ], nodes.select_map(:content)
     assert_predicate two.refresh, :forgotten?
-    store.restore(two)
+    without_models { store.restore(two) }
     assert_equal [ @one.node_id, two.node_id ], nodes.select_map(:id)
   end
 
@@ -141,17 +141,17 @@ class StoreTest < ActiveSupport::TestCase
   end
 
   test "after a crash, what a forgotten document left in the memory is forgotten" do
-    two = make_document(2, source: @source, text: "They dreamt.", state: "importing")
+    two = make_document(2, source: @source, text: "They dreamt.", now: :storing)
     without_models { store.send(:remember, Htmseek::Memory::Draft.new(two, two.versions.last)) }
     two.update(forgotten_at: Time.current, forgotten_by: "ann@example.com")
     Document.release_interrupted
 
     assert_equal [ @one.node_id ], nodes.select_map(:id)
-    assert_equal [ true, "ann@example.com", "waiting" ], two.refresh.then { [ it.forgotten?, it.forgotten_by, it.state ] }
+    assert_equal [ true, "ann@example.com", nil ], two.refresh.then { [ it.forgotten?, it.forgotten_by, it.started_at ] }
   end
 
   test "a memory that a document shares with one that is being imported stays when that document is forgotten" do
-    twin = make_document(2, source: @source, title: "Sleep", text: "They slept.", state: "importing")
+    twin = make_document(2, source: @source, title: "Sleep", text: "They slept.", now: :storing)
     here = nil
     store_while(twin) do
       store.forget(Document[@one.id], by: "ann@example.com")
@@ -192,7 +192,7 @@ class StoreTest < ActiveSupport::TestCase
     old = @one.node_id
     store.forget(@one, by: "ann@example.com")
     now = HTM.db[:nodes].insert(HTM.db[:nodes].where(id: old).select_hash(:id, %i[content content_hash namespace]).values.first.then { %i[content content_hash namespace].zip(it).to_h })
-    store.restore(@one)
+    without_models { store.restore(@one) }
 
     assert_equal [ [ now ], [ now ], false ], [ @one.node_ids, nodes.select_map(:id), @one.refresh.forgotten? ]
   end

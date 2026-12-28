@@ -22,18 +22,35 @@ module ScriptedModels
   # @return [Array<Symbol>] of ROLES, in the order they were asked
   def asked = @asked ||= []
 
-  # Does the jobs that wait in the queue htm, and those that follow from them
-  def work = perform_enqueued_jobs(only: HTM::Jobs::ActiveJobRunner)
+  # Does the jobs that wait in the queue htm and those that follow from them, one after
+  # the other as a worker does. One that fails for good stays with the queue.
+  def work
+    while (job = waiting_steps.first)
+      do_step(job)
+    end
+  end
+
+  # @param job [Hash] of the queue
+  def do_step(job)
+    queue_adapter.enqueued_jobs.delete(job)
+    ActiveJob::Base.execute(job)
+  rescue HTM::Jobs::PermanentFailure => e
+    failed_steps << e.message
+  end
+
+  # @return [Array<String>] what jobs that failed for good said
+  def failed_steps = @failed_steps ||= []
 
   # @return [Array<Array(String, Integer)>] names of HTM's jobs that wait, with the memory each is for
   def queued_steps
-    enqueued_jobs.select { it["job_class"] == "HTM::Jobs::ActiveJobRunner" }
-                 .map { it["arguments"].then { |name, params| [ name.demodulize, params["node_id"] || params["node_ids"] ] } }
+    waiting_steps.map { it["arguments"].then { |name, params| [ name.demodulize, params["node_id"] || params["node_ids"] ] } }
   end
 
   def reset_breakers = [ HTM::EmbeddingService, HTM::TagService, HTM::PropositionService, HTM::EntityService ].each(&:reset_circuit_breaker!)
 
   private
+    def waiting_steps = enqueued_jobs.select { it["job_class"] == "HTM::Jobs::ActiveJobRunner" }
+
     def scripted(role, broken)
       lambda do |text, *|
         asked << role

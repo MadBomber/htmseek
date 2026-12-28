@@ -12,6 +12,9 @@ module Collections
     def after_commit(&) = Collections.taking_back ? yield : super
   end
 
+  # What a document has of its own in each state, see Document::Progress
+  HOW_FAR = { waiting: -> { {} }, storing: -> { { started_at: Time.current } }, failed: -> { { failed_at: Time.current } }, stored: -> { { imported_at: Time.current } } }.freeze
+
   class << self
     # @return [Boolean] whether what is written now is taken back
     attr_accessor :taking_back
@@ -65,12 +68,15 @@ module Collections
 
   # A document as a reading leaves it: it waits, and the source lists it
   #
+  # @param now [Symbol] :waiting, :storing, :failed or, without a memory, :stored
   # @param key [String, Integer]
   # @param source [Source, nil] nil: no source has it
   # @return [Document]
-  def make_document(key, source: @source ||= make_source, collection: source&.collection || @collection, title: "Article #{key}", text: "About #{key}.", **)
+  def make_document(key, source: @source ||= make_source, collection: source&.collection || @collection, title: "Article #{key}", text: "About #{key}.", now: :waiting, **)
     document = Document.create(collection_id: collection.id, kind: "pubmed", key: key.to_s, title:, **)
-    Version.receive(document, text)
+    version  = Version.receive(document, text)
+    version.current! if now == :stored
+    document.update(HOW_FAR.fetch(now).call)
     Listing.note(source.id, { document.id => nil }) if source
     document
   end
@@ -83,7 +89,23 @@ module Collections
     HTM.db.run("SELECT setval('htmseek_documents_id_seq', greatest(nextval('htmseek_documents_id_seq'), 5000000))")
     document = make_document(key, **)
     without_models { Htmseek::Memory::Store.new(document.collection).store(document, document.versions.last) }
-    document.imported!.refresh
+    finish_steps(document)
+  end
+
+  # @return [String, nil] one of Pipeline::STATES; nil: it was forgotten
+  def state_of(document) = Pipeline.new(document.collection).states(Document.where(id: document.id))[document.id]
+
+  # Leaves behind what every step of the models would, and that the last one was told
+  #
+  # @return [Document]
+  def finish_steps(document)
+    document.stored!
+    document.collection.within do
+      ids = document.node_ids
+      HTM.db[:nodes].where(id: ids, embedding: nil).update(embedding: "{1:1}/2000") # of the namespace
+      Htmseek::Memory::Steps::ALL.without(:embedding).each { HTM::EnrichmentStamp.mark(ids, it) }
+    end
+    document.update(imported_at: Time.current).refresh
   end
 
   # Nothing that is remembered asks a model for more

@@ -2,3 +2,6 @@
 # "file table", or "file fetch": why it cannot bring what is of another collection.
 plugins/pubmed/lib/htmseek/pubmed/old_tables.rb NAMES: the SQLite file from before there were collections
 plugins/pubmed/lib/htmseek/pubmed/adopted.rb nodes: a memory that was looked up within the namespace
+app/models/pipeline/memories.rb htmseek_pieces: of documents of the collection
+app/models/pipeline/memories.rb node_links: of memories of these pieces, to propositions that were read within the namespace
+app/models/pipeline/memories.rb step_failures: of a memory of the query around it, which keeps to the namespace

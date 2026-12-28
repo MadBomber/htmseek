@@ -19,14 +19,14 @@ class ErrorReportTest < ActiveSupport::TestCase
   end
 
   test "a document waits again only for a passing problem, and not for ever" do
-    document = make_document(1, state: "importing", attempts: 1)
+    document = make_document(1, now: :storing, attempts: 1)
     passing = ImportProblem.new(IOError.new("later"))
 
     document.not_imported(passing, tries: 2)
-    assert_equal %w[waiting later], document.values.values_at(:state, :error)
+    assert_equal %w[waiting later], [ state_of(document), document.error ]
     document.not_imported(passing, tries: 1)
-    assert_equal [ "failed", "IOError: later" ], document.values.values_at(:state, :error)
+    assert_equal [ "failed", "IOError: later" ], [ state_of(document), document.error ]
     document.not_imported(ImportProblem.new(ArgumentError.new("bad")), tries: 9)
-    assert_equal [ "failed", "ArgumentError: bad" ], document.values.values_at(:state, :error)
+    assert_equal [ "failed", "ArgumentError: bad" ], [ state_of(document), document.error ]
   end
 end

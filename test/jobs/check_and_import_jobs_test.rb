@@ -33,7 +33,7 @@ class CheckAndImportJobsTest < ActiveSupport::TestCase
     HTM::Jobs::Failure.stub(:outage?, true) do
       HTM::Jobs::Failure.stub(:temporary?, true) { import_raising(RuntimeError.new("the model is gone")) }
     end
-    assert_equal [ "waiting", 1, "the model is gone" ], document.refresh.then { [ it.state, it.attempts, it.error ] }
+    assert_equal [ "waiting", 1, "the model is gone" ], [ state_of(document.refresh), document.attempts, document.error ]
     assert_equal "the model is gone", ImportQueue.current.trouble
   end
 
@@ -41,7 +41,7 @@ class CheckAndImportJobsTest < ActiveSupport::TestCase
     document = make_document(1)
 
     import_raising(ArgumentError.new("bad"))
-    assert_equal [ "failed", "ArgumentError: bad" ], document.refresh.then { [ it.state, it.error ] }
+    assert_equal [ "failed", "ArgumentError: bad" ], [ state_of(document.refresh), document.error ]
     assert_enqueued_with(job: FindEnrichingJob)
     assert_no_enqueued_jobs only: ImportNextDocumentJob
   end

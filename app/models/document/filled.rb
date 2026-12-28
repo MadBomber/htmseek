@@ -26,7 +26,7 @@ module Document::Filled
     fill(own, **about)
     if another
       Version.receive(self, given.text, replaces:)
-      self.retry unless importing? # else it waits when the import is done: see Progress#settle
+      self.retry
     end
     another
   end
@@ -58,6 +58,7 @@ module Document::Filled
   # @return [void]
   def another_text!
     Enrichment.where(document_id: id).ask_again
+    update(imported_at: nil) # its steps begin anew
     Version.clear_replaced(id)
   end
 

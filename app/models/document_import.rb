@@ -15,8 +15,7 @@ class DocumentImport
   # @raise [StandardError]
   def call
     version = document.versions_dataset.order(:number).last
-    collection.within do
-      Htmseek::Memory::Store.new(collection).store(document, version).tap { Htmseek::Memory::Steps.ask(it) }
-    end
+    store   = Htmseek::Memory::Store.new(collection)
+    collection.within { store.store(document, version).tap { store.finish(it) } }
   end
 end

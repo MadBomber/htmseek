@@ -9,7 +9,7 @@ class DocumentTest < ActiveSupport::TestCase
 
     freeze_time do
       assert_equal second.id, Document.claim.id
-      assert_equal [ "importing", Time.current, nil ], second.refresh.then { [ it.state, it.started_at, it.error ] }
+      assert_equal [ Time.current, nil ], second.refresh.then { [ it.started_at, it.error ] }
     end
   end
 
@@ -22,7 +22,7 @@ class DocumentTest < ActiveSupport::TestCase
   test "a document waits while all its sources are paused, when it failed, and when it was forgotten" do
     paused, going = make_source("a", paused: true), make_source("b")
     document = make_document(1, source: paused)
-    make_document 2, source: going, state: "failed"
+    make_document 2, source: going, now: :failed
     make_document 3, source: going, forgotten_at: Time.current, forgotten_by: "a@example.com"
     assert_nil Document.claim
 
@@ -31,26 +31,38 @@ class DocumentTest < ActiveSupport::TestCase
   end
 
   test "release_interrupted makes what was at work wait again" do
-    at_work, done = make_document(1, state: "importing", attempts: 2), make_document(2, state: "imported")
+    at_work, done = make_document(1, now: :storing, attempts: 2), make_document(2, now: :stored)
 
     assert_equal 1, Document.release_interrupted
-    assert_equal [ "waiting", 2, "imported" ], [ at_work.refresh.state, at_work.attempts, done.refresh.state ]
+    assert_equal [ nil, 2, true ], [ at_work.refresh.started_at, at_work.attempts, done.refresh.stored? ]
+    assert_equal at_work.id, Document.claim.id
   end
 
   test "the ways out of an import" do
-    one = make_document(1, state: "importing", attempts: 3)
+    one = make_document(1, now: :storing, attempts: 3)
 
     one.put_back("x" * 400)
-    assert_equal [ "waiting", 300 ], [ one.state, one.error.size ]
+    assert_equal [ "waiting", 300, nil ], [ state_of(one), one.error.size, one.started_at ]
     one.put_back
     assert_nil one.error
     one.fail_with(nil)
-    assert_equal [ "failed", "" ], [ one.state, one.error ]
+    assert_equal [ "failed", "" ], [ state_of(one), one.error ]
     one.retry
-    assert_equal [ "waiting", nil, 0 ], [ one.state, one.error, one.attempts ]
-    one.imported!
-    assert_equal [ "imported", nil ], [ one.state, one.error ]
-    assert_not_nil one.imported_at
+    assert_equal [ "waiting", nil, 0 ], [ state_of(one), one.error, one.attempts ]
+    one.versions.last.current!
+    one.stored!
+    assert_equal [ "done", nil, 0 ], [ state_of(one), one.error, one.attempts ]
+  end
+
+  test "what became of a text says nothing about one that came meanwhile, and a new one is tried though the old one failed" do
+    one = make_document(1, started_at: 1.minute.ago, attempts: 3)
+    Version.receive(one, "Another text.")
+    one.fail_with("too long")
+    assert_equal [ "waiting", nil, 0 ], [ state_of(one), one.error, one.attempts ]
+
+    one.fail_with("too long")
+    one.revise(Htmseek::Document.new(title: one.title, text: "A third one."), replaces: false)
+    assert_equal "waiting", state_of(one)
   end
 
   test "receive keeps what a source gave, and its text as the first version" do
@@ -59,7 +71,7 @@ class DocumentTest < ActiveSupport::TestCase
                                    people: [ Htmseek::Person.new(name: "Ann Lee", places: [ "Oslo" ]) ])
     one    = Document.receive(source, "1", given).refresh
 
-    assert_equal [ "Sleep", "https://example.org/1", Date.new(2026, 1, 2), "Cell", "waiting" ], [ one.title, one.address, one.date, one.facets["journal"], one.state ]
+    assert_equal [ "Sleep", "https://example.org/1", Date.new(2026, 1, 2), "Cell", "waiting" ], [ one.title, one.address, one.date, one.facets["journal"], state_of(one) ]
     assert_equal [ { "name" => "Ann Lee", "places" => [ "Oslo" ] } ], one.people.map { it.slice("name", "places") }
     assert_equal [ [ 1, "They slept.", false ] ], one.versions.map { [ it.number, it.text, it.current? ] }
     assert_empty one.node_ids

@@ -2,6 +2,7 @@
 
 require_relative "draft"
 require_relative "steps"
+require_relative "landing"
 require_relative "annotation"
 require_relative "changing"
 require_relative "revival"
@@ -67,6 +68,7 @@ module Htmseek
 
           revive(document.versions_dataset.where(current: true))
           Annotation.new(document).call
+          ::HtmseekRecord.after_commit { @collection.within { finish(document.node_ids) } }
         end
       end
 
@@ -90,6 +92,16 @@ module Htmseek
           ::Document.where(id: ids).delete
           forget_unused(nodes)
         end
+      end
+
+      # Asks for what the models have still to do with memories. When that is nothing, their documents
+      # are done. Not within a transaction, as the queue is another database.
+      #
+      # @param node_ids [Array<Integer>]
+      # @return [void]
+      def finish(node_ids)
+        Steps.ask(node_ids)
+        Landing.new(@collection).after(node_ids)
       end
 
       private
@@ -126,14 +138,14 @@ module Htmseek
       end
 
       # The current versions of all live documents, and every version of those that
-      # are being imported now, as one of them will be the current one
+      # are being stored now, as one of them will be the current one
       #
       # @param but [Integer] of this document, the current version only
       # @return [Sequel::Dataset]
       def needed(but)
         live      = ::Document.live
-        importing = live.importing.exclude(id: but)
-        ::Version.where(current: true, document_id: live.select(:id)).or(document_id: importing.select(:id))
+        arriving  = live.being_stored.exclude(id: but)
+        ::Version.where(current: true, document_id: live.select(:id)).or(document_id: arriving.select(:id))
       end
 
       # @param versions [Sequel::Dataset]

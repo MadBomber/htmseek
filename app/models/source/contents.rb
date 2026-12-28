@@ -11,10 +11,13 @@ module Source::Contents
     Document.where(collection_id:, kind:, scope_source_id: (id if plugin.about.key_scope == :source))
   end
 
+  # @return [Sequel::Dataset] those that it lists or ever did
+  def listed_documents = Document.where(id: listings_dataset.select(:document_id))
+
   # @return [Sequel::Dataset] those that wait for their first time in the memory, and that no other source has
   def given_up
     others = Listing.exclude(source_id: id).select(:document_id)
-    Document.waiting.where(id: listings_dataset.select(:document_id)).exclude(id: others).exclude(id: Version.where(current: true).select(:document_id))
+    listed_documents.exclude(id: others).exclude(id: Version.where(current: true).select(:document_id)).where(started_at: nil, failed_at: nil)
   end
 
   # @return [Reading, nil] the last one that came to an end, if a person has to say what is right

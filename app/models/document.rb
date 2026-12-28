@@ -12,8 +12,6 @@ class Document < HtmseekRecord
   one_to_many  :enrichments
   many_to_many :sources, join_table: :htmseek_listings
 
-  states :waiting, :importing, :imported, :failed
-
   dataset_module do
     def live = where(forgotten_at: nil)
 
@@ -66,7 +64,7 @@ class Document < HtmseekRecord
   def node_id = node_ids.first
 
   # @return [Integer, nil] what the views know it by, once it is in the memory
-  def shown_as = (id if imported? && !forgotten?)
+  def shown_as = (id if stored? && !forgotten?)
 
   # @return [Array<Integer>] the memories of its current text, in order
   def node_ids

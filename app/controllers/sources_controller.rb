@@ -10,18 +10,18 @@ class SourcesController < ApplicationController
 
   def index
     @sources = collection.sources_dataset.by_name.all
-    @counts  = Listing.states_by_source(@sources)
-    @queue   = QueueReport.new(collection)
+    @report  = Pipeline::Report.new(collection)
     @works   = Htmseek::Enriching.all(collection)
-    @latest  = first_of(collection.documents_dataset.exclude(state: "waiting").reverse(:updated_at), "latest_documents")
+    @latest  = with_states(first_of(collection.documents_dataset.live.stored.reverse(:updated_at), "latest_documents"))
   end
 
   def show
-    documents  = @source.documents_dataset
+    documents  = @source.listed_documents.live
     @readings  = first_of(@source.readings_dataset, "readings")
-    @failed    = first_of(documents.failed.order(:id), "failures")
-    @documents = documents.reverse(:date, :id).all
-    @queue     = QueueReport.new(collection)
+    @failures  = Pipeline::Failures.new(collection, documents)
+    @failed    = @failures.first(shown("failures"))
+    @documents = with_states(documents.reverse(:date, :id).all)
+    @report    = Pipeline::Report.new(collection)
   end
 
   def new
@@ -54,8 +54,17 @@ class SourcesController < ApplicationController
     # @param what [String]
     # @return [Array] as many as the settings want on the page, which may be none
     def first_of(rows, what)
-      count = Htmseek::Settings.get("core", "#{what}_shown")
+      count = shown(what)
       count.zero? ? [] : rows.limit(count).all
+    end
+
+    def shown(what) = Htmseek::Settings.get("core", "#{what}_shown")
+
+    # @param documents [Array<Document>]
+    # @return [Hash{Document => String}] each with its state, in their order
+    def with_states(documents)
+      states = Pipeline.new(collection).states(Document.where(id: documents.map(&:id)))
+      documents.index_with { states[it.id] }.compact
     end
 
     def set_source = @source = collection.sources_dataset.first!(id: params[:id])

@@ -1,0 +1,12 @@
+<table class="data steps">
+  <thead><tr><th>Step</th><th class="num">Waiting</th><th class="num">Done</th><th class="num">Failed</th><th></th></tr></thead>
+  <tbody>
+    <% steps.each do |step| %>
+      <tr data-step="<%= step.name %>">
+        <th scope="row"><%= step.title %></th>
+        <% Pipeline::STATES.each do |state| %><td class="num <%= "bad" if state == "failed" && step.failed.positive? %>"><%= number_with_delimiter(step.public_send(state)) %></td><% end %>
+        <td class="bar"><%= share(step) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
