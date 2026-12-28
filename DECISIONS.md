@@ -261,3 +261,20 @@ The names that the plugins get in step 6.2, declared before anything acts on the
 - **The page's manifest leaves `open` out**, so that what the scripts get is as it was.
 - **`allow_intranet` is marked `wired: false`**, so the Settings page says "not in use yet". That page is for administrators only, and no source can have a value of its own.
 - **The queue `readings` has two threads** which do nothing until the readings are put there. An installation with a `config/queue.yml` of its own needs that worker from then on.
+
+## Step 6.2, batch A: reading
+
+- **What brought no document is remembered by its key and stamp** (`htmseek_refusals`), also of documents that are known. A `Skip` with a stamp waits until the stamp is another, but no longer than 30 days. A `Skip` without one, and every other failure, waits an hour, then twice as long after each try, up to 30 days. Another stamp ends it at once. "Read them again" on the source's page ends it for all of a source; "Read now" does not.
+- **Such documents have places of their own.** The limit is for new documents that were never asked for. Up to as many again are asked for once more, those that waited longest first. So neither can keep the other from being read.
+- **They count as "not taken"** (`skipped`), beside new, already here, failed and left for the next time. One that failed counts as failed in the reading that asked for it, and as not taken while it waits.
+- **What is no longer listed is not remembered either**, when the listing is complete and not held; else 30 days after its time came.
+- **`Gone` is remembered too**, as a dead link would be asked for at every reading. A document that is lost comes back when it has another stamp, or when it is there at the next try. One that the source should still have is asked for at every reading until it is lost or a person has decided.
+- **The guard against mass losses counts what is missing and what answered `Gone` together**, but not what a listing says with `gone: true`, as before. A reading notes whether its listing was complete: when it was not, a person is asked only about those that answered `Gone`.
+- **An entry that says what cannot be** (`Entry#problems`) counts as failed; its document is neither fetched nor lost.
+- **A document in doubt that was gone, or that only another source has, stays so.**
+- **A reading asks no more for a document that another source brought meanwhile.** Two sources of one collection that were read at once reported it as failed.
+- **The interval of a source is in minutes.** `every_hours` stays as a column, rounded up, for an earlier version that is started again. An interval that a plugin no longer allows is kept, shown and used as the shortest one that it does.
+- **What a plugin gives as `every` can be chosen**, also when it is no usual interval. Nothing is read more often than every 5 minutes.
+- **When a reading ends after the time of the next one, the next comes a whole interval later.** Else a slow folder would be read without a pause.
+- **Readings that found nothing new go a day after they ended**, for sources of every interval. The last one that ended stays. One that failed stays, as it says what was wrong.
+- **`Contracts::Source` tells a source the defaults of its settings.** To learn its kind it makes the test's source once more.
