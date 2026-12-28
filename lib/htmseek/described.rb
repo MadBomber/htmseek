@@ -46,7 +46,10 @@ module Htmseek
     # @return [Hash{Integer => Row}] each document by its id
     def self.rows(rows)
       sources = rows[:listings].group_by { it[:document_id] }.transform_values { |list| list.map { it[:source_id] } }
-      rows[:documents].to_h { |row| row[:id].then { |id| [ id, Row.new(**row.except(:id), source_ids: sources.fetch(id, [])) ] } }
+      rows[:documents].to_h do |row|
+        id = row[:id]
+        [ id, Row.new(**row.except(:id), source_ids: sources.fetch(id, [])) ]
+      end
     end
 
     # @param registry [Registry]
@@ -68,8 +71,8 @@ module Htmseek
       { **row.facets, **found }.reject { |_key, value| value.nil? || value == [] }
     end
 
-    # Where a document appeared, in one word beside its title: a journal, a
-    # court, a room. It is the first facet of a single text to narrow by.
+    # Where a document appeared, in one word beside its title: a court, a
+    # room. It is the first facet of a single text to narrow by.
     #
     # @param facets [Hash] see #facets
     # @return [String, nil]
