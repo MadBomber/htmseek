@@ -200,6 +200,22 @@ class RegistryCheckTest < Minitest::Test
     assert_empty registry(one: plants["Plants"], two: plants["Plants"]).check!.warnings
   end
 
+  # Of a source, or of a domain
+  def test_an_open_vocabulary_without_a_prefix
+    open = Htmseek::Vocabulary.new(name: "tags", title: "Tags", open: true)
+
+    [ -> { it.vocabularies open }, -> { it.domain domain(vocabularies: [ open ]) }, -> { it.vocabularies(open).domain(domain(vocabularies: [ open ])) } ].each do |plugin|
+      assert_equal 'The vocabulary "tags": is open, but has no prefix of lower case letters, digits and - (one)', refusal(one: plugin)
+    end
+    registry(one: -> { it.vocabularies open.with(prefix: "tags") }).check!
+  end
+
+  def test_a_source_with_a_shortest_interval_or_a_format_that_is_not_possible
+    source = source_class("waves", shortest: 0, format: :html)
+
+    assert_equal 2, refusal(one: -> { it.source source }).lines.grep(/shortest must be|format must be/).size
+  end
+
   def test_a_facet_the_core_writes
     assert_match(/"piece" is reserved for the core \(one\)/, refusal(one: -> { it.facets facet("piece", :number) }))
   end
