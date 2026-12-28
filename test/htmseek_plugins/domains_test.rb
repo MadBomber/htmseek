@@ -47,6 +47,12 @@ class ContractsAndHtmTest < Minitest::Test
     refused { database.transaction { nil } }
   end
 
+  def test_the_accounts_and_the_jobs
+    refused { User.count }
+    refused { User.connection_pool }
+    refused { Collection.first }
+  end
+
   def test_another_connection = refused { Sequel.connect(HTM.db.opts[:uri] || HTM.db.opts) }
 
   def test_hiding_the_refusal_does_not_help

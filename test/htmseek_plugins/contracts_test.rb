@@ -32,6 +32,8 @@ module BrokenThings
 end
 
 class RefusingTest < Minitest::Test
+  include PluginFixtures
+
   Contracts = Htmseek::Contracts
 
   # Something that can be refused
@@ -54,6 +56,34 @@ class RefusingTest < Minitest::Test
     assert_equal "A", refusing { (asked << "a") && told.pop }
   ensure
     thread.join
+  end
+
+  # A plugin's worker that waits for work, and is only told what to do
+  def test_a_thread_of_a_plugin_that_was_there_before_is_refused
+    file_with(<<~WORKER, name: "worker.rb") do |file|
+      module PluginWorker
+        def self.start(asked, way) = Thread.new { asked.pop && way.open("a") }.tap { it.report_on_exception = false }
+      end
+    WORKER
+      load file
+      asked  = Queue.new
+      worker = PluginWorker.start(asked, Way)
+
+      assert_raises(Contracts::Forbidden) do
+        Contracts.refusing([ [ Way, :open ] ], "the way", code: [ File.dirname(file) ]) { (asked << true) && worker.join }
+      end
+    end
+  end
+
+  def test_an_error_made_of_the_refusal_hides_nothing
+    assert_raises(Contracts::Forbidden) do
+      refusing do
+        Way.open("a")
+      rescue Exception # rubocop:disable Lint/RescueException
+        raise Htmseek::Unavailable
+      end
+    end
+    assert_raises(Htmseek::Unavailable) { refusing { raise Htmseek::Unavailable } }
   end
 end
 
@@ -80,6 +110,24 @@ class SourceContractTest < Minitest::Test
   def document(**) = Htmseek::Document.new(title: "A", text: "a", **)
 
   def test_a_source_that_keeps_it_passes = assert_empty(broken)
+
+  # It finds the documents all the same, so only the contract can tell
+  def test_a_source_that_asks_a_database
+    database = Sequel.mock
+    list, fetch, check = %i[list fetch check].map { |name| broken_by_asking(database, name) }
+
+    assert_includes list, :test_source_lists_every_document_under_a_key_of_its_own
+    assert_includes list, :test_source_that_is_down_is_unavailable
+    assert_includes fetch, :test_source_fetches_documents_with_title_and_text
+    assert_equal %i[test_source_checks_a_place_in_words_and_without_network], check
+  ensure
+    Sequel.synchronize { Sequel::DATABASES.delete(database) }
+  end
+
+  def broken_by_asking(database, name)
+    ask = Module.new { define_method(name) { |*given| database[:nodes].all && super(*given) } }
+    broken { (name == :check ? singleton_class : self).prepend(ask) }
+  end
 
   def test_a_source_that_connects_in_check
     assert_equal %i[test_source_checks_a_place_in_words_and_without_network], broken { def self.check(_where) = TCPSocket.new("localhost", 1) }

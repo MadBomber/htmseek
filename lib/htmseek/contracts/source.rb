@@ -16,23 +16,29 @@ module Htmseek
 
       SAMPLE = 5 # documents fetched
 
+      # A source sees no database, neither HTM's nor the application's, and so none of the
+      # core's models: whatever it is asked for, it is asked for without them.
+      #
+      # @return [Listing] what it lists now, all of it read
+      def listing_now = Contracts.without_memory { source.list.then { it.with(entries: it.entries.to_a) } }
+
       def attached(where:, settings: {}) = Attached.new(id: 1, name: self.class.name, where:, settings:)
 
       def facets = Htmseek.registry.facets_for(kinds: [ source.class.about.kind ])
 
       # @return [Array<Entry>] the first few there are
-      def sample = source.list.entries.reject(&:gone).first(SAMPLE)
+      def sample = listing_now.entries.reject(&:gone).first(SAMPLE)
 
       # @param entry [Entry]
       # @return [Document]
-      def document_of(entry) = entry.document || source.fetch(entry)
+      def document_of(entry) = entry.document || Contracts.without_memory { source.fetch(entry) }
 
       # @param entries [Array<Entry>]
       # @return [Array<Document>] in the same order
       def fetched(entries = sample) = entries.map { document_of(it) }
 
       # @return [Hash{String => Entry}] key => entry, as the source lists them now
-      def listed = source.list.entries.map { [ it.key, it ] }.to_h
+      def listed = listing_now.entries.map { [ it.key, it ] }.to_h
 
       def test_source_says_all_about_itself
         about = source.class.about
@@ -43,7 +49,7 @@ module Htmseek
       end
 
       def test_source_checks_a_place_in_words_and_without_network
-        refused, accepted = Contracts.without_network { [ bad_where, source.attached.where ].map { source.class.check(it) } }
+        refused, accepted = Contracts.without_memory { Contracts.without_network { [ bad_where, source.attached.where ].map { source.class.check(it) } } }
 
         refute_empty refused, "check must refuse #{bad_where.inspect}"
         assert refused.all? { it.is_a?(String) && it.include?(" ") }, "the problems must be sentences"
@@ -53,11 +59,11 @@ module Htmseek
       def test_source_is_made_without_asking_anybody
         attached = source.attached
 
-        assert_same attached, Contracts.without_network { source.class.new(attached) }.attached
+        assert_same attached, Contracts.without_memory { Contracts.without_network { source.class.new(attached) } }.attached
       end
 
       def test_source_lists_every_document_under_a_key_of_its_own
-        listing = source.list
+        listing = listing_now
         keys    = listing.entries.map(&:key)
 
         assert_includes [ true, false ], listing.complete
@@ -71,7 +77,7 @@ module Htmseek
       def remembered(entries) = entries.map(&:to_h).map { Reading::Known.new(**it.slice(:key, :stamp, :gone)) }
 
       def test_source_listed_twice_has_nothing_to_read_again
-        listing, again = Array.new(2) { source.list }
+        listing, again = Array.new(2) { listing_now }
         entries = listing.entries
         plan    = Reading::Plan.for(listing: again, known: remembered(entries), limit: nil)
 
@@ -121,7 +127,7 @@ module Htmseek
       def test_source_that_is_down_is_unavailable
         down!
 
-        assert_raises(Unavailable) { source.list }
+        assert_raises(Unavailable) { listing_now }
       end
 
       # The stamp is what makes the core look again, so it is not enough that the text differs
@@ -129,7 +135,7 @@ module Htmseek
         before    = sample
         documents = fetched(before)
         edit!
-        changed = Reading::Plan.for(listing: source.list, known: remembered(before), limit: nil).changed
+        changed = Reading::Plan.for(listing: listing_now, known: remembered(before), limit: nil).changed
 
         refute_empty changed, "an edited document must have another stamp, or none"
         refute_empty fetched(changed) - documents, "an edited document must be fetched as it is now"
@@ -142,7 +148,7 @@ module Htmseek
         lost   = before.except(*now.keys).values
 
         assert lost.any? || now.values.any?(&:gone), "vanish! must take a document away, or have it listed as gone"
-        lost.each { |entry| assert_raises(Gone, "#{entry.key} must be Gone") { source.fetch(entry) } }
+        lost.each { |entry| assert_raises(Gone, "#{entry.key} must be Gone") { Contracts.without_memory { source.fetch(entry) } } }
       end
     end
   end
