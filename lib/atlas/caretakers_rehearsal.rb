@@ -19,6 +19,9 @@ module Atlas
       # What the robot decided. tool and arguments repeat it exactly.
       Decision = Data.define(:action, :tool, :arguments, :result)
 
+      # Actions that are only checked, as they start jobs by themselves
+      STARTS_JOBS = %i[archive_nodes].freeze
+
       module_function
 
       # Runs the block and undoes what it did to the database
@@ -36,7 +39,7 @@ module Atlas
       # @return [Hash] its result, as if it had been done
       # @raise [ArgumentError] when HTM refuses it
       def rehearse(action, arguments, &)
-        action == :archive_nodes ? check_digest(**arguments) : undone(&)
+        STARTS_JOBS.include?(action) ? check_digest(**arguments) : undone(&)
       end
 
       # What Actions.archive_nodes checks before it writes. Writing would
@@ -72,7 +75,7 @@ module Atlas
 
         def decide(action)
           super do
-            Bounds.check!(team.slug, team.kase, action, @arguments)
+            Bounds.check!(Kinds.of(team.slug, team.kase), action, @arguments)
             Rehearsal.rehearse(action, @arguments) { yield }
                      .tap { team.decided(Decision.new(action:, tool: name, arguments: @arguments, result: it)) }
           end
@@ -95,6 +98,9 @@ module Atlas
           decision
         end
 
+        # @return [Boolean] whether the case went to a robot
+        def robot_needed? = needs_robot?(kase)
+
         # Called by the tools
         def decided(decision) = @decision = decision
 
@@ -111,10 +117,10 @@ module Atlas
         # Two entities whose names say it all are merged without a robot
         def settle(kase)
           Rehearsal.undone { super }
-          made = decisions.last or return
-          result = made[:result]
-          decided(Decision.new(action: made[:decision], tool: made[:decision].to_s, result:,
-                               arguments: { from_id: result[:merged], into_id: result[:into] }))
+          action, result = decisions.last&.values_at(:decision, :result)
+          return unless action
+
+          decided(Decision.new(action:, tool: action.to_s, result:, arguments: { from_id: result[:merged], into_id: result[:into] }))
         end
       end
 
@@ -125,10 +131,12 @@ module Atlas
         # @return [Hash] the action's result
         # @raise [ArgumentError] when HTM refuses it, or when it is about something else than the case
         def carry_out(kase, decision)
-          Bounds.check!(slug, kase, decision.action, decision.arguments)
+          action, arguments = decision.action, decision.arguments
+          Bounds.check!(Kinds.of(slug, kase), action, arguments)
           @current_case = kase
-          result = tool(decision.action).execute(**decision.arguments)
-          raise ArgumentError, result[:error] if result.is_a?(Hash) && result[:error]
+          result  = tool(action).execute(**arguments)
+          refused = result[:error] if result.is_a?(Hash)
+          raise ArgumentError, refused if refused
 
           decisions.last[:result]
         ensure

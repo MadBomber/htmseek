@@ -27,8 +27,15 @@ module Atlas
       # @return [Array<String>] the institution as it is written, the commonest first
       def affiliations = places.map(&:last).tally.sort_by { |text, count| [ -count, text ] }.map(&:first)
 
-      # @return [Hash] the institution, without its articles
-      def portrait = { kind: "institution", name:, places: affiliations, authors: staff }
+      # @return [Person, nil] whom the page opens on, unless there is an institution
+      def opening_author = (most_first.first if places.empty?)
+
+      # @yieldparam ids [Array<Integer>] the institution's articles
+      # @yieldreturn [Hash] what the page shows of them
+      # @return [Hash, nil] the institution as the page shows it
+      def portrait
+        { kind: "institution", name:, places: affiliations, authors: staff, **yield(institution_article_ids) } if places.any?
+      end
     end
   end
 end

@@ -82,11 +82,8 @@ module Atlas
     private
 
     def shown(found, name, portrait)
-      institution = found.places.any?
-      author      = name ? @people.find { it.spellings.include?(name) } : (found.most_first.first unless institution)
-      return portrait.author(author) if author
-
-      { **found.portrait, **portrait.about(found.institution_article_ids) } if institution
+      author = name ? @people.find { it.spellings.include?(name) } : found.opening_author
+      author ? portrait.author(author) : found.portrait { portrait.about(it) }
     end
 
     def match(words)

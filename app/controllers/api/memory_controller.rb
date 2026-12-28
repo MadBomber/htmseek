@@ -16,7 +16,7 @@ class Api::MemoryController < Api::BaseController
          teams: Atlas::Caretakers::Words::TEAMS.map { |slug, words| { slug:, **words, **status[slug] } })
   end
 
-  def look  = json(ready: Atlas::Caretakers.queue.look(again: true).ready?)
+  def look  = json(ready: Atlas::Caretakers.queue.look_again.ready?)
   def cases = json(cases: Atlas::Caretakers.cases(team(params[:team]), integer_param(:offset, 0, 0..100_000), integer_param(:limit, 12, 1..60), data))
 
   def ask

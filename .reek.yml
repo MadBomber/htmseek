@@ -54,3 +54,11 @@ detectors:
     exclude:
       # n: is what the request /api/knowledge/matrix calls it too
       - "Atlas::Knowledge::Graph#matrix"
+
+  # ── slice C: the rest of lib/atlas, and app/ ──
+  ManualDispatch:
+    exclude:
+      # Each model provider streams its own chunks: thinking is an object with text, or something else
+      - "Atlas::Caretakers#tell_chunk"
+      # RobotLab gives a tool's result as a message, a Hash or a String
+      - "Atlas::Caretakers#tell_result"
