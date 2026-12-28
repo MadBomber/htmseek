@@ -73,8 +73,8 @@ test('a choice is painted, told and kept in the cookie', () => {
 
 // ── what step 2.7 made of the colours of the page ──
 const { entityColours, KINDS } = await import('../../public/js/ui.js');
-const { resolved, painted, RAMP } = await import('../../public/js/charts.js');
-const { look } = await import('../../public/js/graph/renderer.js');
+const { resolved, painted, leaving, RAMP } = await import('../../public/js/charts.js');
+const { look, laysOver } = await import('../../public/js/graph/renderer.js');
 
 test('an entity type has the colour of its place, whatever its name', () => {
   const made = entityColours([{ type: 'soil', place: 3 }, { type: 'mulch' }, { type: 'plant', place: 1 }]);
@@ -99,30 +99,80 @@ test('a step of the ramp can still be taken apart into its digits', () => {
 });
 
 /** A Vega view, as far as painted() knows one */
-function fakeChart(state) {
+function fakeChart(rows) {
   const listeners = [];
-  const view = { listeners, addSignalListener: (name, handler) => listeners.push([name, handler]), getState: () => state, setState(given) { this.had = given; } };
+  const view = { rows, listeners, addSignalListener: (name, handler) => listeners.push([name, handler]), getState() { return this.rows; }, setState(given) { this.rows = given; } };
   return { view, finalized: false, finalize() { this.finalized = true; } };
 }
 const turn = () => new Promise(done => setImmediate(done));
 
+/** painted() over views that are there when finish() is called */
+function slowChart(options = {}) {
+  const on = new EventTarget(), made = [], waiting = [];
+  const make = () => new Promise(done => waiting.push(() => { made.push(fakeChart(made.length)); done(made.at(-1)); }));
+  const change = () => on.dispatchEvent(new Event(THEME_CHANGE));
+  const finish = async () => { waiting.shift()(); await turn(); };
+  return { on, made, waiting, change, finish, chart: painted(make, { on, ...options }) };
+}
+
 test('a chart is made again in the new theme, with what it had', async () => {
-  const on = new EventTarget(), made = [];
-  const chart = await painted(async () => { made.push(fakeChart({ signals: { brush: made.length } })); return made.at(-1); }, on);
-  const handler = () => {};
+  const slow = slowChart();
+  await slow.finish();
+  const chart = await slow.chart, handler = () => {};
   chart.view.addSignalListener('brush', handler);
-  on.dispatchEvent(new Event(THEME_CHANGE));
-  await turn();
-  assert.equal(made.length, 2);
-  assert.ok(made[0].finalized);
-  assert.equal(chart.view, made[1].view);
-  assert.deepEqual(chart.view.had, { signals: { brush: 0 } });
+  slow.change();
+  chart.view.rows = 'lit while the new one is made';
+  await slow.finish();
+  assert.ok(slow.made[0].finalized);
+  assert.equal(chart.view, slow.made[1].view);
+  assert.equal(chart.view.rows, 'lit while the new one is made');
   assert.deepEqual(chart.view.listeners, [['brush', handler]]);
   chart.stop();
-  assert.ok(made[1].finalized);
-  on.dispatchEvent(new Event(THEME_CHANGE));
-  await turn();
-  assert.equal(made.length, 2);
+  assert.ok(slow.made[1].finalized);
+  slow.change();
+  assert.equal(slow.waiting.length, 0);
+});
+
+test('two changes in a row lose no listener, and end in the last theme', async () => {
+  const slow = slowChart();
+  await slow.finish();
+  const chart = await slow.chart, handler = () => {};
+  chart.view.addSignalListener('brush', handler);
+  slow.change();
+  slow.change();
+  slow.change();
+  assert.equal(slow.waiting.length, 1, 'one view at a time');
+  await slow.finish();
+  await slow.finish();
+  assert.equal(slow.waiting.length, 0);
+  assert.equal(chart.view, slow.made[2].view);
+  assert.deepEqual(chart.view.listeners, [['brush', handler]]);
+});
+
+test('a change during the first drawing draws once more', async () => {
+  const slow = slowChart();
+  slow.change();
+  await slow.finish();
+  await slow.finish();
+  const chart = await slow.chart;
+  assert.equal(chart.view, slow.made[1].view);
+});
+
+test('a chart whose element has left the page stops by itself', async () => {
+  const el = { isConnected: false }, gone = leaving(el);
+  assert.equal(gone(), false, 'not there yet is not gone');
+  el.isConnected = true;
+  const slow = slowChart({ gone });
+  await slow.finish();
+  await slow.chart;
+  el.isConnected = false;
+  slow.change();
+  assert.ok(slow.made[0].finalized);
+  assert.equal(slow.waiting.length, 0);
+});
+
+test('only a card of 8 bits on a light field lays instead of summing', () => {
+  assert.deepEqual([[true, true], [true, false], [false, false], [false, true]].map(([deep, light]) => laysOver(deep, light)), [false, false, false, true]);
 });
 
 test('the graph adds light on a dark field and lays colour on a light one', () => {

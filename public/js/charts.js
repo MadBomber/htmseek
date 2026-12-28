@@ -62,37 +62,65 @@ export const THEME = {
   range: { category: COLORS, ramp: RAMP, heatmap: RAMP, ordinal: RAMP }
 };
 
-/** A Vega view that is made again when the theme changes, with the signals and
- *  the rows it had. make() gives what vegaEmbed gives. */
-export async function painted(make, on = globalThis) {
-  let result = await make(), stopped = false, turn = 0;
+/** A Vega view that is made again when the theme changes, with the signals, the
+ *  rows and the listeners it had. make() gives what vegaEmbed gives. One that
+ *  is gone() stops by itself. */
+export async function painted(make, { on = globalThis, gone = () => false } = {}) {
   const listened = [];
-  const adopt = view => {
-    const add = view.addSignalListener.bind(view);
-    view.addSignalListener = (name, handler) => { listened.push([name, handler]); return add(name, handler); };
-  };
-  adopt(result.view);
-  const repaint = async () => {
-    const mine = ++turn, state = result.view.getState(), handlers = listened.splice(0);
-    result.finalize();
-    const made = await make();
-    if (stopped || mine !== turn) { made.finalize(); return; }
+  let result, stale = false, painting = false, stopped = false;
+
+  // the listeners are kept for good: every view gets all of them
+  const adopt = made => {
+    const add = made.view.addSignalListener.bind(made.view);
+    for (const [name, handler] of listened) add(name, handler);
+    made.view.addSignalListener = (name, handler) => { listened.push([name, handler]); return add(name, handler); };
     result = made;
-    adopt(result.view);
-    result.view.setState(state);
-    for (const [name, handler] of handlers) result.view.addSignalListener(name, handler);
   };
-  on.addEventListener(THEME_CHANGE, repaint);
-  return {
-    get view() { return result.view; },
-    stop() { stopped = true; on.removeEventListener(THEME_CHANGE, repaint); result.finalize(); }
+  // The old view lives until the new one is there, so that what is told to it meanwhile is not lost
+  const replace = made => {
+    const old = result;
+    if (old) made.view.setState(old.view.getState());
+    old?.finalize();
+    adopt(made);
   };
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    on.removeEventListener(THEME_CHANGE, repaint);
+    result?.finalize();
+  };
+  // One at a time: a change while a view is being made makes one more after it
+  const repaint = async () => {
+    if (gone()) return stop();
+    stale = true;
+    if (painting) return undefined;
+    painting = true;
+    try {
+      while (stale && !stopped) {
+        stale = false;
+        const made = await make();
+        if (!stopped) replace(made);
+        else { made.finalize(); result ??= made; }
+      }
+    } finally { painting = false; }
+    return undefined;
+  };
+
+  on.addEventListener(THEME_CHANGE, repaint); // before the first view: the theme may change while it is made
+  try { await repaint(); } catch (error) { stop(); throw error; }
+  return { get view() { return result.view; }, stop };
+}
+
+/** Whether an element that was in the document has been taken out of it. */
+export function leaving(el) {
+  let seen = el.isConnected;
+  return () => { seen ||= el.isConnected; return seen && !el.isConnected; };
 }
 
 export async function draw(el, spec, { click, signals = {}, actions = false } = {}) {
   const interpreter = await load();
   el.classList.add('chart');
-  const vega = /\/vega\//.test(spec.$schema || '');
+  const vega = /\/vega\//.test(spec.$schema || ''), gone = leaving(el);
   const chart = await painted(async () => {
     const made = await vegaEmbed(el, resolved(spec), {
       mode: vega ? 'vega' : 'vega-lite', renderer: 'svg', actions, config: resolved(THEME), theme: undefined,
@@ -101,11 +129,13 @@ export async function draw(el, spec, { click, signals = {}, actions = false } = 
     });
     if (click) made.view.addEventListener('click', (_event, item) => { if (item?.datum) click(item.datum, made.view, item); });
     return made;
-  });
+  }, { gone });
   for (const [name, handler] of Object.entries(signals)) chart.view.addSignalListener(name, (_name, value) => handler(value));
   // Vega measures a "container" width again only when the window changes, not when the drawer opens
   let width = el.clientWidth;
+  // taking the element off the page changes its size too: then nobody has to call stop()
   const watcher = new ResizeObserver(() => {
+    if (gone()) { watcher.disconnect(); chart.stop(); return; }
     if (el.clientWidth === width || !el.clientWidth) return;
     width = el.clientWidth;
     dispatchEvent(new Event('resize'));
