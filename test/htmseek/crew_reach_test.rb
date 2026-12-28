@@ -134,6 +134,7 @@ class CrewReachTest < ActiveSupport::TestCase
     assert_equal "Earlier question: #{page[:question]}", earlier(page[:id], reach)
     assert_match(/hosta/, earlier(page[:id], reach("")))
     asked = planner_of(run_of("And at night?", after: page[:id]))
+    assert_match(/And at night\?/, asked)
     assert_no_match(/hosta/i, asked)
   end
 
@@ -147,12 +148,82 @@ class CrewReachTest < ActiveSupport::TestCase
     assert_empty kept_for(reach(""), page[:question])
   end
 
+  test "what a chart counted does not hold any more after an import" do
+    { "q=shade" => "What do slugs eat in the shade?", "" => "Do slugs eat at night in the shade?" }.each do |query, question| # the same answer would be one memory
+      page = run_of(question, text: OPENED_BY_A_CHART, reach: reach(query), leading: "fern")
+      with_models { @shelf.within { @office.keep(page) } }
+      assert_equal [ page[:kept] ], kept_for(reach(query), page[:question]), query
+
+      add_a_book("Nettles #{query.size} stand in the shade.")
+      assert_empty kept_for(reach(query), page[:question]), query
+      assert_equal "Earlier question: #{page[:question]}", earlier(page[:id], reach(query)), query
+    end
+  end
+
+  test "what no chart counted holds after an import, too" do
+    page = run_of("What do slugs eat in the shade?", reach: reach("q=shade"))
+    with_models { @shelf.within { @office.keep(page) } }
+    add_a_book("Nettles stand in the shade.")
+
+    assert_equal [ page[:kept] ], kept_for(reach("q=shade"), page[:question])
+    assert_match(/Slugs eat/, earlier(page[:id], reach("q=shade")))
+  end
+
+  test "the order of the filters makes no other search" do
+    here = reach("f=facet.room.hall&f=name.pest.slug")
+
+    assert here.same?("f=name.pest.slug&f=facet.room.hall&p=2")
+    refute here.same?("f=name.pest.slug")
+    refute here.same?("f=nonsense")
+    assert reach("").same?(nil)
+  end
+
+  test "of a kept answer that does not say whether a chart counted, its page says it" do
+    page = run_of("What do slugs eat in the shade?", text: OPENED_BY_A_CHART, reach: reach(""), leading: "fern")
+    with_models { @shelf.within { @office.keep(page) } }
+    forget_note(page[:kept], "charts", "revision", "query", "bound")
+    assert_equal [ page[:kept] ], kept_for(reach(""), page[:question])
+
+    add_a_book("Nettles stand in the shade.")
+    assert_empty kept_for(reach(""), page[:question])
+  end
+
+  test "an answer that somebody forgot does not come back" do
+    id = with_models { @shelf.within { keep("What eats ferns in the shade?", ids(:ferns), [ @kept ]) } }
+    assert_equal [ id ], kept_for(reach(""), "What eats ferns in the shade?")
+    forget = ->(at) { assert_equal 1, HTM.db[:nodes].where(id:).update(deleted_at: at) } # as another process does, of which HTM here hears nothing
+
+    forget.(Time.now)
+    assert_empty kept_for(reach(""), "What eats ferns in the shade?")
+    forget.(nil)
+    assert_equal [ id ], kept_for(reach(""), "What eats ferns in the shade?")
+  end
+
+  test "a recall from before an answer was forgotten shows nothing of it" do
+    gone  = RobotLab::Durable::Entry.from_node({ "id" => 0, "content" => "What eats ferns?\n\nSlugs do.", "metadata" => {} })
+    stale = Object.new.tap { |one| one.define_singleton_method(:recall) { |**| [ gone ] } }
+    kept  = Crew::Kept.new(@shelf.answers_namespace).tap { |one| one.define_singleton_method(:adapter) { |&block| block.call(stale) } }
+
+    assert_empty kept.recall("What eats ferns?", reach: reach(""))
+  end
+
+  test "answers that do not hold do not use up the places of one that does" do
+    good = with_models do
+      @shelf.within do
+        keep("What eats ferns in the shade?", ids(:ferns), [ @kept ], charts: false).tap do
+          8.times { |each| keep("What eats ferns in the shade?", ids(:ferns), [ @kept ], text: "Count #{each}.", charts: true) }
+        end
+      end
+    end
+
+    assert_equal [ good ], kept_for(reach(""), "What eats ferns in the shade?")
+  end
+
   test "a kept answer from before it was noted what it was asked of holds for the whole collection only" do
     with_models do
       @shelf.within do
         id    = keep("What eats ferns in the shade?", ids(:ferns), [ @kept ])
-        older = HTM.db[:nodes].where(id:).get(:metadata).to_h.except("query", "bound")
-        HTM.db[:nodes].where(id:).update(metadata: Sequel.pg_jsonb(older))
+        forget_note(id, "query", "bound", "charts", "revision")
       end
     end
 
@@ -266,14 +337,28 @@ class CrewReachTest < ActiveSupport::TestCase
       end
     end
 
-    def footing(documents, memories) = Crew::Footing.new(documents:, memories:, query: "", bound: false)
+    def footing(documents, memories) = Crew::Footing.new(documents:, memories:, query: "", bound: false, charts: false, revision: nil)
+
+    # As it was before that was noted
+    def forget_note(id, *fields)
+      older = HTM.db[:nodes].where(id:).get(:metadata).to_h.except(*fields)
+      HTM.db[:nodes].where(id:).update(metadata: Sequel.pg_jsonb(older))
+    end
+
+    # One more document, some time later
+    def add_a_book(text)
+      key = "book#{Htmseek::Shelf.items.size}"
+      Htmseek::Shelf.items[key] = { title: text, text:, room: "hall", date: Date.new(2011, 5, 1) }
+      travel(Collection::TELL_EVERY + 1) { read(@main) }
+      @shelf.refresh
+    end
     def kept_for(reach, question) = with_models { @shelf.within { library(reach).kept(question).map(&:id) } }
     def earlier(id, reach) = Crew::Brief.new(question: "And?", reach:, library: nil, model: nil, parent: reach.told(@office.pages.find(id))).earlier
     # What the planner was told
     def planner_of(_page) = Crew.model.asked[:planner].join("\n")
 
-    def keep(asked, article_ids, memories, question: asked)
-      claims = memories.map { { text: "Slugs do.", verdict: "supported", cites: [ it ] } }
+    def keep(asked, article_ids, memories, question: asked, text: "Slugs do.", charts: false)
+      claims = memories.map { { text:, verdict: "supported", cites: [ it ], charts: charts ? [ 1 ] : [] } }
       @office.kept.keep({ id: "p", question:, asked:, answer: { blocks: [ { type: "p", claims: } ], article_ids:, counts: { supported: claims.size, corrected: 0, stated: claims.size, removed: 0 } } })
     end
 
