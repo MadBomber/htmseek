@@ -6,6 +6,7 @@
 //
 // ctx.params  the address's query (#/graph?topic=3)    ctx.signal  aborted when the view is left
 // ctx.on      bus.on that stops by itself              ctx.after(fn)  run fn when the view is left
+// ctx.empty()  says that the collection has nothing yet, in place of the view
 //
 // The search has more in its address, and is told of each change by state.js instead of being mounted again.
 import { get, manifest, refresh, scoped, signedIn } from './api.js';
@@ -26,7 +27,8 @@ const VIEWS = {
 };
 
 // These say by themselves what they need
-const OPEN_WHEN_EMPTY = new Set(['memory']);
+// These say themselves when there is nothing, and need not wait for the whole collection to be read
+const OPEN_WHEN_EMPTY = new Set(['memory', 'search']);
 
 const $ = id => document.getElementById(id);
 const stage = $('stage'), drawer = $('drawer');
@@ -69,7 +71,7 @@ async function show() {
     mine.module = module;
     await module.mount(root, {
       params: new URLSearchParams(query), signal: mine.controller.signal,
-      on: (event, handler) => mine.left.push(on(event, handler)), after: run => mine.left.push(run)
+      on: (event, handler) => mine.left.push(on(event, handler)), after: run => mine.left.push(run), empty: () => welcome(root)
     });
   } catch (error) {
     if (error.name === 'AbortError' || current !== mine) return;
@@ -128,7 +130,6 @@ watch((now, before) => {
   if (now.view !== 'search' || before.view !== 'search') show();
   opened(now, before);
 });
-export const status = get('/api/status', { keep: true });
 export const reread = async () => { refresh(); forget(); await show(); };
 
 show();

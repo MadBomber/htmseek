@@ -43,6 +43,7 @@ export async function mount(root, ctx) {
   // answer: null while it is on its way. note: what to say meanwhile
   function draw(answer, note = '') {
     const { query, tab: open } = state.now(), given = { query, answer, tab: open };
+    if (answer?.of === 0) return ctx.empty();
     trail.replaceChildren(...chips(query, answer, state));
     total.replaceChildren(...(answer ? howMany(answer) : ['Searching…']));
     said.textContent = note || remarks(answer).join(' ');

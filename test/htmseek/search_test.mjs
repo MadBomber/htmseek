@@ -34,7 +34,7 @@ test('every step of the trail is said, and takes itself away', () => {
 });
 
 test('an answer has better names, and they stay while the next is on its way', () => {
-  assert.deepEqual(names(answer), { 'facet.room.hall': 'Room: Great hall', 'term..beds:north-side': 'North side' });
+  assert.deepEqual(names(answer), { 'facet.room.hall': 'Room: Great hall', 'facet.room.attic': 'Room: Attic', 'term..beds:north-side': 'North side' });
   const texts = given => chips(query, given, {}).slice(0, 2).map(chip => chip.children[0]);
   assert.deepEqual(texts(answer), ['“deep shade”', 'Room: Great hall']);
   assert.deepEqual(texts(null), ['“deep shade”', 'Room: Great hall']);

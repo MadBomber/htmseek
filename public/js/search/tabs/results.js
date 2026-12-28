@@ -16,7 +16,7 @@ export function update({ query, answer }) {
   const close = h('section.close', { hidden: true });
   element.replaceChildren(...[
     answer.suggestions.length > 0 && h('p.further', 'Narrow further: ', answer.suggestions.map(one => h('button.sug', { type: 'button', title: one.of, onclick: () => state.narrow(one.filter) }, one.text, h('span.num', count(one.count))))),
-    answer.total > 1 && h('p.sorts', Object.entries(SORTS).map(([sort, text]) => h('a', { href: state.href({ query: query.sortedBy(sort) }), 'aria-current': (query.sort ?? '') === sort && 'true' }, text)),
+    answer.total > 1 && h('p.sorts', Object.entries(SORTS).filter(([sort]) => sort || query.words || query.filters.some(filter => filter.startsWith('like.'))).map(([sort, text]) => h('a', { href: state.href({ query: query.sortedBy(sort) }), 'aria-current': answer.sort === (sort || 'best') && 'true' }, text)),
       query.sort && answer.sort !== query.sort && h('span.quiet', 'There are too many to sort them all by date.')),
     answer.hits.length ? h('ol.hits', answer.hits.map(hit)) : h('div.empty', h('h2', answer.total ? 'There is no such page' : 'Nothing matches all of that'), h('p', 'Take something away above, or use other words.')),
     pages(query, answer), close

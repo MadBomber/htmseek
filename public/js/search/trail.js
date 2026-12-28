@@ -16,11 +16,11 @@ export function called(filter, facets = manifest.facets ?? []) {
   }[kind]();
 }
 
-/** The names that the counts have for what is chosen: { filter: text } */
+/** The names that the counts have for what is and can be chosen: { filter: text } */
 export function names(answer) {
   const { facets, terms } = answer?.counts ?? { facets: [], terms: [] };
-  const chosen = (groups, text) => groups.flatMap(group => group.values.filter(value => value.on).map(value => [value.filter, text(group, value)]));
-  return Object.fromEntries([...chosen(facets, (group, value) => `${group.label}: ${value.text}`), ...chosen(terms, (_, value) => value.text)]);
+  const all = (groups, text) => groups.flatMap(group => group.values.map(value => [value.filter, text(group, value)]));
+  return Object.fromEntries([...all(facets, (group, value) => `${group.label}: ${value.text}`), ...all(terms, (_, value) => value.text)]);
 }
 
 export const span = ([from, to]) => from === to ? `${from}` : from == null ? `Until ${to}` : to == null ? `Since ${from}` : `${from} to ${to}`;
