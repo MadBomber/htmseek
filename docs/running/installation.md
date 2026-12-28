@@ -37,14 +37,19 @@ Open <http://localhost:3000>. There is no collection yet. Sign in, make one, and
 
 ## Coming from version 0.4
 
-Before there were collections, feeds and articles were in SQLite. Stop the application, back up the memory and `storage/`, then:
+Version 0.4 was PubMed Atlas (`pubmed_atlas`). Its feeds and articles were in SQLite. [Moving from pubmed_atlas](moving.md) is the full procedure, with backup, checks and the way back. Follow it; what differs, in short:
+
+- The database `pubmed_atlas_<env>` is now `htmseek_<env>`. Copy it to the new name before you run anything, or `htmseek:database` makes an empty one.
+- The crew's answers moved: `mv storage/atlas storage/htmseek`.
+- The `ATLAS_*` variables are ignored. They are now `HTMSEEK_*`.
+
+Then:
 
 ```bash
+bin/rails db:prepare         # accounts and jobs
 bin/rails htmseek:database   # brings the memory's tables up to date and adds those of the collections
 bin/rails htmseek:adopt      # feeds and articles become the collection "Down syndrome research"
 ```
-
-`htmseek:adopt` only reads the SQLite file and can be run again: what is there already is left alone. It says how many it took over, and names the articles that share a memory or have none any more. If somebody made a collection of that name by hand before, nothing is taken over, and it says what to do.
 
 ## The first hours
 
