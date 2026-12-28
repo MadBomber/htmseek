@@ -86,11 +86,11 @@ module Htmseek
       end
 
       # Each is a change of its own, so that whoever forgets a document does not wait for the whole batch.
-      # Those who read the memory are told once.
+      # The revision is raised with what each writes, so that this counts also when the batch breaks off.
+      # Readers are told every few seconds at most, see Collection#changed!
       def keep(given)
         store = Memory::Store.new(@work.collection)
-        given.each { |id, enrichment| store.alone { add(id, enrichment) } }
-        store.change { given.size }
+        given.each { |id, enrichment| store.change { add(id, enrichment) } }
       end
 
       # What is wrong with one answer is a matter of that one
