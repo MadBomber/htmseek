@@ -25,6 +25,10 @@ class ViewsRecordedTest < RecordedTest
     assert_equal JSON.parse(JSON.generate({ **data.graph, title: collection.name, database: HTM.config.actual_database_name })), graph
   end
 
+  # The drawing of a search: of few enough to be drawn, and of too many
+  recorded "drawing/some", "/api/drawing?f=name.disease.Down+syndrome&y=-2005"
+  recorded "drawing/too-many", "/api/drawing"
+
   # The drawer
   recorded("things/article") { get "/api/articles/#{article("28400376")}" }
   recorded("things/article-with-merged-entity") { get "/api/articles/#{article("29083768")}" }
