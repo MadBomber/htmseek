@@ -64,6 +64,15 @@
         "documents": [5626,5876,5978]
       },
       {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Ultrasonography",
+        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-techniques-and-procedures:diagnostic-imaging:ultrasonography",
+        "documents": [5876,5626,5978]
+      },
+      {
         "kind": "name",
         "group": "chemical",
         "label": "Chemicals",
@@ -153,6 +162,15 @@
         "text": "Prospective Studies",
         "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:cohort-studies:prospective-studies",
         "documents": [5626,5978]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Ultrasonography, Prenatal",
+        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-techniques-and-procedures:diagnostic-imaging:ultrasonography:ultrasonography-prenatal",
+        "documents": [5978,5626]
       },
       {
         "kind": "name",

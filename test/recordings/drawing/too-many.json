@@ -153,9 +153,36 @@
         "group": "mesh",
         "label": "MeSH",
         "token": "tag",
+        "text": "Exercise Therapy",
+        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:physical-therapy-modalities:exercise-therapy",
+        "documents": [203,460,598,3512,1568,4888,392,2130,2344,3558,4608,4661,5202,5237,1535]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Prognosis",
+        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:prognosis",
+        "documents": [552,392,598,1424,4542,5202,5237,9570,3390,3901,3924,4716,4906]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
         "text": "Young Adult",
         "filter": "term..named-groups:persons:age-groups:adult:young-adult",
         "documents": [203,392,460,552,598,684,3512,2130,2344,3558,4888,5237,5310]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Treatment Outcome",
+        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:prognosis:treatment-outcome",
+        "documents": [392,598,1424,4542,5202,5237,9570,3901,3924,4716,4906]
       },
       {
         "kind": "term",
@@ -171,9 +198,36 @@
         "group": "mesh",
         "label": "MeSH",
         "token": "tag",
+        "text": "Exercise",
+        "filter": "term..anthropology-education-sociology-and-social-phenomena:human-activities:exercise",
+        "documents": [203,460,684,1568,2130,5453,3558,4608,5237]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
         "text": "Pregnancy",
         "filter": "term..phenomena-and-processes:reproductive-and-urinary-physiological-phenomena:reproductive-physiological-phenomena:reproduction:pregnancy",
-        "documents": [3653,4775,5310,5347,5626,5876,5978,7854]
+        "documents": [3653,4775,5310,5347,5626,5876,5978,7854,3390]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Leukemia, Myeloid",
+        "filter": "term..diseases:neoplasms:neoplasms-by-histologic-type:leukemia:leukemia-myeloid",
+        "documents": [552,3488,3901,4716,4906,3924,4275,5603]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Muscle Strength",
+        "filter": "term..phenomena-and-processes:musculoskeletal-and-neural-physiological-phenomena:musculoskeletal-physiological-phenomena:muscle-strength",
+        "documents": [392,598,1535,3512,2130,5202,5237,2344]
       },
       {
         "kind": "term",
@@ -183,24 +237,6 @@
         "text": "Resistance Training",
         "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:physical-therapy-modalities:exercise-therapy:resistance-training",
         "documents": [392,2130,2344,3558,4608,4661,5202,5237]
-      },
-      {
-        "kind": "term",
-        "group": "mesh",
-        "label": "MeSH",
-        "token": "tag",
-        "text": "Muscle Strength",
-        "filter": "term..phenomena-and-processes:musculoskeletal-and-neural-physiological-phenomena:musculoskeletal-physiological-phenomena:muscle-strength",
-        "documents": [392,598,1535,3512,2130,5202,5237]
-      },
-      {
-        "kind": "term",
-        "group": "mesh",
-        "label": "MeSH",
-        "token": "tag",
-        "text": "Treatment Outcome",
-        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:prognosis:treatment-outcome",
-        "documents": [392,598,1424,4542,5202,5237,9570]
       },
       {
         "kind": "name",
@@ -216,27 +252,18 @@
         "group": "mesh",
         "label": "MeSH",
         "token": "tag",
+        "text": "Ultrasonography",
+        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-techniques-and-procedures:diagnostic-imaging:ultrasonography",
+        "documents": [5876,684,3653,5626,4775,5310,5978]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
         "text": "Antineoplastic Combined Chemotherapy Protocols",
         "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:clinical-protocols:antineoplastic-protocols:antineoplastic-combined-chemotherapy-protocols",
         "documents": [552,3901,3924,4275,4906,4978]
-      },
-      {
-        "kind": "term",
-        "group": "mesh",
-        "label": "MeSH",
-        "token": "tag",
-        "text": "Exercise",
-        "filter": "term..anthropology-education-sociology-and-social-phenomena:human-activities:exercise",
-        "documents": [203,460,684,1568,2130,5453]
-      },
-      {
-        "kind": "term",
-        "group": "mesh",
-        "label": "MeSH",
-        "token": "tag",
-        "text": "Exercise Therapy",
-        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:physical-therapy-modalities:exercise-therapy",
-        "documents": [203,460,598,3512,1568,4888]
       },
       {
         "kind": "name",
@@ -246,6 +273,15 @@
         "text": "myeloid leukemia of Down syndrome",
         "filter": "name.disease.myeloid leukemia of Down syndrome",
         "documents": [552,3901,3924,4716,4906,6757]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Prenatal Diagnosis",
+        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-techniques-and-procedures:diagnostic-techniques-obstetrical-and-gynecological:prenatal-diagnosis",
+        "documents": [4775,5347,5626,5876,5978,3653]
       },
       {
         "kind": "term",
@@ -279,9 +315,9 @@
         "group": "mesh",
         "label": "MeSH",
         "token": "tag",
-        "text": "Leukemia, Myeloid",
-        "filter": "term..diseases:neoplasms:neoplasms-by-histologic-type:leukemia:leukemia-myeloid",
-        "documents": [552,3488,3901,4716,4906]
+        "text": "Lower Extremity",
+        "filter": "term..anatomy:body-regions:extremities:lower-extremity",
+        "documents": [684,5202,392,598,3512]
       },
       {
         "kind": "name",
@@ -306,9 +342,9 @@
         "group": "mesh",
         "label": "MeSH",
         "token": "tag",
-        "text": "Prenatal Diagnosis",
-        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-techniques-and-procedures:diagnostic-techniques-obstetrical-and-gynecological:prenatal-diagnosis",
-        "documents": [4775,5347,5626,5876,5978]
+        "text": "Ultrasonography, Prenatal",
+        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-techniques-and-procedures:diagnostic-imaging:ultrasonography:ultrasonography-prenatal",
+        "documents": [4775,5310,5978,3653,5626]
       },
       {
         "kind": "name",
@@ -320,45 +356,25 @@
         "documents": [4275,4716,4906,6757]
       },
       {"kind":"name","group":"variant","label":"Variants","token":"c7","text":"aneuploidy","filter":"name.variant.aneuploidy","documents":[3653,4775,5310,5347]},
-      {"kind":"name","group":"chemical","label":"Chemicals","token":"c2","text":"cytarabine","filter":"name.chemical.cytarabine","documents":[552,3488,3924,4906]},
       {
-        "kind": "facet",
-        "group": "authors",
-        "label": "Authors",
-        "token": "proposition",
-        "text": "Dirk Reinhardt",
-        "filter": "facet.authors.Dirk Reinhardt",
-        "documents": [552,3488,3901,4716]
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Biomarkers",
+        "filter": "term..chemicals-and-drugs:biological-factors:biomarkers",
+        "documents": [2130,5626,5978,5876]
       },
       {
         "kind": "term",
         "group": "mesh",
         "label": "MeSH",
         "token": "tag",
-        "text": "Disease-Free Survival",
-        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:prognosis:treatment-outcome:disease-free-survival",
-        "documents": [3901,3924,4716,4906]
-      },
-      {
-        "kind": "term",
-        "group": "mesh",
-        "label": "MeSH",
-        "token": "tag",
-        "text": "Genetic Testing",
-        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:clinical-laboratory-techniques:genetic-testing",
-        "documents": [3390,4775,5310,5347]
-      },
-      {"kind":"name","group":"anatomy","label":"Anatomy","token":"c5","text":"hip","filter":"name.anatomy.hip","documents":[392,598,1535,4888]},
-      {
-        "kind": "name",
-        "group": "disease",
-        "label": "Diseases",
-        "token": "c1",
-        "text": "patellofemoral pain syndrome",
-        "filter": "name.disease.patellofemoral pain syndrome",
-        "documents": [392,598,1535,3512]
+        "text": "Case-Control Studies",
+        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:case-control-studies",
+        "documents": [684,5453,4542,4716]
       }
     ],
-    "left_out": 139
+    "left_out": 149
   }
 }
