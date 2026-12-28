@@ -1,0 +1,172 @@
+require "capybara/rails"
+require "selenium-webdriver"
+require_relative "fake_models"
+
+# The search page as a reader has it: a real browser (Chrome without a window), the real server and the
+# memory of the fixture. No model is asked: what is close in meaning comes from FakeModels, and the crew
+# follows a script.
+#
+# The same tests run with the plugins as shipped (asgard test_check) and with those of the tests only
+# (asgard core_alone_check), so they name no value that only one of them has: they take what is offered.
+class BrowserTest < ActionDispatch::SystemTestCase
+  self.takes_back = false # the server has connections of its own, which must see what is written
+
+  WIDE   = [ 1440, 1000 ].freeze
+  NARROW = [ 390, 844 ].freeze
+  SLOW   = 20 # seconds that anything may take before the test gives up; none of them is waited for when it is there sooner
+
+  # The browser, and the question whether the server is up. Nothing else, so also no model
+  REACHED = [ :selenium, ->(uri) { uri.path == "/__identify__" } ].freeze
+
+  # What the page says of itself while an answer is on its way
+  BUSY = "[aria-busy=true], .loading"
+
+  # A number, and the filter that shall find as many
+  Choice = Data.define(:filter, :number)
+
+  # Capybara asks Chrome to forget what it stored for the origin "*", and newer ones refuse that as no
+  # address. This application stores nothing but cookies.
+  module CleanStart
+    def reset!
+      return unless @browser
+
+      window_handles.drop(1).each { close_window(it) }
+      switch_to_window(window_handles.first)
+      @browser.navigate.to("about:blank")
+      @browser.execute_cdp("Network.clearBrowserCookies")
+    end
+  end
+
+  driven_by :selenium, using: :headless_chrome, screen_size: WIDE do |options|
+    options.logging_prefs = { browser: "ALL" }
+    options.add_argument("--hide-scrollbars")
+  end
+
+  class << self
+    # One test for each theme that is there
+    #
+    # @param name [String]
+    def in_each_theme(name, &block)
+      Htmseek.registry.themes.each do |theme|
+        test("#{name}, in the theme #{theme.name}") { with_theme(theme.name) { instance_exec(&block) } }
+      end
+    end
+  end
+
+  # The embedding of a question and its tags are made up, for the server's threads too
+  def run = FakeModels.new(MemoryFixture.new).during { super }
+
+  setup do
+    WebMock.disable_net_connect!(allow: REACHED)
+    MemoryFixture.new.load!
+    forget_answers
+    Htmseek::Crew.offices[place] = Htmseek::Crew::Office.new(place.slug, place.answers_namespace, pages: Htmseek::Crew::Pages.new(@folder = Dir.mktmpdir))
+    Capybara.enable_aria_label = true
+    ready(WIDE)
+  end
+
+  teardown do
+    assert_empty complaints, "the browser's console"
+    Htmseek::Crew.model = nil
+    forget_answers
+    FileUtils.remove_entry(@folder)
+    WebMock.disable_net_connect!
+  end
+
+  private
+    def place = fixture_collection
+
+    # What is kept of a memory is not of the next, at the same revision
+    def forget_answers
+      Htmseek::Caretakers.offices.values.each { it.queue.finish }
+      [ Htmseek::Dataset.shelves, Htmseek::Dataset.parts, Htmseek::Crew.offices, Htmseek::Caretakers.offices ].each(&:clear)
+      Htmseek::Memory.reset!
+      Htmseek::Health.reset!
+      Htmseek::ResultSet::Asking.reset!
+    end
+
+    # @return [Array<String>] errors in the console since the last look
+    def complaints = page.driver.browser.logs.get(:browser).select { it.level == "SEVERE" }.map(&:message)
+
+    # The browser of the present session, which somebody else has another of
+    def ready(size)
+      unless page.driver.is_a?(CleanStart)
+        page.driver.extend(CleanStart).browser
+        at_exit { WebMock.disable_net_connect!(allow: REACHED) } # runs before that of the browser, which tells it to end
+      end
+      resize(size)
+    end
+
+    # Without the window's own frame, so that 390 is what the page has
+    def resize((width, height))
+      page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width:, height:, deviceScaleFactor: 1, mobile: false)
+    end
+
+    def with_theme(name)
+      visit rails_health_check_path
+      page.driver.browser.manage.add_cookie(name: "theme", value: name)
+      @theme = name
+      yield
+      assert_equal name, page.evaluate_script("document.documentElement.dataset.theme")
+    end
+
+    # Opens the page anew, as from a link
+    #
+    # @param address [String] what stands behind the #, such as "/search/graph?q=leukemia"
+    def open(address = "")
+      visit "about:blank"
+      visit collection_path(place, anchor: address.presence)
+      settled
+    end
+
+    # @return [String] what stands behind the #
+    def address = page.evaluate_script("location.hash").delete_prefix("#")
+
+    # Waits until every part of the page has its answer. The open tab is there a moment after the page
+    def settled
+      assert_selector(".tab > *", wait: SLOW) if address.start_with?("/search")
+      assert_no_selector(BUSY, wait: SLOW)
+    end
+
+    # @return [Integer] how many documents the page says there are
+    def total = find(".total .num").text.delete(",").to_i
+
+    # One step, whatever it is, and the way back from it: the address and the number are what they were
+    #
+    # @param to [Integer] how many documents there have to be after it
+    def assert_step(to: nil)
+      before = [ address, total ]
+      yield
+      settled
+      assert_not_equal before.first, address, "that was no step"
+      assert_equal to, total, "the number that was shown is not what #{address} finds" if to
+      reached = address
+      go_back
+      until_true { address == before.first }
+      settled
+      assert_equal before, [ address, total ]
+      go_forward
+      until_true { address == reached }
+      settled
+    end
+
+    # Tries again until the block is true, as Capybara does for what is on the page
+    def until_true(&)
+      page.document.synchronize(SLOW, errors: [ Capybara::ExpectationNotMet ]) { yield || raise(Capybara::ExpectationNotMet, "It did not come to that: #{address}") }
+    end
+
+    # @param within [String] a selector
+    # @return [Array<Choice>] the values there that would narrow the search, the most frequent first
+    def choices(within)
+      now = total
+      all("#{within} button[data-filter][aria-pressed=false]", minimum: 1)
+        .map { Choice.new(it["data-filter"], it.find(".num").text.delete(",").to_i) }
+        .select { it.number.between?(1, now - 1) }.sort_by { -it.number }
+    end
+
+    # @param choice [Choice]
+    def choose(choice, within: ".view-search") = find("#{within} button[data-filter=#{choice.filter.to_json}]", match: :first).click
+
+    # @return [Integer] pixels that the page is wider than the window
+    def overhang = page.evaluate_script("Math.max(...[document.documentElement, document.getElementById('stage')].map(it => it.scrollWidth - it.clientWidth))")
+end
