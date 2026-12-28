@@ -1,26 +1,26 @@
 // One question and what was found about it: the middle and the right column.
 // It is filled by the events of a run, or at once from a page made earlier.
 import { draw } from '../charts.js';
-import { focus } from '../bus.js';
 import { h, count, plural, toast, day } from '../ui.js';
 import { signedIn, manifest, post } from '../api.js';
 import { diagram, ROLES } from './diagram.js';
 import { trace } from './trace.js';
+import { askedOf, only } from './asked_of.js';
 import { answerBody, citation, draft, numbering, open, tally } from './answer.js';
 
 const SAYS = { planner: 'The planner turns the question into searches.', librarian: 'The librarian looks for texts.', cataloguer: 'The cataloguer looks up names.',
                analyst: 'The analyst picks a chart.', writer: 'The writer reads what was found.', skeptic: 'The skeptic holds each statement against its source.' };
 
-/** desk: { pop, stop(), followUp(question, page), changed() } */
+/** desk: { state, pop, stop(), ask(question, after), changed() } */
 export function sheet(question, desk) {
   const sources = new Map(), numbers = numbering(sources), picture = diagram(), told = trace(), charts = [], working = new Set();
-  let written = '', frame = 0, page = null, litUp = '', gone = false, checked = 0;
+  let written = '', frame = 0, page = null, asked = null, gone = false, checked = 0;
 
-  const title = h('h1', question), readAs = h('p.read-as', { hidden: true }), byline = h('p.byline', { role: 'status' }, 'The crew starts.');
+  const title = h('h1', question), scope = h('p.asked-of'), readAs = h('p.read-as', { hidden: true }), byline = h('p.byline', { role: 'status' }, 'The crew starts.');
   const findings = h('ul.arriving', { 'aria-label': 'Found so far' }), body = h('div.answer'), figures = h('div.figures'), after = h('div.after');
   const stop = h('button.btn', { type: 'button', onclick: () => { stop.disabled = true; stop.textContent = 'Stopping'; desk.stop(); } }, 'Stop');
-  const evidence = h('div.evidence'), earlier = h('div.earlier-answers', { hidden: true });
-  const middle = h('article.findings', { 'aria-busy': 'true' }, h('header', title, readAs, h('div.state', byline, stop)), body, findings, figures, after);
+  const evidence = h('div.evidence'), trouble = h('div', { role: 'alert' }), earlier = h('div.earlier-answers', { hidden: true });
+  const middle = h('article.findings', { 'aria-busy': 'true' }, h('header', title, scope, readAs, h('div.state', byline, stop)), body, findings, figures, after);
   const side = h('aside.crew', { 'aria-label': 'The crew at work' }, picture.el, told.el, earlier, evidence);
 
   const context = extra => ({ numbers, sources, pop: desk.pop, many: charts.length > 1, chart: number => figure(number)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), ...extra });
@@ -51,13 +51,7 @@ export function sheet(question, desk) {
   function delta({ text }) {
     if (!written) { findings.remove(); body.classList.add('writing'); byline.textContent = 'The writer answers. The skeptic checks it next.'; }
     written += text;
-    frame ||= requestAnimationFrame(() => { frame = 0; body.replaceChildren(...answerBody(draft(written), context({ draft: true }))); light(); });
-  }
-  // Articles light up in every view as soon as they are cited
-  function light() {
-    const ids = [...sources.values()].filter(source => numbers.known(source.id) && source.article_id).map(source => source.article_id);
-    const now = [...new Set(ids)].sort().join();
-    if (now && now !== litUp) { litUp = now; focus(ids, question); }
+    frame ||= requestAnimationFrame(() => { frame = 0; body.replaceChildren(...answerBody(draft(written), context({ draft: true }))); });
   }
   function answer(event) {
     cancelAnimationFrame(frame); frame = 0;
@@ -67,7 +61,6 @@ export function sheet(question, desk) {
     body.classList.toggle('checking', !event.final);
     body.classList.remove('writing');
     body.replaceChildren(...answerBody(event.blocks, context({ checking: !event.final })));
-    if (event.article_ids.length && !page) { if (event.sources.length) light(); else focus(event.article_ids, question); }
   }
 
   async function chart(card) {
@@ -76,15 +69,23 @@ export function sheet(question, desk) {
     const el = h('div.plot'), box = h('figure', { 'data-chart': card.number }, h('figcaption', h('strong', card.title), h('span', card.caption)), el);
     figures.append(box);
     try {
-      const drawn = await draw(el, card.spec, { click: datum => datum.ids?.length && focus(datum.ids, `${card.title}, ${datum.year ?? datum.name}`) });
+      const drawn = await draw(el, card.spec, { click: datum => datum.ids?.length && keep(datum.ids) });
       if (gone) drawn.stop(); else charts.push(drawn);
     } catch (error) { el.replaceChildren(h('p.quiet', `The chart could not be drawn: ${error.message}`)); }
   }
+
+  // A step in the search: these documents, of those it was asked of
+  function keep(ids, tab = 'results') {
+    const query = only(asked, ids);
+    if (query) desk.state.go({ query, tab, run: null }); else toast(`These are too many to keep: at most 100 can be.`, true);
+  }
+  function about(run) { asked = run; scope.replaceChildren(...askedOf(run, desk.state)); }
 
   // ── when it is done ──
 
   function finish(made, live) {
     page = made;
+    about(page);
     stop.remove();
     middle.removeAttribute('aria-busy');
     working.clear();
@@ -100,7 +101,7 @@ export function sheet(question, desk) {
     for (const name of Object.keys(ROLES)) picture.set(name, 'waiting');
     for (const one of page.crew) picture.set(one.robot, one.state, one.seconds);
     if (live) told.done(page); else told.replay(page);
-    after.replaceChildren(...[page.message && h('p.message', { role: 'alert' }, page.message), notes(page), actions(), followUp()].filter(Boolean));
+    after.replaceChildren(...[page.message && h('p.message', { role: 'alert' }, page.message), notes(page), actions(), followUp(), trouble].filter(Boolean));
     before(page.earlier || []);
     list();
     desk.changed();
@@ -125,7 +126,8 @@ export function sheet(question, desk) {
     const row = h('div.actions');
     if (signedIn && (page.kept || (page.state === 'answered' && page.answer.counts.supported + page.answer.counts.corrected > 0))) row.append(keeping());
     if (page.markdown) row.append(h('button.btn', { type: 'button', onclick: copy }, 'Copy as Markdown'));
-    if (ids.length) row.append(h('a.btn', { href: '#/graph', onclick: () => focus(ids, page.asked) }, `See ${ids.length === 1 ? 'the article' : `the ${ids.length} articles`} in the graph`));
+    const cited = only(page, ids), to = tab => desk.state.href({ query: cited, tab, run: null });
+    if (cited) row.append(h('a.btn', { href: to('results') }, ids.length === 1 ? 'Keep only the one cited' : `Keep only the ${ids.length} cited`), h('a.btn', { href: to('graph') }, `See ${ids.length === 1 ? 'it' : 'them'} in the graph`));
     if (page.state === 'offline' || page.state === 'stopped') row.prepend(h('button.btn.primary', { type: 'button', onclick: () => desk.ask(page.question, page.parent?.id) }, 'Ask again'));
     return row;
   }
@@ -177,12 +179,12 @@ export function sheet(question, desk) {
   function before(items) {
     earlier.hidden = !items.length;
     if (items.length) earlier.replaceChildren(h('h2', items.length === 1 ? 'An earlier answer you kept' : 'Earlier answers you kept'),
-      ...items.map(item => h('a', { href: item.page ? `#/ask?page=${item.page}` : null }, h('strong', item.question), h('span', item.sentence))),
+      ...items.map(item => h('a', { href: item.page ? desk.state.href({ tab: 'ask', run: item.page }) : null }, h('strong', item.question), h('span', item.sentence))),
       h('p', 'The crew wrote this itself, so it is no source here. It read the sources again.'));
   }
 
   const HANDLERS = {
-    robot, delta, answer, chart, evidence: ({ items }) => arrive(items), page: made => finish(made, true),
+    start: about, robot, delta, answer, chart, evidence: ({ items }) => arrive(items), page: made => finish(made, true),
     plan: plan => { if (plan.question !== question) { readAs.hidden = false; readAs.textContent = `Read as: ${plan.question}`; } },
     earlier: ({ items }) => before(items),
     tool: event => told.on('tool', event),
@@ -196,6 +198,8 @@ export function sheet(question, desk) {
     middle, side,
     on: (name, event) => HANDLERS[name]?.(event),
     fill: made => { for (const card of made.answer?.sources || []) sources.set(card.id, card); finish(made, false); },
+    /** Why nothing came of a question that follows up */
+    say(...nodes) { trouble.replaceChildren(...nodes); trouble.scrollIntoView({ block: 'nearest' }); },
     /** The connection broke, not the run */
     fail(message) { stop.remove(); middle.removeAttribute('aria-busy'); after.replaceChildren(h('p.message', { role: 'alert' }, message)); byline.textContent = 'The connection to the crew is gone.'; },
     get page() { return page; },

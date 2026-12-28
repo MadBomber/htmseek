@@ -15,7 +15,6 @@ class FocusTest < ActiveSupport::TestCase
     "4.2" => %w[public/js/views/overview.js],
     "4.3" => %w[public/js/views/observatory.js] + %w[change entities extension extraction figure headings likeness map parts ring time].map { "public/js/observatory/#{it}.js" },
     "4.4" => %w[public/js/graph/labels.js public/js/graph/renderer.js public/js/views/graph.js],
-    "4.5" => %w[public/js/ask/sheet.js],
     "4.7" => %w[public/js/bus.js public/js/views/knowledge.js]
   }.freeze
 
