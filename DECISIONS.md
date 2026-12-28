@@ -208,3 +208,16 @@ The first empty query after a change stays at about 1 second. It is one question
 - **"Only these" in the drawer takes up to 100 documents**; with more there is no button.
 - **The web server and the jobs note their time zones in `storage`** and warn in the log when they differ.
 - **The numbers of documents under Collections and Sources lead to the search.** That of a source includes documents that still wait or failed, and both of two with the same text, so the search may find fewer.
+
+## Step 4.3: Distributions
+
+- **The counts of a chart are those of the column.** `api/charts` asks the same objects that answer `api/results` and `api/values`, so a bar and a line beside the results agree. A test compares them.
+- **A bar chart shows 12 values**, and always the chosen ones. The column shows `column_values`.
+- **The grid has the nine names that most documents have, and at most eight spans of years** of one length, within the years that are chosen. A square counts exactly what narrowing to its name and years finds; when a span has more names than HTM lists (1,000), a missing one is asked for by itself.
+- **The charts of an empty search are counted once per revision**, as its results are.
+- **A click on a chosen value lets it go**, as in the column. A click on a square adds its name and replaces the years, in one step. A drag over the years chooses a span.
+- **Keyboard and screen readers use "Table"**, where what narrows is a button: the marks of a drawing cannot be reached.
+- **Gone with the lighting**: the map of meaning, topics by year and their likeness, the grid of entities by topic, the ring of entities, the icicle of headings, rise and fall, propositions by length, and recurring entities. The approved design has none of them. `lib/htmseek/observatory/**` stays, unlinked, for a later map.
+- **The chart of the journals of the PubMed plugin is gone**: `journal` is a facet that narrows, so it has a chart without it.
+- **Teams are of the documents of the query**, read through `result_set.dataset`: of more than 1,000 the first 1,000, and the chart says so. A team narrows to its documents (`only..`), or to its most frequent author when it has more than 100.
+- **`#/observatory` leads to `#/search/charts`.**

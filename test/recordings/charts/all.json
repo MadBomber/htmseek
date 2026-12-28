@@ -1,0 +1,113 @@
+{
+  "request": {"method":"GET","path":"/api/charts"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "query": "",
+    "total": 43,
+    "exact": true,
+    "of": 43,
+    "years": {
+      "now": [
+        [1998,1],
+        [1999,1],
+        [2005,1],
+        [2006,1],
+        [2008,1],
+        [2009,2],
+        [2010,2],
+        [2011,1],
+        [2012,3],
+        [2013,2],
+        [2014,2],
+        [2016,1],
+        [2017,3],
+        [2018,4],
+        [2021,2],
+        [2022,1],
+        [2023,2],
+        [2025,3],
+        [2026,10]
+      ],
+      "all": [
+        [1998,1],
+        [1999,1],
+        [2005,1],
+        [2006,1],
+        [2008,1],
+        [2009,2],
+        [2010,2],
+        [2011,1],
+        [2012,3],
+        [2013,2],
+        [2014,2],
+        [2016,1],
+        [2017,3],
+        [2018,4],
+        [2021,2],
+        [2022,1],
+        [2023,2],
+        [2025,3],
+        [2026,10]
+      ],
+      "undated": 0
+    },
+    "groups": [
+      {
+        "of": "term.mesh.",
+        "label": "MeSH",
+        "under": null,
+        "more": true,
+        "values": [
+          {"text":"anatomy","count":15,"filter":"term..anatomy","on":false},
+          {"text":"phenomena and processes","count":27,"filter":"term..phenomena-and-processes","on":false},
+          {
+            "text": "analytical diagnostic and therapeutic techniques and equipment",
+            "count": 40,
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment",
+            "on": false
+          },
+          {"text":"geographicals","count":4,"filter":"term..geographicals","on":false},
+          {"text":"anthropology education sociology and social phenomena","count":10,"filter":"term..anthropology-education-sociology-and-social-phenomena","on":false},
+          {"text":"chemicals and drugs","count":17,"filter":"term..chemicals-and-drugs","on":false},
+          {"text":"named groups","count":25,"filter":"term..named-groups","on":false},
+          {"text":"psychiatry and psychology","count":10,"filter":"term..psychiatry-and-psychology","on":false},
+          {"text":"health care","count":9,"filter":"term..health-care","on":false},
+          {"text":"diseases","count":39,"filter":"term..diseases","on":false},
+          {"text":"disciplines and occupations","count":3,"filter":"term..disciplines-and-occupations","on":false},
+          {"text":"information science","count":1,"filter":"term..information-science","on":false}
+        ]
+      }
+    ],
+    "grid": {
+      "spans": [[1998,2001],[2002,2005],[2006,2009],[2010,2013],[2014,2017],[2018,2021],[2022,2025],[2026,2026]],
+      "rows": [
+        {"text":"Down syndrome","label":"Diseases","place":1,"filter":"name.disease.Down syndrome","on":false,"total":35,"cells":[2,1,3,8,5,4,4,8]},
+        {"text":"trisomy 21","label":"Variants","place":7,"filter":"name.variant.trisomy 21","on":false,"total":7,"cells":[0,0,2,1,1,1,0,2]},
+        {
+          "text": "myeloid leukemia of Down syndrome",
+          "label": "Diseases",
+          "place": 1,
+          "filter": "name.disease.myeloid leukemia of Down syndrome",
+          "on": false,
+          "total": 6,
+          "cells": [0,0,0,2,2,0,1,1]
+        },
+        {"text":"obstructive sleep apnea","label":"Diseases","place":1,"filter":"name.disease.obstructive sleep apnea","on":false,"total":5,"cells":[0,0,0,0,0,0,1,4]},
+        {"text":"acute myeloid leukemia","label":"Diseases","place":1,"filter":"name.disease.acute myeloid leukemia","on":false,"total":4,"cells":[0,0,0,2,1,0,0,1]},
+        {"text":"aneuploidy","label":"Variants","place":7,"filter":"name.variant.aneuploidy","on":false,"total":4,"cells":[0,0,2,1,1,0,0,0]},
+        {"text":"cytarabine","label":"Chemicals","place":2,"filter":"name.chemical.cytarabine","on":false,"total":4,"cells":[0,0,0,1,1,1,1,0]},
+        {"text":"hip","label":"Anatomy","place":5,"filter":"name.anatomy.hip","on":false,"total":4,"cells":[0,0,0,1,0,0,2,1]},
+        {
+          "text": "patellofemoral pain syndrome",
+          "label": "Diseases",
+          "place": 1,
+          "filter": "name.disease.patellofemoral pain syndrome",
+          "on": false,
+          "total": 4,
+          "cells": [0,0,0,0,0,1,2,1]
+        }
+      ]
+    }
+  }
+}

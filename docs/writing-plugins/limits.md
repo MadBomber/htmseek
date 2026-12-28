@@ -20,6 +20,6 @@ Do not work around these inside a plugin. Say that you need them.
 | Reading documents in pieces as they arrive | all new and changed documents of a reading are fetched before any is stored |
 | A shared HTTP client, rate limit or `robots.txt` | each plugin does its own |
 | Binary files | a document is text. There is no PDF reading |
-| A supported way for a controller to read documents | the authors plugin uses core internals (`data`, `observatory`) |
+| A supported way for a controller to read documents | the authors plugin uses core internals (`data`, `result_set.dataset`) |
 | A plugin as a gem, with its own tests | a plugin is a folder. Its tests are in the application's `test/plugins` |
 | Your own tables | the hook is there, but no plugin uses it |

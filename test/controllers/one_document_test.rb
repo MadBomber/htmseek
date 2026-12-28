@@ -14,6 +14,9 @@ class OneDocumentTest < ActionDispatch::IntegrationTest
   def body = JSON.parse(response.body)
   def ask(path, collection) = get(at("/api/#{path}", collection)) && body
 
+  # @return [Hash{String => Integer}] what each bar of a chart counts
+  def bars(charts, of) = charts["groups"].find { it["of"] == of }["values"].to_h { it.values_at("text", "count") }
+
   # A book from a shelf of the collection
   def shelve(collection, text: LONG, key: "ferns", title: TITLE)
     source = Source.first(collection_id: collection.id) || Source.create(collection_id: collection.id, kind: "shelf", name: "Shelf of #{collection.name}", where: "main", every_hours: 24)
@@ -36,10 +39,10 @@ class OneDocumentTest < ActionDispatch::IntegrationTest
     graph = ask("graph", garden)
     assert_equal 1, graph["kinds"].to_h["article"]
     assert_nil graph["kinds"].to_h["proposition"]
-    charts = ask("observatory/charts", garden)
-    assert_equal [ 1, [ book.id ] ], [ charts["slice"]["articles"], charts["time"]["years"].sole["articles"] ]
-    assert_equal [ { "value" => "hall", "articles" => [ book.id ] } ], ask("observatory/facets/room", garden)["rows"]
-    assert_equal %w[ferns shade], ask("observatory/facets/keywords", garden)["rows"].map { it["value"] }.sort
+    charts = ask("charts", garden)
+    assert_equal [ 1, [ [ 2025, 1 ] ] ], [ charts["total"], charts["years"]["now"] ]
+    assert_equal({ "hall" => 1 }, bars(charts, "facet.room"))
+    assert_equal({ "ferns" => 1, "shade" => 1 }, bars(charts, "facet.keywords"))
   end
 
   test "a search shows a document once, with the best of its passages" do
@@ -79,7 +82,8 @@ class OneDocumentTest < ActionDispatch::IntegrationTest
 
     assert_equal [ one.id, two.id ], found(garden).map { it[:id] }.sort
     assert_equal 2, ask("graph", garden)["kinds"].to_h["article"]
-    assert_equal [ one.id, two.id ], ask("observatory/facets/room", garden)["rows"].sole["articles"].sort
+    # HTM counts by the document that a memory names, so the charts have them as one, as the results do
+    assert_equal({ "hall" => 1 }, bars(ask("charts", garden), "facet.room"))
     [ one, two ].each { ask("articles/#{it.id}", garden) && assert_response(:success) }
   end
 
@@ -93,7 +97,7 @@ class OneDocumentTest < ActionDispatch::IntegrationTest
       assert_equal [ own.id ], ask("names", here).select { it["kind"] == "article" }.map { it["id"] }
       assert_equal [ own.id ], found(here).map { it[:id] }
       assert_equal [ own.id ], ask("graph", here)["ids"].zip(ask("graph", here)["labels"]).select { |_id, label| label == TITLE }.map(&:first)
-      assert_equal [ own.id ], ask("observatory/facets/room", here)["rows"].sole["articles"]
+      assert_equal({ "hall" => 1 }, bars(ask("charts", here), "facet.room"))
       ask("articles/#{own.id}", here) && assert_response(:success)
       ask("articles/#{other.id}", here) && assert_response(:not_found)
       ask("articles/#{own.node_id}", here) && assert_response(:not_found)
@@ -115,10 +119,5 @@ class OneDocumentTest < ActionDispatch::IntegrationTest
       assert_equal [ own.id ], columns["fulltext"]
       assert_empty columns.values.flatten - [ own.id ]
     end
-  end
-
-  test "a facet that no source here has is not counted" do
-    ask("observatory/facets/room", make_collection("Bare"))
-    assert_response :not_found
   end
 end

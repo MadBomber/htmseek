@@ -1,0 +1,80 @@
+{
+  "request": {"method":"GET","path":"/api/charts?q=leukemia&y=2000-"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "query": "q=leukemia&y=2000-",
+    "total": 11,
+    "exact": true,
+    "of": 43,
+    "years": {
+      "now": [[2006,1],[2011,1],[2012,1],[2013,1],[2014,1],[2016,1],[2017,2],[2018,1],[2025,1],[2026,1]],
+      "all": [
+        [1998,1],
+        [1999,1],
+        [2005,1],
+        [2006,1],
+        [2008,1],
+        [2009,2],
+        [2010,2],
+        [2011,1],
+        [2012,3],
+        [2013,2],
+        [2014,2],
+        [2016,1],
+        [2017,3],
+        [2018,4],
+        [2021,2],
+        [2022,1],
+        [2023,2],
+        [2025,3],
+        [2026,10]
+      ],
+      "undated": 0
+    },
+    "groups": [
+      {
+        "of": "term.mesh.",
+        "label": "MeSH",
+        "under": null,
+        "more": false,
+        "values": [
+          {"text":"anatomy","count":3,"filter":"term..anatomy","on":false},
+          {"text":"phenomena and processes","count":4,"filter":"term..phenomena-and-processes","on":false},
+          {
+            "text": "analytical diagnostic and therapeutic techniques and equipment",
+            "count": 11,
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment",
+            "on": false
+          },
+          {"text":"chemicals and drugs","count":7,"filter":"term..chemicals-and-drugs","on":false},
+          {"text":"named groups","count":10,"filter":"term..named-groups","on":false},
+          {"text":"health care","count":3,"filter":"term..health-care","on":false},
+          {"text":"diseases","count":10,"filter":"term..diseases","on":false}
+        ]
+      }
+    ],
+    "grid": {
+      "spans": [[2006,2008],[2009,2011],[2012,2014],[2015,2017],[2018,2020],[2021,2023],[2024,2026]],
+      "rows": [
+        {"text":"Down syndrome","label":"Diseases","place":1,"filter":"name.disease.Down syndrome","on":false,"total":11,"cells":[1,1,3,3,1,0,2]},
+        {
+          "text": "myeloid leukemia of Down syndrome",
+          "label": "Diseases",
+          "place": 1,
+          "filter": "name.disease.myeloid leukemia of Down syndrome",
+          "on": false,
+          "total": 6,
+          "cells": [0,0,2,2,0,0,2]
+        },
+        {"text":"acute myeloid leukemia","label":"Diseases","place":1,"filter":"name.disease.acute myeloid leukemia","on":false,"total":4,"cells":[0,0,2,1,0,0,1]},
+        {"text":"cytarabine","label":"Chemicals","place":2,"filter":"name.chemical.cytarabine","on":false,"total":4,"cells":[0,0,1,1,1,0,1]},
+        {"text":"etoposide","label":"Chemicals","place":2,"filter":"name.chemical.etoposide","on":false,"total":3,"cells":[0,0,1,1,0,0,1]},
+        {"text":"trisomy 21","label":"Variants","place":7,"filter":"name.variant.trisomy 21","on":false,"total":3,"cells":[1,0,1,0,0,0,1]},
+        {"text":"CPX-351","label":"Chemicals","place":2,"filter":"name.chemical.CPX-351","on":false,"total":2,"cells":[0,0,0,0,0,0,2]},
+        {"text":"GATA1","label":"Genes","place":3,"filter":"name.gene.GATA1","on":false,"total":2,"cells":[0,0,0,0,0,0,2]},
+        {"text":"daunorubicin","label":"Chemicals","place":2,"filter":"name.chemical.daunorubicin","on":false,"total":2,"cells":[0,0,1,1,0,0,0]}
+      ]
+    }
+  }
+}
