@@ -52,6 +52,7 @@ class AtlasReaderTest < Minitest::Test
   end
 
   def data = @data ||= AtlasTestRows.dataset
+  def tree(world) = Atlas::Reader::Tree.new(world, Facts.new)
   def reader(world = data, **) = Atlas::Reader.new(world, facts: Facts.new(**))
 
   def test_what_is_not_there_is_nil
@@ -125,13 +126,13 @@ class AtlasReaderTest < Minitest::Test
     tags  = %w[a:b a:b:c a:d:e].each_with_index.map { |name, i| { id: i + 1, name:, vocabulary_term_id: 1 } }
     world = AtlasTestRows.dataset(tags:, taggings: [])
 
-    assert_equal %w[a:b a:d:e], reader(world).used_below("a").map(&:name).sort
-    assert_equal %w[a:b:c], reader(world).used_below("a:b").map(&:name)
-    assert_equal %w[a:b a:d:e], reader(world).used_below("").map(&:name).sort
+    assert_equal %w[a:b a:d:e], tree(world).used_below("a").map(&:name).sort
+    assert_equal %w[a:b:c], tree(world).used_below("a:b").map(&:name)
+    assert_equal %w[a:b a:d:e], tree(world).used_below("").map(&:name).sort
   end
 
   def test_what_sets_articles_apart_is_what_the_others_lack
-    here = reader.distinctive([ data.article(1) ], :tag_ids)
+    here = Atlas::Reader::Contrast.new(data.articles).distinctive([ data.article(1) ], :tag_ids)
 
     assert_equal [ 1 ], here.map(&:first), "the tag both articles have says nothing"
     assert_equal({ here: 1, there: 0, here_of: 1, there_of: 1 }, here.first.last)
