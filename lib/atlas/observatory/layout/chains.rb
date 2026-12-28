@@ -24,7 +24,7 @@ module Atlas
         def closest(chains, &alike) = chains.combination(2).max_by { |one, other| likeness(one, other, &alike) }
 
         # @return [Float]
-        def likeness(one, other, &alike) = one.product(other).sum(&alike).fdiv(one.size * other.size)
+        def likeness(one, other) = one.product(other).sum { yield(*it) }.fdiv(one.size * other.size)
 
         # @return [Array] both chains as one, each perhaps turned round
         def join(one, other)
