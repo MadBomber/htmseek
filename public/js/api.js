@@ -1,4 +1,4 @@
-// Asking the server. Every call throws an Error with a readable message.
+// Asking the server. Every call throws an Error with a readable message; when the server refused, status is its number.
 
 const kept = new Map();
 const meta = name => globalThis.document?.querySelector(`meta[name="${name}"]`)?.content;
@@ -16,7 +16,7 @@ export const signedIn = meta('signed-in') === 'true';
 
 async function answer(response) {
   const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.error || `The server answered ${response.status}.`);
+  if (!response.ok) throw Object.assign(new Error(body.error || `The server answered ${response.status}.`), { status: response.status });
   return body;
 }
 

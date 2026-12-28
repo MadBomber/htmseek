@@ -16,27 +16,26 @@
     "children": [],
     "siblings": [{"id":67,"name":"patellofemoral pain syndrome","via":[],"articles":2}],
     "term": null,
+    "filter": "term..health:disease:syndrome:down-syndrome",
+    "total": 3,
     "articles": [
       {
         "id": 203,
         "name": "The impact of a 12-month randomized exercise intervention on cognitive function and brain volume in adults with down syndrome",
         "year": 2026,
-        "journal": "Disability and health journal",
-        "topic": 3
+        "journal": "Disability and health journal"
       },
       {
         "id": 1424,
         "name": "The combination of atomoxetine and oxybutynin for the treatment of obstructive sleep apnea in children with Down syndrome",
         "year": 2023,
-        "journal": "Journal of clinical sleep medicine : JCSM : official publication of the American Academy of Sleep Medicine",
-        "topic": 4
+        "journal": "Journal of clinical sleep medicine : JCSM : official publication of the American Academy of Sleep Medicine"
       },
       {
         "id": 2344,
         "name": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
         "year": 2021,
-        "journal": "Oxidative medicine and cellular longevity",
-        "topic": 1
+        "journal": "Oxidative medicine and cellular longevity"
       }
     ],
     "years": [

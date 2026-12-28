@@ -6,7 +6,7 @@ Reads documents from the sources you name, such as PubMed searches, into a memor
 
 | Page | What it is for | Who |
 |---|---|---|
-| Overview, Graph, Knowledge, Charts, Search | looking around | everyone |
+| Start, Graph, Knowledge, Charts, Search | looking around | everyone |
 | Ask | a question, answered from the documents | everyone; without an account 5 an hour |
 | Memory | what HTM's caretakers would tidy up | with an account |
 | Collections | documents that are read, searched and drawn together, apart from all others | everyone; private ones and new ones with an account |

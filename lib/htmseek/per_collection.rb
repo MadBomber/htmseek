@@ -23,6 +23,12 @@ module Htmseek
       @guard.synchronize { @kept[collection.id] = thing }
     end
 
+    # Makes it again when it is wanted next
+    #
+    # @param collection [#id]
+    # @return [void]
+    def forget(collection) = @guard.synchronize { @kept.delete(collection.id) }
+
     # @return [Array<Object>] all that is kept
     def values = @guard.synchronize { @kept.values }
 
