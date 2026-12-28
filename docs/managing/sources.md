@@ -8,7 +8,7 @@ A source is a PubMed search that HTMseek reads on a schedule. A collection can h
 
 1. On [PubMed](https://pubmed.ncbi.nlm.nih.gov), search for your subject. Refine it until the results are what you want: everything it finds will be read.
 2. Under the search box choose **Create RSS**. Set **Number of items displayed** to 100, then press **Create RSS** and copy the link.
-3. In HTMseek, open **Sources**, press **Add a source**, and paste the link.
+3. In HTMseek, open **Sources**, press **Attach a source**, and paste the link.
 4. Choose how often to read it and how many new articles to take each time. Press **Add and read it**.
 
 ![Adding a source](../images/feed-new.webp)
@@ -25,6 +25,27 @@ An article takes the models about a minute. With 50 new articles, your computer 
 Sources may find the same articles. Each article is stored once and belongs to all sources that found it. The result of a reading tells you: *15 documents: 1 new, 3 already here, 11 left for the next time*.
 
 The same PubMed search can't be added twice to one collection.
+
+## When a document changes, or is deleted
+
+Each source says what happens then. It starts with the settings of its plugin; under **Change** you can choose for one source. A choice applies from the next reading.
+
+| Setting | Choice | What happens |
+|---|---|---|
+| When a document changes there | keep a version | the new text is read and takes the place of the old one; the old text is kept as a version |
+| | replace | the same, but the old text is thrown away once the new one is in the memory |
+| When a document is deleted there | keep | it stays, and is marked as gone from this source |
+| | forget | it is taken out of the memory, unless another source still lists it. It comes back when a source lists it again |
+
+A document that *you* forgot stays away, whatever the sources list.
+
+PubMed's feed holds only the newest articles, so an article that is not in it any more is not taken for deleted.
+
+**A reading that misses too much.** When all of a source's documents are missing, or more than half of ten and more, the source may be at fault, such as a disk that is not mounted. Nothing is changed then, and the Sources page asks. Press **They are gone** or **They are not**. If you do neither, the next reading looks again.
+
+## Enrichers
+
+The panel shows what plugins add to documents that are in the memory, such as MeSH headings and where authors work, and for how many it is done. An enricher runs only where the collection has the domain, or HTMseek the extension, that it needs; the panel says why it runs. **Ask again** has it look at every document once more.
 
 ## Following along
 
@@ -50,7 +71,7 @@ New articles show up in the views after every tenth one, and when all are done.
 :   Stops the source after the article at work. Its waiting articles are kept. **Go on** continues.
 
 **Change**
-:   Name, link, schedule and limit.
+:   Name, link, schedule, limit, and what happens when a document changes or is deleted.
 
 **Remove the source**
 :   At the bottom of *Change*. Its articles **stay in the collection**; only those still waiting, and that no other source has, are given up. Where the names of the documents mean something in that source only, as those of files in a folder do, the documents go with it; the page says so before you press the button.
