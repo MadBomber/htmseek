@@ -54,7 +54,7 @@ module Htmseek
         return whole if whole.size <= READ_AT_ONCE
 
         near = kind == "article" ? wanted : "#{text} #{wanted}"
-        "#{title}\n#{Text.around(body, near, READ_AT_ONCE, numbered: briefing.numbered)}"
+        "#{title}\n#{Text.around(body, near, READ_AT_ONCE, **briefing.reading)}"
       end
 
       # @param claim [String]
@@ -87,7 +87,7 @@ module Htmseek
         return text unless kind == "article"
 
         best = closest(wanted, 1).first
-        best && Text.shared(best, wanted) >= Text.shared(title, wanted) / 2 ? best : title
+        best && shared(best, wanted) >= shared(title, wanted) / 2 ? best : title
       end
 
       # @param quote [String] words of this memory, see Text.plain
@@ -117,11 +117,13 @@ module Htmseek
 
       private
 
+      def shared(said, wanted) = Text.shared(said, wanted, briefing.ignored)
+
       # @return [String] the article without its title
       def body = whole.delete_prefix(title.to_s.delete_suffix(".")).sub(/\A[.\s]+/, "")
 
       # @return [Array<String>] the sentences of the passages that were found, or of the article
-      def closest(wanted, count) = Text.closest(passages.any? ? passages.join(" ") : body, wanted, count, numbered: briefing.numbered)
+      def closest(wanted, count) = Text.closest(passages.any? ? passages.join(" ") : body, wanted, count, **briefing.reading)
     end
 
     # The memories found in one run, the best first. The librarians work at

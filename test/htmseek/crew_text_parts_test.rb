@@ -37,6 +37,14 @@ class CrewTextPartsTest < Minitest::Test
     assert_equal 0, Text.nearness("Sleep was poor.", "balance")
   end
 
+  # "Patients" tells no medical text from another, but it is a word elsewhere
+  def test_the_domain_says_which_words_tell_nothing
+    assert_equal %w[patient slept], Text.words("The patients slept")
+    assert_equal %w[slept], Text.words("The patients slept", %w[patients])
+    assert_equal [ 0.5, 1.0 ], [ [], %w[patients] ].map { Text.shared("Children slept", "patients slept", it) }
+    assert_equal [ %w[slept], %w[patient slept] ], %w[biomedical general].map { Crew::Words.new(Htmseek.registry.domain(it)).words_in("patients slept") }
+  end
+
   def test_words_within_others
     assert Text.within?(%w[a], %w[a b])
     refute Text.within?(%w[a c], %w[a b])

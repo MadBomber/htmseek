@@ -1,12 +1,13 @@
 // The crew as a picture: a spindle, as in a dividing cell. The planner is one
 // pole and the writer the other; the three that look things up are between them.
+import { manifest } from '../api.js';
 import { s } from '../ui.js';
 
 const PLACES = { planner: [34, 84], librarian: [152, 26], cataloguer: [152, 84], analyst: [152, 142], writer: [268, 84], skeptic: [336, 84] };
 const FIBRES = [['planner', 'librarian'], ['planner', 'cataloguer'], ['planner', 'analyst'], ['librarian', 'writer'], ['cataloguer', 'writer'], ['analyst', 'writer'], ['writer', 'skeptic']];
 export const ROLES = {
   planner: ['Planner', 'turns the question into searches'], librarian: ['Librarian', 'finds texts and chooses what the writer reads'],
-  cataloguer: ['Cataloguer', 'looks up diseases, drugs and genes'], analyst: ['Analyst', 'draws a chart when numbers help'],
+  cataloguer: ['Cataloguer', `looks up ${manifest.wording?.mentions ?? 'names'}`], analyst: ['Analyst', 'draws a chart when numbers help'],
   writer: ['Writer', 'answers from what was found, and cites it'], skeptic: ['Skeptic', 'holds each statement against its source']
 };
 

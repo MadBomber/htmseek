@@ -15,22 +15,25 @@ module Htmseek
     # @return [Hash] of plain JSON values
     def to_h
       { collection:, views:, facets:, kinds: domain.kinds.map { it.to_h.except(:asked) }, vocabularies: @registry.vocabularies_for(**@ground).map(&:to_h),
-        themes:, wording: { **domain.wording.to_h, corpus: @registry.origin_of(kinds: @ground[:kinds]).corpus }, longest_question: Settings.get("core", "question_length", registry: @registry) }
+        themes:, wording:, longest_question: Settings.get("core", "question_length", registry: @registry) }
     end
 
     # path: what every address of the collection begins with
     def collection
       slug = @collection.slug
-      { slug:, name: @collection.name, domain: @collection.domain, public: @collection.public, path: "/c/#{slug}" }
+      { slug:, name: @collection.name, domain: @collection.domain, public: @collection.public, path: "/c/#{slug}", answers: @collection.answers_namespace }
     end
 
     # @return [Hash{Symbol => Array<Hash>}] those of each slot, in their order
     def views
-      View::SLOTS.to_h { |slot| [ slot, @registry.views(slot, **@ground).map { it.to_h.slice(:id, :title, :icon, :script) } ] }
+      View::SLOTS.to_h { |slot| [ slot, @registry.views(slot, **@ground).map { it.to_h.slice(:id, :title, :icon, :script, :replaces) } ] }
     end
 
     def facets = @registry.facets_for(kinds: @ground[:kinds]).map { it.to_h.slice(:key, :label, :type, :narrow, :address) }
     def themes = @registry.themes.map { it.to_h.slice(:name, :title, :scheme) }
+
+    # @return [Hash] the domain's words, and what the sources say of their texts: corpus, and text, what one is called
+    def wording = { **domain.wording.to_h, **@registry.origin_of(kinds: @ground[:kinds]).to_h.slice(:corpus, :text) }
 
     private
 

@@ -118,6 +118,6 @@ export function chainCard(model, path, act) {
     h('header', h('h2', chain ? `Connected in ${plural(chain.length - 1, 'step')}` : 'Not connected'),
       h('button.btn.bare.icon', { type: 'button', 'aria-label': 'Close the chain', onclick: act.close }, '×')),
     segmented({ telling: 'Most telling', short: 'Fewest steps' }, mode, act.mode, 'Which chain'),
-    h('p.quiet', mode === 'telling' ? 'Avoids points that everything is connected to, such as “Down syndrome”.' : 'Any line counts the same.'),
+    h('p.quiet', mode === 'telling' ? 'Avoids points that everything is connected to.' : 'Any line counts the same.'),
     chain ? h('ol', steps) : [h('p', 'No chain of the points and lines that are shown joins these two. Switch more of them on.'), h('ol', h('li', name(from)), h('li', name(to)))]);
 }

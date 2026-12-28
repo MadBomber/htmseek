@@ -26,9 +26,13 @@ module Htmseek
   # types    - Hash: a kind => what else it stands for: { "chemical" => "drugs" }
   # subjects - Array of two subjects as examples, each one word: %w[leukemia exercise]; []: none
   # numbered - Regexp of names that a number is a part of: "grade 2". Their numbers are not held against the source.
+  # ignored  - Array of words that are in every text of the field and tell none from another, in small letters: %w[patient patients]
   # closing  - Regexp of a last sentence that is not about what was found: "copyright"
   class Briefing < Value.define(topic: "subject", act: "event", named: {}, sought: [], listing: nil, types: {}, subjects: [],
-                                numbered: /\b(?:type|phase|grade|version)[- ]\d+\b/i, closing: /copyright|©/i)
+                                numbered: /\b(?:type|phase|grade|version)[- ]\d+\b/i, ignored: [], closing: /copyright|©/i)
+    # @return [Hash] what the words and the numbers of a text are read with
+    def reading = { numbered:, ignored: }
+
     # @return [Array<String>] what is not possible, in words
     def problems
       [ *[ :numbered, :closing ].reject { public_send(it).is_a?(Regexp) }.map { "#{it} is no Regexp" },
@@ -40,7 +44,7 @@ module Htmseek
 
     # @return [Array<Symbol>] what holds something else than words. Only listing may be nil
     def wordless
-      said = { topic: [ topic ], act: [ act ], named: named.to_a, sought: sought.to_a, listing: [ listing ].compact, types: types.to_a, subjects: subjects.to_a }
+      said = { topic: [ topic ], act: [ act ], named: named.to_a, sought: sought.to_a, listing: [ listing ].compact, types: types.to_a, subjects: subjects.to_a, ignored: ignored.to_a }
       said.reject { |_, words| words.flatten.all? { it.is_a?(String) && !it.strip.empty? } }.keys
     end
   end
