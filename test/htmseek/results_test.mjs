@@ -25,7 +25,7 @@ const { read } = await import('../../public/js/query.js');
 const { between, bins, named, typed, within, yearsChart } = await import('../../public/js/search/years.js');
 const { colourOf, row } = await import('../../public/js/search/values.js');
 const { groupsOf, newestOf } = await import('../../public/js/views/start.js');
-const { missingOf, offersNear, silence, soleSource } = await import('../../public/js/search/tabs/results.js');
+const { missingOf, nearSays, offersNear, silence, soleSource } = await import('../../public/js/search/tabs/results.js');
 const { finder, searches } = await import('../../public/js/components/palette.js');
 const { filterOf } = await import('../../public/js/drawer/facets.js');
 const { narrowTo } = await import('../../public/js/drawer/parts.js');
@@ -114,6 +114,11 @@ test('what is close in meaning is asked for only while it is not taken in', () =
   assert.equal(offersNear(read('q=shade'), not), false);
   // the words alone are drawn first, and their answer offers what the search has taken in already
   assert.equal(offersNear(read('q=shade&m=1'), offered), false);
+});
+
+test('beside what is close in meaning it says that taking it in can bring more', () => {
+  assert.equal(nearSays(3), 'These do not have the words. Taking them in can bring more than are listed here.');
+  assert.equal(nearSays(0), 'No document has all of the words. These are about the same. Taking them in can bring more than are listed here.');
 });
 
 test('what is close in meaning is not left out without a word', () => {

@@ -22,7 +22,7 @@ A source can have more articles than its search finds: some still wait, some cou
 
 ## Close in meaning
 
-Below the results are up to ten articles that say something similar without having your words. A model on your computer looks for them, so they come a moment later. **Take them in** makes them part of the search. A setting switches this off. When the model does not answer, or a visitor has searched a lot in a short time, a line says that they are missing; the results above are complete.
+Below the results are up to ten articles that say something similar without having your words. A model on your computer looks for them, so they come a moment later. **Take them in** makes them part of the search. That can bring more documents than were listed: all that are as close, and those with a name that your words name. A setting switches this off. When the model does not answer, or a visitor has searched a lot in a short time, a line says that they are missing; the results above are complete.
 
 ## By author or institution
 

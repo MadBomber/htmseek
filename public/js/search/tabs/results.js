@@ -61,6 +61,11 @@ function pages(query, { page, pages: all }) {
 
 // ── close in meaning ──
 
+/** What stands beside the list. Taking it in is a search of its own: it also finds what is as close
+ *  but not among the nearest that are listed, and what has a name that the words name.
+ *  @param total [number] of the documents that have the words */
+export const nearSays = total => `${total ? 'These do not have the words.' : 'No document has all of the words. These are about the same.'} Taking them in can bring more than are listed here.`;
+
 /** A model is asked for these, so they come later, or not at all: then it says why */
 async function near(place, query, total) {
   place.replaceChildren(h('p.looking', 'Looking for what is close in meaning…'));
@@ -68,7 +73,7 @@ async function near(place, query, total) {
     const { hits, trouble } = await state.ask('/api/close', query, { signal });
     if (!place.isConnected) return;
     if (!hits.length) { trouble ? place.replaceChildren(h('p.quiet', silence(null, trouble))) : place.remove(); return; }
-    place.replaceChildren(h('header', h('h2', `Close in meaning (${count(hits.length)})`), h('p.quiet', total ? 'These do not have the words.' : 'No document has all of the words. These are about the same.'),
+    place.replaceChildren(h('header', h('h2', `Close in meaning (${count(hits.length)})`), h('p.quiet', nearSays(total)),
       h('button.btn', { type: 'button', onclick: () => state.go({ query: query.byMeaning(true) }) }, 'Take them in')), h('ol.hits', hits.map(hit)));
   } catch (error) {
     if (error.name !== 'AbortError' && place.isConnected) place.replaceChildren(h('p.quiet', silence(error)));
