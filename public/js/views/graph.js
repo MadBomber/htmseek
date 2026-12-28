@@ -1,6 +1,7 @@
 // The Graph: every article, proposition, entity and tag as a point, and what
 // connects them as lines. js/graph/ has the parts; here they are put together.
 import { get } from '../api.js';
+import { token, faded, THEME_CHANGE } from '../tokens.js';
 import { state, select, focus } from '../bus.js';
 import { h, mark, KINDS, typeName, count, plural, shorten, toast, loading } from '../ui.js';
 import { buildModel, countAtLeast, measureOf, LAYERS, LAYER_NAMES, LOOKS } from '../graph/model.js';
@@ -142,6 +143,12 @@ class Graph {
     this.renderer.tint(measure);
     this.controls.legend(this.settings.colour, measure);
     this.wake();
+  }
+
+  // The elements follow a new theme by themselves; the two canvases are painted again
+  recolour() {
+    this.renderer.recolour();
+    this.draw(false);
   }
 
   measure() {
@@ -482,8 +489,8 @@ class Graph {
     ink.beginPath();
     for (let k = 0; k < this.loop.length; k += 2) ink.lineTo(this.loop[k], this.loop[k + 1]);
     ink.closePath();
-    ink.fillStyle = 'rgba(51,140,237,.12)';
-    ink.strokeStyle = '#84b9f3';
+    ink.fillStyle = faded('document', 0.12);
+    ink.strokeStyle = token('link');
     ink.lineWidth = 1.5;
     ink.fill();
     ink.stroke();
@@ -527,6 +534,7 @@ class Graph {
     const { overlay, ctx } = this;
     const on = (type, handler, options) => overlay.addEventListener(type, handler, { signal: ctx.signal, ...options });
     ctx.on('selection', now => this.selected(now));
+    addEventListener(THEME_CHANGE, () => this.recolour(), { signal: ctx.signal });
     ctx.on('focus', () => this.refocused());
     on('pointerdown', event => this.down(event));
     on('pointermove', event => this.move(event));

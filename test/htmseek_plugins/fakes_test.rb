@@ -131,18 +131,7 @@ end
 class DarkThemeTest < Minitest::Test
   include Htmseek::Contracts::Theme
 
-  # What the style sheet calls differently. A step 2.7 that writes the sheet from the theme removes this test.
-  RENAMED = { "article" => "document" }.freeze
-
   def theme = Htmseek::Core::DARK
-
-  def test_it_has_the_values_the_application_uses
-    sheet = Htmseek::Plugins::APP_ROOT.join("public/css/tokens.css").read.scan(/--([a-z0-9-]+): (#\h{6})/).to_h { |name, value| [ RENAMED.fetch(name, name), value ] }
-    ramp  = Htmseek::Plugins::APP_ROOT.join("public/js/charts.js").read[/RAMP = \[(.*?)\]/, 1].scan(/#\h{6}/)
-
-    assert_equal sheet, theme.colours.slice(*sheet.keys)
-    assert_equal ramp, theme.colours.select { |name, _| name.start_with?("ramp") }.values
-  end
 end
 
 class LightThemeTest < Minitest::Test
