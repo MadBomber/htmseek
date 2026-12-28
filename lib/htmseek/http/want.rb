@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Htmseek
-  module Web
+  module Http
     # An answer. `address` is where it came from in the end,
     # after redirects. `way` has the codes of those
     Reply = Data.define(:address, :headers, :body, :way) do
@@ -19,18 +19,28 @@ module Htmseek
       # @return [String, nil]
       def charset = content_type[/charset\s*=\s*"?([^\s";]+)/i, 1]
 
+      # @return [Hash{String => String}, nil] for Entry#note or Document#note: what to give to
+      #   Client#get next time, so that the server need not send the same again
+      def note = Marks.of(self)
+
       # @return [String, nil] where a redirect leads
       def onward = headers["location"]
     end
 
-    # What is asked for: how large it may be, and of which types; nil is any. `cut` takes the
-    # first part of what is larger, instead of nothing.
-    # Reads an answer, or says in the core's words, or in the plugin's, what is wrong with it
-    Want = Data.define(:largest, :types, :cut) do
+    # What is asked for, and how an answer is read
+    #
+    # largest - bytes, unpacked
+    # types   - Array such as ["text/html"]; nil: any
+    # cut     - whether the first part is taken of what is larger, instead of nothing
+    # robots  - whether robots.txt is asked first, and obeyed
+    class Want < Value.define(:largest, types: nil, cut: false, robots: false)
+      # @return [String] as the request says it
+      def accept = types ? types.join(", ") : "*/*"
+
       # @param address [String]
       # @param response [Net::HTTPResponse] its body not read yet
       # @return [Reply] without a body when it is a redirect
-      # @raise [Htmseek::Gone, Htmseek::Unavailable, NoDocument, Refused, Trouble]
+      # @raise [Htmseek::Gone, Htmseek::Unavailable, Htmseek::Skip, Refused, Trouble]
       def take(address, response)
         code    = response.code
         headers = Letters.headers(response)
@@ -43,12 +53,13 @@ module Htmseek
 
       # @param code [String] such as "404"
       def check_code(address, code)
+        shown = Address.shown(address)
         case code
         when "200" then nil
-        when "404", "410" then raise Gone, "#{address} is not there"
-        when "429" then raise Unavailable, "#{address} answered that it is asked too often"
+        when "404", "410" then raise Gone, "#{shown} is not there"
+        when "429" then raise Unavailable, "#{shown} answered that it is asked too often"
         when /\A5/ then raise Trouble, "the server answered #{code}"
-        else raise Refused.new("#{address} answered #{code}", status: code)
+        else raise Refused.new("#{shown} answered #{code}", status: code)
         end
       end
 
@@ -57,7 +68,7 @@ module Htmseek
         type = given[/\A[^;\s]+/].to_s.downcase
         return if types.nil? || types.include?(type)
 
-        raise NoDocument, "#{address} is of the type #{type.empty? ? "unknown" : type}, not a page"
+        raise Skip, "#{Address.shown(address)} is of the type #{type.empty? ? "unknown" : type}"
       end
 
       # @return [String] bytes
@@ -66,7 +77,7 @@ module Htmseek
         response.read_body do |part|
           whole << part
           next if whole.bytesize <= largest
-          raise Refused, "#{address} is too large" unless cut
+          raise Refused, "#{Address.shown(address)} is too large" unless cut
 
           return whole.byteslice(0, largest)
         end

@@ -1,9 +1,36 @@
 # frozen_string_literal: true
 
 module Htmseek
-  module Web
-    # What a site's robots.txt says to this plugin (RFC 9309)
+  module Http
+    # What a server's robots.txt says to whoever asks (RFC 9309)
     class Robots
+      # It asks for the first 500 kibibytes at least
+      FILE    = Want.new(largest: 512_000, cut: true)
+      LONGEST = 60 # seconds; a server that wants a longer wait is not read
+
+      # @param client [Client]
+      # @param root [String] such as "https://example.org"
+      # @param name [String] what the rules may call the client
+      # @return [Robots] one that is not there, or that nobody may see, allows everything
+      # @raise [Htmseek::Unavailable] when nothing can be known of it now, or when it wants too long a wait
+      def self.ask(client, root, name:)
+        new(text(client, root), agent: name).tap do |robots|
+          raise Unavailable, "#{Address.server(root)} asks for more than #{LONGEST} seconds between requests. That is too slow to read it" if robots.delay > LONGEST
+        end
+      end
+
+      def self.text(client, root)
+        text = client.get("#{root}/robots.txt", FILE).body
+        text.bytesize == FILE.largest ? Letters.up_to_last(text, /\n/) : text # half a rule would say something else
+      rescue Gone
+        ""
+      rescue Refused, Trouble => e
+        raise Unavailable, e.message unless e.is_a?(Refused) && e.status&.start_with?("4")
+
+        ""
+      end
+      private_class_method :text
+
       # Allows or forbids the addresses whose path and query fit the pattern. The longer rule counts
       Rule = Data.define(:allow, :length, :pattern) do
         # @param text [String] a path. "*" is anything, "$" at the end is the end
@@ -44,7 +71,7 @@ module Htmseek
 
       # @param address [String]
       def allowed?(address)
-        path = address[%r{\Ahttps://[^/]+(.*)}, 1].to_s
+        path = Address.rest(address)
         hits = rules.select { it.pattern.match?(path) }
         hits.max_by { [ it.length, it.allow ? 1 : 0 ] }&.allow != false
       end
@@ -56,7 +83,7 @@ module Htmseek
 
       def rules = @rules ||= own.flat_map(&:rules)
 
-      # The groups for this plugin, or else those for everybody
+      # The groups for this client, or else those for everybody
       def own = [ @agent, "*" ].lazy.map { |name| @groups.select { it.for?(name) } }.find(&:any?) || []
 
       # @param line [String]

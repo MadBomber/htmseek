@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-require_relative "web_case"
+require_relative "http_case"
 
-class WebRobotsTest < Minitest::Test
-  def robots(text) = Htmseek::Web::Robots.new(text, agent: "web-page-reader")
+class HttpRobotsTest < Minitest::Test
+  def robots(text) = Htmseek::Http::Robots.new(text, agent: "web-page-reader")
 
   def at(path) = "https://example.org#{path}"
 
@@ -45,7 +45,7 @@ class WebRobotsTest < Minitest::Test
 
   def test_one_path_has_one_spelling_in_rules_and_addresses
     rules = robots("User-agent: *\nDisallow: /é\nDisallow: /%c3%bc\nDisallow: /private\nDisallow: /x/./y\nDisallow: /.")
-    tidy  = ->(path) { Htmseek::Web::Address.tidy(at(path)) }
+    tidy  = ->(path) { Htmseek::Http::Address.tidy(at(path)) }
 
     [ "/%C3%A9", "/%c3%a9/a", "/ü", "/a/../private/x", "/%70rivate", "/x/y", "/.git" ].each { |path| refute rules.allowed?(tidy.call(path)), path }
     assert rules.allowed?(tidy.call("/a"))
