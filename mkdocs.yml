@@ -60,7 +60,9 @@ nav:
       - Search: using/search.md
       - Ask: using/ask.md
   - Managing:
+      - Collections: managing/collections.md
       - Sources: managing/sources.md
+      - Plugins: managing/plugins.md
       - Memory: managing/memory.md
       - Accounts: managing/accounts.md
   - Running it:

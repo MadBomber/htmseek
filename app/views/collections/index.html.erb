@@ -2,20 +2,19 @@
 <% content_for :here, "collections" %>
 <div>
   <header>
-    <div><h1>Collections</h1><p>Each has its own documents and its own memory. What is in one is never found in another.</p></div>
-    <% if authenticated? %><%= link_to "New collection", new_collection_path, class: "btn primary" %><% end %>
+    <div><h1>Collections</h1><p>A collection is the documents gathered on one subject. Each is sealed off from the others: it has its own documents and its own memory. It picks one domain, and takes any mix of sources.</p></div>
+    <% if @form %><%= link_to "New collection", new_collection_path, class: "btn primary narrow-only" %><% end %>
   </header>
   <% if @collections.empty? %>
     <div class="empty panel"><h2><%= authenticated? ? "No collections yet" : "Nothing is open to visitors" %></h2><% unless authenticated? %><%= link_to "Sign in", new_session_path, class: "btn primary" %><% end %></div>
   <% end %>
-  <% @collections.each do |collection| %>
-    <section class="collection panel" id="<%= dom_id(collection) %>">
-      <h2><%= link_to collection.name, collection_path(collection), data: { turbo: false } %></h2>
-      <dl class="facts">
-        <div><dt>Documents</dt><dd class="num"><%= number_with_delimiter(collection.documents_dataset.live.count) %></dd></div>
-        <div><dt>Read as</dt><dd class="<%= "bad" unless collection.reading_domain %>"><%= collection.reading_domain&.title || "General. The plugin of its domain, #{collection.domain}, is missing" %></dd></div>
-        <div><dt>Open to</dt><dd><%= collection.public? ? "everybody" : "who is signed in" %></dd></div>
-      </dl>
-    </section>
-  <% end %>
+  <div class="<%= "beside" if @form %>">
+    <% if @collections.any? %><%= render "table", collections: @collections, summaries: @summaries %><% end %>
+    <% if @form %>
+      <aside class="wide-only">
+        <h2>New collection</h2>
+        <%= render "form", collection: @form %>
+      </aside>
+    <% end %>
+  </div>
 </div>

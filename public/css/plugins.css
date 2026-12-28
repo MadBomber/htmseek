@@ -1,0 +1,8 @@
+/* The Plugins page: a card for each thing that is installed */
+.group { margin-bottom: var(--s6); } .page > div > .group > header { justify-content: flex-start; align-items: baseline; margin-bottom: var(--s3); }
+.plug { margin-bottom: var(--s4); } .plug > header.inline { justify-content: flex-start; align-items: baseline; }
+.plug .role { font-size: 11px; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line-strong); color: var(--ink-2); }
+.plug .use { font-size: 12px; }
+.plug dl { display: grid; grid-template-columns: minmax(120px, 220px) minmax(0, 1fr); gap: var(--s2) var(--s4); }
+.plug dt { color: var(--ink-3); font-size: 12px; } .plug dd { overflow-wrap: anywhere; }
+@media (max-width: 700px) { .plug dl { grid-template-columns: minmax(0, 1fr); gap: 2px; } .plug dd { margin-bottom: var(--s2); } }

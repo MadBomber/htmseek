@@ -2,6 +2,7 @@
 # that no other collection sees
 class Collection < HtmseekRecord
   include Placed
+  include Words
 
   LONGEST    = 80 # characters of a name
   TELL_EVERY = 5 # seconds at least between two revisions
@@ -73,7 +74,10 @@ class Collection < HtmseekRecord
     validates_presence :name
     validates_max_length LONGEST, :name
     validates_unique :name, where: ->(all, one, _) { all.where(Sequel.function(:lower, :name) => one.name.downcase) }
-    errors.add(:domain, "is not installed") unless reading_domain
+    # a form that sends nothing for it would store nothing; one that was never given is private
+    errors.add(:base, "Say who sees it") if values.key?(:public) && public.nil?
+    # one whose plugin has gone since can still be renamed
+    errors.add(:domain, "is not installed") if (new? || column_changed?(:domain)) && !reading_domain
   end
 
   private

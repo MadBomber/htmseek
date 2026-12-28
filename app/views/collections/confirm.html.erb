@@ -1,0 +1,12 @@
+<% content_for :title, "Open #{@collection.name} to visitors?" %>
+<% content_for :here, "collections" %>
+<div>
+  <header><div><h1>Open <%= @collection.name %> to visitors?</h1></div></header>
+  <section class="notice" role="alert">
+    <p>Visitors can then read its <%= pluralize(number_with_delimiter(documents), "document") %>, and the answers that were kept, without signing in. Nothing has been changed yet.</p>
+    <div class="row">
+      <%= button_to "Yes, open it", change_collection_path(@collection), method: :patch, class: "btn primary", params: { confirmed: 1, collection: { name: @form.name, public: true } } %>
+      <%= link_to "Cancel", edit_collection_path(@collection), class: "btn" %>
+    </div>
+  </section>
+</div>

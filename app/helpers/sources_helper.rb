@@ -3,6 +3,15 @@ module SourcesHelper
   STATES = { "done" => "in HTMseek", "waiting" => "waiting", "failed" => "failed" }.freeze
   LEFTOVERS = { changed: "%<count>d of them changed", gone: "%<count>d gone", left_over: "%<count>d left for the next time", failed: "%<count>d could not be read (%<error>s)" }.freeze
 
+  # The heading over the bands of a source, which are the newest only when it has very many
+  #
+  # @param shown [Integer]
+  # @param total [Integer]
+  def documents_shown(shown, total)
+    all = pluralize(number_with_delimiter(total), "document")
+    shown < total ? "The newest #{number_with_delimiter(shown)} of #{all}" : "#{all}, the newest first"
+  end
+
   # A document as a band, the way the Overview draws one
   #
   # @param state [String] one of STATES
