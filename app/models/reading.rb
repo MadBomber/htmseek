@@ -8,15 +8,19 @@ class Reading < HtmseekRecord
     def going_on = where(state: %w[queued running])
   end
 
-  LOST = 1.hour # after which the job of a reading does not come any more
-
   class << self
+    # @return [ActiveSupport::Duration] after which the job of a reading does not come any more
+    def lost_after = Htmseek::Settings.get("core", "reading_lost_minutes").minutes
+
     # After a restart: nobody reads these any more
     def release_interrupted = running.all.each { it.fail_with("Interrupted by a restart") }
 
     # Those whose job never came: it could not be stored, or somebody deleted it.
     # Until they are over, their source is not read.
-    def release_lost(now = Time.current) = queued.where { created_at < now - LOST }.all.each { it.fail_with("The job that should read it never came") }
+    def release_lost(now = Time.current)
+      since = now - lost_after # outside the block, where a bare name is a column
+      queued.where { created_at < since }.all.each { it.fail_with("The job that should read it never came") }
+    end
   end
 
   def open? = queued? || running?

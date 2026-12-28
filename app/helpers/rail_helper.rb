@@ -31,7 +31,7 @@ module RailHelper
     return { collections: collections_path, session: new_session_path } unless authenticated?
 
     { collections: collections_path, **(open_collection ? { sources: collection_sources_path(open_collection) } : {}),
-      settings: settings_path, plugins: plugins_path, jobs: jobs_path }
+      **(Current.user&.admin? ? { settings: settings_path } : {}), plugins: plugins_path, jobs: jobs_path }
   end
 
   # @param place [Symbol] of PLACES

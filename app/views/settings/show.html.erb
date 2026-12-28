@@ -1,0 +1,40 @@
+<% content_for :title, "Settings" %>
+<% content_for :here, "settings" %>
+<% content_for :head do %><link rel="stylesheet" href="/css/settings.css"><% end %>
+<header><div><h1>Settings</h1><p>What can be changed while the application runs, for the whole installation. Each plugin brings a section of its own, with its defaults; a value changed here is never overwritten by an update.</p></div></header>
+
+<div class="settings">
+  <nav class="seclist" aria-label="Sections">
+    <% @sections.group_by(&:group).each do |group, sections| %>
+      <h3><%= group %></h3>
+      <% sections.each do |section| %>
+        <%= link_to settings_section_path(section.name), "aria-current": ("page" if section == @section) do %><span><%= section.name %></span><span class="quiet num"><%= section.keys.size %></span><% end %>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <section class="panel">
+    <header class="titled"><h2><%= @section.title %></h2><span class="mono quiet"><%= section_origin(@section.name) %></span></header>
+    <% if @section.group == "Sources" %>
+      <p class="quiet">These are the defaults for every source of this kind; one attached source can differ, on its collection's Sources page.</p>
+    <% end %>
+    <% if @rows.any? { it.problem } %>
+      <p class="errors" role="alert">Look at what is marked below. Nothing that was typed wrong has been saved.</p>
+    <% end %>
+
+    <%= form_with url: settings_section_path(@section.name), method: :patch do %>
+      <% @rows.each do |row| %>
+        <%= render "row", row: row %>
+      <% end %>
+      <div class="foot">
+        <%= submit_tag "Save #{@section.name}", class: "btn primary" %>
+        <% if (last = @rows.filter_map(&:saved).max_by(&:at)) %><span class="quiet">Last changed <%= ago(last.at) %> by <%= last.by %>.</span><% end %>
+        <span class="quiet">No secrets belong here: keys and passwords stay in the environment.</span>
+      </div>
+    <% end %>
+
+    <% @rows.select(&:saved).each do |row| %>
+      <%= form_with url: setting_path(@section.name, row.key), method: :delete, id: "reset-#{row.key}" do %><% end %>
+    <% end %>
+  </section>
+</div>
