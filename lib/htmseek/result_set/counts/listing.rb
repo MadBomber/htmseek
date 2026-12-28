@@ -8,6 +8,15 @@ module Htmseek
       class Listing
         MOST = 100 # of one facet, when somebody asks for all
 
+        # The order of listed values, wherever they are shown
+        #
+        # @param values [Array<Value>]
+        # @return [Array<Value>] the most frequent first, those of one number by their text as a reader has it
+        def self.ranked(values) = values.sort_by { [ -it.count, *it.text.then { |text| [ folded(text), text ] }, it.filter ] }
+
+        # @return [String] without case and accents
+        def self.folded(text) = text.unicode_normalize(:nfd).gsub(/\p{Mn}/, "").downcase
+
         attr_reader :limit
 
         # @param query [Query]
@@ -28,15 +37,12 @@ module Htmseek
         # @param spare [Array<Value>] the chosen ones, for those that are not among the values
         # @return [Hash] values: and more: of a Group
         def pick(values, spare = [])
-          values = ranked(values.select { it.text.downcase.include?(@like) })
+          values = Listing.ranked(values.select { it.text.downcase.include?(@like) })
           rest   = values.drop(limit)
           there  = values.map(&:filter)
           shown  = [ *values.first(limit), *rest.select(&:on), *(spare.reject { there.include?(it.filter) } if @like.empty?) ]
           { values: shown, more: rest.any? }
         end
-
-        # @return [Array<Value>] the most frequent first, those of one number by their text
-        def ranked(values) = values.sort_by { [ -it.count, it.text ] }
 
         # @param filter [Query::Filter]
         # @param text [String] for people

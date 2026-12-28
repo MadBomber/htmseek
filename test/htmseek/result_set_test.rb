@@ -120,6 +120,28 @@ class ResultSetTest < ActiveSupport::TestCase
     assert_equal [ "beds", "beds:north" ], north.last.about.values_at(:vocabulary, :under)
   end
 
+  test "only the terms that are shown are looked up for what is below them" do
+    leaves = (1..20).map { "beds:north:leaf-#{it}" }
+    @shelf.within { HTM::Models::NodeTag.link_names(node_id: named(:ferns).node_id, names: leaves) }
+    groups = nil
+    seen = statements { groups = result("f=term..beds%3Anorth").counts.terms }
+    looked = seen.grep(/starts_with/).sum { it[/ARRAY\[(.*?)\]/m, 1].to_s.scan("'beds").size }
+
+    assert_operator looked, :>, 0
+    assert_operator looked, :<=, groups.sum { it.values.size }
+    assert_equal [ true ], groups.first.values.map(&:below)
+  end
+
+  test "equal numbers go by the text without case and accents, then by the text and the filter" do
+    values = [ %w[Zed z], %w[berry b], %w[Émile e], %w[Cherry c], %w[apple a2], %w[apple a1] ].map do |text, filter|
+      Htmseek::ResultSet::Counts::Value.new(text:, count: 1, filter:)
+    end
+
+    assert_equal %w[a1 a2 b c e z], Htmseek::ResultSet::Counts::Listing.ranked(values).map(&:filter)
+    group = Htmseek::ResultSet::Counts::Group.new(of: "facet.x", label: "X", values:)
+    assert_equal %w[a1 a2 b c e z], Htmseek::Charts::Bars.new(nil).chart(group)[:values].pluck(:filter)
+  end
+
   test "a vocabulary without a prefix leaves out tags that are none of its terms" do
     @shelf.within { HTM::Models::NodeTag.link_names(node_id: named(:beets).node_id, names: %w[storage:sand]) }
     plain = [ Htmseek::Vocabulary.new(name: "beds", title: "Beds") ]
@@ -211,7 +233,7 @@ class ResultSetTest < ActiveSupport::TestCase
     assert_includes offered.("f=facet.keywords.shade"), "facet.keywords.damp"
   end
 
-  test "equal numbers stand in one order, by their text, also where the list is cut" do
+  test "equal numbers stand in one order, by their text as a reader has it, also where the list is cut" do
     Htmseek::Settings.set("core", "column_values", 3, by: "me@example.org")
     collection = make_collection("Ties", domain: "garden")
     source = attach_shelf(collection:, where: "ties")
@@ -221,8 +243,8 @@ class ResultSetTest < ActiveSupport::TestCase
     counts = result("", collection).counts
     keywords = ->(group) { group.values.map(&:text) }
 
-    assert_equal %w[Cherry Elder apple berry date], keywords.(counts.all_of("facet.keywords"))
-    assert_equal %w[Cherry Elder apple], keywords.(counts.facets.find { it.of == "facet.keywords" })
+    assert_equal %w[apple berry Cherry date Elder], keywords.(counts.all_of("facet.keywords"))
+    assert_equal %w[apple berry Cherry], keywords.(counts.facets.find { it.of == "facet.keywords" })
   end
 
   test "the page of results, with what the words found" do
