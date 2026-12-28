@@ -3,6 +3,7 @@
 import { caption } from './model.js';
 import { hull } from './geometry.js';
 import { shorten } from '../ui.js';
+import { token, faded } from '../tokens.js';
 
 const FONT = 'Archivo, system-ui, sans-serif';
 const RANK = { robot: 1e6, entity: 3, tag: 1, article: 1.6, proposition: 0.05 };
@@ -78,7 +79,7 @@ export class Labels {
 
   ring(scene, i) {
     const { ink } = this, [px, py] = this.place(scene, i);
-    ink.strokeStyle = '#e9eef6';
+    ink.strokeStyle = token('ink');
     ink.lineWidth = i === scene.hovered ? 1.25 : 2;
     ink.beginPath();
     ink.arc(px, py, Math.max(this.model.radius[i] * scene.magnify, 2) * (scene.goals[i] > 1 ? 1.18 : 1) + 4, 0, 7);
@@ -93,8 +94,8 @@ export class Labels {
       if (!corners?.length) return;
       const chosen = c === topic, back = !chosen && (quiet || topic >= 0 || lit);
       this.cell(corners, 10);
-      ink.fillStyle = `rgba(163,177,198,${back ? 0.012 : 0.04})`;
-      ink.strokeStyle = `rgba(163,177,198,${chosen ? 0.95 : c === hoveredTopic ? 0.75 : back ? 0.13 : 0.34})`;
+      ink.fillStyle = faded('ink-2', back ? 0.012 : 0.04);
+      ink.strokeStyle = faded('ink-2', chosen ? 0.95 : c === hoveredTopic ? 0.75 : back ? 0.13 : 0.34);
       ink.lineWidth = chosen ? 2 : 1;
       ink.fill();
       ink.stroke();
@@ -105,7 +106,7 @@ export class Labels {
     ink.font = this.topicFont;
     ink.textAlign = 'center';
     ink.lineWidth = 4;
-    ink.strokeStyle = 'rgba(7,11,19,.9)';
+    ink.strokeStyle = faded('field', 0.9);
     for (const { c, back, px: middle, places } of names) {
       if (back && quiet) continue;
       const half = ink.measureText(this.texts[c]).width / 2;
@@ -115,7 +116,7 @@ export class Labels {
       this.topics[c] = [px - half, y, px + half];
       boxes.push(this.topics[c]);
       ink.strokeText(this.texts[c], px, y);
-      ink.fillStyle = back && c !== hoveredTopic ? '#7e8da5' : '#ffffff';
+      ink.fillStyle = token(back && c !== hoveredTopic ? 'ink-3' : 'ink');
       ink.fillText(this.texts[c], px, y);
     }
     ink.textAlign = 'left';
@@ -150,7 +151,7 @@ export class Labels {
     const topics = boxes.length, named = new Set();
     ink.font = `12px ${FONT}`;
     ink.lineWidth = 3.5;
-    ink.strokeStyle = 'rgba(7,11,19,.88)';
+    ink.strokeStyle = faded('field', 0.88);
     const must = path || (picked >= 0 ? [picked] : []);
     const name = i => {
       if (named.has(i) || goals[i] < 0.5) return;
@@ -173,7 +174,7 @@ export class Labels {
       boxes.push([left, y, left + wide]);
       named.add(i);
       ink.strokeText(text, left, y);
-      ink.fillStyle = always || goals[i] >= 1 ? '#e9eef6' : '#a3b1c6';
+      ink.fillStyle = token(always || goals[i] >= 1 ? 'ink' : 'ink-2');
       ink.fillText(text, left, y);
     };
     must.forEach(name);

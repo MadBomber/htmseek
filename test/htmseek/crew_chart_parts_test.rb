@@ -100,6 +100,6 @@ class CrewChartPartsTest < Minitest::Test
   def test_the_tooltip_and_the_colors
     assert_equal %w[Name Articles], Crew::Vega.bar_tooltip([ { name: "a" } ]).map { it[:title] }
     assert_equal %w[Name Type Articles], Crew::Vega.bar_tooltip([ { name: "a", type: "b" } ]).map { it[:title] }
-    assert_equal %w[#338ced #e76624], Crew::Vega.line_colors(%w[a b]).dig(:scale, :range)
+    assert_equal %w[token:c1 token:c2], Crew::Vega.line_colors(%w[a b]).dig(:scale, :range)
   end
 end

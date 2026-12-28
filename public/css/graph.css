@@ -58,7 +58,7 @@
 @media (max-width: 700px) { .view-graph .wait { padding-left: 0; } }
 
 /* ── tooltip ── */
-.view-graph .tip { position: absolute; z-index: 3; pointer-events: none; max-width: min(340px, 80vw); padding: 7px 10px; background: var(--raised); border: 1px solid var(--line-strong); border-radius: var(--radius); font-size: 13px; line-height: 1.4; box-shadow: 0 8px 24px #0008; }
+.view-graph .tip { position: absolute; z-index: 3; pointer-events: none; max-width: min(340px, 80vw); padding: 7px 10px; background: var(--raised); border: 1px solid var(--line-strong); border-radius: var(--radius); font-size: 13px; line-height: 1.4; box-shadow: var(--shadow); }
 .view-graph .tip .quiet { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 12px; }
 
 /* ── a chain from one point to another ── */
@@ -80,7 +80,7 @@
                         background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .view-graph .track { position: relative; flex: 1; min-width: 0; height: 52px; }
 .view-graph .track svg { position: absolute; left: 0; top: 4px; width: 100%; height: 30px; }
-.view-graph .track rect { fill: #2b3a54; transition: fill .3s; } .view-graph .track rect.out { fill: var(--article); }
+.view-graph .track rect { fill: var(--line-strong); transition: fill .3s; } .view-graph .track rect.out { fill: var(--document); }
 .view-graph .track input { position: absolute; left: 0; top: 0; width: 100%; height: 36px; margin: 0; appearance: none; background: none; cursor: ew-resize; }
 .view-graph .track input::-webkit-slider-runnable-track { height: 36px; background: none; }
 .view-graph .track input::-webkit-slider-thumb { appearance: none; width: 3px; height: 36px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 3px var(--panel); }

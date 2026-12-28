@@ -1,6 +1,7 @@
 // What there is to draw: the server's columns as typed arrays, and who is
 // connected to whom. A point is known by its position in the columns.
 import { KINDS, capital } from '../ui.js';
+import { token } from '../tokens.js';
 
 // shape: 0 circle, 1 square, 2 diamond, 3 ring. size, grow: radius of a point
 // and how much its lines add. charge: how hard it pushes others away.
@@ -15,13 +16,15 @@ export const LOOKS = {
 // pull: strength of the spring; rest: its length; verb, back: how a line
 // reads from its first end and from its second
 export const LAYERS = {
-  derived: { title: 'Derived from', verb: 'comes from', back: 'is the source of', color: '#8a97ab', alpha: 0.34, pull: 0.7, rest: 24 },
-  mentions: { title: 'Mentions', verb: 'mentions', back: 'is mentioned in', color: '#e76624', alpha: 0.17, pull: 0.35, rest: 45 },
-  tagged: { title: 'Tagged', verb: 'is tagged', back: 'is the tag of', color: '#00a888', alpha: 0.08, pull: 0.2, rest: 60 },
-  shared: { title: 'Same entities', verb: 'names the same entities as', color: '#9887ef', alpha: 0.12, pull: 0.03, rest: 90 },
-  similar: { title: 'Similar text', verb: 'reads like', color: '#338ced', alpha: 0.04, pull: 0.03, rest: 60 },
-  robot: { title: 'Remembered by', verb: 'remembers', back: 'is remembered by', color: '#e9eef6', alpha: 0.02, pull: 0.001, rest: 200 }
+  derived: { title: 'Derived from', verb: 'comes from', back: 'is the source of', token: 'proposition', alpha: 0.34, pull: 0.7, rest: 24 },
+  mentions: { title: 'Mentions', verb: 'mentions', back: 'is mentioned in', token: 'entity', alpha: 0.17, pull: 0.35, rest: 45 },
+  tagged: { title: 'Tagged', verb: 'is tagged', back: 'is the tag of', token: 'tag', alpha: 0.08, pull: 0.2, rest: 60 },
+  shared: { title: 'Same entities', verb: 'names the same entities as', token: 'c7', alpha: 0.12, pull: 0.03, rest: 90 },
+  similar: { title: 'Similar text', verb: 'reads like', token: 'document', alpha: 0.04, pull: 0.03, rest: 60 },
+  robot: { title: 'Remembered by', verb: 'remembers', back: 'is remembered by', token: 'robot', alpha: 0.02, pull: 0.001, rest: 200 }
 };
+// for the elements, which follow the theme by themselves; a canvas asks token()
+for (const layer of Object.values(LAYERS)) layer.color = `var(--${layer.token})`;
 export const LAYER_NAMES = Object.keys(LAYERS);
 
 /** @param data what GET /api/graph sent */
@@ -119,15 +122,18 @@ export function reading(model, from, to, layer) {
 }
 
 export const caption = (model, i) => model.kindOf[i] === 'tag' ? model.labels[i].split(':').pop().replaceAll('-', ' ') : model.labels[i];
-export const colorOf = kind => KINDS[kind].color;
+/** The colour of a kind in the theme of the page: "#rrggbb". */
+export const colorOf = (kind, read = token) => read(KINDS[kind].token);
 export const rgb = hex => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255);
 
-// ── Colouring the articles by a number: one hue, from dim to bright ──
-export const RAMP = ['#22456f', '#2f6fb5', '#4a9cf0', '#9ccaf9', '#eef6ff'];
+// ── Colouring the articles by a number: one hue, from faint to strong ──
+// The theme's ramp goes from little to much; its two ends nearest the field are left out
+const STOPS = [3, 4, 5, 6, 7].map(at => `ramp-${at}`);
+export const RAMP = STOPS.map(name => `var(--${name})`);
 /** @param t 0 to 1 */
-export function ramp(t) {
-  const place = Math.min(Math.max(t, 0), 1) * (RAMP.length - 1), low = Math.min(Math.floor(place), RAMP.length - 2);
-  const from = rgb(RAMP[low]), to = rgb(RAMP[low + 1]);
+export function ramp(t, read = token) {
+  const place = Math.min(Math.max(t, 0), 1) * (STOPS.length - 1), low = Math.min(Math.floor(place), STOPS.length - 2);
+  const from = rgb(read(STOPS[low])), to = rgb(read(STOPS[low + 1]));
   return from.map((part, k) => part + (to[k] - part) * (place - low));
 }
 /** What articles are coloured by: value of a point, and the ends of the ramp. Null for "kind". */
