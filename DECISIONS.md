@@ -23,7 +23,7 @@ Each says what, why, and what else was possible. The first part is about this ap
 ## The core and the plugins
 
 - **The core knows nothing of PubMed or medicine.** Sources, enrichers, domains, facets, themes and views come from `plugins/`. A test (`core_words_test.rb`) looks for such words in the core's code.
-- **The core's tests also run with made-up plugins only** (`bin/rails htmseek:test:core`), and the pages without any. It is a task beside the quality gate and not a part of it, as two runs cannot share a test database. The fixture stays the 43 real articles; without the biomedical plugin its collection gets the tests' domain "ward".
+- **The core's tests also run with made-up plugins only** (`bin/rails htmseek:test:core`), and the pages without any. The quality gate and the CI run it after the whole suite, not beside it, as two runs cannot share a test database. The fixture stays the 43 real articles; without the biomedical plugin its collection gets the tests' domain "ward".
 - **What the endpoints answer is recorded with all plugins**, so those tests are in `test/plugins/recorded`.
 - **A plugin's source and enrichers never see the database.** The contract tests (`lib/htmseek/contracts.rb`) refuse them HTM's and the application's, in other threads too.
 - **A query without HTM's models names its namespace, or is listed with the reason** in `test/htmseek/raw_queries`.
