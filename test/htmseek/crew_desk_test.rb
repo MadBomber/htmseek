@@ -252,7 +252,9 @@ class KeptTest < Minitest::Test
     assert_equal "Does it help?\n\nYes, it helps.\nIt is old.", durable.told[:text]
     assert_equal [ :inferred, 0.4, [ 11, 12, 21 ] ], [ durable.told[:status], durable.told[:confidence], durable.told[:metadata]["memory_ids"] ]
     assert_includes durable.told[:metadata]["reasoning"], "These 2 of its 5 statements were checked"
-    assert durable.told[:metadata].dig("enrichment", "tags")
+    stamp = durable.told[:metadata].dig("enrichment", "tags")
+    assert_equal HTM::Domain.active.names, stamp["domain"]
+    assert Time.iso8601(stamp["at"])
   end
 
   def test_a_kept_answer_gets_an_embedding_and_no_tags
