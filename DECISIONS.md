@@ -125,6 +125,28 @@ Each says what, why, and what else was possible. The first part is about this ap
   | After it | 57 | 56 | 57 |
 
   The wrong one says that it "remains unknown" whether weight programs work as well with Down syndrome; the study it cites found that they may. The step is not the cause. When the model's replies are recorded and played back, both versions send it the same requests to the letter and show the same answers, and the version before accepts the same wrong sentence, three times out of three. The robots do not write the same twice, which is also why the counts differ. The weak place is old: HTM took "it is unknown" from the first lines of an abstract, and the skeptic does not hold it against the last ones.
+- **Measured again after the crew was confined to the search (step 4.5).** The same 15 questions of the whole collection, twice; the building agent read every statement that was shown as supported, in both runs, against the whole abstracts:
+
+  | | Shown as supported | Really supported |
+  |---|---|---|
+  | First run | 63 | 62 |
+  | Second run | 65 | 64 |
+
+  The two wrong ones: that too much of the precursor protein is itself "a major upstream pathway" to Alzheimer's (the abstract says that of the amyloid made from it), and that vitamin E "produced deterioration" (both groups got worse, with no difference). An answer took 92 and 90 seconds on average, while tests ran beside it. Two questions were also asked of the 40 articles that match "leukemia": all that was found, cited and counted was among the 40. Asked there about exercise, the crew says that the memory does not answer it.
+- **Measured on narrowed searches (step 4.5).** Five questions, twice, read in the same way. The numbers are statements that were shown as supported, and how many of them really were:
+
+  | Narrowed by | Articles | First run | Right | Second run | Right |
+  |---|---|---|---|---|---|
+  | words: exercise | 38 | 4 | 4 | 11 | 11 |
+  | a term: Prenatal Diagnosis | 29 | 6 | 6 | 4 | 4 |
+  | a name: Alzheimer's disease | 27 | 5 | 4 | 5 | 5 |
+  | years: 2010 to 2019 | 118 | 6 | 6 | 6 | 5 |
+  | an author: Lauren T Ptomey | 9 | 7 | 7 | 4 | 4 |
+  | Together | | 28 | 27 | 30 | 29 |
+
+  That is 56 of 58 (97 %), against 126 of 128 (98 %) for the whole collection: too few to tell the two apart. All evidence, all cited articles and all that the two charts counted were inside the search, every time. No author has 20 articles here; this one has the most.
+
+  The two wrong ones: that "two treatments have been tested", where the same answer names a third, and that a pilot study "was designed to test" prevention, when it tested whether such a trial can be done. Not counted as wrong, but weak: some statements give the better half of a result. One says that leucovorin helped by the per-protocol analysis, and not that the analysis of all patients showed nothing. One answer began with "The memory does not answer this" and then answered in part.
 - **The skeptic is now sometimes too strict**: it can remove a true opening, so that an answer starts with a bullet, and some sentences it corrects read stiffly.
 - **"The memory does not answer this" is a normal answer**, followed by what comes nearest.
 - **The question's tags are matched by name in Ruby**, because HTM asks a model for them at 5 to 7 seconds a search. Better: an option in HTM's `recall`.
@@ -177,6 +199,21 @@ What had been left for Phase 5:
 - **On the Plugins page each thing is told once.** Facets, views, vocabularies, settings and tables of a plugin are on the card of its first source, else its first extension, else its first domain. Those of the core are under "Also installed", as they belong to no domain.
 - **A source's card says the plugin's own choices for changed and deleted documents**, "unless set otherwise": what the installation chose is on the Settings page, which the card links.
 - **The Sources page reads each settings section once**, not once for each source.
+
+## Step 4.5: Ask
+
+- **One place decides what the crew may see** (`Crew::Reach`). Every tool reads through it, and it adds a condition to HTM's own SQL: only memories of these documents. That holds for the parts of a document and its propositions, which do not name the document themselves. Alternative: filter what HTM found, which would lose results when few documents match.
+- **An empty search is the whole collection, however large.** Of a search that narrows, the crew reads at most 1,000 documents, as every view does. The page says which ones, such as "the 1,000 newest of the 1,200", and "at least" where the search stopped counting.
+- **Of two documents with the same text the crew cites the first**, as the search finds only that one.
+- **A kept answer is shown only if all it rests on is among the documents asked about.** Of a narrowed search 50 kept answers are looked at instead of 6, as most may rest on something else. A question that asks more about an answer is given that answer under the same rule, and otherwise only the question before, as the visitor wrote it.
+- **An answer that rests on a chart holds for the same search only.** A chart counts all documents that were asked about, so its numbers are wrong for fewer and for more of them. The same goes for a kept answer whose question the planner put in other words. A kept answer now says what it was asked of; one from before counts as asked of the whole collection, and appears only there.
+- **Names that occur together are counted in the documents asked about**, no longer by HTM, which knows only the whole collection.
+- **The answer that is read is in the address** (`r=`), beside the search it was asked with. Opening an earlier answer brings its search back. Another search starts with an empty form, and a crew at work goes on.
+- **The old addresses lead to the tab.** `#/ask?q=` still asks at once, of the whole collection.
+- **A question counts for a visitor twice:** as a question, and as something that asks a model, with the searches by meaning.
+- **Whose question it is stands in a cookie of its own**, encrypted, and sent only when a question was accepted. In the session it could get lost: every request that looks into the session sends it back, and one that ended just after a question took away whose it was. Visitors lose sight of the questions they asked before this change.
+- **"What treats …?" is offered for the names that the most documents have**, up to three for each form of question, the forms in turn. The domain's own examples are offered only for the whole collection.
+
 
 ## Step 4.1: the query, the result set and the search page
 
@@ -244,6 +281,20 @@ The first empty query after a change stays at about 1 second. It is one question
 - **The web server and the jobs note their time zones in `storage`** and warn in the log when they differ.
 - **The numbers of documents under Collections and Sources lead to the search.** That of a source includes documents that still wait or failed, and both of two with the same text, so the search may find fewer.
 
+## Step 4.4: the Graph tab
+
+- **`GET api/drawing`** (`Htmseek::Drawing`): the documents of the result and what they share, or `too_many` with suggestions. It is read from the result's documents, their memories and no more. No migration.
+- **What is shared** is what two or more of the drawn documents have, and not all of them unless there are fewer than four, at most 28, the most shared first: names, terms, and every facet that is offered beside the results or is a list (so authors, though their facet is not yet `narrow`). What the search is already narrowed by is left out. `left_out` says how many are not drawn.
+- **The number of a shared thing is what choosing it gives.** So a term joins also what is filed below it (rolled up before the chosen term is left out), and names and terms are those of the memories that match the query by themselves, as a search needs one memory with all of it. Those memories are asked of HTM in one question; above 1,000 of them the documents are asked in halves. Of one document with more than 1,000 matching memories the newest 1,000 are read. A model that does not answer this question either leaves the words to do, as for the results.
+- **A facet that finds its documents itself** (`ids:`) is counted by what it finds. Values that find the same documents and are never on one document together are one node, under the most common spelling. A finder is asked at most 100 times for one drawing (per facet): first about values stored on two or more of the drawn documents, then about those on a document that such a value finds but does not have (other spellings), then the rest. A value beyond that is not drawn, and a spelling beyond it is not merged; no number is wrong for it. A value that finds more than 1,000 documents is not offered, as choosing it gives a list that is cut. The finder is called within the request, so `ids:` must answer from what it keeps; the fixed number of database queries holds only then.
+- **Facet values are read from the memories' metadata**, which is what HTM counts and narrows by.
+- **Above the limit** the suggestions are values that leave the limit or fewer, also from among the 200 names HTM is asked for and not only those listed. When there is none, those that narrow well are offered and the tab says that each still leaves more. So the limit is not promised after one click. Other values of a chosen facet with a single value are not suggested: they would widen the search.
+- **Of two documents with the same text** only the one that is found is drawn.
+- **Links between documents** (a source's `links`) are not read. They would be a `links:` list of pairs of document ids in `Drawing#picture`, and a fourth layer in `public/js/graph/model.js`.
+- **`#/graph` leads to `#/search/graph`**, one that names an article to that article, so that older links work. The rail has no Graph entry any more. `topic=`, `tag=` and `entity=` of old links are dropped.
+- **Gone** with the old page: lighting, time slider, lasso, chains between two points, colouring by year or evidence, topics. `/export/graph.html` stays, linked below the picture; it draws the whole collection until the export takes a query. A visitor's requests for it count as the views' steps do, and it has an ETag of the collection's revision and name.
+- **The layout** runs in a worker of each picture's own. It is stopped while an answer is on its way, when the tab or the page is not looked at, and ended with its picture.
+
 ## Step 4.2: the start page, the results, the drawer and the forgotten
 
 - **The start page takes the place of the overview**, at the bare address of a collection. An old address `#/overview` leads there too. The karyogram was drawn in the overview only: it stays in the biomedical plugin, and the slot `overview` stays, but nothing draws them now.
@@ -276,3 +327,7 @@ The names that the plugins get in step 6.2, declared before anything acts on the
 - **The page's manifest leaves `open` out**, so that what the scripts get is as it was.
 - **`allow_intranet` is marked `wired: false`**, so the Settings page says "not in use yet". That page is for administrators only, and no source can have a value of its own.
 - **The queue `readings` has two threads** which do nothing until the readings are put there. An installation with a `config/queue.yml` of its own needs that worker from then on.
+
+## What failed is kept
+
+- **What failed in a test run is added to `tmp/test_failures.log`** with the seed, the commit, the database, and the files written during the run. `test_output.txt` is that of the last run only. Nothing removes old entries.

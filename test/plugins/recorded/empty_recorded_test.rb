@@ -13,7 +13,7 @@ class EmptyRecordedTest < RecordedTest
   end
 
   test "an empty memory answers every view" do
-    %w[names status overview graph observatory/meaning search/choices ask/current ask/pages authors?q=lee
+    %w[names status overview drawing observatory/meaning search/choices ask/current ask/pages authors?q=lee
        knowledge/meta knowledge/graph knowledge/relations knowledge/leads knowledge/matrix articles/1 topics/0].each { |path| recorded_empty(path) }
     moved = reading_pubmed { moved_charts("") }
     get "/api/observatory/charts"

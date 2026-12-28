@@ -16,7 +16,6 @@ export function numbering(sources) {
   const key = id => sources.get(id)?.article_id ?? id;
   return {
     of: id => numbers.get(key(id)) ?? numbers.set(key(id), numbers.size + 1).get(key(id)),
-    known: id => numbers.has(key(id)),
     use(given) { numbers = new Map(Object.entries(given || {}).map(([id, number]) => [key(Number(id)), number])); }
   };
 }

@@ -71,6 +71,19 @@ test('another query closes the document, another tab does not', () => {
   assert.deepEqual([at, location.hash], [first + 1, '#/search/graph?q=sun&d=6']);
 });
 
+test('the answer that is read stays with its search, whatever the tab', () => {
+  start('#/search/ask?q=shade&r=20260101-120000-abcdef');
+  assert.equal(now().run, '20260101-120000-abcdef');
+  go({ tab: 'graph' });
+  assert.equal(location.hash, '#/search/graph?q=shade&r=20260101-120000-abcdef');
+  go({ query: now().query.search('sun') });
+  assert.equal(location.hash, '#/search/graph?q=sun');
+  go({ query: read('q=shade'), run: '20260101-120000-abcdef' });
+  assert.equal(location.hash, '#/search/graph?q=shade&r=20260101-120000-abcdef');
+  start('#/search/ask?r=../../x');
+  assert.equal(now().run, null);
+});
+
 test('a link says where it goes without going there', () => {
   start('#/overview');
   assert.equal(href({ query: read('').with(filter('only', '', '3-4')) }), '#/search/results?f=only..3-4');

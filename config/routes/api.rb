@@ -8,7 +8,6 @@ get  "names"    => "htmseek#names"
 get  "status"   => "htmseek#status"
 get  "overview" => "htmseek#overview"
 post "reload"   => "htmseek#reload"
-get  "graph"    => "graphs#show"
 
 scope "observatory", controller: :observatory do
   get :charts
