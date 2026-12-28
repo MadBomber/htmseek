@@ -3,7 +3,6 @@
 lib/htmseek/health_notes.rb node_links: links of notes that were read within their namespace
 lib/htmseek/health_storage.rb fetch: how much room the whole database takes
 lib/htmseek/health_life.rb fetch: each lane names its namespace, see LANES
-lib/htmseek/health_numbers.rb authority_records: the authorities are the same for all
 lib/htmseek/health_numbers.rb entity_identifiers: of entities that were read within the namespace
 lib/htmseek/health_numbers.rb fetch: the names of the vocabularies, which are the same for all
 lib/htmseek/health_numbers.rb vocabulary_terms: the vocabularies are the same for all

@@ -35,7 +35,7 @@ class HtmseekOverviewTest < Minitest::Test
 
     assert_equal "obesity", probe[:name]
     assert_equal [ 1, 2 ], probe[:found].sort
-    assert_equal [ 1 ], probe[:mesh]
+    assert_equal [ 1 ], probe[:filed]
   end
 
   def test_free_tags_are_no_probe

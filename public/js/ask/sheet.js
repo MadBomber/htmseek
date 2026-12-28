@@ -3,7 +3,7 @@
 import { draw } from '../charts.js';
 import { focus } from '../bus.js';
 import { h, count, plural, toast, day } from '../ui.js';
-import { signedIn, post } from '../api.js';
+import { signedIn, manifest, post } from '../api.js';
 import { diagram, ROLES } from './diagram.js';
 import { trace } from './trace.js';
 import { answerBody, citation, draft, numbering, open, tally } from './answer.js';
@@ -152,7 +152,7 @@ export function sheet(question, desk) {
 
   function followUp() {
     if (page.state === 'offline') return null;
-    const input = h('input.field', { name: 'follow-up', placeholder: 'Ask more about this', 'aria-label': 'Follow-up question', autocomplete: 'off', maxLength: 500 });
+    const input = h('input.field', { name: 'follow-up', placeholder: 'Ask more about this', 'aria-label': 'Follow-up question', autocomplete: 'off', maxLength: manifest.longest_question });
     return h('form.follow-up', { onsubmit: event => { event.preventDefault(); if (input.value.trim()) desk.ask(input.value.trim(), page.id); } }, input, h('button.btn', 'Ask'));
   }
 
@@ -166,7 +166,7 @@ export function sheet(question, desk) {
     }
     const cited = [...quotes.entries()].sort(([a], [b]) => a - b).map(([, group]) => group), rest = page.evidence.filter(item => !item.cited);
     const row = (item, sentences, chip) => h('li', chip || h('span'),
-      h('button.memory', { type: 'button', onclick: () => open(item) }, sentences.map(sentence => h('span', sentence)), h('small', [item.journal, item.year].filter(Boolean).join(', '))));
+      h('button.memory', { type: 'button', onclick: () => open(item) }, sentences.map(sentence => h('span', sentence)), h('small', [item.venue, item.year].filter(Boolean).join(', '))));
     evidence.replaceChildren(...[cited.length > 0 && h('h2', 'What the answer rests on'),
       cited.length > 0 && h('ol', cited.map(({ source, said }) => row(source, said.size ? [...said] : [source.sentence], citation(source, { numbers, pop: desk.pop }, [...said])))),
       rest.length > 0 && h('details', { open: !cited.length }, h('summary', cited.length ? `${plural(rest.length, 'memory', 'memories')} found but not used` : `${plural(rest.length, 'memory', 'memories')} found`),

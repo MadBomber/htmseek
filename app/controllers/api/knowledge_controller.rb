@@ -26,9 +26,15 @@ class Api::KnowledgeController < Api::BaseController
     json(predicate ? graph.evidence(subject, predicate, object) : graph.cooccurrence_evidence(subject, object))
   end
 
-  def matrix = json(graph.matrix(params[:rows] || "chemical", params[:cols] || "disease", n: integer_param(:n, 14, 4..30)))
+  def matrix = json(graph.matrix(*axes, n: integer_param(:n, 14, 4..30)))
 
   private
+    # @return [Array(String, String)] the types of the rows and columns: what the domain has in its second and first place, unless the page asks for others
+    def axes
+      first, second = data.domain.placed.map(&:type)
+      [ params[:rows] || second || first, params[:cols] || first ].map(&:to_s)
+    end
+
     def graph          = Htmseek::Knowledge.for(data)
     def predicate      = params[:predicate].presence
     def id_param(name) = integer_param(name, 0, 0..LARGEST_ID)

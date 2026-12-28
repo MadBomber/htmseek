@@ -17,11 +17,10 @@ import { arrange, placeNames } from '../knowledge/layout.js';
 
 export const title = 'Knowledge';
 
-const PREDICATE_LABEL = {
-  gene_associated_with_condition: 'associated with', expressed_in: 'expressed in', regulates: 'regulates',
-  interacts_with: 'interacts with', treats: 'treats', predisposes_to_condition: 'predisposes to',
-  biomarker_for: 'biomarker for', has_phenotype: 'has phenotype', causes: 'causes', part_of: 'part of'
-};
+// What the domain calls each relation: filled when the view opens
+const PREDICATE_LABEL = {};
+// The first two places of the palette, in which the domain has what it is most about
+const [FIRST, SECOND = FIRST] = Object.keys(ENTITY_TYPES);
 
 // What a visit leaves behind, so that the browser's back button finds it again
 const kept = {
@@ -36,8 +35,7 @@ export async function mount(root, ctx) {
   const ego = ctx.params.get('entity') ? Number(ctx.params.get('entity')) : null;
   const view = Object.assign(kept, { ego, meta: null, lit: state.focus, redraw: null, zoom: null });
 
-  const banner = h('p.note', 'Relations such as “treats” are read from the sentences by rules, not by a model, and only between types of entity that can have them. ',
-    h('strong', 'When the rules were written, 103 were read by hand and 89 were right'), h('span.quiet', '; most of the others had the direction reversed. Thin lines join things that are named together.'));
+  const banner = h('p.note');
 
   const tabs = h('div.k-tabs', { role: 'tablist' });
   const stageEl = h('div.k-stage');
@@ -53,6 +51,8 @@ export async function mount(root, ctx) {
   view.meta = await loading(stageEl, get('/api/knowledge/meta', { keep: true }));
   await names;
   if (ctx.signal.aborted) return;
+  for (const { name, label } of view.meta.predicates) PREDICATE_LABEL[name] = label;
+  banner.replaceChildren(...method(view.meta));
 
   // ── tabs ──
   const TABS = { graph: 'Graph', relations: 'Relations', leads: 'Leads', matrix: 'Matrix' };
@@ -85,6 +85,15 @@ export async function mount(root, ctx) {
   view.rerender = show;
 
   show();
+}
+
+/** How the lines came to be: what the reader has to know before believing one. */
+function method({ precision, predicates }) {
+  const thin = 'Thin lines join things that are named together.';
+  if (!precision.readable) return ['Things are joined when articles name them together more often than chance would. What they have to do with each other is not read from the sentences here.'];
+  const example = predicates.find(one => one.count) ?? predicates[0];
+  return [`Relations such as “${example.label}” are read from the sentences by rules, not by a model, and only between types of entity that can have them. `,
+    precision.tried && h('strong', precision.tried), h('span.quiet', ` ${thin}`)].filter(Boolean);
 }
 
 // ── shared controls ──
@@ -178,7 +187,7 @@ function drawGraph(wrap, evidencePanel, data, view, ctx) {
 
   const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'k-svg', role: 'group', 'aria-label': 'Entity relationship graph' });
   const defs = s('defs', {});
-  defs.append(arrowMarker('k-arrow', '#7e8da5'), arrowMarker('k-arrow-lit', '#e9eef6'));
+  defs.append(arrowMarker('k-arrow', 'var(--ink-3)'), arrowMarker('k-arrow-lit', 'var(--ink)'));
   svg.append(defs);
   const scene = s('g', {});
   svg.append(scene);
@@ -240,7 +249,7 @@ function drawGraph(wrap, evidencePanel, data, view, ctx) {
     const selected = state.selection?.kind === 'entity' && state.selection.id === n.id;
     const g = s('g', { 'data-id': n.id, class: 'k-node' + stateClass(lit) + (selected ? ' sel' : ''), transform: `translate(${p.x} ${p.y})`,
       tabindex: 0, role: 'button', 'aria-label': `${n.name}, ${typeName(n.type)}, in ${plural(n.articles, 'article')}` });
-    g.append(diamond(r, ENTITY_TYPES[n.type] || '#8a97ab', false));
+    g.append(diamond(r, ENTITY_TYPES[n.type] || 'var(--proposition)', false));
     const label = s('text', { class: 'k-node-label' + (names.has(n.id) ? '' : ' small'), x: names.get(n.id)?.x ?? 0, y: names.get(n.id)?.y ?? r + 12, 'text-anchor': names.get(n.id)?.anchor ?? 'middle' }, nameOn(n));
     g.append(label);
     labelEls.set(n.id, label);
@@ -315,7 +324,7 @@ function drawEgo(wrap, evidencePanel, data, view, ctx) {
   const tallest = Math.max(1, ...columns.map(c => c.items.length));
   const H = Math.max(560, 90 + tallest * 30);
   const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'k-svg', role: 'group', 'aria-label': `Neighbourhood of ${centre.name}` });
-  const defs = s('defs', {}); defs.append(arrowMarker('k-arrow', '#7e8da5')); svg.append(defs);
+  const defs = s('defs', {}); defs.append(arrowMarker('k-arrow', 'var(--ink-3)')); svg.append(defs);
   const scene = s('g', {}); svg.append(scene);
 
   const cx = 120 + ox, cy = H / 2;
@@ -343,7 +352,7 @@ function drawEgo(wrap, evidencePanel, data, view, ctx) {
       }
       scene.append(line);
       const g = s('g', { 'data-id': item.node.id, class: 'k-node' + (state.selection?.kind === 'entity' && state.selection.id === item.node.id ? ' sel' : ''), transform: `translate(${x} ${y})`, tabindex: 0, role: 'button', 'aria-label': `${item.node.name}, ${typeName(item.node.type)}` });
-      g.append(diamond(7, ENTITY_TYPES[item.node.type] || '#8a97ab', false));
+      g.append(diamond(7, ENTITY_TYPES[item.node.type] || 'var(--proposition)', false));
       g.append(s('text', { class: 'k-node-label', x: 12, y: 4, 'text-anchor': 'start' }, shorten(item.node.name, 24)));
       const act = () => { select('entity', item.node.id); evidencePanel.hidden = true; };
       g.addEventListener('click', act);
@@ -354,7 +363,7 @@ function drawEgo(wrap, evidencePanel, data, view, ctx) {
 
   // the centre, drawn last so it sits on top
   const cg = s('g', { class: 'k-node sel', transform: `translate(${cx} ${cy})` });
-  cg.append(diamond(16, ENTITY_TYPES[centre.type] || '#8a97ab', true));
+  cg.append(diamond(16, ENTITY_TYPES[centre.type] || 'var(--proposition)', true));
   cg.append(s('text', { class: 'k-node-label', x: 0, y: 32, 'text-anchor': 'middle' }, shorten(centre.name, 22)));
   scene.append(cg);
 
@@ -381,7 +390,7 @@ function stateClass(lit) { return lit == null ? '' : (lit ? ' lit' : ' dim'); }
 
 function diamond(r, color, center) {
   const d = `M0 ${-r} L ${r} 0 L 0 ${r} L ${-r} 0 Z`;
-  return s('path', { d, fill: color, class: 'k-diamond' + (center ? ' center' : ''), stroke: center ? '#e9eef6' : 'none', 'stroke-width': center ? 2 : 0 });
+  return s('path', { d, fill: color, class: 'k-diamond' + (center ? ' center' : ''), stroke: center ? 'var(--ink)' : 'none', 'stroke-width': center ? 2 : 0 });
 }
 
 function arrowMarker(id, color) {
@@ -555,12 +564,12 @@ async function leadsTab(view, ctx) {
   const data = await loading(wrap, get('/api/knowledge/leads', { keep: true }), () => view.rerender()).catch(() => null);
   if (!data || ctx.signal.aborted || !wrap.isConnected) return;
   if (!data.leads.length) { wrap.append(h('div.empty', h('p', 'No leads once pairs that share an article, hubs and synonyms are set aside.'))); return; }
-  wrap.append(h('p.quiet.k-leads-count', `${plural(data.leads.length, 'lead')}, the sharpest first. What joins them is in eight articles at most: Down syndrome would join everything. The numbers are the articles that name both: press one to light them up.`));
+  wrap.append(h('p.quiet.k-leads-count', `${plural(data.leads.length, 'lead')}, the sharpest first. What joins them is in eight articles at most: what most articles name would join everything. The numbers are the articles that name both: press one to light them up.`));
   wrap.append(h('ol.k-lead-list', data.leads.map(lead => leadRow(lead))));
 }
 
 function leadRow(lead) {
-  const end = (n, cls) => h(`span.k-lead-end.${cls}`, mark('entity', ENTITY_TYPES[n.type] || '#8a97ab'),
+  const end = (n, cls) => h(`span.k-lead-end.${cls}`, mark('entity', ENTITY_TYPES[n.type] || 'var(--proposition)'),
     h('button.thing', { onclick: () => select('entity', n.id) }, n.name));
   const arm = (ids, label, name) => h('button.k-arm', { title: `Light up the ${label} articles`, 'aria-label': `${plural(ids.length, 'article')}, ${name}: light up`,
     onclick: () => focus(ids, name) }, `${count(ids.length)}`);
@@ -577,8 +586,8 @@ function leadRow(lead) {
 
 async function matrixTab(view, ctx) {
   const { stageEl, controls } = view;
-  view.matrixRows ??= 'chemical';
-  view.matrixCols ??= 'disease';
+  view.matrixRows ??= SECOND;
+  view.matrixCols ??= FIRST;
   const typeOptions = (view.meta.types || []).map(t => t.type);
   const pick = (label, value, set) => {
     const sel = h('select.field', { 'aria-label': label, onchange: e => { set(e.target.value); view.rerender(); } },
@@ -613,6 +622,7 @@ async function matrixTab(view, ctx) {
   }
   const cols = data.cols.map(c => c.name), rows = data.rows.map(r => r.name);
 
+  const half = Math.max(...values.map(cell => cell.value)) / 2;
   const { draw, RAMP } = await import('../charts.js');
   const base = {
     x: { field: 'col', type: 'nominal', title: null, sort: cols, scale: { domain: cols }, axis: { labelAngle: -35, labelLimit: small ? 84 : 118, orient: 'top', labelAlign: 'left' } },
@@ -625,16 +635,16 @@ async function matrixTab(view, ctx) {
     layer: [
       { mark: { type: 'rect', cursor: 'pointer' },
         encoding: { ...base,
-          color: { field: 'value', type: 'quantitative', title: 'shared articles', scale: { range: ['#0c1420', ...RAMP], domainMin: 0 }, legend: { orient: 'bottom', direction: 'horizontal', gradientLength: 140 } },
-          stroke: { condition: { test: 'datum.typed', value: '#f0b63a' }, value: '#0b1018' },
+          color: { field: 'value', type: 'quantitative', title: 'shared articles', scale: { range: ['var(--panel)', ...RAMP], domainMin: 0 }, legend: { orient: 'bottom', direction: 'horizontal', gradientLength: 140 } },
+          stroke: { condition: { test: 'datum.typed', value: 'var(--warn)' }, value: 'var(--field)' },
           strokeWidth: { condition: { test: 'datum.typed', value: 1.5 }, value: 0.5 },
           tooltip: [{ field: 'row', title: typeName(view.matrixRows) }, { field: 'col', title: typeName(view.matrixCols) },
             { field: 'kind', title: 'relation' }, { field: 'value', title: 'shared articles' }] } },
       { transform: [{ filter: 'datum.value > 0' }], mark: { type: 'text', fontSize: 10 },
         encoding: { ...base,
           text: { field: 'value', type: 'quantitative' },
-          // dark numerals on the brightest cells, light on the dim ones
-          color: { condition: { test: 'datum.value >= 4', value: '#0b1018' }, value: '#c9d6ea' } } }
+          // the far half of the ramp is the opposite of the page: numerals in the colour of the page there
+          color: { condition: { test: `datum.value >= ${half}`, value: 'var(--field)' }, value: 'var(--ink)' } } }
     ]
   };
   const note = h('p.quiet.k-matrix-note', 'Each cell counts the articles that name both. A gold border marks a pair that also has a typed relation. Click a cell for its articles.');

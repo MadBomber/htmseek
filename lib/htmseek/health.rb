@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "caretakers_words"
+require_relative "health_lists"
 require_relative "health_findings"
 require_relative "health_numbers"
 
@@ -43,10 +44,11 @@ module Htmseek
       # Forgets all reports; for tests
       def reset! = @reports.clear
 
+      # @param collection [#namespace, #answers_namespace, #ground]
       # @return [Hash]
       def read(collection)
         spaces = [ collection.namespace, collection.answers_namespace ]
-        HTM.with_namespace(spaces.first) { build(Numbers.new(spaces:).read) }
+        HTM.with_namespace(spaces.first) { build(Numbers.new(spaces:, lists: Lists.of(collection.ground)).read) }
       end
 
       # @param numbers [Hash] see Numbers#read

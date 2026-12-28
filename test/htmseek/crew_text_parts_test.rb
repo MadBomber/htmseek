@@ -113,7 +113,7 @@ class CrewTextPartsTest < Minitest::Test
 
     assert_equal text, Crew::Text.around(text, "knees", 100)
     assert_equal "Knees bend.", Crew::Text.around(text, "knees", 12)
-    assert_equal "Knees bend. Four is far. Five is gone.", Crew::Text.around(text, "knees", 40)
+    assert_equal "Two is there. Knees bend. Four is far.", Crew::Text.around(text, "knees", 40)
   end
 
   def test_the_conclusion_is_the_last_sentence_about_the_study

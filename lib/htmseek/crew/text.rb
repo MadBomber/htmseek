@@ -88,8 +88,8 @@ module Htmseek
 
         parts = sentences(text)
         from  = to = parts.index(closest(text, wanted, 1, numbered:).first)
-        size  = parts[from].size
-        while (place = [ from - 1, to + 1 ].select { parts[it] && it >= 0 && size + parts[it].size < room }.max)
+        centre, size = from, parts[from].size
+        while (place = [ from - 1, to + 1 ].select { it >= 0 && parts[it] && size + parts[it].size < room }.min_by { (it - centre).abs })
           size += parts[place].size + 1
           from, to = [ from, place ].min, [ to, place ].max
         end

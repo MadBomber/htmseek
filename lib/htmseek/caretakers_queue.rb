@@ -4,6 +4,7 @@ require "digest"
 require "forwardable"
 require "json"
 require_relative "caretakers/board"
+require_relative "caretakers/in_batches"
 
 module Htmseek
   module Caretakers
@@ -115,7 +116,7 @@ module Htmseek
         @found[slug] = Found.none("looking")
         started = now
         cases, ticked = cases_of(slug)
-        @found[slug] = Found.new(state: "ready", cases:, ticked:, seconds: (now - started).round(1), error: nil)
+        @found[slug] = Found.new(state: "ready", cases:, ticked:, seconds: (now - started).round(1), error: nil, looked: looked(slug))
       rescue StandardError => e
         HTM.logger.error "HTMseek: #{slug}: #{e.class}: #{e.message}"
         @found[slug] = Found.none("failed").with(error: e.message)
@@ -131,6 +132,9 @@ module Htmseek
         sources = @sources.call(rows.flat_map { kind.new(it).retirable }.uniq)
         Queue.sort(team, Queue.without_sources(slug, rows, sources))
       end
+
+      # @return [InBatches::Looked, nil]
+      def looked(slug) = @teams.fetch(slug).then { it.looked if it.is_a?(InBatches) }
 
       def now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     end
