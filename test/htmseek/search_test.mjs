@@ -52,7 +52,8 @@ test('how many there are, and what has to be said of it', () => {
   assert.deepEqual(remarks(answer), []);
   assert.deepEqual(remarks(null), []);
   assert.match(remarks({ ...answer, total: 4212, listed: 1000 })[0], /first 1,000 are/);
-  assert.match(remarks({ ...answer, exact: false })[0], /first 57 are/);
+  assert.deepEqual(remarks({ ...answer, exact: false }), ['There may be more than are counted here. Narrow the search to find them.']);
+  assert.match(remarks({ ...answer, total: 4212, listed: 1000, exact: false })[0], /first 1,000 are/);
   assert.match(remarks({ ...answer, unknown: ['facet.x.y'] })[0], /not known/);
 });
 

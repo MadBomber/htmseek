@@ -249,6 +249,7 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
     @source = attach_shelf
     get collection_sources_path(@collection)
     assert_select "#forgotten p", "Nothing was forgotten."
+    assert_select "#forgotten a", 0
     put(a: "One.", b: "Two.", c: "Three.", d: "Four.")
     read
     store = Htmseek::Memory::Store.new(@collection)
@@ -258,6 +259,7 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
     HTM.db[:htmseek_documents].where(id: book("a").id).update(forgotten_at: 1.day.ago)
     get collection_sources_path(@collection)
     assert_select "#forgotten p", /4 documents taken out of the memory.*The last 3/m
+    assert_select "#forgotten a[href=?]", "/c/#{@collection.slug}#/forgotten"
     assert_select "#forgotten li", 3
     assert_select "#forgotten li", /B.*by Shelf main/m
     assert_select "#forgotten li", { text: /ann@example.org/, count: 2 }

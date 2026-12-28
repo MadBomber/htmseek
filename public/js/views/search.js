@@ -128,7 +128,7 @@ export function remarks(answer) {
   return [
     unknown.length > 0 && 'Something this search narrows by is not known here, so nothing can match.',
     meaning.trouble && `Only the words were searched. ${meaning.trouble}`,
-    (total > listed || !exact) && `The first ${count(listed)} are listed. Narrow the search to see the rest.`
+    total > listed ? `The first ${count(listed)} are listed. Narrow the search to see the rest.` : !exact && 'There may be more than are counted here. Narrow the search to find them.'
   ].filter(Boolean);
 }
 
