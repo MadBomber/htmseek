@@ -14,13 +14,13 @@ class ReplayTest < ActiveSupport::TestCase
 
   # Minitest's own way through the classes and their tests, with the order of a file
   def run_in(order, seed: 3)
-    ran, before = [], Replay.now
-    all = classes(ran) # Minitest knows them from here on, as it does those of a run: they are made after the order was taken
+    ran, all, before = [], [], Replay.now
     was, Minitest.seed = Minitest.seed, seed
     Dir.mktmpdir do |root|
       File.write(File.join(root, "order.txt"), order.join("\n"))
       Replay.begin!({ Replay::SETTING => "order.txt" }, root:)
-      Minitest.run_all_suites(Minitest::CompositeReporter.new, {})
+      all.concat(classes(ran)) # after the order was taken, as the classes of a run are: Minitest has to know them all the same
+      Replay.now.classes(Minitest::Runnable.runnables).each { |one| one.runnable_methods.each { one.new(it).run } }
       yield Replay.now, all if block_given?
     end
     ran
