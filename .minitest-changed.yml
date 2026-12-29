@@ -1,0 +1,168 @@
+# minitest-changed: which test files a change selects. README.md, "The tests of a change".
+#
+# The map (tmp/minitest-changed/map.json) says which Ruby files each test file ran. What it cannot
+# know is said here. A file that neither the map nor this file explains selects the whole suite, and
+# that is the safe answer: when in doubt, leave a file out of this one.
+
+# A branch is compared with where it left develop
+base_branch: origin/develop
+
+# The map is recorded in ONE process, with all of the application loaded before the first test
+# (CI=1 is config.eager_load in config/environments/test.rb, and switches nothing else here).
+# About 7 minutes, once for a worktree and again after develop is merged in. Why not with the workers:
+#   - minitest-changed issue #6: Ruby empties the line counts of a process that is copied, so a
+#     worker's map does not know which lines ran before the first test, and a changed constant
+#     selects a handful of test files where it must select everything.
+#   - minitest-changed issue #7: a class of app/ that a test is the first to name is loaded inside
+#     that test, so its constants and its body count for that one test, and two maps of one commit differ.
+# When both are mended this is `bundle exec minitest` again, as the two commands below.
+record_command: env CI=1 HTMSEEK_TEST_WORKERS=1 bundle exec minitest
+# The suite as `asgard test_check` runs it (.loki): in several processes, HTMSEEK_TEST_WORKERS, 4 unless said
+full_command: bundle exec minitest
+# A selection of fewer than 50 tests stays in one process, as every run of a few files does
+run_command: bundle exec minitest {files}
+
+# A change to one of these selects everything, whatever the map says. The first eight are the gem's
+# own list. The others act before the first test, where the map sees them at best in part: what the
+# application is set up with, what fills the databases, and what the tests are filled with.
+full_suite_on:
+  - "Gemfile"
+  - "Gemfile.lock"
+  - "*.gemspec"
+  - ".minitest-changed.yml"
+  - "test/test_helper.rb"
+  - "db/migrate/**"
+  - "db/schema.rb"
+  - "db/structure.sql"
+  - "Gemfile.local"            # htm from the sibling checkout
+  - ".envrc"                   # the environment of every command
+  - "bin/**"                   # bin/rails is what a run starts with, and NoPluginsTest starts it again
+  - "config/*"                 # application.rb, settings.yml, models.yml, routes.rb, database.yml, ...
+  - "config/environments/**"
+  - "config/initializers/**"
+  - "config/locales/**"
+  - "plugins/*/config/**"      # a plugin's settings and domains, read as the application starts
+  - "db/**"                    # db/htmseek and the schemas: the tables every test works on
+  - "test/fixtures/**"         # the memory of every run, and the made-up plugins
+  - "test/**/test_helper.rb"
+  - "test/htmseek_plugins/plugin_helper.rb"
+  # What a plugin gives the whole application, written as lists and tables of several lines. Of such
+  # a constant the map knows the first line only (minitest-changed issue #8), and four of these
+  # files have no method that a test runs, so a change further down selected nothing at all.
+  - "plugins/biomedical/lib/htmseek/biomedical.rb"            # KINDS
+  - "plugins/biomedical/lib/htmseek/biomedical/relations.rb"  # CUES and the words around them
+  - "plugins/biomedical/lib/htmseek/biomedical/words.rb"      # QUESTIONS, OFFERS
+  - "plugins/pubmed/lib/htmseek/pubmed.rb"                    # FACETS
+  - "plugins/web/lib/htmseek/web.rb"                          # FACETS
+  - "plugins/authors/lib/htmseek/authors.rb"                  # VIEWS
+
+# These read the application's files as text (words of a plugin in the core, colours outside the
+# themes, queries that name no namespace, what lights up, recordings without a test), so the map never
+# sees what they depend on, and a rule cannot name them for a changed test file or for a change of
+# comments. They take a second or two together.
+always_run:
+  - "test/htmseek/core_words_test.rb"       # app, lib, config, public/js, public/css
+  - "test/htmseek/colour_literals_test.rb"  # the same, and the views
+  - "test/htmseek/raw_queries_test.rb"      # app, lib, plugins
+  - "test/htmseek/focus_test.rb"            # public/js, plugins/*/public
+  - "test/plugins/focus_test.rb"            # plugins/*/public
+  - "test/controllers/api/recordings_test.rb" # test/recordings, and the text of the *_recorded_test.rb files
+
+# A change to one of these needs no test: no test and no code of the application reads them.
+# (Checked with a run that noted every file a test opened.) The two README.md under test/ are not
+# here: all of test/fixtures selects everything, and test/recordings has a rule. The gem's own "**/*.md" is not here:
+# Markdown under test/ or plugins/ may be what a test reads.
+unmapped_ok:
+  - "*.md"                           # README.md, DECISIONS.md
+  - "docs/**"                        # the manual
+  - "mkdocs.yml"
+  - "LICENSE*"
+  - ".gitignore"
+  - ".gitattributes"
+  - ".dockerignore"
+  - ".github/**"                     # CI and dependabot
+  - ".kamal/**"
+  - "Dockerfile"
+  - ".loki"                          # the asgard tasks; the full gate at the end of a phase runs them
+  - ".reek.yml"
+  - ".rubocop.yml"
+  - "_typos.toml"
+  - "Archspec.rb"
+  - "script/**"                      # run by hand
+
+rules:
+  # The pages' scripts and styles run in the browser tests and, under node, in the JavaScript tests
+  # that seven Ruby tests start (and two of the authors plugin); ContractsTest reads public/js/views.
+  - files: ["public/js/**", "public/css/**", "public/fonts/**", "public/icon.svg", "plugins/*/public/**"]
+    tests:
+      - "test/browser/**/*_test.rb"
+      - "test/plugins/authors/browser_test.rb"
+      - "test/support/browser_teardown_test.rb"
+      - "test/htmseek/theme_test.rb"
+      - "test/htmseek/charts_scripts_test.rb"
+      - "test/htmseek/export_test.rb"
+      - "test/htmseek/extensions_test.rb"
+      - "test/htmseek/manifest_test.rb"
+      - "test/htmseek/query_test.rb"
+      - "test/htmseek/memory_test.rb"
+      - "test/plugins/authors/views_test.rb"
+      - "test/plugins/authors/teams_scripts_test.rb"
+      - "test/htmseek_plugins/contracts_test.rb"
+
+  # The JavaScript tests themselves: each is run by a Ruby test beside it
+  - files: ["test/htmseek/*.mjs"]
+    tests:
+      - "test/htmseek/theme_test.rb"
+      - "test/htmseek/charts_scripts_test.rb"
+      - "test/htmseek/export_test.rb"
+      - "test/htmseek/extensions_test.rb"
+      - "test/htmseek/manifest_test.rb"
+      - "test/htmseek/query_test.rb"
+  - files: ["test/plugins/authors/*.mjs"]
+    tests: ["test/plugins/authors/views_test.rb", "test/plugins/authors/teams_scripts_test.rb"]
+
+  # The pages for an error are sent by the controllers' tests and seen in the browser
+  - files: ["public/*.html"]
+    tests: ["test/controllers/**/*_test.rb", "test/browser/**/*_test.rb", "test/plugins/authors/browser_test.rb"]
+
+  # Templates are not Ruby files, and the routes are read as text, so the map has neither. These are
+  # the tests that render a template or ask the routes (a request, a path recognized, a URL made):
+  # found with a run that noted both for every test, 46 test files, all in these folders but the six
+  # named. A test elsewhere that begins to do so must be added.
+  - files: ["app/views/**", "config/routes/**"]
+    tests:
+      - "test/controllers/**/*_test.rb"
+      - "test/browser/**/*_test.rb"
+      - "test/plugins/**/*_test.rb"
+      - "test/helpers/**/*_test.rb"
+      - "test/htmseek/crew_desk_test.rb"
+      - "test/htmseek/export_test.rb"
+      - "test/htmseek/reader_test.rb"
+      - "test/support/memory_fixture_test.rb"
+      - "test/support/browser_teardown_test.rb"
+
+  # What the JSON endpoints answered: compared by the recorded tests (RecordedTest.recorded)
+  - files: ["test/recordings/**"]
+    tests: ["test/controllers/api/*_recorded_test.rb", "test/controllers/api/recordings_test.rb", "test/plugins/recorded/**/*_test.rb"]
+
+  # The queries that need not name the namespace, and why
+  - files: ["test/htmseek/raw_queries/**"]
+    tests: ["test/htmseek/raw_queries_test.rb"]
+
+  # What the robots are told, as the biomedical domain words it
+  - files: ["test/plugins/biomedical/prompts.json"]
+    tests: ["test/plugins/biomedical/prompts_test.rb"]
+
+  # The crew's instructions are constants of many lines. The map knows the first line of each as one
+  # that ran before the tests; a change further down looks like a change to a method, and selects
+  # only the tests that ran the file (minitest-changed issue #8). These compare the instructions or
+  # look for words in them, and CrewReachTest reads the crew's files as text. Other files with such
+  # constants have no rule: README.md, "Where the selection is not to be trusted yet".
+  - files: ["lib/htmseek/crew/**"]
+    tests:
+      - "test/plugins/biomedical/prompts_test.rb"
+      - "test/plugins/biomedical/pages_test.rb"
+      - "test/htmseek/crew_words_test.rb"
+      - "test/htmseek/crew_reach_test.rb"
+      - "test/htmseek/crew_run_parts_test.rb"
+      - "test/controllers/three_domains_test.rb"

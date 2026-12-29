@@ -1,4 +1,8 @@
 ENV["RAILS_ENV"] ||= "test"
+# Before any code of the application: when a map is recorded (`minitest-changed record`) only what
+# loads after this line is counted, and only a test class that is opened after it is known by its
+# file. With recording off it adds nothing to a run. See README.md, "The tests of a change"
+require "minitest/changed"
 # The same answers on every machine: no settings of the shell's own, one time
 # zone, and searches that look at every vector instead of asking an index that
 # is built with chance (HNSW). Which database it is, config/htm.rb decides.
