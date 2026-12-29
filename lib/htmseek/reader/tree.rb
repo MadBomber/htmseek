@@ -51,10 +51,17 @@ module Htmseek
         found = places.transform_values { yield it }
         names = @written.call(found.values.flat_map { it.first(MOST) }.map(&:name))
         found.flat_map do |list, tags|
-          rows = tags.first(MOST).map { |tag| tag.name.then { { **Briefs.branch(tag.with(names: names[it]), places[list]), articles: articles_under(it) } } }
-          [ [ list, rows ], *([ [ :"#{list}_total", tags.size ] ] if tags.size > MOST) ]
+          place = places[list]
+          total = tags.size
+          [ [ list, tags.first(MOST).map { brief(it, place, names) } ], *([ [ :"#{list}_total", total ] ] if total > MOST) ]
         end.to_h
       end
+
+      # @param tag [Dataset::Tag]
+      # @param place [String, nil] the place in the tree it is listed for
+      # @param names [Hash{String => Array<String>}] what is written at the levels of the tags that have it
+      # @return [Hash] what a list says of it
+      def brief(tag, place, names) = { **Briefs.listed(tag, place, names), articles: articles_under(tag.name) }
 
       def level(path, terms)
         { label: terms.dig(path, :label) || TagPath.label(path), id: named[path]&.id, articles: articles_under(path) }

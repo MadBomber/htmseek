@@ -44,11 +44,19 @@ module Htmseek
         # @param set [ResultSet]
         # @return [Answer] the most frequent first
         def in(set)
-          rows   = held
-          tags   = rows.select { it[:documents] }.to_h { it.values_at(:path, :documents) }
-          inside = tags.any? ? set.narrowed { only(it, tags.values.flatten.uniq) }.ids : []
-          counts = tags.transform_values { (it & inside).size }.reject { |_, count| count.zero? }
-          Answer.new(counts: counts.sort_by { |path, count| [ -count, path ] }.to_h, cut: rows.size > tags.size)
+          rows = held
+          tags = rows.select { it[:documents] }.to_h { it.values_at(:path, :documents) }
+          Answer.new(counts: counted(tags, set).sort_by { |path, count| [ -count, path ] }.to_h, cut: rows.size > tags.size)
+        end
+
+        # @param tags [Hash{String => Array<Integer>}] path => the documents that have it
+        # @param set [ResultSet]
+        # @return [Hash{String => Integer}] how many of them the set has, without those it has none of
+        def counted(tags, set)
+          return {} if tags.empty?
+
+          inside = set.narrowed { self.class.only(it, tags.values.flatten.uniq) }.ids
+          tags.transform_values { (it & inside).size }.reject { |_, count| count.zero? }
         end
 
         # @return [Array<Hash>] path: and documents: of the collection the work is within, nil for those that are too many
@@ -61,7 +69,7 @@ module Htmseek
         # @param query [Query]
         # @param documents [Array<Integer>]
         # @return [Query] of these documents only, whatever else it says
-        def only(query, documents)
+        def self.only(query, documents)
           filter = Query::Filter.new(kind: :only, key: "", value: documents.join("-"))
           Query.new(**query.to_h.merge(filters: [ filter ], page: 1, sort: nil) { |name, own, more| name == :filters ? own + more : more })
         end

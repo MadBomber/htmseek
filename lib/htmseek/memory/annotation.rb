@@ -59,15 +59,16 @@ module Htmseek
 
       # @param before [Array<String>] names of the tags that it was given
       def tag(before)
+        terms = @document.terms
         names = Filing.due(@document)
-        free  = FreeTags.filed(@document.terms).map(&:path)
+        free  = FreeTags.filed(terms).map(&:path)
         Filing.note(@document)
         HTM::Models::Node.where(id: pieces.keys).select_map(:id).each do |node_id|
           HTM::Models::NodeTag.link_names(node_id:, names:) if names.any?
           Inherited.tag(node_id, free)
           Holding.new([ node_id ]).untag(node_id, before - names)
         end
-        Filing.headings(@document.terms).each(&:claim_tag)
+        Filing.headings(terms).each(&:claim_tag)
       end
     end
   end

@@ -112,11 +112,16 @@ module Htmseek
     # @return [String] in UTF-8, with a sign for each byte that is none
     def readable(text)
       text = text.to_s
-      return text.dup.force_encoding(Encoding::UTF_8).scrub if [ Encoding::UTF_8, Encoding::BINARY ].include?(text.encoding)
+      recoded(text) || text.dup.force_encoding(Encoding::UTF_8).scrub
+    end
+
+    # @return [String, nil] in UTF-8; nil when its encoding says nothing of its bytes, or cannot be turned into it
+    def recoded(text)
+      return if [ Encoding::UTF_8, Encoding::BINARY ].include?(text.encoding)
 
       text.encode(Encoding::UTF_8, invalid: :replace, undef: :replace)
     rescue EncodingError
-      text.dup.force_encoding(Encoding::UTF_8).scrub
+      nil
     end
 
     # @return [Boolean] whether these levels are no more and no longer than that

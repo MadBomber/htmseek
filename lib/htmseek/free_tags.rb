@@ -67,9 +67,10 @@ module Htmseek
     def taken
       prefixed = Htmseek.registry.vocabularies.select(&:prefix).map(&:name)
       vocabularies.filter_map do |own|
-        root = TagPath.levels(own.prefix).first
-        list = HTM.db[:vocabulary_terms].where(Sequel.|({ path: root }, Sequel.like(:path, "#{root}:%"))).exclude(vocabulary: prefixed).get(:vocabulary)
-        "The tags of #{own.title} would begin with #{own.prefix.inspect}, as terms of the list #{list.inspect} do. One of the two plugins has to be removed." if list
+        prefix = own.prefix
+        root   = TagPath.levels(prefix).first
+        list   = HTM.db[:vocabulary_terms].where(Sequel.|({ path: root }, Sequel.like(:path, "#{root}:%"))).exclude(vocabulary: prefixed).get(:vocabulary)
+        "The tags of #{own.title} would begin with #{prefix.inspect}, as terms of the list #{list.inspect} do. One of the two plugins has to be removed." if list
       end
     end
 
@@ -84,7 +85,16 @@ module Htmseek
     # @return [Array<Hash>] these have the name of their vocabulary too, and names: what is written at each level
     def named(rows, home: HTM::Namespace.home)
       names = Names.of(rows.pluck(:name), home:)
-      rows.map { |row| names[row[:name]]&.then { { **row, vocabulary: owner(row[:name]).name, names: it } } || row }
+      rows.map { told(it, names) }
+    end
+
+    # @param row [Hash] of a tag
+    # @param names [Hash{String => Array<String>}] what is written at the levels of those that come with the documents
+    # @return [Hash] the row, with its vocabulary and names: if it is one of them
+    def told(row, names)
+      name    = row[:name]
+      written = names[name]
+      written ? { **row, vocabulary: owner(name).name, names: written } : row
     end
 
     # What is written at the levels of these tags. Two documents may write a tag in two ways; it is the way of the first then.
@@ -109,7 +119,15 @@ module Htmseek
         free = paths.uniq - FreeTags.without(paths)
         return {} if free.empty?
 
-        HTM.db.fetch(SQL, paths: Sequel.pg_array(free, :text), collection: HTM.db[:htmseek_collections].where(namespace: home).get(:id)).to_h { |row| row.values_at(:path, :names).then { |path, names| [ path, levels(path, names.to_a) ] } }
+        db = HTM.db
+        db.fetch(SQL, paths: Sequel.pg_array(free, :text), collection: db[:htmseek_collections].where(namespace: home).get(:id)).to_h { written(it) }
+      end
+
+      # @param row [Hash] path: and names: of a filing, maybe of a tag below this one
+      # @return [Array] the path, and the names of all its levels
+      def written(row)
+        path = row[:path]
+        [ path, levels(path, row[:names].to_a) ]
       end
 
       # @param path [String]

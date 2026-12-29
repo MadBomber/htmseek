@@ -15,7 +15,6 @@ module Htmseek
         # Terms at one height of the tree. under - the term above them, nil: the first level;
         # counts - Hash: path => documents; cut - whether there are more that are looked for
         Level = Data.define(:vocabulary, :under, :counts, :cut) do
-          def initialize(cut: false, **) = super
           def of = under ? "term..#{under}" : "term.#{vocabulary.name}."
           def label = vocabulary&.title || "Terms"
           def about = { vocabulary: vocabulary&.name, under: }
@@ -64,7 +63,7 @@ module Htmseek
           prefix = vocabulary.prefix
           # What was asked first will do, unless this is about more values than the column shows
           counts = below(prefix) == self.class.new(@set, @place).question[:tags] ? @set.first[:tags] : counted(prefix)
-          found  = prefix ? searched(prefix, counts) : { counts: counts.slice(*(counts.keys & Tags.roots(vocabulary, @place))) }
+          found  = prefix ? searched(prefix, counts) : { counts: counts.slice(*(counts.keys & Tags.roots(vocabulary, @place))), cut: false }
           Level.new(vocabulary:, under: nil, **found)
         end
 
@@ -108,7 +107,7 @@ module Htmseek
         # @return [Hash] counts: with those that are looked for by name and were not listed, and cut: whether there are more of them
         def searched(under, counts)
           known = counts.keys
-          return { counts: } unless FreeTags.owner(under) && @listing.short?(Tags.new(known).then { |tags| known.map { tags.label(it) } })
+          return { counts:, cut: false } unless FreeTags.owner(under) && @listing.short?(Tags.new(known).then { |tags| known.map { tags.label(it) } })
 
           rare = Rare.new(under, @listing.like, known:).in(@set)
           { counts: counts.merge(rare.counts), cut: rare.cut }

@@ -16,6 +16,10 @@ module Htmseek
         *via, name = tag.words.drop(TagPath.depth(above))
         { id: tag.id, name:, via: }
       end
+
+      # @param names [Hash{String => Array<String>}] what is written at the levels of the tags that have it
+      # @return [Hash] the same, in the words that were written
+      def listed(tag, above, names) = branch(tag.with(names: names[tag.name]), above)
     end
   end
 end

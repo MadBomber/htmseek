@@ -27,9 +27,9 @@ module Htmseek
       def note(document)
         id, collection_id = document.values.values_at(:id, :collection_id)
         rows  = FreeTags.filed(document.terms).map { [ id, collection_id, it.path, Sequel.pg_array(it.names, :text) ] }
-        noted = HTM.db[:htmseek_filings].where(document_id: id)
-        noted.delete
-        HTM.db[:htmseek_filings].import(%i[document_id collection_id path names], rows)
+        noted = HTM.db[:htmseek_filings]
+        noted.where(document_id: id).delete
+        noted.import(%i[document_id collection_id path names], rows)
       end
 
       # @param terms [Array<Hash>] "vocabulary" and "code" of each

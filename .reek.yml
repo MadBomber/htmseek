@@ -229,6 +229,8 @@ detectors:
       # ── step 4.1: narrowing ──
       # The grammar of an address, all in one place
       - "Htmseek::Query::Reading"
+      # Step 6.2, batch C. The rule of a tag as a path, all in one place: its limits, and the letters and signs it keeps
+      - "Htmseek::TagPath"
 
   NestedIterators:
     exclude:
