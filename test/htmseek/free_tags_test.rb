@@ -45,6 +45,22 @@ class FreeTagsTest < ActiveSupport::TestCase
     end
   end
 
+  test "a hit and the graph show the tags of the documents as they are written, and each narrows by its tag" do
+    tag_book(:one, "Projekt/Größe", "c++")
+    tag_book(:two, "Projekt/Größe")
+    read
+    set  = Htmseek::ResultSet.new(Htmseek::Query.new, @collection.refresh)
+    size = "term..own:labels:projekt:grosse"
+    hits = set.hits.to_h { |hit| [ hit.title, hit.marks.map { it.to_h.values_at(:text, :of, :filter) } ] }
+    assert_equal [ [ "Größe", "labels", size ], [ "c++", "labels", "term..own:labels:#{Htmseek::TagPath.fold("c++")}" ] ], hits["One"]
+    assert_equal [ [ "Größe", "labels", size ] ], hits["Two"]
+
+    shared = Htmseek::Drawing.new(set).to_h[:shared].sole
+    assert_equal [ :term, "labels", "Labels", "tag", "Größe", size ], shared.values_at(:kind, :group, :label, :token, :text, :filter)
+    assert_equal %w[one two].map { book(it).id }.sort, shared[:documents].sort
+    assert_equal 2, Htmseek::ResultSet.new(Htmseek::Query.read("f=#{size.gsub(":", "%3A")}"), @collection).total
+  end
+
   test "a long tag is cut, and that is noted" do
     tag_book(:long, "x" * 5_000, "#{"x" * 5_000}y", "a/" * 30 + "b", " / ")
     read
