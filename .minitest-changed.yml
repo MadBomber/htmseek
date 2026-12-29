@@ -7,17 +7,11 @@
 # A branch is compared with where it left develop
 base_branch: origin/develop
 
-# The map is recorded in ONE process, with all of the application loaded before the first test
-# (CI=1 is config.eager_load in config/environments/test.rb, and switches nothing else here).
-# About 7 minutes, once for a worktree and again after develop is merged in. Why not with the workers:
-#   - minitest-changed issue #6: Ruby empties the line counts of a process that is copied, so a
-#     worker's map does not know which lines ran before the first test, and a changed constant
-#     selects a handful of test files where it must select everything.
-#   - minitest-changed issue #7: a class of app/ that a test is the first to name is loaded inside
-#     that test, so its constants and its body count for that one test, and two maps of one commit differ.
-# When both are mended this is `bundle exec minitest` again, as the two commands below.
-record_command: env CI=1 HTMSEEK_TEST_WORKERS=1 bundle exec minitest
-# The suite as `asgard test_check` runs it (.loki): in several processes, HTMSEEK_TEST_WORKERS, 4 unless said
+# The suite as `asgard test_check` runs it (.loki): in several processes, HTMSEEK_TEST_WORKERS, 4 unless
+# said. The map is recorded the same way since minitest-changed 0.0.4, which knows the lines that ran
+# before the first test in a worker too (its issues #6 and #7; with 0.0.3 the recording had to be
+# one process with all code loaded first).
+record_command: bundle exec minitest
 full_command: bundle exec minitest
 # A selection of fewer than 50 tests stays in one process, as every run of a few files does
 run_command: bundle exec minitest {files}
