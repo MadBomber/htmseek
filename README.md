@@ -112,7 +112,29 @@ Where documents come from and how they are read is a matter of the plugins in `p
 bin/rails htmseek:test:core   # the core's tests with the made-up plugins, then the pages without any; not beside another run
 ```
 
-`asgard quality` runs both, one after the other, as "Test" and "Core Alone".
+`asgard quality` runs both, one after the other, as "Test" and "Core Alone", each with a bar that says how far it is.
+
+### Several processes
+
+The suite runs in four processes. `HTMSEEK_TEST_WORKERS` says another number; `HTMSEEK_TEST_WORKERS=1` is one process with the database of the service name, as it was before. A run of fewer than 50 tests stays in one process too.
+
+```bash
+HTMSEEK_TEST_WORKERS=1 bin/rails test            # one process
+RAILS_ENV=test bin/rails htmseek:test:workers    # what the workers have left: their databases and files; DROP=1 removes them
+```
+
+- Each worker has a memory of its own, `<service>_w<number>_test` beside `<service>_test`, and SQLite files of its own, `storage/test.sqlite3_<number>`. They are made when they are missing, kept for the next run, and filled anew at the start of every run. A service name that ends in `_w<number>` is refused, because it is a worker's.
+- One run at a time for a service name and for a checkout, as before: the lock is the run's, and its workers have it with it. A run that is killed leaves nothing locked, and so does one whose worker is killed: the test that worker had is an error, "result not reported", and the others go on.
+- Each worker that gets a browser test starts a Chrome and a server of its own, on a port that is free.
+- What fails is in `tmp/test_failures.log`, one entry for a run, with the number of workers and the worker of each failure.
+
+**To run a failure again.** Which tests a worker gets is another matter in every run, so the seed alone does not bring back what a worker did. The entry names a file in `tmp/test_orders` with the tests that worker ran, in its order, up to its last failure:
+
+```bash
+HTMSEEK_TEST_REPLAY=tmp/test_orders/20261228-201500-seed-33950-worker-2.txt SEED=33950 bundle exec minitest
+```
+
+That runs exactly those tests in that order in one process, with the database of the service name. Use the command and the `HTMSEEK_PLUGINS` of the run that failed (`bin/rails test` with its files for Core Alone). It brings back a failure that comes from what an earlier test of the same worker left behind. It does not bring back one that needs two processes at the same moment, or a machine that is as busy as it was. A run with `HTMSEEK_TEST_WORKERS=1` is brought back by its seed alone, as before.
 
 What the JSON endpoints answer is recorded in `test/recordings` and compared whole. When an answer should have changed: `RECORD=1 bin/rails test test/controllers/api test/plugins/recorded`, then read the diff. More in [test/recordings/README.md](test/recordings/README.md) and [test/fixtures/memory/README.md](test/fixtures/memory/README.md).
 

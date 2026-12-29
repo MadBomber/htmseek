@@ -2,6 +2,17 @@ require "test_helper"
 require "tmpdir"
 
 class FailureLogTest < ActiveSupport::TestCase
+  # Tests that are not of the run
+  class Plain < Minitest::Test
+    def self.runnable_methods = []
+    def test_one = nil
+  end
+
+  # One with a method of the name that Minitest has for what a result says besides, as HtmseekMatchingTest has
+  class Odd < Plain
+    def metadata(of) = of
+  end
+
   setup    { @root = Dir.mktmpdir }
   teardown { FileUtils.remove_entry(@root) }
 
@@ -62,9 +73,7 @@ class FailureLogTest < ActiveSupport::TestCase
   end
 
   test "every test says which worker ran it, and none does in a run of one process" do
-    told = Class.new(Minitest::Test) { def test_one = nil }.new("test_one").run
-    odd  = Class.new(Minitest::Test) { def test_one = nil and def metadata(of) = of }.new("test_one").run # as HtmseekMatchingTest has one
-    assert_equal [ parallel_worker_id ] * 2, [ told, odd ].map { FailureLog.worker(it) }
+    assert_equal [ parallel_worker_id ] * 2, [ Plain, Odd ].map { FailureLog.worker(it.new("test_one").run) }
     assert_nil FailureLog.worker(result("test_a"))
   end
 

@@ -130,6 +130,9 @@ detectors:
       - "CollectionsController"
       # Step 2.6. The same
       - "SettingsController"
+      # The log of robot_lab-audit keeps its database to itself and takes no setting for it; this one
+      # is that log, with a database that waits for another writer
+      - "Htmseek::Crew::RunLog::Waiting"
 
   TooManyInstanceVariables:
     exclude:

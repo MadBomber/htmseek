@@ -54,7 +54,7 @@ class Chrome
 
   # @return [Boolean] whether no other process of the run has said it; who asks has said it
   def first?
-    @once.nil? || File.open(@once, File::WRONLY | File::CREAT | File::EXCL).close.nil?
+    @once.nil? || File.open(@once, "wx").close.nil? # x: only when it is not there
   rescue Errno::EEXIST
     false
   end
