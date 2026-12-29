@@ -10,6 +10,19 @@ module Htmseek
     module RunLog
       PATH = File.join(STORAGE, "audit.db")
       FAR  = 2000 # runs, of all collections, that are looked at for those of one
+      WAIT = 5000 # milliseconds that a run waits for another process to finish writing
+
+      # The log as robot_lab-audit opens it refuses a second writer at once ("database is locked"), and
+      # the crew's run ends with that. Every process that answers questions writes to the one file: the
+      # server's, when it has several, and whatever else asks a crew. So a writer waits for the other,
+      # and other threads work on meanwhile.
+      class Waiting < RobotLab::Audit::EventLog
+        # @param wait [Integer] milliseconds
+        def initialize(db_path:, wait: WAIT)
+          super(db_path:)
+          @db.busy_handler_timeout = wait
+        end
+      end
 
       # The log knows a run by a value of the current thread. The librarians
       # work in threads of their own, so each task is told.
@@ -43,7 +56,11 @@ module Htmseek
       end
 
       # @return [RobotLab::Audit::EventLog]
-      def log = @guard.synchronize { RobotLab::Audit::Hook.event_log ||= FileUtils.mkdir_p(STORAGE) && RobotLab::Audit::EventLog.new(db_path: PATH) }
+      def log = @guard.synchronize { RobotLab::Audit::Hook.event_log ||= open(PATH) }
+
+      # @param path [String] of the file, which is made with its folder when it is not there
+      # @return [Waiting]
+      def open(path, wait: WAIT) = Waiting.new(db_path: path, wait:)
 
       # @param crew [String] see Brief: only its runs
       # @param log [RobotLab::Audit::EventLog]

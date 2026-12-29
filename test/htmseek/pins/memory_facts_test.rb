@@ -1,11 +1,13 @@
 # frozen_string_literal: true
 
 require_relative "pins_helper"
+require_relative "../../support/blind_index"
 require "minitest/mock"
 
 # Reader::Facts, and Memory and Dataset's ways of reading again
 class MemoryFactsPinTest < Minitest::Test
   include PinDatabase
+  include BlindIndex
 
   Facts = Htmseek::Reader::Facts
 
@@ -38,6 +40,14 @@ class MemoryFactsPinTest < Minitest::Test
       assert_equal near[1..2], found.keys
       assert_operator found[near[1]], :>, found[near[2]]
       assert_equal [ near[1] ], Facts.neighbours([ near[0] ], limit: 1).keys
+    end
+  end
+
+  def test_neighbours_are_found_also_when_the_index_does_not_see_them
+    in_memory do
+      nodes = Array.new(6) { |at| insert_node("n#{at}", embedding: "{1:1,#{at + 2}:0.5}/2000").tap { held(it) } }
+
+      assert_equal nodes.drop(1).sort, with_blind_index { Facts.neighbours(nodes.first(1)) }.keys.sort
     end
   end
 

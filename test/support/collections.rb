@@ -1,3 +1,5 @@
+require_relative "kept_by_revision"
+
 # Collections with documents, for the tests. What a test writes to HTM's
 # database is taken back with it, as Rails does for the accounts' database.
 #
@@ -39,10 +41,13 @@ module Collections
   ensure
     Collections.taking_back = false
     Htmseek::Memory.reset! # also when nothing was taken back: such a test clears up itself, and its robots are gone
-    if takes_back
-      Htmseek::ResultSet::Asking.reset!
-      Htmseek::Dataset.parts.clear
-    end
+    # Kept by a collection's id and revision, and the fixture gives out the same ones again, see KeptAnswersTest
+    KeptByRevision.forget!
+    Htmseek::Health.reset!
+    Htmseek::Dataset.parts.clear if takes_back
+    # The log of the crew's runs is one for the process once somebody has asked for it, and every crew
+    # after that writes to it: to the file in storage/ that all workers and all runs of the checkout share
+    RobotLab::Audit::Hook.event_log = nil
   end
 
   # @param name [String]
@@ -57,7 +62,7 @@ module Collections
   # @return [Collection]
   def fixture_collection = Collection.first(slug: MemoryFixture::SLUG) || raise("The fixture is not loaded.")
 
-  # @param path [String] such as "/api/names"
+  # @param path [String] such as "/api/results"
   # @return [String] the address of that of a collection
   def at(path, collection = fixture_collection) = "/c/#{collection.slug}#{path}"
 

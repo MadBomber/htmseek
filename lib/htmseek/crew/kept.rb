@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "robot_lab/durable"
+require_relative "footing"
 require_relative "text"
 
 module Htmseek
@@ -8,7 +9,12 @@ module Htmseek
     # An answer that was kept, found again for a later question. The crew wrote
     # it itself, so it proves nothing: it is shown beside the page, and only
     # the memories it rests on are read again.
-    Earlier = Data.define(:id, :question, :text, :page, :memory_ids) do
+    #
+    # footing: see Footing
+    Earlier = Data.define(:id, :question, :text, :page, :footing) do
+      # @return [Array<Integer>] what it cites
+      def memory_ids = footing.memories
+
       # @return [Hash] for the page
       def card = { id:, question:, page:, sentence: Text.shorten(text, 300) }
     end
@@ -20,9 +26,16 @@ module Htmseek
     # memories and articles it rests on in its metadata, and not as evidence.
     class Kept
       ROBOT = "Atlas Crew"
+      # How many answers are looked at: only some of them hold
+      LOOKED_AT = 50
 
       # @param namespace [String] see ::Collection#answers_namespace
-      def initialize(namespace) = @namespace = namespace
+      # @param pages [Pages, nil] where the pages are that the answers were kept of
+      def initialize(namespace, pages: nil)
+        @namespace = namespace
+        @pages     = pages
+        @adapter   = nil
+      end
 
       # Keeps the statements that held up, and only those
       #
@@ -48,10 +61,12 @@ module Htmseek
 
       # @param question [String]
       # @param ignored [Array<String>] see Briefing
-      # @return [Array<Earlier>] at most two, and only those that share half of the question's words
-      def recall(question, ignored: Text::NONE)
+      # @param reach [Reach]
+      # @return [Array<Earlier>] at most two, and only those that share half of the question's words and hold within reach
+      def recall(question, reach:, ignored: Text::NONE)
         adapter do |durable|
-          durable.recall(query: question, limit: 6, strategy: :hybrid).select { Text.shared(it.content, question, ignored) >= 0.5 }.first(2).map { earlier(it) }
+          near = durable.recall(query: question, limit: LOOKED_AT, strategy: :hybrid).select { Text.shared(it.content, question, ignored) >= 0.5 }
+          within(reach, near).first(2)
         end
       rescue StandardError => e
         HTM.logger.warn "HTMseek: kept answers: #{e.class}: #{e.message}"
@@ -60,8 +75,19 @@ module Htmseek
 
       private
 
+      # @param entries [Array<RobotLab::Durable::Entry>]
+      # @return [Enumerator::Lazy<Earlier>] those that hold there; no more are read than are used
+      def within(reach, entries) = entries.lazy.filter_map { earlier(it) }.select { reach.holds?(it.footing) }
+
+      # It searches anew each time: that somebody forgot an answer in another process is told to nobody here
       def adapter
-        Memory.with(ROBOT, namespace: @namespace) { |_htm| HTM.with_namespace(@namespace) { yield @adapter ||= connect } }
+        Memory.with(ROBOT, namespace: @namespace) do |_htm|
+          HTM.with_namespace(@namespace) do
+            @adapter ||= connect
+            @adapter.htm.long_term_memory.clear_cache!
+            yield @adapter
+          end
+        end
       end
 
       # Goes on the crew's own HTM instance: a new memory gets its embedding and nothing else
@@ -78,7 +104,7 @@ module Htmseek
       def metadata(page, sound)
         id, question, answer = page.values_at(:id, :asked, :answer)
         { "source" => "atlas_crew", "category" => "fact", "reasoning" => reasoning(answer, sound.size), "question" => question,
-          "page" => id, "article_ids" => answer[:article_ids], "memory_ids" => sound.flat_map { it[:cites] }.uniq,
+          "page" => id, **Footing.noted(page, sound),
           # Says that its tags are settled, so that a later tag run leaves it alone, too. Tags are
           # shared by all namespaces, and a model's would stay when this memory is forgotten.
           HTM::EnrichmentStamp::KEY => { HTM::EnrichmentStamp::TAGS.to_s => tags_settled } }
@@ -96,11 +122,23 @@ module Htmseek
       end
 
       # @param entry [RobotLab::Durable::Entry] it does not carry all of the metadata
+      # @return [Earlier, nil] nil when somebody forgot it meanwhile
       def earlier(entry)
-        id, content    = entry.node_id, entry.content
+        id, content    = entry.to_h.values_at(:node_id, :content)
         question, text = content.split("\n\n", 2)
-        about          = HTM::Models::Node.with_ids([ id ]).first&.metadata.to_h
-        Earlier.new(id:, question:, text: text || content, page: about["page"], memory_ids: about["memory_ids"].to_a)
+        about          = noted(id) or return
+        Earlier.new(id:, question:, text: text || content, page: about["page"], footing: Footing.of_memory(about))
+      end
+
+      # Of an answer that was kept before it was noted whether a chart counted, its page still says that
+      #
+      # @param id [Integer]
+      # @return [Hash, nil] the metadata
+      def noted(id)
+        node  = HTM::Models::Node.with_ids([ id ]).first or return
+        about = node.metadata.to_h
+        page  = @pages&.find(about["page"]) unless about.key?("charts")
+        page ? { **about, **Footing.noted(page, self.class.sound(page[:answer])) } : about
       end
 
       def plain(text) = text.gsub(Answer::CITATION, "").gsub("**", "").squeeze(" ").gsub(/ (?=[.,;])/, "").strip

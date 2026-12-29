@@ -6,12 +6,10 @@ class AccessTest < ActionDispatch::IntegrationTest
   OPEN = %w[
     collections#home collections#feeds collections#index themes#show
     htmseek#show htmseek#vendor sessions#new sessions#create
-    api/htmseek#names api/htmseek#status api/htmseek#overview api/graphs#show api/graphs#export api/things#show api/documents#history api/documents#version api/documents#unfound api/finds#show
+    api/drawings#show api/graphs#export api/things#show api/documents#history api/documents#version api/documents#unfound api/finds#show
     api/results#index api/results#close api/results#values
-    api/observatory#charts api/observatory#meaning api/observatory#facet
-    api/knowledge#meta api/knowledge#graph_view api/knowledge#relations api/knowledge#leads api/knowledge#ego api/knowledge#edge api/knowledge#matrix
-    api/searches#choices api/searches#create
-    api/questions#create api/questions#follow api/questions#stop api/questions#current api/questions#index api/questions#show
+    api/charts#index
+    api/questions#create api/questions#follow api/questions#stop api/questions#current api/questions#index api/questions#show api/starters#index
     api/missing#show
   ].freeze
 
@@ -31,7 +29,7 @@ class AccessTest < ActionDispatch::IntegrationTest
   test "HTMseek opens without a login, with Memory and Sources hidden" do
     get collection_path(fixture_collection)
     assert_response :success
-    assert_select "#rail-graph"
+    assert_select "#rail-search"
     assert_select "#rail-collections"
     assert_select "#rail-memory, #rail-sources, #rail-settings, #rail-plugins, #rail-jobs", 0
     sign_in
@@ -70,14 +68,42 @@ class AccessTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a session that was ended elsewhere leaves no question behind either" do
+    sign_in
+    cookies[:asked] = "whatever was asked"
+    Session.destroy_all # as htmseek:account does for one account
+    get collection_path(fixture_collection)
+
+    assert_response :success
+    assert_select "#rail-session"
+    assert_equal [ "", "" ], %i[asked session_id].map { cookies[it].to_s }
+  end
+
+  test "a visitor's own questions stay, as nobody was signed in" do
+    cookies[:asked] = "whatever was asked"
+    get collection_path(fixture_collection)
+
+    assert_equal "whatever was asked", cookies[:asked]
+  end
+
+  test "who signs out leaves no question behind for whoever sits there next" do
+    sign_in
+    cookies[:asked] = "whatever was asked"
+    delete session_path
+
+    assert_redirected_to new_session_path
+    assert_empty cookies[:asked].to_s
+  end
+
+
   test "requests that make no sense are refused in words" do
     get at("/api/articles/12345678901234567890")
     assert_response 404
     get at("/api/nothing")
     assert_equal "There is nothing here.", response.parsed_body["error"]
-    post at("/api/search"), params: %({"q":"#{"a" * Api::BaseController::LARGEST_BODY}"}), headers: { "CONTENT_TYPE" => "text/plain" }
+    post at("/api/ask"), params: %({"q":"#{"a" * Api::BaseController::LARGEST_BODY}"}), headers: { "CONTENT_TYPE" => "text/plain" }
     assert_response 413
-    post at("/api/search"), params: "{nonsense", headers: { "CONTENT_TYPE" => "application/json" }
+    post at("/api/ask"), params: "{nonsense", headers: { "CONTENT_TYPE" => "application/json" }
     assert_response 400
     get "/vendor/..%2F..%2FGemfile"
     assert_response 404
@@ -85,17 +111,24 @@ class AccessTest < ActionDispatch::IntegrationTest
 
   test "every view gets its data" do
     id = Htmseek::Dataset.for(fixture_collection).articles.first.id
-    paths = %w[names status overview graph observatory/charts observatory/meaning search/choices ask/current ask/pages
-               knowledge/meta knowledge/graph knowledge/relations knowledge/leads knowledge/matrix]
-    [ *paths, "articles/#{id}", "topics/0" ].each { get(at("/api/#{it}")) && assert_response(:success, it) }
+    paths = %w[drawing charts ask/current ask/pages]
+    [ *paths, "articles/#{id}" ].each { get(at("/api/#{it}")) && assert_response(:success, it) }
     sign_in
     Htmseek::Caretakers.for(fixture_collection).queue.look.finish # else its thread outlives the test
     %w[ask/runs memory/caretakers memory/health memory/closeness memory/life memory/notes memory/proposals].each { get(at("/api/#{it}")) && assert_response(:success, it) }
   end
 
+  test "what only the views from before the search asked for is not there" do
+    sign_in
+    %w[names status topics/0].each { get(at("/api/#{it}")) && assert_response(404, it) }
+    post at("/api/reload")
+    assert_response 404
+    assert_equal "There is nothing here.", response.parsed_body["error"]
+  end
+
   test "another site cannot write" do
     ActionController::Base.allow_forgery_protection = true
-    post at("/api/search"), params: { q: "x" }.to_json, headers: { "CONTENT_TYPE" => "application/json" }
+    post at("/api/ask"), params: { q: "x" }.to_json, headers: { "CONTENT_TYPE" => "application/json" }
     assert_response 403
   ensure
     ActionController::Base.allow_forgery_protection = false

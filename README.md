@@ -2,11 +2,11 @@
 
 <img src="docs/images/logo.svg" alt="Atlas, his body a chromosome, carries a globe of linked knowledge" width="260" align="right">
 
-Reads documents from the sources you name, such as PubMed searches, into a memory, [HTM](https://github.com/MadBomber/htm), and draws what is in it: topics, a graph, a knowledge graph, charts, search, and a crew of robots that answers questions with sources.
+Reads documents from the sources you name, such as PubMed searches, into a memory, [HTM](https://github.com/MadBomber/htm), and lets you search it: results, their distributions, a graph of what they share, and a crew of robots that answers questions with sources.
 
 | Page | What it is for | Who |
 |---|---|---|
-| Start, Graph, Knowledge, Charts, Search | looking around | everyone |
+| Start, Search, Distributions, Graph | looking around | everyone |
 | Ask | a question, answered from the documents | everyone; without an account 5 an hour |
 | Memory | what HTM's caretakers would tidy up | with an account |
 | Collections | documents that are read, searched and drawn together, apart from all others | everyone; private ones and new ones with an account |
@@ -104,13 +104,71 @@ bin/rails test
 
 Every run starts by filling the test database with `test/fixtures/memory`: 43 articles with all that HTM made of them, in under a second. A test database that holds anything else is left alone, and the run says so. No test asks PubMed or a model. `bundle exec minitest`, which the quality gate runs, is the same suite.
 
+The tests need Google Chrome: those in `test/browser` and `test/plugins/authors/browser_test.rb` use the search page in a real browser without a window. Selenium finds Chrome and fetches the driver that fits it. Where Chrome does not start, the first of these tests fails and says so, and the others are skipped. `HTMSEEK_BROWSER_TESTS=no bin/rails test` leaves them out: they are counted as skipped in the last line of the run, and the search page is not tested then.
+
 Where documents come from and how they are read is a matter of the plugins in `plugins/`; the core knows nothing of PubMed or medicine. So its tests pass without them, with only the made-up plugins in `test/fixtures/plugins`. What needs the real ones is in `test/plugins`.
 
 ```bash
 bin/rails htmseek:test:core   # the core's tests with the made-up plugins, then the pages without any; not beside another run
 ```
 
-`asgard quality` runs both, one after the other, as "Test" and "Core Alone".
+`asgard quality` runs both, one after the other, as "Test" and "Core Alone", each with a bar that says how far it is.
+
+### Several processes
+
+The suite runs in four processes. `HTMSEEK_TEST_WORKERS` says another number; `HTMSEEK_TEST_WORKERS=1` is one process with the database of the service name, as it was before. A run of fewer than 50 tests stays in one process too.
+
+```bash
+HTMSEEK_TEST_WORKERS=1 bin/rails test            # one process
+RAILS_ENV=test bin/rails htmseek:test:workers    # what the workers have left: their databases and files; DROP=1 removes them, never beside a run
+```
+
+- Each worker has a memory of its own, `<service>_w<number>_test` beside `<service>_test`, and SQLite files of its own, `storage/test.sqlite3_<number>`. They are made when they are missing, kept for the next run, and filled anew at the start of every run. A service name that ends in `_w<number>` is refused, because it is a worker's.
+- One run at a time for a service name and for a checkout, as before: the lock is the run's, and its workers have it with it. A run that is killed leaves nothing locked, and so does one whose worker is killed: the test that worker had is an error, "result not reported", and the others go on.
+- Each worker that gets a browser test starts a Chrome and a server of its own, on a port that is free.
+- What fails is in `tmp/test_failures.log`, one entry for a run, with the number of workers and the worker of each failure.
+
+**To run a failure again.** Which tests a worker gets is another matter in every run, so the seed alone does not bring back what a worker did. The entry names a file in `tmp/test_orders` with the tests that worker ran, in its order, up to its last failure:
+
+```bash
+HTMSEEK_TEST_REPLAY=tmp/test_orders/20261228-201500-seed-33950-worker-2.txt SEED=33950 bundle exec minitest
+```
+
+That runs exactly those tests in that order in one process, with the database of the service name. Use the command and the `HTMSEEK_PLUGINS` of the run that failed (`bin/rails test` with its files for Core Alone). It brings back a failure that comes from what an earlier test of the same worker left behind. It does not bring back one that needs two processes at the same moment, or a machine that is as busy as it was. A run with `HTMSEEK_TEST_WORKERS=1` is brought back by its seed alone, as before.
+
+### The tests of a change
+
+While you work on a branch you need not run the whole suite before every commit. [minitest-changed](https://github.com/MadBomber/minitest-changed) runs the test files that your change can affect. It does not replace the whole suite: `asgard quality`, with all the tests and Core Alone, runs on `develop` at the end of a phase.
+
+```bash
+minitest-changed record                     # once in a new checkout: the whole suite, and the map of it
+minitest-changed predict --format explain   # what changed, which test files that selects, and why
+minitest-changed run                        # runs them
+```
+
+- **The map.** `record` runs the suite once and notes which Ruby files each test file ran. It writes `tmp/minitest-changed/map.json`, which git ignores: the map is yours and is never committed. The run must end with 0 failures and 0 errors. **It takes about 7 minutes**, once for a worktree: the recording is one process with all of the application loaded first (`env CI=1 HTMSEEK_TEST_WORKERS=1 bundle exec minitest`; `CI` switches `config.eager_load` in the test environment and nothing else here), because a map that the workers record selects too little, see below. `run` and the whole suite keep their workers.
+- **What is compared.** Your working tree with the commit the map was recorded at, committed or not. So the selection grows as the branch grows, and never shrinks.
+- **Record anew** after you merge `develop` into your branch, another 7 minutes. Until then every change that `develop` brought counts as yours, and `test/test_helper.rb` or `Gemfile.lock` among them selects everything.
+- **Commit** when `run` ends with 0 failures and 0 errors.
+
+**When everything is selected.** The tool then runs the whole suite. That is its answer, not a fault; do not work around it.
+
+- A file that selects everything by name (`full_suite_on` in `.minitest-changed.yml`): the Gemfile and its lock, `test/test_helper.rb`, `config/` but the routes, a plugin's `config/`, `db/`, `test/fixtures/`, `bin/`, and the six files in which a plugin says what it gives (its facets, kinds, views, cues).
+- A changed line that ran before the first test: a constant, the body of a class, a `def` line, and so a method that is written on one line.
+- A file that neither the map nor `.minitest-changed.yml` knows: a new file, or one that is not Ruby and has no rule.
+- No map, or more than 200 changed files.
+
+**What the map cannot see** is said in `.minitest-changed.yml`, with the reason for each entry. A template or a route selects the tests that render pages or ask the routes; a script or a style sheet selects the browser tests and the Ruby tests that run the JavaScript tests; a recording selects the recorded tests. Six test files that read the application's files as text run with every selection. Documentation and the gates' own settings select nothing but those six. When you add a test that reads a file of the application, or renders a page from a folder that the rules do not name, add it there.
+
+**Where the selection is not to be trusted yet.** Three faults of minitest-changed 0.0.3 were found when this was set up. The first two are avoided by how the map is recorded; the third is not.
+
+- [#6](https://github.com/MadBomber/minitest-changed/issues/6): a map that the several processes recorded does not know which lines ran before the first test, because Ruby empties the line counts of a process that is copied. A changed constant then selected a handful of test files, not everything. *Avoided:* the map is recorded in one process.
+- [#7](https://github.com/MadBomber/minitest-changed/issues/7): a class in `app/` is loaded when a test first names it, so its constants and its body counted for that one test, and two maps of one commit differed. *Avoided:* the recording loads everything first.
+- [#8](https://github.com/MadBomber/minitest-changed/issues/8): of a constant that is written over several lines (a text between `<<~TEXT` and `TEXT`, a list, a table) the map knows the first line only. A change further down looks like a change to a method: it selects the tests that ran the file, and not a test that reads the constant from elsewhere. **Not avoided.** When this was written, 72 such constants in 49 files had lines the map did not see.
+  - *Covered:* `lib/htmseek/crew` (the robots' instructions) by a rule that names the tests which compare them, and the six plugin files above by selecting everything.
+  - *Not covered:* the others, 46 constants. Most are read only by the methods of their own file (the SQL texts in `lib/htmseek/reader`, `result_set`, `memory`, `graph`), and then the tests that ran the file are the right ones. These are read from another file as well, so after a change to their later lines run the whole suite (`bundle exec minitest`): `JobBoard::Names::JOBS`, `RailHelper::VIEWS` and `PLACES`, `Htmseek::SourceInfo::CHOICES`, `Htmseek::Facet::TYPES` and `CASTS`, `Htmseek::Setting::CASTS` and `WORDS`, `Htmseek::Theme::TOKENS`, `Htmseek::Query::Reading::FIELDS`, `Htmseek::Health::TEXTS`, `Htmseek::Knowledge::METHOD_NOTE`, `Htmseek::Caretakers::Words::TEAMS`, `Htmseek::Registry::Plugin::HOOKS`. A new constant of several lines is in the same place until #8 is mended.
+
+When #6 and #7 are mended, `record_command` in `.minitest-changed.yml` goes back to `bundle exec minitest` and a recording takes two minutes.
 
 What the JSON endpoints answer is recorded in `test/recordings` and compared whole. When an answer should have changed: `RECORD=1 bin/rails test test/controllers/api test/plugins/recorded`, then read the diff. More in [test/recordings/README.md](test/recordings/README.md) and [test/fixtures/memory/README.md](test/fixtures/memory/README.md).
 

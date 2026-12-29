@@ -14,7 +14,7 @@ module HtmseekRequests
   # @return [Collection] the fixture's
   def collection = Collection.first(slug: MemoryFixture::SLUG)
 
-  # @param path [String] such as "/api/names"
+  # @param path [String] such as "/api/results"
   # @return [String] where the collection has it
   def at(path) = "/c/#{collection.slug}#{path}"
 

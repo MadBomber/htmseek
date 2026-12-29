@@ -36,11 +36,23 @@ module Htmseek
       end
 
       # Of the pieces of a text, the closest one counts. An article with a piece
-      # in common says the same.
+      # in common says the same. When the database fails, as the comparison
+      # without the index may by its time, none is close: the article is still
+      # read, and what is like it is told by the shared entities alone.
       #
       # @param article [Dataset::Article]
       # @return [Hash{Integer => Float}] closeness of other articles, the closest first
       def close_articles(article)
+        closeness(article)
+      rescue Sequel::DatabaseError
+        Memory::VectorIndex.tell
+        {}
+      end
+
+      # @param article [Dataset::Article]
+      # @return [Hash{Integer => Float}] see #close_articles
+      # @raise [Sequel::DatabaseError]
+      def closeness(article)
         nodes = article.node_ids
         close = @facts.neighbours(nodes.first(PIECES)).merge(nodes.to_h { [ it, 1.0 ] })
         best  = Hash.new(-1.0)

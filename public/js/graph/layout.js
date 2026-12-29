@@ -1,54 +1,44 @@
-// The force layout: springs along the lines, points that push each other
-// away, and topics that stay together. Runs in worker.js; no page in here.
+// The force layout: springs along the lines and points that push each other away.
+// Runs in worker.js; no page in here.
 //
 // The pushing uses a Barnes-Hut quadtree: a far cell counts as one point.
 const EMPTY = -1, INNER = -2, FULL = -3, MAX_DEPTH = 22;
-const GOLDEN = 2.39996, TOPIC_GAP = 90;
+const GOLDEN = 2.39996;
 export const COLD = 0.004; // at this heat nothing moves that one could see
 
 export class Layout {
   /**
-   * charge, home, member: one of each point. articles: positions of the articles.
-   * layers: [{ ends, degree, pull, rest, count, on }]; placed: how many of
-   * them, from the first, put a point beside another at the start.
-   * wide: how much wider than high it should become
+   * charge, home: one of each point. first: how many of the points, from the start, are placed
+   * on their own; the others beside one of those that they are joined to.
+   * layers: [{ ends, degree, pull, rest, count }]. wide: how much wider than high it should become
    */
-  constructor({ N, charge, home, member, clusters, articles, layers, placed = 3, wide = 1, grouped = true }) {
-    Object.assign(this, { N, charge, home, member, layers, wide, grouped });
-    this.shown = new Uint8Array(N).fill(1);
+  constructor({ N, charge, home, first, layers, wide = 1 }) {
+    Object.assign(this, { N, charge, home, layers, wide });
     for (const name of ['x', 'y', 'vx', 'vy']) this[name] = new Float32Array(N);
-    this.clusters = Array.from({ length: clusters }, () => ({ points: [], x: 0, y: 0, r: 0, size: 0, px: 0, py: 0 }));
-    member.forEach((c, i) => { if (c >= 0) this.clusters[c].points.push(i); });
     this.heat = 1;
-    this.held = -1;
     this.stack = new Int32Array(4 * (MAX_DEPTH + 2));
     this.sizes = new Float64Array(4 * (MAX_DEPTH + 2));
     this.grow(Math.max(1024, N * 6));
-    this.place(articles, layers.slice(0, placed));
+    this.place(first);
   }
-
-  // ── Start: topics on a spiral, their articles on a spiral in each, and
-  //    everything else near a point it belongs to
-  place(articles, layers) {
-    const { x, y, member, N, wide } = this, set = new Uint8Array(N), placed = new Map();
-    const spiral = (n, gap) => [gap * Math.sqrt(n + 0.5) * Math.cos(n * GOLDEN), gap * Math.sqrt(n + 0.5) * Math.sin(n * GOLDEN)];
-    const stretch = Math.sqrt(wide);
-    for (const i of articles) {
-      const n = placed.get(member[i]) || 0, [cx, cy] = spiral(Math.max(member[i], 0), 520), [dx, dy] = spiral(n, 75);
-      x[i] = cx * stretch + dx; y[i] = cy / stretch + dy; set[i] = 1;
-      placed.set(member[i], n + 1);
+  
+  // ── Start: the first ones on a spiral, everything else near one that it belongs to
+  place(first) {
+    const { x, y, N, wide } = this, set = new Uint8Array(N), stretch = Math.sqrt(wide);
+    for (let i = 0; i < first; i++) {
+      const out = 75 * Math.sqrt(i + 0.5);
+      x[i] = out * Math.cos(i * GOLDEN) * stretch; y[i] = out * Math.sin(i * GOLDEN) / stretch; set[i] = 1;
     }
-    for (const { ends } of layers) {
+    for (const { ends } of this.layers) {
       for (let e = 0; e < ends.length; e += 2) {
-        let from = ends[e], to = ends[e + 1];
-        if (set[from] === set[to]) continue;
-        if (set[to]) [from, to] = [to, from];
+        const [from, to] = [ends[e], ends[e + 1]];
+        if (set[to]) continue;
         x[to] = x[from] + 25 * Math.cos(to * GOLDEN); y[to] = y[from] + 25 * Math.sin(to * GOLDEN); set[to] = 1;
       }
     }
     for (let i = 0; i < N; i++) if (!set[i]) { x[i] = 10 * Math.cos(i); y[i] = 10 * Math.sin(i); }
   }
-
+  
   // ── The quadtree ──
   grow(cap) {
     const old = this.child && [this.child, this.body, this.mass, this.mx, this.my];
@@ -68,15 +58,15 @@ export class Layout {
   }
 
   plant() {
-    const { x, y, shown, N } = this;
+    const { x, y, N } = this;
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    for (let i = 0; i < N; i++) if (shown[i]) {
+    for (let i = 0; i < N; i++) {
       x0 = Math.min(x0, x[i]); x1 = Math.max(x1, x[i]); y0 = Math.min(y0, y[i]); y1 = Math.max(y1, y[i]);
     }
     this.rootSize = Math.max(x1 - x0, y1 - y0, 1) * 1.001;
     this.cells = 0;
     this.newCell();
-    for (let i = 0; i < N; i++) if (shown[i]) this.insert(i, x0, y0, this.rootSize);
+    for (let i = 0; i < N; i++) this.insert(i, x0, y0, this.rootSize);
   }
 
   childFor(c, i, cx, cy) {
@@ -113,9 +103,8 @@ export class Layout {
 
   // ── Forces ──
   repelAll(alpha) {
-    const { N, x, y, vx, vy, shown, child, body, mass, mx, my, stack, sizes, rootSize } = this;
+    const { N, x, y, vx, vy, child, body, mass, mx, my, stack, sizes, rootSize } = this;
     for (let i = 0; i < N; i++) {
-      if (!shown[i]) continue;
       const xi = x[i], yi = y[i];
       let fx = 0, fy = 0, top = 1;
       stack[0] = 0; sizes[0] = rootSize;
@@ -139,70 +128,31 @@ export class Layout {
   }
 
   spring({ ends, degree, rest, count, pull: strength }, alpha) {
-    const { x, y, vx, vy, shown, member, grouped } = this;
+    const { x, y, vx, vy } = this;
     for (let e = 0, last = count * 2; e < last; e += 2) {
       const s = ends[e], t = ends[e + 1];
-      if (!shown[s] || !shown[t]) continue;
-      // a line that leaves a topic hardly pulls, or they would end up in one heap
-      const pull = grouped && member[s] !== member[t] ? strength * 0.03 : strength;
       const dx = x[t] - x[s], dy = y[t] - y[s], d = Math.sqrt(dx * dx + dy * dy) || 1;
-      const f = alpha * pull * (d - rest) / d / Math.sqrt(Math.min(degree[s], degree[t]));
+      const f = alpha * strength * (d - rest) / d / Math.sqrt(Math.min(degree[s], degree[t]));
       const share = degree[s] / (degree[s] + degree[t]); // the better connected end moves less
       vx[t] -= dx * f * share; vy[t] -= dy * f * share;
       vx[s] += dx * f * (1 - share); vy[s] += dy * f * (1 - share);
     }
   }
 
-  measure(cluster) {
-    const { x, y, shown } = this;
-    let sx = 0, sy = 0, n = 0, spread = 0;
-    for (const i of cluster.points) if (shown[i]) { sx += x[i]; sy += y[i]; n++; }
-    cluster.size = n;
-    cluster.px = cluster.py = 0;
-    if (!n) return;
-    cluster.x = sx / n; cluster.y = sy / n;
-    for (const i of cluster.points) if (shown[i]) spread += (x[i] - cluster.x) ** 2 + (y[i] - cluster.y) ** 2;
-    cluster.r = 1.5 * Math.sqrt(spread / n);
-  }
-
-  // Pulls each topic's points to its middle, and overlapping topics apart
-  gather(alpha) {
-    const { x, y, vx, vy } = this;
-    this.clusters.forEach(cluster => this.measure(cluster));
-    const live = this.clusters.filter(cluster => cluster.size);
-    live.forEach((a, k) => {
-      for (let j = k + 1; j < live.length; j++) {
-        const b = live[j], dx = b.x - a.x || 1, dy = b.y - a.y, d = Math.hypot(dx, dy), over = a.r + b.r + TOPIC_GAP - d;
-        if (over <= 0) continue;
-        const push = 0.5 * alpha * over / d, share = b.size / (a.size + b.size); // the smaller one moves more
-        a.px -= dx * push * share; a.py -= dy * push * share;
-        b.px += dx * push * (1 - share); b.py += dy * push * (1 - share);
-      }
-    });
-    for (const c of live) for (const i of c.points) {
-      vx[i] += (c.x - x[i]) * 0.09 * alpha + c.px;
-      vy[i] += (c.y - y[i]) * 0.09 * alpha + c.py;
-    }
-  }
-
   get cold() { return this.heat <= COLD; }
-  reheat(to) { this.heat = Math.max(this.heat, to); }
 
   tick() {
-    const { N, x, y, vx, vy, shown, home, held, wide } = this;
+    const { N, x, y, vx, vy, home, wide } = this;
     this.heat *= 0.988;
     const heat = this.heat, across = heat / Math.sqrt(wide), down = heat * Math.sqrt(wide);
-    for (const layer of this.layers) if (layer.on) this.spring(layer, heat);
-    if (this.grouped) this.gather(heat);
+    for (const layer of this.layers) this.spring(layer, heat);
     this.plant();
     this.repelAll(heat);
     for (let i = 0; i < N; i++) {
-      if (!shown[i]) continue;
       vx[i] = (vx[i] - x[i] * home[i] * across) * 0.6;
       vy[i] = (vy[i] - y[i] * home[i] * down) * 0.6;
       const speed = Math.hypot(vx[i], vy[i]);
       if (speed > 60) { vx[i] *= 60 / speed; vy[i] *= 60 / speed; }
-      if (i === held) { vx[i] = vy[i] = 0; continue; }
       x[i] += vx[i]; y[i] += vy[i];
     }
   }

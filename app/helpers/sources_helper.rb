@@ -12,7 +12,7 @@ module SourcesHelper
     shown < total ? "The newest #{number_with_delimiter(shown)} of #{all}" : "#{all}, the newest first"
   end
 
-  # A document as a band, the way the Overview draws one
+  # A document as a small mark, coloured by its state
   #
   # @param state [String] one of STATES
   def band(document, state) = tag.i(class: "band #{state}", title: "#{document.title.truncate(120)} (#{STATES[state]})")
@@ -29,7 +29,7 @@ module SourcesHelper
   # Where a document is shown: in the graph once it is in the memory
   def place_of(document)
     shown_as = document.shown_as
-    shown_as ? "#{collection_path(collection)}#/graph?article=#{shown_as}" : document.web_address
+    shown_as ? graph_path_of(shown_as, collection) : document.web_address
   end
 
   # @return [String] such as "3 minutes ago" with the exact time as its title

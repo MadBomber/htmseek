@@ -2,6 +2,7 @@
 
 require_relative "memory/apart"
 require_relative "memory/store"
+require_relative "memory/vector_index"
 
 module Htmseek
   # The HTM instances the application uses. An instance has working memory,

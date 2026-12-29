@@ -3,12 +3,11 @@
 import { get } from '../api.js';
 import { select } from '../bus.js';
 import { h, mark, KINDS } from '../ui.js';
-import { panelAddress, panels } from '../search/panels.js';
 
 const SOON = 150; // milliseconds without a key
 
-/** The ways to search for what was typed, which are always there */
-export const searches = (typed, ways = panels()) => typed ? [{ href: `#/search/results?${new URLSearchParams({ q: typed })}`, name: `Search for “${typed}”` }, ...ways.map(view => ({ href: panelAddress(view.id, typed), name: `${view.title}: “${typed}”` }))] : [];
+/** The search for what was typed, which is always there */
+export const searches = typed => typed ? [{ href: `#/search/results?${new URLSearchParams({ q: typed })}`, name: `Search for “${typed}”` }] : [];
 
 /** Asks for what was typed last, a moment after the last key. An answer that was overtaken is dropped.
  *  @param show(found, error)   @param ask(text, signal)  gives a list */

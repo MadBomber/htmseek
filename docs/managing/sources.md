@@ -2,7 +2,7 @@
 
 A source is a place that HTMseek reads on a schedule, such as a PubMed search. Which kinds there are depends on the plugins that are installed. A collection can have several; together they fill it. This page needs an [account](accounts.md). Everybody with one can read a source now, pause it and let it go on; attaching, changing and removing sources, deciding about a reading that missed too much, and asking an enricher again, is for administrators.
 
-![The Sources page](../images/feeds.webp)
+![The Sources page](../images/sources.webp)
 
 ## Add a source
 
@@ -11,7 +11,7 @@ A source is a place that HTMseek reads on a schedule, such as a PubMed search. W
 3. In HTMseek, open **Sources**, press **Attach a source**, and paste the link.
 4. Choose how often to read it and how many new articles to take each time. Press **Add and read it**.
 
-![Adding a source](../images/feed-new.webp)
+![Adding a source](../images/source-new.webp)
 
 !!! tip "The number of items matters"
     PubMed's feed holds only the newest items, up to the number you set. Older articles of the search never reach HTMseek. A busy search with few items can also lose articles between two readings. Rather set it too high. PubMed's form stops at 100, but you can raise the number in the link by hand, such as `limit=200`.

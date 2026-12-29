@@ -50,6 +50,32 @@ class CaretakersInBatchesTest < Minitest::Test
     refute_kind_of InBatches, InBatches.on("tag_curator", Team.new)
   end
 
+  # Without the index each memory is compared with all, which takes long
+  def test_when_the_index_is_blind_fewer_are_compared_at_once
+    memories(5) do |ids|
+      blind { with(:FEW, 2) { assert_equal ids.sort, team.pending(50).map { it[:node_id] }.sort } }
+
+      assert_equal ids.each_slice(2).map(&:sort), team.asked
+      assert_empty team.looked.told
+    end
+  end
+
+  # The time is up within a batch: what was compared until then counts, and the next look goes on behind it
+  def test_a_blind_look_also_ends_in_time_and_leaves_its_notes
+    memories(5) do |ids|
+      clock = [ 0, 0, 0, 0, InBatches::SECONDS + 1 ]
+      team.define_singleton_method(:now) { clock.size > 1 ? clock.shift : clock.first }
+      blind { with(:FEW, 2) { assert_equal ids.first(4).sort, team.pending(50).map { it[:node_id] }.sort } }
+      team.remember(Set[])
+
+      assert_equal Looked.new(seen: 4, of: 5), team.looked
+      clock.replace([ 0 ])
+      assert_equal ids.last(1), team.pending(50).map { it[:node_id] }
+    end
+  end
+
+  def blind(&) = Htmseek::Memory::VectorIndex.stub(:sees?, false, &)
+
   def test_every_memory_is_looked_at_once_the_newest_first
     memories(5) do |ids|
       with(:BATCH, 2) { assert_equal ids.sort, team.pending(50).map { it[:node_id] }.sort }
@@ -109,15 +135,19 @@ class CaretakersInBatchesTest < Minitest::Test
     end
   end
 
-  # HTM's query would else compare with all memories one by one, see #by_index
-  def test_a_batch_is_looked_up_in_the_index_and_only_that
+  # HTM's query would else compare with all memories one by one, see #near. When the index
+  # does not see what is there, that is what it has to do
+  def test_a_batch_is_looked_up_in_the_index_and_only_that_unless_it_is_blind
     memories(1) do
-      setting = -> { HTM.db.fetch("SHOW enable_sort").get(:enable_sort) }
-      during  = nil
-      team.define_singleton_method(:unreviewed_sql) { |table = "n"| (during = setting.call if @batch) && nil || super(table) }
-      team.pending(9)
+      settings = -> { %w[enable_sort enable_indexscan].map { |name| HTM.db.fetch("SHOW #{name}").single_value } }
+      before   = settings.call
+      during   = nil
+      team.define_singleton_method(:unreviewed_sql) { |table = "n"| (during = settings.call if @batch) && nil || super(table) }
 
-      assert_equal %w[off on], [ during, setting.call ]
+      { true => [ "off", before.last ], false => %w[on off] }.each do |sees, expected|
+        Htmseek::Memory::VectorIndex.stub(:sees?, sees) { team.pending(9) }
+        assert_equal [ expected, before ], [ during, settings.call ]
+      end
     end
   end
 

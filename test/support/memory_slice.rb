@@ -35,6 +35,15 @@ class MemorySlice
   # @return [Array<String>] the numbers in a file with # comments
   def self.pmids(file = File.join(MemoryFixture::FOLDER, "pmids.txt")) = File.readlines(file).reject { it.start_with?("#") }.flat_map(&:split)
 
+  # @param sparse [String] a sparsevec: "{1:0.5,3:-0.25}/4", counted from 1
+  # @return [Array<Float>] up to the last that is not 0
+  def self.numbers(sparse)
+    body, size = sparse.delete_prefix("{").split("}/")
+    vector = Array.new(size.to_i, 0.0)
+    body.split(",").map { it.split(":") }.each { |at, value| vector[at.to_i - 1] = value.to_f }
+    vector.first(vector.rindex { !it.zero? }.to_i + 1)
+  end
+
   # Writes the fixture's files anew
   #
   # @param url [String] of the filled memory; nothing can be written to it
@@ -145,7 +154,7 @@ class MemorySlice
 
     # One byte for each number: a tenth of the size, and cosines differ in the third place only
     def packed(sparse)
-      numbers = Htmseek::Observatory::Layout.parse(sparse)
+      numbers = self.class.numbers(sparse)
       largest = numbers.map(&:abs).max
       MemoryFixture.pack(numbers.map { (it / largest * 127).round })
     end

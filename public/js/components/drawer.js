@@ -7,10 +7,9 @@ import { article } from '../drawer/article.js';
 import { entity } from '../drawer/entity.js';
 import { proposition } from '../drawer/proposition.js';
 import { tag } from '../drawer/tag.js';
-import { topic } from '../drawer/topic.js';
 
-const MADE = { article, entity, proposition, tag, topic };
-const PLURAL = { article: 'articles', entity: 'entities', proposition: 'propositions', tag: 'tags', topic: 'topics' };
+const MADE = { article, entity, proposition, tag };
+const PLURAL = { article: 'articles', entity: 'entities', proposition: 'propositions', tag: 'tags' };
 
 let trail = [], at = -1;   // where the drawer has been: { kind, id, scroll }
 let asked = null;          // stops the request a later selection replaces

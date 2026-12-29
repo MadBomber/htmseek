@@ -1,6 +1,0 @@
-{
-  "request": {"method":"GET","path":"/api/authors?q=lee"},
-  "status": 200,
-  "type": "application/json",
-  "body": {"query":"lee","words":"lee","corrected":false,"institution":null,"authors":[],"authors_found":0,"shown":null}
-}

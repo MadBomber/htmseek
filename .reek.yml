@@ -9,6 +9,8 @@ detectors:
   LongParameterList:
     max_params: 5
     exclude:
+      # Step 4.6. What a visitor chose about the panel, by name; the last says how much may be asked
+      - "Htmseek::Authors::Panel#initialize"
       # Slice A. A public keyword API: what to count, and who signs the chart
       - "Htmseek::Crew::Chart#self.build"
       # Step 2.6. The signatures of the design (section, key, source: or by:), and after them
@@ -61,7 +63,7 @@ detectors:
 
   UncommunicativeParameterName:
     exclude:
-      # n: is what the request /api/knowledge/matrix calls it too
+      # n: how many of each kind, as the size of a matrix is called
       - "Htmseek::Knowledge::Graph#matrix"
 
   # ── slice A: the crew (see also Attribute, LongParameterList and UtilityFunction) ──
@@ -128,6 +130,9 @@ detectors:
       - "CollectionsController"
       # Step 2.6. The same
       - "SettingsController"
+      # The log of robot_lab-audit keeps its database to itself and takes no setting for it; this one
+      # is that log, with a database that waits for another writer
+      - "Htmseek::Crew::RunLog::Waiting"
 
   TooManyInstanceVariables:
     exclude:
@@ -158,7 +163,6 @@ detectors:
       - "Api::DocumentsController#changed"
       - "Htmseek::Reader::History#brief"
       - "Htmseek::Reader::History#state"
-      - "Htmseek::Authors::SearchesController#checked"
       # ── step 2.3: reading and enriching ──
       # The store does with a document what it is told to: it only sees to the lock and the order
       - "Htmseek::Memory::Revising#revise"
@@ -176,6 +180,9 @@ detectors:
       - "Htmseek::ResultSet::Order#dated"
       # A collection says which documents, a dataset what is in them
       - "Htmseek::Dataset::Keeping#part"
+      # ── step 4.6: people ──
+      # What was typed is checked, and is all the method is about
+      - "Htmseek::Authors::PeopleController#sought"
       # ── step 4.2: results and drawer ──
       # What the drawer shows of a document, put together
       - "Htmseek::Reader#article"
@@ -195,6 +202,9 @@ detectors:
       - "Htmseek::ResultSet"
       # A tree has more questions than a list
       - "Htmseek::ResultSet::Counts::Terms"
+      # ── step 4.5: ask ──
+      # One small method for each thing a page asks about a question, and for who may see it
+      - "Api::QuestionsController"
 
   RepeatedConditional:
     exclude:
@@ -220,4 +230,4 @@ detectors:
       - "Htmseek::ResultSet::Hits::Passages#beginnings"
       # ── step 4.2: results and drawer ──
       # The documents of each piece
-      - "Htmseek::Reader::Likeness#close_articles"
+      - "Htmseek::Reader::Likeness#closeness"

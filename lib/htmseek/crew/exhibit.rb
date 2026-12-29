@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "check"
+require_relative "remark"
 require_relative "citations"
 
 module Htmseek
@@ -62,7 +63,7 @@ module Htmseek
       # @return [String, nil] what the skeptic would say instead, when that is a sentence and another one
       def correction
         words = check.fixed.to_s.gsub(Answer::CITATION, "").strip
-        words.sub(/\A\p{Ll}(?=\p{Ll}*\s)/, &:upcase) unless words.split.size < 4 || Text.plain(words) == Text.plain(claim.plain)
+        words.sub(/\A\p{Ll}(?=\p{Ll}*\s)/, &:upcase) unless Remark.new(words:).instead_of?(claim.plain)
       end
 
       # @param answer [Answer]

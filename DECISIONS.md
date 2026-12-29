@@ -24,6 +24,7 @@ Each says what, why, and what else was possible. The first part is about this ap
 
 - **The core knows nothing of PubMed or medicine.** Sources, enrichers, domains, facets, themes and views come from `plugins/`. A test (`core_words_test.rb`) looks for such words in the core's code.
 - **The core's tests also run with made-up plugins only** (`bin/rails htmseek:test:core`), and the pages without any. The quality gate and the CI run it after the whole suite, not beside it, as two runs cannot share a test database. The fixture stays the 43 real articles; without the biomedical plugin its collection gets the tests' domain "ward".
+- **A plugin folder may be a link, or lie behind one, and so may a single plugin in a plain folder** (macOS's `/var`, a plugin that is worked on in another checkout). This is about the contract tests only: `lib/htmseek/contracts.rb` is loaded by tests, never by the application, so what was wrong let a plugin's contract test pass that should have failed, and exposed nothing of a running server. `Contracts::Others` decides whether a thread runs a plugin's code by comparing the files of its backtrace with the plugin folders, and both can be named through a link: the folders by `HTMSEEK_PLUGINS` or a caller, and the files too, since `absolute_path` is where the file really is with Ruby alone, and how it was loaded with bootsnap, as `bin/rails test` runs. So a file is a plugin's when its name as reported or where it really is begins with a folder as named or where it really is, and the folders are those given and the folders in them, as each plugin may be a link of its own. That is never less than the comparison of the names as given, which it was before. The beginnings are made once when a block opens (about 150 µs for the four plugins here), a file is resolved when it is first met in a block (about 20 µs); after that a question costs one lookup for each frame, and only a thread that was there before the block is asked at all. What is not there stays as it was named. A folder that names nothing (nil, empty, no path) or the root raises `Contracts::NoFolder` when the block opens: before, nil and "" refused every thread silently. `Plugins.paths` stays unresolved: it only finds and loads, and Ruby loads a file once whichever way it is reached. Known and older, left: a thread whose whole stack has no file (`eval` of a string, a gem's pool thread that was handed `HTM.method(:db)` itself) goes on; a file loaded by a relative name under bootsnap is reported relative, and is resolved from the working directory at the time of the question (issue 69).
 - **What the endpoints answer is recorded with all plugins**, so those tests are in `test/plugins/recorded`.
 - **Two plugins that describe a vocabulary differently are a warning**, in the log at the start and on the Plugins page. What a collection shows is decided anyway: its domain's description, else its first source's.
 - **The documents of the test memory are files, not made by the adoption at each run.** One test holds them against what the adoption makes of the same articles.
@@ -125,6 +126,95 @@ Each says what, why, and what else was possible. The first part is about this ap
   | After it | 57 | 56 | 57 |
 
   The wrong one says that it "remains unknown" whether weight programs work as well with Down syndrome; the study it cites found that they may. The step is not the cause. When the model's replies are recorded and played back, both versions send it the same requests to the letter and show the same answers, and the version before accepts the same wrong sentence, three times out of three. The robots do not write the same twice, which is also why the counts differ. The weak place is old: HTM took "it is unknown" from the first lines of an abstract, and the skeptic does not hold it against the last ones.
+- **Measured again after the crew was confined to the search (step 4.5).** The same 15 questions of the whole collection, twice; the building agent read every statement that was shown as supported, in both runs, against the whole abstracts. Counted by the rule that is written down below, from the saved answers:
+
+  | | Shown as supported | Right | Weak |
+  |---|---|---|---|
+  | First run | 63 | 61 | 16 |
+  | Second run | 65 | 64 | 19 |
+  | Together | 128 | 125 | 35 |
+
+  That is 125 of 128 (98 %). The three wrong ones: that too much of the precursor protein is itself "a major upstream pathway" to Alzheimer's (the abstract says that of the amyloid made from it); that vitamin E "produced deterioration" (both groups got worse, with no difference); and that amyloid and tau were "assessed with" a tracer that shows tau only. Before there was a rule, 126 were counted as right. An answer took 92 and 90 seconds on average, while tests ran beside it. Two questions were also asked of the 40 articles that match "leukemia": all that was found, cited and counted was among the 40. Asked there about exercise, the crew says that the memory does not answer it.
+- **Measured on narrowed searches (step 4.5).** Five questions, twice. The numbers are statements that were shown as supported, how many of them were right, and how many of the right ones were weak:
+
+  | Narrowed by | Articles | First run | Right | Weak | Second run | Right | Weak |
+  |---|---|---|---|---|---|---|---|
+  | words: exercise | 38 | 4 | 4 | 1 | 11 | 11 | 1 |
+  | a term: Prenatal Diagnosis | 29 | 6 | 6 | 2 | 4 | 4 | 1 |
+  | a name: Alzheimer's disease | 27 | 5 | 4 | 2 | 5 | 5 | 2 |
+  | years: 2010 to 2019 | 118 | 6 | 5 | 3 | 6 | 3 | 3 |
+  | an author: Lauren T Ptomey | 9 | 7 | 7 | 0 | 4 | 4 | 1 |
+  | Together | | 28 | 26 | 8 | 30 | 27 | 8 |
+
+  That is 53 of 58 (91 %). All evidence, all cited articles and all that the two charts counted were inside the search, every time. No author has 20 articles here; this one has the most.
+
+  How it was counted, by the building agent alone, against the whole abstracts:
+
+  - **Shown as supported:** the skeptic's verdict is "supported" or "corrected". "Partly" does not count, nor does "The memory does not answer this".
+  - **Wrong:** a part of the statement is not in the abstracts it cites or contradicts them, or the rest of the same answer does. Also wrong: it tells of an effect, and leaves out that the analysis of all patients found none.
+  - **Weak:** all of it is right, but it says only that something was tested and not what came of it, or leaves out a result or a limit that a reader would want.
+
+  The five wrong ones: that "two treatments have been tested", where the same answer names a third; that a pilot study "was designed to test" prevention, when it tested whether such a trial can be done; and three times that leucovorin helped. That trial found nothing among all 113 patients, and an effect only among the 87 that its protocol was kept for. Two of the three repeat the authors' own conclusion, "at least in some subgroups".
+
+  This was first counted as 56 of 58, with leucovorin as right. With only the statement about the per-protocol analysis as wrong it is 55.
+- **The same five questions of the whole collection, twice (step 4.5).** The 15 questions above are others, so they say little about what narrowing does. Counted by the same rule, by the same agent:
+
+  | Question about | First run | Right | Weak | Second run | Right | Weak |
+  |---|---|---|---|---|---|---|
+  | what exercise changes | 4 | 4 | 0 | 9 | 9 | 2 |
+  | cell-free DNA screening | 4 | 4 | 0 | 9 | 9 | 1 |
+  | treatments against Alzheimer's | 8 | 8 | 5 | 7 | 7 | 6 |
+  | drugs for cognition | 5 | 4 | 3 | 9 | 9 | 6 |
+  | weight loss and activity programs | 3 | 3 | 2 | 4 | 4 | 2 |
+  | Together | 24 | 23 | 10 | 38 | 38 | 17 |
+
+  | | Shown | Right | Weak | Right and not weak |
+  |---|---|---|---|---|
+  | The five questions, whole collection | 62 | 61 (98 %) | 27 | 34 (55 %) |
+  | The five questions, narrowed | 58 | 53 (91 %) | 16 | 37 (64 %) |
+  | The 15 questions, whole collection | 128 | 125 (98 %) | 35 | 90 (70 %) |
+
+  | Kind of wrong | 15 questions, whole | Five, whole | Five, narrowed |
+  |---|---|---|---|
+  | leaves out that nothing was found | 0 | 1 | 3 |
+  | overstates what a study was for | 0 | 0 | 1 |
+  | counts wrongly | 0 | 0 | 1 |
+  | says something of the wrong thing | 3 | 0 | 0 |
+  | from outside the search | 0 | 0 | 0 |
+
+  The one wrong statement: that memantine "improved one secondary measure", without a word on the two primary ones, where it did nothing.
+
+  **This does not show that narrowing makes answers worse, or better.** Narrowed answers had more wrong statements, answers from the whole collection more weak ones.
+
+  - The numbers are small. A difference of 1 in 62 to 5 in 58 can be chance (Fisher's exact test: p = 0.11, and it takes the statements as independent, which those of one answer are not).
+  - One article (5278, leucovorin) makes three of the five wrong ones. From the whole collection the five questions never led to it. The pages were also written by different versions of the program.
+  - Of the 128 statements, 21 only repeat what a chart counted, and those are hard to get wrong. Without them it is 104 of 107.
+  - One reader counted, the agent that built it. A few calls between right, weak and wrong are close.
+
+  Asked straight out whether leucovorin improves development, twice of the whole collection, the crew found article 5278 and told both of its results. All 7 statements that were shown were right.
+- **The skeptic can let a selective reading through (found in step 4.5; a proposal, nothing is changed).** It had the whole abstract of article 5278 before it, with "did not show a positive effect", and three times it accepted that leucovorin helped. Its prompt forbids that: "A claim is not supported in full if it leaves out something that changes what the source found: … or a result that was not significant." Two ways were tried outside the program, on the three wrong statements, three times each (once at temperature 0, twice at 0.4), and once on 13 right ones:
+
+  | | Wrong ones caught, for this reason | At temperature 0 | Right ones stopped |
+  |---|---|---|---|
+  | The prompt as it is | 0 of 9 | 0 of 3 | 0 of 13 |
+  | One more line in the prompt | 2 of 9 | 0 of 3 | 0 of 13 |
+  | A narrow question of its own | 9 of 9 | 3 of 3 | 0 of 13 |
+
+  The line: "When the source gives one result for all who took part and another for some of them, the claim must tell the one for all too: "it helped" is not supported in full when it helped only some and no effect was found among all."
+
+  The question: "Does the source say that there was no effect among all who took part, for the very thing that the claim calls an effect? And does the claim say so, too?" The skeptic copies the words that say it. A program stops the claim only if they are really in the source and the claim leaves them out.
+
+  The proposal is to ask this question of each claim that holds. It costs one more call for each, about 7 seconds on average here. The three wrong statements are all of one article, and the question was written with that article in mind, so it should be tried on others first.
+- **A remark of the skeptic can be shown as a statement (found in step 4.5, repaired twice).** Once in these runs its line "fixed" held no sentence but "— (claim matches source: …)", and the page showed that as the corrected statement. The skeptic approves of its own remark when it is asked again, so a program decides (`Crew::Remark`), by shape first and by words second. Where it errs, it drops a correction: the claim then keeps its own words and the skeptic's verdict, which is the lesser fault.
+  - **What is in brackets is no part of the sentence.** Round, square or curly, of any depth; a bracket that is not closed goes on to the end. A line with brackets and fewer than two words outside of them is a remark.
+  - **A bracket that closes without having opened**, after another bracket, began before the first word: "— (… p < 0.05) and all of this is well put)" is from a model that lost count, and a remark. After one letter or a number it is the mark of a list, "a) strength and 2) balance", and with no bracket before it it is a slip, "… versus control, p < 0.05)": those are sentences.
+  - **The claim's own words with other brackets are a remark, unless the brackets bring a number that the claim has not.** "(as the source says)" behind the claim is a remark. "(31 articles)" for "(34 articles)", another HR, CI, n or p, or "(n = 12)" where the claim had none, is what the skeptic puts right most often, and a reader should see it: the sentence is checked again, and a number that no source has stays a flaw (`Judgement#on`). "(in children)" for "(in adults)" brings no number and is dropped, though it may be a true correction; by its shape it is the same as a remark.
+  - **"Leukemia responds (in 12 of 20 patients)" stays a correction**, though most of it is in brackets: two words outside of them are enough. Four were not asked for, as "(1) Exercise improves strength" has three.
+  - **Few words make a remark, and they are narrow.** A line or a bracket that opens with "the claim matches / is supported / is correct / stands / holds", "no change needed", "nothing to fix", "already correct", "leave it as it is", "matches the source", or is "as written" and no more; and "claim matches …" or "matches the source" anywhere. "Claim", "note", "as stated" and "original" alone make none: "The claim that exercise helps was not tested in this trial", "Note: only 12 of 20 patients responded" and "The biosimilar matched the original drug" are sentences. A model can write a remark that is not on this list, and then it is shown.
+  - **The strict reader of the opening is read by the same rule**: "fixed | no change needed, the sentence is fine" after "verdict | wrong" is nothing, as it is for the skeptic.
+  - **Pages that were written before are shown as they are stored.** Mending them when they are read was tried and taken out: a page does not say which verdict a claim had before it was corrected, and a mistake of the rule would have put a claim that had failed back on show. None of the 29 pages that were looked at holds a remark.
+  - **Keeping an answer, or letting it go, writes `kept` onto the page as it is stored** (`Pages#note`). Before, the page as it was read was written back, and a page from before the verdicts counted lost them and its Markdown for good.
+  - **Not changed:** what the skeptic writes when it has nothing to say (`Reading::EMPTY`) is matched at the beginning of the line only, so "No change in leukemia was found" and "None of the 113 patients improved" are no corrections either, now for the strict reader too. That errs to the safe side.
 - **The skeptic is now sometimes too strict**: it can remove a true opening, so that an answer starts with a bullet, and some sentences it corrects read stiffly.
 - **"The memory does not answer this" is a normal answer**, followed by what comes nearest.
 - **The question's tags are matched by name in Ruby**, because HTM asks a model for them at 5 to 7 seconds a search. Better: an option in HTM's `recall`.
@@ -177,6 +267,21 @@ What had been left for Phase 5:
 - **On the Plugins page each thing is told once.** Facets, views, vocabularies, settings and tables of a plugin are on the card of its first source, else its first extension, else its first domain. Those of the core are under "Also installed", as they belong to no domain.
 - **A source's card says the plugin's own choices for changed and deleted documents**, "unless set otherwise": what the installation chose is on the Settings page, which the card links.
 - **The Sources page reads each settings section once**, not once for each source.
+
+## Step 4.5: Ask
+
+- **One place decides what the crew may see** (`Crew::Reach`). Every tool reads through it, and it adds a condition to HTM's own SQL: only memories of these documents. That holds for the parts of a document and its propositions, which do not name the document themselves. Alternative: filter what HTM found, which would lose results when few documents match.
+- **An empty search is the whole collection, however large.** Of a search that narrows, the crew reads at most 1,000 documents, as every view does. The page says which ones, such as "the 1,000 newest of the 1,200", and "at least" where the search stopped counting.
+- **Of two documents with the same text the crew cites the first**, as the search finds only that one.
+- **A kept answer is shown only if all it rests on is among the documents asked about.** 50 kept answers are looked at, as most may not hold, and they are searched anew each time: one that was forgotten in another process would come back for five minutes. A question that asks more about an answer is given that answer under the same rule, and otherwise only the question before, as the visitor wrote it.
+- **An answer that rests on a chart holds for the same search only.** A chart counts all documents that were asked about, so its numbers are wrong for fewer and for more of them. They are also wrong once the collection has changed, so such an answer holds only at the revision it was asked at. A digest of the documents would hold longer, but would not notice names that are found later in the same documents. A kept answer whose question the planner put in other words holds for the same search, too, at any revision. A kept answer now says what it was asked of. One from before counts as asked of the whole collection, and appears only there; its page says whether it cites a chart.
+- **Names that occur together are counted in the documents asked about**, no longer by HTM, which knows only the whole collection.
+- **The answer that is read is in the address** (`r=`), beside the search it was asked with. Opening an earlier answer brings its search back. Another search starts with an empty form, and a crew at work goes on.
+- **The old addresses lead to the tab.** `#/ask?q=` still asks at once, of the whole collection.
+- **A question counts for a visitor twice:** as a question, and as something that asks a model, with the searches by meaning.
+- **Whose question it is stands in a cookie of its own**, encrypted, and sent only when a question was accepted. In the session it could get lost: every request that looks into the session sends it back, and one that ended just after a question took away whose it was. Visitors lose sight of the questions they asked before this change. At most 80 are remembered, as a cookie has 4,096 bytes; where more than 80 were set, the default of 20 counts. A question that cannot be noted is stopped.
+- **"What treats …?" is offered for the names that the most documents have**, up to three for each form of question, the forms in turn. The domain's own examples are offered only for the whole collection.
+
 
 ## Step 4.1: the query, the result set and the search page
 
@@ -244,6 +349,37 @@ The first empty query after a change stays at about 1 second. It is one question
 - **The web server and the jobs note their time zones in `storage`** and warn in the log when they differ.
 - **The numbers of documents under Collections and Sources lead to the search.** That of a source includes documents that still wait or failed, and both of two with the same text, so the search may find fewer.
 
+## Step 4.6: people
+
+- **A person is the facet `authors` with `ids:`**, not a second facet. `facet.authors.<name>` finds the documents of the person under every spelling that the plugin takes for one, so the drawer and whatever else offers this facet get it without knowing. The values are still stored on every memory.
+- **An institution is a facet `institution` with nothing stored.** Its value is words; it finds every affiliation with all of them (whole words, else beginnings), as the old search did. The panel offers the affiliations of the documents as they are written, one line for those with the same words, and after Find the words themselves. Affiliations are not split or matched in any other way.
+- **A misspelling is corrected in the find box only**, never in a filter: an address means one thing.
+- **The panel counts over the documents of the result** while all of them are listed. Of the whole collection a person's count is the number of their documents. Of a larger narrowed result HTM's counts of the spellings are added up. Where a document names a person twice, or HTM did not list every spelling, the panel asks which of those documents are in the result (an `only` filter and HTM's count by `document_id`), 1,000 at a time and 5 times at most for all people together, and subtracts or counts them. Those who can be offered are asked about first, and who cannot be gets what is left. Whoever is passed over is said ("Not every name … has been counted"), also when the list is full, as that one may have more documents than those shown. Affiliations are not listed then, but the words typed after Find are offered and counted.
+- **A person or institution of more than 1,000 documents is not offered**, as a filter holds only so many and the number beside it would be another than the one after the click. A person is named, with the number, on a line that cannot be clicked; of institutions the panel says how many it left out. Lifting the limit is the core's (step 6.2).
+- **Of a result that is cut short every number is "at least".** A typed address may name a person or institution of more than 1,000 documents; the core then takes the first 1,000, and what is counted over those is the least there is.
+- **With search by meaning nothing more is asked**, as each question would ask a model again: HTM's numbers are shown as "at least", somebody it did not list is left out and said to be, and typed words are not counted as a place of work.
+- **A misspelling is corrected in three words at most, in ten ways**, as a visitor can ask for it.
+- **The panel asks after the results have come**, so that with `m=1` the results have the visitor's allowance first. It asks again only when the words, filters, years or `m` change.
+- **The Graph tab draws a person once** although the spellings are stored apart, as it asks the facet's finder. A document that names a person by two spellings keeps them as two nodes there.
+- **The plugin counts, not the core.** The core counts stored values of facets only, so `api/values?of=facet.authors` counts each spelling by itself and knows no institutions.
+- **The search by author and institution is gone**, with what it showed beside the articles: interests, the institution's authors, a person's spellings and places. `api/x/authors` and `api/x/authors/count` are gone, and their recordings; `by_name` was taken out of the recorded searches.
+- **Who wrote what is read once for each revision of a collection**, about 0.2 s for 470 documents. Only documents that have a text in the memory count. No page of a visitor needs the whole collection for it.
+
+## Step 4.4: the Graph tab
+
+- **`GET api/drawing`** (`Htmseek::Drawing`): the documents of the result and what they share, or `too_many` with suggestions. It is read from the result's documents, their memories and no more. No migration.
+- **What is shared** is what two or more of the drawn documents have, and not all of them unless there are fewer than four, at most 28, the most shared first: names, terms, and every facet that is offered beside the results or is a list (so authors, though their facet is not yet `narrow`). What the search is already narrowed by is left out. `left_out` says how many are not drawn.
+- **The number of a shared thing is what choosing it gives.** So a term joins also what is filed below it (rolled up before the chosen term is left out), and names and terms are those of the memories that match the query by themselves, as a search needs one memory with all of it. Those memories are asked of HTM in one question; above 1,000 of them the documents are asked in halves. Of one document with more than 1,000 matching memories the newest 1,000 are read. A model that does not answer this question either leaves the words to do, as for the results.
+- **A facet that finds its documents itself** (`ids:`) is counted by what it finds. Values that find the same documents and are never on one document together are one node, under the most common spelling. A finder is asked at most 100 times for one drawing (per facet): first about values stored on two or more of the drawn documents, then about those on a document that such a value finds but does not have (other spellings), then the rest. A value beyond that is not drawn, and a spelling beyond it is not merged; no number is wrong for it. A value that finds more than 1,000 documents is not offered, as choosing it gives a list that is cut. The finder is called within the request, so `ids:` must answer from what it keeps; the fixed number of database queries holds only then.
+- **`left_out` is not exact for a facet with a finder that has more values than there are calls for.** It counts the values beyond the calls that are stored on two or more of the drawn documents. So it may overstate by one for each spelling that was not asked about, and understate for values stored on one document only that were not asked about, as nobody knows whether they are shared.
+- **Facet values are read from the memories' metadata**, which is what HTM counts and narrows by.
+- **Above the limit** the suggestions are values that leave the limit or fewer, also from among the 200 names HTM is asked for and not only those listed. When there is none, those that narrow well are offered and the tab says that each still leaves more. So the limit is not promised after one click. Other values of a chosen facet with a single value are not suggested: they would widen the search.
+- **Of two documents with the same text** only the one that is found is drawn.
+- **Links between documents** (a source's `links`) are not read. They would be a `links:` list of pairs of document ids in `Drawing#picture`, and a fourth layer in `public/js/graph/model.js`.
+- **`#/graph` leads to `#/search/graph`**, one that names an article to that article, so that older links work. The rail has no Graph entry any more. `topic=`, `tag=` and `entity=` of old links are dropped.
+- **Gone** with the old page: lighting, time slider, lasso, chains between two points, colouring by year or evidence, topics. `/export/graph.html` stays, linked below the picture; it draws the whole collection until the export takes a query. A visitor's requests for it count as the views' steps do, and it has an ETag of the collection's revision and name.
+- **The layout** runs in a worker of each picture's own. It is stopped while an answer is on its way, when the tab or the page is not looked at, and ended with its picture.
+
 ## Step 4.2: the start page, the results, the drawer and the forgotten
 
 - **The start page takes the place of the overview**, at the bare address of a collection. An old address `#/overview` leads there too. The karyogram was drawn in the overview only: it stays in the biomedical plugin, and the slot `overview` stays, but nothing draws them now.
@@ -251,12 +387,14 @@ The first empty query after a change stays at about 1 second. It is one question
 - **Whoever has signed in may forget and restore a document**, not administrators only, as before. The setting *offer_forget* takes forgetting away for all; what was forgotten can be restored all the same. A visitor can do neither, nor see the list.
 - **Forgetting asks once more, and "Undo" stays.** After it, going back does not open the document again.
 - **The drawer reads only what it shows.** With 4,000 documents an article takes half a second and the worst name 2 seconds, where a server just started took two minutes. A name or a term lists its first 100 documents and counts all; "Narrow to it" finds them all. What a name stands beside is counted in the first 1,000 sentences that have it, and the drawer says so. A visitor may open as many things in five minutes as he may take steps in a search, counted apart.
-- **The drawer of a document does not name its topic any more**, because topics need the whole collection. The topic's own page is left for the old views.
+- **The drawer of a document does not name its topic any more**, because topics need the whole collection. The topic's own page went with the old views in step 4.7.
 - **The palette asks the server** for up to 8 names, 8 terms and 8 documents, and finds no topics. Visitors have a limit for it of their own.
 - **A source says why its search finds fewer than it has**: waiting, failed, or the same text as another. Only when the source is the whole search, as with words nobody can say.
 - **A search by meaning that was cut short says that there may be more**, no longer that the first 1,000 are listed.
 - **The first terms of a vocabulary come with the most documents first**, also when it has no prefix of its own. They came in the order of its table, so the column could leave out the largest.
-- **Documents without a date come last** in a list by date, whether the order was asked for or not. HTM takes them for as new as their import, and lists 1,000 at most. Of more documents than that, some of which have no date, the page does not call the list "Newest first" and says that there are too many to sort; "The newest" on the start page are then asked for with a span of years, which only dated documents are in.
+- **Documents without a date come last** in a list by date, whether the order was asked for or not. HTM takes them for as new as their import, and lists 1,000 at most. Of more documents than that, some of which have no date, the page does not call the list "Newest first" and says that there are too many to sort; "The newest" on the start page are then asked for with a span of years, which only dated documents are in. When no document has a date, the panel lists the last ones that arrived and says so.
+- **A tag that only a forgotten document has is not there**, nor below or beside another tag. HTM keeps it for the day the document is restored.
+- **"Show in graph" of a document leads to that document**, open. Of more documents than a graph is drawn for (`graph_limit`, at most 100) it would show the first ones, and the button would say so; since the topic's page went in step 4.7 nothing in the drawer has that many.
 
 ## Step 6.2, step 0
 
@@ -274,6 +412,111 @@ The names that the plugins get in step 6.2, declared before anything acts on the
 - **The page's manifest leaves `open` out**, so that what the scripts get is as it was.
 - **`allow_intranet` is marked `wired: false`**, so the Settings page says "not in use yet". That page is for administrators only, and no source can have a value of its own.
 - **The queue `readings` has two threads** which do nothing until the readings are put there. An installation with a `config/queue.yml` of its own needs that worker from then on.
+
+## What failed is kept
+
+- **What failed in a test run is added to `tmp/test_failures.log`** with the seed, the commit, the database, and the files written during the run. `test_output.txt` is that of the last run only. Nothing removes old entries.
+- **One test run at a time for a database, and for a checkout** (`test/support/one_run.rb`). A second run ends at once with a message that names the process that is there, and with exit code 1; it does not wait. For the database it is an advisory lock in PostgreSQL, on a connection of its own for as long as the run lasts. That does not cover the SQLite files of the checkout, which are the same whatever `HTMSEEK_SERVICE_NAME` says, so there is a lock of the operating system on a file in `tmp` too. A run that crashes leaves neither behind. What is not a test run, as `db:prepare` and `htmseek:fixture:load`, takes no lock.
+
+## When the index of the vectors is blind
+
+- **The index of the vectors is asked whether it sees before it is believed** (`Memory::VectorIndex`). It is a graph with one way in. Hundreds of memories with one vector can cut that off, also when they were taken back, and every search then finds nothing, without an error. The Memory view and "documents like this" then compare without the index, which is slower, and the log says so.
+- **The check is made for each batch**, not once for a while: a graph can be torn at any moment. It compares how many memories the index finds near each one with how many there are, up to 25. For "documents like this" it is up to 100 and the document's own pieces, as those are the nearest and are left out: a document whose pieces are cut off together would pass else.
+- **Without the index ten memories are compared in one query**, not 250. HTM's time for a query is 30 seconds, and a look that runs into it ends as "failed", without what it found and without notes, so the next one would fail as well. The review reckoned 190 seconds for 250 memories among 100,000. Measured with the fixture's vectors, on a computer that was busy, it was 23 seconds for 25, about 0.9 for each: ten take about 9. A look then gets to some 190 memories in its three minutes, and the next one goes on behind them.
+- **The log is told once in five minutes**, by whichever look or search comes first, and names both causes: a torn graph, and a small collection beside another whose memories are alike. That one is no fault; it was measured later, see "Beside another collection" below.
+- **A blind look left nothing behind in the memories.** What it ticked is a number, and which memories a long look has compared is kept in the server only: a restart, or the look that reaches the end, forgets it. HTM's own robots do mark memories for good, and HTMseek does not start them.
+- **What it does not notice**: an index that finds enough memories of the collection, but not the nearest ones. That can also be memories that belong to no document, which "documents like this" leaves out.
+- **Nothing runs VACUUM by itself.** That is for the owner of the database; PostgreSQL's autovacuum does it when a fifth of the rows are dead. It does not help when the memories with one vector are still there.
+- **The documents most like the one that is read are looked up in the same way** (`Reader::Facts.neighbours`), and are compared without the index when it is blind.
+- **When that comparison fails, the article is still read.** It can run into HTM's time for a query, and the whole article answered 500 then, where before only the list was empty. `Likeness#close_articles` now gives no close article after an error of the database, and of nothing else, so that the shared entities rank alone; the log is told as for a blind index, once in five minutes.
+- **HTM's own searches by vector are not covered.** They ask the same index, see below.
+
+### Beside another collection
+
+- **The health of the memory does not say that the index is blind.** A finding that asked the index for 25 memories of the collection near each of its 25 newest was written and taken out again. The index is one over all of `nodes`, and the namespace is filtered afterwards: such a finding shows by its making for a young or small collection beside a large one, and its advice, VACUUM and REINDEX, mends nothing there.
+- **Measured on 2026-12-28 in the test database**, on connections as HTM sets them (`hnsw.ef_search` 200, `hnsw.iterative_scan` strict_order; `work_mem` 4MB): a collection of 30 memories, copies of 30 of the fixture's vectors, beside another of those vectors with a little noise. The index was built anew before each count, so no row was dead and nothing was torn. With 300 and 900 memories beside them every memory found its 25. With 3,000, in five builds: in four, 1 or 2 of the 25 newest of the 30 found fewer than 25 of their own; in the fifth the 30 were seen and the fixture's own 295 memories, which nothing had touched, were not. `VACUUM nodes` changed nothing. With the other collection gone all was seen again.
+- **It is not `hnsw.max_scan_tuples`.** That is 20000, pgvector's own value, which HTM does not set (it sets `ef_search` and `iterative_scan` only), and 3,000 is far below it.
+- **Three reasons were named by the review, and two settings tried**, in a session of its own, on three of the builds, where 1, 2 and 2 memories found too few:
+  - *`strict_order` drops what is found late.* With `hnsw.iterative_scan = relaxed_order` it was 0, 1 and 1: fewer, not none. So this is one reason and not the only one.
+  - *The scan runs out of memory* (`work_mem` 4MB, no `hnsw.scan_mem_multiplier`). With `hnsw.scan_mem_multiplier = 4` it stayed 1, 2 and 2, and with both settings 0, 1 and 1: it is not the reason here.
+  - *Memories that cannot be reached among many with nearly one vector.* Not tried by itself; it is what is left for those that `relaxed_order` did not bring back.
+- **What a finding would need before it is worth showing**: a second question to the index, for the 25 nearest of all collections. A torn graph finds too few of those as well (act: VACUUM); a crowded one finds them and only too few of the collection's own (say nothing). In the three builds the second question found 25 for every memory, also where the first did not. It was not tried on a torn graph.
+- **A question to the database in the health report must not take the report with it**: an error of that one has to leave the other findings standing.
+
+### What HTM would need
+
+For its owner to decide; nothing was filed.
+
+- **HTM believes the HNSW index also when it finds nothing.** That is so in the vector and hybrid recall, in the search for near-duplicates, in the job that makes relationships and in `Robots::Neighbors`. After many memories with one vector were taken back, each can answer "nothing" while everything is there. HTM would have to compare how many rows the index finds with how many there are, and search without it when it finds fewer. `hnsw.ef_search` and `hnsw.iterative_scan` do not help; VACUUM does.
+- **`Team#work_once` should not mark a memory as reviewed after an empty answer** in a namespace that has other memories. That mark lasts until the memory changes, so what a blind look has missed is not looked at again. HTMseek does not call it.
+
+## Step 4.3: Distributions
+
+- **The counts of a chart are those of the column.** `api/charts` asks the same objects that answer `api/results` and `api/values`, so a bar and a line beside the results agree. A test compares them.
+- **A bar chart shows 12 values**, and always the chosen ones. The column shows `column_values`.
+- **The grid has the nine names that most documents have, and at most eight spans of years** of one length, within the years that are chosen. It asks HTM once for each name (its dated documents, counted by year), so a square counts exactly what narrowing to its name and years finds.
+- **The charts of an empty search are counted once per revision**, as its results are.
+- **A click on a chosen value lets it go**, as in the column. A click on a square adds its name and replaces the years, in one step. A drag over the years chooses a span.
+- **A click on a year in which these documents have nothing does nothing**, on the drawing and in the table, unless it is the chosen year, which it lets go. It could only end in no result.
+- **Nothing can be clicked while another search is counted**: the old marks are `inert` until the new ones are drawn, as a second click would undo the first. A table stays a table and keeps the focus.
+- **Where a second value widens** (a facet with one value per document), the chart says its numbers are counted as if none were chosen, and no number is called part of the total.
+- **Keyboard and screen readers use "Table"**, where what narrows is a button: the marks of a drawing cannot be reached.
+- **Gone with the lighting**: the map of meaning, topics by year and their likeness, the grid of entities by topic, the ring of entities, the icicle of headings, rise and fall, propositions by length, and recurring entities. The approved design has none of them. `lib/htmseek/observatory/**` stayed for a later map, and went in step 4.7.
+- **The chart of the journals of the PubMed plugin is gone**: `journal` is a facet that narrows, so it has a chart without it.
+- **Teams are of the documents of the query**: of more than 1,000 the first 1,000, and the chart says so. Only the date, title and authors are read, by one statement, and the teams of the last 8 searches of a collection are kept until it changes. Of a document with more than 50 authors the first 50 are paired, and the chart says so.
+- **Names are compared within small groups**: those of one surname by first initial and last given name, at most 50 of a group. Where more share them, a short name stays as written, also in the drawer of authors. Without the limit the names of 1,000 documents took seconds.
+- **A collection that grows past 50 names in a group can split a person** who was one before, and a saved filter on the author then finds fewer documents.
+- **The years of the whole collection are counted once per revision**, and a model that did not answer is not asked again in the same request.
+- **A team narrows to all of its documents (`only..`) or not at all.** One filter names at most 100 documents in 500 characters (about 83 with 5-digit numbers, 62 with 7). A larger team cannot be clicked and says why: naming its most frequent author instead gave other documents, and fewer for a person with several spellings.
+- **`#/observatory` leads to `#/search/charts`.**
+
+## Step 4.7: the gate
+
+- **The paths are walked by a real browser in the suite** (`test/browser`): search, narrow, graph and ask, one step back, a copied link and a search of filters only, in every theme. They run with the plugins as shipped and with the made-up ones, need Chrome and no model, and take about a minute each time.
+- **"Compare searches" is gone**, with `api/search`, `api/search/choices` and `Htmseek::Search`: the old search view, one question looked up in three ways. The results have the words, and "Close in meaning" what says something similar. `#/compare?q=…` leads to the results for those words; its other filters (time, status, branch) had no counterpart and are left out.
+- **A view in `:search_panel` is drawn on the search page, always.** One that does not export `update` had a page of its own in the comparison and is now mounted again for each search. `hint(q, context)`, a sentence that such a view could show beside an ordinary search, is no longer asked for. No plugin here exported it.
+- **The Knowledge views are gone** (the graph of names, relations, leads, matrix), with `api/knowledge/*`. `lib/htmseek/knowledge` stays with its tests, unlinked: the plan keeps the leads as a later way into a search. `#/knowledge` leads to the Graph tab, also when it names an entity: its number says nothing to an address of the search.
+- **Nothing lights anything up any more.** `focus` of `js/bus.js` went with the last view that used it, and the list of what was still owed is empty.
+- **A session that was ended elsewhere takes the questions along too.** `htmseek:account` ends the sessions of an account; the browser is a visitor then, and both of its cookies go at its next request, as when signing out. A visitor who was never signed in keeps his questions.
+- **A thing of the drawer is of a kind on a list** (`Api::ThingsController::KINDS`), and anything else is a 404, whatever a route says.
+- **Only `#/search?in=…` without a tab is an address from before.** A search of today that happens to carry `in=` keeps its tab and its filters.
+- **The browser tests need Chrome, and say so.** Without it the first of them fails with a sentence of what to do and the others are skipped, so a gate is red. `HTMSEEK_BROWSER_TESTS=no` leaves them out: they are counted as skipped in the result of the run, never as passed.
+- **Signing out takes the cookie of the questions along.** Whoever used the browser next was shown every question asked there while signed in, with its answer. A question that was asked as a visitor before is out of sight too.
+- **The karyogram is gone.** Nothing has drawn it since the start page took the place of the overview. The slot `:overview` stays declared, as the plugin API is closed; no view uses it, and it should be taken out when the API is next opened.
+- **The overview is gone**, with `api/overview` and `Htmseek::Overview`; the start page took its place in step 4.2. The questions that a domain offered there (`offers`) are read by nothing now. The field stays, as the plugin API is closed, and should be taken out or used by Ask when it is next opened.
+- **The observatory is gone** (`lib/htmseek/observatory/**`): the map of meaning, the ring and the grids, which no page has drawn since step 4.3. `public/js/observatory/` is something else, in spite of its name: the frame of the charts of the Distributions tab, which plugins load by that address. The slot is called `:observatory` for the same reason.
+- **`api/names`, `api/status`, `api/reload` and `api/topics/:id` are gone, and with the last the page of a topic in the drawer**, with `Reader::Topic` and `Reader::Contrast`, which only it used. Only the views from before the search asked for them: the palette asks `api/find`, a view says itself when the collection is empty, and the memory reads the collection again by itself. They answer 404 now, as any address that is not there; nothing leads to a topic any more, so there is nothing to lead elsewhere. `Dataset#topics` stays: the crew and the export use it.
+- **Ask of the rail is the tab Ask of the search that is open**, and is marked as the present page there. From a search it keeps the words, the filters and the years, so the question is about what was found; from any other page it is about the whole collection, as before. The document that is open beside the search does not go along. It is a real link, written anew with each step of the search.
+- **Beside "Take them in" it says that more can come than are listed.** The list has at most ten, and only what is near by its vector; the search that takes them in also finds what has a name that the words name. So 7 listed became 16 results, not 8. The number of what would come is not shown: it would need that search, which asks a model, before anybody wants it.
+- **A search that failed leaves its tab.** The message with "Try again" took the tab's place, and the tab went on drawing into what was no longer on the page: after Back, a chip or another search the message stayed, below the count of the new search. Now the next answer opens the tab anew, whichever step brings it.
+- **Left as they are, for the owner:** on a phone "Narrow" is only in the Results tab; the first answer replaces the Ask form in the address, on purpose; after a step that is made with the keyboard the focus is on the page, not on what was chosen, as each part is drawn anew; after a failed search the People panel stays dimmed until one succeeds, while the counts beside it are those of the search before, undimmed; "Show in graph" of a sentence opens the graph of its document and leaves the sentence in the drawer.
+
+## The suite in parallel
+
+- **The suite runs in four processes** (`HTMSEEK_TEST_WORKERS`, default 4; `test/support/workers.rb`), with Rails' own `parallelize(workers:)` and its hooks. `HTMSEEK_TEST_WORKERS=1` is the one process of before, with the database of the service name and nothing else. Rails' `PARALLEL_WORKERS` is taken out of the environment: it would also split a run of one file, which stays in one process (fewer than 50 tests).
+- **Why four.** Measured on the twelve cores of the M2 Max, while other builders ran their suites (load 13 to 33): `asgard core_alone_check`, both gates, took 583, 597 and 564 seconds with one worker and 178 to 196 seconds in ten runs with four; the suite alone 302 to 324 seconds against 95 to 106. While a worker ran, the process that PostgreSQL has for it was seen about as busy as the worker itself, and a Chrome comes on top: four workers are some eight to nine cores. Six brought the suite from 99 to 88 seconds in the one comparison made, and two runs side by side would then want more cores than there are. Two or three runs at four share the machine and are each still faster than one process.
+- **Connections.** A worker holds at most 8 to PostgreSQL (HTM's pool in tests), opened as they are needed, and the run one more for its lock: 33 at most with four workers, 18 at the most in a sample of two minutes. The process that begins the run has 9 while it fills the database of the service name, and closes 8 of them before the workers are made. The server allows 300.
+- **A memory for each worker**, `<service>_w<number>_test` (`test/support/worker_memory.rb`), and Rails' own copies of the SQLite files, `storage/test.sqlite3_<number>`. HTM insists on `<service>_<environment>`, so a worker has a service name of its own, and a run under such a name is refused. The databases are made by the process that begins the run, before the workers, and kept. **What is reused is the database and its tables**: HTM's own list of migrations says whether they are current, and that saves the 3 seconds that making one takes. **What is not reused is the rows**: every worker fills its memory at its start, 0.7 seconds, all at the same time. A mark that says "the fixture is in here" cannot know what a run that was killed, or a test that does not take back what it writes, left behind; the one process of before filled its database at every start for the same reason. Rails builds its SQLite copies from the schema at every start too, in a hundredth of a second.
+- **A worker's memory is filled whatever is in it**; the database of the service name still refuses when it holds something that is not the fixture's. A run that is killed in a test that keeps what it writes leaves such rows, and a worker's database is nobody else's: its name is refused as a service name. `htmseek:test:workers DROP=1` takes the locks of a run before it removes anything, so it removes nothing beside one, and its files are those of `WorkerMemory::FILE` only: `test*.sqlite3_<up to three digits>` with what SQLite keeps beside them.
+- **A run that is an order run again says so**, "Replay: only N tests, from …", and ends before it begins when N is 0 or when Minitest no longer goes through the classes by `run_all_suites`: a shell that still names an old file would otherwise have a smaller run that is green.
+- **The models keep the connection they were made with**, so a worker does not get another `HTM.db`: the one there is is turned to the worker's database (its options, HTM's settings and the environment), after the process that began the run has closed its connections. A connection that a worker inherited would be closed for both when the worker ends.
+- **Nothing runs alone.** No test is marked to run in one process or after another. What failed beside others was mended where it came from, see "What running side by side brought out".
+- **The browser tests run in the workers**, like all others: each worker that gets one starts a Chrome and a server of its own, on a port that Capybara finds free, with its own memory. In one worker alone they would take 62 seconds one after the other, about as long as everything else takes in four, and Rails has no way to keep tests to one worker short of running them before all others in the process that began the run. A Chrome that is missing is still said once in a run: the workers share that word through a file (`Chrome#first?`). `HTMSEEK_BROWSER_TESTS=no` skips them in every worker.
+- **The lock of one run** is taken by the process that begins the run, on the database of the service name and on the checkout, as before. The workers are copies of that process and have the locks with it, so the run is over when the last of them is gone, and a second run on the service name or in the checkout ends at once. A worker's own end would say goodbye to PostgreSQL on the run's connection and so let go of the lock; `OneRun.shared!` keeps that from happening.
+- **A run that is killed.** Two things in Rails kept a killed run from ending, and with it the locks: it waits for ever for a worker that was killed (`test/support/lost_workers.rb`: the run now ends, with the test that worker had as an error), and the workers of a run that was killed wait for ever for its answer (`test/support/orphaned.rb`: they end within a tenth of a second). Both reach into parts of Rails that are not meant to be built on; `LostWorkersTest` says when they have changed. A worker killed with `kill -9` leaves its Chrome behind, as a killed run of one process always did.
+- **What can be brought back.** The log of what failed has one entry for a run, with the number of workers and the worker of each failure, and for each worker with a failure a file in `tmp/test_orders` of what it ran up to there. `HTMSEEK_TEST_REPLAY=<file> SEED=<seed>` runs exactly that, in that order, in one process (`test/support/replay.rb`). That brings back what depends on the tests a worker ran before. It does not bring back what needs two processes at one moment (a shared file, a port), nor what needs a machine as busy as it was (a page that is slow to answer), nor what hangs on the moment at which Ruby tidies up its memory (the number closed twice, below: its order ran clean in one process, with and without the mistake). The seed alone brings back a run of one worker, and in a run of several the order within each worker is a part of the one-worker order of that seed, but which tests a worker gets is not repeated.
+- **The bar on the board of `asgard quality`.** The process that begins the run writes "done total" to one file in `TEST_PROGRESS_DIR` (`test/support/progress_file.rb`): all results come to it anyway, and a worker knows no total of its own. So the shared tasks' count of processes is 1, and "booting 0/1 processes…" stands for the time until the tests are loaded. Core Alone is two commands, and **two bars one after the other**, marked "1/2" and "2/2", each with its own total and its own time left: one total for both would have meant knowing the second's before it is loaded. `test_check` is still `bundle exec minitest`, the shared command; `.loki` only adds the bar to it.
+- **The JavaScript tests** are run by four Ruby tests through `node --test`, a second or two together. They are left as they are.
+
+### What running side by side brought out
+
+- **In the application: a crew's run ended with "database is locked"** when another process wrote to the log of the runs at that moment. robot_lab-audit opens that SQLite file so that a second writer is refused at once. A server with several processes (`WEB_CONCURRENCY`), or anything else that asks a crew beside the server, could meet it. `Htmseek::Crew::RunLog::Waiting` waits up to five seconds for the other writer. robot_lab-audit should take that setting itself.
+- **The log of the runs outlived the test that asked for it.** Once a test had read the runs, every crew after it in the process wrote to `storage/htmseek_test/audit.db`, the one file of all workers and all runs of the checkout. It is forgotten after every test now, as what is kept by revision is.
+- **A test caught the output inside a catch** (`AccountTaskTest`). Minitest holds one lock for that in tests that run beside others, and the second catch waited for the first for ever: "deadlock; recursive locking". The outer one was not needed.
+- **The browser asked for `/favicon.ico` of the page that says the server is up**, which the theme tests opened to set a cookie, and which has no icon. Mostly the test had gone on before the browser asked; on a busy machine the 404 was in the console before the test looked at it. The cookie is set without a page now. This one could fail in one process too.
+- **A worker's connection to PostgreSQL was closed under it: "Bad file descriptor" in 31 browser tests of one run in thirteen**, and that worker ended. The mistake was in this work, in what keeps a worker's end from letting go of the run's lock: `IO#reopen` with a mode forgets `autoclose: false`, so Ruby closed the number of the run's line when it tidied up, some tests after `OneRunTest`, and by then the number belonged to another connection. The number is the connection's alone to close now, and a test says so without waiting for the garbage collector.
+- **Running an order again ran nothing.** `Replay` answered for Minitest's list of the classes of tests, which is also the list that every class puts itself on. It takes Minitest's way through the classes now, and its tests go that way too.
+- **A class of tests has a method named `metadata`** (`HtmseekMatchingTest`), which is Minitest's name for what a result says besides. So the worker's number is written on the result, not on the test.
 
 ## Step 6.2, batch C: work, trust, tags and links
 
