@@ -92,12 +92,6 @@ class HtmseekKnowledgeTest < Minitest::Test
 
   def live = self.class.live_graph || skip("the test database is not there or has no articles")
 
-  def test_the_layout_in_node
-    skip "node is not installed" unless system("node", "--version", out: File::NULL, err: File::NULL)
-
-    assert system("node", File.join(__dir__, "knowledge_layout_test.mjs"))
-  end
-
   def test_no_lead_pair_shares_an_article
     graph = live
     data = Htmseek::Dataset.for(Collection.first(slug: MemoryFixture::SLUG))

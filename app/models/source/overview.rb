@@ -12,8 +12,9 @@ class Source::Overview
 
   # @param sources [Array<Source>]
   def initialize(sources)
-    @ids   = sources.map(&:id)
-    @saved = Once.new(Htmseek::Settings.store)
+    @sources = sources
+    @ids     = sources.map(&:id)
+    @saved   = Once.new(Htmseek::Settings.store)
   end
 
   # @param source [Source] one of them, whose plugin is installed
@@ -29,17 +30,19 @@ class Source::Overview
   def going_on?(source) = busy.include?(source.id)
 
   # @return [Reading, nil] as Source#held_reading
-  def held_reading(source)
-    reading = finished[source.id]
-    return unless reading && source.installed? && reading.undecided?
-
-    reading.tap { it.associations[:source] = source }
-  end
+  def held_reading(source) = questions[source.id]
 
   private
     def newest   = @newest ||= last_of(Reading.dataset)
-    def finished = @finished ||= last_of(Reading.finished)
     def busy     = @busy ||= Reading.going_on.where(source_id: @ids).select_map(:source_id).to_set
+
+    # @return [Hash{Integer => Reading}] number of a source => what a person has to decide
+    def questions
+      @questions ||= begin
+        asking = Reading.finished.where(source_id: @ids, held: true, decision: nil).select_map(:source_id)
+        @sources.index_by(&:id).slice(*asking).transform_values(&:held_reading)
+      end
+    end
 
     # @return [Hash{Integer => Reading}] number of a source => the last of its readings among these
     def last_of(readings)

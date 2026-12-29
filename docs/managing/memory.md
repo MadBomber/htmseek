@@ -39,7 +39,7 @@ Six caretakers each look for one sort of trouble. Opening the view starts the se
 
 **Undo** is in the list *Applied since the app was started*. After a restart of the application that list is empty, so undo soon. Before a long session, make a [backup](../running/operations.md#backup).
 
-**Where to begin:** the entity curator. One name for one thing improves the Knowledge view, the charts and the answers at once. The contradiction detector finds thousands of cases, and most of them are none; leave it for last.
+**Where to begin:** the entity curator. One name for one thing improves the graph, the charts and the answers at once. The contradiction detector finds thousands of cases, and most of them are none; leave it for last.
 
 ## Health
 

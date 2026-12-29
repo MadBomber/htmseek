@@ -15,7 +15,7 @@ module Htmseek
     # @return [Hash] of plain JSON values
     def to_h
       { collection:, views:, facets:, kinds: domain.kinds.map { it.to_h.except(:asked) }, vocabularies:,
-        themes:, wording:, longest_question: Settings.get("core", "question_length", registry: @registry) }
+        themes:, wording:, longest_question: setting("question_length"), graph_limit: setting("graph_limit") }
     end
 
     # path: what every address of the collection begins with
@@ -37,6 +37,8 @@ module Htmseek
     def wording = { **domain.wording.to_h, **@registry.origin_of(kinds: @ground[:kinds]).to_h.slice(:corpus, :text) }
 
     private
+
+    def setting(key) = Settings.get("core", key, registry: @registry)
 
     # A collection whose domain is not installed any more is read as a general one
     def domain = @registry.domain(@collection.domain) || Core::GENERAL

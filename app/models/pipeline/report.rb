@@ -1,7 +1,7 @@
 # How the documents of a collection get on just now, for the pages of its sources:
 # the steps, what goes on, and how long it will take
 class Pipeline::Report
-  QUEUES = %w[import htm feeds solid_queue_recurring].freeze
+  QUEUES = %w[import htm readings feeds solid_queue_recurring].freeze
   RECENT = 20 # documents that the time each takes is measured on
 
   delegate :counts, :steps, :counts_by_source, :steps_by_source, :states, :waiting_for, to: :@pipeline

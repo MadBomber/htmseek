@@ -71,11 +71,15 @@ module Htmseek
     end
 
     # @param id [Integer]
+    # @return [Hash, nil] nil also when only forgotten documents have it
     def tag(id)
       tag   = @lookup.tag(id) or return
       name, vocabulary = tag.to_h.values_at(:name, :vocabulary)
       place = Tree.new(@lookup.tags_within(TagPath.levels(name).first), @facts).place(tag)
-      { kind: "tag", id:, name: place[:path].last[:label], vocabulary:, **place, **found_by(kind: :term, key: "", value: name) }
+      here  = place[:path].last
+      return if here[:articles].zero?
+
+      { kind: "tag", id:, name: here[:label], vocabulary:, **place, **found_by(kind: :term, key: "", value: name) }
     end
 
     private
@@ -132,4 +136,4 @@ module Htmseek
   end
 end
 
-%w[briefs company contrast facts finder forgotten history likeness lookup topic tree unfound].each { require_relative "reader/#{it}" }
+%w[briefs company facts finder forgotten history likeness lookup tree unfound].each { require_relative "reader/#{it}" }

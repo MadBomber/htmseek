@@ -22,8 +22,7 @@ module Htmseek
 
     %w[place asking likeness found counts suggestions hits meaning trouble answer].each { require_relative "result_set/#{it}" }
 
-    # trouble - what is wrong when the model did not answer, nil before it was asked. The set is then that of the words alone
-    attr_reader :query, :trouble
+    attr_reader :query
 
     # @param query [Query]
     # @param collection [::Collection]
@@ -34,10 +33,17 @@ module Htmseek
       @query  = query
       @place  = place
       @memory = memory
+      @asked = nil
       @asking = Asking.new(place, memory:)
     end
 
     def collection = @place.collection
+
+    # Once the model did not answer it is not asked again: the sets are then those of the words alone, also the
+    # ones narrowed from this one, which share its place. So a request asks a model that is down once
+    #
+    # @return [String, nil] what is wrong, nil before it was asked
+    def trouble = @place.troubles.first
 
     # @return [Integer] of the collection, read once: what is said here is about that one
     def revision = @place.revision
@@ -71,7 +77,21 @@ module Htmseek
     def counts = @counts ||= Counts.new(self, @place)
 
     # @return [Array<Suggestion>] filters that would narrow it well; none while it is small enough to be drawn
-    def suggestions = total > @place.settings["graph_limit"] ? Suggestions.new(counts, total).to_a : []
+    def suggestions
+      return [] unless total > @place.settings["graph_limit"]
+
+      Suggestions.new(Suggestions::Counted.new(facets: narrowing(counts.facets), terms: counts.terms, names: counts.names), total).to_a
+    end
+
+    # A second value of a facet with a single value widens the search. So the others of such a facet are counted
+    # as if none was chosen, which is not what a click on one of them gives
+    #
+    # @param groups [Array<Counts::Group>]
+    # @return [Array<Counts::Group>] those where choosing a value narrows
+    def narrowing(groups)
+      open = asked.open_columns.map { "facet.#{it.facet.key}" }
+      groups.reject { open.include?(it.of) }
+    end
 
     # @return [Array<Query::Filter>] those that mean nothing in this collection
     def unknown = asked.unknown
@@ -85,8 +105,8 @@ module Htmseek
     def close
       @close ||= @place.within { Meaning.new(self, @place, @asking).hits }
     rescue *SILENT => e
-      @trouble = Trouble.words(e)
-      @close   = []
+      troubled(e)
+      @close = []
     end
 
 
@@ -120,6 +140,10 @@ module Htmseek
     # @return [Array(String, Hash)] the words, or nil, and the options
     def matching = asked.to_a
 
+    # For what HTM is asked outside of here: when the model does not answer, the block is run again, and
+    # #matching is then that of the words alone
+    def attempting(&) = attempt(&)
+
     # What reads a Dataset, of these documents only
     #
     # @param limit [Integer] the first so many of ids
@@ -128,7 +152,8 @@ module Htmseek
 
     # @return [Matching]
     def asked
-      @asked ||= Matching.new(query, facets: @place.facets, found: @place.within { found.to_h }, meaning: @trouble ? {} : Meaning.options(query, @place.settings))
+      @asked = nil if trouble && @asked&.model? # another of these sets has found the model silent
+      @asked ||= Matching.new(query, facets: @place.facets, found: @place.within { found.to_h }, meaning: trouble ? {} : Meaning.options(query, @place.settings))
     end
 
     # @return [Hash] what HTM says to the first question, which is for most of what is shown
@@ -147,10 +172,12 @@ module Htmseek
     rescue *SILENT => e
       raise unless asked.model?
 
-      @trouble = Trouble.words(e)
+      troubled(e)
       @asked = @first = @ids = nil
       yield
     end
+
+    def troubled(error) = @place.troubles.replace([ Trouble.words(error) ])
 
     def found = @found ||= Found.new(query, @place)
   end

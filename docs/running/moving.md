@@ -22,7 +22,7 @@ The way described here works on copies. Your old folder and your old database st
 
 **Collections.** A collection is a namespace of HTM. What you have becomes the collection **Down syndrome research**. It is public, and its domain is biomedical. Your memories stay in the namespace `default`, with the same numbers. Answers you kept stay in the namespace `atlas`.
 
-**Addresses.** The collection is at `/c/down-syndrome-research`. Its views follow the `#`, such as `/c/down-syndrome-research#/graph`. Its sources, formerly the feeds, are at `/c/down-syndrome-research/sources`. The old `/feeds` leads there. What was at `/api/…` and `/export/graph.html` is now below `/c/<collection>/`.
+**Addresses.** The collection is at `/c/down-syndrome-research`. Its views follow the `#`, such as `/c/down-syndrome-research#/search/graph`. Its sources, formerly the feeds, are at `/c/down-syndrome-research/sources`. The old `/feeds` leads there. What was at `/api/…` and `/export/graph.html` is now below `/c/<collection>/`.
 
 ### Environment variables
 
@@ -88,7 +88,15 @@ Copy these too, if you have them:
 - your changes to `config/models.yml` or `config/queue.yml`, made again by hand in the new files
 
 !!! warning "A `config/queue.yml` of your own"
-    It needs a worker for the queue `htm` and one for the queue `solid_queue_recurring`, besides `import`, `feeds` and `default`. Take the file that HTMseek brings as your model. Without these, the models never read anything and finished jobs are never cleared. The Sources page names the queues that no worker takes.
+    It needs a worker for each of the queues `htm`, `readings` and `solid_queue_recurring`, besides `import`, `feeds` and `default`. Take the file that HTMseek brings as your model. Without these, the models never read anything, no source is read, and finished jobs are never cleared. The Sources page names the queues that no worker takes.
+
+    Sources had no queue of their own until December 2026. If your file is older, add this under `workers:` and start the jobs again:
+
+    ```yaml
+        - queues: readings # what is asked of the sources
+          threads: 2
+          polling_interval: 1
+    ```
 
 ## 3. Copy the database
 

@@ -10,7 +10,7 @@ class Recording
   SHORT  = 160 # characters of a value that is written as one line
   VARIES = "<varies>"
   # What is another number each time: how long something took, and what a table weighs
-  VARYING = { "ms" => Numeric, "seconds" => Numeric, "bytes" => Integer, "indexes" => Integer, "at" => Float }.freeze
+  VARYING = { "ms" => Numeric, "seconds" => Numeric, "bytes" => Integer, "indexes" => Integer, "revision" => Integer, "at" => Float }.freeze
 
   # @param name [String] of the file, without .json
   # @param names [Hash{String => String}] text that varies, such as a random id => what stands for it

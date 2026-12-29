@@ -168,7 +168,7 @@ class ImportQueueTest < ActiveSupport::TestCase
     collection = make_collection
     ImportQueue.hold_for(ann)
     Htmseek::Crew.stub(:start, -> { flunk "the crew began" }) do
-      assert_equal ImportQueue.refusal, assert_raises(Htmseek::Crew::Refused) { Htmseek::Crew.for(collection).ask("Why?", data: nil) }.message
+      assert_equal ImportQueue.refusal, assert_raises(Htmseek::Crew::Refused) { Htmseek::Crew.for(collection).ask("Why?") { flunk "It is read for nothing." } }.message
     end
     robots = ->(*, **) { flunk "a robot was asked" }
     asker  = Htmseek::Caretakers::Proposals::Asker.new(Object.new, settings: {}, robots:)

@@ -10,8 +10,6 @@ module RecordedShape
   # New name of a field => the old one. Steps 2.4 and 2.5 add theirs.
   # 2.4: the facets are no fields of their own any more
   FIELDS = { "venue" => "journal", "vocabulary" => "mesh", "headings" => "mesh", "vocabulary_tags" => "mesh_tags", "filed" => "mesh" }.freeze
-  # What the authors plugin answers now => where it was (step 2.4)
-  AUTHORS = [ %r{/api/x/authors/?(?=\?|\z)}, "/api/authors" ].freeze
   # A colour a chart of the crew names now => the value it had (step 2.7)
   COLOURS = { "token:document" => "#338ced", "token:ink-2" => "#a3b1c6",
               "token:c1" => "#338ced", "token:c2" => "#e76624", "token:c3" => "#00a888",
@@ -29,11 +27,11 @@ module RecordedShape
 
   # @param path [String] as it was asked then
   # @return [String] as it is asked now
-  def address(path, collection) = path.match?(SCOPED) ? "/c/#{collection.slug}#{path.sub(%r{\A/api/authors(?=\?|\z)}, "/api/x/authors")}" : path
+  def address(path, collection) = path.match?(SCOPED) ? "/c/#{collection.slug}#{path}" : path
 
   # @param path [String] as it is asked now
   # @return [String]
-  def old_address(path) = path.sub(PREFIX, "").sub(*AUTHORS)
+  def old_address(path) = path.sub(PREFIX, "")
 
   # @param answer [Object] of the server, read from its JSON
   # @return [Object] with the old names

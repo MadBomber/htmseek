@@ -28,6 +28,11 @@ class ShelfSourceTest < Minitest::Test
 
   def test_it_takes_five_books_in_one_reading = assert_equal(5, Shelf::Source.about.limit(Htmseek::Settings.section("shelf")))
 
+  def test_it_is_told_the_defaults_of_its_settings_and_what_the_test_says_instead
+    assert_equal [ 5, "title", "forget" ], source.attached.settings.values_at("limit", "order", "when_deleted")
+    assert_equal [ 5, "year" ], attached(where: "main", settings: { "order" => "year" }).settings.values_at("limit", "order")
+  end
+
   def test_shelves_are_apart
     Shelf.items("attic")["maps"] = { title: "Maps", text: "Old maps." }
 

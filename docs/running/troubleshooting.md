@@ -23,6 +23,18 @@
 **An article I expect is missing**
 :   Perhaps it is still left for the next reading, or the feed lists fewer items than the search has. See [the number of items](../managing/sources.md#add-a-source).
 
+**"... could not be read 3 times in a row"**
+:   The page of the source gives the reason of the last try and says when the next one is. After each failure in a row HTMseek waits twice as long, up to a day, and never shorter than the source's own interval. **Read now** tries at once and begins anew; so does a change of the source's place or settings.
+
+**"The source did not answer for ... minutes, so this reading was given up"**
+:   A reading has three times the minutes of the setting `reading_minutes` (60, so three hours): for the listing, for the documents, and for the last of them. After that it is over and the source is read again at its next time. If this comes back, the source is too slow for its budget, or it hangs: see *workers hang* below.
+
+**"The job that should read it never came"**
+:   The reading waited longer than `reading_lost_minutes` and there was no job for it any more: the queue did not keep it, or somebody discarded it. The next reading comes at the source's time. A reading whose job still waits behind long readings of other sources is not given up.
+
+**"... documents were not there", though only a few are missing**
+:   The place or a setting of the source was changed, or an earlier question about it is still open. Until an administrator has said whether they are gone, or a complete reading has found everything, nothing of that source is taken for gone without a question.
+
 **"The work of the models is held"**
 :   An administrator holds it, for all collections. An administrator lets it go on on the page [Jobs](jobs.md).
 
@@ -30,6 +42,9 @@
 
 **"No worker was heard from"**
 :   The jobs aren't running. Start them with `bin/jobs`, or everything with `bin/dev`.
+
+**"1 worker hangs in a source that does not answer"**
+:   The reading was given up after three times its `reading_minutes`, but the worker that did it still waits for the source, as for a file on a server that went away. HTMseek cannot interrupt that. Two workers read all sources, so with one of them lost the others wait longer, and with both lost nothing is read. **Stop the jobs and start them again** (`bin/jobs`, or the service that runs them); nothing else frees the worker. Until then that source is not given another worker, and a reading of it fails at once with "An earlier reading still hangs in its worker". Then see why the source hangs: a network folder that is no longer there is the usual reason.
 
 **"The job was lost"**
 :   The step was started several times and never came to its end. Use *Run again*. If the jobs stop each time, look in the log what happened to them, and leave that document alone.
@@ -45,17 +60,14 @@
 **New articles don't show**
 :   They appear after every tenth and at the end. Then reload the page.
 
-**Topics changed**
-:   They are worked out anew when articles arrive.
-
 **The first visit after a start is slow**
-:   Topics, layout and the map are being calculated. Afterwards it is quick.
+:   What is counted of the collection is being calculated: the numbers beside the filters, the distributions, the layout of the graph. Afterwards it is quick.
 
-**"Both together" is slow**
-:   A model reads your question first. Reading articles at the same time slows it further.
+**What is close in meaning comes late**
+:   A model reads your words first. Reading articles at the same time slows it further.
 
-**The graph is slow**
-:   Switch off *Propositions* and *Similar text*, or pause it.
+**The log says that the index of the vectors finds less than there is**
+:   Run `VACUUM nodes;` on the memory database (if the warning stays, `REINDEX INDEX CONCURRENTLY idx_nodes_embedding;`); until then the Memory view and "documents like this" are slower. If neither helps, and the collection is small beside another whose memories are alike, it is no fault: the index is one for all collections, and nothing needs to be done.
 
 ## In Ask
 

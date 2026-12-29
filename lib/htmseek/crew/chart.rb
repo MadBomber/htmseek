@@ -28,14 +28,15 @@ module Htmseek
       # @param shows [String] a key of .menu
       # @param about [String, nil] what the articles are about; "a vs b" or "a, b" gives a line for each, by year only
       # @param type [String, nil] of the entities: a key of Words#types
+      # @param query [String] what the memory was narrowed by to get the data; "" when it is all
       # @return [Chart, nil] nil when there is nothing to count
       # @raise [ArgumentError] for anything not on the menu
-      def self.build(data, shows:, about: nil, type: nil, number: 1, by: "analyst")
+      def self.build(data, shows:, about: nil, type: nil, number: 1, by: "analyst", query: "")
         words = Words.of(data)
         must_be_one_of!(menu(words).keys, "chart", shows)
         must_be_one_of!(words.types.keys, "entity type", type) if type
 
-        Charting.new(data, subject(about, words), type, number, by).draw(shows)
+        Charting.new(data, Order.new(about: subject(about, words), type:, number:, by:, query:)).draw(shows)
       end
 
       # @raise [ArgumentError] for the robot, which may choose again
@@ -87,16 +88,18 @@ module Htmseek
     end
 
     # What Charting is asked for, see Chart.build
-    Order = Data.define(:about, :type, :number, :by)
+    Order = Data.define(:about, :type, :number, :by, :query) do
+      def whole? = query.empty?
+    end
 
     # Counts what is asked for. See Chart.build.
     class Charting
       def inspect = "#<#{self.class}>"
 
-      def initialize(data, about, type, number, by)
+      def initialize(data, order)
         @data     = data
         @words    = Words.of(data)
-        @order    = Order.new(about:, type:, number:, by:)
+        @order    = order
         @mentions = Mentions.new(data)
       end
 
@@ -136,7 +139,7 @@ module Htmseek
 
       def about = @order.about
       def found = @found ||= @mentions.articles(about)
-      def scope = about.empty? ? "in the memory" : "about #{about}"
+      def scope = about.empty? ? (@order.whole? ? "in the memory" : "asked about") : "about #{about}"
 
       # @yieldparam article [Dataset::Article]
       # @yieldreturn [Array<String, nil>] the names it counts for
@@ -166,7 +169,7 @@ module Htmseek
       # @param note [String, nil] in front of the caption
       # @param drawn [Hash] shows:, title:, facts:, spec:
       def chart(article_ids, note: nil, **drawn)
-        basis = "Counted in this memory: #{article_ids.size} of its #{@data.articles.size} articles#{", by title, #{@words.text}, entities and tags" unless about.empty?}."
+        basis = "Counted in #{@order.whole? ? "this memory" : "what was asked about"}: #{article_ids.size} of its #{@data.articles.size} articles#{", by title, #{@words.text}, entities and tags" unless about.empty?}."
         Chart.new(number: @order.number, by: @order.by, article_ids:, caption: [ note, basis ].compact.join(" "), **drawn)
       end
     end

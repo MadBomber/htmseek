@@ -7,7 +7,7 @@ export function entity(it) {
   return {
     kindNote: typeName(it.type), color: typeColor(it.type),
     before: [it.aliases.length > 0 && h('p.quiet', 'Also written ', it.aliases.join(', '))],
-    actions: [narrowTo(it.filter), go(`#/knowledge?entity=${it.id}`, 'Centre in knowledge graph'), inGraph(it.filter),
+    actions: [narrowTo(it.filter), inGraph(it.filter),
       go(`#/ask?q=${encodeURIComponent(`What is known about ${it.name}?`)}`, 'Ask about it')],
     parts: [
       section('Articles over the years', null, years(it.years)),
