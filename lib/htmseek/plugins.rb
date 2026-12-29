@@ -17,13 +17,14 @@ module Htmseek
       value.split(File::PATH_SEPARATOR).reject(&:empty?).map { Pathname(it).expand_path(root) }.uniq
     end
 
-    # Ruby names the file of running code by where it really is (absolute_path),
-    # so a folder that code is looked for in has to be named the same way.
+    # A folder or a file can be named through a link, and whether the file of
+    # running code is depends on what loaded it. This is the name without one.
     #
-    # @param folder [String, Pathname]
-    # @return [Pathname] where it really is, behind every link; as it was named when it is not there
-    def real(folder)
-      named = Pathname(folder).expand_path
+    # @param path [String, Pathname] of a folder or a file; a relative one starts at the working directory
+    # @return [Pathname] where it really is, behind every link; from the root as it was named when it is not there
+    # @raise [TypeError, ArgumentError] for what is no path: nil, a ~user that is not known, a NUL byte
+    def real(path)
+      named = Pathname(path).expand_path
       named.realpath
     rescue SystemCallError
       named
