@@ -57,11 +57,15 @@ class OneRun
     # is the run's. So the worker's copy says it to nobody, and the line itself stays open under
     # another number for as long as the worker lives.
     #
+    # The number stays the connection's alone to close. IO#reopen with a mode forgets that it was told so,
+    # and Ruby would close it when it tidies up: by then it is the number of whatever was opened since.
+    #
     # @return [IO] the line
     def shared!
       line  = IO.for_fd(@connection.socket, autoclose: false)
       @line = line.dup
       line.reopen(File::NULL, "r+")
+      line.autoclose = false
       @line
     end
 

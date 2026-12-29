@@ -54,6 +54,19 @@ class OneRunTest < ActiveSupport::TestCase
     end
   end
 
+  # Ruby would close it when it tidies up, some tests later, and by then the number is that of another
+  # connection of the worker: "Bad file descriptor" in whatever test asks the database next
+  test "nothing of Ruby's closes the number that the run's line had" do
+    stub_const(OneRun::Database, :KEY, OneRun::Database::KEY + 3) do
+      run    = OneRun::Database.new(URL).tap(&:claim!)
+      number = run.instance_variable_get(:@connection).socket
+      run.shared!.close
+      owners = ObjectSpace.each_object(IO).select { !it.closed? && it.fileno == number && it.autoclose? }
+      run.release
+      assert_empty owners
+    end
+  end
+
   test "and the checkout" do
     assert_raises(OneRun::Taken) { OneRun::Checkout.new(Rails.root.join("tmp/test_run.lock")).claim! }
   end
