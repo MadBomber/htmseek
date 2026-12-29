@@ -30,6 +30,20 @@ class ReplayTest < ActiveSupport::TestCase
     Minitest::Runnable.runnables.reject! { all.include?(it) }
   end
 
+  # Issue 75: a test that makes such a class and counts its tests had none under a replay
+  test "a class without a name keeps its tests, and is not run" do
+    nameless = nil
+    ran = run_in(%w[LeafTest#test_a]) do |replay|
+      nameless = Class.new(Minitest::Test) { define_method(:test_x) { } }
+      assert_equal %w[test_x], nameless.runnable_methods
+      assert_not_includes replay.classes(Minitest::Runnable.runnables), nameless
+    end
+
+    assert_equal %w[LeafTest#test_a], ran
+  ensure
+    Minitest::Runnable.runnables.delete(nameless)
+  end
+
   test "the tests of the file run in its order, whatever the seed, and no others" do
     order = %w[RootTest#test_e RootTest#test_d LeafTest#test_c LeafTest#test_a]
     assert_equal [ order ] * 3, [ 1, 2, 77 ].map { run_in(order, seed: it) }
