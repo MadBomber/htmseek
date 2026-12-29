@@ -24,6 +24,20 @@ class Tasks
              summary: ->(output, result) { output.scan(/^\d+ runs, .*/).join(" + ").then { it.empty? ? result.to_s : it } })
   end
 
+  # The owner's decision of 2026-12-29: the three structural gates hold nothing up in HTMseek. The tests
+  # of a change (minitest-changed) and the whole test gate decide; RuboCop, ArchSpec and the others stay.
+  # To have one back, take its task out of here: the shared task of repo_dev.loki runs again.
+  NOT_HELD = "not held in HTMseek (the owner's decision of 2026-12-29); the tests decide."
+
+  desc "Reek is skipped in HTMseek"
+  def reek_check = skip_gate(:reek, "Reek Smells", NOT_HELD)
+
+  desc "Flay is skipped in HTMseek"
+  def flay_check = skip_gate(:flay, "Flay Duplication", NOT_HELD)
+
+  desc "Flog is skipped in HTMseek"
+  def flog_check = skip_gate(:flog, "Flog Complexity", NOT_HELD)
+
   no_commands do
     # Both test gates have a bar in place of the spinner
     def progress_gate?(check, _runner = test_runner) = %i[test_check core_alone_check].include?(check)
