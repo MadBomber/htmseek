@@ -1,13 +1,23 @@
 # frozen_string_literal: true
 
 module Htmseek
-  # The whole graph, on its way out of the server: as a page of its own that needs
+  # The graph of a search, on its way out of the server: as a page of its own that needs
   # no server.
   module Export
     module_function
 
     # @param slug [String] of the collection
     def file_name(slug) = "#{slug}-graph.html"
+
+    # @param graph [Hash] see Graph.build
+    # @param links [Array<#from, #to>] what one document leads to, by the numbers of the documents
+    # @return [Hash] the graph with the layer linked: the positions of the points, two a line, from first. A link
+    #   to a document that is not drawn is left out, and two of one kind and another are one line
+    def linked(graph, links)
+      at    = graph[:points].each_with_index.filter_map { |point, position| [ point[:id], position ] if point[:kind] == "article" }.to_h
+      lines = links.map { at.values_at(it.from, it.to) }.select(&:all?).uniq
+      { **graph, layers: { **graph[:layers], linked: lines.flatten } }
+    end
 
     # Where the template wants the colours of the theme
     COLOURS = "__COLOURS__"

@@ -135,6 +135,31 @@ class ReaderOfShelvesTest < ActiveSupport::TestCase
     assert_not_includes article[:facets].pluck(:key), "source"
   end
 
+  test "a document says what it leads to and what leads to it, each with the kind of the link" do
+    lead(:lilies, mosses: "embed", roses: nil)
+    lilies, mosses = %i[lilies mosses].map { read_one(:article, named(it).id) }
+
+    assert_equal [ %w[Mosses embed], [ "Roses", nil ] ], lilies[:links_to].map { it.values_at(:title, :kind) }
+    assert_equal [ [ named(:lilies).id, "Lilies", "embed" ] ], mosses[:linked_from].map { it.values_at(:id, :title, :kind) }
+    assert_equal [ { links_to: 2, linked_from: 0 }, { links_to: 0, linked_from: 1 } ], [ lilies, mosses ].pluck(:link_counts)
+    assert_equal [ [], [] ], read_one(:article, named(:ferns).id).values_at(:links_to, :linked_from)
+  end
+
+  test "of very many links the first are listed and all are counted" do
+    lead(:lilies, mosses: "embed", roses: nil, ferns: "link")
+    said = @shelf.within { reader.send(:links_of, named(:lilies).id, most: 2) }
+
+    assert_equal [ 2, { links_to: 3, linked_from: 0 } ], [ said[:links_to].size, said[:link_counts] ]
+    assert_equal({ links_to: [], linked_from: [], link_counts: { links_to: 0, linked_from: 0 } }, reader.send(:links_of, 0))
+  end
+
+  test "a document says how its text is written, as the kind of its source does" do
+    id = named(:ferns).id
+
+    assert_equal "plain", read_one(:article, id)[:format]
+    Htmseek::Markdown.stub(:written?, ->(kind) { kind == "shelf" }) { assert_equal "markdown", read_one(:article, id)[:format] }
+  end
+
   test "a sentence of a document names more of it" do
     id = say(:ferns, "Ferns rot in loam.", loam: "soil")
 

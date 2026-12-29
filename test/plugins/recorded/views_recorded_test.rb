@@ -11,12 +11,12 @@ class ViewsRecordedTest < RecordedTest
   recorded "drawing/some", "/api/drawing?f=name.disease.Down+syndrome&y=-2005"
   recorded "drawing/too-many", "/api/drawing"
 
-  test "the graph to take away holds the data of the whole collection" do
+  test "the graph to take away holds the data of the search: of an empty one, all of a collection that is small enough to be drawn" do
     get "/export/graph.html"
     assert_equal [ 200, "text/html" ], [ response.status, response.media_type ]
     inside = response.body[%r{<script[^>]*type="application/json"[^>]*>(.*?)</script>}m, 1]
     graph  = JSON.parse(inside)
-    assert_equal JSON.parse(JSON.generate({ **data.graph, title: collection.name, database: HTM.config.actual_database_name })), graph
+    assert_equal JSON.parse(JSON.generate({ **Htmseek::Export.linked(data.graph, []), title: collection.name, database: HTM.config.actual_database_name })), graph
   end
 
   # The drawer

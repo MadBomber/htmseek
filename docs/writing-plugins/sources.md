@@ -37,6 +37,7 @@ Return the same `SourceInfo` every time.
 | `corpus` | | `nil` | what the documents are a part of, such as a library |
 | `text` | | `"document"` | what one text is called: "abstract" |
 | `every` | | `24` | hours between readings. **Not used yet**, see [limits](limits.md) |
+| `format` | | `:plain` | how your texts are written. `:markdown` has them drawn, see [Markdown](#markdown) |
 
 `key_scope: :collection` means that one key in two sources of a collection is one document: the same article found by two searches. `:source` means two documents: `notes/a.md` in two folders.
 
@@ -99,18 +100,41 @@ Document.new(title: "Ferns", text: "Ferns like shade.", address: "https://exampl
 | Member | Required | What it is |
 |---|---|---|
 | `title` | yes | not empty |
-| `text` | yes | not empty. Plain text or Markdown. Do not repeat the title at its start |
+| `text` | yes | not empty. Plain text, or Markdown when your `SourceInfo` says `format: :markdown`, see [below](#markdown). Do not repeat the title at its start |
 | `address` | | where it can be read. A link only when it begins with `http` |
 | `date` | | a `Date`, never a `Time` or a String |
 | `facets` | | Hash with String keys, each a [facet](facets-views-settings.md#facets) you declared |
 | `people` | | who made it. Shown under the title |
 | `terms` | | terms of a [vocabulary](#vocabularies) you declared |
-| `links` | | to other documents by their keys. Stored, but [not shown yet](limits.md) |
+| `links` | | to other documents by their keys. Drawn in the Graph tab and listed in the drawer, see [below](#links) |
 | `details` | | anything else worth keeping: plain JSON values with String keys |
 
 All values are frozen. To change one, make a new one with `with`. An unknown member raises `ArgumentError`.
 
 The core puts `people`, `terms`, `links` and `facet_notes` into the stored `details`. Do not use those four keys yourself.
+
+### Links
+
+`Link.new(to: key, kind: "embed")` says that this document leads to the one with that key. `kind` is yours to choose, at most 50 characters, or nil. You give links and nothing else: the core draws them.
+
+- **The Graph tab** draws a link as an arrow from the document to the other one, with its kind written on it, when both are in the picture. The list below the picture says the same in words. The drawer of a document lists "Links to" and "Linked from".
+- **`to` is a key as your source gives it**, not an address and not a title. Resolve names to keys yourself: only you know your rules. A link to a key that no document has yet is kept, and is drawn once a document with that key is there.
+- **Both ends are documents of one collection and of your kind of source**, and with `key_scope: :source` of the same attached source. A link to anything else is never drawn.
+- **A document that is read again brings all its links again**: what it does not bring is gone. So put what your links depend on into the stamp, or a note is not looked at again when a name leads elsewhere.
+- A link and an embed of the same document are two. The same link twice is one, and a link of a document to itself is left out.
+- A picture draws at most 1,000 links and says how many it left out. The drawer lists the first 100 in each direction and says how many there are.
+- `kind` is shown as text. No page reads it as HTML.
+
+### Markdown
+
+With `format: :markdown` in your `SourceInfo` the drawer draws your texts: headings, paragraphs, lists, quotations, code, emphasis, and links to `http` and `https`. A passage in the results is shown without the signs. With `:plain`, the default, a text is shown as it is.
+
+- **Nothing stored changes.** The text is kept and remembered as you gave it, signs included; names and quotations keep their places.
+- **The format is that of the kind of source**, not of one document. A source with both kinds of text says `:markdown`: plain text reads well either way.
+- **No HTML is read.** Tags, scripts and attributes in a text are shown as the letters they are. Do not send HTML and expect it to be drawn: convert it.
+- **No picture is fetched**, as each would tell a stranger's server who reads. `![alt](address)` stays as written. Write the alternative text into the text if it matters.
+- **A link is followed only to `http://` or `https://`.** Any other, such as `[x](notes/a.md)` or `[[Name]]`, stays as written: turn links between documents into `links`, and into words in the text.
+- Tables, footnotes, underlined headings and nested lists are not known and stay as written.
 
 A facet value that cannot be made into the declared type is left out, and the document's page says so. A facet you did not declare is stored but never shown or counted. The contract test refuses both.
 

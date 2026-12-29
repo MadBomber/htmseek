@@ -46,6 +46,10 @@
     "pieces": 1,
     "date": "2026-12-03",
     "abstract": [["NO ABSTRACT"]],
+    "format": "plain",
+    "links_to": [],
+    "linked_from": [],
+    "link_counts": {"links_to":0,"linked_from":0},
     "propositions": [],
     "tags": [
       {"id":1880,"name":"down syndrome","vocabulary":null,"path":["health","diseases","congenital disorders","down syndrome"],"articles":1},

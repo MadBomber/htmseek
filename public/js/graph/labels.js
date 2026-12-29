@@ -1,10 +1,21 @@
-// What is written over the points, on a 2D canvas: the names, as many as fit, and a
-// ring around the one under the pointer.
+// What is written over the points, on a 2D canvas: the names, as many as fit, a ring around the one
+// under the pointer, and of each link from one document to another the head of its arrow and its kind.
 import { shorten } from '../ui.js';
 import { token, faded } from '../tokens.js';
 
 const FONT = '12px Archivo, system-ui, sans-serif';
 const LINE = 17, MARGIN = 6;
+const KIND = 'italic 11px Archivo, system-ui, sans-serif';
+const HEAD = 9, HALF = 4.5; // px: length of the head of an arrow, and half its width
+
+/** The head of an arrow that ends at the rim of a point: three corners [x, y], the tip first; null when both ends are one place.
+ *  from, to: [x, y] on the screen; rim: px from the middle of the point it leads to */
+export function head([fx, fy], [tx, ty], rim) {
+  const long = Math.hypot(tx - fx, ty - fy);
+  if (!long) return null;
+  const ux = (tx - fx) / long, uy = (ty - fy) / long, tip = [tx - ux * rim, ty - uy * rim], back = [tip[0] - ux * HEAD, tip[1] - uy * HEAD];
+  return [tip, [back[0] - uy * HALF, back[1] + ux * HALF], [back[0] + uy * HALF, back[1] - ux * HALF]];
+}
 
 /** Whether [left, middle, right] is free of the boxes. */
 export const fits = ([left, y, right], boxes) =>
@@ -35,8 +46,42 @@ export class Labels {
     ink.clearRect(0, 0, width, height);
     Object.assign(ink, { textBaseline: 'middle', lineJoin: 'round', font: FONT, lineWidth: 3.5, strokeStyle: faded('field', 0.88) });
     const boxes = [], shown = hovered < 0 ? this.order : [hovered, ...this.model.near[hovered]];
+    const arrows = this.model.arrows.filter(one => hovered < 0 || one.from === hovered || one.to === hovered);
+    this.heads(scene, arrows);
     for (const i of shown) this.name(scene, i, boxes, i === hovered);
+    Object.assign(ink, { font: KIND, textAlign: 'center' });
+    for (const one of arrows) this.kind(scene, one, boxes, hovered >= 0);
+    Object.assign(ink, { font: FONT, textAlign: 'start' });
     if (hovered >= 0) this.ring(scene, hovered);
+  }
+
+  /** Which way each link goes: a head at the document it leads to, in the ink of the theme */
+  heads(scene, arrows) {
+    const { ink, model } = this;
+    ink.fillStyle = token('ink');
+    ink.beginPath();
+    for (const { from, to } of arrows) {
+      const corners = head(this.place(scene, from), this.place(scene, to), model.radius[to] * scene.magnify + 2);
+      if (!corners) continue;
+      ink.moveTo(...corners[0]);
+      ink.lineTo(...corners[1]);
+      ink.lineTo(...corners[2]);
+      ink.closePath();
+    }
+    ink.fill();
+  }
+
+  // What kind of link it is, in the middle of its line: where there is room, and always for the links of the point under the pointer
+  kind(scene, { from, to, kinds }, boxes, always) {
+    if (!kinds.length) return;
+    const { ink, width, height } = this, [fx, fy] = this.place(scene, from), [tx, ty] = this.place(scene, to), px = (fx + tx) / 2, py = (fy + ty) / 2;
+    if (px < 0 || py < 0 || px > width || py > height) return;
+    const text = shorten(kinds.join(', '), 24), wide = ink.measureText(text).width, box = [px - wide / 2, py, px + wide / 2];
+    if (!always && !fits(box, boxes)) return;
+    boxes.push(box);
+    ink.strokeText(text, px, py);
+    ink.fillStyle = token('ink-2');
+    ink.fillText(text, px, py);
   }
 
   place({ at, view }, i) { return [at[i * 2] * view.scale + view.x, at[i * 2 + 1] * view.scale + view.y]; }

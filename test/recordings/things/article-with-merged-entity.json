@@ -65,6 +65,10 @@
       ["FXS",652],
       [" remains underdiagnosed, leading to suboptimal management and patient outcomes."]
     ],
+    "format": "plain",
+    "links_to": [],
+    "linked_from": [],
+    "link_counts": {"links_to":0,"linked_from":0},
     "propositions": [
       {"id":10076,"text":[["Fragile X syndrome",652],[" is a "],["non-Mendelian trinucleotide repeat disorder",2120],["."]]},
       {"id":10079,"text":[["Fragile X syndrome",652],[" accounts for about one-half of cases of "],["X-linked intellectual disability",2121],["."]]},

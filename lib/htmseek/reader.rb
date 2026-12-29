@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "mentions"
+require_relative "markdown"
 require_relative "tag_path"
 
 module Htmseek
@@ -12,6 +13,8 @@ module Htmseek
   # both come from the same ResultSet.
   class Reader
     MOST = 100 # documents, and sentences, that are listed for a name or a term
+
+    LINKED = 100 # documents that are listed as leading to one, and as many that it leads to
 
     # @param collection [::Collection]
     # @param facts [#memory, #surfaces, #neighbours, #related, #terms] see Facts
@@ -31,7 +34,8 @@ module Htmseek
       {
         kind: "article", name: article.title, **article.to_h.slice(:id, :url, :venue), people: article.authors,
         facets: Described.new.said(article.kind, article.facets), pieces: article.node_ids.size,
-        date: article.date&.iso8601, abstract: Mentions.split(article.abstract, names),
+        date: article.date&.iso8601, abstract: Mentions.split(article.abstract, names), format: Markdown.written?(article.kind) ? "markdown" : "plain",
+        **links_of(id),
         propositions: article.proposition_ids.map { data.proposition(it) }.map { { id: it.id, text: Mentions.split(it.text, names) } },
         tags: tags_of(article, data), entities: Company.new(data).named_in(article),
         similar: Likeness.new(data, @facts, @lookup).articles(article), memory: @facts.memory(article.node_id)
@@ -121,6 +125,18 @@ module Htmseek
       now         = counts.now
       first, last = counts.all.keys.minmax
       first ? (first..last).map { [ it, now.fetch(it, 0) ] } : []
+    end
+
+    # What a document leads to and what leads to it, among the documents of its collection that are there. The
+    # kind of a link is what its source wrote, such as "embed"
+    #
+    # @param id [Integer] a document's
+    # @return [Hash] links_to: and linked_from:, [{ id:, title:, kind: }], the first LINKED of each; link_counts: of all
+    def links_of(id, most: LINKED)
+      document = ::Document.with_pk(id) or return { links_to: [], linked_from: [], link_counts: { links_to: 0, linked_from: 0 } }
+      to, from = document.links_to(limit: most), document.linked_from(limit: most)
+      counts   = [ to, from ].any? { it.size >= most } ? document.link_counts : { links_to: to.size, linked_from: from.size }
+      { links_to: to.map(&:to_h), linked_from: from.map(&:to_h), link_counts: counts }
     end
 
     # Each with how many documents are filed there or below it, as a search has it

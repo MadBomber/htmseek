@@ -9,10 +9,12 @@ module Htmseek
   #
   # It reads the documents of the set and their memories, and nothing else. A search finds a document only when one
   # of its memories has all the words and names all that is asked for, so names and terms are those of such memories. Links
-  # that one document has to another are not drawn yet: they would go beside
-  # shared: in #picture, as pairs of document ids.
+  # that one document has to another are read from htmseek_links: those that begin and
+  # end in the picture.
   class Drawing
     MOST = 28 # of shared things in one picture
+
+    LINKS = 1_000 # between documents in one picture
 
     MATCHED = 1_000 # HTM lists no more memories than this at once
 
@@ -65,7 +67,8 @@ module Htmseek
       @place.within { names.new(@set, @place, every).groups }
     end
 
-    # @return [Hash] documents:, shared: and left_out:, the number of shared things that are not drawn
+    # @return [Hash] documents:, shared: and left_out:, the number of shared things that are not drawn; links: and
+    #   links_left_out:, see #links
     def picture
       ids    = @set.ids
       pieces = pieces_of(ids)
@@ -73,7 +76,17 @@ module Htmseek
       found  = ids.filter_map { rows[it] }
       drawn  = shared(pieces.slice(*rows.keys))
       shown  = drawn.reject { it[:unasked] }.first(MOST)
-      { documents: found.map { document(it) }, shared: shown, left_out: drawn.size - shown.size }
+      { documents: found.map { document(it) }, shared: shown, left_out: drawn.size - shown.size, **links(found.pluck(:id)) }
+    end
+
+    # What one document of the picture leads to, when that is in the picture too. A link and an embed of the same
+    # document are two. They are counted only when there may be more than are drawn
+    #
+    # @param ids [Array<Integer>] the documents that are drawn
+    # @return [Hash] links: [{ from:, to:, kind: }] by the numbers of documents; links_left_out: how many more there are
+    def links(ids, most: LINKS)
+      drawn = ::Link.among(ids, limit: most)
+      { links: drawn.map(&:to_h), links_left_out: drawn.size < most ? 0 : ::Link.count_among(ids) - drawn.size }
     end
 
     # @param pieces [Hash{Integer => Array<Integer>}] the memories of each document

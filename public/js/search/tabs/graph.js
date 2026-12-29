@@ -1,4 +1,4 @@
-// Graph: the documents of the search and what two or more of them have. A click on
+// Graph: the documents of the search, what two or more of them have, and what one of them leads to. A click on
 // what is shared narrows the search, one on a document opens it. Above the limit
 // there is no picture, but filters that lead to one.
 import { manifest, scoped } from '../../api.js';
@@ -91,7 +91,7 @@ export class Tab {
     }
     this.picture = picture;
     this.body.replaceChildren(h('div.frame', picture.element, controls(picture)), ...lists(drawing, act),
-      h('p.save', h('a', { href: scoped('/export/graph.html'), download: '' }, `Save the graph of the whole collection as a page of its own`)));
+      h('p.save', h('a', { href: exportOf(this.state.now().query), download: '' }, 'Save this graph as a page of its own')));
     picture.start();
   }
 
@@ -118,6 +118,9 @@ export class Tab {
     this.clear();
   }
 }
+
+/** Where the page to take away is: of this search, as the picture is */
+export const exportOf = query => { const asked = query.toString(); return scoped(`/export/graph.html${asked && `?${asked}`}`); };
 
 /** Why there is no picture, and what leads to one */
 export function tooMany({ total, limit, exact, suggestions }, narrow) {
@@ -146,16 +149,31 @@ export function groups(shared) {
 }
 
 /** The picture in words: what each sign stands for, what is shared and the documents. All can be reached by keyboard */
-export function lists({ documents, shared, left_out }, { narrow, open }) {
+export function lists({ documents, shared, left_out, links = [], links_left_out = 0 }, { narrow, open }) {
+  const joined = links.length > 0;
   return [
-    h('p.legend', h('span', swatch('document', 'document'), capital(DOCUMENTS)), groups(shared).map(one => h('span', swatch(one.kind, one.token), one.label))),
+    h('p.legend', h('span', swatch('document', 'document'), capital(DOCUMENTS)), groups(shared).map(one => h('span', swatch(one.kind, one.token), one.label)),
+      joined && h('span', h('i.swatch.link', { 'aria-hidden': 'true' }, '→'), 'Leads to')),
     shared.length ? h('section.shared', h('h3', `Shared by these ${DOCUMENTS}`), groups(shared).map(one => h('p.further', h('b', one.label),
       one.things.map(thing => h('button.sug', { type: 'button', title: 'Narrow by it', onclick: () => narrow(thing.filter) }, thing.text, h('span.num', count(thing.documents.length)))))),
       left_out > 0 && h('p.quiet', `${plural(left_out, 'more thing')} that fewer of them share ${left_out === 1 ? 'is' : 'are'} not drawn.`))
-      : h('p.quiet', documents.length > 1 ? `These ${DOCUMENTS} share nothing that could join them.` : 'One alone shares nothing.'),
+      : h('p.quiet', documents.length > 1 ? `These ${DOCUMENTS} share nothing${joined ? '. Links join them.' : ' that could join them.'}` : 'One alone shares nothing.'),
+    joined && linked(documents, links, links_left_out, open),
     h('details.drawn', h('summary', `The ${count(documents.length)} drawn`),
       h('ol', documents.map(one => h('li', h('button.btn.bare', { type: 'button', onclick: () => open(one.id) }, one.title)))))
   ].filter(Boolean);
+}
+
+const FEW = 12; // links that are listed without being asked for
+
+/** The links in words: from which document to which, and of what kind. The kind is what a source wrote: it is text here */
+export function linked(documents, links, left_out, open) {
+  const titles = new Map(documents.map(one => [one.id, one.title]));
+  const end = id => h('button.btn.bare', { type: 'button', onclick: () => open(id) }, titles.get(id));
+  const known = links.filter(one => titles.has(one.from) && titles.has(one.to));
+  return h('details.linked', { open: known.length <= FEW }, h('summary', `${plural(known.length, 'link')} between these ${DOCUMENTS}`),
+    h('ol', known.map(one => h('li', end(one.from), h('span.to', { 'aria-label': 'leads to' }, ' → '), end(one.to), one.kind && h('small.kind', one.kind)))),
+    left_out > 0 && h('p.quiet', `${plural(left_out, 'more link')} between them ${left_out === 1 ? 'is' : 'are'} not drawn.`));
 }
 
 function controls(picture) {
