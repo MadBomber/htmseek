@@ -91,7 +91,7 @@ module Htmseek
 
       def nameless(without, all)
         Finding.new(id: "coverage", level: "know", title: "#{plural(without, "proposition names", "propositions name")} no entity",
-                    meaning: "That is #{share(without, all)} of them. Search finds these by words, tags and meaning. The knowledge graph does not show them, and " \
+                    meaning: "That is #{share(without, all)} of them. Search finds these by words, tags and meaning. They are counted under no name, and " \
                              "the caretakers cannot tell what they are about.",
                     advice: "Many are about study design and name nothing, which is fine. If one you know is missing its entity, extract that article again.",
                     figure: { part: without, whole: all })

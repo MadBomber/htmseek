@@ -10,6 +10,7 @@ This part is for the person who sets HTMseek up. It assumes that you are at home
 | PostgreSQL | with the extensions `vector` (pgvector) and `pg_trgm` |
 | [LM Studio](https://lmstudio.ai) | serving on port 1234, with the models below |
 | Memory | enough for a 35-billion-parameter model beside everything else |
+| Google Chrome | only to run the tests: some of them use the search page in a browser |
 
 The models, as set in `config/models.yml`:
 
@@ -53,4 +54,4 @@ bin/rails htmseek:adopt      # feeds and articles become the collection "Down sy
 
 ## The first hours
 
-Ten articles are enough to see something, but topics become sensible only with fifty or more. Then import [MeSH](mesh.md): the headings make topics and search clearly better.
+Ten articles are enough to see something, but the counts and the graph say more with fifty or more. Then import [MeSH](mesh.md): the headings make narrowing and search clearly better.

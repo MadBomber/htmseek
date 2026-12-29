@@ -1,0 +1,6 @@
+{
+  "request": {"method":"GET","path":"/api/drawing"},
+  "status": 200,
+  "type": "application/json",
+  "body": {"query":"","total":0,"exact":true,"limit":60,"too_many":false,"documents":[],"shared":[],"left_out":0}
+}

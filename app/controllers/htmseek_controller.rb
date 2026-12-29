@@ -1,4 +1,4 @@
-# The page of a collection, which the seven views live in, and Vega from its gem
+# The page of a collection, which its views live in, and Vega from its gem
 class HtmseekController < ApplicationController
   include CollectionScoped
 

@@ -1,34 +1,28 @@
 // The frame around the views: the rail, the address, ⌘K and the drawer. A view is a module in views/ with
 //
-//   export const title = 'Graph';
+//   export const title = 'Search';
 //   export async function mount(root, ctx) { … }   // ctx: { params, signal, on, after }
 //   export function unmount() { … }                // optional
 //
-// ctx.params  the address's query (#/graph?topic=3)    ctx.signal  aborted when the view is left
+// ctx.params  the address's query (#/memory?team=tag_curator)    ctx.signal  aborted when the view is left
 // ctx.on      bus.on that stops by itself              ctx.after(fn)  run fn when the view is left
 // ctx.empty()  says that the collection has nothing yet, in place of the view
 //
 // The search has more in its address, and is told of each change by state.js instead of being mounted again.
-import { get, manifest, refresh, scoped, signedIn } from './api.js';
+import { manifest, refresh, scoped, signedIn } from './api.js';
 import { choose, state, on, select } from './bus.js';
-import { forget, now as address, watch } from './state.js';
+import { forget, href, now as address, watch } from './state.js';
+import { placeOf } from './old_addresses.js';
+import { mark } from './rail.js';
 import { h } from './ui.js';
 import { openPalette } from './components/palette.js';
 
 const VIEWS = {
   start: { name: 'Start' },
-  graph: { name: 'Graph' },
-  knowledge: { name: 'Knowledge' },
-  observatory: { name: 'Charts' },
   search: { name: 'Search' },
-  compare: { name: 'Compare searches' },
-  ask: { name: 'Ask' },
   memory: { name: 'Memory' },
   forgotten: { name: 'Forgotten documents' }
 };
-
-// These say themselves when there is nothing, and need not wait for the whole collection to be read
-const OPEN_WHEN_EMPTY = new Set(['start', 'memory', 'search', 'forgotten']);
 
 const $ = id => document.getElementById(id);
 const stage = $('stage'), drawer = $('drawer');
@@ -39,7 +33,7 @@ const covers = matchMedia('(max-width: 700px)');
 let arriving = null;
 stage.addEventListener('pointerdown', () => { arriving = null; }, { capture: true });
 
-// The rail itself comes from the server (app/views/shared/_rail)
+const rail = now => mark(document.querySelectorAll('#rail a.view'), now, href);
 
 function leave() {
   if (!current) return;
@@ -50,21 +44,20 @@ function leave() {
 }
 
 async function show() {
-  const { view } = address(), query = location.hash.split(/\?(.*)/s)[1];
-  // Where the ways to search of plugins were
-  if (view === 'search' && new URLSearchParams(query).has('in')) { location.replace(`#/compare?${query}`); return; }
-  const name = VIEWS[view] ? view : 'start';
+  const { view } = address(), [path, query] = location.hash.split(/\?(.*)/s);
+  const instead = placeOf(view, query, path.split('/')[2]);
+  if (instead) { location.replace(instead); return; }
+  const name = Object.hasOwn(VIEWS, view) ? view : 'start';
   leave();
   arriving = new URLSearchParams(query);
   if (covers.matches) drawer.hidden = true;
   const mine = current = { controller: new AbortController(), left: [] };
-  for (const link of document.querySelectorAll('#rail a.view')) link.toggleAttribute('aria-current', link.id === `rail-${name}`);
+  rail({ ...address(), view: name });
   document.title = [VIEWS[name].name, manifest.collection?.name, 'HTMseek'].filter(Boolean).join(' · ');
   const root = h(`div.view.view-${name}`);
   stage.replaceChildren(root);
   stage.scrollTop = 0;
   try {
-    if (!OPEN_WHEN_EMPTY.has(name) && !(await get('/api/status', { keep: true })).articles) { if (current === mine) welcome(root); return; }
     await style(name);
     const module = await import(`./views/${name}.js`);
     if (current !== mine) return;
@@ -128,6 +121,7 @@ function opened(now, before) {
 }
 watch((now, before) => {
   if (now.view !== 'search' || before.view !== 'search') show();
+  else rail(now); // another tab of the search, or another search
   opened(now, before);
 });
 export const reread = async () => { refresh(); forget(); await show(); };

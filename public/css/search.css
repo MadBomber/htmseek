@@ -29,7 +29,6 @@
 .view-search .passage mark { padding: 0 2px; border-radius: 2px; background: color-mix(in oklab, var(--document) 30%, var(--field)); color: var(--ink); }
 .view-search .pages { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s4); }
 .view-search .close { margin-top: var(--s7); } .view-search .close header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
-.view-search .foot { margin-top: var(--s6); font-size: 13px; }
 
 .view-search .dot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--of); }
 .view-search .looking { color: var(--ink-2); } .view-search .close > p { max-width: 80ch; }

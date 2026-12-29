@@ -9,21 +9,25 @@ module Htmseek
   module Crew
     # What a run starts from, and does not change
     #
+    # reach: what may be read, and library: where it is looked up;
     # crew: what the network of robots is called in RunLog;
     # parent: the page the question follows up on, or nil; finished: gets the page at the end;
     # at: the time of day it began; started: the same on the clock that is never set;
     # words: of the collection's domain
-    Brief = Data.define(:id, :crew, :question, :data, :library, :model, :parent, :finished, :at, :started, :words) do
+    Brief = Data.define(:id, :crew, :question, :reach, :library, :model, :parent, :finished, :at, :started, :words) do
       def self.clock = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
       def initialize(**given)
         now = Time.now
         super(id: "#{now.strftime('%Y%m%d-%H%M%S')}-#{SecureRandom.hex(3)}", at: now, started: self.class.clock, crew: "crew", parent: nil, finished: ->(_page) { },
-              words: Words.of(given[:data]), **given)
+              words: Words.of(given[:reach].data), **given)
       end
 
       # For error messages: not all that it holds
       def inspect = "#<#{self.class} #{id}>"
+
+      # @return [Dataset] the documents that may be read
+      def data = reach.data
 
       # @return [Float] seconds since it began
       def elapsed = (self.class.clock - started).round(1)
@@ -43,8 +47,8 @@ module Htmseek
       # @return [String, nil] the question before this one, and what the answer was
       def earlier
         return unless parent
-
-        said = Kept.sound(parent[:answer]).map { it[:text].gsub(Answer::CITATION, "") }.join(" ")
+        answer = parent[:answer] or return "Earlier question: #{asked_before}"
+        said   = Kept.sound(answer).map { it[:text].gsub(Answer::CITATION, "") }.join(" ")
         "Earlier question: #{asked_before}\nIts answer: #{Text.shorten(said, 700)}"
       end
 

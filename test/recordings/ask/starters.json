@@ -1,0 +1,16 @@
+{
+  "request": {"method":"GET","path":"/api/ask/starters"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "query": "",
+    "total": 43,
+    "questions": [
+      {"text":"What treats Down syndrome?","articles":15},
+      {"text":"Which genes are linked to Down syndrome?","articles":4},
+      {"text":"What treats myeloid leukemia of Down syndrome?","articles":5},
+      {"text":"Which genes are linked to myeloid leukemia of Down syndrome?","articles":2},
+      {"text":"What treats acute myeloid leukemia?","articles":2}
+    ]
+  }
+}

@@ -110,6 +110,10 @@ end
 
 # Cuts a fixture out of the fixture: small enough to look at
 class MemorySliceTest < ActiveSupport::TestCase
+  test "the numbers of a vector go to the last that is not 0" do
+    assert_equal [ 0.5, 0.0, -0.25 ], MemorySlice.numbers("{1:0.5,3:-0.25}/4")
+  end
+
   test "one article brings what belongs to it, and nothing else" do
     MemoryFixture.new.load!
     cut   = MemorySlice.new(HTM.db, %w[28400376]).tables

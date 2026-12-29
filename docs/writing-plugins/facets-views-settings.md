@@ -18,6 +18,7 @@ Facet.new(key: "authors", label: "Authors", type: :list, read: ->(document) { do
 | `narrow` | offered to narrow by |
 | `address` | makes the value a link; `%s` is the value |
 | `read` | a lambda that works the value out from the `Document`. Without it, `document.facets[key]` |
+| `ids` | `->(collection, value, limit) { [ids] }`, for a facet that finds the documents of a value itself, such as a person under any spelling. `nil` when nobody knows the value. Such a facet is not counted beside the results |
 
 | `type` | Ruby value |
 |---|---|
@@ -68,8 +69,8 @@ With `assets`, the file `public/plugins/shelf/place.js` is served as `/plugins/s
 | Slot | Where | `item` |
 |---|---|---|
 | `:drawer` | the drawer, of a document only | the document: `name` (its title), `id`, `url`, `venue`, `date`, `people` (names), `facets` |
-| `:observatory` | among the charts | `{ filters, query }` |
-| `:search_panel` | another way to search | `{ q, params, address(words, more) }` |
+| `:observatory` | among the charts of the Distributions tab | `null`: see `query`, `ask` and `narrow` below |
+| `:search_panel` | below the column of the search page | `null`: see `query` and `answer` below. Export `update(element, context)` to follow the search; without it the view is mounted again for each search |
 | `:overview` | **nowhere any more**; the start page took the place of the overview | |
 | `:page` | **nowhere yet** | |
 
@@ -95,10 +96,9 @@ The second argument also has:
 | `collection` | `slug`, `name`, `domain`, `public`, `path` |
 | `api(path)` | GET JSON of this collection: `api('/api/x/shelf/items')` |
 | `open(kind, id)` | opens something in the drawer |
-| `light(ids, label)` | lights documents up in every view |
 | `theme()` | `"dark"` or `"light"`, the name of the theme shown |
 
-For a chart, `/js/observatory/extension.js` gives `asView(chart, address)`, which draws it in the frame of the core's charts. A search panel may also export `hint(q, context)`, which returns a sentence to show beside an ordinary search, or nothing.
+For a chart, `/js/observatory/extension.js` gives `asView(chart, address)`, which draws it in the frame of the core's charts, asks the address with the present query and exports `mount`, `update` and `unmount`; a click on a mark should narrow, with `narrow(filter)`. The controller behind the address includes `Narrowed` and counts what `result_set` holds.
 
 Use the colours of the theme, never your own, see [themes](domains-themes.md#themes).
 

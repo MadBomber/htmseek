@@ -19,7 +19,7 @@ Sources, headings and names
 :   The most frequent values of everything that tells articles apart. The number is how many articles have it. **More** shows the others, with a field to find one.
 
 The newest
-:   The latest by date of publication, not by when they were added.
+:   The latest by date of publication, not by when they were added. When nothing has a date, as in a folder of notes, the panel is called **The latest to arrive** and lists what was added last.
 
 A collection without articles says what comes next instead.
 

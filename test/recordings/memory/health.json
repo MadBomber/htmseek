@@ -24,7 +24,7 @@
         "id": "coverage",
         "level": "know",
         "title": "1 proposition names no entity",
-        "meaning": "That is 0.4% of them. Search finds these by words, tags and meaning. The knowledge graph does not show them, and the caretakers cannot tell what they are about.",
+        "meaning": "That is 0.4% of them. Search finds these by words, tags and meaning. They are counted under no name, and the caretakers cannot tell what they are about.",
         "advice": "Many are about study design and name nothing, which is fine. If one you know is missing its entity, extract that article again.",
         "figure": {"part":1,"whole":252}
       },

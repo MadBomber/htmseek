@@ -98,4 +98,4 @@ bin/rails htmseek:test:core
 
 The second runs the core with the fake plugins only. It does not run `test/plugins`. Do not run the two at once: they share the test database. `asgard quality` runs it for you, after the whole suite, as its check *Core Alone*, and so does CI.
 
-A test run opens 8 connections to PostgreSQL.
+The whole suite runs in four processes, each with a database of its own beside yours (`htmseekplugin_w0_test` and so on); `HTMSEEK_TEST_WORKERS=1` keeps it to one. A run of a few files is one process. A test run opens at most 8 connections to PostgreSQL for each process, and one more.

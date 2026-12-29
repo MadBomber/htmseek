@@ -1,1 +1,0 @@
-{"request":{"method":"GET","path":"/api/authors?q=+"},"status":400,"type":"application/json","body":{"error":"Type a name or an institution."}}

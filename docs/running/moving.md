@@ -22,7 +22,7 @@ The way described here works on copies. Your old folder and your old database st
 
 **Collections.** A collection is a namespace of HTM. What you have becomes the collection **Down syndrome research**. It is public, and its domain is biomedical. Your memories stay in the namespace `default`, with the same numbers. Answers you kept stay in the namespace `atlas`.
 
-**Addresses.** The collection is at `/c/down-syndrome-research`. Its views follow the `#`, such as `/c/down-syndrome-research#/graph`. Its sources, formerly the feeds, are at `/c/down-syndrome-research/sources`. The old `/feeds` leads there. What was at `/api/…` and `/export/graph.html` is now below `/c/<collection>/`.
+**Addresses.** The collection is at `/c/down-syndrome-research`. Its views follow the `#`, such as `/c/down-syndrome-research#/search/graph`. Its sources, formerly the feeds, are at `/c/down-syndrome-research/sources`. The old `/feeds` leads there. What was at `/api/…` and `/export/graph.html` is now below `/c/<collection>/`.
 
 ### Environment variables
 

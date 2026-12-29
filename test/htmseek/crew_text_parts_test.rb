@@ -166,7 +166,7 @@ class CrewTextPartsTest < Minitest::Test
   end
 
   def test_the_memory_that_says_most_about_an_entity
-    library = Crew::Library.new(data, kept: nil)
+    library = Crew::Library.new(Htmseek::Crew::Reach.whole(data), kept: nil)
     gata    = data.entities.find { it.name == "GATA1" }
 
     assert_equal 12, library.send(:memory_of, Crew::Mentioned.new(entity: gata, article_ids: [ 1, 2 ]), "x").id

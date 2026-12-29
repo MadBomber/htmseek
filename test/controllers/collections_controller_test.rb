@@ -95,7 +95,7 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
   test "the page carries what its scripts have to know" do
     get collection_path(fixture_collection)
     assert_equal({ "slug" => "down-syndrome-research", "name" => "Down syndrome research", "domain" => fixture_collection.domain, "public" => true, "path" => "/c/down-syndrome-research", "answers" => "atlas" }, manifest["collection"])
-    assert_equal %w[collection facets kinds longest_question themes views vocabularies wording], manifest.keys.sort
+    assert_equal %w[collection facets graph_limit kinds longest_question themes views vocabularies wording], manifest.keys.sort
     assert_equal 1, manifest["kinds"].find { it["type"] == "disease" }["place"]
   end
 
