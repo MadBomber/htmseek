@@ -120,7 +120,7 @@ The suite runs in four processes. `HTMSEEK_TEST_WORKERS` says another number; `H
 
 ```bash
 HTMSEEK_TEST_WORKERS=1 bin/rails test            # one process
-RAILS_ENV=test bin/rails htmseek:test:workers    # what the workers have left: their databases and files; DROP=1 removes them
+RAILS_ENV=test bin/rails htmseek:test:workers    # what the workers have left: their databases and files; DROP=1 removes them, never beside a run
 ```
 
 - Each worker has a memory of its own, `<service>_w<number>_test` beside `<service>_test`, and SQLite files of its own, `storage/test.sqlite3_<number>`. They are made when they are missing, kept for the next run, and filled anew at the start of every run. A service name that ends in `_w<number>` is refused, because it is a worker's.
