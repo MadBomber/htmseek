@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Htmseek
-  module Web
+  module Http
     # Turns the bytes of a page into letters
     module Letters
       module_function
