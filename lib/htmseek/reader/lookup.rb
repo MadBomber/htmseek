@@ -127,8 +127,13 @@ module Htmseek
       end
 
       # @param root [String] the first level of a path
-      # @return [Array<Dataset::Tag>] it and all below it, each with its documents
-      def tags_within(root) = FreeTags.named(ask(SQL[:within], root:).all).map { |row| Dataset::Tag.new(**row.slice(:id, :name, :vocabulary, :names), article_ids: row[:documents].to_a) }
+      # @return [Array<Dataset::Tag>] it and all below it, each with its documents. What is written in the documents is not
+      #   looked up for them: see #written
+      def tags_within(root) = ask(SQL[:within], root:).map { |row| Dataset::Tag.new(**row.slice(:id, :name, :vocabulary), article_ids: row[:documents].to_a) }
+
+      # @param paths [Array<String>] of tags
+      # @return [Hash{String => Array<String>}] each that came with the documents => what is written at its levels
+      def written(paths) = FreeTags::Names.of(paths)
 
       # @param names [Array<String>] paths of tags
       # @return [Hash{String => Integer}] path => documents that have it or one below it

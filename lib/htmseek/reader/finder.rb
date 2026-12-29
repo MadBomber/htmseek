@@ -18,19 +18,26 @@ module Htmseek
         GROUP BY entity.id ORDER BY lower(entity.name) = :whole DESC, starts_with(lower(entity.name), :first) DESC, count(*) DESC, entity.id LIMIT :most
       SQL
 
-      # own: the tags that came with the documents, by what is written there
+      # own: the tags that came with the documents, by what is written there. found: those and the tags whose own name
+      # has the words, each once. Only of these is it counted how many memories have them: with the count in the same
+      # step, every tag of the collection was joined to its memories before any was left out.
       TERMS = <<~SQL
         WITH own AS (
           SELECT filed.path, bool_or(lower(filed.names[cardinality(filed.names)]) = :whole) AS whole FROM htmseek_filings filed
           JOIN htmseek_collections collection ON collection.id = filed.collection_id AND collection.namespace = :home
           WHERE filed.names[cardinality(filed.names)] ILIKE ALL (:patterns) GROUP BY filed.path
+        ), found AS (
+          SELECT tag.id, tag.name, term.label, term.vocabulary, NULL::boolean AS whole FROM tags tag LEFT JOIN vocabulary_terms term ON term.id = tag.vocabulary_term_id
+          WHERE tag.namespace = :home AND tag.deleted_at IS NULL AND concat_ws(' ', replace(regexp_replace(tag.name, '^.*:', ''), '-', ' '), term.label) ILIKE ALL (:patterns)
+          UNION ALL
+          SELECT tag.id, tag.name, NULL, NULL, own.whole FROM own JOIN tags tag ON tag.name = own.path AND tag.namespace = :home AND tag.deleted_at IS NULL
+        ), once AS (
+          SELECT id, name, max(label) AS label, max(vocabulary) AS vocabulary, bool_or(whole) AS whole FROM found GROUP BY id, name
         )
-        SELECT tag.id, tag.name, term.label, term.vocabulary FROM tags tag
-        LEFT JOIN vocabulary_terms term ON term.id = tag.vocabulary_term_id LEFT JOIN own ON own.path = tag.name
-        JOIN node_tags held ON held.tag_id = tag.id AND held.deleted_at IS NULL JOIN nodes node ON node.id = held.node_id AND node.deleted_at IS NULL
-        WHERE tag.namespace = :home AND tag.deleted_at IS NULL
-          AND (own.path IS NOT NULL OR concat_ws(' ', replace(regexp_replace(tag.name, '^.*:', ''), '-', ' '), term.label) ILIKE ALL (:patterns))
-        GROUP BY tag.id, term.id, own.whole ORDER BY coalesce(own.whole, lower(coalesce(term.label, tag.name)) = :whole) DESC, count(*) DESC, tag.id LIMIT :most
+        SELECT once.id, once.name, once.label, once.vocabulary FROM once
+        JOIN LATERAL (SELECT count(*) AS memories FROM node_tags held JOIN nodes node ON node.id = held.node_id AND node.deleted_at IS NULL
+                      WHERE held.tag_id = once.id AND held.deleted_at IS NULL) used ON used.memories > 0
+        ORDER BY coalesce(once.whole, lower(coalesce(once.label, once.name)) = :whole) DESC, used.memories DESC, once.id LIMIT :most
       SQL
 
       # @param text [String] what somebody typed
@@ -61,10 +68,17 @@ module Htmseek
 
       def terms
         FreeTags.named(ask(TERMS).all).map do |row|
-          id, path, label, vocabulary, names = row.values_at(:id, :name, :label, :vocabulary, :names)
-          words = names || TagPath.in_words(path)
+          id, label, vocabulary = row.values_at(:id, :label, :vocabulary)
+          words = written(row)
           { kind: "tag", id:, name: label || words.last, note: [ vocabulary ? @titles.fetch(vocabulary, vocabulary) : "tag", *words[-2] ].join(", in ") }
         end
+      end
+
+      # @param row [Hash] of a tag, see FreeTags.named
+      # @return [Array<String>] its levels in words; of one that came with the documents, what is written there, without the prefix
+      def written(row)
+        path, names = row.values_at(:name, :names)
+        names ? names.drop(TagPath.depth(FreeTags.owner(path).prefix)) : TagPath.in_words(path)
       end
 
       def ask(sql) = HTM.db.fetch(sql, home: HTM::Namespace.home, patterns: Sequel.pg_array(patterns, :text), whole: @text, first: words.first, most: MOST)

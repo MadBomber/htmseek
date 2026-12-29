@@ -51,6 +51,23 @@ class ManyTagsTest < ActiveSupport::TestCase
     assert_equal [ 55, false ], [ all.values.size, all.more ]
   end
 
+  test "the drawer of one tag among thousands lists the first of those beside it, and says how many there are" do
+    drawn = @collection.refresh.within do
+      Htmseek::Reader.new(@collection).tag(HTM.db[:tags].where(namespace: @collection.namespace, name: "own:labels:one-4321").get(:id))
+    end
+    assert_equal [ "One 4321", 1, [ 5_000, 5_000, 1 ] ], [ *drawn.values_at(:name, :total), drawn[:path].pluck(:articles) ]
+    assert_equal [ Htmseek::Reader::Tree::MOST, 10_000 ], [ drawn[:siblings].size, drawn[:siblings_total] ]
+    assert_equal [ "Often", 2_500, [] ], drawn[:siblings].first.values_at(:name, :articles, :via)
+    assert_equal [ [], false ], [ drawn[:children], drawn.key?(:children_total) ], "said only of a list that was cut"
+  end
+
+  test "the palette finds one tag among thousands by what is written, the one with just these words first" do
+    find = ->(text) { @collection.refresh.within { Htmseek::Reader::Finder.new(text, titles: { "labels" => "Labels" }).to_a.select { it[:kind] == "tag" }.map { it.values_at(:name, :note) } } }
+    assert_equal [ [ "One 432", "Labels" ], 8 ], [ find["one 432"].first, find["one 432"].size ]
+    assert_equal [ [ "In 4321", "Labels, in Group 1" ] ], find["in 4321"]
+    assert_equal [ [ "Often", "Labels" ] ], find["often"]
+  end
+
   private
     # @return [Integer] how often the documents with a name were looked for
     def again(&) = statements_of(&).grep(/strpos/).size
