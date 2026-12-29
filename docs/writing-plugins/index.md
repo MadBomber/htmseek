@@ -20,7 +20,7 @@ plugins/pages/
   public/plugins/pages/            browser modules, if it draws anything
 ```
 
-Only the entry file is required. HTMseek looks for `*/lib/htmseek-*.rb` in each folder that `HTMSEEK_PLUGINS` names. The default is `plugins`. Folders are joined with `:`, and relative ones start at the application's folder:
+Only the entry file is required. HTMseek looks for `*/lib/htmseek-*.rb` in each folder that `HTMSEEK_PLUGINS` names. The default is `plugins`. Folders are joined with `:`, and relative ones start at the application's folder. A folder may be a symbolic link, or lie behind one:
 
 ```sh
 HTMSEEK_PLUGINS=plugins:/home/me/my-plugins bin/dev
