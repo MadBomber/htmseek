@@ -1,4 +1,4 @@
-# Puts documents that wait into the memory, of whatever collection, the oldest first. No model is
+# Puts documents that wait into the memory, the collections in turn and of each the oldest first. No model is
 # asked for that, so it takes moments; their steps are HTM's jobs then, in the queue htm. The queue
 # import has one thread (config/queue.yml). A source that is paused stops after the document at work.
 class ImportNextDocumentJob < ApplicationJob

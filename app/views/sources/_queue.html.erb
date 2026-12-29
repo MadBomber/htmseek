@@ -19,7 +19,7 @@
     <p><%= report.queue.trouble %></p>
     <p class="quiet">The next try is <%= ago(report.queue.retry_at) %>. <%= pluralize(ways, "document") %> waiting.</p>
   <% elsif ways.positive? %>
-    <p class="quiet">Each is found by its words as soon as it is stored.<% if report.left %> All of it will take about <%= distance_of_time_in_words(report.left) %>.<% end %></p>
+    <p class="quiet">Each is found by its words as soon as it is stored. <%= time_left(report) %></p>
   <% else %>
     <p class="quiet">No document waits<%= " except those of paused sources" if report.counts["waiting"].positive? %>.</p>
   <% end %>

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "backlog"
+
 module Htmseek
   module Memory
     # Propositions belong to a robot, the first that remembered the text they are taken from
@@ -20,10 +22,16 @@ module Htmseek
 
       # How soon a job is taken; the lowest number first. The quick steps of all documents come
       # before the slow ones of the first, so that searching by meaning does not wait for them. What
-      # the robots note down is little, and somebody waits for it.
+      # the robots note down is little, and somebody waits for it. A slow step is one number later for each
+      # PER slow steps that its collection has waiting when it is asked for, so that a small collection is not
+      # behind all the pieces of a big one. A job that waits keeps its number.
       FIRST = 0
       QUICK = 10
       SLOW  = 20
+      LAST  = 40
+      PER   = 100
+
+      SLOW_STEPS = %i[tags propositions entities].freeze
 
       QUICK_JOBS = %w[GenerateEmbeddingJob GenerateEmbeddingsBatchJob GenerateRelationshipsJob].map { "HTM::Jobs::#{it}" }.freeze
 
@@ -158,9 +166,10 @@ module Htmseek
       # @param namespace [String] it works in
       # @return [Integer]
       def priority(job, namespace)
-        return FIRST if ::Collection.where(namespace:).empty?
+        collection = ::Collection.first(namespace:) or return FIRST
+        return QUICK if QUICK_JOBS.include?(job)
 
-        QUICK_JOBS.include?(job) ? QUICK : SLOW
+        [ SLOW + (Backlog.new(collection).slow_steps(upto: (LAST - SLOW) * PER) / PER), LAST ].min
       end
     end
   end
