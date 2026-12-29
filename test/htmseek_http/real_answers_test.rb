@@ -58,6 +58,25 @@ class HttpRealAnswersTest < Minitest::Test
     [ "br", "zstd", "gzip, gzip" ].each { |name| assert_match(/packed/, assert_raises(Refused, name) { ask(page("Content-Encoding: #{name}", "Content-Length: 5")) }.message) }
   end
 
+  # net-http 0.11.1 and later end these (the Gemfile asks for it); before, all the headers together had no limit
+  def test_headers_without_end_are_trouble
+    lines = ->(connection) { connection.write("HTTP/1.1 200 OK\r\n") && loop { connection.write("X-A: #{"a" * 1_000}\r\n") } }
+    line  = ->(connection) { connection.write("HTTP/1.1 200 OK\r\nX-A: ") && loop { connection.write("a" * 65_536) } }
+
+    [ lines, line ].each { |answer| assert_quick(5) { assert_match(/too large|too long/, assert_raises(Trouble) { ask(answer) }.message) } }
+  end
+
+  # The core gives a reading only so long, and ends list and fetch from outside (Reading::Budget)
+  def test_a_time_limit_from_outside_ends_a_request_and_leaves_nothing_open
+    closed = Queue.new
+    slow   = ->(connection) { connection.write(page("Content-Length: 500", body: "fe")) && closed << connection.read(1) }
+    error  = assert_raises(Timeout::Error) { Timeout.timeout(0.3, nil, "the reading's own") { ask(slow) } }
+
+    assert_equal "the reading's own", error.message, "it is not taken for the client's own trouble"
+    assert_nil Timeout.timeout(5) { closed.pop }, "the server saw the connection closed"
+    assert_equal "ferns", ask(page("Content-Length: 5")).body
+  end
+
   # Certificates
 
   def certificate(name, key, issuer: nil, issuer_key: key, authority: false)

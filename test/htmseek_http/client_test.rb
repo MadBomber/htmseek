@@ -45,6 +45,13 @@ class HttpClientTest < Minitest::Test
     assert_match(/of the type application\/pdf/, assert_raises(Htmseek::Skip) { get }.message)
   end
 
+  # The message is kept with the reading, and the type is the server's word
+  def test_a_type_without_end_is_not_told_whole
+    serve("/a", "x", type: "#{"x" * 50_000}/y")
+
+    assert_operator assert_raises(Htmseek::Skip) { get }.message.length, :<, 200
+  end
+
   def test_what_is_too_large_is_refused
     serve("/a", "a" * 101)
 
