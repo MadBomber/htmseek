@@ -23,6 +23,24 @@ class HtmseekExportTest < Minitest::Test
     refute graph.key?(:database), "the kept graph is not changed"
   end
 
+  Between = Struct.new(:from, :to)
+
+  def test_links_between_documents_are_a_layer_of_lines_between_their_points
+    points = [ { id: 4, kind: "proposition" }, { id: 4, kind: "article" }, { id: 9, kind: "article" } ]
+    made   = Htmseek::Export.linked({ points:, layers: { tagged: [ 0, 1 ] } }, [ Between.new(4, 9), Between.new(4, 9), Between.new(9, 4), Between.new(4, 404) ])
+
+    assert_equal({ tagged: [ 0, 1 ], linked: [ 1, 2, 2, 1 ] }, made[:layers])
+    assert_equal [], Htmseek::Export.linked(graph, [])[:layers][:linked]
+    refute graph[:layers].key?(:linked), "the kept graph is not changed"
+  end
+
+  def test_the_page_draws_a_graph_that_has_no_links_and_one_that_has
+    template = File.read(Htmseek::Graph::TEMPLATE)
+
+    assert_includes template, "linked:"
+    assert_includes template, "data.layers[name] || []"
+  end
+
   def teardown = forget_shelves
 
   def test_the_page_is_a_download

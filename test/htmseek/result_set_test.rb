@@ -444,6 +444,27 @@ class ResultSetTest < ActiveSupport::TestCase
     end
   end
 
+  test "the passage of a text that is written in Markdown has no signs, and what was found is still marked" do
+    long = shelve_long
+    hit  = ->(query) { result(query).hits.sole.passage }
+    assert_match(/\A## Part 1\n/, hit["f=only..#{long.id}"].sole.first, "as it is written")
+
+    Htmseek::Markdown.stub(:written?, ->(kind) { kind == "shelf" }) do
+      assert_match(/\APart 1\n\nLine 1\.0 says/, hit["f=only..#{long.id}"].sole.first)
+      found = hit["q=orchid+last"]
+      assert_equal [ [ "Last", true ], [ "orchid", true ] ], found.select(&:last)
+      assert_no_match(/#/, found.map(&:first).join)
+    end
+  end
+
+  test "the signs of a passage go whole, also where a found word stands between them" do
+    passages = Htmseek::ResultSet::Hits::Passages
+
+    assert_equal [ [ "…in ", false ], [ "deep", true ], [ " shade, see the list", false ] ],
+                 passages.unsigned([ [ "…in **", false ], [ "deep", true ], [ "** shade, see [the list](https://example.org/list)", false ] ])
+    assert_equal [], passages.unsigned([])
+  end
+
   test "a long book is one document, with the passage of the piece that has the word" do
     long = shelve_long
     assert_operator long.node_ids.size, :>, 5

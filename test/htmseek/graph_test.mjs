@@ -19,13 +19,13 @@ globalThis.document = Object.assign(new EventTarget(), { getElementById: () => n
 globalThis.requestAnimationFrame = () => 1;
 globalThis.cancelAnimationFrame = () => {};
 
-const { buildModel, forLayout, brightness, pointAt, tints } = await import('../../public/js/graph/model.js');
+const { arrows, buildModel, forLayout, brightness, pointAt, tints, LAYERS } = await import('../../public/js/graph/model.js');
 const { Layout } = await import('../../public/js/graph/layout.js');
 const { fitted, zoomed, middle } = await import('../../public/js/graph/geometry.js');
-const { fits, byRank } = await import('../../public/js/graph/labels.js');
+const { fits, byRank, head } = await import('../../public/js/graph/labels.js');
 const { Picture } = await import('../../public/js/graph/picture.js');
 const { searchFor } = await import('../../public/js/graph/old_address.js');
-const { Tab, tooMany, groups, lists } = await import('../../public/js/search/tabs/graph.js');
+const { Tab, tooMany, groups, lists, linked, exportOf } = await import('../../public/js/search/tabs/graph.js');
 
 /** Every element in the tree with this tag */
 const all = (element, tag) => [element, ...element.children ?? []].flatMap((one, i) => !one?.tag ? [] : i === 0 ? (one.tag === tag ? [one] : []) : all(one, tag));
@@ -279,4 +279,68 @@ test('without a way to draw, the lists still say it', async () => {
   await first;
   console.error = log;
   assert.match(text(shown.body), /WebGL 2.*Shared by these documents/);
+});
+
+// Ferns lead to Mosses, which share nothing with them but the north bed; and Mosses lead back
+const LINKS = [{ from: 7, to: 9, kind: 'embed' }, { from: 7, to: 9, kind: 'link' }, { from: 7, to: 9, kind: 'link' }, { from: 9, to: 7, kind: null },
+  { from: 8, to: 8, kind: 'link' }, { from: 8, to: 404, kind: 'link' }];
+
+test('a link is a line of its own from one document to another, once for each direction, with every kind it has', () => {
+  const made = buildModel({ ...DRAWING, links: LINKS });
+  assert.deepEqual(made.arrows, [{ from: 0, to: 2, kinds: ['embed', 'link'] }, { from: 2, to: 0, kinds: [] }]);
+  assert.deepEqual([...made.layers.link.ends], [0, 2, 2, 0]);
+  assert.deepEqual([made.near[0].filter(i => i === 2), made.near[2].filter(i => i === 0)], [[2], [0]], 'each is near the other once');
+  assert.deepEqual([...buildModel(DRAWING).layers.link.ends], [], 'a drawing from before has none');
+  assert.equal(forLayout(made).layers.at(-1).count, 2, 'and the layout pulls them together');
+  assert.deepEqual(arrows([{ from: 1, to: 2, kind: 'x' }], new Map()), []);
+});
+
+test('two documents that share nothing are joined by their link', () => {
+  const made = buildModel({ documents: DRAWING.documents.slice(0, 2), shared: [], links: [{ from: 7, to: 8, kind: 'link' }] });
+  assert.deepEqual([made.near, [...made.links]], [[[1], [0]], [1, 1]]);
+  assert.equal(brightness(made, 0)[1], 1);
+});
+
+test('a link is drawn in the ink of the theme, thicker than what is shared', () => {
+  assert.equal(LAYERS.link.token, 'ink');
+  assert.ok(LAYERS.link.wide > 1 && LAYERS.link.alpha > Math.max(LAYERS.name.alpha, LAYERS.term.alpha, LAYERS.facet.alpha));
+});
+
+test('the head of an arrow is at the rim of the document it leads to, and points there', () => {
+  const [tip, left, right] = head([0, 0], [100, 0], 10);
+  assert.deepEqual(tip, [90, 0]);
+  assert.deepEqual([left[0], right[0], left[1] + right[1]], [81, 81, 0]);
+  assert.ok(left[1] !== right[1]);
+  assert.equal(head([5, 5], [5, 5], 10), null);
+});
+
+test('the links are listed in words: from which to which, and of what kind', () => {
+  const done = [], drawing = { ...DRAWING, links: LINKS.slice(0, 2), links_left_out: 3 };
+  const made = lists(drawing, { narrow() {}, open: id => done.push(id) });
+  const list = made.find(one => one.className === 'linked');
+  assert.match(text(made[0]), /Leads to/);
+  assert.match(text(list), /2 links between these documents/);
+  assert.deepEqual(all(list, 'li').map(text), ['Ferns → Mosses embed', 'Ferns → Mosses link']);
+  assert.match(text(list), /3 more links between them are not drawn/);
+  all(list, 'button')[1].dispatchEvent(new Event('click'));
+  assert.deepEqual(done, [9]);
+  assert.equal(lists(DRAWING, {}).find(one => one.className === 'linked'), undefined, 'none, no list');
+  assert.doesNotMatch(text(lists(DRAWING, {})[0]), /Leads to/);
+});
+
+test('documents that only links join are not said to have nothing that joins them', () => {
+  const said = text(lists({ documents: DRAWING.documents, shared: [], left_out: 0, links: LINKS.slice(0, 1) }, {})[1]);
+  assert.match(said, /share nothing\. Links join them\./);
+});
+
+test('the kind of a link is text, whatever its source wrote', () => {
+  const hostile = '<img src=x onerror=alert(1)>';
+  const list = linked(DRAWING.documents, [{ from: 7, to: 8, kind: hostile }], 0, () => {});
+  assert.deepEqual(all(list, 'img'), []);
+  assert.ok(all(list, 'small')[0].children.includes(hostile));
+});
+
+test('the page to take away is of the search that is drawn', () => {
+  assert.equal(exportOf({ toString: () => 'q=shade&f=facet.room.hall' }), '/export/graph.html?q=shade&f=facet.room.hall');
+  assert.equal(exportOf({ toString: () => '' }), '/export/graph.html');
 });
