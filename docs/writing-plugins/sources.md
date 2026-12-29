@@ -152,6 +152,27 @@ Every term of it becomes a tag of the document's memory, below the `prefix`. Giv
 
 The prefix is kept for the documents only in collections that have the vocabulary: those of your domain, or with a source of your kind. There the models make tags of their own. They are not given the tags below your prefix as examples, are refused one that they make there, and the tools of the memory that merge and group tags leave yours alone. Choose a prefix that no model would write: a tag that one makes below it counts as the documents' own.
 
+## Asking the network
+
+Do not use `Net::HTTP` or open-uri in a plugin: a test of the application refuses it. Use the shared client. It sees to it that nobody can make your server ask a computer in its own network, waits between two requests to one server, and reads no more than you ask for.
+
+```ruby
+require "htmseek/http"
+
+PAGE = Htmseek::Http::Want.new(largest: 5_000_000, types: %w[text/html], robots: true)
+
+client = Htmseek::Http::Client.new(pause: 2)          # one for each reading
+reply  = client.get(address, PAGE)
+Htmseek::Document.new(title:, text: words(reply.text), address: reply.address)
+```
+
+- `Want`: `largest` in bytes, unpacked (required); `types`, or any; `cut: true` for the first part of what is larger; `robots: true` to obey the server's `robots.txt` and the wait it asks for. Use that whenever you follow links.
+- `Client.new`: `pause` seconds between two requests to one server, `longest` seconds for a whole answer with its redirects (60), `quiet` seconds to connect and to wait for more (20), `elsewhere: true` if a redirect may lead to another server. `client.post(address, form, want)` sends a form and follows no redirect.
+- **Where it asks.** Only `http` and `https`, and only the public internet: private networks, this server's own addresses, and where clouds keep their keys are closed, whatever name or spelling leads there, also by a redirect. The administrator's setting `allow_intranet` opens the private networks and 100.64.0.0/10 for the whole installation; the server's own addresses stay closed. An address with a name or a password in it is refused.
+- **Errors.** Let `Gone`, `Skip` and `Unavailable` pass: they are the core's. `Http::Refused` (with `status`) and `Http::Trouble` fail one document; in `list`, raise `Unavailable` for them. `Http::PROBLEMS` has all of them. Their messages show scheme, server and path of an address, never its query: put a key into the query, not into the path.
+- **Who is asking** is the setting `user_agent`, sent to every server.
+- **Tests.** WebMock stops the request, but not the question for a server's number: `require "htmseek/http/made_up"` gives every name a made-up one, and `Htmseek::Http::Pace.forget` ends the waits between two tests.
+
 ## Errors
 
 | Raise | When | What the core does |

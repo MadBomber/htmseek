@@ -19,7 +19,7 @@ Do not work around these inside a plugin. Say that you need them.
 | Settings that are decimals or lists | five types only |
 | Keeping state between readings, such as ETags | only the stamp of each listed document is kept, and you are not given it back |
 | Reading documents in pieces as they arrive | all new and changed documents of a reading are fetched before any is stored |
-| A shared HTTP client, rate limit or `robots.txt` | each plugin does its own |
+| A proxy for requests | `Htmseek::Http` asks every server directly, and takes none from the environment (`https_proxy`). A setting for a proxy for named hosts may come |
 | Binary files | a document is text. There is no PDF reading |
 | A supported way for a controller to read documents | the authors plugin uses core internals: `htmseek_documents`, `ResultSet` and, for its chart of teams, `data` and `result_set.dataset` |
 | A plugin as a gem, with its own tests | a plugin is a folder. Its tests are in the application's `test/plugins` |
@@ -41,4 +41,3 @@ You can write these already, and they are checked. **They have no effect yet**: 
 | `Facet#means` | `->(collection, value) { [stored values] }`, for a value that stands for several stored ones |
 | `title` of a setting | what the pages call it, instead of its key |
 | the facet key `lacks` | the core's own, for documents without a value. This one is refused from now on |
-| the setting `allow_intranet` | whether sources may read addresses inside the server's own network. Only an administrator can change it |
