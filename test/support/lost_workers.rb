@@ -24,6 +24,25 @@ module LostWorkers
 
   # The queue they take their tests from
   module Queue
+    # No worker is left. Rails goes on filling the queue while the workers begin, so what comes
+    # after this is nobody's either
+    #
+    # @return [void]
+    def nobody!
+      @nobody = true
+      abandon
+    end
+
+    def <<(test)
+      super.tap { abandon if @nobody }
+    end
+
+    # Rails waits here until the queue is empty
+    def shutdown
+      abandon if @nobody
+      super
+    end
+
     # Takes what is left out of the queue and reports each test as an error
     #
     # @return [void]
@@ -50,7 +69,7 @@ module LostWorkers
       Thread.new do
         ended(pid)
         server.remove_dead_workers([ pid ])
-        server.abandon if count.synchronize { (left -= 1).zero? }
+        server.nobody! if count.synchronize { (left -= 1).zero? }
       end
     end
   end
