@@ -139,6 +139,46 @@ class ResultSetTest < ActiveSupport::TestCase
     assert_nil counted(result.counts.facets, "facet.room")["none"]
   end
 
+  SPELLINGS = { "Ann" => %w[Ann Annie], "Bo" => %w[Bo Bob], "Dee Fox" => [ "Dee Fox", "D Fox", "Fox D" ] }.freeze
+
+  # A set of the shelf whose authors are found by all their spellings, and by their documents when those are too many
+  def spelled(string, ids: nil)
+    place   = Htmseek::ResultSet::Place.new(@shelf, Htmseek.registry)
+    writers = Htmseek::Facet.new(key: "authors", label: "Authors", type: :list, means: ->(_collection, name) { SPELLINGS[name] }, ids:)
+    place.define_singleton_method(:facets) { [ writers ] }
+    Htmseek::ResultSet.new(Query.read(string), @shelf, place:)
+  end
+
+  test "a value that stands for several stored ones is counted by HTM, beyond what it lists" do
+    HTM.db.run(<<~SQL)
+      INSERT INTO nodes (content, content_hash, namespace, occurred_at, metadata)
+      SELECT 'Paper ' || n, md5('paper ' || n), #{HTM.db.literal(@shelf.namespace)}, now(),
+             jsonb_build_object('document_id', 900000 + n, 'authors', jsonb_build_array((ARRAY['Dee Fox', 'D Fox', 'Fox D'])[n % 3 + 1])) FROM generate_series(1, 1500) n
+    SQL
+    set = spelled("f=facet.authors.Dee+Fox")
+
+    assert_equal [ 1_500, true, [] ], [ set.total, set.exact?, set.unknown ]
+    assert_equal({ "Dee Fox" => 500, "D Fox" => 500, "Fox D" => 500 }, set.facets(by: { metadata: { "authors" => { limit: 10 } } })[:metadata]["authors"])
+  end
+
+  test "two such values are one spelling of each, and who is unknown finds nothing" do
+    Htmseek::Shelf.items["hostas"][:people] = [ Htmseek::Person.new(name: "Annie"), Htmseek::Person.new(name: "Bob") ]
+    read(@main)
+    @shelf.refresh
+
+    assert_equal [ %i[ferns hostas], %i[ferns hostas mosses ivies mint beets].sort ], [ keys(spelled("f=facet.authors.Ann&f=facet.authors.Bo").ids).sort, keys(spelled("f=facet.authors.Bo").ids).sort ]
+    assert_equal [ 0, %w[facet.authors.Zed] ], spelled("f=facet.authors.Zed", ids: ->(*) { }).then { [ it.total, it.unknown.map(&:to_s) ] }
+  end
+
+  test "of more combinations than HTM is asked about, the next value is found by its documents" do
+    stub_const(Htmseek::ResultSet::Found, :MOST_MEANT, 2) do
+      set = spelled("f=facet.authors.Ann&f=facet.authors.Bo", ids: ->(_collection, name, _limit) { ids(:ferns, :mosses) if name == "Bo" })
+
+      assert_equal [ %i[ferns], false ], [ keys(set.ids), set.asked.nothing? ]
+      assert_equal %i[ferns], keys(spelled("f=facet.authors.Ann&f=facet.authors.Bo").ids), "without ids: Bo as it is written"
+    end
+  end
+
   test "sources are counted when there are two" do
     fill_attic
     assert_equal({ "Shelf main" => 9, "Shelf other" => 4 }, counted(result.counts.facets, "facet.source"))
