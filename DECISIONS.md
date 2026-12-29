@@ -435,9 +435,11 @@ The names that the plugins get in step 6.2, declared before anything acts on the
 
 ### The web plugin
 
-- **A thin page is in doubt when links are followed, and skipped when it is fetched.** Its links are followed, so the listing stays complete.
+- **A page that gives nothing is listed and skipped, by either way of finding it** (changed with batch A merged). Where links are followed it has a stamp of its reason and no document, and `fetch` raises the `Skip`: so it is "not taken" with its reason on the source's page, takes no place of the limit, is not a failure, and what was read of it before stays, as a thin page may say "back soon". Its links are followed, so the listing stays complete. Only what could not be judged is in doubt: an answer that did not come, a redirect for a while, a page that could not be read. What is no page at all, such as a picture behind a link, is not listed.
 - **A page that did not come still makes the listing incomplete**, since others may be reachable through it only. With `Attached#known` those could be asked themselves.
-- **A page that was kept and asks not to be indexed now** stays, when it comes by a sitemap: it is skipped, not gone. When links are followed it is not listed any more, and so gone.
+- **A page that was kept and asks not to be indexed now counts as deleted there**, by a sitemap and by links alike: `Skip` with `keep: false`, so the source's `when_deleted` decides.
+- **Links are followed for half of the source's `reading_minutes`**, and then the listing is incomplete. The core waits for a listing only that long and stores nothing of a reading whose listing took longer, so a slow site would never be read otherwise.
+- **The type in "is of the type …" is cut at 100 letters**: it is the server's word and is kept with the reading.
 - **Nothing is asked of Nokogiri but to parse.** A selector or an XPath can take hours on a page that is made for it, and while libxml2 works no other thread of the process runs and no time limit counts. The page becomes a tree of plain Ruby objects (`Web::Tree`), and each step goes over it once. A page of more than 200,000 elements, texts and attributes is refused.
 - **A page has ten seconds**, and then fails alone. This is the second line: it cannot interrupt `Nokogiri::HTML5`, `Nokogiri::XML` and `JSON.parse`. Those are held by the size of what they get (5 MB, 10 MB): the longest that other threads waited was 0.6 seconds.
 - **2,000 links of one page are followed.** With more the listing is incomplete, so nothing counts as gone.
