@@ -136,6 +136,36 @@ HTMSEEK_TEST_REPLAY=tmp/test_orders/20261228-201500-seed-33950-worker-2.txt SEED
 
 That runs exactly those tests in that order in one process, with the database of the service name. Use the command and the `HTMSEEK_PLUGINS` of the run that failed (`bin/rails test` with its files for Core Alone). It brings back a failure that comes from what an earlier test of the same worker left behind. It does not bring back one that needs two processes at the same moment, or a machine that is as busy as it was. A run with `HTMSEEK_TEST_WORKERS=1` is brought back by its seed alone, as before.
 
+### The tests of a change
+
+While you work on a branch you need not run the whole suite before every commit. [minitest-changed](https://github.com/MadBomber/minitest-changed) runs the test files that your change can affect. It does not replace the whole suite: `asgard quality`, with all the tests and Core Alone, runs on `develop` at the end of a phase.
+
+```bash
+minitest-changed record                     # once in a new checkout: the whole suite, and the map of it
+minitest-changed predict --format explain   # what changed, which test files that selects, and why
+minitest-changed run                        # runs them
+```
+
+- **The map.** `record` runs the suite once, in its several processes, and notes which Ruby files each test file ran. It writes `tmp/minitest-changed/map.json`, which git ignores: the map is yours and is never committed. The run must end with 0 failures and 0 errors. It takes a little longer than a plain run (110 seconds against 96 when this was written).
+- **What is compared.** Your working tree with the commit the map was recorded at, committed or not. So the selection grows as the branch grows, and never shrinks.
+- **Record anew** after you merge `develop` into your branch. Until then every change that `develop` brought counts as yours, and `test/test_helper.rb` or `Gemfile.lock` among them selects everything.
+- **Commit** when `run` ends with 0 failures and 0 errors.
+
+**When everything is selected.** The tool then runs the whole suite. That is its answer, not a fault; do not work around it.
+
+- A file that selects everything by name (`full_suite_on` in `.minitest-changed.yml`): the Gemfile and its lock, `test/test_helper.rb`, `config/` but the routes, a plugin's `config/`, `db/`, `test/fixtures/`, `bin/`.
+- A changed line that ran before the first test: a constant, the body of a class, a `def` line, and so a method that is written on one line.
+- A file that neither the map nor `.minitest-changed.yml` knows: a new file, or one that is not Ruby and has no rule.
+- No map, or more than 200 changed files.
+
+**What the map cannot see** is said in `.minitest-changed.yml`, with the reason for each entry. A template or a route selects the tests that render pages or ask the routes; a script or a style sheet selects the browser tests and the Ruby tests that run the JavaScript tests; a recording selects the recorded tests. Six tests that read the application's files as text run with every selection. Documentation and the gates' own settings select nothing but those six. When you add a test that reads a file of the application, or renders a page from a folder that the rules do not name, add it there.
+
+**Where the selection is not to be trusted yet.** Three things were found when this was set up, and are reported to the gem; until they are mended, a change of the kinds below can select too little, and the whole suite is the check for it (`bundle exec minitest`):
+
+- A map that the several processes recorded does not know which lines ran before the first test, because Ruby empties the counts of a process that is copied. A changed constant then selects the tests that ran a method of its file, not everything.
+- The classes in `app/` are loaded when a test first names them, so their constants and class bodies count for that one test, and two recordings of one commit differ.
+- Of a constant that is written over several lines (a text between `<<~TEXT` and `TEXT`, a long list) only the first line counts as run. `lib/htmseek/crew` has a rule for that; other files have none.
+
 What the JSON endpoints answer is recorded in `test/recordings` and compared whole. When an answer should have changed: `RECORD=1 bin/rails test test/controllers/api test/plugins/recorded`, then read the diff. More in [test/recordings/README.md](test/recordings/README.md) and [test/fixtures/memory/README.md](test/fixtures/memory/README.md).
 
 ### A database of your own
