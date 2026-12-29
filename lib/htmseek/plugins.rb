@@ -13,7 +13,7 @@ module Htmseek
 
     module_function
 
-    # @param value [String] folders that hold plugins, joined with File::PATH_SEPARATOR; empty for none
+    # @param value [String] folders that hold plugins, or that are one, joined with File::PATH_SEPARATOR; empty for none
     # @param root [String, Pathname] what relative ones start from
     # @return [Array<Pathname>]
     def paths(value = ENV.fetch("HTMSEEK_PLUGINS", "plugins"), root: APP_ROOT)
@@ -33,9 +33,9 @@ module Htmseek
       named
     end
 
-    # @param paths [Array<Pathname>]
+    # @param paths [Array<Pathname>] each a folder of plugins, or the folder of one plugin: plugins/web alone is a set of one
     # @return [Array<Pathname>] the entry file of every plugin in them, sorted
-    def entries(paths) = paths.flat_map { it.glob("*/lib/htmseek-*.rb") }.sort
+    def entries(paths) = paths.flat_map { it.glob("{*/,}lib/htmseek-*.rb") }.uniq.sort
 
     # @param paths [Array<Pathname>]
     # @return [Array<Pathname>] what was loaded
