@@ -75,8 +75,8 @@ group :test do
   gem "minitest", "~> 6.0" # its own `minitest` command is what the quality gate runs
   gem "minitest-mock" # stub, which left minitest in 6
   gem "webmock"
-  # Runs the test files a change can affect; 0.0.2 and earlier miss tests that a base class's macro defines
-  gem "minitest-changed", ">= 0.0.3", require: false
+  # Runs the test files a change can affect; before 0.0.4 a changed constant could select too little
+  gem "minitest-changed", ">= 0.0.4", require: false
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
   gem "selenium-webdriver"

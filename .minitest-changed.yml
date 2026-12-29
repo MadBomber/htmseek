@@ -7,17 +7,11 @@
 # A branch is compared with where it left develop
 base_branch: origin/develop
 
-# The map is recorded in ONE process, with all of the application loaded before the first test
-# (CI=1 is config.eager_load in config/environments/test.rb, and switches nothing else here).
-# About 7 minutes, once for a worktree and again after develop is merged in. Why not with the workers:
-#   - minitest-changed issue #6: Ruby empties the line counts of a process that is copied, so a
-#     worker's map does not know which lines ran before the first test, and a changed constant
-#     selects a handful of test files where it must select everything.
-#   - minitest-changed issue #7: a class of app/ that a test is the first to name is loaded inside
-#     that test, so its constants and its body count for that one test, and two maps of one commit differ.
-# When both are mended this is `bundle exec minitest` again, as the two commands below.
-record_command: env CI=1 HTMSEEK_TEST_WORKERS=1 bundle exec minitest
-# The suite as `asgard test_check` runs it (.loki): in several processes, HTMSEEK_TEST_WORKERS, 4 unless said
+# The suite as `asgard test_check` runs it (.loki): in several processes, HTMSEEK_TEST_WORKERS, 4 unless
+# said. The map is recorded the same way since minitest-changed 0.0.4, which knows the lines that ran
+# before the first test in a worker too (its issues #6 and #7; with 0.0.3 the recording had to be
+# one process with all code loaded first).
+record_command: bundle exec minitest
 full_command: bundle exec minitest
 # A selection of fewer than 50 tests stays in one process, as every run of a few files does
 run_command: bundle exec minitest {files}
@@ -46,15 +40,6 @@ full_suite_on:
   - "test/fixtures/**"         # the memory of every run, and the made-up plugins
   - "test/**/test_helper.rb"
   - "test/htmseek_plugins/plugin_helper.rb"
-  # What a plugin gives the whole application, written as lists and tables of several lines. Of such
-  # a constant the map knows the first line only (minitest-changed issue #8), and four of these
-  # files have no method that a test runs, so a change further down selected nothing at all.
-  - "plugins/biomedical/lib/htmseek/biomedical.rb"            # KINDS
-  - "plugins/biomedical/lib/htmseek/biomedical/relations.rb"  # CUES and the words around them
-  - "plugins/biomedical/lib/htmseek/biomedical/words.rb"      # QUESTIONS, OFFERS
-  - "plugins/pubmed/lib/htmseek/pubmed.rb"                    # FACETS
-  - "plugins/web/lib/htmseek/web.rb"                          # FACETS
-  - "plugins/authors/lib/htmseek/authors.rb"                  # VIEWS
 
 # These read the application's files as text (words of a plugin in the core, colours outside the
 # themes, queries that name no namespace, what lights up, recordings without a test), so the map never
@@ -153,16 +138,10 @@ rules:
   - files: ["test/plugins/biomedical/prompts.json"]
     tests: ["test/plugins/biomedical/prompts_test.rb"]
 
-  # The crew's instructions are constants of many lines. The map knows the first line of each as one
-  # that ran before the tests; a change further down looks like a change to a method, and selects
-  # only the tests that ran the file (minitest-changed issue #8). These compare the instructions or
-  # look for words in them, and CrewReachTest reads the crew's files as text. Other files with such
-  # constants have no rule: README.md, "Where the selection is not to be trusted yet".
+  # CrewReachTest reads the crew's files as text: nothing but Reach and Kept may ask the memory
   - files: ["lib/htmseek/crew/**"]
-    tests:
-      - "test/plugins/biomedical/prompts_test.rb"
-      - "test/plugins/biomedical/pages_test.rb"
-      - "test/htmseek/crew_words_test.rb"
-      - "test/htmseek/crew_reach_test.rb"
-      - "test/htmseek/crew_run_parts_test.rb"
-      - "test/controllers/three_domains_test.rb"
+    tests: ["test/htmseek/crew_reach_test.rb"]
+
+  # The folder that the files plugin's tests read: Markdown, text, PDF and a picture
+  - files: ["test/plugins/files/folder/**"]
+    tests: ["test/plugins/files/**/*_test.rb"]
