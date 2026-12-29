@@ -17,6 +17,17 @@ class ChromeTest < ActiveSupport::TestCase
     assert_equal [ Minitest::Skip, Minitest::Skip, Chrome::SAID ], [ second.class, third.class, third.message ]
   end
 
+  test "of the workers of a run, the one that misses it first says so, and the tests of all others are skipped" do
+    Dir.mktmpdir do |folder|
+      first, second, third = Array.new(3) { Chrome.new({}, once: File.join(folder, "said")) }
+      raised = [ first, second, first, third ].map { raised(it, refusing) }
+
+      assert_equal [ Minitest::Assertion, Minitest::Skip, Minitest::Skip, Minitest::Skip ], raised.map(&:class)
+      assert_match(/\AThe browser tests need Chrome/, raised.first.message)
+      assert_equal [ Chrome::SAID ] * 3, raised.drop(1).map(&:message)
+    end
+  end
+
   test "it is not started again for the tests after the first, though it would refuse now" do
     chrome, times = Chrome.new({}), 0
     3.times { chrome.start { times += 1 } }
