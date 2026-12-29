@@ -212,6 +212,20 @@ class RegistryCheckTest < Minitest::Test
     registry(one: -> { it.vocabularies open.with(prefix: "tags") }).check!
   end
 
+  def test_an_open_vocabulary_whose_prefix_is_another_s
+    named = ->(name, prefix, open = true) { -> { it.vocabularies Htmseek::Vocabulary.new(name:, title: name, prefix:, open:) } }
+
+    [ %w[files files], %w[files files:x], %w[files:x files] ].each { |mine, theirs| assert_both_named refusal(one: named["a", mine], two: named["b", theirs]), mine, theirs, "overlaps" }
+    assert_both_named refusal(one: named["a", "files"], two: named["b", "files:x", false]), "overlaps"
+    registry(one: named["a", "files"], two: named["b", "filesystem"]).check!
+    registry(one: named["a", "files", false], two: named["b", "files:x", false]).check!
+
+    assert_both_named refusal(one: named["a", "files"], two: named["a", "folders"]), '"a"', "differ"
+    assert_both_named refusal(one: named["a", "files"], two: named["a", "files", false]), '"a"', "differ"
+    registry(one: named["a", "files"], two: named["a", "files"]).check!
+    assert_match(/longer than 60 characters/, refusal(one: named["a", "f" * 61]))
+  end
+
   def test_a_source_with_a_shortest_interval_or_a_format_that_is_not_possible
     source = source_class("waves", shortest: 0, format: :html)
 

@@ -36,7 +36,7 @@ class Document < HtmseekRecord
       scope = source.id if source.plugin.about.key_scope == :source
       kind  = source.kind
       create(collection_id: source.collection_id, kind:, scope_source_id: scope, key:, **described(given, kind))
-        .tap { Version.receive(it, given.text) }
+        .tap { Version.receive(it, given.text) && Link.note(it) }
     end
 
     # @param given [Htmseek::Document]
@@ -55,7 +55,8 @@ class Document < HtmseekRecord
     # @return [Hash] all of it but the text
     def described(given, kind)
       facets, notes = Htmseek::Described.new.received(kind, given.facets)
-      more = { people: given.people, terms: given.terms, links: given.links }.transform_values { |list| list.map(&:to_h) }.merge(facet_notes: notes)
+      terms = given.terms
+      more  = { people: given.people, terms:, links: given.links }.transform_values { |list| list.map(&:to_h) }.merge(facet_notes: notes + Htmseek::FreeTags.notes(terms))
       { title: given.title, address: given.address, date: given.date, facets:, details: { **given.details, **more.reject { |_, list| list.empty? } } }
     end
   end

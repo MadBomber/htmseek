@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "filing"
 require_relative "holding"
 require_relative "settling"
 require_relative "leftovers"
@@ -23,21 +24,20 @@ module Htmseek
       #
       # @return [Object, nil] of the block
       def call
-        facets, tags = said
-        answer       = yield if block_given?
-        now          = said
+        facets = keys
+        tags   = Filing.given([ @document ])
+        answer = yield if block_given?
         if @version && !@document.forgotten?
-          describe(facets - now.first)
-          tag(tags - now.last)
+          describe(facets - keys)
+          tag(tags)
         end
         answer
       end
 
       private
 
-      # @return [Array(Array<String>, Array<String>)] keys of what HTM keeps beside its text, also of
-      #   the facets that are worked out, and names of its tags
-      def said = [ @version ? Draft.new(@document, @version).metadata(0).keys : [], terms.map(&:path) ]
+      # @return [Array<String>] of what HTM keeps beside its text, also of the facets that are worked out
+      def keys = @version ? Draft.new(@document, @version).metadata(0).keys : []
 
       # @return [Hash{Integer => Integer}] the memories of its current text => which piece each is
       def pieces = @pieces ||= @version.pieces_dataset.reverse(:position).select_hash(:node_id, :position)
@@ -57,19 +57,19 @@ module Htmseek
       # @return [Sequel::Dataset] the memory, unless it is another document's
       def own(node_id) = HTM::Models::Node.where(id: node_id).where(Sequel.lit("metadata->>'document_id' = ?", @document.id.to_s))
 
-      # @param lost [Array<String>] names of tags that it has no more
-      def tag(lost)
-        found = terms
-        names = found.map(&:path)
+      # @param before [Array<String>] names of the tags that it was given
+      def tag(before)
+        terms = @document.terms
+        names = Filing.due(@document)
+        free  = FreeTags.filed(terms).map(&:path)
+        Filing.note(@document)
         HTM::Models::Node.where(id: pieces.keys).select_map(:id).each do |node_id|
           HTM::Models::NodeTag.link_names(node_id:, names:) if names.any?
-          Holding.new([ node_id ]).untag(node_id, lost)
+          Inherited.tag(node_id, free)
+          Holding.new([ node_id ]).untag(node_id, before - names)
         end
-        found.each(&:claim_tag)
+        Filing.headings(terms).each(&:claim_tag)
       end
-
-      # @return [Array<HTM::Models::VocabularyTerm>] the document's, of vocabularies that HTM has
-      def terms = @document.terms.filter_map { HTM::TagVocabulary.heading(it["code"], it["vocabulary"]) }
     end
   end
 end

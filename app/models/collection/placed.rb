@@ -16,7 +16,16 @@ module Collection::Placed
   end
 
   # Does the block where its documents are
-  def within(&) = readable { HTM.with_namespace(namespace, &) }
+  def within(&) = readable { Htmseek::FreeTags::Here.within(self) { HTM.with_namespace(namespace, &) } }
+
+  # @return [Array<Htmseek::Vocabulary>] those to which anybody may add a term, by its domain and the kinds of its
+  #   sources. Asked once for this record: a source that is attached later is seen by the next, or after refresh
+  def open_vocabularies = @open_vocabularies ||= Htmseek::FreeTags.open(**ground)
+
+  def refresh
+    @open_vocabularies = nil
+    super
+  end
 
   # Does the block where the robots keep what they wrote about it
   def answers(&) = readable { HTM.with_namespace(answers_namespace, &) }

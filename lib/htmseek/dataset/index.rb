@@ -86,7 +86,7 @@ module Htmseek
         nodes = links.memories_of_tags
         tags.to_h do |row|
           id = row[:id]
-          [ id, Tag.new(id:, name: row[:name], vocabulary: row[:vocabulary], article_ids: links.articles_of(nodes.fetch(id, []))) ]
+          [ id, Tag.new(**row.slice(:name, :vocabulary, :names), id:, article_ids: links.articles_of(nodes.fetch(id, []))) ]
         end
       end
 

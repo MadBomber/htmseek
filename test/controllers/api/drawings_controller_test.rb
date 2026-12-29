@@ -45,7 +45,9 @@ class DrawingsControllerTest < ActionDispatch::IntegrationTest
     assert thing(ask_with("f=only..#{ids(:ferns, :hostas).join("-")}"), "name.pest.slug")
   end
 
-  QUERIES = 13 # statements of the database for one drawing, without those of a plugin's finder
+  # Statements of the database for one drawing, without those of a plugin's finder. One of them asks for the kinds of
+  # the collection's sources: only where one has tags of its own are they kept from the models (Htmseek::FreeTags)
+  QUERIES = 14
 
   # Beside those of the contract: a term below one that is also filed, words and names in other pieces of long
   # books, documents like one, two names, and search by meaning

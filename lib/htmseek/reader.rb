@@ -15,7 +15,7 @@ module Htmseek
 
     # @param collection [::Collection]
     # @param facts [#memory, #surfaces, #neighbours, #related, #terms] see Facts
-    # @param lookup [#documents_saying, #briefs, #tag] see Lookup
+    # @param lookup [#documents_saying, #briefs, #tag, #tags_within, #written] see Lookup
     def initialize(collection, facts: Facts, lookup: Lookup)
       @collection = collection
       @facts      = facts
@@ -75,7 +75,7 @@ module Htmseek
     def tag(id)
       tag   = @lookup.tag(id) or return
       name, vocabulary = tag.to_h.values_at(:name, :vocabulary)
-      place = Tree.new(@lookup.tags_within(TagPath.levels(name).first), @facts).place(tag)
+      place = Tree.new(@lookup.tags_within(TagPath.levels(name).first), @facts, written: @lookup.method(:written)).place(tag)
       here  = place[:path].last
       return if here[:articles].zero?
 

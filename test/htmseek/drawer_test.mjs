@@ -53,6 +53,15 @@ test('what is in the drawer is shown in the graph of a search', () => {
   assert.equal(inGraph(null), null);
 });
 
+test('of very many tags beside one, the drawer says how many there are', () => {
+  const beside = Array.from({ length: 100 }, (_, i) => ({ id: i + 2, name: `one ${i}`, via: [], articles: 1 }));
+  const one = { id: 1, filter: 'term..own:labels:one', path: [], children: [], years: [], total: 0, articles: [] };
+  const text = given => given.parts.flat(Infinity).filter(Boolean).map(part => part.text).join(' ');
+  assert.match(text(tag({ ...one, siblings: beside, siblings_total: 48000 })), /Beside it48,000.*These are the 100 with the most documents, of 48,000\./);
+  assert.doesNotMatch(text(tag({ ...one, siblings: beside })), /These are the/);
+  assert.match(text(tag({ ...one, siblings: beside })), /Beside it100/);
+});
+
 test('a document, and a sentence of it, lead to a graph that has the document, open', () => {
   const ferns = { id: 7, name: 'Ferns', facets: [], venue: null, people: [], abstract: [['Shade.']], propositions: [], tags: [], entities: [], similar: [], pieces: 1, memory: null, url: null, date: null };
   assert.equal(address(article(ferns)), '#/search/graph?f=only..7&d=7');

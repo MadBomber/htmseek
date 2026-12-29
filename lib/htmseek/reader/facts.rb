@@ -48,8 +48,10 @@ module Htmseek
 
       # @param paths [Array<String>] places in the tree of a vocabulary
       # @param vocabulary [String, nil] nil: any
-      # @return [Hash{String => Hash}] path => label, code (the term's identifier), synonyms, elsewhere (its other places)
+      # @return [Hash{String => Hash}] path => label, code (the term's identifier), synonyms, elsewhere (its other places); of an open one the label only
       def terms(paths, vocabulary = nil)
+        return FreeTags::Names.last(paths).transform_values { { label: it } } if FreeTags.vocabulary(vocabulary)
+
         HTM.db[:vocabulary_terms].where({ vocabulary:, path: paths }.compact).to_h { |row| [ row[:path], term(row) ] }
       end
 
