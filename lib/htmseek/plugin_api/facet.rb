@@ -13,7 +13,8 @@ module Htmseek
   # ids     - ->(collection, value, limit) { [document ids] }, for one that finds the documents
   #           of a value itself; nil: those whose stored value is equal
   # means   - ->(collection, value) { [stored values] }, for one whose values stand for several
-  #           stored ones, such as the spellings of a name; nil: for itself. Not used until step 6.2 is done
+  #           stored ones, such as the spellings of a name; nil, or none: for itself. HTM then counts and narrows,
+  #           however many documents there are. With ids too, those are asked only where means says nothing
   class Facet < Value.define(:key, :label, :type, narrow: false, address: nil, read: nil, ids: nil, means: nil)
     TYPES = {
       text:    ->(value) { value.is_a?(String) },

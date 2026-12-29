@@ -29,6 +29,19 @@ class SettlingTest < ActiveSupport::TestCase
     assert_equal [ 9, 4 ], [ @main, @other ].map { total_and_listed(@shelf, "f=facet.source.#{it.id}").first }
   end
 
+  test "what a document does not have is written on older memories, by one statement for many" do
+    before = said
+    nodes.update(metadata: Sequel.lit("metadata - 'lacks'"))
+    assert_equal [ 0, [] ], total_and_listed(@shelf, "f=facet.lacks.date")
+
+    assert_equal BOOKS.size, settle
+    assert_equal before, said
+    assert_equal %w[authors date keywords room sticker year], beside("notes", @other)["lacks"]
+    assert_equal %w[sticker], beside("ferns", @main)["lacks"]
+    assert_equal [ 1, ids(:notes) ], total_and_listed(@shelf, "f=facet.lacks.date")
+    assert_equal 0, settle
+  end
+
   test "what says a document that is gone, or not its own, is put right, and HTM's own keys stay" do
     ferns, mint, leeks = %i[ferns mint leeks].map { named(it) }
     nodes.where(id: ferns.node_id).update(metadata: Sequel.lit("metadata || ?::jsonb", { document_id: 999_999, enrichment: { done: 1 } }.to_json))

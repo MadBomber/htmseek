@@ -63,6 +63,11 @@ module Htmseek
     # @return [Array<Facet>] those that its documents may have
     def declared(kind) = @declared[kind]
 
+    # @param kind [String] of a source
+    # @return [Array<String>] the keys of the facets that a memory has or lacks. Not of one that only finds
+    #   its documents itself, as the institutions do: nothing is stored for it
+    def keys(kind) = declared(kind).reject { it.ids && !it.read }.map(&:key) - UNSAID
+
     # Every facet that has a value, as it is stored: those the source gave, and
     # those that are worked out. What is no value of its type counts as none, so
     # that one of them does not take a whole collection from the views.

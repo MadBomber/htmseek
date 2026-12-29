@@ -42,6 +42,7 @@ test('an answer has better names, and they stay while the next is on its way', (
 
 test('filters without an answer', () => {
   assert.deepEqual(['facet.wall.a.b', 'name.plant.fern', 'like..7', 'only..7'].map(filter => called(filter)), ['Wall: a.b', 'fern', 'Like one document', 'Only one document']);
+  assert.deepEqual(['facet.lacks.date', 'facet.lacks.room'].map(filter => called(filter, [{ key: 'room', label: 'Room' }])), ['Date: none', 'Room: none']);
   assert.deepEqual([[2001, 2001], [null, 2001], [2001, null]].map(span), ['2001', 'Until 2001', 'Since 2001']);
 });
 

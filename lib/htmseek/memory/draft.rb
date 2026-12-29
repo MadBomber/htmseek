@@ -16,6 +16,12 @@ module Htmseek
       # @return [Time, nil] of its memories: HTM has times only
       def self.time_of(date) = date&.to_time
 
+      # @param declared [Array<String>] keys of the facets of its kind
+      # @param had [Array<String>] of those that have a value
+      # @param dated [Boolean]
+      # @return [Array<String>] what a document does not have, in the order of the bytes; Settling says the same in SQL
+      def self.lacks(declared, had, dated) = [ *(declared - had), *(Core::NO_DATE unless dated) ].sort
+
       # @param document [::Document]
       # @param version [::Version] whose text it is
       def initialize(document, version)
@@ -47,11 +53,14 @@ module Htmseek
       # @param piece [Integer] its position
       # @return [Hash] what HTM keeps beside the text: every facet that has a value, and what the core
       #   adds. By source is counted with source_ids. HTM gives a memory without a date the time it was
-      #   stored; only one that is dated belongs to a year.
+      #   stored; only one that is dated belongs to a year. What it does not have is said too, see .lacks.
       def metadata(piece)
-        row = described_row
-        { **Described.new.facets(row).except(*Described::UNSAID), "document_id" => @document.id, "piece" => piece, "kind" => row.kind, "source_ids" => row.source_ids,
-          **(@document.date ? { "dated" => true } : {}) }
+        row, described = described_row, Described.new
+        kind   = row.kind
+        facets = described.facets(row).except(*Described::UNSAID)
+        dated  = !@document.date.nil?
+        { **facets, "document_id" => @document.id, "piece" => piece, "kind" => kind, "source_ids" => row.source_ids,
+          Core::LACKS.key => self.class.lacks(described.keys(kind), facets.keys, dated), **(dated ? { "dated" => true } : {}) }
       end
 
       # @return [Time, nil] of its memories; nil: when they were stored
