@@ -2,7 +2,7 @@ require "test_helper"
 require "tmpdir"
 
 class ReplayTest < ActiveSupport::TestCase
-  # Classes of tests that Minitest does not know: they note what ran
+  # Classes of tests that note what ran
   def classes(ran)
     { "LeafTest" => %i[test_a test_b test_c], "RootTest" => %i[test_d test_e], "SeedTest" => %i[test_f] }.map do |name, tests|
       Class.new(Minitest::Test) do
@@ -14,19 +14,20 @@ class ReplayTest < ActiveSupport::TestCase
 
   # Minitest's own way through the classes and their tests, with the order of a file
   def run_in(order, seed: 3)
-    ran = []
-    all = classes(ran)
+    ran, before = [], Replay.now
+    all = classes(ran) # Minitest knows them from here on, as it does those of a run: they are made after the order was taken
     was, Minitest.seed = Minitest.seed, seed
     Dir.mktmpdir do |root|
       File.write(File.join(root, "order.txt"), order.join("\n"))
       Replay.begin!({ Replay::SETTING => "order.txt" }, root:)
-      Replay.now.classes(all).shuffle.each { |one| one.runnable_methods.each { one.new(it).run } }
+      Minitest.run_all_suites(Minitest::CompositeReporter.new, {})
       yield Replay.now, all if block_given?
     end
     ran
   ensure
-    Replay.end!
+    Replay.now = before
     Minitest.seed = was
+    Minitest::Runnable.runnables.reject! { all.include?(it) }
   end
 
   test "the tests of the file run in its order, whatever the seed, and no others" do

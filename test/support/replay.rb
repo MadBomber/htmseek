@@ -12,24 +12,22 @@ require "minitest"
 class Replay
   SETTING = "HTMSEEK_TEST_REPLAY".freeze
 
-  # A list that stays as it is when Minitest mixes it
-  class InOrder < Array
-    def shuffle(*, **) = self
+  # Minitest's way through the classes of the tests, which it mixes by the seed. Its list of them is
+  # left as it is: every class of tests puts itself on it as it is defined.
+  module Suites
+    def run_all_suites(reporter, options)
+      Replay.now ? Replay.now.classes(Minitest::Runnable.runnables).map { it.run_suite(reporter, options) } : super
+    end
   end
 
-  # Minitest asks these for the classes of the tests, and each class for its tests
-  module Classes
-    def runnables = Replay.now ? Replay.now.classes(super) : super
-  end
-
-  # See Classes
+  # Minitest asks each class for its tests
   module Tests
     def runnable_methods = Replay.now ? Replay.now.tests(name, super) : super
   end
 
   class << self
     # @return [Replay, nil] what this process runs again
-    attr_reader :now
+    attr_accessor :now
 
     # @param env [Hash{String => String}]
     # @return [Boolean] whether a file is named
@@ -42,7 +40,7 @@ class Replay
     def begin!(env = ENV, root:)
       return unless asked?(env)
 
-      Minitest::Runnable.singleton_class.prepend(Classes) unless Minitest::Runnable.singleton_class.include?(Classes)
+      Minitest.singleton_class.prepend(Suites) unless Minitest.singleton_class.include?(Suites)
       Minitest::Test.singleton_class.prepend(Tests) unless Minitest::Test.singleton_class.include?(Tests)
       @now = new(File.readlines(File.expand_path(env[SETTING].strip, root), chomp: true))
     end
@@ -63,8 +61,8 @@ class Replay
   end
 
   # @param all [Array<Class>] that Minitest knows
-  # @return [InOrder<Class>] those of the file, in its order
-  def classes(all) = InOrder.new(all.select { @tests.key?(it.name) }.sort_by { @tests.keys.index(it.name) })
+  # @return [Array<Class>] those of the file, in its order
+  def classes(all) = all.select { @tests.key?(it.name) }.sort_by { @tests.keys.index(it.name) }
 
   # @param klass [String] the name of a class of tests
   # @param all [Array<String>] its tests
