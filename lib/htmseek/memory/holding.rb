@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "inherited"
+
 module Htmseek
   module Memory
     # Whose a memory is, as HTM knows it: document_id in its metadata. HTM counts by
@@ -36,14 +38,17 @@ module Htmseek
       # @return [Boolean] whether there is something to settle
       def wrong? = wrong.any?
 
-      # Takes terms from a memory, but for those of a document that has it. For good: HTM would
-      # bring them back with the memory.
+      # Takes terms from a memory and from the propositions that had them of it, but for those of a document
+      # that has it. For good: HTM would bring them back with the memory.
       #
       # @param paths [Array<String>]
       # @return [void]
       def untag(node_id, paths)
         lost = paths - paths(::Document.where(id: having(node_id)).all) if paths.any?
-        HTM::Models::NodeTag.with_deleted.where(node_id:, tag_id: HTM::Models::Tag.where(name: lost).select(:id)).delete if lost.present?
+        return if lost.blank?
+
+        Inherited.untag(node_id, lost)
+        HTM::Models::NodeTag.with_deleted.where(node_id:, tag_id: HTM::Models::Tag.where(name: lost).select(:id)).delete
       end
 
       private
@@ -83,7 +88,7 @@ module Htmseek
 
       def of_htm = Sequel.lit("(SELECT coalesce(jsonb_object_agg(key, value), '{}') FROM jsonb_each(metadata) WHERE key = ANY (?))", Sequel.pg_array(Facet::OF_HTM, :text))
 
-      def paths(documents) = documents.flat_map(&:terms).filter_map { HTM::TagVocabulary.heading(it["code"], it["vocabulary"])&.path }
+      def paths(documents) = Filing.given(documents)
     end
   end
 end

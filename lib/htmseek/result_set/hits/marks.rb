@@ -42,14 +42,16 @@ module Htmseek
         # @return [Hash{Integer => Array<Hash>}] the entities of each memory
         def named = HTM::EntityLookup.by_node(nodes)
 
-        # @return [Hash{Integer => Array<Hash>}] the tags of each memory that are terms of a vocabulary
+        # @return [Hash{Integer => Array<Hash>}] the tags of each memory that are terms of a vocabulary: those of a list,
+        #   and those that came with the documents, called what is written there
         def filed
-          HTM.db.fetch(<<~SQL, nodes, HTM::Namespace.home).to_hash_groups(:node_id)
+          rows = HTM.db.fetch(<<~SQL, nodes, HTM::Namespace.home, FreeTags.among(Sequel[:tags][:name])).all
             SELECT held.node_id, tags.name, term.label, term.vocabulary FROM node_tags held
-            JOIN tags ON tags.id = held.tag_id JOIN vocabulary_terms term ON term.id = tags.vocabulary_term_id
-            WHERE held.node_id IN ? AND tags.namespace = ? AND held.deleted_at IS NULL AND tags.deleted_at IS NULL
+            JOIN tags ON tags.id = held.tag_id LEFT JOIN vocabulary_terms term ON term.id = tags.vocabulary_term_id
+            WHERE held.node_id IN ? AND tags.namespace = ? AND held.deleted_at IS NULL AND tags.deleted_at IS NULL AND (term.id IS NOT NULL OR ?)
             ORDER BY held.node_id, tags.name
           SQL
+          FreeTags.named(rows).map { |row| row[:names]&.then { { **row, label: it.last } } || row }.group_by { it[:node_id] }
         end
       end
     end

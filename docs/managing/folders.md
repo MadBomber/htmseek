@@ -49,7 +49,7 @@ tags: [plants, shade]
 | Title | `title` in the head, else the first heading, else the name of the file |
 | Date | `date` in the head. Without one the document has no date, unless you set **File dates** |
 | Author | `author` or `authors` in the head |
-| Tags | `tags` in the head. They are kept with the document; they do not show as tags of the memory yet |
+| Tags | `tags` in the head. They are tags of the document: the search has a column **Tags** for them, and `plants/shade` is `shade` below `plants`. A tag that you take out of the file goes at the next reading. Files that were read before HTMseek knew such tags get them without being read again, some minutes after it is started; `bin/rails htmseek:tags` does it at once |
 
 The text is shown as it is written, Markdown signs included. A head that cannot be read is left in the text. Text files and PDF files have their file name as title, and no author.
 

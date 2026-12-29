@@ -565,3 +565,55 @@ For its owner to decide; nothing was filed.
 - **A worker's connection to PostgreSQL was closed under it: "Bad file descriptor" in 31 browser tests of one run in thirteen**, and that worker ended. The mistake was in this work, in what keeps a worker's end from letting go of the run's lock: `IO#reopen` with a mode forgets `autoclose: false`, so Ruby closed the number of the run's line when it tidied up, some tests after `OneRunTest`, and by then the number belonged to another connection. The number is the connection's alone to close now, and a test says so without waiting for the garbage collector.
 - **Running an order again ran nothing.** `Replay` answered for Minitest's list of the classes of tests, which is also the list that every class puts itself on. It takes Minitest's way through the classes now, and its tests go that way too.
 - **A class of tests has a method named `metadata`** (`HtmseekMatchingTest`), which is Minitest's name for what a result says besides. So the worker's number is written on the result, not on the test.
+
+## Step 6.2, batch C: tags and links
+
+### Free tags
+
+- **A tag of an open vocabulary is a tag of HTM and nothing else.** It is known by the prefix. No row is written into `vocabulary_terms`, which all collections share. Alternative: a row for each, which would keep HTM's robots away by itself, but would mix one collection's notes into the lists of all.
+- **There is one rule for a tag as a path: `Htmseek::TagPath.fold`**, loaded with the plugin API. The core folds the code of each term itself, so a plugin gives the tag as it is written. What was folded once stays as it is, so `:` parts levels as `/` does.
+- **Two tags never become one unless a reader would call them one.** Large and small letters, the two ways to store an accent, and a letter with and without its accent are one (`Größe`, `GROSSE`, `grosse`). A level that loses anything else, a letter of another script or a sign that says something, keeps what a to z and 0 to 9 can say of it and gets a mark, `u` and ten hex digits of the SHA-256 of what was written (folded for case and form): `c++`, `c#` and `c` are three, `Задача-1` is `1-u9819f673ab`. Before the rework such a tag was no tag, or was filed under the level above it.
+- **Limits, with a mark for what is cut**: a level 60 characters, a path 10 levels and 400 characters below its prefix, which has at most 60 more: 461 with the colon. A level of nothing that can be seen (spaces of any kind, signs that steer the writing, an accent alone) is no level, and a tag of nothing else no tag. An address takes 500, PostgreSQL's index of the names some 2,700. Any bytes are taken: what is no UTF-8 is scrubbed first. The kind of a link is cut at 50 characters.
+- **What was written is kept in a table of the core's own, `htmseek_filings`** (migration 00121): document, collection, path, and the written name of each level. The document's details are the source's and change with every reading; the table says what the memory has been given, so a tag is taken away by what was filed, also when the vocabulary's prefix or the fold has changed meanwhile. It is also where the written names come from (`FreeTags::Names`): the column, the trail, a hit, the graph's shared things, the drawer and the palette show "Größe" and "c++"; the path is only in the address.
+- **HTM's code is asked to leave the tags alone by six modules in front of it** (`lib/htmseek/memory/apart.rb`): the examples for the tagging model, those for a question, what a model answers, the tag curator's pairs, the archivist's groups, and the tags of a digest. Two of them repeat a query of HTM, because taking the tags out of its answer would leave fewer examples, or none, and millions of pairs; a test compares the digest of HTM's source with the one that was copied, so a new HTM that changes either method is noticed. Without an open vocabulary HTM's own code runs. This is what MadBomber/htm#202 (reserved prefixes) would replace, see below.
+- **A merge that touches such a tag is refused as well**, also of a tag above the prefix, as HTM moves what is below it too.
+- **A robot that merges or archives memories treats them as it treats headings**: the memory that stays takes the tags of the others. A digest takes none, as it is no document and nothing would take the tag from it again.
+- **The sentences taken from a document have its tags and its headings, and lose them with it** (`Memory::Inherited`), unless another memory of theirs has the tag. HTM gives a sentence the tags of its source once, when it is made, and has nothing for later; so both directions are the core's, in two statements for a document whatever the number of sentences, with no model asked and no other memory touched.
+- **Which prefixes there may be is checked when the plugins are loaded**: an open vocabulary needs one, of at most 60 characters; no two vocabularies share one or have one below the other's; one name with two prefixes, or open for one plugin only, is refused. A collection is not set up when an imported vocabulary of its domain already has tags where the open one would file (`FreeTags.taken`). Not checked: a list that is imported after the collection was set up.
+- **A prefix is the documents' only in a collection that has the vocabulary**, by its domain or the kind of one of its sources (`FreeTags.vocabularies` asks the collection of the namespace, once for a block within it). Before the second review it was every open vocabulary of every plugin: with the files plugin installed, a model in a PubMed collection that answered `files:pdf` was refused, and a tag it had made there counted as the documents'. The checks of the prefixes among each other stay for all plugins together; whether a list of HTM has terms there is asked when a collection is set up and when a source is attached.
+- **Documents get their tags without being read again** (`Memory::Refiling`): a document is written to only when its source has another, so those stored before a vocabulary was open, or before it got another prefix or was taken out, would keep what they had. The pass looks at all documents of a collection, a thousand at a time, and writes those whose filings differ from what their terms say, ten at a change: the memory's lock is never held for more than ten. It keeps no place: begun again it looks at all once more and writes only what is still behind. The sweep runs it, ten minutes after the jobs start and once a day; `bin/rails htmseek:tags` at once.
+- **HTMseek does not start with an HTM that has renamed what the six modules go before**: each says at load which method it has no more. Before, a prepend before nothing was silent, and only the test suite would have noticed.
+- **A plugin that is taken out, or a source that is removed, leaves the tags to the pass**: it takes them from the documents, as their vocabulary is open no more. Tags that a model had already made below a prefix when the vocabulary came to a collection count as the documents'.
+- **A look for a tag by its name is two statements at most**, whatever the number of tags: when the first answer of HTM is short and the level has more than 1,000 tags, the rare ones are looked for by name (`Counts::Rare`, 1,001 rows at most), and the column says that there are more whenever either look was cut.
+- **The drawer of a tag lists the 100 tags with the most documents below and beside it, and says how many there are**; the written names are looked up for those only. The palette finds a tag by what is written in one statement that counts the memories of the tags it found only.
+
+### What was measured
+
+A made-up collection of 4,000 documents in 42,000 pieces with 52,456 tags of an open vocabulary (904,146 taggings, 17 tags a document) and 87,969 links, PostgreSQL on the developer's machine, cold then best, in ms. The same collection without the tags: results 1,211.
+
+| | |
+|---|---|
+| results, nothing chosen; narrowed to a tag of 2,000; of one document | 2,217 / 1,948; 2,734; 1,408. 25 statements, none per row; 1.9 s is HTM's count of the tags of each vocabulary |
+| values of the column by name, among 48,000 that match | 2,325, the first 100, "more" true |
+| the palette | 140 (9,134 before) |
+| the drawer of a tag with 52,455 beside it | 3,000 to 3,900: 1.4 s to read all tags below the first level with their documents, the rest the search. It did not end before. This is what is left to do at such a size |
+| the drawer of a document with 21 tags | 822, 37 statements |
+| the graph of 60 documents | 1,504, 19 statements |
+| links among all 4,000 (the first 10,000); their number (83,969); those to and from one; "100 of 4,009" from the one most are linked to | 55; 39; 2; 19 |
+| writing the tags of 100 documents again | 6.0 s, 384 statements a document: HTM's `NodeTag.link_names` looks up each name and each link for each piece |
+| the migration of the links, 87,969 from the details | 0.9 s |
+
+### Links between documents
+
+- **Only the key of the other end is kept.** The document is looked up whenever links are read, so nothing has to be written when it comes, goes or returns. Alternative: its number, which would have to be filled in and taken away by every reading.
+- **Both ends have to be in the memory**: a document that waits for its first text, or was forgotten, is no end.
+- **The links stay among the details too**, as the source gave them; the table is what can be asked from both ends.
+- **None is written to the document itself, nor to a key of more than 2,000 bytes**, which no document can have.
+- **A link and an embed of the same document are two.** The same link given twice is one.
+- **Whatever reads links has a limit**: `Link.among` the first 10,000 by default, and `count_among` for the number; a document's own lists 100 and the count.
+- **The migration fills the table by the documents that are there**, 5,000 at a time, not by the range of their numbers: a database whose numbers begin at five million took ten minutes for nothing.
+- **Nothing draws them yet.** The Graph tab, the drawer's "Links to" and "Linked from" and the export are batch D's (H15).
+
+### What HTM would need (MadBomber/htm#202)
+
+A way to say "tags below this prefix are not the models'": then the six modules go, and with them the two copied queries. And a counterpart to `TagPropagation.to_propositions` that takes a tag off the sentences again, which `Memory::Inherited` does meanwhile. `NodeTag.link_names` asks the database once for each name of each piece; one statement for all its names would take most of that time away.
