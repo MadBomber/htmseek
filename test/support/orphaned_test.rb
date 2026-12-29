@@ -33,6 +33,20 @@ class OrphanedTest < ActiveSupport::TestCase
     assert_equal 0, ended(worker(run) { Thread.pass })
   end
 
+  # When a worker's tests are done, Ruby ends the thread that watches, as it ends every thread of a process
+  # that ends. That is not the run's end: the worker goes on to end in its own way, with its own word.
+  test "the watch that is ended with its worker does not end the worker" do
+    run = Orphaned.new
+    pid = fork do
+      watching = run.watch(code: 7) { nil }
+      Thread.pass until watching.status == "sleep" # it reads, as it does all the while
+      watching.kill.join
+      exit!(3)
+    end
+
+    assert_equal 3, ended(pid)
+  end
+
   test "the workers of this run watch it" do
     assert_instance_of Orphaned, RUN
     assert_equal parallel_worker_id.present?, Thread.list.any? { it[:watches_the_run] }

@@ -60,6 +60,62 @@ class WorkerMemoryTest < ActiveSupport::TestCase
     assert_match(parallel_worker_id ? /_w#{parallel_worker_id}_test\z/ : /(?<!_w\d)(?<!_w\d\d)_test\z/, name) # the same number of assertions either way
   end
 
+  # What a run that was killed left there is not the fixture's, and a worker's memory is nobody else's
+  test "a worker's memory is filled whatever is in it, and no other database is" do
+    filled = []
+    fixture = Object.new.tap { |it| it.define_singleton_method(:load!) { |**how| filled << how } }
+    database = Struct.new(:name) { def get(*) = name }
+
+    memory.fill!(fixture:, db: database.new("garden_w2_test"))
+    assert_equal [ { replace: true } ], filled
+    error = assert_raises(WorkerMemory::Elsewhere) { memory.fill!(fixture:, db: database.new("garden_test")) }
+    assert_match(/garden_test, is not garden_w2_test/, error.message)
+    assert_equal 1, filled.size
+  end
+
+  test "the environment is test, whatever HTM_ENV says" do
+    assert_equal "garden_w2_test", memory(2, HTM_ENV: "development").name
+    assert_match(/No worker of garden/, WorkerMemory.task(env: ENVIRONMENT.merge("HTM_ENV" => "development", "HTM_DATABASE__URL" => ENV.fetch("HTM_DATABASE__URL")), root: Dir.mktmpdir))
+  end
+
+  # A checkout with what Rails made for the workers, and what only looks like it
+  def checkout
+    root  = Pathname(Dir.mktmpdir)
+    names = %w[test.sqlite3_0 test.sqlite3_0-shm test.sqlite3_0-wal test_queue.sqlite3_12 test.sqlite3 test_queue.sqlite3 development.sqlite3_1
+               development.sqlite3_20261201 test.sqlite3_20261201 tested.sqlite3_1 test.sqlite3_1.bak production_queue.sqlite3_2]
+    FileUtils.mkdir_p(root.join("storage"))
+    names.each { FileUtils.touch(root.join("storage", it)) }
+    root
+  end
+
+  WORKERS_FILES = %w[storage/test.sqlite3_0 storage/test.sqlite3_0-shm storage/test.sqlite3_0-wal storage/test_queue.sqlite3_12].freeze
+
+  test "only the files of a test run's workers are theirs: no other environment's, and none that somebody named by hand" do
+    assert_equal WORKERS_FILES, WorkerMemory.files(checkout)
+    assert_empty WorkerMemory.files(Pathname(Dir.mktmpdir)), "a checkout without storage has none"
+  end
+
+  test "nothing is removed beside a test run of the checkout, and after it only the workers' files are" do
+    root = checkout
+    env  = ENVIRONMENT.merge("HTM_DATABASE__URL" => ENV.fetch("HTM_DATABASE__URL"))
+    stub_const(OneRun::Database, :KEY, OneRun::Database::KEY + 4) do
+      run = OneRun::Checkout.new(root.join("tmp/test_run.lock").to_s).tap(&:claim!)
+      assert_match(/uses this checkout.*Nothing was removed\./m, WorkerMemory.task(drop: true, env:, root:))
+      assert_equal 12, root.join("storage").children.size
+      run.release
+
+      assert_equal WORKERS_FILES.map { "deleted #{it}" }.join("\n"), WorkerMemory.task(drop: true, env:, root:)
+      assert_equal 8, root.join("storage").children.size
+      assert_nothing_raised { OneRun::Checkout.new(root.join("tmp/test_run.lock").to_s).tap(&:claim!).release }
+    end
+  end
+
+  test "nor beside a test run of the service name" do
+    root = checkout
+    assert_match(/uses the database.*Nothing was removed\./m, WorkerMemory.task(drop: true, env: ENVIRONMENT.merge("HTM_DATABASE__URL" => OneRunTest::URL), root:))
+    assert_equal 12, root.join("storage").children.size
+  end
+
   test "those that are there are found, in the order of their numbers, and those that are missing are made" do
     server = PG.connect(ENV.fetch("HTM_DATABASE__URL"))
     there  = WorkerMemory.left(server, ENVIRONMENT.fetch("HTM_SERVICE__NAME"))

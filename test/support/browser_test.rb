@@ -21,7 +21,7 @@ class BrowserTest < ActionDispatch::SystemTestCase
   REACHED = [ :selenium, ->(uri) { uri.path == "/__identify__" } ].freeze
 
   # One for the whole run: a browser that does not start is said once, by whichever worker meets it first
-  SAID_ONCE = File.join(Dir.tmpdir, "htmseek-no-chrome-#{Process.pid}-#{SecureRandom.hex(4)}").freeze
+  SAID_ONCE = Rails.root.join("tmp", "htmseek-no-chrome-#{Process.pid}-#{SecureRandom.hex(4)}").to_s.freeze
   CHROME    = Chrome.new(once: SAID_ONCE)
   at_exit { FileUtils.rm_f(SAID_ONCE) if SAID_ONCE.include?("-#{Process.pid}-") } # the process that began the run
 

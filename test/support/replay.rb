@@ -12,6 +12,9 @@ require "minitest"
 class Replay
   SETTING = "HTMSEEK_TEST_REPLAY".freeze
 
+  # Minitest goes through the classes another way than this knows
+  class Unknown < StandardError; end
+
   # Minitest's way through the classes of the tests, which it mixes by the seed. Its list of them is
   # left as it is: every class of tests puts itself on it as it is defined.
   module Suites
@@ -40,7 +43,7 @@ class Replay
     def begin!(env = ENV, root:)
       return unless asked?(env)
 
-      Minitest.singleton_class.prepend(Suites) unless Minitest.singleton_class.include?(Suites)
+      put_in(Minitest.singleton_class)
       Minitest::Test.singleton_class.prepend(Tests) unless Minitest::Test.singleton_class.include?(Tests)
       @now = new(File.readlines(File.expand_path(env[SETTING].strip, root), chomp: true))
     end
@@ -48,10 +51,32 @@ class Replay
     # @return [void]
     def end! = @now = nil
 
-    # Called by Minitest as a run begins: says which tests of the file it will not run
-    def minitest_plugin_init(_options)
-      gone = now&.missing(Minitest::Runnable.runnables) || []
-      warn "#{gone.size} tests of #{SETTING} are not among those of this run, and are left out: #{gone.first(5).join(", ")}#{" …" if gone.size > 5}" if gone.any?
+    # Puts the order where Minitest goes through the classes
+    #
+    # @param minitest [Class] Minitest's own
+    # @raise [Unknown] when it has no such way: the order would be the seed's, and nothing would say so
+    def put_in(minitest)
+      unless minitest.method_defined?(:run_all_suites) || minitest.private_method_defined?(:run_all_suites)
+        raise Unknown, "#{SETTING}: this Minitest does not go through the classes of the tests with run_all_suites, so their order cannot be given. No test was run."
+      end
+
+      minitest.prepend(Suites) unless minitest.include?(Suites)
+    end
+
+    # Called by Minitest as a run begins: says that this is not the whole run, and which tests of the file it will not run
+    def minitest_plugin_init(_options, env: ENV)
+      announce(now, Minitest::Runnable.runnables, env[SETTING].to_s.strip) if now
+    end
+
+    # @param replay [Replay]
+    # @param all [Array<Class>] that Minitest knows
+    # @param file [String] as it was named
+    # @return [void] and not at all when no test of the file is left: a run of nothing would pass
+    def announce(replay, all, file)
+      gone = replay.missing(all)
+      $stderr.puts replay.said(all, file)
+      $stderr.puts "#{gone.size} tests of #{SETTING} are not among those of this run, and are left out: #{gone.first(5).join(", ")}#{" …" if gone.size > 5}" if gone.any?
+      abort "No test was run. Unset #{SETTING} for the whole suite." if replay.count(all).zero?
     end
   end
 
@@ -68,6 +93,14 @@ class Replay
   # @param all [Array<String>] its tests
   # @return [Array<String>] those of the file, in its order
   def tests(klass, all) = @tests.fetch(klass, []) & all
+
+  # @param all [Array<Class>] that Minitest knows
+  # @return [Integer] how many tests of the file the run has
+  def count(all) = @tests.sum { |klass, tests| tests.size } - missing(all).size
+
+  # @param file [String] as it was named
+  # @return [String] the line that every such run begins with
+  def said(all, file) = "Replay: only #{count(all)} tests, from #{file} (#{SETTING})."
 
   # @param all [Array<Class>] that Minitest knows
   # @return [Array<String>] names in the file that no test has: another set of plugins, or another commit

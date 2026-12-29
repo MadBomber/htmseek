@@ -19,6 +19,14 @@ class ProgressFileTest < ActiveSupport::TestCase
     assert_predicate file, :passed?
   end
 
+  # A worker that reports a result would die of it, and the run would wait for the others for ever
+  test "a folder that cannot be written to does not stop the tests" do
+    FileUtils.mkdir_p(@folder)
+    file = ProgressFile.new(File.join(FileUtils.touch(File.join(@folder, "a file")).first, "below"), total: 1)
+    assert_nothing_raised { [ file.start, file.record(:any) ] }
+    assert_equal "1 1", file.line
+  end
+
   test "each process has a file of its own, and the sum over them is the run" do
     [ [ 4, 10 ], [ 5, 2 ] ].each { |process, total| ProgressFile.new(@folder, total:, process:).tap(&:start).record(:any) }
 

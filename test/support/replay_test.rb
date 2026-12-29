@@ -47,6 +47,31 @@ class ReplayTest < ActiveSupport::TestCase
     assert_equal %w[LeafTest#test_b SeedTest#test_f], ran
   end
 
+  # A file that somebody's shell still names makes a smaller run, which is green
+  test "a run that is an order run again says so, with how many tests and from where" do
+    run_in(%w[LeafTest#test_b GoneTest#test_x SeedTest#test_f]) do |replay, all|
+      assert_equal "Replay: only 2 tests, from old/order.txt (#{Replay::SETTING}).", replay.said(all, "old/order.txt")
+      assert_equal 2, replay.count(all)
+    end
+  end
+
+  test "an order of which no test is left ends the run before it begins" do
+    run_in(%w[GoneTest#test_x]) do |replay, all|
+      assert_equal 0, replay.count(all)
+      _, said = capture_io { assert_raises(SystemExit) { Replay.announce(replay, all, "old/order.txt") } }
+      assert_match(/Replay: only 0 tests, from old\/order.txt.*No test was run/m, said)
+    end
+  end
+
+  # Replay takes Minitest's way through the classes by its name. Without it the order would be the seed's, and nothing would say so
+  test "Minitest still goes through the classes where the order is put, and a Minitest that does not is refused" do
+    assert_includes Minitest.singleton_class.instance_methods(false), :run_all_suites
+    assert_match(/^\s+run_all_suites reporter, options$/, File.read(Minitest.method(:seed).source_location.first))
+    other = Module.new
+    error = assert_raises(Replay::Unknown) { Replay.put_in(other.singleton_class) }
+    assert_match(/run_all_suites/, error.message)
+  end
+
   test "without a file the tests are Minitest's, in its order" do
     assert_nil Replay.begin!({}, root: Rails.root)
     assert_nil Replay.now unless Replay.asked?

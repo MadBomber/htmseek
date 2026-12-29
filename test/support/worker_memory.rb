@@ -1,4 +1,5 @@
 require "pg"
+require_relative "one_run"
 
 # The memory of one worker of a parallel run: a PostgreSQL database of its own beside that of the
 # service name, <service>_w<number>_<environment>, such as htmseek_w2_test. It is made when it is
@@ -10,6 +11,14 @@ require "pg"
 class WorkerMemory
   # A service name that is a worker's
   WORKER = /_w\d+\z/
+
+  # What Rails makes of the SQLite files of the test environment for a worker, and what SQLite keeps beside
+  # them: storage/test.sqlite3_3, storage/test_queue.sqlite3_3-wal. No other environment's, and no number
+  # that a worker cannot have, such as a date that somebody put behind a copy.
+  FILE = /\Atest(_[a-z]+)?\.sqlite3_\d{1,3}(-shm|-wal|-journal)?\z/
+
+  # The database at hand is not the worker's
+  class Elsewhere < StandardError; end
 
   # @param env [Hash{String => String}]
   # @return [String, nil] why no run may have this service name
@@ -33,7 +42,24 @@ class WorkerMemory
   end
 
   # @return [Array<String>] the SQLite files that Rails made for the workers, with what SQLite keeps beside them
-  def self.files(root = Rails.root) = Dir.glob("storage/*.sqlite3_[0-9]*", base: root.to_s).sort
+  def self.files(root = Rails.root)
+    Dir.children(File.join(root, "storage")).grep(FILE).sort.map { "storage/#{it}" }
+  rescue Errno::ENOENT
+    []
+  end
+
+  # Holds both locks of a test run (OneRun) for as long as the block takes, and lets go of them
+  #
+  # @param url [String] of the database of the service name
+  # @param root [Pathname] the checkout
+  # @raise [OneRun::Taken] when a test run is under way there
+  def self.alone(url, root)
+    held = []
+    [ OneRun::Checkout.new(Pathname(root).join("tmp/test_run.lock").to_s), OneRun::Database.new(url) ].each { held << it.tap(&:claim!) }
+    yield
+  ensure
+    held.each(&:release)
+  end
 
   # Drops the workers' databases. One that is in use stays, and PostgreSQL says so.
   #
@@ -47,18 +73,21 @@ class WorkerMemory
     end
   end
 
-  # For the rake task: what is there, and what became of it
+  # For the rake task: what is there, and what became of it. Nothing is taken away beside a test run of
+  # the service name or of the checkout: it is asked for the run's locks first, and has them meanwhile.
   #
   # @param drop [Boolean] takes them away
   # @return [String] what to tell
   def self.task(drop: false, env: ENV, root: Rails.root)
-    service = env.fetch("HTM_SERVICE__NAME")
-    server  = PG.connect(env.fetch("HTM_DATABASE__URL"))
-    names, files = left(server, service, env.fetch("HTM_ENV")), files(root)
+    service, url = env.fetch("HTM_SERVICE__NAME"), env.fetch("HTM_DATABASE__URL")
+    server = PG.connect(url)
+    names, files = left(server, service), files(root)
     return "No worker of #{service} has left a database or a file." if names.empty? && files.empty?
     return [ *names, *files, "DROP=1 removes them. They are kept for the next parallel run otherwise." ].join("\n") unless drop
 
-    [ *drop(server, names), *files.each { File.delete(File.join(root, it)) }.map { "deleted #{it}" } ].join("\n")
+    alone(url, root) { [ *drop(server, names), *files.each { File.delete(File.join(root, it)) }.map { "deleted #{it}" } ].join("\n") }
+  rescue OneRun::Taken => e
+    "#{e.message}\nNothing was removed."
   ensure
     server&.close
   end
@@ -87,8 +116,8 @@ class WorkerMemory
   # @return [String] such as "htmseek_w2"
   def service = "#{@env.fetch("HTM_SERVICE__NAME").sub(WORKER, "")}_w#{@number}"
 
-  # @return [String] of the database
-  def name = "#{service}_#{@env.fetch("HTM_ENV")}"
+  # @return [String] of the database. Only test runs have workers, whatever the environment at hand is
+  def name = "#{service}_test"
 
   # @return [String] the run's, with this database in its place
   def url = @env.fetch("HTM_DATABASE__URL").sub(%r{/[^/?]+(?=\?|\z)}, "/#{name}")
@@ -109,6 +138,22 @@ class WorkerMemory
     config.service.name = service
     config.database.url = url
     db.opts.update(database: name, uri: url)
+    self
+  end
+
+  # Puts the fixture into the worker's memory, whatever is in it: a run that was killed in a test that
+  # keeps what it writes leaves rows that are not the fixture's, and nobody else has this database.
+  # Any other database is left alone.
+  #
+  # @param fixture [MemoryFixture]
+  # @param db [Sequel::Database] HTM's, turned to this memory before
+  # @return [self]
+  # @raise [Elsewhere]
+  def fill!(fixture: MemoryFixture.new, db: HTM.db)
+    at = db.get(Sequel.function(:current_database))
+    raise Elsewhere, "The database at hand, #{at}, is not #{name}, the memory of worker #{@number}: it was not filled." unless at == name
+
+    fixture.load!(replace: true)
     self
   end
 end
