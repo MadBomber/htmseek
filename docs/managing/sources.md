@@ -18,7 +18,7 @@ A source is a place that HTMseek reads on a schedule, such as a PubMed search. W
 
 ### Which limit?
 
-An article takes the models about a minute. With 50 new articles, your computer works for close to an hour. What is above the limit isn't lost: it comes with the next reading, as long as the feed still lists it. Start with a low number to see whether the search finds what you want.
+How long the models need depends on your computer and on the length of the texts: a long one is cut into pieces, and each piece is read by itself. The box on the right says how long what waits will take, once 20 pieces of the collection are finished; until then it says that this is not known yet. What is above the limit isn't lost: it comes with the next reading, as long as the feed still lists it. Start with a low number to see whether the search finds what you want.
 
 ### Websites
 
@@ -66,7 +66,7 @@ The panel shows what plugins add to documents that are in the memory, such as Me
 
 ## Following along
 
-The box on the right shows what is happening now: how many articles wait, and about how long they will take. The page refreshes by itself. **See the jobs** under it leads to what is done in the background.
+The box on the right shows what is happening now: how many articles wait, and about how long they will take: the pieces that wait, times what a piece took lately in this collection. The page refreshes by itself. **See the jobs** under it leads to what is done in the background.
 
 Below that, **Forgotten** says how many documents were taken out of the memory, and names the last three with who forgot them: a person, or a source that had them no more. **See and restore them** leads to all of them.
 

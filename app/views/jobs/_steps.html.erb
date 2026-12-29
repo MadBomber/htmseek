@@ -9,6 +9,7 @@
       <span class="num quiet" aria-hidden="true"><%= number_with_delimiter(step.done) %> · <%= number_with_delimiter(step.waiting) %> · <span class="<%= "bad" if step.failed.positive? %>"><%= number_with_delimiter(step.failed) %></span></span>
     <% end %>
   <% end %>
+  <% if board.report&.pieces_left&.positive? %><p class="quiet"><%= pluralize(number_with_delimiter(board.report.pieces_left), "piece") %> wait for the models. <%= time_left(board.report) %></p><% end %>
   <% if board.answers.values.sum.positive? %>
     <div class="kept"><span>Kept answers: <%= board.answers[:waiting] %> wait, <%= board.answers[:failed] %> failed.</span>
       <% if board.answers[:failed].positive? %><%= button_to "Run again", jobs_retries_path, params: { collection: board.collection.slug, answers: 1 }, class: "btn" %><% end %></div>
