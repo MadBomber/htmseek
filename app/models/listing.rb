@@ -20,10 +20,12 @@ class Listing < HtmseekRecord
   # Writes down what one document has there now, when it was asked for
   #
   # @param stamp [String, nil]
-  # @param note [Object, nil] nil: the one before stays
+  # @param note [Object, nil]
+  # @param fetched [Boolean] whether the document itself came: then its note is as given, also none, or an
+  #   ETag of the text before would stay beside the new stamp. Else no note leaves the one before
   # @return [void]
-  def self.stamp(source_id, document_id, stamp, note = nil)
-    where(source_id:, document_id:).update(stamp:, **(note.nil? ? {} : { note: json(note) }))
+  def self.stamp(source_id, document_id, stamp, note = nil, fetched: false)
+    where(source_id:, document_id:).update(stamp:, **(note.nil? && !fetched ? {} : { note: json(note) }))
   end
 
   # @param note [Object, nil] a plain JSON value, see Htmseek::Note

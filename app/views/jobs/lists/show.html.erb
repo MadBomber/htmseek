@@ -15,7 +15,7 @@
       <div class="wide"><table class="data"><thead><tr><th>Job</th><th>Document or source</th><th>Queue</th><th><%= { "later" => "Is done", "running" => "Began" }.fetch(@list.state, "Since") %></th><% if @list.state == "failed" %><th>What went wrong</th><th><span class="sr">Do</span></th><% end %></tr></thead><tbody>
         <% rows.each do |row| %>
           <tr><td><%= row.what %></td><td><%= about_job(row.about) %></td><td><%= link_to row.queue, jobs_list_path(state: @list.state, queue: row.queue) %></td><td class="quiet"><%= ago(row.at) %></td>
-            <% if row.failure %><td class="bad"><%= row.message %></td>
+            <% if row.failure %><td class="bad"><%= job_message(row.message) %></td>
               <td><div class="row"><%= button_to "Run again", jobs_leftover_path(row.failure), method: :patch, class: "btn" %>
                 <% if Current.user.admin? %><%= button_to "Discard", jobs_leftover_path(row.failure), method: :delete, class: "btn", data: { turbo_confirm: "Discard this job? It is not run again." } %><% end %></div></td><% end %></tr>
         <% end %>

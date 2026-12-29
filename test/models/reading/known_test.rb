@@ -61,6 +61,14 @@ class ReadingKnownTest < ActiveSupport::TestCase
     assert_equal [ 1, 0, 1, "1" ], [ reading.failed, reading.changed, versions, known["page"].stamp ]
   end
 
+  test "a document that is fetched anew without a note loses the one it had, and one that is unchanged keeps it" do
+    read([ entry("page", stamp: "1") ]) { text("A text.", note: "etag-1") }
+    read([ entry("page", stamp: "2") ]) { Htmseek::UNCHANGED }
+    assert_equal [ "2", "etag-1" ], known["page"].then { [ it.stamp, it.note ] }
+    read([ entry("page", stamp: "3") ]) { text("Another text.") }
+    assert_equal [ "3", nil ], known["page"].then { [ it.stamp, it.note ] }
+  end
+
   test "what is gone is still known, and what only another source lists is not" do
     read([ entry("page", stamp: "1"), entry("other", stamp: "1") ]) { text("A text.", note: "n") }
     read([ entry("other", stamp: "1") ]) { flunk }

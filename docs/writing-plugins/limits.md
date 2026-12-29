@@ -33,7 +33,7 @@ These work:
 |---|---|
 | `raise Htmseek::Skip, "no text in it"` | from `fetch`: there is nothing to keep. The document does not count as failed, the reason is kept with it, and it is not asked for again until its stamp differs. A document that was read before keeps its text. With `keep: false` (`raise Htmseek::Skip.new("it is empty now", keep: false)`) it counts as deleted there |
 | `attached.known` | a Hash of what the source has listed before: key => `Htmseek::KnownEntry` with `stamp`, `note`, `asked_at` and `gone`. It is empty at the first reading, and nobody can change it |
-| `Entry#note`, `Document#note` | a plain JSON value of at most 2048 bytes, such as an ETag, that you get back in `attached.known` at the next reading. The note of the document comes before that of its entry, and no note leaves the one before |
+| `Entry#note`, `Document#note` | a plain JSON value of at most 2048 bytes, such as an ETag, that you get back in `attached.known` at the next reading. The note of the document comes before that of its entry. A document that you return from `fetch` has the note you give then, also none; for `UNCHANGED`, and for an entry that is not fetched, no note leaves the one before |
 | `Htmseek::UNCHANGED` | what `fetch` returns for a document that is as it was: its stamp and the note of its entry are stored, and its text is not compared. For a document that is not known it fails that one |
 | `Entry#doubt` | why you cannot say now whether it is there, in words. It is then neither fetched nor lost. Not together with `gone: true` |
 | `SourceInfo#shortest` | the fewest hours between two readings that can be chosen, 6 unless you say otherwise, and never less than 5 minutes. `1/12r` is 5 minutes |

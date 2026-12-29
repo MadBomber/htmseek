@@ -26,7 +26,7 @@ module Source::Failing
   # @return [void]
   def try_early(now = Time.current)
     wait  = EARLY[failures - 1] or return
-    early = now + wait.minutes
+    early = now + [ wait, intervals.least ].max.minutes # never sooner than its plugin lets it be read
     this.where(Sequel[{ next_read_at: nil }] | (Sequel[:next_read_at] > early)).update(next_read_at: early)
     refresh
   end

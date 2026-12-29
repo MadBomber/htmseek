@@ -45,7 +45,17 @@ module Htmseek
       # @return [Array(Array<Entry>, Array<Entry>)] those to fetch, and those that wait for another reading
       def within(entries, limit)
         blank = 0
-        entries.partition { limit.nil? || it.stamp || it.document || (blank += 1) <= limit }
+        entries.partition { limit.nil? || it.stamp || it.document || unsettled?(it) || (blank += 1) <= limit }
+      end
+
+      # What was gone, forgotten for it, or answered last that it is gone, is only there again when it was
+      # asked for: to let it wait would be to take it for there unasked
+      #
+      # @param entry [Entry] of a known document
+      # @return [Boolean]
+      def unsettled?(entry)
+        before = before(entry)
+        !before.expected? || before.dropped? || !!refusal(entry)&.lost?
       end
 
       # @param entries [Array<Entry>] that were refused

@@ -79,8 +79,22 @@ class SourcesWordsTest < ActionDispatch::IntegrationTest
 
     assert_not response.body.include?(PATH), "the path is on the page"
     assert_select "#refused td", "scan1.pdf"
-    assert_select "#refused td", "In doubt: notes/old/ may not be read"
+    assert_select "#refused td", "In doubt: old may not be read"
     assert_select "header p", /Name of the shelf: notes/
+  end
+
+  test "a document that failed is named to others by its own name, in a reading that is old too, and on the Jobs page" do
+    page = "https://me:secret@site.example/list?page=2&sid=abc"
+    @source.add_reading({}).tap(&:start).send(:finish, found: 1, failed: 1, error: "#{page}: It answered 500")
+    [ collection_sources_path(@collection), collection_source_path(@collection, @source) ].each { |path| get(path) and assert(response.body.include?("sid=abc"), path) }
+
+    sign_in_as_somebody
+    [ collection_sources_path(@collection), collection_source_path(@collection, @source) ].each do |path|
+      get path
+      assert_not response.body.match?(/sid=abc|secret/), path
+      assert_select "td", /1 could not be read \(site\.example\/list: It answered 500\)/
+    end
+    assert_equal "Errno::EACCES: Permission denied @ rb_sysopen - a.md", JobsController.helpers.job_message("Errno::EACCES: Permission denied @ rb_sysopen - /srv/private/a.md")
   end
 
   test "only an administrator sees the full place, on every page and in what went wrong" do

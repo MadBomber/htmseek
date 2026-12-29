@@ -62,7 +62,7 @@ class Reading::Found
 
   # @return [Reading::Refusals::Keeps]
   def keeps
-    Reading::Refusals::Keeps.new(listed: keys(@odd.listing.entries), waiting: keys(@plan.refused, @plan.absent, @arrivals.unasked), all_there: complete && !@plan.held)
+    Reading::Refusals::Keeps.new(listed: keys(@odd.listing.entries), waiting: keys(@plan.refused, @plan.absent, @plan.later, @arrivals.unasked), all_there: complete && !@plan.held)
   end
 
   # @return [Hash] numbers, as the columns of the reading's row
@@ -75,7 +75,7 @@ class Reading::Found
     def keys(*lists) = lists.flatten.map(&:key)
 
     # @return [Array<String>] keys of all that the source lists as there
-    def all = keys(@plan.to_fetch, @plan.seen, @plan.refused, @plan.doubtful)
+    def all = keys(@plan.to_fetch, @plan.seen, @plan.later, @plan.refused, @plan.doubtful)
 
     # @return [Integer] those that are there, and of which nothing was taken
     def skipped

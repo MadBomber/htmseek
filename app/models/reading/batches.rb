@@ -67,7 +67,7 @@ class Reading::Batches
       arrivals.store(entries) do |entry, given|
         id = numbers[entry.key] or next # removed meanwhile
         another = given != Htmseek::UNCHANGED && @store.revise(Document[id], given, replaces:)
-        Listing.stamp(@source.id, id, entry.stamp, note_of(entry, given))
+        Listing.stamp(@source.id, id, entry.stamp, note_of(entry, given), fetched: given != Htmseek::UNCHANGED)
         another
       end
     end

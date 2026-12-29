@@ -3,7 +3,7 @@
   <% if board.errors.empty? %><p class="quiet">Nothing failed.</p><% end %>
   <% board.errors.each do |kind| %>
     <%= tag.a(**mark_link(board, "error", kind.error), class: "stackrow error") do %>
-      <span><code><%= kind.error %></code><small><%= kind.message.truncate(160) %> · <%= kind.steps.to_sentence %></small></span><b class="num bad"><%= number_with_delimiter(kind.count) %></b>
+      <span><code><%= kind.error %></code><small><%= job_message(kind.message).truncate(160) %> · <%= kind.steps.to_sentence %></small></span><b class="num bad"><%= number_with_delimiter(kind.count) %></b>
     <% end %>
   <% end %>
   <%= render "below", board:, kind: "error", hint: "Click an error to list what failed with it." if board.errors.any? || board.mark&.kind == "error" %>

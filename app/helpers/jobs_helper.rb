@@ -54,9 +54,16 @@ module JobsHelper
     place ? graph_path_of(place, collection) : subject.document.web_address
   end
 
+  # What went wrong with a job may name a path of the server, as an error of the system does
+  #
+  # @param message [String, nil]
+  # @return [String] as it is for an administrator, else without paths and queries, see Source::Place
+  def job_message(message) = Current.user&.admin? ? message.to_s : Source::Place.new(nil).hide_in(message)
+
   # @param row [JobBoard::Behind::Row]
   def job_state(row)
-    state, seconds, message = row.to_h.values_at(:state, :seconds, :message)
+    state, seconds = row.to_h.values_at(:state, :seconds)
+    message = job_message(row.message)
     case state
     when "waiting" then "Waiting"
     when "done"    then "Finished in #{seconds_in_words(seconds)}"

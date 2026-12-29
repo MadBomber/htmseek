@@ -4,6 +4,9 @@ require "uri"
 # calls it and by the own name of the file or page. Never a path of the server's file
 # system, and nothing of the query or the userinfo of an address.
 class Source::Place
+  PATHS  = %r{[^\s"'<>()]*[/\\][^\s"'<>()]*} # a word with a folder in it: an address, a path, a key below a folder
+  ENDING = /[.,;:!?]+\z/                       # of the sentence, not of the path
+
   # @param text [String] a place, or the key of a document
   # @return [String] an address as its host and path, a path as its last part, anything else as it is
   def self.name_of(text)
@@ -31,7 +34,15 @@ class Source::Place
   # @return [String] such as "Folder: notes"
   def short = "#{@label}: #{self.class.name_of(@where)}"
 
+  # What went wrong may name the place, the key of a document with its folders or its query, or any path
+  # of the server, as an error of the system does. So beside the place itself, every address and every
+  # word with a folder in it is told by its own name. That costs a word such as "and/or" its first half.
+  #
   # @param text [String, nil] such as what went wrong with a reading
-  # @return [String] the same without the place
-  def hide_in(text) = @where.empty? ? text.to_s : text.to_s.gsub(@where, self.class.name_of(@where))
+  # @return [String] the same without the place, and without any path or query
+  def hide_in(text)
+    text = text.to_s
+    text = text.gsub(@where, self.class.name_of(@where)) unless @where.empty?
+    text.gsub(PATHS) { self.class.name_of(it.sub(ENDING, "")) + it[ENDING].to_s }
+  end
 end
