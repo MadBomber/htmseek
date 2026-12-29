@@ -9,6 +9,9 @@ class OneRunTest < ActiveSupport::TestCase
 
   def checkout = OneRun::Checkout.new(@folder.join("test_run.lock"))
 
+  # The process that began the run: this one, or the one that this worker is a copy of
+  def run_process = ActiveSupport::TestCase.parallel_worker_id ? Process.ppid : Process.pid
+
   # Another process that has a lock, and is killed
   #
   # @param claim [String] Ruby that takes it
@@ -27,10 +30,28 @@ class OneRunTest < ActiveSupport::TestCase
     assert_nothing_raised { checkout.tap(&:claim!).release }
   end
 
+  # The database of the service name, whichever worker asks: its own is another one, and is the run's with it
   test "this run has the database, also after a while" do
     GC.start
     error = assert_raises(OneRun::Taken) { OneRun::Database.new(URL).claim! }
-    assert_match(/process #{Process.pid}\) uses the database #{HTM.config.actual_database_name}\./, error.message)
+    assert_match(/process #{run_process}\) uses the database #{URL[%r{[^/]+\z}]}\./, error.message)
+  end
+
+  test "a worker that ends does not take the database from the run, and has it while it lives" do
+    stub_const(OneRun::Database, :KEY, OneRun::Database::KEY + 2) do
+      run = OneRun::Database.new(URL).tap(&:claim!)
+      Process.wait(fork { run.shared! && run.release || exit! }) # what a process does as it ends, and nothing else of this one
+      assert_not free?, "the worker's end let go of the run's lock"
+
+      IO.popen("-") do |worker| # a copy of this process, as a worker is
+        worker || (run.shared! && $stdout.puts(:has).nil? && $stdout.flush && sleep)
+        assert_equal "has\n", worker.gets
+        run.shared!.close # the run is gone without a word, as when it is killed
+        assert_not free?, "the worker lives, and the lock was let go"
+        Process.kill(:KILL, worker.pid)
+      end
+      assert_nothing_raised { Timeout.timeout(10) { Thread.pass until free? } }
+    end
   end
 
   test "and the checkout" do
