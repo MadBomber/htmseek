@@ -158,9 +158,9 @@ minitest-changed run                        # runs them
 - A file that neither the map nor `.minitest-changed.yml` knows: a new file, or one that is not Ruby and has no rule.
 - No map, or more than 200 changed files.
 
-**What the map cannot see** is said in `.minitest-changed.yml`, with the reason for each entry. A template or a route selects the tests that render pages or ask the routes; a script or a style sheet selects the browser tests and the Ruby tests that run the JavaScript tests; a recording selects the recorded tests. Six tests that read the application's files as text run with every selection. Documentation and the gates' own settings select nothing but those six. When you add a test that reads a file of the application, or renders a page from a folder that the rules do not name, add it there.
+**What the map cannot see** is said in `.minitest-changed.yml`, with the reason for each entry. A template or a route selects the tests that render pages or ask the routes; a script or a style sheet selects the browser tests and the Ruby tests that run the JavaScript tests; a recording selects the recorded tests. Six test files that read the application's files as text run with every selection. Documentation and the gates' own settings select nothing but those six. When you add a test that reads a file of the application, or renders a page from a folder that the rules do not name, add it there.
 
-**Where the selection is not to be trusted yet.** Three things were found when this was set up, and are reported to the gem; until they are mended, a change of the kinds below can select too little, and the whole suite is the check for it (`bundle exec minitest`):
+**Where the selection is not to be trusted yet.** Three things were found when this was set up (minitest-changed 0.0.3). Until the gem mends them, a change of the kinds below can select too little, and the whole suite is the check for it (`bundle exec minitest`):
 
 - A map that the several processes recorded does not know which lines ran before the first test, because Ruby empties the counts of a process that is copied. A changed constant then selects the tests that ran a method of its file, not everything.
 - The classes in `app/` are loaded when a test first names them, so their constants and class bodies count for that one test, and two recordings of one commit differ.
