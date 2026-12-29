@@ -672,5 +672,5 @@ A way to say "tags below this prefix are not the models'": then the six modules 
 - **What it does not know stays as written**: tables, footnotes, setext headings, nested lists, links to anything but the web.
 - **Every piece says where it stood in the text**, so the names that the server found are underlined where they were, also across a sign. Inside a link or code a name is not a button.
 - **A passage loses its signs on the server** (`Htmseek::Markdown.plain`), with the marks of what was found kept in place. List signs stay: they read well.
-- **The format is of the kind of source.** The files plugin says `:markdown` for all its files; the web plugin does not say it yet, as its files were another builder's at the time.
+- **The format is of the kind of source.** The files plugin says `:markdown` for all its files, and the web plugin for its pages.
 - **Not done:** old versions in the drawer, sentences, and the text in the exported page are shown as written.
