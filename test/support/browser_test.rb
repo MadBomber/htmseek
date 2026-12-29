@@ -66,7 +66,21 @@ class BrowserTest < ActionDispatch::SystemTestCase
   end
   driven_by :rack_test unless found # Rails looks for Chrome again otherwise, and nothing is there to say it in our words
 
+  # The browsers that this process started
+  STARTED = []
+
   class << self
+    # Closes the browsers of this process, for one that ends without the usual end. None is waited for long
+    #
+    # @return [nil]
+    def quit
+      WebMock.disable_net_connect!(allow: REACHED)
+      STARTED.each { |browser| Timeout.timeout(5) { browser.quit } }
+      nil
+    rescue StandardError
+      nil
+    end
+
     # One test for each theme that is there
     #
     # @param name [String]
@@ -118,7 +132,7 @@ class BrowserTest < ActionDispatch::SystemTestCase
     def ready(size)
       CHROME.start { page.driver.browser }
       unless page.driver.is_a?(CleanStart) # each class of tests has a driver of its own
-        page.driver.extend(CleanStart).browser
+        STARTED << page.driver.extend(CleanStart).browser
         at_exit { WebMock.disable_net_connect!(allow: REACHED) } # runs before that of the browser, which tells it to end
       end
       resize(size)

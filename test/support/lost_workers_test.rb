@@ -74,12 +74,14 @@ class LostWorkersTest < ActiveSupport::TestCase
     server, heard = Server.new, Heard.new
     server << [ SomeTest, "test_one", heard ]
     gone, there = worker(server, "a") { nil }, worker(server, "b") { sleep }
-    LostWorkers.watch([ gone, there ], server).first.join
+    watching = LostWorkers.watch([ gone, there ], server)
+    watching.first.join
 
     assert_equal 1, server.instance_variable_get(:@queue).size
     assert_empty heard.results
   ensure
     Process.kill(:KILL, there)
+    watching.each(&:join) # before the queue's service is gone
   end
 
   test "workers that have not begun yet are waited for, as Rails does" do

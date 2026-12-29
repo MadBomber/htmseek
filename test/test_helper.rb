@@ -18,8 +18,10 @@ require_relative "support/collections"
 require_relative "support/workers"
 require_relative "support/worker_memory"
 require_relative "support/lost_workers"
+require_relative "support/orphaned"
 
 WebMock.disable_net_connect! # no test asks PubMed or a model
+RUN = Orphaned.new
 Minitest.register_plugin(FailureLog)
 Minitest.register_plugin(Replay)
 Minitest.register_plugin(ProgressFile)
@@ -56,6 +58,7 @@ module ActiveSupport
     end
 
     parallelize_setup do |worker|
+      RUN.watch { BrowserTest.quit if defined?(BrowserTest) }
       OneRun.shared!
       WorkerMemory.new(worker).use!
       MemoryFixture.new.load!
