@@ -2,6 +2,7 @@
 
 require_relative "plugin_helper"
 require "sequel"
+require "fileutils"
 
 # That a contract finds what is wrong: each is tried on something broken
 module BrokenThings
@@ -65,20 +66,103 @@ class RefusingTest < Minitest::Test
     thread.join
   end
 
+  # A folder and a link to it, whatever the temp folder of the machine is
+  #
+  # @yieldparam real [String] where it is, behind no link
+  # @yieldparam link [String]
+  def linked
+    Dir.mktmpdir do |base|
+      real = File.join(File.realpath(base), "real").tap { Dir.mkdir(it) }
+      yield real, File.join(base, "link").tap { File.symlink(real, it) }
+    end
+  end
+
   # A plugin's worker that waits for work, and is only told what to do
-  def test_a_thread_of_a_plugin_that_was_there_before_is_refused
-    file_with(<<~WORKER, name: "worker.rb") do |file|
-      module PluginWorker
+  #
+  # @param file [String] where its code is written, and loaded from
+  # @param name [String] of its module
+  # @return [Module]
+  def worker(file, name = "PluginWorker")
+    File.write(file, <<~WORKER)
+      module #{name}
         def self.start(asked, way) = Thread.new { asked.pop && way.open("a") }.tap { it.report_on_exception = false }
       end
     WORKER
-      load file
-      asked  = Queue.new
-      worker = PluginWorker.start(asked, Way)
+    load file
+    Object.const_get(name)
+  end
 
-      assert_raises(Contracts::Forbidden) do
-        Contracts.refusing([ [ Way, :open ] ], "the way", code: [ File.dirname(file) ]) { (asked << true) && worker.join }
+  # @param plugin [Module] see #worker; its thread is there before the block
+  # @param code [Array<String>] the plugin folders
+  def assert_worker_refused(plugin, code:)
+    asked  = Queue.new
+    thread = plugin.start(asked, Way)
+
+    assert_raises(Contracts::Forbidden) do
+      Contracts.refusing([ [ Way, :open ] ], "the way", code:) { (asked << true) && thread.join }
+    end
+  end
+
+  def test_a_thread_of_a_plugin_that_was_there_before_is_refused
+    file_with("", name: "worker.rb") { |file| assert_worker_refused(worker(file), code: [ File.dirname(file) ]) }
+  end
+
+  def test_it_is_refused_when_its_folder_is_a_link_and_named_by_the_link
+    linked { |_real, link| assert_worker_refused(worker(File.join(link, "worker.rb"), "LinkedWorker"), code: [ link ]) }
+  end
+
+  def test_it_is_refused_when_the_folder_is_named_by_a_link_and_the_code_was_loaded_from_where_it_is
+    linked { |real, link| assert_worker_refused(worker(File.join(real, "worker.rb"), "RealWorker"), code: [ link ]) }
+  end
+
+  def test_it_is_refused_when_the_code_was_loaded_through_a_link_and_the_folder_is_named_by_where_it_is
+    linked { |real, link| assert_worker_refused(worker(File.join(link, "worker.rb"), "ThroughLinkWorker"), code: [ real ]) }
+  end
+
+  def test_a_folder_that_is_not_there_or_a_link_to_nowhere_refuses_nobody_else
+    linked do |_real, link|
+      dangling = File.join(File.dirname(link), "dangling").tap { File.symlink("/nowhere/at/all", it) }
+      asked    = Queue.new
+      told     = Queue.new
+      thread   = Thread.new { told << Way.open(asked.pop) }
+
+      assert_equal "a", Contracts.refusing([ [ Way, :open ] ], "the way", code: [ "/nowhere/plugins", dangling ]) { (asked << "a") && told.pop }
+      thread.join
+    end
+  end
+
+  def test_the_folders_are_resolved_when_the_others_are_noted_not_at_every_question
+    linked do |real, link|
+      others = Contracts::Others.new(threads: [], code: [ link, Pathname(link), "/nowhere/plugins" ])
+
+      assert_equal [ "#{real}/", "/nowhere/plugins/" ], others.code
+    end
+  end
+
+  # Ruby alone names a file by where it is, with bootsnap by how it was loaded: both are a plugin's
+  def test_a_file_is_a_plugins_by_whatever_links_it_and_the_folder_are_named
+    linked do |real, link|
+      files = [ real, link ].map { File.join(it, "lib/worker.rb") }.each { FileUtils.mkdir_p(File.dirname(it)) && File.write(it, "") }
+
+      [ real, link ].each do |folder|
+        others = Contracts::Others.new(threads: [], code: [ folder ])
+
+        assert_equal [ true, true, false, false, false ], [ *files, "#{real}.rb", __FILE__, nil ].map { others.ours?(it) }
       end
+    end
+  end
+
+  def test_a_file_is_resolved_once_for_a_block
+    linked do |_real, link|
+      others  = Contracts::Others.new(threads: [], code: [ link ])
+      file    = File.join(link, "worker.rb").tap { File.write(it, "") }
+      asked   = []
+      resolve = Htmseek::Plugins.method(:real)
+
+      Htmseek::Plugins.stub(:real, ->(path) { asked.push(path) && resolve.call(path) }) { 3.times { others.ours?(file) } }
+
+      assert_equal [ file ], asked
+      assert_equal({ file => true }, others.known)
     end
   end
 

@@ -28,13 +28,21 @@ module Htmseek
     # The threads that were there before a block. What they do is no matter of the
     # block, so they get what they ask for, unless it is a plugin's code that asks:
     # a plugin may have a worker that it only tells what to do.
-    Others = Data.define(:threads, :code) do
+    #
+    # A folder may be named through a link, and so may a file: Ruby alone names the
+    # file of running code by where it really is, with bootsnap it is named as it
+    # was loaded. So both are resolved before they are compared: code, the folders
+    # of the plugins, once for a block, and a file when it is first met; known
+    # keeps what was found, as #go_on? is asked at every use of what is refused.
+    Others = Data.define(:threads, :code, :known) do
+      def initialize(threads:, code:, known: {}) = super(threads:, code: code.map { "#{Plugins.real(it)}/" }.uniq, known:)
+
       # @return [Boolean] whether the current thread is one of them
-      def go_on? = threads.include?(Thread.current) && (code.empty? || caller_locations.none? { ours?(it) })
+      def go_on? = threads.include?(Thread.current) && (code.empty? || caller_locations.none? { ours?(it.absolute_path) })
 
-      private
-
-      def ours?(place) = place.absolute_path.to_s.start_with?(*code.map { "#{it}/" })
+      # @param file [String, nil] of a place in the code; nil for code that is of no file
+      # @return [Boolean] whether it is in a folder of the plugins, by whatever links either is named
+      def ours?(file) = known.fetch(file) { known[file] = !file.nil? && Plugins.real(file).to_s.start_with?(*code) }
     end
 
     module_function
@@ -43,8 +51,8 @@ module Htmseek
     # @raise [Forbidden] when one is made
     def without_network(&) = refusing([ [ TCPSocket, :open ], [ TCPSocket, :new ], [ Socket, :tcp ] ], "the network", &)
 
-    # @param code [Array<String, Pathname>] folders of the plugins. A thread of theirs is refused the memory
-    #   also when it was there before.
+    # @param code [Array<String, Pathname>] folders of the plugins, also when named through a link. A thread
+    #   of theirs is refused the memory also when it was there before.
     # @yield with every database out of reach, HTM's and the application's, also through the models. The
     #   settings are still there to read: those of the files and the environment.
     # @raise [Forbidden] when one is asked for
@@ -97,7 +105,7 @@ module Htmseek
     # @raise [Forbidden] when one was called, also when the block hid it or made another error of it
     def refusing(ways, what, code: [], &block)
       tried   = []
-      others  = Others.new(Thread.list - [ Thread.current ], code.map(&:to_s))
+      others  = Others.new(Thread.list - [ Thread.current ], code)
       guarded = ways.reduce(block) do |inner, (object, name)|
         proc { object.stub(name, refusal(object.method(name), others) { tried.push("it used #{what}").last }, &inner) }
       end
