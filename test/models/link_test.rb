@@ -167,8 +167,9 @@ class LinkTest < ActiveSupport::TestCase
     Document.where(id: book("ferns").id).update(details: Sequel.pg_jsonb({ "links" => own }))
     Document.where(id: book("roses").id).update(details: Sequel.pg_jsonb({ "links" => "none" }))
     Link.dataset.delete
-    CreateHtmseekLinks.new(HTM.db).fill(1)
+    filled = statements_of { CreateHtmseekLinks.new(HTM.db).fill(1) }.grep(/INSERT INTO htmseek_links/).size
     assert_equal [ [ "roses", "link" ], [ "mosses", nil ], [ "roses", "k" * 50 ] ], Link.order(:id).select_map(%i[to_key kind])
+    assert_equal Document.count, filled, "a statement for each part of the documents, however far apart their numbers are"
 
     before = Link.order(:id).select_map(:id)
     Link.note(book("ferns"))
@@ -185,7 +186,8 @@ class LinkTest < ActiveSupport::TestCase
     assert_equal 100_000, Link.count
 
     one = book("many-4321")
-    queries = { links_to: nil, linked_from: nil }.to_h { |way, _| [ way, statements_of { assert_equal 20, one.public_send(way).size } ] }
+    # The first to ask for links in a process also asks what the table is made of, which is no statement of these
+    queries = { links_to: nil, linked_from: nil }.to_h { |way, _| [ way, statements_of { assert_equal 20, one.public_send(way).size }.grep(/htmseek_links/) ] }
     queries.each do |way, asked|
       assert_equal 1, asked.size, way
       plan = HTM.db.fetch("EXPLAIN #{asked.first[/SELECT.*/m]}").map { it[:"QUERY PLAN"] }.join("\n")

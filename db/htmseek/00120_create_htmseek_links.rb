@@ -16,19 +16,25 @@ class CreateHtmseekLinks < HTM::Migration
     fill
   end
 
-  # A part of the documents with each statement, as none may take longer than HTM's limit for one
+  # A part of the documents with each statement, as none may take longer than HTM's limit for one. The parts are
+  # of the documents that are there: their numbers may be millions apart.
   def fill(size = 5_000)
-    documents = db[:htmseek_documents]
-    first, last = documents.min(:id), documents.max(:id)
-    first&.step(last, size) { |from| db[FILL, from, from + size].insert }
+    after = 0
+    while (upto = last_of(after, size))
+      db[FILL, after, upto].insert
+      after = upto
+    end
   end
+
+  # @return [Integer, nil] the number of the last of the next +size+ documents; nil when there is none
+  def last_of(after, size) = db[:htmseek_documents].where { id > after }.order(:id).limit(size).select(:id).from_self.max(:id)
 
   # In the order of the document. None to itself, and none to a key that is too long for a document's.
   FILL = <<~SQL
     INSERT INTO htmseek_links (document_id, to_key, kind)
     SELECT id, link ->> 'to', nullif(left(link ->> 'kind', 50), '') FROM htmseek_documents,
       jsonb_array_elements(CASE WHEN jsonb_typeof(details -> 'links') = 'array' THEN details -> 'links' END) WITH ORDINALITY AS given (link, place)
-    WHERE id >= ? AND id < ? AND link ->> 'to' NOT IN (key, '') AND octet_length(link ->> 'to') <= 2000
+    WHERE id > ? AND id <= ? AND link ->> 'to' NOT IN (key, '') AND octet_length(link ->> 'to') <= 2000
     ORDER BY id, place
     ON CONFLICT DO NOTHING
   SQL
