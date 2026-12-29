@@ -65,6 +65,16 @@ class TagPathTest < Minitest::Test
     assert_equal [ false, false ], [ "a/b", "x" * 60 ].map { Htmseek::TagPath.cut?(it) }
   end
 
+  def test_a_level_alone_is_cut_where_the_whole_path_would_have_room
+    long = "x" * 61
+    path = Htmseek::TagPath.fold("a/#{long}/b")
+
+    assert_equal [ 3, true, "b" ], [ path.split(":").size, path.split(":")[1].size <= Htmseek::TagPath::LEVEL, path.split(":").last ]
+    assert_match(/\Ax+-u\h{10}\z/, path.split(":")[1])
+    assert_equal "a:#{"x" * 60}:b", Htmseek::TagPath.fold("a/#{"x" * 60}/b")
+    refute_equal path, Htmseek::TagPath.fold("a/#{long}x/b")
+  end
+
   def test_each_level_with_what_is_written_there
     assert_equal [ [ "projekt", "Projekt" ], [ "ucf2abf0c5b", "日本" ] ], Htmseek::TagPath.folded("Projekt/ 日本")
     assert_equal "a/b", Htmseek::TagPath.folded("a/" * 10 + "b").last.last

@@ -51,6 +51,17 @@ class ManyTagsTest < ActiveSupport::TestCase
     assert_equal [ 55, false ], [ all.values.size, all.more ]
   end
 
+  test "there are said to be more when the look for rare tags was cut too" do
+    rare = Htmseek::ResultSet::Counts::Rare
+    cut  = Struct.new(:answer) { def in(_set) = answer }.new(rare::Answer.new(counts: {}, cut: true))
+    rare.stub(:new, cut) { assert_equal [ [], true ], counts.all_of("term.labels.", like: "one 4321").then { [ it.values, it.more ] } }
+
+    one    = rare.new("own:labels", "one")
+    rows   = [ { path: "own:labels:one-1", documents: [ Document.first(key: "many-1").id ] }, { path: "own:labels:one-2", documents: nil } ]
+    answer = one.stub(:held, rows) { @collection.refresh.within { one.in(Htmseek::ResultSet.new(Htmseek::Query.new, @collection)) } }
+    assert_equal [ { "own:labels:one-1" => 1 }, true ], [ answer.counts, answer.cut ]
+  end
+
   test "the drawer of one tag among thousands lists the first of those beside it, and says how many there are" do
     drawn = @collection.refresh.within do
       Htmseek::Reader.new(@collection).tag(HTM.db[:tags].where(namespace: @collection.namespace, name: "own:labels:one-4321").get(:id))
