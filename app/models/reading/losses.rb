@@ -1,7 +1,7 @@
 # Documents that a source no longer has. What becomes of them is a setting of the
 # source: they are kept, or forgotten if no other source lists them either.
 class Reading::Losses
-  SLICE = 50 # documents in one change of the memory: thousands at once would keep everybody else from it for minutes
+  SLICE = 10 # documents in one change of the memory, which takes a few seconds then: thousands at once would keep everybody else from it for minutes
 
   # @param source [Source]
   # @param slice [Integer]
