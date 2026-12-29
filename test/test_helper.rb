@@ -23,12 +23,14 @@ require_relative "support/workers"
 require_relative "support/worker_memory"
 require_relative "support/lost_workers"
 require_relative "support/orphaned"
+require_relative "support/nowhere"
 
 WebMock.disable_net_connect! # no test asks PubMed or a model
 RUN = Orphaned.new
 Minitest.register_plugin(FailureLog)
 Minitest.register_plugin(Replay)
 Minitest.register_plugin(ProgressFile)
+Minitest.register_plugin(Nowhere)
 
 ENV.delete("PARALLEL_WORKERS") # Rails' own word for it; Workers::SETTING is ours
 begin
@@ -69,9 +71,10 @@ module ActiveSupport
 
     setup { Rails.cache.clear } # where the limits are counted
 
+    # The address in full: after a request below a plugin's engine the helpers of the routes are the engine's
     def sign_in
       User.create!(email_address: "me@example.org", password: "long enough")
-      post session_path, params: { email_address: "me@example.org", password: "long enough" }
+      post "/session", params: { email_address: "me@example.org", password: "long enough" }
     end
 
     # A feed's XML with an item for each PMID

@@ -104,7 +104,6 @@ class FixtureCollectionTest < ActiveSupport::TestCase
     assert_equal 43, documents.size
     assert(documents.all? { it.stored? && it.node_ids == [ it.id ] && it.people.any? })
     assert_equal [ domain ], collection.within { HTM::Domain.active.names }
-    assert_empty HTM.db[:nodes].where(namespace: Htmseek::NOWHERE).all
   end
 end
 
