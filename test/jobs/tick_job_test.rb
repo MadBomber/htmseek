@@ -5,6 +5,7 @@ class TickJobTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
 
   setup do
+    Htmseek::Shelf.reset! # a test before it in this process may have left the shelf down
     @lost, @good = make_source("a", next_read_at: 2.minutes.ago), make_source("b", next_read_at: 1.minute.ago)
   end
 
