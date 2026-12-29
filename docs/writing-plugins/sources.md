@@ -128,6 +128,28 @@ Two plugins may bring a vocabulary of the same name. When they describe it diffe
 
 A term becomes a tag **only if that vocabulary has been imported into HTM's database**. Otherwise it is kept with the document and nothing more. A plugin cannot import one.
 
+#### Tags that nobody imported
+
+For tags that people write themselves, such as those in the head of a note, declare the vocabulary as open:
+
+```ruby
+plugin.vocabularies Vocabulary.new(name: "file_tags", title: "Tags", item: "tag", prefix: "files", open: true)
+```
+
+Every term of it becomes a tag of the document's memory, below the `prefix`. Give the tag as it is written, as `code` and as `name`: `Term.new(vocabulary: "file_tags", code: "Projekt/Größe", name: "Projekt/Größe")`. The core makes the tag's path from it and shows what was written.
+
+| | |
+|---|---|
+| Levels | `/` and `:` divide the levels: `Projekt/Größe` is `Größe` below `Projekt` |
+| One tag or two | large and small letters are one tag, and so is a letter with and without its accent: `Größe`, `GROSSE` and `grosse` are one. What has letters or signs that a to z and 0 to 9 cannot say gets a mark of its own and stays apart: `c++`, `c#` and `c` are three tags, and so are two words in Cyrillic |
+| Length | a level has at most 60 characters, a tag 10 levels and 400 characters with its prefix. What is longer is cut and gets a mark too, so two long tags stay two |
+| Taken away | a tag that a later reading of the document does not give any more goes from its memory |
+| `prefix` | required: lower case letters, digits and `-`, levels divided by `:`. No two vocabularies may share one, or have one below the other's. A collection whose imported vocabulary already has tags there is refused |
+
+`Htmseek::TagPath.fold("Projekt/Größe")` tells you the path, without the prefix, if you want to show it. Do not send it as the `code`: the written form would be lost.
+
+The models make tags of their own. They are not given the tags below your prefix as examples, and the tools of the memory that merge and group tags leave yours alone. Choose a prefix that no model would write: a tag that one makes below it counts as the documents' own.
+
 ## Errors
 
 | Raise | When | What the core does |
