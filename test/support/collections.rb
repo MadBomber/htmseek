@@ -45,6 +45,9 @@ module Collections
     KeptByRevision.forget!
     Htmseek::Health.reset!
     Htmseek::Dataset.parts.clear if takes_back
+    # The log of the crew's runs is one for the process once somebody has asked for it, and every crew
+    # after that writes to it: to the file in storage/ that all workers and all runs of the checkout share
+    RobotLab::Audit::Hook.event_log = nil
   end
 
   # @param name [String]
