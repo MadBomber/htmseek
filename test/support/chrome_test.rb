@@ -36,6 +36,11 @@ class ChromeTest < ActiveSupport::TestCase
     assert_nil chrome.start(&refusing)
   end
 
+  test "what the workers of a run share for it is in the checkout's tmp, as all that a run writes" do
+    require_relative "browser_test"
+    assert_equal Rails.root.join("tmp").to_s, File.dirname(BrowserTest::SAID_ONCE)
+  end
+
   test "a browser that is not found before the tests does not end the run: the first test says so, once" do
     chrome = Chrome.new({})
     assert_nothing_raised { chrome.find(&refusing) }

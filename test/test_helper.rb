@@ -64,8 +64,7 @@ module ActiveSupport
     parallelize_setup do |worker|
       RUN.watch { BrowserTest.quit if defined?(BrowserTest) }
       OneRun.shared!
-      WorkerMemory.new(worker).use!
-      MemoryFixture.new.load!
+      WorkerMemory.new(worker).use!.fill!
     end
 
     setup { Rails.cache.clear } # where the limits are counted

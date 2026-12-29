@@ -16,18 +16,27 @@ class Orphaned
   # @param code [Integer] that the process ends with
   # @yield when the run is gone: what is left to do. Whatever comes of it, the process ends at once,
   #   since to end in the usual way is to ask the run
+  #
+  # A worker that ends in its own way ends this thread with it, before anything was read: that is
+  # not the run's end, and the worker's own word for how it ended stands.
+  #
   # @return [Thread]
-  def watch(code: 1)
+  def watch(code: 1, &last)
     @run.close
     Thread.new do
       Thread.current[:watches_the_run] = true
       @alive.read
-      yield
-    ensure
-      exit!(code)
+      leave(code, &last)
     end
   end
 
   # The run ends; for the tests, where it does not die for it
   def gone! = @run.close
+
+  private
+    def leave(code)
+      yield
+    ensure
+      exit!(code)
+    end
 end
