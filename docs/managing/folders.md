@@ -11,11 +11,9 @@ A folder of notes and papers can be a source: its Markdown, plain text and PDF f
 2. Give it a name, and under **Folder** its full path, such as `/home/me/notes`. Whether the folder is there is not checked yet: if it is not, the first reading says so.
 3. Choose how often to read it and how many new files to take each time. Press **Add and read it**.
 
-Markdown and text are read before PDF files, and small files before large ones. Files that are sure to fail, such as empty ones, come last. The others come with the next readings.
-<!-- STOPGAP(6.2A): files that failed last time are to come last, once the core tells a source -->
+The newest files are read first. What one reading does not take comes with the next ones, and new files, changed files and files that failed before take turns, so that none of them waits behind the others.
 
-<!-- STOPGAP(6.2A): say "every 5 minutes" once a folder can be read that often -->
-The folder is looked at once a day, or as often as every 6 hours if you choose that, and whenever you press **Read now**. A reading compares the size and the time of change of each file with what it knew, so it takes moments when nothing has changed.
+The folder is looked at every 5 minutes, or less often if you choose that, and whenever you press **Read now**. A reading compares the size and the time of change of each file with what it knew, so it takes moments when nothing has changed.
 
 ## What is read
 
@@ -29,8 +27,7 @@ The folder is looked at once a day, or as often as every 6 hours if you choose t
 
 Names with accents are written the same way (composed, NFC) on macOS and Linux, so the same folder gives the same documents on both. On Linux two names that differ only in how their accents are written count as one: neither is chosen, and the reading says so.
 
-One reading takes at most about 25 MB of text and 10 minutes, and half as much again for files changed since the last reading. The rest is reported as *left for the next reading*.
-<!-- STOPGAP(6.2A): the core's own budget of a reading takes this place -->
+One reading takes at most 100 MB of text and 60 minutes, as the settings *reading_megabytes* and *reading_minutes* say, and no more new files than *New files each time*. The rest is counted as *left for the next reading* and comes with the next ones: that is no failure, and nothing is noted against those files.
 
 Each file is one document of this folder. The same name in two folders is two documents. A file that is renamed or moved is one deleted and one new.
 
@@ -67,18 +64,15 @@ brew install poppler          # macOS
 sudo apt install poppler-utils  # Debian and Ubuntu
 ```
 
-Without it each PDF is reported as *pdftotext is not installed*. Once it is installed they are read at the next reading. Markdown and text files are still read, but for now each PDF that fails also takes one of the *New files each time*.
-<!-- STOPGAP(6.2A) -->
+Without it each PDF is reported as *pdftotext is not installed*. Once it is installed they are read at the next reading. Markdown and text files are still read, and a PDF that was not read takes none of the *New files each time*.
 
 A scan is a picture of a page. It has no text, and HTMseek does not recognise letters in pictures.
 
 ## Files that are not read
 
-A reading reports the files it could not keep as failed, with the reason: *no text in it*, *it is not a text file*, *it is larger than 100 MB*, *pdftotext cannot read it* (a damaged or locked PDF) or *it may not be read* (the account that runs HTMseek lacks the right). The contents of a file are never part of a message.
+A reading counts the files it could not keep as skipped, and the source's page lists them under *not taken*, each with the reason: *no text in it*, *it is not a text file*, *it is larger than 100 MB*, *pdftotext cannot read it* (a damaged or locked PDF) or *it may not be read* (the account that runs HTMseek lacks the right). The contents of a file are never part of a message.
 
-<!-- STOPGAP(6.2A): skipped files will be remembered and not asked for again until they change -->
-They are tried again at every reading, and until the core remembers them each uses up one of the *New files each time*. With many such files raise that setting, or take them out of the folder. A file that has lost its text, such as a note that was emptied, **keeps its old text** in HTMseek for now. Delete the file to have it forgotten.
-<!-- STOPGAP(6.2A): then an emptied note is withdrawn -->
+Such a file is remembered and not opened again until it has changed, and it takes none of the *New files each time*. A file that cannot be opened at all, or a folder that may not be read, is listed there as *in doubt* and is looked at again at every reading. A file that has lost its text, such as a note that was emptied, is handled as a deleted one: with **When deleted** set to *forget* its old text leaves HTMseek, with *keep* it stays.
 
 ## When nothing is taken for deleted
 
