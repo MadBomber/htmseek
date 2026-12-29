@@ -15,6 +15,7 @@ How far the documents are, and what failed, is of **one collection**, which you 
 | Failures by error | What failed for good, until somebody has it done again |
 | On a schedule | What is done regularly, when it was last and will be next |
 | Processes | Who does the work. One that was not heard from for five minutes is gone |
+| Workers that hang | Only when there are any: sources whose reading was given up while its worker still waits for them. [Start the jobs again](troubleshooting.md#on-the-jobs-page) |
 
 Click a step, a bar or an error to list the jobs behind it. All of that is in the address, so you can copy it.
 
