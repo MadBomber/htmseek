@@ -413,6 +413,49 @@ The names that the plugins get in step 6.2, declared before anything acts on the
 - **`allow_intranet` is marked `wired: false`**, so the Settings page says "not in use yet". That page is for administrators only, and no source can have a value of its own.
 - **The queue `readings` has two threads** which do nothing until the readings are put there. An installation with a `config/queue.yml` of its own needs that worker from then on.
 
+## Step 6.2, batch B: the HTTP client, the web plugin and PubMed
+
+### The client
+
+- **Whole networks are open or closed, by number, and what nobody thought of is closed.** Of the new internet only `2000::/3` is public. Closed for good, also with `allow_intranet`: link-local addresses, test networks, tunnels, and the single numbers where clouds keep keys (`168.63.129.16`, `100.100.100.200`, `fd00:ec2::/32`, `fd20:ce::/32`).
+- **This server is closed by each of its numbers**, not only as `127.0.0.1`: they are looked up at every connection, as they may change while it runs. `100.100.100.100` and `fd7a:115c:a1e0::53`, which mean the computer itself in a tailnet, are closed too.
+- **`100.64.0.0/10` counts as an own network** (providers, and Tailscale): closed as shipped, open with `allow_intranet`. The setting is the administrator's word that the own networks may be read, and a tailnet is one.
+- **One closed number is enough** to refuse a name that has several.
+- **No proxy is used**, as the proxy would look the name up again. PubMed was read through the proxy of the environment until now (`https_proxy`): an installation that needs one cannot read it any more.
+- **A redirect stays on its server** unless the caller says `elsewhere: true`, and never goes from https to http.
+- **Everybody in one process who asks the same server stands in one line**: two readings of a site take turns, and wait for each other's pause. Two processes do not know of each other.
+- **`robots.txt` is an option of what is asked for (`Want`)**, since a sitemap is read even where the rules close its path, and a feed that a person gave is no crawling.
+- **Another type, and what `robots.txt` closes, is `Skip`**, so that a source can let it pass.
+- **Messages show server and path of an address, and nothing else.** A query and a fragment may hold a secret under any name, and messages are kept with the readings.
+- **One time for one answer, with all redirects on the way to it.** What the client waits for its turn does not count.
+- **The client gives every address one spelling before it does anything with it**, and so every redirect. A rule of `robots.txt` holds for `/./private` and `/%70rivate` as for `/private`, whichever plugin asks.
+- **`robots.txt` is matched without regular expressions**, in one pass from left to right. Of a rule with more than 2,000 letters or 10 stars only the beginning counts if it forbids, and nothing if it allows: too much is closed rather than too little. A site with more than 1,000 rules for us is not read, and the reading says so; leaving some of them out would be reading what it forbids.
+- **An answer that ends before its `Content-Length`, or is packed in a way that `Net::HTTP` does not unpack, is an error.** `net-http` has a lower limit in the Gemfile (0.11.1), as the limit for the size of all headers comes with it.
+- **`user_agent` is a setting of the installation.** Its default stays `web-page-reader/1.0`, which names neither the program nor its owner.
+- **The client connects to any port of an address that is open.** The web plugin allows no port in a starting address, and takes another port for another server.
+
+### The web plugin
+
+- **A page that gives nothing is listed and skipped, by either way of finding it** (changed with batch A merged). Where links are followed it has a stamp of its reason and no document, and `fetch` raises the `Skip`: so it is "not taken" with its reason on the source's page, takes no place of the limit, is not a failure, and what was read of it before stays, as a thin page may say "back soon". Its links are followed, so the listing stays complete. Only what could not be judged is in doubt: an answer that did not come, a redirect for a while, a page that could not be read. What is no page at all, such as a picture behind a link, is not listed.
+- **A page that did not come still makes the listing incomplete**, since others may be reachable through it only. With `Attached#known` those could be asked themselves.
+- **A page that was kept and asks not to be indexed now counts as deleted there**, by a sitemap and by links alike: `Skip` with `keep: false`, so the source's `when_deleted` decides.
+- **What a page asks of robots is read by whole words between commas**: `noindex`, `nofollow`, `none`. A word with a value (`max-image-preview:none`) asks for nothing, and what an `X-Robots-Tag` says to another robot by name is not for us; what it says to ours or to all is. Several such headers come as one, so what follows a robot's name in a later one counts as that robot's: a page is rather kept than given up.
+- **Links are followed for half of the source's `reading_minutes`**, and then the listing is incomplete. The core waits for a listing only that long and stores nothing of a reading whose listing took longer, so a slow site would never be read otherwise.
+- **The type in "is of the type …" is cut at 100 letters**: it is the server's word and is kept with the reading.
+- **Nothing is asked of Nokogiri but to parse.** A selector or an XPath can take hours on a page that is made for it, and while libxml2 works no other thread of the process runs and no time limit counts. The page becomes a tree of plain Ruby objects (`Web::Tree`), and each step goes over it once. A page of more than 200,000 elements, texts and attributes is refused.
+- **A page has ten seconds**, and then fails alone. This is the second line: it cannot interrupt `Nokogiri::HTML5`, `Nokogiri::XML` and `JSON.parse`. Those are held by the size of what they get (5 MB, 10 MB): the longest that other threads waited was 0.6 seconds.
+- **2,000 links of one page are followed.** With more the listing is incomplete, so nothing counts as gone.
+- **Hidden text is made rarer, not kept out.** Only the page's own word counts: `hidden`, `aria-hidden`, an own style, and rules in its `<style>` for one name, class or id (`p`, `.low`, `#x`, `p.low`). `visibility: hidden`, rules within `@media`, escapes in CSS, longer selectors, colours, sizes and style sheets elsewhere get through. Whoever wants to hide orders to a model in a page can, so nothing may rely on this. It costs something, too: closed tabs and accordions lose their text, and a page whose container is `display: none` until its scripts run counts as one without text.
+- **All pages are read again once**, as the text can be another now (`READER` is `r3`).
+- **The stamp of a page that was found by a link does not have its note in it**, or a new ETag alone would be a change.
+- **Where links are followed, pages are still asked for whole.** Without the body there are no links.
+- **With `allow_intranet` on, names without a dot and those such as `wiki.intranet` may be attached**, with https only, as everywhere.
+
+### PubMed
+
+- **A pause of 0.35 seconds between two requests**: NCBI allows three in a second.
+- **Limits: 20 MB and 2 minutes for a feed, 100 MB and 5 minutes for the records of 200 articles.**
+
 ## Step 6.2, batch A: reading
 
 - **What brought no document is remembered by its key and stamp** (`htmseek_refusals`), also of documents that are known. A `Skip` with a stamp waits until the stamp is another, but no longer than 30 days. A `Skip` without one, and every other failure, waits an hour, then twice as long after each try, up to 30 days; what failed waits a day at the most, as a fault of the plugin may be mended by then. Another stamp ends it at once. So does another way of asking: when the place or a setting of the source is another, or the version of the gem that brings its plugin, everything is asked for once more, and only once (`htmseek_refusals.asked_with`). A registration carries no version, and the plugins are folders of the application until they are gems, so the version has no effect yet. "Read them again" on the source's page ends it for all of a source; "Read now" does not.

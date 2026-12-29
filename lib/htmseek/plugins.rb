@@ -2,6 +2,9 @@
 
 require "pathname"
 
+# So that a plugin can require a part of HTMseek that is only loaded when it is asked for: "htmseek/http"
+$LOAD_PATH.push(File.expand_path("..", __dir__)).uniq!
+
 module Htmseek
   # Finds and loads the plugins. A plugin is a folder with a file
   # lib/htmseek-<name>.rb, which registers it.
