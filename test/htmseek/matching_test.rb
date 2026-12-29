@@ -11,7 +11,9 @@ class HtmseekMatchingTest < Minitest::Test
     Htmseek::Facet.new(key: "bound", label: "Bound", type: :date),
     Htmseek::Facet.new(key: "lent", label: "Lent", type: :boolean),
     Htmseek::Facet.new(key: "keywords", label: "Keywords", type: :list, narrow: true),
-    Htmseek::Facet.new(key: "maker", label: "Maker", type: :text, ids: ->(*) { [] })
+    Htmseek::Facet.new(key: "maker", label: "Maker", type: :text, ids: ->(*) { [] }),
+    Htmseek::Facet.new(key: "writers", label: "Writers", type: :list, ids: ->(*) { [] }, means: ->(*) { [] }),
+    Htmseek::Facet.new(key: "shelf", label: "Shelf", type: :text, means: ->(*) { [] })
   ].freeze
 
   def matching(string, **found)
@@ -32,6 +34,27 @@ class HtmseekMatchingTest < Minitest::Test
                  metadata("f=facet.room.hall&f=facet.year.1998&f=facet.bound.1998-04-01&f=facet.lent.false"))
     assert_equal({ "year" => 1.5 }, metadata("f=facet.year.1.5"))
     assert_equal({ "source_ids" => 3 }, metadata("f=facet.source.3"))
+  end
+
+  def stored(*values) = Htmseek::Matching::Stored.new(values:)
+
+  def test_a_value_that_stands_for_several_stored_ones_is_any_of_them
+    assert_equal({ "writers" => [ "Ann Lee", "A Lee" ] }, metadata("f=facet.writers.Ann+Lee", "facet.writers.Ann Lee": stored("Ann Lee", "A Lee")))
+    assert_equal({ "shelf" => %w[a b c] }, metadata("f=facet.shelf.low&f=facet.shelf.c", "facet.shelf.low": stored("a", "b")))
+    assert_empty matching("f=facet.writers.Ann", "facet.writers.Ann": stored("Ann")).open_columns
+  end
+
+  def test_two_such_values_of_a_list_are_one_of_each
+    both = metadata("f=facet.writers.Ann&f=facet.writers.Bo", "facet.writers.Ann": stored("Ann", "A"), "facet.writers.Bo": stored("Bo", "B"))
+
+    assert_equal({ "writers" => [ %w[Ann Bo], %w[Ann B], %w[A Bo], %w[A B] ] }, both)
+  end
+
+  def test_what_is_found_as_documents_beside_stored_values_narrows_as_before
+    mixed = matching("f=facet.writers.Ann&f=facet.writers.Bo", "facet.writers.Ann": stored("Ann", "A"), "facet.writers.Bo": [ 4, 5 ])
+
+    assert_equal({ "writers" => %w[Ann A], "document_id" => [ 4, 5 ] }, mixed.to_a.last[:metadata])
+    assert_equal %w[facet.writers.Cy], unknown("f=facet.writers.Ann&f=facet.writers.Cy", "facet.writers.Ann": stored("Ann"))
   end
 
   def test_two_values_are_either_for_a_single_one_and_both_for_a_list

@@ -9,6 +9,8 @@ module Htmseek
   #   facet.room.hall         metadata: { "room" => "hall" }; two values of a facet with a single value: either
   #   facet.keywords.shade    metadata: { "keywords" => "shade" }; two of a list: both, [ [ "shade", "damp" ] ]
   #   facet.source.3          metadata: { "source_ids" => 3 }
+  #   facet.authors.Ann Lee   metadata: { "authors" => [ "Ann Lee", "A Lee" ] } when the facet says what a value means: any of them;
+  #                           two such values of a list: one of each, [ [ "Ann Lee", "Bo" ], [ "A Lee", "Bo" ] ]
   #   term..beds:north        tags: every one of them, each with what is below it
   #   name.plant.fern         entities: every one of them, by its number
   #   like, only              metadata: { "document_id" => [ ... ] }, those that are in all of these lists
@@ -17,6 +19,9 @@ module Htmseek
   # It asks nobody. What has to be looked up first is given, see ResultSet::Found.
   class Matching
     DOCUMENT = "document_id"
+
+    # The stored values that one value of a facet stands for, see Facet#means. Any of them will do
+    Stored = Data.define(:values)
 
     # A facet as the address and HTM know it. HTM compares values with their type: 1998 is not "1998".
     Column = Data.define(:facet) do
@@ -38,14 +43,21 @@ module Htmseek
       # @return [Boolean] whether it finds the documents of a value itself
       def lists? = !facet.ids.nil?
 
-      # @param value [Object]
+      # @param value [Object] as it is stored, or Stored
       # @param more [Array<Object>]
-      # @return [Object] what HTM is asked for
+      # @return [Object] what HTM is asked for. To HTM a list is any of its values, and a list in it is a stored list
+      #   that holds all of those
       def wanted(value, *more)
+        all = [ value, *more ]
+        return any_of(all.map { it.is_a?(Stored) ? it.values : [ it ] }) if all.any?(Stored)
         return value if more.empty?
 
-        single? ? [ value, *more ] : [ [ value, *more ] ]
+        single? ? all : [ all ]
       end
+
+      # @param groups [Array<Array<Object>>] the stored values of each chosen one
+      # @return [Array] any of them for a single value or one choice; else one of each group together
+      def any_of(groups) = single? || groups.one? ? groups.flatten(1) : groups.first.product(*groups.drop(1))
 
       # @return [Boolean] whether it is that of the attached sources
       def source? = facet.key == Core::SOURCE.key
@@ -117,10 +129,13 @@ module Htmseek
     end
 
     # @return [Hash{Column => Array<Query::Filter>}] the facets that HTM compares itself
-    def valued = query.filters_of(:facet).group_by { column_of(it) }.reject { |column, _| column.nil? || column.lists? }
+    def valued = query.filters_of(:facet).select { compared?(it) }.group_by { column_of(it) }
 
     # @return [Array<Array<Integer>>] the documents of each filter that is a list of them
-    def lists = query.filters.select { it.lists? || column_of(it)&.lists? }.filter_map { sense(it) }
+    def lists = query.filters.select { it.lists? || (column_of(it)&.lists? && !compared?(it)) }.filter_map { sense(it) }
+
+    # @return [Boolean] whether HTM compares the value of this filter of a facet: not where the facet found documents
+    def compared?(filter) = column_of(filter).then { |column| !column.nil? && (!column.lists? || sense(filter).is_a?(Stored)) }
 
     def column_of(filter) = (@columns[filter.key] if filter.kind == :facet)
 

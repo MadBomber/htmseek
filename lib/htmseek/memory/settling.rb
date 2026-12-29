@@ -4,7 +4,7 @@ module Htmseek
   module Memory
     # Brings what the core writes on the memories of a collection in line with its
     # documents: whose each is, as which piece, of which kind, whether that has a date,
-    # which, and which sources list it. For memories from before that was written down. It can
+    # which, which sources list it, and what it does not have. For memories from before that was written down. It can
     # be done again, and does nothing when all is in line.
     #
     # The facets and terms of a document are not compared: they are written in one change
@@ -81,14 +81,34 @@ module Htmseek
         { date: dates, timestamptz: dates.map { Draft.time_of(it) } }.map { |type, values| HTM.db.literal(Sequel.pg_array(values, type)) }.join(", ")
       end
 
+      # @return [String] SQL: the keys of the facets of each kind of document in the collection whose plugin is installed, as jsonb
+      def declared
+        described = Described.new
+        kinds     = ::Document.where(collection_id: @collection.id).distinct.select_map(:kind).select { Htmseek.registry.source(it) }
+        "#{HTM.db.literal(JSON.generate(kinds.to_h { [ it, described.keys(it) ] }))}::jsonb"
+      end
+
+      # The facets are on the memory already, see the note above: what is not there, the document lacks. Of a kind
+      # that is not installed nobody knows the facets, so what its memories say stays.
+      #
+      # @return [String] SQL: what Draft.lacks says, of the memory "own" and its document
+      def lacks
+        known = declared
+        <<~SQL
+          CASE WHEN jsonb_exists(#{known}, documents.kind) THEN (SELECT coalesce(jsonb_agg(key ORDER BY key COLLATE "C"), '[]') FROM
+            (SELECT jsonb_array_elements_text(#{known} -> documents.kind) AS key, false AS core UNION ALL SELECT '#{Core::NO_DATE}', true WHERE documents.date IS NULL) keys
+            WHERE core OR NOT jsonb_exists(own.metadata, key)) ELSE coalesce(own.metadata -> '#{Core::LACKS.key}', '[]') END
+        SQL
+      end
+
       # @return [String] SQL: node_id, document_id, core, which is what the core writes on it, see Draft#metadata, and
       #   time, when that has a date. Ruby makes the time of a date, as it does when a document is stored.
       def held(current)
         <<~SQL
           SELECT DISTINCT ON (node_id) node_id, document_id, jsonb_build_object('document_id', document_id, 'piece', position, 'kind', kind, 'source_ids',
-            (SELECT coalesce(jsonb_agg(source_id ORDER BY source_id), '[]') FROM htmseek_listings listing WHERE listing.document_id = documents.id AND gone_at IS NULL)
-            ) || CASE WHEN documents.date IS NULL THEN '{}' ELSE '{"dated": true}' END::jsonb AS core, days.time
-          FROM (#{current.sql}) current JOIN htmseek_documents documents ON documents.id = document_id
+            (SELECT coalesce(jsonb_agg(source_id ORDER BY source_id), '[]') FROM htmseek_listings listing WHERE listing.document_id = documents.id AND gone_at IS NULL),
+            '#{Core::LACKS.key}', #{lacks.strip}) || CASE WHEN documents.date IS NULL THEN '{}' ELSE '{"dated": true}' END::jsonb AS core, days.time
+          FROM (#{current.sql}) current JOIN htmseek_documents documents ON documents.id = document_id JOIN nodes own ON own.id = node_id
           LEFT JOIN unnest(#{days}) AS days (date, time) ON days.date = documents.date ORDER BY node_id, document_id, position
         SQL
       end

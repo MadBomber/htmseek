@@ -301,7 +301,7 @@ class DrawingsControllerTest < ActionDispatch::IntegrationTest
     def with_finder(finder, &)
       registry = Htmseek.registry
       all = registry.method(:facets_for)
-      replaced = ->(**asked) { all.call(**asked).map { it.key == "authors" ? it.with(ids: finder) : it } }
+      replaced = ->(**asked) { all.call(**asked).map { it.key == "authors" ? it.with(ids: finder, means: nil) : it } }
       registry.stub(:facets_for, replaced, &)
     end
 

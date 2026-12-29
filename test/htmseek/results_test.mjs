@@ -68,6 +68,14 @@ test('a drag over the bars chooses their years, and choosing the same again take
   assert.equal(yearsChart({ all: [], now: [], undated: 2 }, { choose() {} }), null);
 });
 
+test('those without a date can be asked for where somebody says how', () => {
+  const counts = { all: [[1998, 3]], now: [[1998, 1]], undated: 2 }, asked = [];
+  const last = given => yearsChart(counts, { choose() {}, ...given }).children.at(-1).children[0];
+  assert.equal(last({}), '2 without a date');
+  last({ undated: () => asked.push('none') }).dispatchEvent(new Event('click'));
+  assert.deepEqual(asked, ['none']);
+});
+
 test('a value has the colour of its kind and gives its filter', () => {
   assert.deepEqual(['facet.room', 'term.beds.', 'name.plant', 'name.stone'].map(of => colourOf(of)), ['var(--document)', 'var(--tag)', 'var(--c2)', 'var(--entity)']);
   const chosen = [], made = row({ text: 'Hall', count: 5, filter: 'facet.room.hall' }, { choose: filter => chosen.push(filter), most: 10 });

@@ -8,7 +8,7 @@
 #     def index = unless_known { json(Htmseek::Charts.of(result_set)) }
 #   end
 #
-# What it answers begins with **about_set. test/support/accepts_a_query.rb checks all of it.
+# What it answers begins with **about_set. Htmseek::Contracts::Engine checks all of it (lib/htmseek/contracts/engine.rb).
 module Narrowed
   extend ActiveSupport::Concern
   include LimitedBySetting
