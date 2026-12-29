@@ -20,6 +20,7 @@ class CrewToolsPinTest < Minitest::Test
       @charts = []
     end
 
+    def reach = Htmseek::Crew::Reach.whole(data)
     def collect(found, weight: 1.0) = (@collected << [ found, weight ]) && found
     def draw = yield(@charts.size + 1)&.tap { @charts << it }
     def earlier!(found) = @collected << [ :earlier, found ]

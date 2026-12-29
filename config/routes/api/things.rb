@@ -1,5 +1,5 @@
 # One document, name or term (step 4.2)
-{ articles: "article", propositions: "proposition", entities: "entity", tags: "tag", topics: "topic" }.each do |plural, kind|
+{ articles: "article", propositions: "proposition", entities: "entity", tags: "tag" }.each do |plural, kind|
   get "#{plural}/:id" => "things#show", kind:
 end
 

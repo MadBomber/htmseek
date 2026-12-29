@@ -1,5 +1,10 @@
 # Ways into the search of a collection
 module SearchHelper
+  # A document in the graph of itself, open beside it
+  #
+  # @param id [Integer]
+  def graph_path_of(id, collection) = "#{collection_path(collection)}#/search/graph?f=only..#{id}&d=#{id}"
+
   # A number of documents that leads to them
   #
   # @param count [Integer]

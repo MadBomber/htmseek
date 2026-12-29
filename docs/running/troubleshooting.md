@@ -45,17 +45,14 @@
 **New articles don't show**
 :   They appear after every tenth and at the end. Then reload the page.
 
-**Topics changed**
-:   They are worked out anew when articles arrive.
-
 **The first visit after a start is slow**
-:   Topics, layout and the map are being calculated. Afterwards it is quick.
+:   What is counted of the collection is being calculated: the numbers beside the filters, the distributions, the layout of the graph. Afterwards it is quick.
 
-**"Both together" is slow**
-:   A model reads your question first. Reading articles at the same time slows it further.
+**What is close in meaning comes late**
+:   A model reads your words first. Reading articles at the same time slows it further.
 
-**The graph is slow**
-:   Switch off *Propositions* and *Similar text*, or pause it.
+**The log says that the index of the vectors finds less than there is**
+:   Run `VACUUM nodes;` on the memory database (if the warning stays, `REINDEX INDEX CONCURRENTLY idx_nodes_embedding;`); until then the Memory view and "documents like this" are slower. If neither helps, and the collection is small beside another whose memories are alike, it is no fault: the index is one for all collections, and nothing needs to be done.
 
 ## In Ask
 

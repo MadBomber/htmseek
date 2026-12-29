@@ -25,7 +25,7 @@ const { read } = await import('../../public/js/query.js');
 const { between, bins, named, typed, within, yearsChart } = await import('../../public/js/search/years.js');
 const { colourOf, row } = await import('../../public/js/search/values.js');
 const { groupsOf, newestOf } = await import('../../public/js/views/start.js');
-const { missingOf, silence, soleSource } = await import('../../public/js/search/tabs/results.js');
+const { missingOf, nearSays, offersNear, silence, soleSource } = await import('../../public/js/search/tabs/results.js');
 const { finder, searches } = await import('../../public/js/components/palette.js');
 const { filterOf } = await import('../../public/js/drawer/facets.js');
 const { narrowTo } = await import('../../public/js/drawer/parts.js');
@@ -84,12 +84,20 @@ test('the start page leaves out what tells no documents apart', () => {
 test('the newest have a date, also when there are too many to sort them all', async () => {
   const hit = (id, date) => ({ id, date }), counts = { years: { all: [[1998, 3], [2005, 4]] } }, asked = [];
   const ask = async query => { asked.push(query.toString()); return { hits: [hit(7, '2005-02-01')] }; };
-  const ids = async answer => (await newestOf(answer, ask, 2)).map(one => one.id);
+  const ids = async answer => (await newestOf(answer, ask, 2)).hits.map(one => one.id);
   assert.deepEqual(await ids({ counts, sort: 'newest', hits: [hit(1, '2005-01-01'), hit(2, null), hit(3, '2001-01-01'), hit(4, '1998-01-01')] }), [1, 3]);
   assert.deepEqual(asked, []);
   assert.deepEqual(await ids({ counts, sort: null, hits: [hit(2, null)] }), [7]);
   assert.deepEqual(asked, ['y=1998-2005']);
-  assert.deepEqual(await ids({ counts: { years: { all: [] } }, sort: null, hits: [hit(2, null)] }), []);
+});
+
+test('the panel says what it lists: the newest of those with a date, or else the latest to arrive', async () => {
+  const hit = (id, date) => ({ id, date }), dated = { years: { all: [[2001, 1]] } }, none = { years: { all: [] } };
+  const panel = async (counts, hits, sort = 'newest') => { const { title, hits: listed } = await newestOf({ counts, hits, sort }, () => assert.fail('asked again'), 2); return [title, listed.map(one => one.id)]; };
+  assert.deepEqual(await panel(dated, [hit(3, '2001-02-01'), hit(1, '2001-01-01')]), ['The newest', [3, 1]]);
+  assert.deepEqual(await panel(dated, [hit(1, '2001-01-01'), hit(3, null)]), ['The newest', [1]]);
+  assert.deepEqual(await panel(none, [hit(3, null), hit(2, null), hit(1, null)]), ['The latest to arrive', [3, 2]]);
+  assert.deepEqual(await panel(none, [hit(3, null)], null), ['The latest to arrive', [3]]);
 });
 
 test('why a source has more documents than are found', () => {
@@ -98,6 +106,19 @@ test('why a source has more documents than are found', () => {
   assert.equal(missingOf({ waiting: 0, failed: 0, twins: 0 }), null);
   assert.equal(missingOf({ waiting: 3, failed: 1, twins: 0 }), 'This source has 4 more documents: 3 wait to be read into the memory, 1 could not be read.');
   assert.match(missingOf({ waiting: 0, failed: 0, twins: 1 }), /1 more document: 1 has the same text/);
+});
+
+test('what is close in meaning is asked for only while it is not taken in', () => {
+  const offered = { meaning: { offered: true } }, not = { meaning: { offered: false } };
+  assert.equal(offersNear(read('q=shade'), offered), true);
+  assert.equal(offersNear(read('q=shade'), not), false);
+  // the words alone are drawn first, and their answer offers what the search has taken in already
+  assert.equal(offersNear(read('q=shade&m=1'), offered), false);
+});
+
+test('beside what is close in meaning it says that taking it in can bring more', () => {
+  assert.equal(nearSays(3), 'These do not have the words. Taking them in can bring more than are listed here.');
+  assert.equal(nearSays(0), 'No document has all of the words. These are about the same. Taking them in can bring more than are listed here.');
 });
 
 test('what is close in meaning is not left out without a word', () => {
@@ -124,8 +145,8 @@ test('the palette says when it cannot look, and always offers the search', async
   find.typed('x');
   await new Promise(done => setTimeout(done, 10));
   assert.deepEqual(said, ['Too many']);
-  assert.deepEqual(searches('a&b', [{ id: 'authors.people', title: 'People' }]).map(({ href }) => href), ['#/search/results?q=a%26b', '#/compare?in=authors.people&q=a%26b']);
-  assert.deepEqual(searches('', []), []);
+  assert.deepEqual(searches('a&b').map(({ href }) => href), ['#/search/results?q=a%26b']);
+  assert.deepEqual(searches(''), []);
 });
 
 test('a facet in the drawer narrows when it is one to narrow by', () => {

@@ -1,6 +1,0 @@
-{
-  "request": {"method":"GET","path":"/api/status"},
-  "status": 200,
-  "type": "application/json",
-  "body": {"database":"<database>","read_at":"2027-01-01T12:00:00+00:00","articles":0,"propositions":0,"entities":0,"tags":0,"mesh_tags":0,"topics":[]}
-}

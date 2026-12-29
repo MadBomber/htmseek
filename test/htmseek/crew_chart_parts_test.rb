@@ -90,11 +90,11 @@ class CrewChartPartsTest < Minitest::Test
 
   def test_what_an_article_counts_for
     data     = PinWorld.dataset(articles: [ 1 ], tags: [ tag(1, "a:knee"), tag(2, "a:hip"), tag(3, "a:eye", mesh: false) ], taggings: { 1 => [ 1, 2, 3 ] })
-    charting = Crew::Charting.new(data, "knee", nil, 1, "analyst")
+    charting = Crew::Charting.new(data, Crew::Order.new(about: "knee", type: nil, number: 1, by: "analyst", query: ""))
     article  = data.articles.first
 
     assert_equal %w[hip], charting.send(:terms_of, article)
-    assert_equal [ { name: "x", articles: 1, ids: [ 1 ] } ], Crew::Charting.new(data, "", nil, 1, "analyst").send(:tally) { [ "x", nil ] }
+    assert_equal [ { name: "x", articles: 1, ids: [ 1 ] } ], Crew::Charting.new(data, Crew::Order.new(about: "", type: nil, number: 1, by: "analyst", query: "")).send(:tally) { [ "x", nil ] }
   end
 
   def test_the_tooltip_and_the_colors

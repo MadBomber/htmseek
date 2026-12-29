@@ -1,1 +1,0 @@
-{"request":{"method":"POST","path":"/api/search","sent":"[1]"},"status":400,"type":"application/json","body":{"error":"The request is not a JSON object."}}

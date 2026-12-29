@@ -30,7 +30,7 @@ class CrewTest < Minitest::Test
   end
 
   def run_of(question = "What treats leukemia?", model: CrewFakes::Model.new(**scripts), **)
-    Run.new(question, data:, library: CrewFakes::Library.new(data), model:, **)
+    Run.new(question, reach: Reach.whole(data), library: CrewFakes::Library.new(data), model:, **)
   end
 
   # What the page shows after a writer who writes +text+ and a skeptic who follows +skeptic+
@@ -196,6 +196,23 @@ class CrewTest < Minitest::Test
   def test_what_a_strict_reader_finds
     assert_nil Check.fault("- Given: fine\nverdict | fine")
     assert_equal({ why: "It was a combination.", fixed: "A plus B helped." }, Check.fault("**verdict** | wrong\nproblem | It was a combination.\nfixed | A plus B helped."))
+  end
+
+  def test_a_strict_reader_that_has_nothing_to_put_in_its_place
+    [ "no change needed, the sentence is fine", "None", "—", "N/A" ].each { |said| assert_equal({ why: "Off", fixed: nil }, Check.fault("verdict | wrong\nproblem | Off\nfixed | #{said}"), said) }
+    assert_equal({ why: nil, fixed: nil }, Check.fault("verdict: wrong"))
+    assert_equal "A plus B helped", Check.fault("verdict | wrong\n**fixed:** ** A plus B helped **")[:fixed]
+  end
+
+  # It calls the opening wrong and has no other sentence: the opening keeps its words, as supported in part
+  def test_a_remark_of_the_strict_reader_never_takes_the_place_of_the_opening
+    [ "no change needed, the sentence is fine", "— (sentence matches source: cytarabine treats leukemia, as it says)", "The claim is supported as written by the source" ].each do |remark|
+      skeptic = ->(message) { message.match?(/^Sentence: /) ? { text: "verdict | wrong\nproblem | Only in part\nfixed | #{remark}" } : APPROVES[message] }
+      page    = page_of("Cytarabine treats leukemia [11].\n\n- Exercise improves strength [21].", skeptic)
+
+      refute_includes page.to_s, remark[0, 20], remark
+      assert_equal [ "Exercise improves strength [21]." ], shown(page).select { it[:verdict] == "supported" }.map { it[:text] }, remark
+    end
   end
 
   def test_an_opening_that_a_strict_reader_calls_wrong_is_put_right
@@ -370,6 +387,21 @@ class CrewTest < Minitest::Test
     assert_equal [ "partly", "Exercise cures strength [21].", "Too strong" ], shown(page).last.values_at(:verdict, :text, :why)
   end
 
+  # It said "supported", did not copy one part exactly, and wrote a remark where the correction goes
+  def test_a_remark_of_the_skeptic_never_takes_the_place_of_a_statement
+    remark  = "fixed | — (claim matches source: exercise improves strength, as the source says)"
+    skeptic = lambda do |verdict, message|
+      next APPROVES[message] unless message[/^Claim: (.*)/, 1]&.match?(/\AExercise/)
+
+      { text: "strength | 21 | \"improves strength\" | yes\nunder study | 21 | \"is under study\" | yes\nverdict | #{verdict}\n#{remark}" }
+    end
+    pages = %w[supported unsupported].map { page_of("Cytarabine treats leukemia [11].\n\n- Exercise under study improves strength [21].", skeptic.curry[it]) }
+
+    assert_equal [ "partly", "Exercise under study improves strength [21].", "Its sources do not say this: under study." ], shown(pages.first).last.values_at(:verdict, :text, :why)
+    assert_equal [ "Cytarabine treats leukemia [11]." ], shown(pages.last).map { it[:text] }
+    assert_equal [ "Exercise under study improves strength [21]." ], pages.last[:answer][:removed].map { it[:text] }
+  end
+
   def test_a_writer_who_thinks_aloud_writes_again
     said   = [ "Let me write: Cytarabine treats leukemia [11].\n\nPick 5.\n\nCytarabine treats leukemia [11].", "Cytarabine treats leukemia [11]." ]
     writer = ->(_) { { text: said.size > 1 ? said.shift : said.first } }
@@ -467,9 +499,9 @@ class CrewTest < Minitest::Test
 
   def test_an_earlier_answer_is_shown_beside_the_page_and_is_no_source
     library = CrewFakes::Library.new(data)
-    library.define_singleton_method(:kept) { |_| [ Earlier.new(id: 900, question: "What helps?", text: "Vitamin C.", page: "p", memory_ids: [ 21, 777 ]) ] }
+    library.define_singleton_method(:kept) { |_| [ Earlier.new(id: 900, question: "What helps?", text: "Vitamin C.", page: "p", footing: Footing.new(documents: [ 2 ], memories: [ 21, 777 ], query: "", bound: false, charts: false, revision: nil)) ] }
     model = CrewFakes::Model.new(**scripts(writer: ->(_) { { text: "Vitamin C helps [900]." } }))
-    page  = Run.new("What treats leukemia?", data:, library:, model:).go.page
+    page  = Run.new("What treats leukemia?", reach: Htmseek::Crew::Reach.whole(data), library:, model:).go.page
 
     assert_equal [ 900 ], page[:earlier].map { it[:id] }
     refute_includes page[:evidence].map { it[:id] }, 900
@@ -555,7 +587,7 @@ class CrewTest < Minitest::Test
   def test_nothing_that_holds_the_dataset_shows_it
     run     = run_of.go
     library = CrewFakes::Library.new(data)
-    [ run, library, Tools::Enough.new(run), Writer.new(:writer, run, nil), Charting.new(data, "", nil, 1, "analyst") ].each { assert_operator it.inspect.size, :<, 80 }
+    [ run, library, Tools::Enough.new(run), Writer.new(:writer, run, nil), Charting.new(data, nil), Htmseek::Crew::Reach.whole(data) ].each { assert_operator it.inspect.size, :<, 80 }
   end
 
   def test_without_a_model_the_evidence_is_still_there

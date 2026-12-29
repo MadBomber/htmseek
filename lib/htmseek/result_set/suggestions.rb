@@ -20,6 +20,9 @@ module Htmseek
         @total  = total
       end
 
+      # What is chosen from, when it is not all that the counts hold
+      Counted = Data.define(:facets, :terms, :names)
+
       # @return [Array<Suggestion>] those nearest to a third of the set first
       def to_a
         taken = Hash.new(0)
