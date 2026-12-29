@@ -27,14 +27,14 @@ Do not work around these inside a plugin. Say that you need them.
 
 ## Coming in 6.2
 
-You can write these already, and they are checked. **They have no effect yet**: what the second column says comes with step 6.2.
+You can write these already, and they are checked. **Those not marked "in effect" have no effect yet**: what the second column says comes with step 6.2.
 
 | Name | What it will be for |
 |---|---|
 | `raise Htmseek::Skip, "no text in it"` | from `fetch`: there is nothing to keep, and it is not asked for again until its stamp differs. Until then the document fails, as with any other error |
-| `Htmseek::UNCHANGED` | what `fetch` returns for a document that is as it was. Until then the document fails |
-| `attached.known` | a Hash of what the source has listed before: key => `Htmseek::KnownEntry` with `stamp`, `note`, `asked_at` and `gone`. Until then it is empty |
-| `Entry#note`, `Document#note` | a plain JSON value of at most 2048 bytes, such as an ETag, that you get back at the next reading |
+| `Htmseek::UNCHANGED` | what `fetch` returns for a document that is as it was. **In effect:** its stamp and note are stored and its text is not compared. For a document that is not known it fails that one |
+| `attached.known` | a Hash of what the source has listed before: key => `Htmseek::KnownEntry` with `stamp`, `note`, `asked_at` and `gone`. **In effect.** It is empty at the first reading, and nobody can change it |
+| `Entry#note`, `Document#note` | a plain JSON value of at most 2048 bytes, such as an ETag, that you get back at the next reading. **In effect:** the note of the document comes before that of its entry, and no note leaves the one before |
 | `Entry#doubt` | why you cannot say now whether it is there, in words. It is then neither fetched nor lost. Not together with `gone: true` |
 | `SourceInfo#shortest` | the fewest hours between two readings, 6 unless you say otherwise. `1/12r` is 5 minutes |
 | `SourceInfo#format` | how your texts are written: `:plain`, or `:markdown` to have it drawn |

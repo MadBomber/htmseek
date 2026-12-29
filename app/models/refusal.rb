@@ -8,6 +8,13 @@ class Refusal < HtmseekRecord
     # The last ones first
     def newest = order(Sequel.desc(:updated_at), :key)
     def lost   = where(what: Htmseek::Reading::Refused::LOST)
+    def doubts = where(what: "doubt")
+
+    # Those in doubt first, the oldest of them first: they are few, and would be lost behind thousands of others
+    def doubts_first = order(Sequel.case({ { what: "doubt" } => 0 }, 1), Sequel.case({ { what: "doubt" } => :updated_at }, nil), Sequel.desc(:updated_at), :key)
+
+    # @return [Hash{String => Integer}] what => how many
+    def tally = unordered.group_and_count(:what).to_hash(:what, :count)
   end
 
   # Writes down several, in the place of what was remembered of their keys

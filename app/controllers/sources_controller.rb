@@ -24,7 +24,8 @@ class SourcesController < ApplicationController
     @readings  = first_of(@source.readings_dataset, "readings")
     @failures  = Pipeline::Failures.new(collection, documents)
     @failed    = @failures.first(shown("failures"))
-    @refused   = first_of(@source.refusals_dataset.newest, "failures")
+    @refused   = first_of(@source.refusals_dataset.doubts_first, "failures")
+    @refusals  = @source.refusals_dataset.tally
     @documents = with_states(documents.order(Sequel.desc(:date, nulls: :last), Sequel.desc(:id)).limit(BANDS).all)
     @report    = Pipeline::Report.new(collection)
     @overview  = Source::Overview.new([ @source ])

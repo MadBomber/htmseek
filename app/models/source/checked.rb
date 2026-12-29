@@ -45,9 +45,16 @@ module Source::Checked
     def validate_place
       return errors.add(:kind, "is not installed") unless plugin
 
-      plugin.check(where).each { errors.add(:where, it) }
-      errors.add(:where, "belongs to a source that is already here") if place_taken?
+      label = plugin.about.where_label
+      plugin.check(where).each { errors.add(:base, place_problem(label, it)) }
+      errors.add(:base, "#{label} belongs to a source that is already here") if place_taken?
     end
+
+    # What is wrong with a place begins with what the plugin calls it, as the field of the form does
+    #
+    # @param problem [String] the rest of a sentence, "must be ...", or a whole one
+    # @return [String]
+    def place_problem(label, problem) = problem.match?(/\A[[:upper:]]/) ? "#{label}: #{problem}" : "#{label} #{problem}"
 
     # @return [Boolean] whether another source of the collection reads the same place
     def place_taken?

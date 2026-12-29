@@ -448,6 +448,19 @@ The names that the plugins get in step 6.2, declared before anything acts on the
 - **The slower of two administrators who say "They are gone" is told that somebody was quicker**, not a number.
 - **`Contracts::Source` tells a source the defaults of its settings.** To learn its kind it makes the test's source once more.
 
+## Step 6.2, batch A, part 2: what is known, batches, and the words on the pages
+
+- **A reading stores as it goes**, twenty documents at a time (`Reading::Batches`): the documents of a part and their listings in one change, each changed document in a change of its own as before, then when they were asked for, what brought none, and the numbers of the reading's row. So HTM's lock is held for twenty new documents at the most, where it was held for all new documents of a reading, and never while the source is asked. What follows from the whole listing comes last, as before: the listings of what was only seen, what comes back, what is gone, and which refusals are over.
+- **A reading that was given up writes no further part.** It is asked before each part whether the reading still goes on.
+- **`Unavailable` while documents are asked for keeps what is stored and takes nothing for gone.** The next reading comes after 15 minutes, then 1 and 4 hours by failures in a row, and never later than it would have come. From the fourth failure on, and for a source that is down before it lists anything, part 1's rule holds: at its interval, then twice as long. The plan names only the reading that breaks off part-way.
+- **`relook_limit` (500) is a setting of every kind of source**, beside the budget, and of one source (the lead's decision on the owner's behalf; it is added in `plugin_api/section.rb`). It counts known documents whose entry has no stamp and brings no document. The others count as seen, and come first the next time. An entry with a stamp that differs is always fetched. It does not decide what is listed, so changing it makes no reading wary.
+- **`Attached#known` is read once when the source is made**, of all that it has listed, also what is gone, and not what only another source lists.
+- **A note follows the stamp.** That of a document comes before that of its entry. That of an entry is written when its stamp is: at once when it is only seen, after its text was compared when it changed. No note leaves the one before.
+- **`UNCHANGED` writes the stamp, and the note of the entry if it has one**; nothing is compared and it does not count as changed. For a key that is not known, and for a document whose note cannot be kept, that one fails and what was stored stays.
+- **What is wrong with a place begins with what the plugin calls it**: "RSS link from PubMed must be ...", or with a colon before a whole sentence.
+- **Who is no administrator is told a place by the plugin's word and its last part**, and a key by the own name of the file or page (`Source::Place`); the place is taken out of what went wrong. An address loses its query and userinfo (the lead's decision on the owner's behalf).
+- **Entries in doubt come first among what was not taken**, the oldest first, and the page counts every kind though the list is cut. A source with any says so beside its last reading, on its page and in the list, with the time since when: `updated_at` of the refusal, which is written only when it changes.
+
 ## What failed is kept
 
 - **What failed in a test run is added to `tmp/test_failures.log`** with the seed, the commit, the database, and the files written during the run. `test_output.txt` is that of the last run only. Nothing removes old entries.

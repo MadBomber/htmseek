@@ -10,9 +10,9 @@
           <tr id="<%= dom_id(source) %>">
             <td><%= link_to source.name, [ collection, source ] %></td>
             <td><%= source.plugin&.about&.title || source.kind %></td>
-            <td><span title="<%= source.where %>"><%= source.where.truncate(40) %></span></td>
+            <td><% place = whereabouts(source) %><span title="<%= place %>"><%= place.truncate(40) %></span></td>
             <td><%= source.interval_name %>, next: <%= next_reading(source) %></td>
-            <td><% if (reading = overview.last_reading(source)) %><div class="last <%= "bad" if reading.failed? %>"><%= ago(reading.finished_at || reading.created_at) %>: <%= reading_result(reading) %></div><% else %>never<% end %></td>
+            <td><% if (reading = overview.last_reading(source)) %><div class="last <%= "bad" if reading.failed? %>"><%= ago(reading.finished_at || reading.created_at) %>: <%= reading_result(reading, source) %></div><% else %>never<% end %><%= doubt_line(source, overview.doubt(source)) %></td>
             <td><%= render "counts", source:, counts: counts.fetch(source.id, {}), twins: twins.fetch(source.id, 0) %></td>
             <% Source::POLICIES.each do |key| %><td><%= render("policy", source:, key:, overview:) %></td><% end %>
             <td><%= source.paused? ? "paused" : "on" %></td>
