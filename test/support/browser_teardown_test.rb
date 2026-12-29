@@ -32,6 +32,35 @@ class BrowserTeardownTest < ActiveSupport::TestCase
     assert_raises(WebMock::NetConnectNotAllowedError) { Net::HTTP.get(URI("http://127.0.0.1:9/__identify__")) }
   end
 
+  # The page that says the server is up has no icon of its own, so the browser asks for /favicon.ico,
+  # which is not there. It asks when it has the time: mostly after the test had gone on to the next
+  # page, and now and then, on a busy machine, before the test looked at the console.
+  test "a page without an icon makes the browser complain, sooner or later" do
+    heard = nil
+    result = run_one do
+      visit rails_health_check_path
+      until_true { (heard = complaints.grep(/favicon\.ico.*404/)).any? }
+    end
+
+    assert_predicate result, :passed?, result.failures.map(&:message).join
+    assert_equal 1, heard.size
+  end
+
+  test "a theme is chosen without opening such a page, and the page that is opened has it" do
+    before = theme = nil
+    result = run_one do
+      with_theme(Htmseek.registry.themes.last.name) do
+        before = page.current_url
+        open "/search/results"
+        theme = page.evaluate_script("document.documentElement.dataset.theme")
+      end
+    end
+
+    assert_predicate result, :passed?, result.failures.map(&:message).join
+    assert_no_match(/\Ahttp/, before)
+    assert_equal Htmseek.registry.themes.last.name, theme
+  end
+
   test "one that passes is not failed by the test before it" do
     assert_predicate run_one { open "/search/results" }, :passed?
   end

@@ -1,15 +1,23 @@
 require "selenium-webdriver"
+require "tmpdir"
 
 # Whether the browser of the browser tests is there. When it is not, the first test fails with a sentence
 # of the project's own and the others are skipped with a word of why, so a gate is red once and not for
 # every test. Who has no Chrome can leave them out; they are counted as skipped then, never as passed.
+#
+# Each worker of a parallel run starts a browser of its own, and all of them would miss it: the one
+# that comes first makes a file that the others find, so it is still said once in a run.
 class Chrome
   LEAVE_OUT = "HTMSEEK_BROWSER_TESTS".freeze
   LEFT_OUT  = "The browser tests are left out (#{LEAVE_OUT}=no), so the search page was not tested.".freeze
   SAID      = "Chrome did not start: the first browser test that failed says more.".freeze
 
   # @param env [Hash{String => String}]
-  def initialize(env = ENV) = @env = env
+  # @param once [String, nil] a file that is not there yet, the same for all processes of the run
+  def initialize(env = ENV, once: nil)
+    @env  = env
+    @once = once
+  end
 
   def left_out? = @env[LEAVE_OUT] == "no"
 
@@ -41,7 +49,14 @@ class Chrome
     @started = true
   rescue Selenium::WebDriver::Error::WebDriverError => error
     @said = true
-    raise Minitest::Assertion, needed(error)
+    raise first? ? Minitest::Assertion.new(needed(error)) : Minitest::Skip.new(SAID)
+  end
+
+  # @return [Boolean] whether no other process of the run has said it; who asks has said it
+  def first?
+    @once.nil? || File.open(@once, "wx").close.nil? # x: only when it is not there
+  rescue Errno::EEXIST
+    false
   end
 
   # @return [String] what to do about it

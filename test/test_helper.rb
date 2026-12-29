@@ -11,16 +11,28 @@ require "rails/test_help"
 require "minitest/mock"
 require "webmock/minitest"
 require_relative "support/failure_log"
+require_relative "support/progress_file"
 require_relative "support/one_run"
 require_relative "support/memory_fixture"
 require_relative "support/collections"
+require_relative "support/workers"
+require_relative "support/worker_memory"
+require_relative "support/lost_workers"
+require_relative "support/orphaned"
 
 WebMock.disable_net_connect! # no test asks PubMed or a model
+RUN = Orphaned.new
 Minitest.register_plugin(FailureLog)
+Minitest.register_plugin(Replay)
+Minitest.register_plugin(ProgressFile)
 
+ENV.delete("PARALLEL_WORKERS") # Rails' own word for it; Workers::SETTING is ours
 begin
+  WorkerMemory.refusal&.then { abort it }
+  Workers.count
+  Replay.begin!(root: Rails.root)
   OneRun.claim!(ENV.fetch("HTM_DATABASE__URL"), checkout: Rails.root)
-rescue OneRun::Taken => e
+rescue OneRun::Taken, Workers::Unclear => e
   abort e.message
 end
 
@@ -36,8 +48,21 @@ module ActiveSupport
   class TestCase
     include Collections
 
-    # One process: HTM's database is one for all tests, not a copy for each worker
-    parallelize(workers: 1)
+    # Several processes, each with a memory of its own; Rails gives each its own SQLite files.
+    # A run of a few tests stays in this process, with the database of the service name.
+    parallelize(workers: Workers.count)
+
+    parallelize_before_fork do
+      WorkerMemory.create(Workers.count)
+      HTM.db.disconnect # a worker would have the same connections otherwise, and close them as it ends
+    end
+
+    parallelize_setup do |worker|
+      RUN.watch { BrowserTest.quit if defined?(BrowserTest) }
+      OneRun.shared!
+      WorkerMemory.new(worker).use!
+      MemoryFixture.new.load!
+    end
 
     setup { Rails.cache.clear } # where the limits are counted
 

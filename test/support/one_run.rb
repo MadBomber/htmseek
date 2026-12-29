@@ -8,6 +8,9 @@ require "pg"
 #
 # Neither lock is left behind: PostgreSQL and the operating system let go of them when the
 # process ends, however that is.
+#
+# The workers of a parallel run are copies of the process that has the locks, and have them
+# with it: the run is over when the last of them is gone. They do not ask for them again.
 class OneRun
   class Taken < StandardError; end
 
@@ -18,6 +21,12 @@ class OneRun
   # @return [Array<Database, Checkout>]
   # @raise [Taken] when another run has one of them
   def self.claim!(url, checkout:) = @held = [ Checkout.new(checkout.join("tmp/test_run.lock")), Database.new(url) ].each(&:claim!)
+
+  # For a worker, as it begins: it keeps what it has of the run's locks until it ends, and its end
+  # does not take them from the run.
+  #
+  # @return [void]
+  def self.shared! = @held&.each(&:shared!)
 
   # @param what [String] that is shared
   # @param who [String, nil] the number of the other process
@@ -43,6 +52,22 @@ class OneRun
     end
 
     def release = @connection.close
+
+    # A process says goodbye to PostgreSQL as it ends, on every connection it knows, and this one
+    # is the run's. So the worker's copy says it to nobody, and the line itself stays open under
+    # another number for as long as the worker lives.
+    #
+    # The number stays the connection's alone to close. IO#reopen with a mode forgets that it was told so,
+    # and Ruby would close it when it tidies up: by then it is the number of whatever was opened since.
+    #
+    # @return [IO] the line
+    def shared!
+      line  = IO.for_fd(@connection.socket, autoclose: false)
+      @line = line.dup
+      line.reopen(File::NULL, "r+")
+      line.autoclose = false
+      @line
+    end
 
     private
       # @return [String, nil]
@@ -71,5 +96,8 @@ class OneRun
     end
 
     def release = @file.close
+
+    # The operating system keeps the lock for as long as one copy of the process has the file open
+    def shared! = nil
   end
 end
