@@ -127,6 +127,30 @@ test('the names that the server found stay where they were, also across a sign',
   assert.deepEqual(cut({ text: 'al fern', at: 23 }, [{ from: 20, to: 25, id: 2 }, { from: 26, to: 40, id: 1 }]), [['al', 2], [' '], ['fern', 1]]);
 });
 
+// Issue 84: 120 KB of unclosed signs in one line took 7 seconds, and four times as long for twice as many
+test('a line of more than 2,000 letters is one piece of text, however many signs it has', () => {
+  const line = '*a '.repeat(40000), began = performance.now();
+  assert.deepEqual(inline(line, 5), [{ text: line, at: 5 }]);
+  assert.equal(draw(`${line}\n\n# ${line}`).text, line + line.trimEnd());
+  assert.deepEqual(tags(draw(`short *one*\n${line}`)), ['p', 'em']);
+  assert.ok(performance.now() - began < 5000, `it took ${performance.now() - began} ms`);
+  assert.equal(inline('*a* '.repeat(500)).filter(one => one.tag === 'em').length, 500, 'one of 2,000 is read');
+  assert.deepEqual(inline(`${'*a* '.repeat(500)}b`), [{ text: `${'*a* '.repeat(500)}b`, at: 0 }]);
+});
+
+// Issue 84: a line of 10,000 > was a RangeError, and the drawer stayed empty
+test('quotation deeper than 20 levels is a paragraph', () => {
+  const depth = made => made[0]?.type === 'quote' ? 1 + depth(made[0].blocks) : 0;
+  const inmost = made => made[0]?.type === 'quote' ? inmost(made[0].blocks) : made;
+  assert.equal(depth(read(`${'>'.repeat(20)} said`)), 20);
+  assert.deepEqual(inmost(read(`${'> '.repeat(20)}said`)), [{ type: 'paragraph', spans: [{ text: 'said', at: 40 }] }]);
+  assert.deepEqual(inmost(read(`${'>'.repeat(23)} *said*\n${'>'.repeat(23)} twice`)).map(one => [one.type, one.spans[0].text]), [['paragraph', '>>> '], ['paragraph', '>>> twice']]);
+  const began = performance.now(), many = '>'.repeat(10000);
+  assert.equal(depth(read(many)), 20);
+  assert.equal(draw(`${many}\n\nafter`).text, `${'>'.repeat(9980)}after`);
+  assert.ok(performance.now() - began < 5000, `it took ${performance.now() - began} ms`);
+});
+
 test('what is not known stays as it was written', () => {
   for (const text of ['| a | b |\n|---|---|', 'Title\n=====', 'a <https://example.org> b', '#no heading', '1.no item']) assert.equal(draw(text).text, text);
 });

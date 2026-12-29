@@ -25,6 +25,10 @@ export function lines(text) {
 const FENCE = /^ {0,3}(`{3,}|~{3,})/, HEADING = /^ {0,3}(#{1,6})[ \t]+/, RULE = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
 const QUOTE = /^ {0,3}>[ \t]?/, ITEM = /^[ \t]*(?:[-*+]|(\d{1,9})[.)])[ \t]+/;
 
+// A text of a stranger must not cost who reads it: a longer line is one piece of text, as each unclosed sign
+// is looked for to the end of its line, and quotation that goes deeper is a paragraph, as each level is a call.
+const LONG = 2000, DEEP = 20;
+
 const cut = ({ text, at }, by) => ({ text: text.slice(by), at: at + by });
 const blank = line => !line.text.trim();
 const begins = line => [FENCE, HEADING, RULE, QUOTE, ITEM].some(sign => sign.test(line.text));
@@ -34,8 +38,9 @@ const together = given => given.flatMap((line, i) => [...(i ? [{ text: '\n', at:
 
 /** @param given lines, see lines()
  *  @return [{ type: 'heading', level, spans } | { type: 'paragraph', spans } | { type: 'list', ordered, start, items: [spans] }
- *           | { type: 'quote', blocks } | { type: 'code', text } | { type: 'rule' }] */
-export function blocks(given) {
+ *           | { type: 'quote', blocks } | { type: 'code', text } | { type: 'rule' }]
+ *  @param depth how many quotations it is in */
+export function blocks(given, depth = 0) {
   const made = [];
   let i = 0;
   const while_ = test => { const from = i; while (i < given.length && test(given[i], i - from)) i++; return given.slice(from, i); };
@@ -51,7 +56,7 @@ export function blocks(given) {
       made.push({ type: 'heading', level: heading[1].length, spans: inline(rest.text.replace(/[ \t]+#+[ \t]*$/, '').trimEnd(), rest.at) });
       i++;
     } else if (RULE.test(text)) { made.push({ type: 'rule' }); i++; }
-    else if (QUOTE.test(text)) made.push({ type: 'quote', blocks: blocks(while_(one => QUOTE.test(one.text)).map(one => cut(one, one.text.match(QUOTE)[0].length))) });
+    else if (QUOTE.test(text) && depth < DEEP) made.push({ type: 'quote', blocks: blocks(while_(one => QUOTE.test(one.text)).map(one => cut(one, one.text.match(QUOTE)[0].length)), depth + 1) });
     else if (item) made.push(list(while_((one, n) => !blank(one) && (n === 0 || ITEM.test(one.text) || !begins(one))), item[1]));
     else made.push({ type: 'paragraph', spans: together(while_((one, n) => !blank(one) && (n === 0 || !begins(one)))) });
   }
@@ -100,8 +105,9 @@ function sign(text, i, at) {
 
 /** @param text a line, or a part of one
  *  @param at where it begins in the whole text
- *  @return [{ text, at } | { tag: 'strong' | 'em' | 'code' | 'a', href, children }] */
+ *  @return [{ text, at } | { tag: 'strong' | 'em' | 'code' | 'a', href, children }]; of a line of more than 2,000 letters one text */
 export function inline(text, at = 0) {
+  if (text.length > LONG) return [{ text, at }];
   const made = [];
   let plain = 0, i = 0;
   const letters = to => { if (to > plain) made.push({ text: text.slice(plain, to), at: at + plain }); };

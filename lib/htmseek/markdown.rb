@@ -8,7 +8,7 @@ module Htmseek
     KEPT = "\u{E000}\u{E001}"
 
     LINK     = /!?\[([^\]\n]*)\]\(((?:[^()\n]|\([^()\n]*\))*)\)/
-    HEADING  = /(?<![^\s…#{KEPT}])\#{1,6}[ \t]+(?=\S)/
+    HEADING  = /^([ \t…#{KEPT}]*)\#{1,6}[ \t]+(?=\S)/ # at the start of a line only: "issue # 5" has none
     QUOTED   = /^([ \t#{KEPT}]*)(?:>[ \t]?)+/
     FENCE    = /^[ \t]*(?:`{3,}|~{3,})[^\n`]*$/
     STRONG   = /(\*\*|__)(?=\S)(.+?)(?<=\S)\1/m
@@ -25,7 +25,7 @@ module Htmseek
     # @return [String] without the signs of headings, quotations, emphasis, code and links. Of a link its words stay
     def plain(text)
       text.gsub(LINK) { "#{$1}#{$2.delete("^#{KEPT}")}" }
-          .gsub(FENCE, "").gsub(QUOTED, '\1').gsub(HEADING, "")
+          .gsub(FENCE, "").gsub(QUOTED, '\1').gsub(HEADING, '\1')
           .gsub(STRONG, '\2').gsub(EMPHASIS, '\2').gsub(CODE, '\1')
     end
   end

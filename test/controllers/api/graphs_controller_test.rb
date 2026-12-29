@@ -46,6 +46,19 @@ class GraphsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  # Issue 84: who raised the limit was answered with the old page
+  test "with another limit it is another page, with the same one it is known" do
+    take(@shelf)
+    etag = response.etag
+    take(@shelf, "HTTP_IF_NONE_MATCH" => etag)
+
+    assert_response :not_modified
+    Htmseek::Settings.set("core", "graph_limit", Htmseek::Settings.get("core", "graph_limit") + 1, by: "me@example.org")
+    take(@shelf, "HTTP_IF_NONE_MATCH" => etag)
+
+    assert_response :success
+  end
+
   test "the page of a narrowed search has only its documents" do
     take(@shelf, {}, "f=facet.room.cellar")
 
