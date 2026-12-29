@@ -1,5 +1,5 @@
 # What a source had, once it was asked for all that the plan wanted: which documents
-# are there, which are lost, and which wait for another reading. Nothing is written.
+# are there, which are lost, and which wait for another reading. It writes nothing itself.
 class Reading::Found
   # What a reading knows before it asks
   #
@@ -16,12 +16,17 @@ class Reading::Found
   # @param listing [Htmseek::Listing]
   # @param reader [Htmseek::Source]
   # @param before [Before]
+  # @yieldparam plan [Htmseek::Reading::Plan]
+  # @yieldparam arrivals [Reading::Arrivals]
+  # @yieldparam entries [Array<Htmseek::Entry>] a part that was asked for, see Reading::Arrivals#fetch
   # @return [Reading::Found]
   # @raise [Htmseek::Unavailable]
   def self.ask(source, listing, reader:, before:)
     odd      = Reading::OddEntries.new(listing)
-    plan     = Htmseek::Reading::Plan.for(listing: odd.listing, known: before.known, refused: before.refusals.all, now: before.now)
-    arrivals = Reading::Arrivals.new(plan, source.limit).fetch(reader, source.budget)
+    relook   = source.settings["relook_limit"]
+    plan     = Htmseek::Reading::Plan.for(listing: odd.listing, known: before.known, refused: before.refusals.all, now: before.now, relook:)
+    arrivals = Reading::Arrivals.new(plan, source.limit)
+    arrivals.fetch(reader, source.budget) { |entries| yield plan, arrivals, entries if block_given? }
     new(plan, arrivals, odd, before)
   end
 
@@ -57,7 +62,7 @@ class Reading::Found
 
   # @return [Reading::Refusals::Keeps]
   def keeps
-    Reading::Refusals::Keeps.new(listed: keys(@odd.listing.entries), waiting: keys(@plan.refused, @plan.absent, @arrivals.unasked), all_there: complete && !@plan.held)
+    Reading::Refusals::Keeps.new(listed: keys(@odd.listing.entries), waiting: keys(@plan.refused, @plan.absent, @plan.later, @arrivals.unasked), all_there: complete && !@plan.held)
   end
 
   # @return [Hash] numbers, as the columns of the reading's row
@@ -70,7 +75,7 @@ class Reading::Found
     def keys(*lists) = lists.flatten.map(&:key)
 
     # @return [Array<String>] keys of all that the source lists as there
-    def all = keys(@plan.to_fetch, @plan.seen, @plan.refused, @plan.doubtful)
+    def all = keys(@plan.to_fetch, @plan.seen, @plan.later, @plan.refused, @plan.doubtful)
 
     # @return [Integer] those that are there, and of which nothing was taken
     def skipped

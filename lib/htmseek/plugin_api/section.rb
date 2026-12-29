@@ -18,7 +18,9 @@ module Htmseek
       Setting.new(key: "reading_minutes", type: "integer", default: 60, min: 1, max: 1440, per_source: true,
                   help: "Minutes one reading fetches documents. What is left then comes with the next reading."),
       Setting.new(key: "reading_megabytes", type: "integer", default: 100, min: 1, max: 10_000, per_source: true,
-                  help: "Megabytes of text one reading fetches, as all of it is held in memory. What is left then comes with the next reading.")
+                  help: "Megabytes of text one reading fetches, as all of it is held in memory. What is left then comes with the next reading."),
+      Setting.new(key: "relook_limit", type: "integer", default: 500, min: 1, max: 100_000, per_source: true,
+                  help: "Known documents one reading fetches again although the source cannot say whether they changed, those first that were looked at longest ago. What the source says has changed is always fetched.")
     ].freeze
 
     # @param file [String, Pathname]

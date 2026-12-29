@@ -100,6 +100,14 @@ There is no button to take a single article out.
 
 ## When something fails
 
+**A source went away while it was read.** A reading asks for documents and stores them twenty at a time, so what it had stored stays, and nothing is taken for deleted. The rest is tried again after 15 minutes, then after 1 and 4 hours, never later than the source's own time, and never sooner than the plugin lets a source be read (6 hours for PubMed and websites, so these wait that long).
+
+**Documents the source cannot date.** Where a source cannot say whether a known document has changed, one reading fetches at most 500 of them to compare, those first that were looked at longest ago. The setting *relook_limit* changes that, for a kind of source or for one source.
+
+**In doubt.** When a source cannot say whether something is there, as a folder that may not be read, the source's page and the list of sources say so beside the last reading, with the time since when. What is in doubt is never taken for deleted. Among the documents *not taken* those in doubt come first, and the page says how many there are of each kind.
+
+**Who sees the place.** Only administrators see the full place of a source, such as the path of a folder. Everybody else sees what the plugin calls it and the last part of it, and the own name of a file or page.
+
 **An article failed.** One of its steps did not work, though it was tried several times. Open the source, read which step and why, and press **Try them again**.
 
 **The source could not be read.** PubMed may be down for a moment. The next reading tries again, or press **Read now**.

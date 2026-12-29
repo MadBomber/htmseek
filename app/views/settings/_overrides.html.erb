@@ -8,7 +8,7 @@
     <% keys.each do |definition| %>
       <% id = "source_own_settings_#{definition.key}" %>
       <div>
-        <label for="<%= id %>"><%= definition.key.humanize %></label>
+        <label for="<%= id %>"><%= definition.title || definition.key.humanize %></label>
         <%= setting_control("source[own_settings][#{definition.key}]", definition, source.overrides.to_h[definition.key],
                             blank: "As the settings say: #{Htmseek::Settings::Field.words(Htmseek::Settings.get(source.kind, definition.key))}", id:, "aria-describedby": "#{id}_help") %>
         <p class="quiet" id="<%= id %>_help"><%= definition.help %></p>

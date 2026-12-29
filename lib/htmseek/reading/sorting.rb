@@ -37,6 +37,27 @@ module Htmseek
       #   asked for every time, would use up what one reading may take before the others
       def longest_ago(entries) = entries.each_with_index.sort_by { |entry, at| [ before(entry).asked_at.to_f, at ] }.map(&:first)
 
+      # Of the known documents whose entry has no stamp, only so many are looked at in one reading: nobody can
+      # say whether they changed, and a source of thousands would fetch them all every time
+      #
+      # @param entries [Array<Entry>] of known documents, those first that are looked at first
+      # @param limit [Integer, nil] nil: all
+      # @return [Array(Array<Entry>, Array<Entry>)] those to fetch, and those that wait for another reading
+      def within(entries, limit)
+        blank = 0
+        entries.partition { limit.nil? || it.stamp || it.document || unsettled?(it) || (blank += 1) <= limit }
+      end
+
+      # What was gone, forgotten for it, or answered last that it is gone, is only there again when it was
+      # asked for: to let it wait would be to take it for there unasked
+      #
+      # @param entry [Entry] of a known document
+      # @return [Boolean]
+      def unsettled?(entry)
+        before = before(entry)
+        !before.expected? || before.dropped? || !!refusal(entry)&.lost?
+      end
+
       # @param entries [Array<Entry>] that were refused
       # @return [Array<Entry>] those first that might have been asked for longest since
       def longest_refused(entries) = entries.sort_by { refusal(it).next_try_at }

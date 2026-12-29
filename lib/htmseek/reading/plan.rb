@@ -41,6 +41,8 @@ module Htmseek
     # refused   - Array of Entry that are there and not asked for now, see Refused
     # doubtful  - Array of Entry of which the source cannot say whether they are there:
     #             neither fetched nor lost
+    # later     - Array of Entry of known documents that are not looked at in this reading, see Sorting#within:
+    #             they are listed, and all that is written down about them stays as it is
     # absent    - Array of Entry that were gone or in doubt before, and still are: nothing is done with them
     # gone      - Array of keys that this source no longer has
     # held      - true when so much is missing that nothing is taken for gone:
@@ -49,19 +51,22 @@ module Htmseek
     #             restore it, once it is really there. Each is in changed or seen as well
     #
     # Writing the listing of an entry in changed, seen, refused or doubtful also clears its gone_at.
-    class Plan < Value.define(:new, :changed, :returned, :gone, :held, again: [], seen: [], refused: [], doubtful: [], absent: [])
+    class Plan < Value.define(:new, :changed, :returned, :gone, :held, again: [], seen: [], refused: [], doubtful: [], absent: [], later: [])
       # @param listing [Listing]
       # @param known [Array<Known>] every document of the collection that the source could mean
       # @param refused [Array<Refused>] what is remembered of this source
       # @param now [Time]
+      # @param relook [Integer, nil] how many known documents without a stamp are fetched to be compared; nil: all.
+      #   The others are in later, and come first the next time
       # @return [Plan]
-      def self.for(listing:, known:, refused: [], now: Time.now)
+      def self.for(listing:, known:, refused: [], now: Time.now, relook: nil)
         sorting = Sorting.new(known, refused, now)
         parts   = Hash.new { [] }.merge(listing.entries.uniq(&:key).group_by { sorting.of(it) })
         there   = parts.values_at(:changed, :seen).flatten
+        changed, later = sorting.within(sorting.longest_ago(parts[:changed]), relook)
 
-        new(**%i[new seen refused doubtful absent].to_h { [ it, parts[it] ] }, again: sorting.longest_refused(parts[:again]),
-            changed: sorting.longest_ago(parts[:changed]), returned: there.select { sorting.before(it)&.dropped? }, **Losses.of(listing, known).to_h)
+        new(**%i[new seen refused doubtful absent].to_h { [ it, parts[it] ] }, later:, again: sorting.longest_refused(parts[:again]),
+            changed:, returned: there.select { sorting.before(it)&.dropped? }, **Losses.of(listing, known).to_h)
       end
 
       # @return [Array<Entry>] to ask the source for, in turns, so that none of the three waits for all of another

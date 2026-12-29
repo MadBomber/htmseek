@@ -6,6 +6,7 @@
     <div>
       <h1><%= @source.name %></h1>
       <p>Read <%= @source.interval_name %><% if @source.limit %>, at most <%= pluralize(@source.limit, "new document") %> each time<% end %>. Next: <%= next_reading(@source) %>.</p>
+      <p class="quiet"><%= whereabouts(@source) %>. <% total = @report.counts_by_source.fetch(@source.id, {}).values.sum %>In the search: <%= documents_link(total, collection, source: @source) %> <%= "document".pluralize(total) %>.</p>
       <p class="quiet">When a document changes: <%= render("policy", source: @source, key: "when_changed", overview: @overview) %>. When one is deleted: <%= render("policy", source: @source, key: "when_deleted", overview: @overview) %>.</p>
     </div>
     <%= render "actions", source: @source, going_on: @overview.going_on?(@source) %>
@@ -43,13 +44,13 @@
     </section>
   <% end %>
 
-  <% if @refused.any? %><%= render "refused", source: @source, refused: @refused, count: @source.refusals_dataset.count %><% end %>
+  <% if @refused.any? %><%= render "refused", source: @source, refused: @refused, tally: @refusals %><% end %>
 
   <section class="panel">
     <h2>Readings</h2>
     <% if @readings.empty? %><p class="quiet">This source has not been read yet.</p><% else %>
       <table class="data"><thead><tr><th>When</th><th>Started</th><th>Result</th></tr></thead><tbody>
-        <% @readings.each do |reading| %><tr><td><%= ago(reading.created_at) %></td><td><%= reading.trigger == "manual" ? "by hand" : "on schedule" %></td><td class="<%= "bad" if reading.failed? %>"><%= reading_result(reading) %></td></tr><% end %>
+        <% @readings.each do |reading| %><tr><td><%= ago(reading.created_at) %></td><td><%= reading.trigger == "manual" ? "by hand" : "on schedule" %></td><td class="<%= "bad" if reading.failed? %>"><%= reading_result(reading, @source) %><%= doubt_line(@source, @overview.doubt(@source)) if reading == @readings.first %></td></tr><% end %>
       </tbody></table>
     <% end %>
   </section>

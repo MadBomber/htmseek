@@ -57,30 +57,72 @@ module SourcesHelper
     end
   end
 
-  # When a document that was not taken is asked for again, if its source does not say before that it has changed
+  # When a document that was not taken is asked for again, if its source does not say before that it has
+  # changed. One in doubt is looked at with every reading: of that, since when it is
   #
   # @param refusal [Refusal]
   def next_try(refusal)
+    return safe_join([ "in doubt since ", ago(refusal.updated_at) ]) if refusal.what == "doubt"
+
     at = refusal.next_try_at
     at&.future? ? ago(at) : "at the next reading"
   end
 
+  # Where a source reads. Only an administrator is told all of it, see Source::Place
+  #
+  # @param source [Source]
+  # @return [String]
+  def whereabouts(source)
+    Current.user&.admin? ? source.where : Source::Place.new(source.where, source.plugin&.about&.where_label || "Place").short
+  end
+
+  # @param text [String, nil] something that may name the place of the source, as what went wrong
+  # @return [String] for who reads the page
+  def discreet(text, source) = Current.user&.admin? ? text.to_s : Source::Place.new(source&.where).hide_in(text)
+
+  # The key of a document that was not taken: its own name for those who are no administrators
+  #
+  # @param key [String]
+  def refused_key(key) = (Current.user&.admin? ? key : Source::Place.name_of(key)).truncate(120)
+
+  # How many documents were not taken, by what came instead: also of those that the page does not list
+  #
+  # @param tally [Hash{String => Integer}] see Refusal.tally
+  def refusal_counts(tally)
+    REFUSALS.filter_map { |what, words| "#{number_with_delimiter(tally[what])} #{words.downcase}" if tally[what].to_i.positive? }.to_sentence
+  end
+
+  # That a source cannot say of some entries whether they are there, beside what its last reading came to
+  #
+  # @param doubt [Source::Overview::Doubt, nil]
+  # @return [String, nil]
+  def doubt_line(source, doubt)
+    return unless doubt
+
+    more = " and #{pluralize(doubt.count - 1, "other")}" if doubt.count > 1
+    words = [ "#{pluralize(doubt.count, "entry")} in doubt since ", ago(doubt.since), ": #{refused_key(doubt.key)}#{more}, #{discreet(doubt.reason, source)}. What is in doubt is not taken for deleted." ]
+    tag.div(safe_join(words), class: "bad doubt")
+  end
+
   # What one reading of a source came to
-  def reading_result(reading)
+  #
+  # @param source [Source] its own, so that nobody asks for it once more
+  def reading_result(reading, source = reading.source)
     state, error = reading.values.values_at(:state, :error)
     case state
     when "queued"  then "Waits to be read"
     when "running" then "Being read"
-    when "failed"  then error
-    else reading_counts(reading)
+    when "failed"  then discreet(error, source)
+    else reading_counts(reading, source)
     end
   end
 
   # What a reading that is finished found
-  def reading_counts(reading)
+  def reading_counts(reading, source = reading.source)
     found, added, present = %i[found added present].map { reading.public_send(it) }
-    new = added.zero? ? "nothing new" : "#{added} new"
-    [ "#{pluralize(found, "document")}: #{new}", "#{present} already here", *reading.leftovers.map { |what, count| format(LEFTOVERS[what], count:, error: reading.error) } ].join(", ")
+    new   = added.zero? ? "nothing new" : "#{added} new"
+    error = discreet(reading.error, source)
+    [ "#{pluralize(found, "document")}: #{new}", "#{present} already here", *reading.leftovers.map { |what, count| format(LEFTOVERS[what], count:, error:) } ].join(", ")
       .then { reading.held? ? "#{it}. #{reading.verdict}" : it }
   end
 end

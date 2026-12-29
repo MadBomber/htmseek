@@ -1,7 +1,8 @@
+<% count = tally.values.sum %>
 <section class="panel" id="refused">
   <header class="inline"><h2><%= pluralize(number_with_delimiter(count), "document") %> not taken</h2><%= button_to "Read them again", collection_source_refusals_path(collection, source), method: :delete, class: "btn" %></header>
-  <p class="quiet">The source lists them, and they brought nothing. They are asked for again when they change there, or when their time comes.<% if count > refused.size %> The last <%= refused.size %>:<% end %></p>
+  <p class="quiet">The source lists them, and they brought nothing: <%= refusal_counts(tally) %>. They are asked for again when they change there, or when their time comes.<% if count > refused.size %> Those in doubt first, then the last ones, <%= refused.size %> in all:<% end %></p>
   <table class="data"><thead><tr><th>Document</th><th>Why</th><th>Next try</th></tr></thead><tbody>
-    <% refused.each do |refusal| %><tr><td><%= refusal.key.truncate(120) %></td><td><%= SourcesHelper::REFUSALS.fetch(refusal.what) %>: <%= refusal.reason %></td><td><%= next_try(refusal) %></td></tr><% end %>
+    <% refused.each do |refusal| %><tr><td><%= refused_key(refusal.key) %></td><td><%= SourcesHelper::REFUSALS.fetch(refusal.what) %>: <%= discreet(refusal.reason, source) %></td><td><%= next_try(refusal) %></td></tr><% end %>
   </tbody></table>
 </section>

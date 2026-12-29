@@ -3,7 +3,7 @@ module Reading::Ending
   # The source could not be read
   #
   # @return [self]
-  def fail_with(message) = end_with(message) { |now| source.note_failure(now) }
+  def fail_with(message) = end_with(message) { |now| source.note_failure(now, soon: @broke_off) }
 
   # The same, when that is no fault of the source
   #

@@ -21,7 +21,7 @@ module Htmseek
       # What one reading came to
       #
       # state   - "finished", or "failed" with the error, as when the source is down or its place is none. A
-      #           reading that broke off stored nothing
+      #           reading that broke off keeps what it had stored, twenty documents at a time, and loses nothing
       # found, added, changed, gone, left_over, skipped, failed - how many documents
       # held    - whether so much was missing that nothing was taken for gone
       # keys    - Array of the keys of all documents that the collection has now, but for forgotten ones
