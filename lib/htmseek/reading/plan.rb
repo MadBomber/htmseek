@@ -54,14 +54,17 @@ module Htmseek
       # @param known [Array<Known>] every document of the collection that the source could mean
       # @param refused [Array<Refused>] what is remembered of this source
       # @param now [Time]
+      # @param relook [Integer, nil] how many known documents without a stamp are fetched to be compared; nil: all.
+      #   The others count as seen, and come first the next time
       # @return [Plan]
-      def self.for(listing:, known:, refused: [], now: Time.now)
+      def self.for(listing:, known:, refused: [], now: Time.now, relook: nil)
         sorting = Sorting.new(known, refused, now)
         parts   = Hash.new { [] }.merge(listing.entries.uniq(&:key).group_by { sorting.of(it) })
         there   = parts.values_at(:changed, :seen).flatten
+        changed, later = sorting.within(sorting.longest_ago(parts[:changed]), relook)
 
-        new(**%i[new seen refused doubtful absent].to_h { [ it, parts[it] ] }, again: sorting.longest_refused(parts[:again]),
-            changed: sorting.longest_ago(parts[:changed]), returned: there.select { sorting.before(it)&.dropped? }, **Losses.of(listing, known).to_h)
+        new(**%i[new refused doubtful absent].to_h { [ it, parts[it] ] }, seen: parts[:seen] + later, again: sorting.longest_refused(parts[:again]),
+            changed:, returned: there.select { sorting.before(it)&.dropped? }, **Losses.of(listing, known).to_h)
       end
 
       # @return [Array<Entry>] to ask the source for, in turns, so that none of the three waits for all of another

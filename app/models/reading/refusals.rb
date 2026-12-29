@@ -22,10 +22,19 @@ class Reading::Refusals
   # @param keeps [Reading::Refusals::Keeps] says what else stays
   # @return [void]
   def settle(troubles, keeps)
-    noted = troubles.map { |entry, (what, reason)| Htmseek::Reading::Refused.of(entry, what, reason, before: known[entry.key], now: @now) }
-    Refusal.note(@source.id, noted - all, asked_with: @asked_with)
+    noted = note(troubles)
     over = known.except(*noted.map(&:key)).reject { |_, refused| keeps.keep?(refused, @now) }.keys
     over.each_slice(SLICE) { @source.refusals_dataset.where(key: it).delete }
+  end
+
+  # Writes down what came instead of documents, as soon as it is known: a reading that breaks off later has asked for them all the same
+  #
+  # @param troubles [Hash{Htmseek::Entry => Array(String, String)}]
+  # @return [Array<Htmseek::Reading::Refused>]
+  def note(troubles)
+    noted = troubles.map { |entry, (what, reason)| Htmseek::Reading::Refused.of(entry, what, reason, before: known[entry.key], now: @now) }
+    Refusal.note(@source.id, noted - all, asked_with: @asked_with)
+    noted
   end
 
   private

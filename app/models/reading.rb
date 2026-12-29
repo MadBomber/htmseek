@@ -40,13 +40,17 @@ class Reading < HtmseekRecord
   # @param listing [Htmseek::Listing]
   # @param reader [Htmseek::Source] fetches what the listing does not bring
   # @return [self]
-  # @raise [Htmseek::Unavailable] then nothing was written
+  # @raise [Htmseek::Unavailable] the source went away. What was stored until then stays, nothing is taken for
+  #   gone, and the source is tried again soon, see Source::Failing
   def take(listing, reader: source.reader)
     self.read_with ||= source.looks_for
     taking = Taking.fetch(self, listing, reader:)
-    return refresh unless self.class.failed.where(id:).empty? # it was given up while the source did not answer
+    return refresh unless taking && self.class.failed.where(id:).empty? # it was given up while the source did not answer
 
     finish(**taking.call)
+  rescue Htmseek::Unavailable
+    @broke_off = true
+    raise
   end
 
   # Lets its job go on, if it still waits for that. A source is read once at a

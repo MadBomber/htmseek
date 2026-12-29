@@ -118,7 +118,7 @@ class SettingsTest < Minitest::Test
 
   def test_defaults_answer_typed
     assert_equal 5, Settings.get("shelf", "limit")
-    assert_equal({ "limit" => 5, "dusty" => false, "order" => "title", "when_changed" => "replace", "when_deleted" => "forget", "reading_minutes" => 60, "reading_megabytes" => 100 }, Settings.section("shelf"))
+    assert_equal({ "limit" => 5, "dusty" => false, "order" => "title", "when_changed" => "replace", "when_deleted" => "forget", "reading_minutes" => 60, "reading_megabytes" => 100, "relook_limit" => 500 }, Settings.section("shelf"))
   end
 
   def test_without_the_application_nothing_is_saved

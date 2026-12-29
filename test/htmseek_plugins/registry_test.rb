@@ -100,7 +100,7 @@ class RegistryTest < Minitest::Test
     waves = full.settings.find { it.name == "waves" }
 
     assert_equal %w[core waves], full.settings.map(&:name)
-    assert_equal({ "when_changed" => "keep a version", "when_deleted" => "keep", "reading_minutes" => 60, "reading_megabytes" => 100 }, waves.keys.to_h { [ it.key, it.default ] })
+    assert_equal({ "when_changed" => "keep a version", "when_deleted" => "keep", "reading_minutes" => 60, "reading_megabytes" => 100, "relook_limit" => 500 }, waves.keys.to_h { [ it.key, it.default ] })
     assert waves.keys.all?(&:per_source)
     assert_empty waves.problems
   end
@@ -108,7 +108,7 @@ class RegistryTest < Minitest::Test
   def test_a_source_s_own_settings_come_before_those_of_the_core
     shelf = Htmseek.registry.settings.find { it.name == "shelf" }
 
-    assert_equal %w[limit dusty order when_changed when_deleted reading_minutes reading_megabytes], shelf.keys.map(&:key)
+    assert_equal %w[limit dusty order when_changed when_deleted reading_minutes reading_megabytes relook_limit], shelf.keys.map(&:key)
     assert_equal %w[replace forget], shelf.keys[3, 2].map(&:default)
   end
 end

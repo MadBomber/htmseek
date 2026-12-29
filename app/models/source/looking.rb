@@ -2,7 +2,7 @@
 # may be there all the same: no document is taken for gone until a person has said so,
 # or a reading has found everything.
 module Source::Looking
-  BESIDE = %w[when_changed when_deleted reading_minutes reading_megabytes].freeze # settings that do not decide what is listed
+  BESIDE = %w[when_changed when_deleted reading_minutes reading_megabytes relook_limit].freeze # settings that do not decide what is listed
 
   # @return [String, nil] of its place and its settings, also those of the whole installation; nil without its plugin
   def looks_for

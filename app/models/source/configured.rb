@@ -6,8 +6,8 @@ module Source::Configured
   # @return [Boolean] whether it can be read; without its plugin it is only shown
   def installed? = !plugin.nil?
 
-  # @return [Htmseek::Attached]
-  def attached = Htmseek::Attached.new(id:, name:, where:, settings:, last_read_at:)
+  # @return [Htmseek::Attached] with what it has listed before, which nobody can change
+  def attached = Htmseek::Attached.new(id:, name:, where:, settings:, last_read_at:, known: Listing.known(id).freeze)
 
   # @return [Htmseek::Source] what does the reading
   def reader = plugin.new(attached)
