@@ -23,9 +23,10 @@ class Replay
     end
   end
 
-  # Minitest asks each class for its tests
+  # Minitest asks each class for its tests. A class without a name is in no file: its tests are its own,
+  # for who asks it, and the run leaves it out all the same (Suites)
   module Tests
-    def runnable_methods = Replay.now ? Replay.now.tests(name, super) : super
+    def runnable_methods = Replay.now && name ? Replay.now.tests(name, super) : super
   end
 
   class << self

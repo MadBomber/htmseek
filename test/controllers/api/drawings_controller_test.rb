@@ -20,6 +20,28 @@ class DrawingsControllerTest < ActionDispatch::IntegrationTest
     assert_nil thing(answer, "facet.room.hall"), "what is chosen joins nothing"
   end
 
+  test "what one document leads to is in the picture when both are, with its kind and its direction" do
+    lead(:lilies, mosses: "embed", thyme: "link", roses: nil)
+    lead(:mosses, lilies: "link")
+    lilies, mosses, roses = ids(:lilies, :mosses, :roses)
+    answer = ask_with("f=facet.room.hall")
+
+    assert_equal [ [ lilies, mosses, "embed" ], [ lilies, roses, nil ], [ mosses, lilies, "link" ] ].to_set, answer["links"].to_set { it.values_at("from", "to", "kind") }
+    assert_equal 0, answer["links_left_out"]
+    assert_empty ask_with("f=facet.room.attic")["links"], "thyme is there, what leads to it is not"
+  end
+
+  test "of more links than are drawn the first are, and the page is told how many are not" do
+    lead(:lilies, mosses: "embed", roses: nil, ferns: "link")
+    drawing = Htmseek::Drawing.new(Htmseek::ResultSet.new(Htmseek::Query.new, @shelf))
+    drawn   = drawing.send(:links, ids(*BOOKS.keys), most: 2)
+
+    assert_equal [ 2, 1 ], [ drawn[:links].size, drawn[:links_left_out] ]
+    Link.stub(:count_among, ->(*) { flunk "They are counted though all are drawn." }) do
+      assert_equal [ 3, 0 ], drawing.send(:links, ids(*BOOKS.keys), most: 4).then { [ it[:links].size, it[:links_left_out] ] }
+    end
+  end
+
   # What "Show in graph" asks for (public/js/drawer/parts.js)
   test "a document alone is drawn, and as many as the page may ask for" do
     fern = ids(:ferns).first
@@ -46,8 +68,9 @@ class DrawingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   # Statements of the database for one drawing, without those of a plugin's finder. One of them asks for the kinds of
-  # the collection's sources: only where one has tags of its own are they kept from the models (Htmseek::FreeTags)
-  QUERIES = 14
+  # the collection's sources: only where one has tags of its own are they kept from the models (Htmseek::FreeTags). One reads
+  # the links between the documents that are drawn
+  QUERIES = 15
 
   # Beside those of the contract: a term below one that is also filed, words and names in other pieces of long
   # books, documents like one, two names, and search by meaning
@@ -278,7 +301,7 @@ class DrawingsControllerTest < ActionDispatch::IntegrationTest
     def with_finder(finder, &)
       registry = Htmseek.registry
       all = registry.method(:facets_for)
-      replaced = ->(**asked) { all.call(**asked).map { it.key == "authors" ? it.with(ids: finder) : it } }
+      replaced = ->(**asked) { all.call(**asked).map { it.key == "authors" ? it.with(ids: finder, means: nil) : it } }
       registry.stub(:facets_for, replaced, &)
     end
 

@@ -94,7 +94,7 @@ class ResultSetTest < ActiveSupport::TestCase
     Htmseek::Settings.set("core", "column_values", 3, by: "me@example.org")
     keywords, plants = result.counts.then { |counts| [ counts.facets.find { it.of == "facet.keywords" }, counts.names.first ] }
 
-    assert_equal [ 3, true, 3, true ], [ keywords.values.size, keywords.more, plants.values.size, plants.more ]
+    assert_equal [ 4, "none", true, 3, true ], [ keywords.values.size, keywords.values.last.text, keywords.more, plants.values.size, plants.more ]
     assert_not result.counts.facets.find { it.of == "facet.room" }.more
   end
 
@@ -104,6 +104,79 @@ class ResultSetTest < ActiveSupport::TestCase
     assert_equal({ 1998 => 2, 2001 => 2, 2005 => 1 }, years.now)
     assert_equal({ 1998 => 3, 2001 => 4, 2005 => 4 }, years.all)
     assert_equal [ 0, 1, 1 ], [ years.undated, result("q=shade").counts.years.undated, result.counts.years.undated ]
+  end
+
+  test "a search that is narrowed by the only source has its name" do
+    fill_attic
+    only = @attic.sources_dataset.first
+
+    assert_equal({ only.name => 4 }, counted(result("f=facet.source.#{only.id}", @attic).counts.facets, "facet.source"))
+    source = Htmseek::ResultSet::Answer.new(result("f=facet.source.#{only.id}", @attic)).to_h.dig(:counts, :facets).first
+    assert_equal [ "Source", only.name, true ], [ source[:label], *source[:values].first.values_at(:text, :on) ]
+  end
+
+  test "none: the documents that have no value of a facet, or no date" do
+    rooms = counted(result.counts.facets, "facet.room")
+
+    assert_equal [ 1, BOOKS.size ], [ rooms["none"], rooms.values.sum ]
+    assert_equal 1, counted(result.counts.facets, "facet.keywords")["none"]
+    assert_equal [ %i[notes] ] * 3, %w[room authors date].map { found("f=facet.lacks.#{it}") }
+    assert_equal %i[clover roses], found("f=facet.lacks.room").then { found("f=facet.room.hall&f=facet.lacks.isbn") + found("y=2001-2005&f=facet.lacks.keywords") + found("f=facet.keywords.sun&f=facet.keywords.prune") + found("f=facet.room.attic&f=facet.keywords.lawn") }.uniq.sort
+    assert_nil counted(result("f=facet.room.hall").counts.facets, "facet.keywords")["none"]
+  end
+
+  test "none is chosen as any other value" do
+    chosen = result("f=facet.lacks.room").counts.facets.find { it.of == "facet.room" }
+
+    assert_equal [ [ "none", 1, "facet.lacks.room", true ] ], chosen.values.map { it.to_h.values_at(:text, :count, :filter, :on) }
+  end
+
+  test "none is gone when the document has a value" do
+    Htmseek::Shelf.items("other")["notes"].merge!(room: "cellar", people: [ Htmseek::Person.new(name: "Ann") ])
+    read(@other)
+    @shelf.refresh
+    assert_equal [ [], [], %i[notes] ], %w[room authors date].map { found("f=facet.lacks.#{it}") }
+    assert_nil counted(result.counts.facets, "facet.room")["none"]
+  end
+
+  SPELLINGS = { "Ann" => %w[Ann Annie], "Bo" => %w[Bo Bob], "Dee Fox" => [ "Dee Fox", "D Fox", "Fox D" ] }.freeze
+
+  # A set of the shelf whose authors are found by all their spellings, and by their documents when those are too many
+  def spelled(string, ids: nil)
+    place   = Htmseek::ResultSet::Place.new(@shelf, Htmseek.registry)
+    writers = Htmseek::Facet.new(key: "authors", label: "Authors", type: :list, means: ->(_collection, name) { SPELLINGS[name] }, ids:)
+    place.define_singleton_method(:facets) { [ writers ] }
+    Htmseek::ResultSet.new(Query.read(string), @shelf, place:)
+  end
+
+  test "a value that stands for several stored ones is counted by HTM, beyond what it lists" do
+    HTM.db.run(<<~SQL)
+      INSERT INTO nodes (content, content_hash, namespace, occurred_at, metadata)
+      SELECT 'Paper ' || n, md5('paper ' || n), #{HTM.db.literal(@shelf.namespace)}, now(),
+             jsonb_build_object('document_id', 900000 + n, 'authors', jsonb_build_array((ARRAY['Dee Fox', 'D Fox', 'Fox D'])[n % 3 + 1])) FROM generate_series(1, 1500) n
+    SQL
+    set = spelled("f=facet.authors.Dee+Fox")
+
+    assert_equal [ 1_500, true, [] ], [ set.total, set.exact?, set.unknown ]
+    assert_equal({ "Dee Fox" => 500, "D Fox" => 500, "Fox D" => 500 }, set.facets(by: { metadata: { "authors" => { limit: 10 } } })[:metadata]["authors"])
+  end
+
+  test "two such values are one spelling of each, and who is unknown finds nothing" do
+    Htmseek::Shelf.items["hostas"][:people] = [ Htmseek::Person.new(name: "Annie"), Htmseek::Person.new(name: "Bob") ]
+    read(@main)
+    @shelf.refresh
+
+    assert_equal [ %i[ferns hostas], %i[ferns hostas mosses ivies mint beets].sort ], [ keys(spelled("f=facet.authors.Ann&f=facet.authors.Bo").ids).sort, keys(spelled("f=facet.authors.Bo").ids).sort ]
+    assert_equal [ 0, %w[facet.authors.Zed] ], spelled("f=facet.authors.Zed", ids: ->(*) { }).then { [ it.total, it.unknown.map(&:to_s) ] }
+  end
+
+  test "of more combinations than HTM is asked about, the next value is found by its documents" do
+    stub_const(Htmseek::ResultSet::Found, :MOST_MEANT, 2) do
+      set = spelled("f=facet.authors.Ann&f=facet.authors.Bo", ids: ->(_collection, name, _limit) { ids(:ferns, :mosses) if name == "Bo" })
+
+      assert_equal [ %i[ferns], false ], [ keys(set.ids), set.asked.nothing? ]
+      assert_equal %i[ferns], keys(spelled("f=facet.authors.Ann&f=facet.authors.Bo").ids), "without ids: Bo as it is written"
+    end
   end
 
   test "sources are counted when there are two" do
@@ -371,6 +444,27 @@ class ResultSetTest < ActiveSupport::TestCase
     end
   end
 
+  test "the passage of a text that is written in Markdown has no signs, and what was found is still marked" do
+    long = shelve_long
+    hit  = ->(query) { result(query).hits.sole.passage }
+    assert_match(/\A## Part 1\n/, hit["f=only..#{long.id}"].sole.first, "as it is written")
+
+    Htmseek::Markdown.stub(:written?, ->(kind) { kind == "shelf" }) do
+      assert_match(/\APart 1\n\nLine 1\.0 says/, hit["f=only..#{long.id}"].sole.first)
+      found = hit["q=orchid+last"]
+      assert_equal [ [ "Last", true ], [ "orchid", true ] ], found.select(&:last)
+      assert_no_match(/#/, found.map(&:first).join)
+    end
+  end
+
+  test "the signs of a passage go whole, also where a found word stands between them" do
+    passages = Htmseek::ResultSet::Hits::Passages
+
+    assert_equal [ [ "…in ", false ], [ "deep", true ], [ " shade, see the list", false ] ],
+                 passages.unsigned([ [ "…in **", false ], [ "deep", true ], [ "** shade, see [the list](https://example.org/list)", false ] ])
+    assert_equal [], passages.unsigned([])
+  end
+
   test "a long book is one document, with the passage of the piece that has the word" do
     long = shelve_long
     assert_operator long.node_ids.size, :>, 5
@@ -411,7 +505,7 @@ class ResultSetTest < ActiveSupport::TestCase
     HTM.db[:htmseek_collections].where(id: @shelf.id).update(revision: Sequel[:revision] + 1)
     @shelf.refresh
 
-    assert_equal({ "hall" => 4, "attic" => 5, "cellar" => 2 }, counted(result.counts.facets, "facet.room"))
+    assert_equal({ "hall" => 4, "attic" => 5, "cellar" => 2, "none" => 1 }, counted(result.counts.facets, "facet.room"))
     assert_equal [ before.revision + 1, 12 ], [ result.revision, before.total ]
   end
 

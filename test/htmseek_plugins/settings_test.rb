@@ -54,11 +54,12 @@ class SettingTest < Minitest::Test
     file_with("section: a\ntitle: A\ngroup: Core\nkeys: { x: { type: integer, default: 1, title: Most } }\n") { assert_equal "Most", Htmseek::Section.load(it).setting("x").title }
   end
 
-  # Step 6.2 wires it
-  def test_the_intranet_is_closed_and_nothing_reads_that_yet
-    setting = Htmseek::Section.load(Htmseek::Core::SETTINGS).setting("allow_intranet")
+  # Both are of the whole installation, and the Settings page is for administrators only
+  def test_the_intranet_is_closed_and_who_asks_has_a_name_that_says_nothing_of_the_owner
+    core = Htmseek::Section.load(Htmseek::Core::SETTINGS)
 
-    assert_equal [ "boolean", false, false, false ], setting.to_h.values_at(:type, :default, :per_source, :wired)
+    assert_equal [ "boolean", false, false, true ], core.setting("allow_intranet").to_h.values_at(:type, :default, :per_source, :wired)
+    assert_equal [ "string", "web-page-reader/1.0", false, true ], core.setting("user_agent").to_h.values_at(:type, :default, :per_source, :wired)
   end
 
   def test_a_definition_that_does_not_hold_together

@@ -153,7 +153,7 @@ module Htmseek
     # @return [Matching]
     def asked
       @asked = nil if trouble && @asked&.model? # another of these sets has found the model silent
-      @asked ||= Matching.new(query, facets: @place.facets, found: @place.within { found.to_h }, meaning: trouble ? {} : Meaning.options(query, @place.settings))
+      @asked ||= Matching.new(query, facets: [ *@place.facets, Core::LACKS ], found: @place.within { found.to_h }, meaning: trouble ? {} : Meaning.options(query, @place.settings))
     end
 
     # @return [Hash] what HTM says to the first question, which is for most of what is shown

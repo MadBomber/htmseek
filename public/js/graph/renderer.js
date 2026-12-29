@@ -243,11 +243,12 @@ export class Renderer {
     const over = laysOver(this.deep, light);
     gl.blendFunc(gl.ONE, over ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE);
 
-    const line = this.use('line', { view, screen: [w, h], width: thickness * dpr });
+    const line = this.use('line', { view, screen: [w, h] });
     for (const name of LAYER_NAMES) {
       const count = this.model.layers[name].ends.length / 2;
       if (!count) continue;
       gl.uniform1f(line.alpha, LAYERS[name].alpha);
+      gl.uniform1f(line.width, thickness * dpr * (LAYERS[name].wide ?? 1));
       gl.vertexAttrib3fv(2, rgb(token(LAYERS[name].token)));
       gl.bindVertexArray(this.lines[name].made);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);

@@ -42,6 +42,13 @@
 .name { box-decoration-break: clone; -webkit-box-decoration-break: clone; } .name.live { cursor: pointer; } .name.live:hover { background: color-mix(in oklab, var(--of) 34%, transparent); }
 .abstract { display: grid; gap: 10px; font-size: 14.5px; line-height: 1.62; max-width: 68ch; }
 .abstract strong { font-weight: 620; }
+.abstract h4, .abstract h5, .abstract h6 { margin: 6px 0 0; font-size: 15px; font-weight: 620; } .abstract h4 { font-size: 16.5px; }
+.abstract ul, .abstract ol { margin: 0; padding-left: 22px; list-style: disc; } .abstract ol { list-style: decimal; } .abstract a { overflow-wrap: anywhere; }
+.abstract blockquote { margin: 0; padding-left: 12px; border-left: 3px solid var(--line-strong); color: var(--ink-2); display: grid; gap: 10px; }
+.abstract pre { margin: 0; padding: 8px 10px; overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
+.abstract code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+.abstract hr { width: 100%; border: 0; border-top: 1px solid var(--line); }
+.part .kind { margin-left: 6px; color: var(--ink-2); font-style: italic; }
 
 .sentences { margin: 0 -8px; display: grid; }
 .sentence { display: block; width: 100%; padding: 6px 8px; background: none; border: 0; border-radius: 4px; text-align: left; line-height: 1.45; color: var(--ink); }

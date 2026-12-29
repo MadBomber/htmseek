@@ -4,6 +4,8 @@ import { called } from './trail.js';
 import { group, row } from './values.js';
 import { yearsChart } from './years.js';
 
+const NO_DATE = 'facet.lacks.date'; // what a document does not have is a filter as any other
+
 let element, state;
 
 export function mount(place, given) {
@@ -20,6 +22,6 @@ export function update({ query, answer }) {
     return;
   }
   const { years, facets, terms, names } = answer.counts, how = { choose, ask: path => state.ask(path) };
-  const chart = yearsChart(years, { years: query.years, choose: (from, to) => state.go({ query: state.now().query.inYears(from, to) }) });
+  const chart = yearsChart(years, { years: query.years, choose: (from, to) => state.go({ query: state.now().query.inYears(from, to) }), undated: () => choose(NO_DATE) });
   element.replaceChildren(...[chart && h('section', h('h3', 'Years'), chart), ...[...facets, ...terms, ...names].map(each => group(each, how))].filter(Boolean));
 }

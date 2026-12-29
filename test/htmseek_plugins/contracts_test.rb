@@ -412,6 +412,37 @@ class OtherContractsTest < Minitest::Test
     end
   end
 
+  def vocabulary(**given) = Htmseek::Vocabulary.new(name: "beds", title: "Beds", **given)
+
+  def test_a_vocabulary_that_is_sound_passes_and_each_fault_is_found
+    term   = ->(**given) { Htmseek::Term.new(vocabulary: "beds", code: "N", name: "North", **given) }
+    broken = ->(vocabularies, terms = []) { failing(Contracts::Vocabulary) { { vocabularies: -> { vocabularies }, terms: -> { terms } } } }
+
+    assert_empty broken.call([ vocabulary(prefix: "beds", open: true, address: "https://x.example/%s") ], [ term.call ])
+    assert_equal %i[test_vocabularies_are_named_once_and_say_what_a_term_is], broken.call([ vocabulary, vocabulary(title: " ") ])
+    assert_equal %i[test_vocabularies_explain_a_code_where_the_address_has_it], broken.call([ vocabulary(address: "https://x.example/") ])
+    assert_equal %i[test_vocabularies_keep_their_tags_apart], broken.call([ vocabulary(prefix: "Beds") ])
+    assert_equal %i[test_vocabularies_are_open_only_with_a_prefix], broken.call([ vocabulary(open: true) ])
+    assert_equal [ %i[test_vocabularies_have_terms_with_a_code_and_a_name] ] * 2, [ term.call(vocabulary: "x"), term.call(code: "") ].map { broken.call([ vocabulary ], [ it ]) }
+  end
+
+  def test_tables_that_are_sound_pass_and_each_fault_is_found
+    Dir.mktmpdir do |folder|
+      broken = ->(prefix, files) do
+        FileUtils.rm_rf(Dir.glob("#{folder}/*"))
+        files.each { |name, text| File.write(File.join(folder, name), text) }
+        failing(Contracts::Tables) { { tables: -> { [ Htmseek::Tables.new(prefix:, migrations: Pathname(folder)) ] } } }
+      end
+
+      assert_empty broken.call("sea", "00001_create_sea_fish.rb" => "create_table(:sea_fish) do\nend", "00002_more.rb" => "create_table? :sea_shells")
+      assert_equal %i[test_tables_have_a_prefix_of_their_own], broken.call("htmseek_sea", "00001_a.rb" => "create_table(:htmseek_sea_fish)")
+      assert_equal %i[test_tables_have_migrations_that_are_numbered_once], broken.call("sea", {})
+      assert_equal %i[test_tables_have_migrations_that_are_numbered_once], broken.call("sea", "00001_a.rb" => "", "00001_b.rb" => "")
+      assert_equal %i[test_tables_have_migrations_that_are_numbered_once], broken.call("sea", "fish.rb" => "")
+      assert_equal %i[test_tables_are_all_named_with_the_prefix], broken.call("sea", "00001_a.rb" => "create_table(:seaside)")
+    end
+  end
+
   def test_a_colour_in_a_domain
     assert_match Contracts::Domain::COLOUR, domain(questions: [ "#338ced" ]).inspect
     refute_match Contracts::Domain::COLOUR, domain.inspect

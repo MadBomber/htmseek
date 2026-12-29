@@ -41,11 +41,22 @@ class PluginsTest < Minitest::Test
     assert_equal %w[htmseek-garden.rb htmseek-shelf.rb htmseek-ward.rb], entries.map { it.basename.to_s }
   end
 
+  def test_the_folder_of_one_plugin_is_a_set_of_that_one
+    entries = Plugins.entries([ PluginFixtures::FOLDER.join("shelf"), PluginFixtures::FOLDER.join("ward") ])
+
+    assert_equal %w[shelf/lib/htmseek-shelf.rb ward/lib/htmseek-ward.rb], entries.map { it.relative_path_from(PluginFixtures::FOLDER).to_s }
+    assert_equal 3, Plugins.entries([ PluginFixtures::FOLDER, PluginFixtures::FOLDER.join("shelf") ]).size, "named twice, it is one"
+  end
+
   def test_loading_twice_registers_once
     before = Htmseek.registry.plugins.size
     Plugins.load([ PluginFixtures::FOLDER ])
 
     assert_equal before, Htmseek.registry.plugins.size
+  end
+
+  def test_a_plugin_can_require_parts_of_htmseek_by_name
+    assert_includes $LOAD_PATH, Plugins::APP_ROOT.join("lib").to_s
   end
 
   # In a process of its own, as this one may have Rails and the database

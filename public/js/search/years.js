@@ -36,8 +36,9 @@ export function typed(from, to) {
 /** @param counts   { all, now, undated } of an answer
  *  @param years     what is chosen: [from, to] or null
  *  @param choose(from, to)   both null: all years again
- *  @param tall      for a page that has the room */
-export function yearsChart(counts, { years = null, choose, tall = false, what = 'documents' }) {
+ *  @param tall      for a page that has the room
+ *  @param undated()   asks for those without a date; without it they are only counted */
+export function yearsChart(counts, { years = null, choose, tall = false, what = 'documents', undated = null }) {
   const bars = bins(counts.all, counts.now);
   if (!bars.length) return null;
   const W = 600, H = tall ? 150 : 72, step = W / bars.length, most = Math.max(1, ...bars.map(bar => Math.max(bar.all, bar.now)));
@@ -73,7 +74,7 @@ export function yearsChart(counts, { years = null, choose, tall = false, what = 
   });
 
   return h(`figure.by-year${tall ? '.tall' : ''}`, chart, h('figcaption', says), fields(years, choose),
-    counts.undated > 0 && h('small.undated', `${count(counts.undated)} without a date`));
+    counts.undated > 0 && h('small.undated', undated ? h('button.btn.bare', { type: 'button', onclick: undated }, `${count(counts.undated)} without a date`) : `${count(counts.undated)} without a date`));
 }
 
 const last = ({ all, now }) => Math.max(...[...all, ...now].map(([year]) => year));

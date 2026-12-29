@@ -1,5 +1,5 @@
-// What there is to draw: the documents and what they share, from GET api/drawing, as
-// points and lines. A point is known by its position: the documents come first.
+// What there is to draw: the documents, what they share and what one of them leads to, from
+// GET api/drawing, as points and lines. A point is known by its position: the documents come first.
 import { token } from '../tokens.js';
 
 // shape: 0 circle, 1 square, 2 diamond, 3 ring. size, grow: radius of a point and how
@@ -10,17 +10,35 @@ export const LOOKS = {
   term: { shape: 1, size: 4.5, grow: 1, charge: 140, home: 0.03 },
   facet: { shape: 3, size: 6, grow: 0.9, charge: 180, home: 0.03 }
 };
-// The lines, by the kind of what is shared. pull: strength of the spring; rest: its length
+// The lines, by the kind of what is shared; link: from one document to another. pull: strength of the
+// spring; rest: its length; wide: how much thicker than the others. A link is of the ink of the theme,
+// which is seen on its field whatever the theme, and has an arrow and its kind written on it (labels.js)
 export const LAYERS = {
   name: { token: 'entity', alpha: 0.5, pull: 0.35, rest: 70 },
   term: { token: 'tag', alpha: 0.45, pull: 0.3, rest: 80 },
-  facet: { token: 'proposition', alpha: 0.35, pull: 0.2, rest: 100 }
+  facet: { token: 'proposition', alpha: 0.35, pull: 0.2, rest: 100 },
+  link: { token: 'ink', alpha: 0.6, pull: 0.25, rest: 110, wide: 1.6 }
 };
 export const LAYER_NAMES = Object.keys(LAYERS);
 
-/** @param drawing what api/drawing sent: documents: [{ id, title, date }], shared: [{ kind, token, text, filter, documents: [id] }]
- *  A link to a document that is not there is left out, and one that is given twice counts once. */
-export function buildModel({ documents, shared }) {
+/** Links by the documents they join: [{ from, to, kinds }], from and to being positions. One that is given twice
+ *  counts once, with every kind it was given; one to a document that is not there, or to itself, is left out. */
+export function arrows(links, at) {
+  const made = new Map();
+  for (const { from, to, kind } of links) {
+    const ends = [at.get(from), at.get(to)];
+    if (ends.includes(undefined) || ends[0] === ends[1]) continue;
+    const one = made.get(ends.join(' ')) ?? { from: ends[0], to: ends[1], kinds: [] };
+    if (kind && !one.kinds.includes(kind)) one.kinds.push(kind);
+    made.set(ends.join(' '), one);
+  }
+  return [...made.values()];
+}
+
+/** @param drawing what api/drawing sent: documents: [{ id, title, date }], shared: [{ kind, token, text, filter, documents: [id] }],
+ *  links: [{ from, to, kind }] by the ids of documents.
+ *  A line to a document that is not there is left out, and one that is given twice counts once. */
+export function buildModel({ documents, shared, links = [] }) {
   const N = documents.length + shared.length, first = documents.length;
   const at = new Map(documents.map((one, i) => [one.id, i]));
   const model = {
@@ -41,6 +59,12 @@ export function buildModel({ documents, shared }) {
       model.near[to].push(from);
     }
   });
+  model.arrows = arrows(links, at);
+  for (const { from, to } of model.arrows) {
+    ends.link.push(from, to);
+    if (!model.near[from].includes(to)) model.near[from].push(to); // there and back are two arrows between one pair
+    if (!model.near[to].includes(from)) model.near[to].push(from);
+  }
   model.layers = Object.fromEntries(LAYER_NAMES.map(name => [name, { ends: Uint32Array.from(ends[name]), degree: degrees(ends[name], N) }]));
   model.near.forEach((near, i) => { model.links[i] = near.length; });
   model.radius = Float32Array.from(model.kindOf, (kind, i) => LOOKS[kind].size + LOOKS[kind].grow * Math.sqrt(model.links[i]));

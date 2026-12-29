@@ -31,9 +31,9 @@ export class Picture {
     this.levels = brightness(model);
     this.size = [0, 0];
     this.points = h('canvas.points', { 'aria-hidden': 'true' });
-    this.names = h('canvas.names', { role: 'img', 'aria-label': 'A graph of these documents and what they share. The lists below say the same.' });
+    this.names = h('canvas.names', { role: 'img', 'aria-label': 'A graph of these documents, what they share and which of them leads to which. The lists below say the same.' });
     this.tip = h('div.tip', { hidden: true });
-    this.element = h('div.picture', this.points, this.names, this.tip);
+    this.element = h('div.picture', { 'data-links': model.arrows.length }, this.points, this.names, this.tip); // how many arrows it has
     this.renderer = this.make.renderer(this.points);
     this.labels = this.make.labels(this.names);
     this.listening = new AbortController();

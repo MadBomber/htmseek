@@ -1,0 +1,57 @@
+# The sets of plugins that the suite runs with, one after the other: each real source as the only
+# real plugin, beside the made-up ones that the core's tests need. So a source that only works
+# beside another plugin, or a test of the core that needs a real one, fails in its set.
+#
+#   bin/rails htmseek:test:sources        # every set in turn (lib/tasks/core.rake)
+#   bin/rails htmseek:test:source[web]    # one
+#
+# A plugin that is no source (authors, biomedical) has no set: it is tested with all of them.
+module PluginSets
+  FAKES = "test/fixtures/plugins".freeze
+
+  # Each real source => the plugins it needs beside itself
+  SOURCES = { "pubmed" => [], "web" => [], "files" => [], "obsidian" => %w[files] }.freeze
+
+  RESULT = /^\d+ runs, \d+ assertions, \d+ failures, \d+ errors, \d+ skips\b.*$/
+
+  class Unknown < ArgumentError; end
+
+  module_function
+
+  # @param source [String] the name of a set
+  # @return [Array<String>] the plugins of the set: what the source needs, then the source
+  # @raise [Unknown]
+  def plugins(source)
+    [ *SOURCES.fetch(source.to_s) { raise Unknown, "There is no set #{source.inspect}. The sets are #{SOURCES.keys.join(", ")}." }, source.to_s ]
+  end
+
+  # @return [String] for HTMSEEK_PLUGINS: the made-up plugins and the folder of each plugin of the set
+  def folders(source) = [ FAKES, *plugins(source).map { "plugins/#{it}" } ].join(File::PATH_SEPARATOR)
+
+  # @param root [String, Pathname] the checkout
+  # @return [Array<String>] the tests of the source itself, from the root
+  def own(source, root: Dir.pwd) = plugins(source).last.then { Dir.glob("test/plugins/#{it}/**/*_test.rb", base: root.to_s).sort }
+
+  # @param root [String, Pathname] the checkout
+  # @return [Array<String>] the tests of the core, as Core Alone chooses them: all but those of the real plugins
+  def core(root: Dir.pwd) = Dir.glob("test/**/*_test.rb", base: root.to_s).reject { it.start_with?("test/plugins/") }.sort
+
+  # @param output [String] of a run
+  # @return [String, nil] the last line that counts its tests; nil when it has none
+  def counted(output) = output.scan(RESULT).last
+
+  # @param output [String] of a run
+  # @param success [Boolean] how its process ended
+  # @return [Boolean] whether tests ran and none failed. A run of no test is no success
+  def passed?(output, success)
+    runs, _, failures, errors = counted(output).to_s.scan(/\d+/).map(&:to_i)
+    success && runs.to_i.positive? && failures.zero? && errors.zero?
+  end
+
+  # @return [String] the one line that says how a set ended
+  def line(source, output, success)
+    said = counted(output) || "no test was run"
+    said = "NO TEST WAS RUN: #{said}" if said.start_with?("0 runs")
+    "Set #{source} (#{plugins(source).join(" + ")}): #{passed?(output, success) ? "passed" : "FAILED"}, #{said}"
+  end
+end

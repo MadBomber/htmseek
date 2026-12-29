@@ -102,6 +102,24 @@ test('"Keep it" sends nothing, and only "Forget it" forgets', async () => {
   assert.deepEqual(long, [10000]); // time enough for "Undo"
 });
 
+test('a document lists what it leads to and what leads to it, and a text in Markdown is drawn as one', () => {
+  const ferns = { id: 7, name: 'Ferns', facets: [], venue: null, people: [], abstract: [['## Shade\n\n<script>alert(1)</script> and a '], ['slug', 1], ['.']], propositions: [], tags: [], entities: [], similar: [], pieces: 1, memory: null, url: null, date: null,
+    links_to: [{ id: 8, title: 'Hostas', kind: '<i>embed</i>' }, { id: 9, title: 'Mosses', kind: null }], linked_from: [{ id: 9, title: 'Mosses', kind: 'link' }], link_counts: { links_to: 240, linked_from: 1 } };
+  const parts = given => given.parts.flat(Infinity).filter(Boolean);
+  const part = (given, title) => parts(given).find(one => one.all().some(each => each.tag === 'h3' && each.text.startsWith(title)));
+  const plain = article(ferns), drawn = article({ ...ferns, format: 'markdown' });
+  assert.match(part(plain, 'Links to').text, /^Links to240.*Hostas<i>embed<\/i>.*Mosses.*The first 2 are listed\.$/);
+  assert.deepEqual(part(plain, 'Links to').all().filter(one => one.tag === 'i'), []);
+  assert.match(part(plain, 'Linked from').text, /^Linked from1.*Mosseslink$/);
+  assert.equal(part(article({ ...ferns, links_to: [], linked_from: [], link_counts: { links_to: 0, linked_from: 0 } }), 'Link'), undefined);
+  assert.equal(part(article({ ...ferns, links_to: undefined, linked_from: undefined, link_counts: undefined }), 'Link'), undefined, 'an answer from before');
+  assert.deepEqual(part(plain, 'Text').all().map(one => one.tag).filter(tag => /^h[4-6]$|script/.test(tag)), []);
+  assert.match(part(plain, 'Text').text, /## Shade/);
+  const text = part(drawn, 'Text');
+  assert.deepEqual(text.all().map(one => one.tag).filter(tag => /^h[4-6]$|script/.test(tag)), ['h4']);
+  assert.match(text.text, /^TextShade<script>alert\(1\)<\/script> and a slug\.$/);
+});
+
 test('every list of the drawer has a rule in a stylesheet', async () => {
   const { readFileSync, readdirSync } = await import('node:fs');
   const folder = name => new URL(`../../public/${name}/`, import.meta.url);

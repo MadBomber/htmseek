@@ -375,6 +375,8 @@
         "documents": [2130,5626,5978,5876]
       }
     ],
-    "left_out": 149
+    "left_out": 149,
+    "links": [],
+    "links_left_out": 0
   }
 }
