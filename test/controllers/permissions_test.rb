@@ -6,7 +6,7 @@ class PermissionsTest < ActionDispatch::IntegrationTest
   include Shelves
 
   # action => [verb, address, the least one must be, what is sent]
-  SOURCE = { source: { kind: "shelf", name: "Attic", where: "attic", every_hours: 24, limit: 5 } }.freeze
+  SOURCE = { source: { kind: "shelf", name: "Attic", where: "attic", every_minutes: 1440, limit: 5 } }.freeze
 
   # In this order: what removes the source comes last
   ACTIONS = {
@@ -18,6 +18,7 @@ class PermissionsTest < ActionDispatch::IntegrationTest
     "see the sources"          => [ :get,    ->(t) { t.collection_sources_path(t.mine) },         :user ],
     "see a source"             => [ :get,    ->(t) { t.of_source },                               :user ],
     "read a source now"        => [ :post,   ->(t) { "#{t.of_source}/readings" },                 :user ],
+    "read again what was not taken" => [ :delete, ->(t) { "#{t.of_source}/refusals" },           :user ],
     "pause a source"           => [ :post,   ->(t) { "#{t.of_source}/pause" },                    :user ],
     "let a source go on"       => [ :delete, ->(t) { "#{t.of_source}/pause" },                    :user ],
     "try failures again"       => [ :post,   ->(t) { "#{t.of_source}/retry" },                    :user ],

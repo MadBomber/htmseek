@@ -14,6 +14,8 @@
 
   <% if (reading = @overview.held_reading(@source)) %><%= render "held", source: @source, reading: %><% end %>
 
+  <%= render "trouble", source: @source, last: @overview.last_reading(@source) %>
+
   <% totals = @report.counts_by_source.fetch(@source.id, {}) %>
   <section class="panel">
     <h2><%= documents_shown(@documents.size, totals.values.sum) %></h2>
@@ -40,6 +42,8 @@
       </tbody></table>
     </section>
   <% end %>
+
+  <% if @refused.any? %><%= render "refused", source: @source, refused: @refused, count: @source.refusals_dataset.count %><% end %>
 
   <section class="panel">
     <h2>Readings</h2>

@@ -1,6 +1,8 @@
 # One reading of a source: what it had, what was new
 class Reading < HtmseekRecord
   include Held
+  include Counts
+  include Ending
 
   many_to_one :source
 
@@ -8,33 +10,28 @@ class Reading < HtmseekRecord
 
   dataset_module do
     def going_on = where(state: %w[queued running])
-  end
 
-  class << self
-    # @return [ActiveSupport::Duration] after which the job of a reading does not come any more
-    def lost_after = Htmseek::Settings.get("core", "reading_lost_minutes").minutes
+    def over     = where(state: %w[finished failed])
 
-    # After a restart: nobody reads these any more
-    def release_interrupted = running.all.each { it.fail_with("Interrupted by a restart") }
+    # That found nothing to tell, or could not be read: a source that is read every five minutes has 288 of them a day
+    def quiet = finished.where(held: false, added: 0, changed: 0, gone: 0, failed: 0).or(state: "failed")
 
-    # Those whose job never came: it could not be stored, or somebody deleted it.
-    # Until they are over, their source is not read.
-    def release_lost(now = Time.current)
-      since = now - lost_after # outside the block, where a bare name is a column
-      queued.where { created_at < since }.all.each { it.fail_with("The job that should read it never came") }
+    # Of one source. The last one that was finished stays, as it says how things are, and so does the last one of all
+    #
+    # @return [Integer] how many were cleared
+    def clear_quiet(now = Time.current)
+      yesterday = now - 1.day
+      last      = [ finished, over ].filter_map { it.unordered.max(:id) }
+      unordered.where(id: unordered.quiet.select(:id)).where { finished_at < yesterday }.exclude(id: last).delete
     end
   end
 
+  extend Lost
+
+  # @return [ActiveSupport::Duration] after which somebody looks whether the job of a reading is still there
+  def self.lost_after = Htmseek::Settings.get("core", "reading_lost_minutes").minutes
+
   def open? = queued? || running?
-
-  # @return [Integer] documents it listed that the collection had already
-  def present = found - added - left_over - failed
-
-  # @return [Boolean] whether there is something for the import to do
-  def brought_work? = added.positive? || changed.positive?
-
-  # @return [Hash{Symbol => Integer}] what is only worth a word when there is any
-  def leftovers = values.slice(:changed, :gone, :left_over, :failed).select { |_, count| count.to_i.positive? }
 
   # Does what follows from what the source lists: what is new is stored, what has
   # changed is read again, and what is gone is kept or forgotten, as the settings
@@ -45,42 +42,38 @@ class Reading < HtmseekRecord
   # @return [self]
   # @raise [Htmseek::Unavailable] then nothing was written
   def take(listing, reader: source.reader)
-    finish(**Taking.fetch(source, listing:, known:, reader:).call)
+    self.read_with ||= source.looks_for
+    taking = Taking.fetch(self, listing, reader:)
+    return refresh unless self.class.failed.where(id:).empty? # it was given up while the source did not answer
+
+    finish(**taking.call)
   end
 
   # Lets its job go on, if it still waits for that. A source is read once at a
   # time: what two readings find would contradict each other.
   #
-  # @return [Boolean] false when it was given up meanwhile, or another is going on
+  # @return [Boolean] false when it was given up meanwhile, or another is going on. What it is read with is noted
+  #   before the source is asked: what somebody changes from then on is for the next reading
   def start
     db.transaction do
       next false unless Source.where(id: source_id).for_update.first # it was removed
-      next false if other_running? && fail_with("Another reading of this source was going on")
+      next false if other_running? && break_off("Another reading of this source was going on")
 
-      started = this.where(state: "queued").update(state: "running") == 1
+      started = this.where(state: "queued").update(state: "running", started_at: Time.current, read_with: source.looks_for) == 1
       refresh
       started
     end
   end
 
-  def fail_with(message) = update(state: "failed", error: self.class.short(message), finished_at: Time.current)
-
   # @return [Array<Htmseek::Reading::Known>] the documents of the collection that the source could mean
   def known
-    stamps = source.listings_dataset.select_hash(:document_id, %i[stamp gone_at])
+    stamps = source.listings_dataset.select_hash(:document_id, %i[stamp gone_at asked_at])
     source.candidates.select_map(%i[id key forgotten_by]).map do |id, key, forgotten_by|
-      stamp, gone_at = stamps[id]
-      Htmseek::Reading::Known.new(key:, stamp:, listed: stamps.key?(id), gone: !gone_at.nil?, forgotten_by:)
+      stamp, gone_at, asked_at = stamps[id]
+      Htmseek::Reading::Known.new(key:, stamp:, listed: stamps.key?(id), gone: !gone_at.nil?, forgotten_by:, asked_at:)
     end
   end
 
   private
     def other_running? = queued? && !Reading.running.where(source_id:).exclude(id:).empty?
-
-    # @return [self]
-    def finish(**counts)
-      now = Time.current
-      source.update(last_read_at: now)
-      update(**counts, state: "finished", finished_at: now)
-    end
 end

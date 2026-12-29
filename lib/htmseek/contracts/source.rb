@@ -13,6 +13,7 @@ module Htmseek
     #   vocabularies - those its terms may be of; the registry's unless given
     module Source
       include Declared
+      include Attaching
 
       SAMPLE = 5 # documents fetched
 
@@ -22,20 +23,27 @@ module Htmseek
       # @return [Listing] what it lists now, all of it read
       def listing_now = Contracts.without_memory { source.list.then { it.with(entries: it.entries.to_a) } }
 
-      def attached(where:, settings: {}) = Attached.new(id: 1, name: self.class.name, where:, settings:)
-
       def facets = Htmseek.registry.facets_for(kinds: [ source.class.about.kind ])
 
-      # @return [Array<Entry>] the first few there are
-      def sample = listing_now.entries.reject(&:gone).first(SAMPLE)
+      # @return [Array<Entry>] the first few there are, without those in doubt, which the core does not fetch
+      def sample = listing_now.entries.reject { it.gone || it.doubt }.first(SAMPLE)
 
       # @param entry [Entry]
       # @return [Document]
       def document_of(entry) = entry.document || Contracts.without_memory { source.fetch(entry) }
 
       # @param entries [Array<Entry>]
-      # @return [Array<Document>] in the same order
-      def fetched(entries = sample) = entries.map { document_of(it) }
+      # @return [Array<Document>] in the same order, without what the source skips
+      def fetched(entries = sample) = asked(entries).grep_v(Skip)
+
+      # @return [Array<Document, Skip>]
+      def asked(entries) = entries.map { document_or_skip(it) }
+
+      def document_or_skip(entry)
+        document_of(entry)
+      rescue Skip => e
+        e
+      end
 
       # @return [Hash{String => Entry}] key => entry, as the source lists them now
       def listed = listing_now.entries.map { [ it.key, it ] }.to_h
@@ -73,13 +81,13 @@ module Htmseek
       end
 
       # @param entries [Array<Entry>]
-      # @return [Array<Reading::Known>] as they are known after a reading
-      def remembered(entries) = entries.map(&:to_h).map { Reading::Known.new(**it.slice(:key, :stamp, :gone)) }
+      # @return [Array<Htmseek::Reading::Known>] as they are known after a reading
+      def remembered(entries) = entries.map(&:to_h).map { Htmseek::Reading::Known.new(**it.slice(:key, :stamp, :gone)) }
 
       def test_source_listed_twice_has_nothing_to_read_again
         listing, again = Array.new(2) { listing_now }
         entries = listing.entries
-        plan    = Reading::Plan.for(listing: again, known: remembered(entries), limit: nil)
+        plan    = Htmseek::Reading::Plan.for(listing: again, known: remembered(entries))
 
         assert entries.filter_map(&:stamp).all?(String), "stamps must be texts"
         assert_empty plan.changed.select(&:stamp), "equal documents must have equal stamps"
@@ -89,9 +97,14 @@ module Htmseek
       def test_source_fetches_documents_with_title_and_text
         documents = fetched
 
+        refute_empty documents, "the contract needs a document that is not skipped"
         assert documents.all?(Document)
         assert documents.flat_map { [ it.title, it.text ] }.all? { it.is_a?(String) && !it.strip.empty? }, "title and text must not be empty"
         assert documents.filter_map(&:date).all? { it.instance_of?(Date) }, "date must be a Date"
+      end
+
+      def test_source_says_why_it_skips_a_document
+        assert asked(sample).grep(Skip).map(&:message).all? { it.include?(" ") }, "the reason must be a sentence, as people read it"
       end
 
       def test_source_fetches_the_document_of_the_entry
@@ -139,7 +152,7 @@ module Htmseek
         before    = sample
         documents = fetched(before)
         edit!
-        changed = Reading::Plan.for(listing: listing_now, known: remembered(before), limit: nil).changed
+        changed = Htmseek::Reading::Plan.for(listing: listing_now, known: remembered(before)).changed
 
         refute_empty changed, "an edited document must have another stamp, or none"
         refute_empty fetched(changed) - documents, "an edited document must be fetched as it is now"

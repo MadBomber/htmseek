@@ -43,9 +43,9 @@ class PipelineReportTest < ActiveSupport::TestCase
   def process(beat, queues: "*") = SolidQueue::Process.create!(kind: "Worker", name: "worker-#{SecureRandom.hex(4)}", pid: 1, last_heartbeat_at: beat, metadata: { queues: })
 
   test "a queue that no worker takes is named" do
-    assert_equal %w[import htm feeds solid_queue_recurring], report.unserved
+    assert_equal %w[import htm readings feeds solid_queue_recurring], report.unserved
     process(1.minute.ago, queues: "import")
-    process(1.minute.ago, queues: "feeds,default")
+    process(1.minute.ago, queues: "feeds,readings,default")
     process(6.minutes.ago, queues: "htm")
     assert_equal %w[htm solid_queue_recurring], report.unserved
     process(1.minute.ago, queues: "solid*")
