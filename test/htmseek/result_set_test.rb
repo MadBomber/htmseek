@@ -426,7 +426,8 @@ class ResultSetTest < ActiveSupport::TestCase
     result.counts.years.all
     seen = statements { result("q=shade&f=facet.room.hall&f=facet.keywords.shade&y=1998-2005").then { |set| [ set.counts.facets, set.counts.terms, set.counts.names, set.counts.years.all, set.hits ] } }
 
-    assert_operator seen.size, :<=, 12, seen.join("\n\n")
+    # One of them asks which kinds of sources the collection has, for the tags that come with documents (Htmseek::FreeTags)
+    assert_operator seen.size, :<=, 13, seen.join("\n\n")
     own = seen.reject { it.include?("matches_0") }
     assert own.all? { it.match?(/LIMIT|\bIN \(|= 'core'|collection_id" = \d|unnest/) }, own.join("\n\n")
   end

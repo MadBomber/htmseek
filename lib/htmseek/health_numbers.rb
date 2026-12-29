@@ -47,7 +47,7 @@ module Htmseek
       # same: tags the model made whose last word is a term's name; filed: tags that are terms
       def vocabulary
         tags  = @db[:tags].where(deleted_at: nil, namespace: HTM::Namespace.home)
-        own   = tags.where(vocabulary_term_id: nil).select_map(:name)
+        own   = tags.where(vocabulary_term_id: nil).exclude(FreeTags.among(:name)).select_map(:name)
         known = term_names
         { title: @lists.title, own: own.size, same: own.count { known.include?(it.split(":").last.tr("-", " ")) },
           terms: @db[:vocabulary_terms].where(vocabulary: @lists.names).count, filed: tags.exclude(vocabulary_term_id: nil).count }

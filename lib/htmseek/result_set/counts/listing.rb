@@ -17,7 +17,7 @@ module Htmseek
         # @return [String] without case and accents
         def self.folded(text) = text.unicode_normalize(:nfd).gsub(/\p{Mn}/, "").downcase
 
-        attr_reader :limit
+        attr_reader :limit, :like
 
         # @param query [Query]
         # @param limit [Integer]
@@ -32,6 +32,10 @@ module Htmseek
         #
         # @return [Integer] as many as have to be asked for
         def asked = KEPT
+
+        # @param texts [Array<String>] the most frequent values, as HTM listed them
+        # @return [Boolean] whether there may be more with the text than these, and these do not fill the list
+        def short?(texts) = texts.size >= KEPT && texts.count { it.downcase.include?(@like) } <= limit
 
         # @param values [Array<Value>] in any order; the most frequent come first, those of one number by their text
         # @param spare [Array<Value>] the chosen ones, for those that are not among the values

@@ -8,6 +8,20 @@ module Document::Filled
   # @return [Array<Hash>] of vocabularies: { "vocabulary" => ..., "code" => ..., "name" => ... }
   def terms = details.to_h["terms"].to_a
 
+  # @return [Array<Hash>] to other documents, by their keys: { "to" => ..., "kind" => ... }. See Link for those that are there
+  def links = details.to_h["links"].to_a
+
+  # @param limit [Integer]
+  # @return [Array<Link::End>] the documents it leads to, in its own order
+  def links_to(limit: 100) = Link.from(self, limit:)
+
+  # @param limit [Integer]
+  # @return [Array<Link::End>] the documents that lead to it, by title
+  def linked_from(limit: 100) = Link.to(self, limit:)
+
+  # @return [Hash{Symbol => Integer}] how many there are of both, without a limit
+  def link_counts = { links_to: Link.count_from(self), linked_from: Link.count_to(self) }
+
   # @param given [Htmseek::Document] as its source has it now
   # @return [Boolean] whether anything is another. Of the text only its words count.
   def differs?(given)
@@ -40,6 +54,8 @@ module Document::Filled
     gifts = enrichments_dataset.order(:enricher).select_map(:gave).reject(&:empty?)
     all   = gifts.reduce(own) { |sum, gave| Htmseek::Enriching::Gift.add(sum, gave) }
     update(**more, facets: all["facets"], details: all["details"], brought: (own if gifts.any?))
+    Link.note(self)
+    self
   end
 
   # @param text [String] of its current version

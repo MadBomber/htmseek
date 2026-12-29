@@ -26,4 +26,4 @@ module Htmseek
 end
 
 %w[errors value note values source enricher relations wording domain facet view setting section contrast theme registration].each { require_relative "plugin_api/#{it}" }
-%w[settings plugins registry domain_folder stand_ins core reading/plan].each { require_relative it }
+%w[tag_path settings plugins registry domain_folder stand_ins core reading/plan].each { require_relative it }

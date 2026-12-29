@@ -17,7 +17,8 @@ module Htmseek
         article: [ "Articles", "SELECT min(n.created_at) AS at FROM #{TEXTS} AND n.namespace = :home AND n.epistemic_status = 'asserted' GROUP BY #{DOCUMENT}" ],
         proposition: [ "Propositions", "SELECT created_at AS at FROM nodes WHERE namespace = :home AND epistemic_status = 'extracted'" ],
         entity: [ "Entities", "SELECT created_at AS at FROM entities WHERE namespace = :home" ],
-        tag: [ "Tags", "SELECT created_at AS at FROM tags WHERE namespace = :home AND vocabulary_term_id IS NULL" ],
+        tag: [ "Tags", "SELECT created_at AS at FROM tags WHERE namespace = :home AND vocabulary_term_id IS NULL AND NOT :free" ],
+        given: [ "Tags in the documents", "SELECT created_at AS at FROM tags WHERE namespace = :home AND :free" ],
         filed: [ "%s terms", "SELECT created_at AS at FROM tags WHERE namespace = :home AND vocabulary_term_id IS NOT NULL" ],
         note: [ "Robot notes", "SELECT created_at AS at FROM nodes WHERE namespace = :own" ],
         recall: [ "Recalls", "SELECT created_at AS at FROM recall_logs WHERE namespace = :home" ]
@@ -34,7 +35,7 @@ module Htmseek
       def timeline(own, db = HTM.db, title: "Vocabulary")
         lanes = LANES.map do |kind, (name, sql)|
           rows = db.fetch("SELECT floor(extract(epoch FROM at) / #{BIN})::bigint * #{BIN} AS at, count(*) AS count FROM (#{sql}) t GROUP BY 1 ORDER BY 1",
-                          home: HTM::Namespace.home, own:).all
+                          home: HTM::Namespace.home, own:, free: FreeTags.among(:name)).all
           { kind: kind.to_s, name: format(name, title), total: rows.sum { it[:count] }, bins: rows.map { it.slice(:at, :count) } }
         end
         lanes.reject! { it[:total].zero? }

@@ -14,7 +14,7 @@ Entity
 :   A thing that is named: a disease, chemical, gene, biological process, part of the body, cell type, variant or species. An orange diamond in the graph. Other spellings and abbreviations are collected under one name, so *AD* and *Alzheimer's* are the same entity.
 
 Tag
-:   A subject label, such as *exercise therapy*. A green square. There are two sorts: **MeSH headings**, given by PubMed's indexers, and other tags, made up by the model.
+:   A subject label, such as *exercise therapy*. A green square. There are three sorts: **MeSH headings**, given by PubMed's indexers; tags that somebody wrote into the documents, where a source has such; and other tags, made up by the model. The robots never change the first two.
 
 ## Collections
 
