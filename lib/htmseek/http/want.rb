@@ -64,12 +64,13 @@ module Htmseek
         end
       end
 
+      # The type in the message is the server's word: only letters that can be printed, and not many
       # @param given [String] such as "text/html; charset=utf-8"
       def check_type(address, given)
         type = given[/\A[^;\s]+/].to_s.downcase
         return if types.nil? || types.include?(type)
 
-        raise Skip, "#{Address.shown(address)} is of the type #{type.empty? ? "unknown" : type[0, 100]}"
+        raise Skip, "#{Address.shown(address)} is of the type #{type.empty? ? "unknown" : type.gsub(/[^\x21-\x7e]/, "")[0, 100]}"
       end
 
       # Net::HTTP unpacks these, and gives the bytes of any other as they came

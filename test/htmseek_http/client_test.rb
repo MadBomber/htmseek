@@ -52,6 +52,13 @@ class HttpClientTest < Minitest::Test
     assert_operator assert_raises(Htmseek::Skip) { get }.message.length, :<, 200
   end
 
+  def test_a_type_with_letters_that_steer_a_terminal_is_told_without_them
+    response = Struct.new(:code, :each_header).new("200", { "content-type" => "\e[2Jte\u0007xt/x\u00e9" }.each)
+    message  = assert_raises(Htmseek::Skip) { want.take(A, response) }.message
+
+    assert_match(/of the type \[2jtext\/x\z/, message)
+  end
+
   def test_what_is_too_large_is_refused
     serve("/a", "a" * 101)
 
