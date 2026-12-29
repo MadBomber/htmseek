@@ -18,13 +18,28 @@ module Reading::Held
   #
   # @param by [String] email of who says so
   # @return [Integer] how many
-  def confirm(by:)
-    db.transaction do
-      next 0 unless decide("gone", by)
+  def confirm(by:) = accept_losses(by) ? lose_missing : 0
 
-      source.settle_losses(self)
-      Reading::Losses.new(source).call(missing.select_map(:document_id)).tap { |count| update(gone: gone + count) }
-    end
+  # The same for a page, where nobody waits until thousands are forgotten: a job does that
+  #
+  # @param by [String]
+  # @return [Integer] how many will be taken for gone; 0 when somebody was quicker
+  def confirm_later(by:)
+    count = missing.count
+    return 0 unless accept_losses(by)
+
+    ForgetLossesJob.perform_later(source.collection_id, id)
+    count
+  end
+
+  # Takes for gone what is still missing, once somebody has said so. It can be done again: what came back
+  # meanwhile is not missing any more, and what is lost already is left alone.
+  #
+  # @return [Integer] how many this time
+  def lose_missing
+    return 0 unless decision == "gone" && source
+
+    Reading::Losses.new(source).call(missing.select_map(:document_id)) { |count| this.update(gone: Sequel[:gone] + count) }.tap { refresh }
   end
 
   # They are not gone: the source did not show all it has
@@ -41,6 +56,11 @@ module Reading::Held
   end
 
   private
+    # @return [Boolean] false when somebody was quicker
+    def accept_losses(by)
+      db.transaction { decide("gone", by).tap { |decided| source.settle_losses(self) if decided } }
+    end
+
     # Once only
     def decide(decision, by)
       decided = this.where(held: true, decision: nil).update(decision:, decided_by: by) == 1

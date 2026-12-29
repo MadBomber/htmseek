@@ -177,7 +177,9 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "kept", held.refresh.decision
 
     post collection_source_loss_path(@collection, @source), params: { reading: read.id }
-    assert_equal "2 documents taken for gone.", flash[:notice]
+    assert_equal "2 documents will be taken for gone. That may take some minutes.", flash[:notice]
+    assert_not_predicate book("ferns"), :forgotten?, "a job does that"
+    perform_enqueued_jobs(only: ForgetLossesJob)
     assert_predicate book("ferns"), :forgotten?
     post collection_source_loss_path(@collection, @source), params: { reading: held.id }
     assert_match(/newer reading/, flash[:notice])
