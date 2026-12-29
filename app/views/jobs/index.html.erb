@@ -21,6 +21,7 @@
   <% end %>
 
   <%= render "held", queue: @board.queue %>
+  <%= render "hanging", readings: @hanging if @hanging.any? %>
   <%= render "tiles", board: @board, now: @board.now %>
   <%= render "steps", board: @board %>
   <div class="pairs">

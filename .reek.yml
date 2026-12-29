@@ -55,6 +55,9 @@ detectors:
     exclude:
       # Slice A. RubyLLM calls a tool's execute on an instance
       - "Htmseek::Crew::Tools::Verdict#execute"
+      # ── step 6.2, batch A: reading ──
+      # A contract is mixed into a test, which calls this as its own
+      - "Htmseek::Contracts::Reading#read_in_turn"
 
   Attribute:
     exclude:
@@ -75,6 +78,9 @@ detectors:
       - "Htmseek::Crew::Model#robot"
       # A tool's arguments are its JSON schema, booleans included
       - "Htmseek::Crew::Tools::Plan#execute"
+      # ── step 6.2, batch A: reading ──
+      # The interface for plugins: raise Skip.new("it is empty now", keep: false)
+      - "Htmseek::Skip#initialize"
 
   ControlParameter:
     exclude:

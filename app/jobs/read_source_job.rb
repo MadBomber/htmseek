@@ -1,6 +1,7 @@
 # Reads one source. Its new documents, and new texts of others, are for the import then.
+# It has a queue of its own, as a reading may take an hour: the tasks on a schedule do not wait for it.
 class ReadSourceJob < CollectionJob
-  queue_as :feeds
+  queue_as :readings
 
   # Reads the source of a reading that failed once more. The reading itself is over.
   #
@@ -29,8 +30,9 @@ class ReadSourceJob < CollectionJob
     def read(reading)
       return unless reading.start
 
-      reader = reading.source.reader
-      reading.take(reader.list, reader:)
+      source = reading.source
+      reader = source.reader
+      reading.take(source.budget.listing { source.check_place || reader.list }, reader:)
       ImportNextDocumentJob.perform_later if reading.brought_work?
     end
 end

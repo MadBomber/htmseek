@@ -341,18 +341,20 @@ class SourceContractTest < Minitest::Test
         assert_equal %i[test_source_names_only_declared_vocabularies], found
     end
 
-    # The contract's failures for a source whose entries all have that
-    def with_entries(**given)
-      broken { define_method(:list) { super().then { |listing| listing.with(entries: listing.entries.map { it.with(**given) }) } } }
+  # The contract's failures for a source whose entries all have that note, and that lists one more, in doubt
+  def with_entries(doubt:, note: nil)
+    broken do
+      define_method(:list) { super().then { |all| all.with(entries: all.entries.map { it.with(note:) } + [ Htmseek::Entry.new(key: "c", doubt:) ]) } }
     end
+  end
 
-    def test_a_source_with_a_note_or_a_doubt_that_cannot_be_kept
-      long = broken { def fetch(entry) = super.with(note: "x" * 3000) }
+  def test_a_source_with_a_note_or_a_doubt_that_cannot_be_kept
+    long = broken { def fetch(entry) = super.with(note: "x" * 3000) }
 
-      [ with_entries(note: { etag: "x" }), with_entries(doubt: ""), long ].each { assert_equal %i[test_source_gives_notes_and_doubts_that_can_be_kept], it }
-    end
+    [ with_entries(note: { etag: "x" }, doubt: "it was slow"), with_entries(doubt: ""), long ].each { assert_equal %i[test_source_gives_notes_and_doubts_that_can_be_kept], it }
+  end
 
-    def test_a_source_may_give_notes_and_doubts = assert_empty(with_entries(note: { "etag" => "x" }, doubt: "it was slow") + broken { def fetch(entry) = super.with(note: "x") })
+  def test_a_source_may_give_notes_and_doubts = assert_empty(with_entries(note: { "etag" => "x" }, doubt: "it was slow") + broken { def fetch(entry) = super.with(note: "x") })
 end
 
 class EnricherContractTest < Minitest::Test

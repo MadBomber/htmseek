@@ -13,6 +13,14 @@ module Htmseek
     FIELDS  = %w[section title group keys].freeze
     OPTIONS = (Setting.members - %i[key]).map(&:to_s).freeze
 
+    # What one reading of any source may take. The rest waits for the next one
+    BUDGET = [
+      Setting.new(key: "reading_minutes", type: "integer", default: 60, min: 1, max: 1440, per_source: true,
+                  help: "Minutes one reading fetches documents. What is left then comes with the next reading."),
+      Setting.new(key: "reading_megabytes", type: "integer", default: 100, min: 1, max: 10_000, per_source: true,
+                  help: "Megabytes of text one reading fetches, as all of it is held in memory. What is left then comes with the next reading.")
+    ].freeze
+
     # @param file [String, Pathname]
     # @return [Section]
     # @raise [PluginError] naming the file and everything that is wrong in it
@@ -64,7 +72,7 @@ module Htmseek
     # @return [Section]
     def self.for_source(info, section = nil)
       section ||= new(name: info.kind, title: info.title, group: "Sources", keys: [])
-      section.with(keys: section.keys + policies(info))
+      section.with(keys: section.keys + policies(info) + BUDGET)
     end
 
     # @param info [SourceInfo]

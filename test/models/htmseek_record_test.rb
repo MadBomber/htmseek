@@ -8,7 +8,7 @@ class HtmseekRecordTest < ActionView::TestCase
     render inline: <<~ERB, locals: { source: }
       <%= form_with model: source, url: "/x" do |form| %>
         <%= form.label :name %><%= form.text_field :name %><%= form.number_field :limit %>
-        <%= form.select :every_hours, Source::INTERVALS %><%= form.submit %>
+        <%= form.select :every_minutes, source.interval_choices %><%= form.submit %>
       <% end %>
     ERB
     Nokogiri::HTML5.fragment(rendered)
@@ -17,9 +17,9 @@ class HtmseekRecordTest < ActionView::TestCase
   test "a form for one that is stored has its values and changes it" do
     page = form(@source)
 
-    assert_equal [ "patch", "Sleep", "50", "24", "Update Source" ],
+    assert_equal [ "patch", "Sleep", "50", "1440", "Update Source" ],
                  [ page.at("[name=_method]")["value"], page.at("[name='source[name]']")["value"], page.at("[name='source[limit]']")["value"],
-                   page.at("[name='source[every_hours]'] [selected]")["value"], page.at("[type=submit]")["value"] ]
+                   page.at("[name='source[every_minutes]'] [selected]")["value"], page.at("[type=submit]")["value"] ]
     assert_equal "source_name", page.at("label")["for"]
   end
 
@@ -34,7 +34,7 @@ class HtmseekRecordTest < ActionView::TestCase
     @source.set(name: "", every_hours: "often", limit: "many")
 
     refute_predicate @source, :valid?
-    assert_equal [ "Name is not present", "Every hours is not one of the choices", "Limit must be a whole number" ], @source.errors.full_messages
+    assert_equal [ "Name is not present", "How often it is read is not one of the choices", "Limit must be a whole number" ], @source.errors.full_messages
     assert_equal "Sleep", @source.initial_value(:name)
   end
 

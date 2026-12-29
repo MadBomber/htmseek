@@ -13,7 +13,7 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
   end
 
   def add(**given)
-    post collection_sources_path(@collection), params: { source: { kind: "catalogue", name: "Naps", where: "naps", every_hours: 24, limit: 10, **given } }
+    post collection_sources_path(@collection), params: { source: { kind: "catalogue", name: "Naps", where: "naps", every_minutes: 1440, limit: 10, **given } }
   end
 
   test "a new source is read at once" do
@@ -169,7 +169,7 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
     held = read
     [ collection_sources_path(@collection), collection_source_path(@collection, @source) ].each do |path|
       get path
-      assert_select ".notice", /2 documents of Shelf main were not listed/
+      assert_select ".notice", /2 documents of Shelf main were not there/
     end
     delete collection_source_loss_path(@collection, @source), params: { reading: held.id - 1 }
     assert_match(/newer reading/, flash[:notice])
@@ -177,10 +177,43 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "kept", held.refresh.decision
 
     post collection_source_loss_path(@collection, @source), params: { reading: read.id }
-    assert_equal "2 documents taken for gone.", flash[:notice]
+    assert_equal "2 documents will be taken for gone. That may take some minutes.", flash[:notice]
+    assert_not_predicate book("ferns"), :forgotten?, "a job does that"
+    perform_enqueued_jobs(only: ForgetLossesJob)
     assert_predicate book("ferns"), :forgotten?
     post collection_source_loss_path(@collection, @source), params: { reading: held.id }
     assert_match(/newer reading/, flash[:notice])
+  end
+
+  test "the slower of two administrators is told that somebody was quicker" do
+    @source = attach_shelf
+    put(ferns: "Shade.", hostas: "Slugs.")
+    read
+    books.clear
+    held  = read
+    whole = Source.instance_method(:held_reading)
+    Source.define_method(:held_reading) { whole.bind_call(self).tap { it&.dismiss(by: "quicker@example.org") } }
+    post collection_source_loss_path(@collection, @source), params: { reading: held.id }
+
+    assert_equal "Somebody else has decided about it already. Nothing was changed.", flash[:notice]
+    assert_no_enqueued_jobs(only: ForgetLossesJob)
+  ensure
+    Source.define_method(:held_reading, whole)
+  end
+
+  test "what was not taken is listed with the reason, and can be asked for again" do
+    @source = make_source
+    entries = %w[<b>scan</b> old].map { Htmseek::Entry.new(key: it, stamp: "1") }
+    Refusal.note(@source.id, entries.map { Htmseek::Reading::Refused.of(it, "skip", "no text in it", before: nil, now: Time.current) })
+    get collection_source_path(@collection, @source)
+    assert_select "#refused h2", "2 documents not taken"
+    assert_select "#refused td", "<b>scan</b>"
+    assert_select "#refused td", "Nothing to keep: no text in it"
+
+    assert_enqueued_with(job: ReadSourceJob) { delete collection_source_refusals_path(@collection, @source) }
+    assert_match(/asked for them again/, flash[:notice])
+    get collection_source_path(@collection, @source)
+    assert_select "#refused", count: 0
   end
 
   test "each enricher is shown with what it covers and why it runs, and can be asked again" do

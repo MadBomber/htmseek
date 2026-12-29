@@ -176,4 +176,4 @@ module Htmseek
   end
 end
 
-%w[exports declared source enricher domain facets views settings theme].each { require_relative "contracts/#{it}" }
+%w[exports declared attaching source reading reading_attachment enricher domain facets views settings theme].each { require_relative "contracts/#{it}" }

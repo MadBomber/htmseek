@@ -1,0 +1,5 @@
+<%# readings: that were given up and whose worker still waits %>
+<section class="panel held" id="hanging">
+  <div><h2><%= pluralize(readings.size, "worker") %> <%= readings.one? ? "hangs" : "hang" %> in a source that does not answer</h2>
+    <p><%= readings.map { it.source.name }.uniq.to_sentence %>. The reading was given up, but its worker cannot be interrupted. Two workers read all sources, so others may have to wait. Stop the jobs and start them again to free it.</p></div>
+</section>

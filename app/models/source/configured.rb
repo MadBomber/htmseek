@@ -33,6 +33,9 @@ module Source::Configured
   # @return [Integer, nil] how many new documents one reading takes; nil: all
   def limit = plugin&.about&.limit(settings)
 
+  # @return [Reading::Budget] of a reading that begins now
+  def budget = settings.values_at("reading_minutes", "reading_megabytes").then { |minutes, megabytes| Reading::Budget.new(minutes:, megabytes:) }
+
   # @param number [Integer, String] for this source only
   def limit=(number)
     key = plugin&.about&.limit_setting or return

@@ -5,6 +5,7 @@ module JobBoard::Names
     "FindEnrichingJob"      => "Look for documents to ask the enrichers about",
     "SweepJob"              => "Look for steps that got lost",
     "ReadSourceJob"         => "Read a source",
+    "ForgetLossesJob"       => "Take for gone what a source has lost",
     "ImportNextDocumentJob" => "Store documents",
     "EnrichJob"             => "Ask an enricher"
   }.freeze
