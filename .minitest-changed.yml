@@ -46,6 +46,15 @@ full_suite_on:
   - "test/fixtures/**"         # the memory of every run, and the made-up plugins
   - "test/**/test_helper.rb"
   - "test/htmseek_plugins/plugin_helper.rb"
+  # What a plugin gives the whole application, written as lists and tables of several lines. Of such
+  # a constant the map knows the first line only (minitest-changed issue #8), and four of these
+  # files have no method that a test runs, so a change further down selected nothing at all.
+  - "plugins/biomedical/lib/htmseek/biomedical.rb"            # KINDS
+  - "plugins/biomedical/lib/htmseek/biomedical/relations.rb"  # CUES and the words around them
+  - "plugins/biomedical/lib/htmseek/biomedical/words.rb"      # QUESTIONS, OFFERS
+  - "plugins/pubmed/lib/htmseek/pubmed.rb"                    # FACETS
+  - "plugins/web/lib/htmseek/web.rb"                          # FACETS
+  - "plugins/authors/lib/htmseek/authors.rb"                  # VIEWS
 
 # These read the application's files as text (words of a plugin in the core, colours outside the
 # themes, queries that name no namespace, what lights up, recordings without a test), so the map never
@@ -145,8 +154,15 @@ rules:
     tests: ["test/plugins/biomedical/prompts_test.rb"]
 
   # The crew's instructions are constants of many lines. The map knows the first line of each as one
-  # that ran before the tests; a change further down looked like a change to a method, and selected
-  # only the tests that ran the file. These two compare every instruction, and CrewReachTest reads
-  # the crew's files as text.
+  # that ran before the tests; a change further down looks like a change to a method, and selects
+  # only the tests that ran the file (minitest-changed issue #8). These compare the instructions or
+  # look for words in them, and CrewReachTest reads the crew's files as text. Other files with such
+  # constants have no rule: README.md, "Where the selection is not to be trusted yet".
   - files: ["lib/htmseek/crew/**"]
-    tests: ["test/plugins/biomedical/prompts_test.rb", "test/htmseek/crew_words_test.rb", "test/htmseek/crew_reach_test.rb"]
+    tests:
+      - "test/plugins/biomedical/prompts_test.rb"
+      - "test/plugins/biomedical/pages_test.rb"
+      - "test/htmseek/crew_words_test.rb"
+      - "test/htmseek/crew_reach_test.rb"
+      - "test/htmseek/crew_run_parts_test.rb"
+      - "test/controllers/three_domains_test.rb"
