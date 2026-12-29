@@ -20,8 +20,10 @@ class BrowserTest < ActionDispatch::SystemTestCase
   # The browser, and the question whether the server is up. Nothing else, so also no model
   REACHED = [ :selenium, ->(uri) { uri.path == "/__identify__" } ].freeze
 
-  # One for the whole run: a browser that does not start is said once
-  CHROME = Chrome.new
+  # One for the whole run: a browser that does not start is said once, by whichever worker meets it first
+  SAID_ONCE = File.join(Dir.tmpdir, "htmseek-no-chrome-#{Process.pid}-#{SecureRandom.hex(4)}").freeze
+  CHROME    = Chrome.new(once: SAID_ONCE)
+  at_exit { FileUtils.rm_f(SAID_ONCE) if SAID_ONCE.include?("-#{Process.pid}-") } # the process that began the run
 
   # What the page says of itself while an answer is on its way
   BUSY = "[aria-busy=true], .loading"
@@ -128,9 +130,11 @@ class BrowserTest < ActionDispatch::SystemTestCase
       page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width:, height:, deviceScaleFactor: 1, mobile: false)
     end
 
+    # The cookie is given to the browser for the server's address, without a page of it: the only one
+    # that needs nothing is the one that says the server is up, and the browser asks for an icon of it
+    # that is not there, see BrowserTeardownTest
     def with_theme(name)
-      visit rails_health_check_path
-      page.driver.browser.manage.add_cookie(name: "theme", value: name)
+      page.driver.browser.execute_cdp("Network.setCookie", name: "theme", value: name, url: page.server.base_url)
       @theme = name
       yield
       assert_equal name, page.evaluate_script("document.documentElement.dataset.theme")
