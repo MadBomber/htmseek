@@ -10,7 +10,7 @@ class Api::GraphsController < Api::BaseController
   def export
     refuse 422, "These are too many to draw. Narrow the search until the Graph tab draws them." unless result_set.at_most?(limit)
 
-    unless_known(collection.name, File.mtime(Htmseek::Graph::TEMPLATE)) do
+    unless_known(collection.name, File.mtime(Htmseek::Graph::TEMPLATE), limit) do
       send_data Htmseek::Export.page(graph, title: collection.name, database: HTM.config.actual_database_name),
                 filename: Htmseek::Export.file_name(collection.slug), type: "text/html", disposition: "attachment"
     end

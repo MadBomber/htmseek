@@ -36,7 +36,7 @@ Return the same `SourceInfo` every time.
 | `limit_setting` | | `nil` | key of the setting that limits new documents per reading |
 | `corpus` | | `nil` | what the documents are a part of, such as a library |
 | `text` | | `"document"` | what one text is called: "abstract" |
-| `every` | | `24` | hours between readings. **Not used yet**, see [limits](limits.md) |
+| `every` | | `24` | hours between the readings of a new source, which who attaches it can change. Never less than `shortest` |
 | `format` | | `:plain` | how your texts are written. `:markdown` has them drawn, see [Markdown](#markdown) |
 
 `key_scope: :collection` means that one key in two sources of a collection is one document: the same article found by two searches. `:source` means two documents: `notes/a.md` in two folders.
@@ -203,6 +203,8 @@ Htmseek::Document.new(title:, text: words(reply.text), address: reply.address)
 |---|---|---|
 | `Htmseek::Unavailable` | the place cannot be reached now | stops the whole reading; **nothing of it is stored**. The next reading is at the source's next time |
 | `Htmseek::Gone` | from `fetch`: this document no longer exists | treats it as not listed. It is lost only if the listing is complete |
+| `Htmseek::Skip` | from `fetch`: there is nothing to take of this document, such as a scan without text. The message is the reason, for people | does not count it as failed, keeps the reason, and does not ask for it again until its stamp differs. What was read of it before stays |
+| `Htmseek::Skip.new(reason, keep: false)` | from `fetch`: a document that was read before has nothing any more, such as a note that was emptied | the same, and what was read of it before counts as deleted there |
 | anything else | from `fetch` | fails that one document. The reading goes on, shows the first message, and the next reading tries again |
 
 From `list`, any error fails the reading. Raise `Unavailable` with a sentence that helps: it is shown to people.
@@ -223,7 +225,7 @@ A source is read by one reading at a time.
 
 ## How often
 
-An attached source is read every 6 hours, every 12 hours, every day, every 3 days or every week, and when somebody presses **Read now**. There is nothing shorter.
+An attached source is read as often as who attached it chose, and when somebody presses **Read now**. The form offers every 5, 15 and 30 minutes, every hour, every 3, 6 and 12 hours, every day, every 3 days and every week, but nothing shorter than your `shortest`: with the default of 6 hours, the choices begin at every 6 hours. Nothing is shorter than 5 minutes. A new source starts at your `every`.
 
 Readings and enrichers share two job threads. A source that takes long holds one of them. With a pause of 1 second and a limit of 200, one reading is more than 3 minutes.
 

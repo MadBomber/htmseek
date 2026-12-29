@@ -18,7 +18,8 @@ class HtmseekMarkdownTest < Minitest::Test
   end
 
   def test_a_passage_that_begins_in_the_middle_loses_them_too
-    assert_equal "…of it. Shade #{OPEN}ferns#{CLOSE} like", plain("…of it. ## Shade **#{OPEN}ferns#{CLOSE}** like")
+    assert_equal "…of it.\nShade #{OPEN}ferns#{CLOSE} like", plain("…of it.\n## Shade **#{OPEN}ferns#{CLOSE}** like")
+    assert_equal "… Shade #{OPEN}ferns#{CLOSE}", plain("… ## Shade **#{OPEN}ferns#{CLOSE}**")
     assert_equal "#{OPEN}Ferns#{CLOSE} here", plain("#{OPEN}### Ferns#{CLOSE} here".sub("#{OPEN}### ", "### #{OPEN}"))
     assert_equal "#{OPEN}Ferns#{CLOSE}", plain("#{OPEN}# Ferns#{CLOSE}")
   end
@@ -28,7 +29,7 @@ class HtmseekMarkdownTest < Minitest::Test
   end
 
   def test_what_is_no_sign_stays
-    [ "snake_case_name", "2 * 3 * 4", "C# is a language", "issue #12", "a_b and c_d", "<script>alert(1)</script>", "- an item", "1. first" ].each do |text|
+    [ "snake_case_name", "2 * 3 * 4", "C# is a language", "issue #12", "see issue # 5", "of it. ## Shade", "a_b and c_d", "<script>alert(1)</script>", "- an item", "1. first" ].each do |text|
       assert_equal text, plain(text)
     end
   end
