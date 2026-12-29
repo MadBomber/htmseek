@@ -6,6 +6,8 @@ module Htmseek
       # The values of the facets
       class Columns
         SAID = { true => "yes", false => "no" }.freeze
+        NONE = "none" # the line of the documents that have no value of a facet
+        LACKS = Core::LACKS.key
 
         # @param set [ResultSet]
         # @param place [Place]
@@ -16,13 +18,27 @@ module Htmseek
           @listing = listing
         end
 
-        # @return [Hash] by: of HTM#facets, without those that are counted as if they had no filter
-        def question = { metadata: (counted - open).to_h { [ it, { limit: @listing.asked } ] } }
+        # @return [Hash] by: of HTM#facets, without those that are counted as if they had no filter; and what the
+        #   documents lack, which HTM counts as any other list
+        def question = { metadata: [ *(counted - open), LACKS ].to_h { [ it, { limit: @listing.asked } ] } }
 
         # @return [Array<Group>] those that have a value
         def groups
           answers = @set.first[:metadata].merge(widened)
-          columns.map { group(it, answers.fetch(it.name)) }.reject { it.values.empty? }
+          lacking = answers.fetch(LACKS, {})
+          columns.map { with_none(group(it, answers.fetch(it.name)), lacking.fetch(it.facet.key, 0)) }.reject { it.values.empty? }
+        end
+
+        # @param group [Group] of a facet
+        # @param count [Integer] documents of the set that have no value of it
+        # @return [Group] with the line "none" behind its values, when there are such documents. Of a facet that
+        #   no document has a value of there is no such line, unless it is chosen
+        def with_none(group, count)
+          filter = Query::Filter.new(kind: :facet, key: LACKS, value: group.about[:key])
+          on     = @set.query.has?(filter)
+          return group unless count.positive? && (on || group.values.any?)
+
+          group.with(values: [ *group.values, Value.new(text: NONE, count:, filter: filter.to_s, on:) ])
         end
 
         # @param key [String] of any facet that is declared

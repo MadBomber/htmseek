@@ -8,8 +8,9 @@ const last = path => path.split(':').at(-1).replaceAll('-', ' ');
 /** What a filter is called before the answer has a better name for it */
 export function called(filter, facets = manifest.facets ?? []) {
   const { kind, key, value } = parts(filter);
+  const label = of => facets.find(each => each.key === of)?.label ?? capital(of);
   return {
-    facet: () => `${facets.find(each => each.key === key)?.label ?? capital(key)}: ${value}`,
+    facet: () => key === 'lacks' ? `${label(value)}: none` : `${label(key)}: ${value}`,
     term: () => capital(last(value)), name: () => value,
     like: () => 'Like one document',
     only: () => { const n = value.split('-').length; return n === 1 ? 'Only one document' : `Only ${count(n)} documents`; }

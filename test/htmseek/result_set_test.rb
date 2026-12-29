@@ -94,7 +94,7 @@ class ResultSetTest < ActiveSupport::TestCase
     Htmseek::Settings.set("core", "column_values", 3, by: "me@example.org")
     keywords, plants = result.counts.then { |counts| [ counts.facets.find { it.of == "facet.keywords" }, counts.names.first ] }
 
-    assert_equal [ 3, true, 3, true ], [ keywords.values.size, keywords.more, plants.values.size, plants.more ]
+    assert_equal [ 4, "none", true, 3, true ], [ keywords.values.size, keywords.values.last.text, keywords.more, plants.values.size, plants.more ]
     assert_not result.counts.facets.find { it.of == "facet.room" }.more
   end
 
@@ -113,6 +113,30 @@ class ResultSetTest < ActiveSupport::TestCase
     assert_equal({ only.name => 4 }, counted(result("f=facet.source.#{only.id}", @attic).counts.facets, "facet.source"))
     source = Htmseek::ResultSet::Answer.new(result("f=facet.source.#{only.id}", @attic)).to_h.dig(:counts, :facets).first
     assert_equal [ "Source", only.name, true ], [ source[:label], *source[:values].first.values_at(:text, :on) ]
+  end
+
+  test "none: the documents that have no value of a facet, or no date" do
+    rooms = counted(result.counts.facets, "facet.room")
+
+    assert_equal [ 1, BOOKS.size ], [ rooms["none"], rooms.values.sum ]
+    assert_equal 1, counted(result.counts.facets, "facet.keywords")["none"]
+    assert_equal [ %i[notes] ] * 3, %w[room authors date].map { found("f=facet.lacks.#{it}") }
+    assert_equal %i[clover roses], found("f=facet.lacks.room").then { found("f=facet.room.hall&f=facet.lacks.isbn") + found("y=2001-2005&f=facet.lacks.keywords") + found("f=facet.keywords.sun&f=facet.keywords.prune") + found("f=facet.room.attic&f=facet.keywords.lawn") }.uniq.sort
+    assert_nil counted(result("f=facet.room.hall").counts.facets, "facet.keywords")["none"]
+  end
+
+  test "none is chosen as any other value" do
+    chosen = result("f=facet.lacks.room").counts.facets.find { it.of == "facet.room" }
+
+    assert_equal [ [ "none", 1, "facet.lacks.room", true ] ], chosen.values.map { it.to_h.values_at(:text, :count, :filter, :on) }
+  end
+
+  test "none is gone when the document has a value" do
+    Htmseek::Shelf.items("other")["notes"].merge!(room: "cellar", people: [ Htmseek::Person.new(name: "Ann") ])
+    read(@other)
+    @shelf.refresh
+    assert_equal [ [], [], %i[notes] ], %w[room authors date].map { found("f=facet.lacks.#{it}") }
+    assert_nil counted(result.counts.facets, "facet.room")["none"]
   end
 
   test "sources are counted when there are two" do
@@ -420,7 +444,7 @@ class ResultSetTest < ActiveSupport::TestCase
     HTM.db[:htmseek_collections].where(id: @shelf.id).update(revision: Sequel[:revision] + 1)
     @shelf.refresh
 
-    assert_equal({ "hall" => 4, "attic" => 5, "cellar" => 2 }, counted(result.counts.facets, "facet.room"))
+    assert_equal({ "hall" => 4, "attic" => 5, "cellar" => 2, "none" => 1 }, counted(result.counts.facets, "facet.room"))
     assert_equal [ before.revision + 1, 12 ], [ result.revision, before.total ]
   end
 
