@@ -88,7 +88,7 @@ jobs:
       HTMSEEK_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/htmseek_test
     steps:
       - name: Install packages
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libpq-dev libxml2-dev libxslt1-dev
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libpq-dev libxml2-dev libxslt1-dev poppler-utils
 
       - name: Checkout code
         uses: actions/checkout@v7
