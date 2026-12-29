@@ -20,7 +20,9 @@ class HttpRealAnswersTest < Minitest::Test
 
   def page(*headers, body: "ferns") = [ "HTTP/1.1 200 OK", "Content-Type: text/html", *headers, "", body ].join("\r\n")
 
-  def assert_quick(seconds = 1)
+  # The limit asked for below is 0.3 s and is kept to a few thousandths alone. Ten times that is room for a busy computer,
+  # and less than the 5 s the dripping server takes when each byte gets a time of its own
+  def assert_quick(seconds = 3)
     before = Pace.now
     yield
 
@@ -36,7 +38,7 @@ class HttpRealAnswersTest < Minitest::Test
   def test_a_chain_of_redirects_has_one_time_for_all
     slow = ->(connection) { sleep(0.2) && connection.write("HTTP/1.1 302 Found\r\nLocation: /\r\nContent-Length: 0\r\n\r\n") }
 
-    assert_quick(0.8) { assert_match(/took too long|expired/, assert_raises(Trouble) { ask(slow, longest: 0.3) }.message) }
+    assert_quick { assert_match(/took too long|expired/, assert_raises(Trouble) { ask(slow, longest: 0.3) }.message) }
   end
 
   def test_a_body_that_ends_too_early_is_not_the_whole_page

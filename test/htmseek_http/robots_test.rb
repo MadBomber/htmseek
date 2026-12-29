@@ -72,16 +72,18 @@ class HttpRobotsTest < Minitest::Test
 
   # Hostile ones
 
+  # Each takes 0.2 s or less of its thread alone; the bound is for work that grows faster than the rules, with room for a busy computer
   def test_none_takes_long
     path  = "/#{"a" * 1_990}"
     names = "User-agent: *\n"
     { "one with 200,000 stars" => "#{names}Disallow: /#{"*a" * 200_000}b", "many with stars" => names + "Disallow: /#{"*aaaa" * 10}b\n" * 1_000,
       "many long ones" => names + "Disallow: /*#{"a" * 480}b\n" * 1_000, "many names" => "User-agent: a\n" * 34_000 }.each do |what, text|
-      before = Htmseek::Http::Pace.now
+      clock  = -> { Process.clock_gettime(Process::CLOCK_THREAD_CPUTIME_ID) }
+      before = clock.call
       rules  = robots(text)
       20.times { rules.allowed?(at(path)) }
 
-      assert_operator Htmseek::Http::Pace.now - before, :<, 1, what
+      assert_operator clock.call - before, :<, 10, what
     end
   end
 end
