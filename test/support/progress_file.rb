@@ -47,9 +47,13 @@ class ProgressFile < Minitest::AbstractReporter
   def line = "#{@done} #{@total}"
 
   private
+    # The file is for whoever watches. A folder that cannot be written to is no reason for a test to fail,
+    # still less for the worker that reports it to end: the bar stands still, and the run goes on.
     def write
       FileUtils.mkdir_p(File.dirname(@file))
       File.write("#{@file}.tmp", line)
       File.rename("#{@file}.tmp", @file)
+    rescue SystemCallError
+      nil
     end
 end
