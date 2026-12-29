@@ -599,8 +599,35 @@ A made-up collection of 4,000 documents in 42,000 pieces with 52,456 tags of an 
 - **A link and an embed of the same document are two.** The same link given twice is one.
 - **Whatever reads links has a limit**: `Link.among` the first 10,000 by default, and `count_among` for the number; a document's own lists 100 and the count.
 - **The migration fills the table by the documents that are there**, 5,000 at a time, not by the range of their numbers: a database whose numbers begin at five million took ten minutes for nothing.
-- **Nothing draws them yet.** The Graph tab, the drawer's "Links to" and "Linked from" and the export are batch D's (H15).
+- **They are drawn since batch D** (H15), see below.
 
 ### What HTM would need (MadBomber/htm#202)
 
 A way to say "tags below this prefix are not the models'": then the six modules go, and with them the two copied queries. And a counterpart to `TagPropagation.to_propositions` that takes a tag off the sentences again, which `Memory::Inherited` does meanwhile. `NodeTag.link_names` asks the database once for each name of each piece; one statement for all its names would take most of that time away.
+
+## Step 6.2, batch D: links drawn, Markdown read (H15, H17)
+
+### Links in the Graph tab
+
+- **A link is a fourth layer of lines, between two documents.** `Drawing#picture` gives `links:`, `{ from:, to:, kind: }` by the numbers of documents that are both in the picture, and `links_left_out:`. One statement more for a drawing (15), which took 1.4 ms for 60 documents of the collection with 88,000 links.
+- **At most 1,000 links in a picture** (`Drawing::LINKS`), the first that were written down. They are counted only when 1,000 were read, and the page then says how many are not drawn.
+- **It does not look like what is shared.** A shared thing has the colour of its kind and a point of its own. A link is of the theme's `ink`, which every theme sets against its field, is 1.6 times as thick, has the head of an arrow at the document it leads to and its kind in the middle. Head and kind are drawn on the canvas of the names, in 2D, so they do not depend on how the renderer adds light. Alternative: an arrow in the shader, which is more work for the same picture.
+- **Two links of one pair in one direction are one arrow with both kinds**; there and back are two arrows. The list below the picture has each link by itself.
+- **The kind of a link is put in as text everywhere**: on the canvas, in the list, in the drawer.
+- **The drawer lists "Links to" and "Linked from"**, 100 of each, and counts only when 100 were read.
+
+### The export
+
+- **`/export/graph.html` takes the query** and has the documents of the search with what hangs on them (`ResultSet#dataset`), no longer the collection. It counts as a view's step and has the ETag of the search.
+- **Above `graph_limit` it answers 422.** The page offers it only below a picture, so nobody is led there. The whole collection in one page is gone: it took two minutes at 4,000 documents.
+- **It is still the page from before the search**, with sentences and robots, and so shows more than the tab. The links are a layer of it, "Linked", as lines without heads. A page that is the tab's picture would need the tab's modules and its worker in one file; left out.
+
+### Markdown
+
+- **`SourceInfo#format` is used**: `:markdown` has the drawer draw the text, and the results show a passage without signs.
+- **The drawer has a reader of its own** (`public/js/markdown.js`, 120 lines), no gem. It makes elements only of kinds it names itself and puts every letter in as a text node; `innerHTML` is not used. HTML in a text is therefore letters. The only attribute a text can fill is the address of a link, and only when it is `http(s)://` without spaces or quotes; such a link opens elsewhere with `noopener noreferrer nofollow`. Pictures are not fetched.
+- **What it does not know stays as written**: tables, footnotes, setext headings, nested lists, links to anything but the web.
+- **Every piece says where it stood in the text**, so the names that the server found are underlined where they were, also across a sign. Inside a link or code a name is not a button.
+- **A passage loses its signs on the server** (`Htmseek::Markdown.plain`), with the marks of what was found kept in place. List signs stay: they read well.
+- **The format is of the kind of source.** The files plugin says `:markdown` for all its files; the web plugin does not say it yet, as its files were another builder's at the time.
+- **Not done:** old versions in the drawer, sentences, and the text in the exported page are shown as written.

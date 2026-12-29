@@ -8,7 +8,6 @@ Do not work around these inside a plugin. Say that you need them.
 | A source's own first interval | `SourceInfo#every` is not used: a new source starts at *every day* |
 | Watching for changes | only polling, at the intervals above |
 | Trying again soon after `Unavailable` | the next try is at the source's next time |
-| Links between documents | `Link`s are stored with the document; no page or graph shows them |
 | Plain tags | a `Term` becomes a tag in a vocabulary that HTM has, or in an [open vocabulary](sources.md#vocabularies) of your own. A plugin cannot import a vocabulary, and cannot add a tag outside its prefix |
 | Counting a facet with `ids:` beside the results | the core counts stored values only. The plugin counts such a facet itself, as the authors plugin does |
 | A facet with `ids:` for a value of more than 1,000 documents | only the first 1,000 are used, and the total is then a minimum. The authors plugin does not offer such a value |
@@ -37,7 +36,6 @@ You can write these already, and they are checked. **They have no effect yet**: 
 | `Entry#note`, `Document#note` | a plain JSON value of at most 2048 bytes, such as an ETag, that you get back at the next reading |
 | `Entry#doubt` | why you cannot say now whether it is there, in words. It is then neither fetched nor lost. Not together with `gone: true` |
 | `SourceInfo#shortest` | the fewest hours between two readings, 6 unless you say otherwise. `1/12r` is 5 minutes |
-| `SourceInfo#format` | how your texts are written: `:plain`, or `:markdown` to have it drawn |
 | `Facet#means` | `->(collection, value) { [stored values] }`, for a value that stands for several stored ones |
 | `title` of a setting | what the pages call it, instead of its key |
 | the facet key `lacks` | the core's own, for documents without a value. This one is refused from now on |

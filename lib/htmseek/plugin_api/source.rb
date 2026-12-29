@@ -11,7 +11,8 @@ module Htmseek
   # when_deleted - and to a deleted one
   # every        - hours between readings, unless the attached source says otherwise
   # shortest     - the fewest hours that may be chosen between readings: 1/12r is 5 minutes. Not used until step 6.2 is done
-  # format       - how its texts are written, :plain or :markdown. Not used until step 6.2 is done
+  # format       - how its texts are written, :plain or :markdown. One in Markdown is drawn in the drawer, and a
+  #                passage of it in the results has no signs (Htmseek::Markdown). What is stored is the same
   # corpus       - what its documents are only a part of, such as the library they are from; nil: nothing that has a name
   # text         - what the text of one is called: "abstract"
   # limit_setting - the key, among the plugin's settings for this kind, of how many new documents

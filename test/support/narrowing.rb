@@ -104,6 +104,15 @@ module Narrowing
 
   def named(key) = Document.first(id: ids(key).first)
 
+  # Lets a book of the main shelf lead to others
+  #
+  # @param to [Hash{Symbol => String, nil}] key => kind of the link
+  def lead(key, **to)
+    Htmseek::Shelf.items("main")[key.to_s][:links] = to.map { |other, kind| Htmseek::Link.new(to: other.to_s, kind:) }
+    read(@main)
+    @shelf.refresh
+  end
+
   private
     def titled = @titled ||= Hash.new.tap { |known| known.default_proc = ->(all, title) { all[title] = Document.where(collection_id: @shelf.id, title:).get(:id) } }
 

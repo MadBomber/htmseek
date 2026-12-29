@@ -1,23 +1,28 @@
-# Every point and line of the collection as a page to take away
+# The graph of a search as a page to take away: the documents that the Graph tab draws for the same query, with
+# what hangs on them
 class Api::GraphsController < Api::BaseController
-  include LimitedBySetting
+  include Narrowed
 
   allow_unauthenticated_access
-  # The count of the views that narrow: this reads more than any of them
-  limit_by_setting "visitor_steps", within: Narrowed::WITHIN, with: :too_many, name: "narrowed", unless: :authenticated?
 
   # An attachment: the page has its script in it, which the policy of this
   # site does not let run
   def export
-    return unless stale?(etag: whole_of_it)
+    refuse 422, "These are too many to draw. Narrow the search until the Graph tab draws them." unless result_set.at_most?(limit)
 
-    send_data Htmseek::Export.page(data.graph, title: collection.name, database: HTM.config.actual_database_name),
-              filename: Htmseek::Export.file_name(collection.slug), type: "text/html", disposition: "attachment"
+    unless_known(collection.name, File.mtime(Htmseek::Graph::TEMPLATE)) do
+      send_data Htmseek::Export.page(graph, title: collection.name, database: HTM.config.actual_database_name),
+                filename: Htmseek::Export.file_name(collection.slug), type: "text/html", disposition: "attachment"
+    end
   end
 
   private
-    # @return [Array] another one whenever the page would be: the collection and its revision, its name, and the page it is put in
-    def whole_of_it
-      [ *Htmseek::ResultSet::Place.new(collection, Htmseek.registry).digest, collection.name, File.mtime(Htmseek::Graph::TEMPLATE) ]
+    # @return [Integer] most documents that are drawn, as in the tab
+    def limit = Htmseek::Settings.get("core", "graph_limit")
+
+    # @return [Hash] the documents of the query and what they have, and the links between them
+    def graph
+      drawn = result_set.dataset(limit:).graph
+      Htmseek::Export.linked(drawn, Link.among(drawn[:points].select { it[:kind] == "article" }.pluck(:id), limit: Htmseek::Drawing::LINKS))
     end
 end

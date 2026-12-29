@@ -46,6 +46,40 @@ class GraphsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "the page of a narrowed search has only its documents" do
+    take(@shelf, {}, "f=facet.room.cellar")
+
+    assert_response :success
+    assert_equal %w[Beets Leeks], drawn.select { it["kind"] == "article" }.pluck("label").sort
+    take(@shelf)
+    assert_equal BOOKS.size, drawn.count { it["kind"] == "article" }
+  end
+
+  test "another search is another page" do
+    take(@shelf, {}, "f=facet.room.cellar")
+    take(@shelf, { "HTTP_IF_NONE_MATCH" => response.etag }, "f=facet.room.attic")
+
+    assert_response :success
+  end
+
+  test "what one of its documents leads to is a line, when the other is of the search too" do
+    lead(:lilies, mosses: "embed", thyme: "link")
+    take(@shelf, {}, "f=facet.room.hall")
+    labels = drawn.pluck("label")
+
+    assert_equal [ %w[Lilies Mosses] ], page_data["layers"]["linked"].each_slice(2).map { |ends| labels.values_at(*ends) }
+  end
+
+  test "more documents than the tab draws are not put into a page" do
+    Htmseek::Settings.set("core", "graph_limit", 10, by: "me@example.org")
+    take(@shelf)
+
+    assert_response :unprocessable_content
+    assert_match(/too many to draw/, response.parsed_body["error"])
+    take(@shelf, {}, "f=facet.room.hall")
+    assert_response :success
+  end
+
   test "of a private collection a visitor learns nothing" do
     take(@attic)
 
@@ -53,5 +87,9 @@ class GraphsControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
-    def take(collection, headers = {}) = get("/c/#{collection.slug}/export/graph.html", headers:)
+    def take(collection, headers = {}, query = nil) = get("/c/#{collection.slug}/export/graph.html#{"?#{query}" if query}", headers:)
+
+    # @return [Hash] what the page draws
+    def page_data = JSON.parse(response.body[%r{<script type="application/json" id="data">(.*?)</script>}m, 1])
+    def drawn = page_data["points"]
 end

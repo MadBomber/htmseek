@@ -19,6 +19,12 @@
 .view-search .graph .swatch.name { border-radius: 1px; transform: rotate(45deg) scale(.85); }
 .view-search .graph .swatch.term { border-radius: 1px; }
 .view-search .graph .swatch.facet { background: none; border: 2px solid var(--of); }
+.view-search .graph .swatch.link { width: auto; height: auto; background: none; border-radius: 0; color: var(--ink); font-style: normal; line-height: 1; }
+.view-search .graph .linked { margin-top: var(--s4); } .view-search .graph .linked summary { cursor: pointer; }
+.view-search .graph .linked ol { margin: var(--s2) 0 0; padding: 0; list-style: none; }
+.view-search .graph .linked li { display: flex; flex-wrap: wrap; align-items: baseline; overflow-wrap: anywhere; } .view-search .graph .linked .to { color: var(--ink); }
+.view-search .graph .linked .btn { min-height: 28px; padding: 2px 6px; text-align: left; white-space: normal; }
+.view-search .graph .linked .kind { margin-left: 6px; color: var(--ink-2); font-style: italic; }
 .view-search .graph .shared .further { margin: var(--s2) 0; }
 .view-search .graph .further b { font-weight: 600; font-size: 13px; margin-right: 4px; }
 .view-search .graph .drawn { margin-top: var(--s4); } .view-search .graph .drawn summary { cursor: pointer; }
