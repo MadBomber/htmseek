@@ -39,7 +39,6 @@ export const KINDS = {
   proposition: kind('Proposition', 'Propositions', 'proposition'),
   entity: kind('Entity', 'Entities', 'entity'),
   tag: kind('Tag', 'Tags', 'tag'),
-  topic: kind('Topic', 'Topics', 'ink'),
   robot: kind('Robot', 'Robots', 'robot')
 };
 
@@ -54,7 +53,6 @@ export const typeName = type => String(type || 'other').replaceAll('_', ' ');
 const SHAPES = {
   article: () => s('circle', { cx: 5, cy: 5, r: 4.5 }), proposition: () => s('circle', { cx: 5, cy: 5, r: 2.8 }),
   entity: () => s('path', { d: 'M5 0l5 5-5 5-5-5z' }), tag: () => s('rect', { x: .8, y: .8, width: 8.4, height: 8.4 }),
-  topic: () => s('rect', { x: 2.5, y: 0, width: 5, height: 10, rx: 2.5 }),
   robot: color => s('circle', { cx: 5, cy: 5, r: 3.5, style: `fill: none; stroke: ${color}`, 'stroke-width': 2 })
 };
 export const mark = (kind, color = KINDS[kind].color) => s('svg', { class: 'kind', viewBox: '0 0 10 10', style: `fill: ${color}`, 'aria-hidden': 'true' }, SHAPES[kind](color));
@@ -70,10 +68,11 @@ export const capital = text => text ? text[0].toUpperCase() + text.slice(1) : ''
 export const shorten = (text, max) => text.length > max ? text.slice(0, max - 1).trimEnd() + '…' : text;
 export const day = iso => iso ? new Date(`${iso.slice(0, 10)}T12:00`).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
 
-export function toast(message, bad = false) {
+/** @param stays  milliseconds; longer for one with something to press */
+export function toast(message, bad = false, stays = bad ? 9000 : 4000) {
   const made = h('div.toast' + (bad ? '.bad' : ''), message);
   document.getElementById('toasts').append(made);
-  setTimeout(() => made.remove(), bad ? 9000 : 4000);
+  setTimeout(() => made.remove(), stays);
 }
 
 /** Shows a glow in el while promise is open; an error is written there with a way to try again. */

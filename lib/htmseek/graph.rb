@@ -103,7 +103,7 @@ module Htmseek
 
     def proposition_point(row) = { key: [ :memory, row[:id] ], kind: "proposition", label: row[:content] }
     def robot_point(row)       = { key: [ :robot, row[:id] ], kind: "robot", label: row[:name].to_s }
-    def tag_point(row)         = { key: [ :tag, row[:id] ], kind: "tag", label: row[:name], vocabulary: row[:vocabulary] }
+    def tag_point(row)         = { key: [ :tag, row[:id] ], kind: "tag", label: row[:names]&.join(":") || row[:name], vocabulary: row[:vocabulary] }
 
     # @param id [Integer] the document's
     # @param row [Described::Row]

@@ -766,8 +766,6 @@
           "of": "term.mesh.",
           "more": true,
           "values": [
-            {"text":"anatomy","count":15,"filter":"term..anatomy","on":false,"below":true},
-            {"text":"phenomena and processes","count":27,"filter":"term..phenomena-and-processes","on":false,"below":true},
             {
               "text": "analytical diagnostic and therapeutic techniques and equipment",
               "count": 40,
@@ -775,15 +773,11 @@
               "on": false,
               "below": true
             },
-            {"text":"geographicals","count":4,"filter":"term..geographicals","on":false,"below":true},
-            {
-              "text": "anthropology education sociology and social phenomena",
-              "count": 10,
-              "filter": "term..anthropology-education-sociology-and-social-phenomena",
-              "on": false,
-              "below": true
-            },
-            {"text":"chemicals and drugs","count":17,"filter":"term..chemicals-and-drugs","on":false,"below":true}
+            {"text":"diseases","count":39,"filter":"term..diseases","on":false,"below":true},
+            {"text":"phenomena and processes","count":27,"filter":"term..phenomena-and-processes","on":false,"below":true},
+            {"text":"named groups","count":25,"filter":"term..named-groups","on":false,"below":true},
+            {"text":"chemicals and drugs","count":17,"filter":"term..chemicals-and-drugs","on":false,"below":true},
+            {"text":"anatomy","count":15,"filter":"term..anatomy","on":false,"below":true}
           ]
         }
       ],
@@ -811,9 +805,9 @@
             {"text":"cytarabine","count":4,"filter":"name.chemical.cytarabine","on":false},
             {"text":"etoposide","count":3,"filter":"name.chemical.etoposide","on":false},
             {"text":"pregnancy-associated plasma protein-A","count":3,"filter":"name.chemical.pregnancy-associated plasma protein-A","on":false},
-            {"text":"CPX-351","count":2,"filter":"name.chemical.CPX-351","on":false},
             {"text":"alpha-fetoprotein","count":2,"filter":"name.chemical.alpha-fetoprotein","on":false},
-            {"text":"cell-free DNA","count":2,"filter":"name.chemical.cell-free DNA","on":false}
+            {"text":"cell-free DNA","count":2,"filter":"name.chemical.cell-free DNA","on":false},
+            {"text":"CPX-351","count":2,"filter":"name.chemical.CPX-351","on":false}
           ]
         },
         {
@@ -838,9 +832,9 @@
             {"text":"amniocentesis","count":2,"filter":"name.biological_process.amniocentesis","on":false},
             {"text":"circuit resistance training","count":2,"filter":"name.biological_process.circuit resistance training","on":false},
             {"text":"resistance training","count":2,"filter":"name.biological_process.resistance training","on":false},
-            {"text":"GATA1s-DLK1 axis","count":1,"filter":"name.biological_process.GATA1s-DLK1 axis","on":false},
             {"text":"aerobic training","count":1,"filter":"name.biological_process.aerobic training","on":false},
-            {"text":"antioxidant defence system","count":1,"filter":"name.biological_process.antioxidant defence system","on":false}
+            {"text":"antioxidant defence system","count":1,"filter":"name.biological_process.antioxidant defence system","on":false},
+            {"text":"autonomic regulation of blood flow","count":1,"filter":"name.biological_process.autonomic regulation of blood flow","on":false}
           ]
         },
         {
@@ -864,11 +858,11 @@
           "more": false,
           "values": [
             {"text":"leukemic blast","count":2,"filter":"name.cell_type.leukemic blast","on":false},
-            {"text":"Monocytes","count":1,"filter":"name.cell_type.Monocytes","on":false},
-            {"text":"Neutrophils","count":1,"filter":"name.cell_type.Neutrophils","on":false},
             {"text":"amniocyte","count":1,"filter":"name.cell_type.amniocyte","on":false},
             {"text":"blast cell","count":1,"filter":"name.cell_type.blast cell","on":false},
-            {"text":"erythrocyte","count":1,"filter":"name.cell_type.erythrocyte","on":false}
+            {"text":"erythrocyte","count":1,"filter":"name.cell_type.erythrocyte","on":false},
+            {"text":"Monocytes","count":1,"filter":"name.cell_type.Monocytes","on":false},
+            {"text":"Neutrophils","count":1,"filter":"name.cell_type.Neutrophils","on":false}
           ]
         },
         {
@@ -882,7 +876,7 @@
             {"text":"trisomy 13","count":2,"filter":"name.variant.trisomy 13","on":false},
             {"text":"trisomy 18","count":2,"filter":"name.variant.trisomy 18","on":false},
             {"text":"trisomy 8","count":2,"filter":"name.variant.trisomy 8","on":false},
-            {"text":"CGG repeat expansion","count":1,"filter":"name.variant.CGG repeat expansion","on":false}
+            {"text":"balanced translocation","count":1,"filter":"name.variant.balanced translocation","on":false}
           ]
         },
         {

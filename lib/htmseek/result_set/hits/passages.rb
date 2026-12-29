@@ -47,6 +47,12 @@ module Htmseek
           text.split(/#{OPEN}(.*?)#{CLOSE}/mo).each_with_index.map { |part, at| [ part, at.odd? ] }.reject { |part, _| part.empty? }
         end
 
+        # @param parts [Array<Array(String, Boolean)>] a passage of a text that is written in Markdown
+        # @return [Array<Array(String, Boolean)>] the same without its signs: what was found is still found
+        def self.unsigned(parts)
+          parts(Markdown.plain(parts.map { |text, found| found ? "#{OPEN}#{text}#{CLOSE}" : text }.join))
+        end
+
         # @param row [Hash] of the query above
         # @return [String] with a sign where the text goes on
         def self.framed(row)

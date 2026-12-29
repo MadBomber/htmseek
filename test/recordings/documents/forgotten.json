@@ -4,6 +4,8 @@
   "type": "application/json",
   "body": {
     "count": 1,
+    "page": 1,
+    "pages": 1,
     "documents": [
       {
         "id": 3901,

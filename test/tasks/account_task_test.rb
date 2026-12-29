@@ -41,8 +41,7 @@ class AccountTaskTest < ActiveSupport::TestCase
     account
     digest = user.password_digest
     %w[true 1 nope].each do |odd|
-      message = nil
-      capture_io { message = assert_raises(SystemExit) { account(odd, password: "another long one") }.message }
+      message = assert_raises(SystemExit) { account(odd, password: "another long one") }.message # what it says is caught in #account
       assert_equal "ADMIN is yes or no, not #{odd.inspect}. Nothing was changed.", message
     end
     assert_predicate user, :admin?

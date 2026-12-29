@@ -24,7 +24,8 @@ module Htmseek
       def self.fault(reply)
         return unless reply.match?(/^\W*verdict\W+wrong\b/i)
 
-        %w[problem fixed].to_h { |label| [ label == "problem" ? :why : :fixed, reply[/^\W*#{label}\b\W*?[:|]\s*(.+)/i, 1]&.strip ] }
+        why, fixed = %w[problem fixed].map { |label| reply[/^\W*#{label}\b\W*?[:|]\s*(.+)/i, 1]&.strip }
+        { why:, fixed: Reading.told(fixed) }
       end
 
       def supported? = verdict == "supported"
@@ -120,6 +121,10 @@ module Htmseek
         reply.to_s.each_line(chomp: true) { read(it) }
       end
 
+      # @param value [String, nil] what stands after a label
+      # @return [String, nil] nil when that is nothing, or says that there is nothing
+      def self.told(value) = value.to_s.then { it.gsub(/\A[*\s]+|[*\s]+\z/, "") unless it.match?(EMPTY) }
+
       # @return [String, nil] supported, partly or unsupported
       def self.verdict_in(text) = text.match?(/unsupported|not supported/i) ? "unsupported" : text[/supported|partly/i]&.downcase
 
@@ -146,7 +151,7 @@ module Htmseek
       def note(name, value) = @labels[name] ||= value
 
       def raw(name)   = @labels[name].to_s
-      def label(name) = raw(name).then { it.gsub(/\A[*\s]+|[*\s]+\z/, "") unless it.match?(EMPTY) }
+      def label(name) = self.class.told(raw(name))
 
       # @return [String, nil] the verdict it wrote
       def said = self.class.verdict_in(raw("verdict"))

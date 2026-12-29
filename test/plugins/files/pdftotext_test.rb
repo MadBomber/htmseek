@@ -52,11 +52,41 @@ class FilesPdftotextTest < Minitest::Test
     assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - started, :<, 10
   end
 
-  def test_no_process_is_left
-    run_on(program("print 1"))
-    assert_raises(Unreadable) { run_on(program("sleep 30", seconds: 0.2)) }
+  def test_a_file_that_is_slow_to_read_does_not_hold_the_reading
+    slow = Object.new
+    slow.define_singleton_method(:read) { |_| sleep 30 }
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
-    assert_raises(Errno::ECHILD) { Process.wait(-1, Process::WNOHANG) }
+    assert_equal "done", program("print 'done'", seconds: 1).text(slow)
+    assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - started, :<, 10
+  end
+
+  # Notes in +started+ the processes that the program is started as
+  def noting(pdftotext, started)
+    pdftotext.define_singleton_method(:start) { |*given| super(*given).tap { started << it } }
+    pdftotext
+  end
+
+  # Only its own: a worker of the suite has other children (a browser and its driver), and to wait
+  # for any child would take one of theirs
+  def test_no_process_is_left
+    started = []
+    run_on(noting(program("print 1"), started))
+    assert_raises(Unreadable) { run_on(noting(program("sleep 30", seconds: 0.2), started)) }
+
+    assert_equal 2, started.size
+    started.each { |pid| assert_raises(Errno::ECHILD, pid.to_s) { Process.wait(pid, Process::WNOHANG) } }
+  end
+
+  def test_the_program_gets_nothing_of_the_applications_environment
+    ENV["HTMSEEK_TEST_SECRET"] = "secret"
+    names = run_on(program("print ENV.keys.sort.join(','), '|', Dir.pwd, '|', Process.getrlimit(:CPU).first"))
+    keys, folder, cpu = names.split("|")
+
+    assert_empty keys.split(",") - %w[PATH LC_ALL __CF_USER_TEXT_ENCODING]
+    assert_equal [ "/", Pdftotext::SECONDS ], [ folder, cpu.to_i ]
+  ensure
+    ENV.delete("HTMSEEK_TEST_SECRET")
   end
 
   def test_the_real_program_reads_a_pdf

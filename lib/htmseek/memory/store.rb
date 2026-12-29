@@ -13,6 +13,7 @@ require_relative "changing"
 require_relative "revival"
 require_relative "revising"
 require_relative "restoring"
+require_relative "refiling"
 
 module Htmseek
   module Memory

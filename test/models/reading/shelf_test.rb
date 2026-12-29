@@ -207,15 +207,15 @@ class ReadingShelfTest < ActiveSupport::TestCase
     assert_equal 8, reading.confirm(by: "ann@example.org")
   end
 
-  test "with a listing that does not name everything, a book that is gone when it is fetched is not forgotten" do
+  test "a book that says it is gone when it is fetched is lost, also with a listing that does not name everything" do
     @source = attach_shelf
     put(ferns: "Shade.", hostas: "Slugs.")
     read
     Htmseek::Shelf.complete = false
     put(ferns: "Damp shade.")
 
-    assert_equal [ 1, 0, 0, 0 ], counts(read_while_these_go("ferns"))
-    assert_not book("ferns").forgotten?
+    assert_equal [ 1, 0, 0, 1 ], counts(read_while_these_go("ferns"))
+    assert_equal [ true, false ], %w[ferns hostas].map { book(it).forgotten? }
   end
 
   test "a source that has a document no more is one that it came from, and no more one that has it" do

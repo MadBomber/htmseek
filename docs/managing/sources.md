@@ -2,7 +2,7 @@
 
 A source is a place that HTMseek reads on a schedule, such as a PubMed search. Which kinds there are depends on the plugins that are installed. A collection can have several; together they fill it. This page needs an [account](accounts.md). Everybody with one can read a source now, pause it and let it go on; attaching, changing and removing sources, deciding about a reading that missed too much, and asking an enricher again, is for administrators.
 
-![The Sources page](../images/feeds.webp)
+![The Sources page](../images/sources.webp)
 
 ## Add a source
 
@@ -11,7 +11,7 @@ A source is a place that HTMseek reads on a schedule, such as a PubMed search. W
 3. In HTMseek, open **Sources**, press **Attach a source**, and paste the link.
 4. Choose how often to read it and how many new articles to take each time. Press **Add and read it**.
 
-![Adding a source](../images/feed-new.webp)
+![Adding a source](../images/source-new.webp)
 
 !!! tip "The number of items matters"
     PubMed's feed holds only the newest items, up to the number you set. Older articles of the search never reach HTMseek. A busy search with few items can also lose articles between two readings. Rather set it too high. PubMed's form stops at 100, but you can raise the number in the link by hand, such as `limit=200`.
@@ -19,6 +19,23 @@ A source is a place that HTMseek reads on a schedule, such as a PubMed search. W
 ### Which limit?
 
 An article takes the models about a minute. With 50 new articles, your computer works for close to an hour. What is above the limit isn't lost: it comes with the next reading, as long as the feed still lists it. Start with a low number to see whether the search finds what you want.
+
+### Websites
+
+Give the starting address, such as `https://example.org/blog/`. Only that page and those below it are read: those that the site's sitemap names, or, where it has none, those that its links lead to. HTMseek obeys the site's `robots.txt`, waits between two pages, and keeps the text without menus and other things around it.
+
+Some pages are not read, and the reading says why: those that only fill when their scripts run, those with hardly any words, those that only lead to other pages, and those that ask not to be indexed.
+
+!!! warning "What a page hides can still come in"
+    Text that a page hides from its readers may be meant to give orders to the models. HTMseek leaves out what is hidden in a simple way. That makes such text rarer, but keeps nobody out who wants to hide some. Attach only sites that you trust. Text in closed tabs and folded sections is lost with it.
+
+### What sources need of the network
+
+**Direct access to the internet.** PubMed and websites are read without a proxy; `https_proxy` is not used. Where only a proxy leads outside, these sources can't be read.
+
+**Your own network is closed.** An address in the network of the server, such as an intranet or a tailnet, is refused unless an administrator turns on `allow_intranet` in the [settings](../running/settings.md). It holds for all collections, not for one source: whatever a source reads there can be seen by everybody who can see its collection, and goes to the models. The server itself, and the places where cloud machines keep their keys, stay closed.
+
+**Every site is told who asks.** The setting `user_agent` goes to every server with every request. Put nothing private in it.
 
 ## Overlapping sources
 
@@ -51,7 +68,7 @@ The panel shows what plugins add to documents that are in the memory, such as Me
 
 The box on the right shows what is happening now: how many articles wait, and about how long they will take. The page refreshes by itself. **See the jobs** under it leads to what is done in the background.
 
-Below that, **Forgotten** says how many documents were taken out of the memory, and names the last three with who forgot them: a person, or a source that had them no more.
+Below that, **Forgotten** says how many documents were taken out of the memory, and names the last three with who forgot them: a person, or a source that had them no more. **See and restore them** leads to all of them.
 
 Under **Steps** is how far the articles are with each step: how many wait for it, are done with it, and failed. An article is stored first, which takes moments; from then on you find it by its words. Then the models work on it: the embedding lets you search by meaning, tags, propositions and entities bring it into the other views, and relationships tie it to what is like it. What plugins add, such as MeSH headings, comes last.
 

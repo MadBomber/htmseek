@@ -1,9 +1,11 @@
 require "test_helper"
 require "support/narrowing"
+require "support/blind_index"
 
 # The documents that match, and how they spread. In a database, without a model
 class ResultSetTest < ActiveSupport::TestCase
   include Narrowing
+  include BlindIndex
 
   Query   = Htmseek::Query
   QUERIES = [ "", "q=shade", "q=shade&f=facet.room.hall", "f=facet.keywords.shade&f=facet.room.attic", "f=term..beds%3Anorth", "f=name.plant.fern",
@@ -118,6 +120,28 @@ class ResultSetTest < ActiveSupport::TestCase
     assert_equal [ "beds", "beds:north" ], north.last.about.values_at(:vocabulary, :under)
   end
 
+  test "only the terms that are shown are looked up for what is below them" do
+    leaves = (1..20).map { "beds:north:leaf-#{it}" }
+    @shelf.within { HTM::Models::NodeTag.link_names(node_id: named(:ferns).node_id, names: leaves) }
+    groups = nil
+    seen = statements { groups = result("f=term..beds%3Anorth").counts.terms }
+    looked = seen.grep(/starts_with/).sum { it[/ARRAY\[(.*?)\]/m, 1].to_s.scan("'beds").size }
+
+    assert_operator looked, :>, 0
+    assert_operator looked, :<=, groups.sum { it.values.size }
+    assert_equal [ true ], groups.first.values.map(&:below)
+  end
+
+  test "equal numbers go by the text without case and accents, then by the text and the filter" do
+    values = [ %w[Zed z], %w[berry b], %w[Émile e], %w[Cherry c], %w[apple a2], %w[apple a1] ].map do |text, filter|
+      Htmseek::ResultSet::Counts::Value.new(text:, count: 1, filter:)
+    end
+
+    assert_equal %w[a1 a2 b c e z], Htmseek::ResultSet::Counts::Listing.ranked(values).map(&:filter)
+    group = Htmseek::ResultSet::Counts::Group.new(of: "facet.x", label: "X", values:)
+    assert_equal %w[a1 a2 b c e z], Htmseek::Charts::Bars.new(nil).chart(group)[:values].pluck(:filter)
+  end
+
   test "a vocabulary without a prefix leaves out tags that are none of its terms" do
     @shelf.within { HTM::Models::NodeTag.link_names(node_id: named(:beets).node_id, names: %w[storage:sand]) }
     plain = [ Htmseek::Vocabulary.new(name: "beds", title: "Beds") ]
@@ -168,6 +192,16 @@ class ResultSetTest < ActiveSupport::TestCase
     assert_equal 9, result.counts.all_of("term.beds.", like: "row").values.size
   end
 
+  test "the first levels of a vocabulary without a prefix of its own come with the most documents first too" do
+    vocabulary = Htmseek::Vocabulary.new(name: "trees", title: "Trees", item: "tree")
+    place = Data.define(:vocabularies, :settings).new([ vocabulary ], { "column_values" => 6 })
+    set   = Data.define(:query, :first).new(Query.new, { tags: { "oaks" => 9, "made-by-htm" => 7, "ashes" => 3 } })
+
+    Htmseek::ResultSet::Counts::Tags.stub(:roots, %w[ashes elms oaks]) do
+      assert_equal({ "oaks" => 9, "ashes" => 3 }.to_a, Htmseek::ResultSet::Counts::Terms.new(set, place).roots(vocabulary).counts.to_a)
+    end
+  end
+
   test "of the whole collection only the first answer is kept, whatever a visitor asks for" do
     Htmseek::ResultSet::Asking.reset!
     paths = (1..30).map { "term..beds:no-#{it}" }
@@ -187,6 +221,30 @@ class ResultSetTest < ActiveSupport::TestCase
     assert given.all? { it.count.between?(3, 7) }
     assert_operator given.map(&:of).tally.values.max, :<=, 2
     assert_empty result("f=facet.room.hall").suggestions
+  end
+
+  test "a suggestion does not widen what is chosen, and a second value of a list still narrows" do
+    rooms = fill_two_rooms(hall: 20, attic: 10)
+    offered = ->(string) { result(string, rooms).suggestions.map(&:filter) }
+
+    assert_equal 30, result("f=facet.room.hall&f=facet.room.attic", rooms).total
+    assert_empty offered.("f=facet.room.hall").grep(/\Afacet\.room\./)
+    assert_includes offered.("f=facet.room.hall"), "facet.keywords.damp"
+    assert_includes offered.("f=facet.keywords.shade"), "facet.keywords.damp"
+  end
+
+  test "equal numbers stand in one order, by their text as a reader has it, also where the list is cut" do
+    Htmseek::Settings.set("core", "column_values", 3, by: "me@example.org")
+    collection = make_collection("Ties", domain: "garden")
+    source = attach_shelf(collection:, where: "ties")
+    Htmseek::Shelf.items("ties")["one"] = { title: "One", text: "A bed.", keywords: %w[apple berry Cherry date Elder] }
+    read(source)
+    collection.refresh
+    counts = result("", collection).counts
+    keywords = ->(group) { group.values.map(&:text) }
+
+    assert_equal %w[apple berry Cherry date Elder], keywords.(counts.all_of("facet.keywords"))
+    assert_equal %w[apple berry Cherry], keywords.(counts.facets.find { it.of == "facet.keywords" })
   end
 
   test "the page of results, with what the words found" do
@@ -220,6 +278,33 @@ class ResultSetTest < ActiveSupport::TestCase
     assert_equal [ 1998, nil ], result("q=shade&s=oldest").hits.values_at(0, -1).map(&:year)
   end
 
+  test "what has no date comes last also when no order is asked for" do
+    assert_equal [ 2005, :notes ], [ result.hits.first.year, keys(result.ids).last ]
+    assert_equal result("s=newest").ids, result.ids
+  end
+
+  test "when nothing has a date, the latest to arrive come first and no year is told" do
+    Document.dataset.where(collection_id: @shelf.id).each do |document|
+      document.update(date: nil)
+      HTM.db[:nodes].where(id: document.node_ids).update(metadata: Sequel.lit("metadata - 'dated'"))
+    end
+    set = result
+
+    assert_equal Document.where(collection_id: @shelf.id).reverse(:id).select_map(:id), set.ids
+    assert_equal [ {}, :newest, [ nil ] ], [ set.counts.years.all, set.sort, set.hits.map(&:date).uniq ]
+  end
+
+  # HTM lists the first thousand, for which a document without a date is as new as its import
+  test "when not all are listed, they are the newest only if each has a date" do
+    { "s=newest" => nil, "s=oldest" => nil, "" => nil, "y=1990-2020" => :newest, "q=shade&s=newest" => :best }.each do |query, order|
+      set = result(query)
+      set.stub(:complete?, false) do
+        order.nil? ? assert_nil(set.sort, query) : assert_equal(order, set.sort, query)
+        assert_equal :notes, keys(set.ids).last, query if order.nil?
+      end
+    end
+  end
+
   test "like another one, the nearest first, and not that one itself" do
     { ferns: { 1 => 1 }, mosses: { 1 => 1, 2 => 1 }, roses: { 1 => 1, 2 => 5 } }.each { |key, numbers| mean(key, numbers) }
     BOOKS.keys.without(:ferns, :mosses, :roses).each { mean(it, 3 => 1) }
@@ -229,6 +314,19 @@ class ResultSetTest < ActiveSupport::TestCase
     assert_not_includes like.ids, ids(:ferns).first
     assert_equal [ :best, 11 ], [ like.sort, like.total ]
     assert_equal %i[mosses hostas], keys(result("q=shade&f=facet.room.hall&f=like..#{ids(:ferns).first}").ids)
+  end
+
+  test "like another one, also when the index of the vectors does not see the others" do
+    BOOKS.each_key.with_index { |key, at| mean(key, 3 => 1, 10 + at => 0.1) }
+    with_blind_index { assert_equal 11, result("f=like..#{ids(:ferns).first}").ids.size }
+  end
+
+  # Its own pieces are the nearest to it, and are left out
+  test "like another one, when the index sees nothing but its own pieces" do
+    BOOKS.each_key.with_index { |key, at| mean(key, 3 => 1, 10 + at => 0.1) }
+    long = shelve_long
+    long.node_ids.each_with_index { |id, at| HTM.db[:nodes].where(id:).update(embedding: "{1:1,#{100 + at}:0.01}/2000") }
+    with_blind_index(finds: long.node_ids.size) { assert_equal BOOKS.size, result("f=like..#{long.id}").ids.size }
   end
 
   test "what means nothing here is named, and nothing is found" do
@@ -271,6 +369,27 @@ class ResultSetTest < ActiveSupport::TestCase
       found = Htmseek::ResultSet::Found.new(Query.read("f=facet.maker.x"), place)
       assert_equal [ more, 1000 ], [ found.capped?, found.to_h.values.sole.size ]
     end
+  end
+
+  test "the passage of a text that is written in Markdown has no signs, and what was found is still marked" do
+    long = shelve_long
+    hit  = ->(query) { result(query).hits.sole.passage }
+    assert_match(/\A## Part 1\n/, hit["f=only..#{long.id}"].sole.first, "as it is written")
+
+    Htmseek::Markdown.stub(:written?, ->(kind) { kind == "shelf" }) do
+      assert_match(/\APart 1\n\nLine 1\.0 says/, hit["f=only..#{long.id}"].sole.first)
+      found = hit["q=orchid+last"]
+      assert_equal [ [ "Last", true ], [ "orchid", true ] ], found.select(&:last)
+      assert_no_match(/#/, found.map(&:first).join)
+    end
+  end
+
+  test "the signs of a passage go whole, also where a found word stands between them" do
+    passages = Htmseek::ResultSet::Hits::Passages
+
+    assert_equal [ [ "…in ", false ], [ "deep", true ], [ " shade, see the list", false ] ],
+                 passages.unsigned([ [ "…in **", false ], [ "deep", true ], [ "** shade, see [the list](https://example.org/list)", false ] ])
+    assert_equal [], passages.unsigned([])
   end
 
   test "a long book is one document, with the passage of the piece that has the word" do
@@ -328,7 +447,8 @@ class ResultSetTest < ActiveSupport::TestCase
     result.counts.years.all
     seen = statements { result("q=shade&f=facet.room.hall&f=facet.keywords.shade&y=1998-2005").then { |set| [ set.counts.facets, set.counts.terms, set.counts.names, set.counts.years.all, set.hits ] } }
 
-    assert_operator seen.size, :<=, 12, seen.join("\n\n")
+    # One of them asks which kinds of sources the collection has, for the tags that come with documents (Htmseek::FreeTags)
+    assert_operator seen.size, :<=, 13, seen.join("\n\n")
     own = seen.reject { it.include?("matches_0") }
     assert own.all? { it.match?(/LIMIT|\bIN \(|= 'core'|collection_id" = \d|unnest/) }, own.join("\n\n")
   end
@@ -364,4 +484,20 @@ class ResultSetTest < ActiveSupport::TestCase
   test "whether they are few enough" do
     assert_equal [ true, true, false ], [ result.complete?, result.at_most?(12), result.at_most?(11) ]
   end
+
+  private
+    # A collection with so many books in each room. The first 14 have the keyword "shade", the first 7 "damp" too.
+    # More than 10 are too many to draw
+    def fill_two_rooms(rooms)
+      Htmseek::Settings.set("core", "graph_limit", 10, by: "me@example.org")
+      make_collection("Two rooms", domain: "garden").tap do |collection|
+        source = attach_shelf(collection:, where: "rooms", limit: 50)
+        rooms.flat_map { |room, held| [ room.to_s ] * held }.each_with_index do |room, number|
+          keywords = [ ("shade" if number < 14), ("damp" if number < 7) ].compact
+          Htmseek::Shelf.items("rooms")["room-#{number}"] = { title: "Room #{number}", text: "Bed #{number} is one of many.", room:, keywords: }
+        end
+        read(source)
+        collection.refresh
+      end
+    end
 end

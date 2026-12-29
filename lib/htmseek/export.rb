@@ -1,37 +1,23 @@
 # frozen_string_literal: true
 
 module Htmseek
-  # The whole graph, on its way out of the server: as columns for the Graph
-  # view, and as a page of its own that needs no server.
+  # The graph of a search, on its way out of the server: as a page of its own that needs
+  # no server.
   module Export
     module_function
 
     # @param slug [String] of the collection
     def file_name(slug) = "#{slug}-graph.html"
 
-    # Columns are half the size of one object a point, and what the view
-    # computes with is typed arrays anyway. What the drawer shows (abstracts,
-    # authors, links) is left out.
-    #
-    # @param graph [Hash] see Graph.build and Clusters.build
-    # @return [Hash] kinds: [[kind, how many]] in the order of the points;
-    #   ids:, labels:, membership: one of each point; types: and aliases: one of
-    #   each entity; dates: one of each article; layers:, weights:, clusters: as in +graph+
-    def columns(graph)
-      points             = graph[:points]
-      articles, entities = %w[article entity].map { |kind| points.select { it[:kind] == kind } }
-      {
-        kinds: runs(column(points, :kind)), ids: column(points, :id), labels: column(points, :label),
-        types: column(entities, :type), aliases: column(entities, :aliases), dates: column(articles, :date),
-        **graph.slice(:membership, :layers, :weights, :clusters)
-      }
+    # @param graph [Hash] see Graph.build
+    # @param links [Array<#from, #to>] what one document leads to, by the numbers of the documents
+    # @return [Hash] the graph with the layer linked: the positions of the points, two a line, from first. A link
+    #   to a document that is not drawn is left out, and two of one kind and another are one line
+    def linked(graph, links)
+      at    = graph[:points].each_with_index.filter_map { |point, position| [ point[:id], position ] if point[:kind] == "article" }.to_h
+      lines = links.map { at.values_at(it.from, it.to) }.select(&:all?).uniq
+      { **graph, layers: { **graph[:layers], linked: lines.flatten } }
     end
-
-    def column(points, field) = points.map { it[field] }
-
-    # @return [Array<Array>] each value with how often it follows itself:
-    #   %w[a a b] gives [['a', 2], ['b', 1]]
-    def runs(values) = values.chunk_while { |one, other| one == other }.map { [ it.first, it.size ] }
 
     # Where the template wants the colours of the theme
     COLOURS = "__COLOURS__"

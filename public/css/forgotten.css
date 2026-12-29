@@ -1,0 +1,4 @@
+.view-forgotten .page { max-width: 900px; }  .view-forgotten header p { margin-top: var(--s2); }
+.view-forgotten li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px var(--s4); padding: var(--s3) 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.view-forgotten ul { margin-top: var(--s3); } .view-forgotten small { grid-row: 2; color: var(--ink-2); } .view-forgotten li .btn { grid-area: 1 / 2 / span 2; }
+.view-forgotten .pages { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s4); }

@@ -96,11 +96,11 @@ class RegistryTest < Minitest::Test
     assert_equal %w[waves.a], full.views(:drawer, domain: "general", kinds: []).map(&:id)
   end
 
-  def test_every_source_has_settings_for_what_happens_to_changed_and_deleted_documents
+  def test_every_source_has_settings_for_what_becomes_of_documents_and_for_what_a_reading_may_take
     waves = full.settings.find { it.name == "waves" }
 
     assert_equal %w[core waves], full.settings.map(&:name)
-    assert_equal({ "when_changed" => "keep a version", "when_deleted" => "keep" }, waves.keys.to_h { [ it.key, it.default ] })
+    assert_equal({ "when_changed" => "keep a version", "when_deleted" => "keep", "reading_minutes" => 60, "reading_megabytes" => 100 }, waves.keys.to_h { [ it.key, it.default ] })
     assert waves.keys.all?(&:per_source)
     assert_empty waves.problems
   end
@@ -108,8 +108,8 @@ class RegistryTest < Minitest::Test
   def test_a_source_s_own_settings_come_before_those_of_the_core
     shelf = Htmseek.registry.settings.find { it.name == "shelf" }
 
-    assert_equal %w[limit dusty order when_changed when_deleted], shelf.keys.map(&:key)
-    assert_equal %w[replace forget], shelf.keys.last(2).map(&:default)
+    assert_equal %w[limit dusty order when_changed when_deleted reading_minutes reading_megabytes], shelf.keys.map(&:key)
+    assert_equal %w[replace forget], shelf.keys[3, 2].map(&:default)
   end
 end
 
@@ -181,8 +181,10 @@ class RegistryCheckTest < Minitest::Test
   end
 
   def test_a_section_with_the_name_of_another_plugin_s_source
-    file_with("section: waves\ntitle: W\ngroup: Core\nkeys: {}\n") do |file|
-      assert_both_named refusal(one: -> { it.source source_class("waves") }, two: -> { it.settings file }), 'section "waves"'
+    %w[when_changed when_deleted reading_minutes reading_megabytes].each do |key|
+      file_with("section: waves\ntitle: W\ngroup: Sources\nkeys: { #{key}: { type: boolean, default: true } }\n") do |file|
+        assert_match(/"#{key}" of waves is added by the core \(one\)/, refusal(one: -> { it.source(source_class("waves")).settings(file) }))
+      end
     end
   end
 
@@ -198,6 +200,36 @@ class RegistryCheckTest < Minitest::Test
 
     assert_both_named torn.warnings.sole, 'vocabulary "plants"'
     assert_empty registry(one: plants["Plants"], two: plants["Plants"]).check!.warnings
+  end
+
+  # Of a source, or of a domain
+  def test_an_open_vocabulary_without_a_prefix
+    open = Htmseek::Vocabulary.new(name: "tags", title: "Tags", open: true)
+
+    [ -> { it.vocabularies open }, -> { it.domain domain(vocabularies: [ open ]) }, -> { it.vocabularies(open).domain(domain(vocabularies: [ open ])) } ].each do |plugin|
+      assert_equal 'The vocabulary "tags": is open, but has no prefix of lower case letters, digits and - (one)', refusal(one: plugin)
+    end
+    registry(one: -> { it.vocabularies open.with(prefix: "tags") }).check!
+  end
+
+  def test_an_open_vocabulary_whose_prefix_is_another_s
+    named = ->(name, prefix, open = true) { -> { it.vocabularies Htmseek::Vocabulary.new(name:, title: name, prefix:, open:) } }
+
+    [ %w[files files], %w[files files:x], %w[files:x files] ].each { |mine, theirs| assert_both_named refusal(one: named["a", mine], two: named["b", theirs]), mine, theirs, "overlaps" }
+    assert_both_named refusal(one: named["a", "files"], two: named["b", "files:x", false]), "overlaps"
+    registry(one: named["a", "files"], two: named["b", "filesystem"]).check!
+    registry(one: named["a", "files", false], two: named["b", "files:x", false]).check!
+
+    assert_both_named refusal(one: named["a", "files"], two: named["a", "folders"]), '"a"', "differ"
+    assert_both_named refusal(one: named["a", "files"], two: named["a", "files", false]), '"a"', "differ"
+    registry(one: named["a", "files"], two: named["a", "files"]).check!
+    assert_match(/longer than 60 characters/, refusal(one: named["a", "f" * 61]))
+  end
+
+  def test_a_source_with_a_shortest_interval_or_a_format_that_is_not_possible
+    source = source_class("waves", shortest: 0, format: :html)
+
+    assert_equal 2, refusal(one: -> { it.source source }).lines.grep(/shortest must be|format must be/).size
   end
 
   def test_a_facet_the_core_writes

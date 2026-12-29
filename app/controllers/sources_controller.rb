@@ -3,7 +3,7 @@ class SourcesController < ApplicationController
   include CollectionScoped
   include ForAdministrators
 
-  FIELDS = [ :name, :where, :every_hours, :limit, { own_settings: {} } ].freeze
+  FIELDS = [ :name, :where, :every_minutes, :limit, { own_settings: {} } ].freeze
 
   BANDS = 500 # documents that the page of a source draws, the newest
 
@@ -16,7 +16,7 @@ class SourcesController < ApplicationController
     @report    = Pipeline::Report.new(collection)
     @works     = Htmseek::Enriching.all(collection)
     @latest    = with_states(first_of(collection.documents_dataset.live.stored.reverse(:updated_at), "latest_documents"))
-    @forgotten = Htmseek::Reader::Forgotten.new(collection).to_h
+    @forgotten = Htmseek::Reader::Forgotten.new(collection, limit: 3).to_h
   end
 
   def show
@@ -24,6 +24,7 @@ class SourcesController < ApplicationController
     @readings  = first_of(@source.readings_dataset, "readings")
     @failures  = Pipeline::Failures.new(collection, documents)
     @failed    = @failures.first(shown("failures"))
+    @refused   = first_of(@source.refusals_dataset.newest, "failures")
     @documents = with_states(documents.order(Sequel.desc(:date, nulls: :last), Sequel.desc(:id)).limit(BANDS).all)
     @report    = Pipeline::Report.new(collection)
     @overview  = Source::Overview.new([ @source ])
@@ -32,7 +33,7 @@ class SourcesController < ApplicationController
   def new
     kinds   = Htmseek.registry.sources.map { it.about.kind }
     kind    = params[:kind] || kinds.first
-    @source = Source.new(kind:, every_hours: 24) if kinds.include?(kind)
+    @source = Source.new(kind:).paced if kinds.include?(kind)
   end
 
   def edit = nil

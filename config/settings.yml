@@ -65,7 +65,7 @@ keys:
     type: integer
     default: 20
     min: 1
-    max: 100
+    max: 80
     help: Questions of their own that a visitor can go back to.
   question_length:
     type: integer
@@ -146,6 +146,14 @@ keys:
     min: 5
     max: 200
     help: Jobs listed at once on the Jobs page.
+  allow_intranet:
+    type: boolean
+    default: false
+    help: Whether sources may read addresses in this server's own networks, such as an intranet or a tailnet. It holds for all collections, and everybody who can see them sees what was read there. This server itself, by any of its addresses, and where cloud machines keep their keys, stay closed.
+  user_agent:
+    type: string
+    default: web-page-reader/1.0
+    help: What HTMseek calls itself when a source asks a web server. The part before the slash is the name that a site can address in its robots.txt.
   default_theme:
     type: string
     default: dark

@@ -40,39 +40,39 @@ class ReaderPartsTest < Minitest::Test
     refute_match pattern, "non-AS"
   end
 
-  def test_share_is_lifted_by_what_the_others_lack
-    share = Htmseek::Reader::Contrast::Share
-
-    assert_operator share.new(here: 1, there: 0, here_of: 1, there_of: 4).lift, :>, 1
-    assert_in_delta 0, share.new(here: 1, there: 4, here_of: 1, there_of: 4).lift
-    assert_in_delta share.new(here: 1, there: 0, here_of: 1, there_of: 1).lift, share.new(here: 1, there: 0, here_of: 1, there_of: 0).lift
-  end
-
-  def test_of_more_than_three_articles_two_must_have_a_thing
-    article  = Data.define(:tag_ids)
-    all      = [ [ 1, 2 ], [ 1 ], [], [], [ 2 ] ].map { article.new(it) }
-    contrast = Htmseek::Reader::Contrast.new(all)
-
-    assert_equal [ 1 ], contrast.shares(all.first(4), :tag_ids).keys
-    assert_equal [ 1, 2 ], contrast.shares(all.first(3), :tag_ids).keys
-  end
-
   def test_company_counts_the_sentences
-    company = Htmseek::Reader::Company.new(data)
+    company = Htmseek::Reader::Company
+    fern, slug = { id: 1, name: "fern", type: "plant" }, { id: 2, name: "slug", type: "pest" }
 
-    assert_equal({ 1 => 2, 2 => 1, 3 => 1 }, company.tally([ 11, 12 ]).sort.to_h)
-    assert_equal [ { id: 1, name: "leukemia", type: "disease", sentences: 2 } ], company.most_named([ [ 2, 1 ], [ 1, 2 ] ], limit: 1)
+    assert_equal({ 1 => 2, 2 => 1, 3 => 1 }, company.new(data).tally([ 11, 12 ]).sort.to_h)
+    assert_equal [ { type: "pest", entities: 1, sentences: 2, top: [ { **slug, sentences: 2 } ] } ], company.beside(1, { 7 => [ fern, slug ], 8 => [ fern, slug ], 9 => [ fern ] })
   end
 
   def test_an_entity_that_most_articles_have_is_not_shared
-    facts    = Data.define(:near) { def neighbours(_id) = near }
-    likeness = Htmseek::Reader::Likeness.new(data, facts.new({ 2 => 0.5 }))
+    lookup   = Data.define(:size)
+    likeness = Htmseek::Reader::Likeness.new(data, nil, lookup.new(10))
+    naming   = { 1 => [ 1, 2, 3, 4 ], 2 => [ 1, 2 ], 3 => [ 1, 2, 3 ] }
 
-    assert_equal [ [ 2, 0.5, [] ] ], likeness.articles(data.article(1)).map { it.values_at(:id, :text, :shared) }
-    assert_empty likeness.shared_entities(data.article(1))
+    assert_equal({ 2 => [ 2 ] }, likeness.shared_entities(data.article(1), naming))
+    assert_equal({ 2 => [ 2, 3, 1 ] }, Htmseek::Reader::Likeness.new(data, nil, lookup.new(20)).shared_entities(data.article(1), naming).slice(2))
   end
 
-  def test_a_topic_in_a_few_words
-    assert_equal({ id: 4, name: "t", size: 2 }, Htmseek::Reader::Briefs.topic(Htmseek::Dataset::Topic.new(id: 4, name: "t", article_ids: [ 1, 2 ])))
+  # The comparison without the index can run into HTM's time for a query
+  def test_no_article_is_close_when_the_database_fails_and_the_log_is_told
+    failing = Object.new
+    def failing.neighbours(*) = raise(Sequel::DatabaseError, "canceling statement due to statement timeout")
+    told = 0
+
+    Htmseek::Memory::VectorIndex.stub(:tell, -> { told += 1 }) do
+      assert_empty Htmseek::Reader::Likeness.new(data, failing, nil).close_articles(data.article(1))
+    end
+    assert_equal 1, told
+  end
+
+  def test_another_error_than_the_database_s_is_not_hidden
+    broken = Object.new
+    def broken.neighbours(*) = raise(ArgumentError, "a mistake of ours")
+
+    assert_raises(ArgumentError) { Htmseek::Reader::Likeness.new(data, broken, nil).close_articles(data.article(1)) }
   end
 end

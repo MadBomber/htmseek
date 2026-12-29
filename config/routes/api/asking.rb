@@ -5,6 +5,7 @@ scope "ask", controller: :questions do
   post :stop
   get  :current
   get  :runs
+  get  :starters, to: "starters#index"
   get    "pages"          => "questions#index"
   get    "pages/:id"      => "questions#show"
   delete "pages/:id"      => "questions#destroy"

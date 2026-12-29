@@ -4,7 +4,7 @@ import { draw } from '../charts.js';
 import { h, KINDS, loading, thing, count, plural } from '../ui.js';
 
 const LANE = 46;
-const COLOR = { article: KINDS.article.color, proposition: KINDS.proposition.color, entity: KINDS.entity.color, tag: KINDS.tag.color, filed: KINDS.tag.color, note: 'var(--ink)', recall: 'var(--link)' };
+const COLOR = { article: KINDS.article.color, proposition: KINDS.proposition.color, entity: KINDS.entity.color, tag: KINDS.tag.color, given: KINDS.tag.color, filed: KINDS.tag.color, note: 'var(--ink)', recall: 'var(--link)' };
 const STRATEGIES = { vector: 'by meaning', fulltext: 'by words', hybrid: 'by meaning and words' };
 const clock = seconds => new Date(seconds * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 const date = seconds => new Date(seconds * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });

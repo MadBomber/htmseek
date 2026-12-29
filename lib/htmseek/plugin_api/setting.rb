@@ -3,6 +3,7 @@
 module Htmseek
   # One typed value that tunes behaviour, as a settings file defines it
   #
+  # title      - what a page calls it; nil: its key. Not shown until step 6.2 is done
   # type       - integer, boolean, string, time or choice
   # min, max   - of an integer
   # choices    - Array of String, of a choice
@@ -10,7 +11,7 @@ module Htmseek
   # env        - the environment variable that takes the place of the default
   # restart    - whether a change needs a restart
   # wired      - false while no code reads it; the Settings page then says so
-  class Setting < Value.define(:key, :type, :default, help: nil, min: nil, max: nil, choices: nil, per_source: false, env: nil, restart: false, wired: true)
+  class Setting < Value.define(:key, :type, :default, help: nil, min: nil, max: nil, choices: nil, per_source: false, env: nil, restart: false, wired: true, title: nil)
     SWITCH = { "true" => true, "1" => true, "false" => false, "0" => false }.freeze
 
     # type => what makes a typed value of what a file, a form or the environment holds; nil when it is none
@@ -69,7 +70,8 @@ module Htmseek
         *("has choices, which only a choice has" if type != "choice" && choices),
         *("has a min or max, which only an integer has" if type != "integer" && limits.any?),
         *("has a min or max that is no whole number" unless limits.all?(Integer)),
-        *("has a wired that is neither true nor false" unless [ true, false ].include?(wired)) ]
+        *("has a wired that is neither true nor false" unless [ true, false ].include?(wired)),
+        *("has a title that is no text" unless title.nil? || (title.is_a?(String) && !title.strip.empty?)) ]
     end
 
     def default_problems

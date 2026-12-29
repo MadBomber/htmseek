@@ -30,9 +30,12 @@ module Htmseek
     # A tag of articles.
     # name is the whole path ("diseases:...:down-syndrome"); vocabulary: the name of
     # the one it is a term of (Htmseek::Vocabulary), nil for a tag that HTM made
-    Tag         = Data.define(:id, :name, :vocabulary, :article_ids) do
+    # names: what is written at each level of one that came with the documents, nil for any other
+    Tag         = Data.define(:id, :name, :vocabulary, :article_ids, :names) do
+      def initialize(names: nil, **) = super
       def levels = name.split(":")
-      def label = levels.last.tr("-", " ")
+      def words = names || TagPath.in_words(name)
+      def label = words.last
     end
 
     # A group of articles that are about the same; id is its position

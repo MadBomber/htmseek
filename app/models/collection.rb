@@ -2,10 +2,10 @@
 # that no other collection sees
 class Collection < HtmseekRecord
   include Placed
+  include Revised
   include Words
 
-  LONGEST    = 80 # characters of a name
-  TELL_EVERY = 5 # seconds at least between two revisions
+  LONGEST = 80 # characters of a name
 
   one_to_many :sources, order: :name
   one_to_many :documents
@@ -35,22 +35,6 @@ class Collection < HtmseekRecord
     def visible(slug, person) = open_to(person).first(slug:)
   end
 
-  # Says that its memory is another now: whoever keeps what they read of it reads again. As that is all of it,
-  # the revision is raised every few seconds only; what comes in between is told to whoever asks later.
-  #
-  # @return [void]
-  def changed!
-    now  = Time.current
-    late = Sequel.expr(told_at: (now - TELL_EVERY)..now) # not when told_at is ahead, as after the clock was set
-    late = Sequel.function(:coalesce, late, false)
-    row  = this.returning(:revision, :told_at, :untold).update(revision: Sequel.case({ late => :revision }, Sequel[:revision] + 1),
-                                                               told_at: Sequel.case({ late => :told_at }, now), untold: late)
-    values.merge!(row.first)
-  end
-
-  # @return [Integer] a number that is another when the memory is
-  def revision = untold && !(0..TELL_EVERY).cover?(Time.current - told_at) ? tell : super
-
   # @return [Array<String>] the kinds of its sources
   def kinds = sources_dataset.distinct.order(:kind).select_map(:kind)
 
@@ -77,17 +61,12 @@ class Collection < HtmseekRecord
     # a form that sends nothing for it would store nothing; one that was never given is private
     errors.add(:base, "Say who sees it") if values.key?(:public) && public.nil?
     # one whose plugin has gone since can still be renamed
-    errors.add(:domain, "is not installed") if (new? || column_changed?(:domain)) && !reading_domain
+    return unless new? || column_changed?(:domain)
+
+    errors.add(:domain, "is not installed") unless reading_domain
+    tags_taken.each { errors.add(:base, it) }
   end
 
-  private
-    # Raises the revision for what was not told yet. Nobody waits here for somebody who writes: then that is told next time.
-    #
-    # @return [Integer]
-    def tell
-      free = this.where(untold: true).for_update.skip_locked.select(:id)
-      row  = self.class.dataset.where(id: free).returning(:revision, :told_at, :untold)
-                 .update(revision: Sequel[:revision] + 1, told_at: Time.current, untold: false).first
-      values.merge!(row || this.select(:revision, :told_at, :untold).naked.first)[:revision]
-    end
+  # @return [Array<String>] why the tags that its documents bring have no place of their own, see Htmseek::FreeTags
+  def tags_taken = Htmseek::FreeTags.taken(Htmseek::FreeTags.open(domain:, kinds: new? ? [] : kinds))
 end

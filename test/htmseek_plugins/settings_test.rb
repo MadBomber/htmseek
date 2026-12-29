@@ -3,6 +3,8 @@
 require_relative "plugin_helper"
 
 class SettingTest < Minitest::Test
+  include PluginFixtures
+
   Invalid = Htmseek::Settings::Invalid
 
   def setting(type, default, **) = Htmseek::Setting.new(key: "it", type:, default:, **)
@@ -44,6 +46,20 @@ class SettingTest < Minitest::Test
   def test_a_setting_is_in_use_unless_it_says_not
     assert_equal [ true, false ], [ setting("integer", 1), setting("integer", 1, wired: false) ].map(&:wired)
     assert_equal [ "it has a wired that is neither true nor false" ], setting("integer", 1, wired: "no").problems
+  end
+
+  def test_a_setting_may_have_a_title
+    assert_equal [ nil, "Pages at most" ], [ setting("integer", 1), setting("integer", 1, title: "Pages at most") ].map(&:title)
+    [ "", " ", 5 ].each { assert_equal [ "it has a title that is no text" ], setting("integer", 1, title: it).problems, it.inspect }
+    file_with("section: a\ntitle: A\ngroup: Core\nkeys: { x: { type: integer, default: 1, title: Most } }\n") { assert_equal "Most", Htmseek::Section.load(it).setting("x").title }
+  end
+
+  # Both are of the whole installation, and the Settings page is for administrators only
+  def test_the_intranet_is_closed_and_who_asks_has_a_name_that_says_nothing_of_the_owner
+    core = Htmseek::Section.load(Htmseek::Core::SETTINGS)
+
+    assert_equal [ "boolean", false, false, true ], core.setting("allow_intranet").to_h.values_at(:type, :default, :per_source, :wired)
+    assert_equal [ "string", "web-page-reader/1.0", false, true ], core.setting("user_agent").to_h.values_at(:type, :default, :per_source, :wired)
   end
 
   def test_a_definition_that_does_not_hold_together
@@ -103,7 +119,7 @@ class SettingsTest < Minitest::Test
 
   def test_defaults_answer_typed
     assert_equal 5, Settings.get("shelf", "limit")
-    assert_equal({ "limit" => 5, "dusty" => false, "order" => "title", "when_changed" => "replace", "when_deleted" => "forget" }, Settings.section("shelf"))
+    assert_equal({ "limit" => 5, "dusty" => false, "order" => "title", "when_changed" => "replace", "when_deleted" => "forget", "reading_minutes" => 60, "reading_megabytes" => 100 }, Settings.section("shelf"))
   end
 
   def test_without_the_application_nothing_is_saved

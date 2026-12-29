@@ -1,6 +1,6 @@
 # MeSH headings
 
-PubMed's indexers give each article headings from a fixed vocabulary, MeSH. HTMseek can add them as tags. They are more reliable than the tags a model makes up, and they feed the right-hand spots in the Overview, the MeSH chart and the MeSH filter in Search.
+PubMed's indexers give each article headings from a fixed vocabulary, MeSH. HTMseek can add them as tags. They are more reliable than the tags a model makes up, and they feed the headings on the start page, the MeSH chart and the MeSH filter in Search.
 
 ## Import the vocabulary, once
 

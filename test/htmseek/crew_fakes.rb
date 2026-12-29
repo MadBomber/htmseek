@@ -72,7 +72,7 @@ module CrewFakes
 
   # Finds what the dataset has by its words, without a database
   class Library < Htmseek::Crew::Library
-    def initialize(data) = super(data, kept: nil)
+    def initialize(data) = super(Htmseek::Crew::Reach.whole(data), kept: nil)
 
     def search(query, limit: 10)
       ids = @data.articles.map(&:id) + [ 11, 12, 21 ]

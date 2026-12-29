@@ -5,6 +5,8 @@ require_relative "registry/plugin"
 require_relative "registry/catalogue"
 require_relative "registry/ground"
 require_relative "registry/plugin_check"
+require_relative "registry/claim"
+require_relative "registry/prefixes"
 require_relative "registry/check"
 
 module Htmseek
@@ -64,6 +66,10 @@ module Htmseek
 
     # @return [String] another one when a plugin comes or goes, or declares something else to count by
     def digest = Digest::SHA256.hexdigest(plugins.map(&:countable).inspect)
+
+    # @param kind [String] of a source
+    # @return [String, nil] the version of the gem that brings it; nil for one that is a folder of the application
+    def version_of(kind) = Gem.loaded_specs[plugins.find { it.kinds.include?(kind) }&.gem]&.version&.to_s
 
     # @param slot [Symbol] one of View::SLOTS
     # @param collection [Hash] domain: String and kinds: Array<String>

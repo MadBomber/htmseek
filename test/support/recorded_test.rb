@@ -1,6 +1,5 @@
 require_relative "recording"
 require_relative "recorded_shape"
-require_relative "moved_answers"
 require_relative "stable_sorting"
 require_relative "fake_models"
 
@@ -17,7 +16,7 @@ class RecordedTest < ActionDispatch::IntegrationTest
     def changes_memory = @changes = true
     def changes_memory? = @changes == true
 
-    # Defines a test: recorded "overview", "/api/overview"
+    # Defines a test: recorded "charts/all", "/api/charts"
     def recorded(name, path = nil, **, &)
       test "the answer is as recorded: #{name}" do
         path ? get(path) : instance_exec(&)
@@ -77,6 +76,8 @@ class RecordedTest < ActionDispatch::IntegrationTest
     def forget_everything
       Htmseek::Memory.instance_variable_get(:@instances).clear
       Htmseek::Health.reset!
+      Htmseek::ResultSet::Asking.reset! # what was counted of one memory is not of the next, at the same revision
+      Htmseek::Dataset.parts.clear
       Htmseek::Caretakers.offices.values.each { it.queue.finish }
       Htmseek::Caretakers.reset!
       Htmseek::Crew.offices.clear

@@ -86,11 +86,11 @@ module Htmseek
       end
 
       # Each is a change of its own, so that whoever forgets a document does not wait for the whole batch.
-      # Those who read the memory are told once.
+      # The revision is raised with what each writes, so that this counts also when the batch breaks off.
+      # Readers are told every few seconds at most, see Collection#changed!
       def keep(given)
         store = Memory::Store.new(@work.collection)
-        given.each { |id, enrichment| store.alone { add(id, enrichment) } }
-        store.change { given.size }
+        given.each { |id, enrichment| store.change { add(id, enrichment) } }
       end
 
       # What is wrong with one answer is a matter of that one
@@ -111,14 +111,14 @@ module Htmseek
         return if row.nil? || document.forgotten? || current_versions[id] != @versions[id]
 
         Memory::Annotation.new(document).call do
-          row.update(gave: { **row.gave, **Gift.plain(enrichment) }, state: "done", done_at: Time.now, attempts: 0, error: [ unknown(enrichment), *notes ].compact.join(" ").presence)
+          row.update(gave: { **row.gave, **Gift.plain(enrichment) }, state: "done", done_at: Time.now, attempts: 0, error: [ unknown(enrichment), *FreeTags.notes(enrichment.terms.to_a), *notes ].compact.join(" ").presence)
           document.fill
         end
       end
 
       # @return [String, nil] that a vocabulary is not in HTM, so that its terms are no tags
       def unknown(enrichment)
-        names = enrichment.terms.to_a.map(&:vocabulary).uniq.select { HTM::Models::VocabularyTerm.of(it).empty? }.join(", ")
+        names = enrichment.terms.to_a.map(&:vocabulary).uniq.select { !FreeTags.vocabulary(it) && HTM::Models::VocabularyTerm.of(it).empty? }.join(", ")
         "The vocabulary #{names} is not in this database. Its terms are kept, but are no tags." unless names.empty?
       end
     end

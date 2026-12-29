@@ -1,6 +1,6 @@
 // Vega and Vega-Lite charts in HTMseek's colours.
 //
-//   const chart = await draw(el, spec, { click: (datum, view) => …, signals: { name: value => … } });
+//   const chart = await draw(el, spec, { click: (datum, view) => …, on: { mouseup: datum => … }, signals: { name: value => … } });
 //   chart.view   the Vega view;  chart.stop()  call it in unmount
 //
 // spec is Vega-Lite unless its $schema says Vega. Give data inline
@@ -113,7 +113,8 @@ export function leaving(el) {
   return () => { seen ||= el.isConnected; return seen && !el.isConnected; };
 }
 
-export async function draw(el, spec, { click, signals = {}, actions = false } = {}) {
+// on: { mousedown: datum => … } for other events of a mark than a click
+export async function draw(el, spec, { click, on = {}, signals = {}, actions = false } = {}) {
   const interpreter = await load();
   el.classList.add('chart');
   const vega = /\/vega\//.test(spec.$schema || ''), gone = leaving(el);
@@ -124,6 +125,7 @@ export async function draw(el, spec, { click, signals = {}, actions = false } = 
       tooltip: { theme: 'htmseek' }
     });
     if (click) made.view.addEventListener('click', (_event, item) => { if (item?.datum) click(item.datum, made.view, item); });
+    for (const [name, handler] of Object.entries(on)) made.view.addEventListener(name, (_event, item) => { if (item?.datum) handler(item.datum, made.view, item); });
     return made;
   }, { gone });
   for (const [name, handler] of Object.entries(signals)) chart.view.addSignalListener(name, (_name, value) => handler(value));

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../markdown"
+
 module Htmseek
   class ResultSet
     # A document on the page of results
@@ -53,6 +55,7 @@ module Htmseek
         address = row[:address].to_s
         count   = pieces.fetch(id).size
         passage, piece = passages.of(id)
+        passage = Passages.unsigned(passage) if Markdown.written?(kind)
         Hit.new(id:, title: row[:title], address: (address if address.match?(%r{\Ahttps?://})), date: date&.iso8601, year: date&.year,
                 venue: described.venue(kind, facets), kind:, passage:, marks: marks.fetch(id, []), pieces: count, piece: (piece if count > 1))
       end

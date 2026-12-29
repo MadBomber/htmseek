@@ -7,11 +7,76 @@ class Tasks
   # The structural gates (Flog, Flay, Reek, Fasterer) read the Rails part and the plugins too
   @@quality_dirs = %w[app lib plugins].freeze
 
+  # Where the test runs say how far they are (test/support/progress_file.rb), for the board of `asgard quality`
+  TEST_PROGRESS = "tmp/test_progress"
+
+  desc "Run the test suite (Minitest, in several processes, with a progress bar on the board)"
+  # The shared task's command and result line, with the bar that the shared tasks draw for parallel RSpec
+  def test_check
+    run_gate(:test, "Tests", minitest_command, summary: /\d+ runs,/, **watched("tests"))
+  end
+
   desc "Run the core's tests with made-up plugins only, then those of the pages without any"
   # After the whole suite and not beside it: both fill the same test database
   depends_on :test_check
   def core_alone_check
-    run_gate(:core_alone, "Core Alone", "bin/rails htmseek:test:core",
+    run_gate(:core_alone, "Core Alone", "bin/rails htmseek:test:core", **watched("core_alone", parts: 2),
              summary: ->(output, result) { output.scan(/^\d+ runs, .*/).join(" + ").then { it.empty? ? result.to_s : it } })
+  end
+
+  # The owner's decision of 2026-12-29: the three structural gates hold nothing up in HTMseek. The tests
+  # of a change (minitest-changed) and the whole test gate decide; RuboCop, ArchSpec and the others stay.
+  # To have one back, take its task out of here: the shared task of repo_dev.loki runs again.
+  NOT_HELD = "not held in HTMseek (the owner's decision of 2026-12-29); the tests decide."
+
+  desc "Reek is skipped in HTMseek"
+  def reek_check = skip_gate(:reek, "Reek Smells", NOT_HELD)
+
+  desc "Flay is skipped in HTMseek"
+  def flay_check = skip_gate(:flay, "Flay Duplication", NOT_HELD)
+
+  desc "Flog is skipped in HTMseek"
+  def flog_check = skip_gate(:flog, "Flog Complexity", NOT_HELD)
+
+  no_commands do
+    # Both test gates have a bar in place of the spinner
+    def progress_gate?(check, _runner = test_runner) = %i[test_check core_alone_check].include?(check)
+
+    # What run_gate needs to draw the bar of a test gate: an empty folder for the run to write to, its
+    # name in the environment of the command, and what reads it.
+    #
+    # @param gate [String] names the folder, so that the two gates do not read each other's
+    # @param parts [Integer] how many commands the gate runs one after the other
+    # @return [Hash] env: and progress: for run_gate
+    def watched(gate, parts: 1, root: TEST_PROGRESS)
+      folder = File.expand_path(File.join(root, gate))
+      FileUtils.rm_rf(folder)
+      FileUtils.mkdir_p(folder)
+      seen = {}
+      { env: project_ruby_env.merge("TEST_PROGRESS_DIR" => folder),
+        progress: -> { test_parts_note(test_parts(folder), seen, Process.clock_gettime(Process::CLOCK_MONOTONIC), of: parts) } }
+    end
+
+    # The parts of a gate that have begun, in their order. A gate of one command writes to the folder
+    # itself; Core Alone runs two, each in a folder of its own inside it (lib/tasks/core.rake).
+    #
+    # @return [Array<String>] folders
+    def test_parts(folder) = Dir.glob(File.join(folder, "*/")).sort.then { it.empty? ? [ folder ] : it }
+
+    # Pure: the note for the part that runs now: its own bar, with its own total and its own time. A
+    # second part is a second bar after the first, and each says which it is ("2/2"), so no bar goes
+    # back unannounced and no total is that of another part.
+    #
+    # @param parts [Array<String>] see test_parts
+    # @param seen [Hash{String => Float}] when each part was first seen; kept from call to call
+    # @param now [Float] seconds, of a clock that only goes on
+    # @param of [Integer] how many parts there will be
+    # @return [String]
+    def test_parts_note(parts, seen, now, of: 1)
+      part = parts.last
+      seen[part] ||= now
+      note = test_progress_note(*test_progress(part), now - seen[part], processes: 1)
+      of > 1 ? "#{parts.size}/#{of} #{note}" : note
+    end
   end
 end

@@ -1,6 +1,8 @@
 require "test_helper"
 
 class JobsHelperTest < ActionView::TestCase
+  include SearchHelper
+
   test "how long something took" do
     assert_equal [ nil, "0 s", "0.065 s", "3.2 s", "42 s", "3 min 20 s" ], [ nil, 0.0, 0.0654, 3.21, 42.3, 200.4 ].map { seconds_in_words(it) }
   end
@@ -20,7 +22,7 @@ class JobsHelperTest < ActionView::TestCase
     subject  = JobBoard::Subjects::Subject.new(name: document.title, collection: @collection, document:)
     assert_match(/href="#".*&lt;Fern&gt;.* and 1 more/, about_job([ subject, subject ]))
     assert_match "–", about_job([])
-    assert_includes subject_path(subject.with(place: 7)), "article=7"
+    assert_equal "#{collection_path(@collection)}#/search/graph?f=only..7&d=7", subject_path(subject.with(place: 7))
     assert_equal collection_source_path(@collection, @source), subject_path(subject.with(source: @source))
   end
 end

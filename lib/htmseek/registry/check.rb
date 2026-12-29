@@ -15,25 +15,13 @@ module Htmseek
         "settings section" => ->(plugin) { plugin.section_names }
       }.freeze
 
-      # Something that was registered, and the gem that did it
-      Claim = Data.define(:thing, :gem) do
-        # @return [String] of a facet
-        def type = thing.type.to_s
-
-        # @return [String, nil] of tables, when the other's could be mistaken for them
-        def clash(other)
-          theirs = other.thing
-          "The table prefix #{thing.prefix.inspect} of #{gem} overlaps with #{theirs.prefix.inspect} of #{other.gem}" if thing.overlaps?(theirs)
-        end
-      end
-
       # @param plugins [Array<Plugin>]
       def initialize(plugins)
         @plugins = plugins
       end
 
       # @return [Array<String>] a sentence for each, naming the plugins
-      def problems = twice + torn_facets + @plugins.flat_map { PluginCheck.new(it).problems } + overlapping_tables
+      def problems = twice + torn_facets + @plugins.flat_map { PluginCheck.new(it).problems } + overlapping_tables + Prefixes.new(claims(&:known_vocabularies)).problems
 
       # @return [Array<String>] a sentence for each difference that does no harm
       def warnings = torn_vocabularies

@@ -52,7 +52,8 @@ test('how many there are, and what has to be said of it', () => {
   assert.deepEqual(remarks(answer), []);
   assert.deepEqual(remarks(null), []);
   assert.match(remarks({ ...answer, total: 4212, listed: 1000 })[0], /first 1,000 are/);
-  assert.match(remarks({ ...answer, exact: false })[0], /first 57 are/);
+  assert.deepEqual(remarks({ ...answer, exact: false }), ['There may be more than are counted here. Narrow the search to find them.']);
+  assert.match(remarks({ ...answer, total: 4212, listed: 1000, exact: false })[0], /first 1,000 are/);
   assert.match(remarks({ ...answer, unknown: ['facet.x.y'] })[0], /not known/);
 });
 
@@ -137,4 +138,20 @@ test('a tab that is still loading is given the latest', async () => {
   tab.update({ tab: 'charts', answer: 'new' });
   loaded({ mount() {}, update: given => told.push(given.answer) }); await settle();
   assert.deepEqual(told, ['new']);
+});
+
+test('after a search that failed, the next answer is drawn in a tab of its own again', async () => {
+  const stage = new Element(), mounted = [], told = [], left = [];
+  const module = { mount: element => mounted.push(element), update: given => told.push(given.answer), unmount: () => left.push(true) };
+  const tab = opener(stage, new AbortController().signal, async () => module);
+  await tab.update({ tab: 'results', answer: 'first' });
+  let again = 0;
+  tab.fail('The server does not answer.', () => { again += 1; });
+  const words = made => typeof made === 'string' ? made : made.children.map(words).join('');
+  assert.deepEqual([left.length, stage.children.length, words(stage)], [1, 1, 'The server does not answer.Try again']);
+  for (const child of stage.children[0].children) child.dispatchEvent(new Event('click'));
+  assert.equal(again, 1);
+  // Back, or another step, and not "Try again": what is found takes the place of the message
+  await tab.update({ tab: 'results', answer: 'second' });
+  assert.deepEqual([mounted.length, told, stage.children[0]], [2, ['first', 'second'], mounted[1]]);
 });

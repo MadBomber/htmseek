@@ -46,20 +46,22 @@
     "pieces": 1,
     "date": "2026-12-03",
     "abstract": [["NO ABSTRACT"]],
+    "format": "plain",
+    "links_to": [],
+    "linked_from": [],
+    "link_counts": {"links_to":0,"linked_from":0},
     "propositions": [],
     "tags": [
       {"id":1880,"name":"down syndrome","vocabulary":null,"path":["health","diseases","congenital disorders","down syndrome"],"articles":1},
       {"id":1791,"name":"obstructive sleep apnea","vocabulary":null,"path":["health","diseases","sleep disorders","obstructive sleep apnea"],"articles":1}
     ],
     "entities": [{"id":12,"name":"Down syndrome","type":"disease","propositions":0},{"id":340,"name":"obstructive sleep apnea","type":"disease","propositions":0}],
-    "topic": {"id":4,"name":"obstructive sleep apnea, polysomnography, treatment outcome","size":5},
     "similar": [
       {
         "id": 1424,
         "name": "The combination of atomoxetine and oxybutynin for the treatment of obstructive sleep apnea in children with Down syndrome",
         "year": 2023,
         "venue": "Journal of clinical sleep medicine : JCSM : official publication of the American Academy of Sleep Medicine",
-        "topic": 4,
         "text": 0.794,
         "shared": [{"id":340,"name":"obstructive sleep apnea","type":"disease"}]
       },
@@ -68,7 +70,6 @@
         "name": "Long-term benefits of early obstructive sleep apnea treatment in infants with Down syndrome",
         "year": 2026,
         "venue": "Journal of clinical sleep medicine : JCSM : official publication of the American Academy of Sleep Medicine",
-        "topic": 4,
         "text": 0.903,
         "shared": [{"id":340,"name":"obstructive sleep apnea","type":"disease"}]
       },
@@ -77,7 +78,6 @@
         "name": "Positional Obstructive Sleep Apnea in Children With Down Syndrome: Prevalence, Clinical Characteristics, and Polysomnographic Features",
         "year": 2026,
         "venue": "Cureus",
-        "topic": 4,
         "text": 0.806,
         "shared": [{"id":340,"name":"obstructive sleep apnea","type":"disease"}]
       },
@@ -86,7 +86,6 @@
         "name": "Parents' experiences of supporting their child with down syndrome and obstructive sleep apnea syndrome undergoing non-invasive ventilation",
         "year": 2026,
         "venue": "Sleep medicine",
-        "topic": 4,
         "text": 0.756,
         "shared": [{"id":340,"name":"obstructive sleep apnea","type":"disease"}]
       },
@@ -95,7 +94,6 @@
         "name": "A study protocol of a randomised controlled trial to investigate if a community based strength training programme improves work task performance in young adults with Down syndrome",
         "year": 2010,
         "venue": "BMC pediatrics",
-        "topic": 1,
         "text": 0.754,
         "shared": []
       },
@@ -104,7 +102,6 @@
         "name": "A student-led progressive resistance training program increases lower limb muscle strength in adolescents with Down syndrome: a randomised controlled trial",
         "year": 2010,
         "venue": "Journal of physiotherapy",
-        "topic": 1,
         "text": 0.742,
         "shared": []
       }

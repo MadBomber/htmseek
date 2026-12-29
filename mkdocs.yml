@@ -53,15 +53,15 @@ nav:
   - What is in HTMseek: concepts.md
   - Looking around:
       - using/index.md
-      - Overview: using/overview.md
-      - Graph: using/graph.md
-      - Knowledge: using/knowledge.md
-      - Charts: using/charts.md
+      - Start: using/start.md
       - Search: using/search.md
+      - Distributions: using/charts.md
+      - Graph: using/graph.md
       - Ask: using/ask.md
   - Managing:
       - Collections: managing/collections.md
       - Sources: managing/sources.md
+      - Folders: managing/folders.md
       - Plugins: managing/plugins.md
       - Memory: managing/memory.md
       - Accounts: managing/accounts.md

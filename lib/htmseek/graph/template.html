@@ -121,11 +121,12 @@ const LAYERS = {
   tagged:   { title: 'Tagged',        color: colour('tag'), alpha: 0.07, pull: 0.20,  rest: 60 },
   shared:   { title: 'Same entities', color: colour('c7'), alpha: 0.12, pull: 0.03,  rest: 90 },
   similar:  { title: 'Similar text',  color: colour('document'), alpha: 0.035, pull: 0.03,  rest: 60 },
-  robot:    { title: 'Remembered by', color: colour('robot'), alpha: 0.025, pull: 0.001, rest: 200 }
+  robot:    { title: 'Remembered by', color: colour('robot'), alpha: 0.025, pull: 0.001, rest: 200 },
+  linked:   { title: 'Linked',        color: colour('ink'), alpha: 0.45, pull: 0.10,  rest: 70 }
 };
 for (const [name, layer] of Object.entries(LAYERS)) {
   layer.name = name;
-  layer.ends = Uint32Array.from(data.layers[name]);
+  layer.ends = Uint32Array.from(data.layers[name] || []);
   layer.count = layer.ends.length / 2; // lines in use: fewer for "similar" with a higher threshold
   layer.on = true;
   layer.degree = new Uint32Array(N);

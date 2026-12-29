@@ -1,8 +1,11 @@
-// Results: a page of the documents, the best first, and below them what is close in meaning.
-// Step 4.2 draws it; this is a plain list.
-import { count, day, h } from '../../ui.js';
+// Results: a page of the documents, the best first, and below them what is close in meaning
+import { signedIn } from '../../api.js';
+import { parts } from '../../query.js';
+import { count, day, h, plural } from '../../ui.js';
+import { colourOf } from '../values.js';
 
 const SORTS = { '': 'Best first', newest: 'Newest first', oldest: 'Oldest first' };
+const TOO_MANY = 429;
 
 let element, state, signal;
 
@@ -11,17 +14,28 @@ export function mount(place, given) {
   ({ state, signal } = given);
 }
 
+/** Whether to ask for what is close in meaning. A search that takes it in has it among the results:
+ *  the answer for its words alone, which is drawn first, would offer it once more */
+export const offersNear = (query, answer) => answer.meaning.offered && !query.meaning;
+
 export function update({ query, answer }) {
   if (!answer) return; // what is there stays, and fades
-  const close = h('section.close', { hidden: true });
+  const offered = offersNear(query, answer), close = h('section.close', { 'aria-live': 'polite', hidden: !offered }), missing = h('p.quiet.missing', { hidden: true });
   element.replaceChildren(...[
     answer.suggestions.length > 0 && h('p.further', 'Narrow further: ', answer.suggestions.map(one => h('button.sug', { type: 'button', title: one.of, onclick: () => state.narrow(one.filter) }, one.text, h('span.num', count(one.count))))),
-    answer.total > 1 && h('p.sorts', Object.entries(SORTS).filter(([sort]) => sort || query.words || query.filters.some(filter => filter.startsWith('like.'))).map(([sort, text]) => h('a', { href: state.href({ query: query.sortedBy(sort) }), 'aria-current': answer.sort === (sort || 'best') && 'true' }, text)),
-      query.sort && answer.sort !== query.sort && h('span.quiet', 'There are too many to sort them all by date.')),
+    answer.total > 1 && sorts(query, answer), missing,
     answer.hits.length ? h('ol.hits', answer.hits.map(hit)) : h('div.empty', h('h2', answer.total ? 'There is no such page' : 'Nothing matches all of that'), h('p', 'Take something away above, or use other words.')),
     pages(query, answer), close
   ].filter(Boolean));
-  if (answer.meaning.offered) near(close, query);
+  if (offered) near(close, query, answer.total);
+  const source = soleSource(query);
+  if (source) unfound(missing, source);
+}
+
+function sorts(query, answer) {
+  const offered = Object.entries(SORTS).filter(([sort]) => sort || query.words || query.filters.some(filter => filter.startsWith('like.')));
+  return h('p.sorts', h('button.btn.narrower', { type: 'button', onclick: () => document.querySelector('.view-search .side')?.scrollIntoView() }, 'Narrow'), offered.map(([sort, text]) => h('a', { href: state.href({ query: query.sortedBy(sort) }), 'aria-current': answer.sort === (sort || 'best') && 'true' }, text)),
+    (!answer.sort || query.sort && answer.sort !== query.sort) && h('span.quiet', 'There are too many to sort them all by date.'));
 }
 
 const passage = pieces => h('p.passage', pieces.map(([text, found]) => found ? h('mark', text) : text));
@@ -36,7 +50,7 @@ function hit(one) {
   };
   return h('li.hit', h('h3', h('a', { href: state.href({ open: one.id }), onclick: open }, one.title)),
     h('p.about', about, one.address && [about && ', ', h('a', { href: one.address, target: '_blank', rel: 'noopener' }, 'the source')]), passage(one.passage),
-    one.marks.length > 0 && h('p.marks', one.marks.map(mark => h('button.sug', { type: 'button', title: `${mark.of}: narrow by it`, onclick: () => state.narrow(mark.filter) }, mark.text))));
+    one.marks.length > 0 && h('p.marks', one.marks.map(mark => h('button.sug', { type: 'button', title: `${mark.of}: narrow by it`, style: { '--of': colourOf(mark.filter) }, onclick: () => state.narrow(mark.filter) }, h('i.dot'), mark.text))));
 }
 
 function pages(query, { page, pages: all }) {
@@ -45,13 +59,56 @@ function pages(query, { page, pages: all }) {
   return h('nav.pages', { 'aria-label': 'Pages' }, to(page - 1, 'Before'), h('span', `Page ${count(page)} of ${count(all)}`), to(page + 1, 'Next'));
 }
 
-/** A model is asked for these, so they come later, or not at all */
-async function near(place, query) {
+// ── close in meaning ──
+
+/** What stands beside the list. Taking it in is a search of its own: it also finds what is as close
+ *  but not among the nearest that are listed, and what has a name that the words name.
+ *  @param total [number] of the documents that have the words */
+export const nearSays = total => `${total ? 'These do not have the words.' : 'No document has all of the words. These are about the same.'} Taking them in can bring more than are listed here.`;
+
+/** A model is asked for these, so they come later, or not at all: then it says why */
+async function near(place, query, total) {
+  place.replaceChildren(h('p.looking', 'Looking for what is close in meaning…'));
   try {
-    const { hits } = await state.ask('/api/close', query, { signal });
-    if (!hits.length || !place.isConnected) return;
-    place.append(h('header', h('h2', `Close in meaning (${count(hits.length)})`), h('p.quiet', 'These do not have the words.'),
+    const { hits, trouble } = await state.ask('/api/close', query, { signal });
+    if (!place.isConnected) return;
+    if (!hits.length) { trouble ? place.replaceChildren(h('p.quiet', silence(null, trouble))) : place.remove(); return; }
+    place.replaceChildren(h('header', h('h2', `Close in meaning (${count(hits.length)})`), h('p.quiet', nearSays(total)),
       h('button.btn', { type: 'button', onclick: () => state.go({ query: query.byMeaning(true) }) }, 'Take them in')), h('ol.hits', hits.map(hit)));
+  } catch (error) {
+    if (error.name !== 'AbortError' && place.isConnected) place.replaceChildren(h('p.quiet', silence(error)));
+  }
+}
+
+/** Why what is close in meaning is not listed */
+export function silence(error, trouble = null, known = signedIn) {
+  if (trouble) return `What is close in meaning is not listed. ${trouble}`;
+  if (error.status === TOO_MANY) return `What is close in meaning is not listed: you have searched a lot in the last minutes. The words are searched as before. Wait a few minutes${known ? '' : ', or sign in'}.`;
+  return `What is close in meaning is not listed: ${error.message}`;
+}
+
+// ── a source ──
+
+/** The number of the source, when the search is for that and nothing else */
+export function soleSource({ words, filters, years }) {
+  const { kind, key, value } = parts(filters[0] ?? '');
+  return !words && !years && filters.length === 1 && kind === 'facet' && key === 'source' ? value : null;
+}
+
+/** Why a source has more documents than are found, in one sentence; nothing when all of them are */
+export function missingOf({ waiting, failed, twins }) {
+  const why = [
+    waiting > 0 && `${plural(waiting, 'waits', 'wait')} to be read into the memory`, failed > 0 && `${count(failed)} could not be read`,
+    twins > 0 && `${plural(twins, 'has', 'have')} the same text as another document, which is found instead`
+  ].filter(Boolean);
+  return why.length ? `This source has ${plural(waiting + failed + twins, 'more document', 'more documents')}: ${why.join(', ')}.` : null;
+}
+
+async function unfound(place, source) {
+  try {
+    const said = missingOf(await state.ask(`/api/documents/unfound?${new URLSearchParams({ source })}`, undefined, { signal }));
+    if (!said || !place.isConnected) return;
+    place.textContent = said;
     place.hidden = false;
-  } catch { /* the list is left out */ }
+  } catch (error) { if (error.name !== 'AbortError') console.error(error); } // the list is right without it
 }

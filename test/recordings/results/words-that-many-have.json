@@ -518,8 +518,6 @@
           "of": "term.mesh.",
           "more": true,
           "values": [
-            {"text":"anatomy","count":4,"filter":"term..anatomy","on":false,"below":true},
-            {"text":"phenomena and processes","count":4,"filter":"term..phenomena-and-processes","on":false,"below":true},
             {
               "text": "analytical diagnostic and therapeutic techniques and equipment",
               "count": 13,
@@ -527,15 +525,11 @@
               "on": false,
               "below": true
             },
-            {
-              "text": "anthropology education sociology and social phenomena",
-              "count": 1,
-              "filter": "term..anthropology-education-sociology-and-social-phenomena",
-              "on": false,
-              "below": true
-            },
+            {"text":"diseases","count":13,"filter":"term..diseases","on":false,"below":true},
+            {"text":"named groups","count":11,"filter":"term..named-groups","on":false,"below":true},
             {"text":"chemicals and drugs","count":7,"filter":"term..chemicals-and-drugs","on":false,"below":true},
-            {"text":"named groups","count":11,"filter":"term..named-groups","on":false,"below":true}
+            {"text":"anatomy","count":4,"filter":"term..anatomy","on":false,"below":true},
+            {"text":"phenomena and processes","count":4,"filter":"term..phenomena-and-processes","on":false,"below":true}
           ]
         }
       ],
@@ -563,9 +557,9 @@
             {"text":"cytarabine","count":3,"filter":"name.chemical.cytarabine","on":false},
             {"text":"daunorubicin","count":2,"filter":"name.chemical.daunorubicin","on":false},
             {"text":"etoposide","count":2,"filter":"name.chemical.etoposide","on":false},
-            {"text":"Thioguanine","count":1,"filter":"name.chemical.Thioguanine","on":false},
             {"text":"atomoxetine","count":1,"filter":"name.chemical.atomoxetine","on":false},
-            {"text":"atomoxetine-oxybutynin (ato-oxy)","count":1,"filter":"name.chemical.atomoxetine-oxybutynin (ato-oxy)","on":false}
+            {"text":"atomoxetine-oxybutynin (ato-oxy)","count":1,"filter":"name.chemical.atomoxetine-oxybutynin (ato-oxy)","on":false},
+            {"text":"chemotherapy","count":1,"filter":"name.chemical.chemotherapy","on":false}
           ]
         },
         {"type":"gene","label":"Genes","of":"name.gene","more":false,"values":[{"text":"FMR1","count":1,"filter":"name.gene.FMR1","on":false}]},
@@ -595,10 +589,10 @@
           "of": "name.cell_type",
           "more": false,
           "values": [
-            {"text":"Monocytes","count":1,"filter":"name.cell_type.Monocytes","on":false},
-            {"text":"Neutrophils","count":1,"filter":"name.cell_type.Neutrophils","on":false},
             {"text":"blast cell","count":1,"filter":"name.cell_type.blast cell","on":false},
-            {"text":"leukemic blast","count":1,"filter":"name.cell_type.leukemic blast","on":false}
+            {"text":"leukemic blast","count":1,"filter":"name.cell_type.leukemic blast","on":false},
+            {"text":"Monocytes","count":1,"filter":"name.cell_type.Monocytes","on":false},
+            {"text":"Neutrophils","count":1,"filter":"name.cell_type.Neutrophils","on":false}
           ]
         },
         {
@@ -608,9 +602,9 @@
           "more": true,
           "values": [
             {"text":"trisomy 21","count":2,"filter":"name.variant.trisomy 21","on":false},
-            {"text":"CGG repeat expansion","count":1,"filter":"name.variant.CGG repeat expansion","on":false},
             {"text":"aneuploidy","count":1,"filter":"name.variant.aneuploidy","on":false},
             {"text":"balanced translocation","count":1,"filter":"name.variant.balanced translocation","on":false},
+            {"text":"CGG repeat expansion","count":1,"filter":"name.variant.CGG repeat expansion","on":false},
             {"text":"deletion","count":1,"filter":"name.variant.deletion","on":false},
             {"text":"duplication","count":1,"filter":"name.variant.duplication","on":false}
           ]

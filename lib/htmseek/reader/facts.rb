@@ -6,6 +6,18 @@ module Htmseek
   class Reader
     # What the Reader asks the database: HTM's own knowledge of a memory
     module Facts
+      NEIGHBOURS = <<~SQL
+        SELECT near.id, max(near.similarity) AS similarity
+        FROM nodes self CROSS JOIN LATERAL (
+          SELECT other.id, 1 - (other.embedding <=> self.embedding) AS similarity
+          FROM nodes other
+          WHERE other.namespace = self.namespace AND other.id <> ALL(?) AND other.deleted_at IS NULL AND other.embedding IS NOT NULL
+            AND EXISTS (SELECT 1 FROM htmseek_pieces piece WHERE piece.node_id = other.id)
+          ORDER BY other.embedding <=> self.embedding LIMIT ?) near
+        WHERE self.id = ANY(?) AND self.embedding IS NOT NULL
+        GROUP BY near.id ORDER BY max(near.similarity) DESC, near.id
+      SQL
+
       module_function
 
       # @param id [Integer] a node's
@@ -28,17 +40,7 @@ module Htmseek
       # @return [Hash{Integer => Float}] the other pieces of texts with the closest embeddings, the closest first
       def neighbours(ids, limit: 20)
         own = Sequel.pg_array(ids, :bigint)
-        HTM.db[<<~SQL, own, limit, own].to_hash(:id, :similarity)
-          SELECT near.id, max(near.similarity) AS similarity
-          FROM nodes self CROSS JOIN LATERAL (
-            SELECT other.id, 1 - (other.embedding <=> self.embedding) AS similarity
-            FROM nodes other
-            WHERE other.namespace = self.namespace AND other.id <> ALL(?) AND other.deleted_at IS NULL AND other.embedding IS NOT NULL
-              AND EXISTS (SELECT 1 FROM htmseek_pieces piece WHERE piece.node_id = other.id)
-            ORDER BY other.embedding <=> self.embedding LIMIT ?) near
-          WHERE self.id = ANY(?) AND self.embedding IS NOT NULL
-          GROUP BY near.id ORDER BY max(near.similarity) DESC, near.id
-        SQL
+        Memory::VectorIndex.trusted(ids, wanted: limit + ids.size) { HTM.db[NEIGHBOURS, own, limit, own].to_hash(:id, :similarity) }
       end
 
       # @return [Array<Hash>] HTM's related entities: id, name, type and weight, the memories that name both
@@ -46,8 +48,10 @@ module Htmseek
 
       # @param paths [Array<String>] places in the tree of a vocabulary
       # @param vocabulary [String, nil] nil: any
-      # @return [Hash{String => Hash}] path => label, code (the term's identifier), synonyms, elsewhere (its other places)
+      # @return [Hash{String => Hash}] path => label, code (the term's identifier), synonyms, elsewhere (its other places); of an open one the label only
       def terms(paths, vocabulary = nil)
+        return FreeTags::Names.last(paths).transform_values { { label: it } } if FreeTags.vocabulary(vocabulary)
+
         HTM.db[:vocabulary_terms].where({ vocabulary:, path: paths }.compact).to_h { |row| [ row[:path], term(row) ] }
       end
 

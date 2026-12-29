@@ -9,13 +9,13 @@ class PluginValuesTest < Minitest::Test
   def test_a_document_needs_a_title_and_a_text_only
     document = Htmseek::Document.new(title: "A", text: "a")
 
-    assert_equal [ nil, nil, {}, [], [], [], {} ], document.to_h.except(:title, :text).values
+    assert_equal [ nil, nil, {}, [], [], [], {}, nil ], document.to_h.except(:title, :text).values
     assert_raises(ArgumentError) { Htmseek::Document.new(title: "A") }
     assert_raises(ArgumentError) { Htmseek::Document.new(title: "A", text: "a", pmid: 1) }
   end
 
   def test_what_is_left_out_has_a_harmless_value
-    assert_equal [ nil, nil, false ], Htmseek::Entry.new(key: "a").to_h.values.drop(1)
+    assert_equal [ nil, nil, false, nil, nil ], Htmseek::Entry.new(key: "a").to_h.values.drop(1)
     assert_equal [ nil ], Htmseek::Enrichment.new.to_h.values.uniq
     assert_equal [], Htmseek::Person.new(name: "Ann").places
   end
@@ -67,12 +67,96 @@ class PluginValuesTest < Minitest::Test
   end
 end
 
+# What step 6.2 declares before anything acts on it
+class DeclaredForLaterTest < Minitest::Test
+  include PluginFixtures
+
+  def entry(**)      = Htmseek::Entry.new(key: "a", **)
+  def vocabulary(**) = Htmseek::Vocabulary.new(name: "tags", title: "Tags", **)
+  def about(**)      = source_class("x", **).about
+
+  def test_a_skip_is_an_ordinary_error_with_a_reason
+    skipped = assert_raises(Htmseek::Skip) { raise Htmseek::Skip, "no text in it" }
+
+    assert_equal [ "no text in it", "there is nothing here to keep" ], [ skipped, Htmseek::Skip.new ].map(&:message)
+    assert_equal StandardError, Htmseek::Skip.superclass
+  end
+
+  def test_unchanged_is_no_document = refute_kind_of(Htmseek::Document, Htmseek::UNCHANGED)
+
+  def test_a_source_knows_nothing_unless_it_is_told
+    assert_equal({}, Htmseek::Attached.new(id: 1, name: "a", where: "b").known)
+    assert_equal({ stamp: nil, note: nil, asked_at: nil, gone: false }, Htmseek::KnownEntry.new.to_h)
+  end
+
+  def test_what_a_source_is_told_cannot_be_changed
+    known = Htmseek::Attached.new(id: 1, name: "a", where: "b", known: { "k" => Htmseek::KnownEntry.new(note: { "etag" => +"x" }) }).known
+
+    assert_raises(FrozenError) { known["other"] = 1 }
+    assert_raises(FrozenError) { known["k"].note["etag"] << "y" }
+  end
+
+  def test_a_note_is_a_small_json_value
+    [ nil, "x", 1, true, [ 1, nil ], { "etag" => "x" }, "x" * 2046 ].each { assert_empty Htmseek::Note.problems(it), it.inspect }
+    [ :x, { etag: "x" }, Date.new(2026, 1, 2), Float::NAN, "\xFF" ].each { assert_equal [ "has a note that is no plain JSON value" ], Htmseek::Note.problems(it), it.inspect }
+    assert_equal [ "has a note of more than 2048 bytes" ], Htmseek::Note.problems("x" * 2047)
+  end
+
+  def test_an_entry_and_a_document_say_what_is_wrong_with_their_notes
+    document = Htmseek::Document.new(title: "A", text: "a")
+
+    assert_empty entry(note: { "etag" => "x" }).problems + document.with(note: "x").problems + entry.problems + document.problems
+    assert_equal [ 'The entry "a" has a note that is no plain JSON value' ], entry(note: :x).problems
+    assert_equal [ 'The document "A" has a note that is no plain JSON value' ], document.with(note: :x).problems
+  end
+
+  def test_doubt_is_a_reason_in_words_about_something_that_is_not_gone
+    assert_empty entry(doubt: "it may not be read").problems
+    [ "", " ", true ].each { assert_equal [ 'The entry "a" has a doubt that is no reason in words' ], entry(doubt: it).problems }
+    assert_equal [ 'The entry "a" is in doubt and gone at once' ], entry(doubt: "it may not be read", gone: true).problems
+  end
+
+  def test_a_source_is_read_every_six_hours_at_most_and_gives_plain_text
+    assert_equal [ 6, :plain ], [ about.shortest, about.format ]
+    assert_empty about(shortest: 1/12r, format: :markdown).problems
+  end
+
+  # Nothing has read every until now, so one below the shortest starts as before
+  def test_a_first_interval_below_the_shortest_is_not_refused = assert_empty(about(every: 1).problems)
+
+  def test_an_interval_or_a_format_that_is_not_possible
+    [ 0, -1, nil, "6", Float::NAN ].each { assert_equal [ "shortest must be a number of hours, more than 0" ], about(shortest: it).problems, it.inspect }
+    [ :html, "markdown", nil ].each { assert_equal [ "format must be one of plain, markdown" ], about(format: it).problems, it.inspect }
+  end
+
+  def test_a_vocabulary_is_closed_unless_it_says_otherwise
+    refute vocabulary.open
+    assert_empty vocabulary.problems + vocabulary(open: true, prefix: "my-notes:tags").problems
+  end
+
+  def test_an_open_vocabulary_needs_a_prefix_that_a_tag_can_begin_with
+    [ nil, "", "My Notes", "notes:", ":notes" ].each do |prefix|
+      assert_equal [ "is open, but has no prefix of lower case letters, digits and -" ], vocabulary(open: true, prefix:).problems, prefix.inspect
+    end
+    assert_equal [ "has an open that is neither true nor false" ], vocabulary(open: "yes").problems
+  end
+
+  def test_a_facet_may_say_what_a_value_stands_for
+    assert_nil facet("x").means
+    assert_equal %w[a A], facet("x", means: ->(_collection, value) { [ value, value.upcase ] }).means.call(nil, "a")
+    assert_empty facet("x", means: ->(_collection, value) { [ value ] }).problems
+    assert_equal [ 'The facet "x" has a means that is no Proc' ], facet("x", means: %w[a]).problems
+  end
+
+  def test_lacks_is_a_facet_of_the_core = assert_equal([ 'The facet "lacks" is reserved for the core' ], facet("lacks", :list).problems)
+end
+
 class FrozenValuesTest < Minitest::Test
   # A value of every kind, with something mutable wherever it takes one
   def values
     lists = ->(*names) { names.to_h { [ it, [ +"x" ] ] } }
-    [ Htmseek::Attached.new(id: 1, name: +"a", where: +"b", settings: { "x" => [ +"y" ] }),
-      Htmseek::Entry.new(key: +"a", stamp: +"b"), Htmseek::Listing.new(entries: [], complete: true),
+    [ Htmseek::Attached.new(id: 1, name: +"a", where: +"b", settings: { "x" => [ +"y" ] }, known: { +"k" => Htmseek::KnownEntry.new(stamp: +"s", note: { "x" => +"y" }) }),
+      Htmseek::Entry.new(key: +"a", stamp: +"b", note: { "x" => +"y" }, doubt: +"c"), Htmseek::Listing.new(entries: [], complete: true),
       Htmseek::Document.new(title: +"a", text: +"b", facets: { "x" => [ +"y" ] }, details: { "x" => { "y" => [ +"z" ] } }, **lists[:people, :terms, :links]),
       Htmseek::Person.new(name: +"a", places: [ +"b" ]), Htmseek::Term.new(vocabulary: +"a", code: +"b", name: +"c"), Htmseek::Link.new(to: +"a"),
       Htmseek::Enrichment.new(facets: { "x" => +"y" }, **lists[:terms, :people]), Htmseek::Stored.new(id: 1, kind: "a", key: "b", title: +"c", text: +"d", details: { "x" => +"y" }),
@@ -88,7 +172,7 @@ class FrozenValuesTest < Minitest::Test
       Htmseek::Theme.new(name: +"a", title: "b", scheme: :dark, tokens: { "x" => +"y" }, palette: [ +"z" ]),
       Htmseek::Extension.new(name: +"a", title: +"b"), Htmseek::Tables.new(prefix: +"a", migrations: Pathname("b")),
       Htmseek::Reading::Known.new(key: +"a", forgotten_by: +"b"),
-      Htmseek::Reading::Plan.for(listing: Htmseek::Listing.new(entries: [ Htmseek::Entry.new(key: "a") ], complete: true), known: [], limit: nil) ]
+      Htmseek::Reading::Plan.for(listing: Htmseek::Listing.new(entries: [ Htmseek::Entry.new(key: "a") ], complete: true), known: []) ]
   end
 
   # Everything in it that Ruby lets one change

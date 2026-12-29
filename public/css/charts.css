@@ -1,0 +1,40 @@
+/* The charts of the Distributions tab (step 4.3), also those of plugins */
+.tab > .charts { container: charts / inline-size; }
+.charts .panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); align-items: start; }
+.charts .panels:not(:empty) + .panels:not(:empty) { margin-top: var(--s4); }
+.charts .panels > .wide { grid-column: 1 / -1; }
+.charts .panels > div > div:empty { display: none; }
+.charts .said:empty { display: none; }
+.charts .panels[hidden] { display: none; }
+@container charts (max-width: 760px) { .charts .panels { grid-template-columns: minmax(0, 1fr); } }
+
+.figure { min-width: 0; padding: var(--s4); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); transition: opacity .2s; }
+.figure.waiting .plot, .charts[data-waiting] .figure { opacity: .45; }
+.figure > header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s1) var(--s3); margin-bottom: var(--s3); }
+.figure h3 { margin: 0; }
+.figure .says { grid-column: 1 / -1; margin: 0; color: var(--ink-2); font-size: 13px; }
+.figure .tools { display: flex; align-items: start; gap: var(--s1); }
+.figure .tools .btn { color: var(--ink-2); padding: 0 8px; } .figure .tools .btn:hover { color: var(--ink); }
+.figure .tools .btn[aria-pressed=true] { color: var(--ink); background: var(--hover); }
+.figure .about { margin: var(--s3) 0 0; color: var(--ink-2); font-size: 12px; }
+.figure.without .plot, .figure.without .tools, .figure.without .about { display: none; }
+.figure.as-table .plot, .figure.as-table .menu { display: none; }
+.figure .plot { min-width: 0; overflow: hidden; }
+.figure .plot .vega-embed, .figure .plot svg { display: block; }
+.figure .key { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); margin: 0 0 var(--s2); color: var(--ink-2); font-size: 12px; }
+.figure .key i { display: inline-block; width: 10px; height: 10px; margin-right: var(--s1); border-radius: 2px; }
+.figure .link { padding: 0; background: none; border: 0; color: var(--link); text-align: left; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.figure .link[aria-pressed=true] { font-weight: 600; }
+.figure .table { max-height: 420px; overflow: auto; border-top: 1px solid var(--line); }
+.figure .table thead th { position: sticky; top: 0; background: var(--panel); z-index: 1; }
+.figure .table .num { text-align: right; padding-right: var(--s4); white-space: nowrap; }
+.figure .menu { position: relative; }
+.figure .menu summary { list-style: none; cursor: pointer; } .figure .menu summary::-webkit-details-marker { display: none; }
+.figure .menu > div { position: absolute; right: 0; top: 36px; z-index: 5; display: grid; min-width: 180px; padding: 4px; background: var(--raised); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--shadow); }
+.figure .menu > div button { padding: 6px 10px; background: none; border: 0; color: var(--ink); text-align: left; }
+
+dialog.spec { width: min(860px, 94vw); height: 80dvh; padding: 0; color: var(--ink); background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px; }
+dialog.spec[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+dialog.spec header { display: flex; align-items: center; gap: var(--s2); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line); }
+dialog.spec h2 { flex: 1; }
+dialog.spec pre { margin: 0; padding: var(--s4); overflow: auto; line-height: 1.6; }

@@ -19,8 +19,8 @@ module Htmseek
         def self.of(found, stamp) = new(key: found.key, stamp:, doubt: found.doubt)
       end
 
-      # complete - as Folder::Walk has it
-      Listing = Data.define(:files, :complete)
+      # complete, held - as Folder::Walk has them
+      Listing = Data.define(:files, :complete, :held)
 
       # @param folder [Folder]
       # @param pdftotext [Pdftotext] or what answers available? and text(io)
@@ -33,11 +33,13 @@ module Htmseek
         @file_dates = file_dates
       end
 
+      # The newest files first, as the folder gives them: the core decides what one reading takes
+      #
       # @return [Listing]
       # @raise [NoFolder]
       def listing
         walk = @folder.walk
-        Listing.new(files: walk.files.map { Listed.of(it, stamp(**it.to_h)) }, complete: walk.complete)
+        Listing.new(files: walk.files.map { Listed.of(it, stamp(**it.to_h)) }, complete: walk.complete, held: walk.held)
       end
 
       # @param key [String]
@@ -47,7 +49,7 @@ module Htmseek
         @folder.open(key) do |io, found|
           too_large(key) if too_large?(found.size, key)
           note = pdf?(key) ? pdf(io, key) : plain(bytes(io, key), key)
-          raise Nothing, "no text in it" if note.body.empty?
+          raise Empty, "no text in it" if note.body.empty?
 
           @file_dates ? note.dated(found.mtime) : note
         end
@@ -80,7 +82,7 @@ module Htmseek
       private
 
       # Whether the program is there, so that PDFs are read again once it is
-      def program_mark = @pdftotext.available? ? "pdftotext" : "no-pdftotext"
+      def program_mark = @program_mark ||= @pdftotext.available? ? "pdftotext" : "no-pdftotext"
 
       def too_large?(size, key) = size > most(key)
 
@@ -98,14 +100,21 @@ module Htmseek
         Note.from(Decoding.clean(text), name: File.basename(key), markdown: MARKDOWN.include?(ending(key)))
       end
 
+      # The program is given no more than may be read, also of a file that grows
+      #
       # @return [Note]
       def pdf(io, key)
         not_installed unless @pdftotext.available?
 
-        text = Decoding.clean(Decoding.text(@pdftotext.text(io)))
+        source = Bounded.new(io, most(key))
+        begin
+          text = Decoding.clean(Decoding.text(@pdftotext.text(source)))
+        rescue Pdftotext::Absent
+          not_installed
+        ensure
+          too_large(key) if source.over?
+        end
         Note.from(text, name: File.basename(key), markdown: false)
-      rescue Pdftotext::Absent
-        not_installed
       end
 
       def not_installed = raise(Nothing, "pdftotext is not installed")

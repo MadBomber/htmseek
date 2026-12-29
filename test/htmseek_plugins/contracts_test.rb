@@ -2,6 +2,7 @@
 
 require_relative "plugin_helper"
 require "sequel"
+require "fileutils"
 
 # That a contract finds what is wrong: each is tried on something broken
 module BrokenThings
@@ -65,20 +66,159 @@ class RefusingTest < Minitest::Test
     thread.join
   end
 
+  # A folder and a link to it, whatever the temp folder of the machine is
+  #
+  # @yieldparam real [String] where it is, behind no link
+  # @yieldparam link [String]
+  def linked
+    Dir.mktmpdir do |base|
+      real = File.join(File.realpath(base), "real").tap { Dir.mkdir(it) }
+      yield real, File.join(base, "link").tap { File.symlink(real, it) }
+    end
+  end
+
   # A plugin's worker that waits for work, and is only told what to do
-  def test_a_thread_of_a_plugin_that_was_there_before_is_refused
-    file_with(<<~WORKER, name: "worker.rb") do |file|
-      module PluginWorker
+  #
+  # @param file [String] where its code is written, and loaded from
+  # @param name [String] of its module
+  # @return [Module]
+  def worker(file, name = "PluginWorker")
+    File.write(file, <<~WORKER)
+      module #{name}
         def self.start(asked, way) = Thread.new { asked.pop && way.open("a") }.tap { it.report_on_exception = false }
       end
     WORKER
-      load file
-      asked  = Queue.new
-      worker = PluginWorker.start(asked, Way)
+    load file
+    Object.const_get(name)
+  end
 
-      assert_raises(Contracts::Forbidden) do
-        Contracts.refusing([ [ Way, :open ] ], "the way", code: [ File.dirname(file) ]) { (asked << true) && worker.join }
+  # @param plugin [Module] see #worker; its thread is there before the block
+  # @param code [Array<String>] the plugin folders
+  def assert_worker_refused(plugin, code:)
+    asked  = Queue.new
+    thread = plugin.start(asked, Way)
+
+    assert_raises(Contracts::Forbidden) do
+      Contracts.refusing([ [ Way, :open ] ], "the way", code:) { (asked << true) && thread.join }
+    end
+  end
+
+  def test_a_thread_of_a_plugin_that_was_there_before_is_refused
+    file_with("", name: "worker.rb") { |file| assert_worker_refused(worker(file), code: [ File.dirname(file) ]) }
+  end
+
+  def test_it_is_refused_when_its_folder_is_a_link_and_named_by_the_link
+    linked { |_real, link| assert_worker_refused(worker(File.join(link, "worker.rb"), "LinkedWorker"), code: [ link ]) }
+  end
+
+  def test_it_is_refused_when_the_folder_is_named_by_a_link_and_the_code_was_loaded_from_where_it_is
+    linked { |real, link| assert_worker_refused(worker(File.join(real, "worker.rb"), "RealWorker"), code: [ link ]) }
+  end
+
+  def test_it_is_refused_when_the_code_was_loaded_through_a_link_and_the_folder_is_named_by_where_it_is
+    linked { |real, link| assert_worker_refused(worker(File.join(link, "worker.rb"), "ThroughLinkWorker"), code: [ real ]) }
+  end
+
+  def test_a_folder_that_is_not_there_or_a_link_to_nowhere_refuses_nobody_else
+    linked do |_real, link|
+      dangling = File.join(File.dirname(link), "dangling").tap { File.symlink("/nowhere/at/all", it) }
+      asked    = Queue.new
+      told     = Queue.new
+      thread   = Thread.new { told << Way.open(asked.pop) }
+
+      assert_equal "a", Contracts.refusing([ [ Way, :open ] ], "the way", code: [ "/nowhere/plugins", dangling ]) { (asked << "a") && told.pop }
+      thread.join
+    end
+  end
+
+  # A plugin that is worked on in another checkout: with bootsnap its files are named through the link
+  def test_it_is_refused_when_the_plugin_is_a_link_in_a_plain_folder_of_plugins
+    linked do |real, _link|
+      plugins = File.join(File.dirname(real), "plugins").tap { Dir.mkdir(it) }
+      File.symlink(real, File.join(plugins, "ext"))
+
+      assert_worker_refused(worker(File.join(plugins, "ext/worker.rb"), "LinkedPluginWorker"), code: [ plugins ])
+    end
+  end
+
+  def test_it_is_refused_when_its_file_was_loaded_through_a_link_and_is_gone_since
+    linked do |_real, link|
+      file   = File.join(link, "worker.rb")
+      plugin = worker(file, "GoneWorker")
+      File.delete(file)
+
+      assert_worker_refused(plugin, code: [ link ])
+    end
+  end
+
+  def test_a_folder_that_names_nothing_or_everything_is_said_when_the_block_opens
+    [ nil, "", "/", "/tmp/..", "~nobody-of-that-name/plugins", "plug\0ins" ].each do |folder|
+      error = assert_raises(Contracts::NoFolder) { Contracts.refusing([ [ Way, :open ] ], "the way", code: [ folder ]) { flunk "the block was run" } }
+
+      assert_includes error.message, "#{folder.inspect} names no folder of plugins"
+    end
+  end
+
+  def test_a_folder_is_named_from_the_root_as_it_was_given
+    linked do |real, link|
+      assert_equal [ Pathname(link), Pathname(link), Pathname(real) ], [ link, Pathname(link), "#{real}/lib/.." ].map { Contracts.folder(it) }
+      assert_equal Pathname(real).join("plugins"), Dir.chdir(real) { Contracts.folder("plugins") }
+    end
+  end
+
+  def test_the_plugins_of_a_folder_are_its_folders_also_those_that_are_links
+    linked do |real, link|
+      File.write(File.join(real, "README"), "")
+      there = %w[one two].map { Pathname(link).join(it).tap(&:mkpath) }
+      there << Pathname(link).join("ext").tap { it.make_symlink(File.dirname(real)) }
+
+      assert_equal there.sort, Contracts.plugins_in(Pathname(link)).sort
+      assert_empty [ "/nowhere/plugins", File.join(real, "README") ].flat_map { Contracts.plugins_in(Pathname(it)) }
+    end
+  end
+
+  def test_a_path_has_the_name_it_was_given_and_that_of_where_it_is
+    linked do |real, link|
+      assert_equal [ [ link, real ], [ real ], [ "/nowhere/plugins" ] ], [ link, real, "/nowhere/plugins" ].map { Contracts.names(it) }
+    end
+  end
+
+  def test_the_folders_are_resolved_when_the_others_are_noted_not_at_every_question
+    linked do |real, link|
+      elsewhere = File.realpath(Dir.mktmpdir)
+      File.symlink(elsewhere, File.join(real, "ext"))
+      others = Contracts::Others.new(threads: [], code: [ link, Pathname(link), "/nowhere/plugins" ])
+
+      assert_equal [ "#{link}/", "#{real}/", "/nowhere/plugins/", "#{link}/ext/", "#{elsewhere}/" ], others.code
+    ensure
+      FileUtils.rm_rf(elsewhere)
+    end
+  end
+
+  # Ruby alone names a file by where it is, with bootsnap by how it was loaded: both are a plugin's
+  def test_a_file_is_a_plugins_by_whatever_links_it_and_the_folder_are_named
+    linked do |real, link|
+      files = [ real, link ].map { File.join(it, "lib/worker.rb") }.each { FileUtils.mkdir_p(File.dirname(it)) && File.write(it, "") }
+
+      [ real, link ].each do |folder|
+        others = Contracts::Others.new(threads: [], code: [ folder ])
+
+        assert_equal [ true, true, false, false, false ], [ *files, "#{real}.rb", __FILE__, nil ].map { others.ours?(it) }
       end
+    end
+  end
+
+  def test_a_file_is_resolved_once_for_a_block
+    linked do |_real, link|
+      others  = Contracts::Others.new(threads: [], code: [ link ])
+      files   = [ File.join(link, "worker.rb").tap { File.write(it, "") }, "#{link}.rb" ]
+      asked   = []
+      resolve = Htmseek::Plugins.method(:real)
+
+      Htmseek::Plugins.stub(:real, ->(path) { asked.push(path) && resolve.call(path) }) { 3.times { files.each { others.ours?(it) } } }
+
+      assert_equal files, asked
+      assert_equal files.zip([ true, false ]).to_h, others.known
     end
   end
 
@@ -198,8 +338,23 @@ class SourceContractTest < Minitest::Test
   def test_a_source_with_terms_of_a_vocabulary_nobody_declared
     found = broken { def fetch(entry) = super.with(terms: [ Htmseek::Term.new(vocabulary: "x", code: "1", name: "X") ]) }
 
-    assert_equal %i[test_source_names_only_declared_vocabularies], found
+        assert_equal %i[test_source_names_only_declared_vocabularies], found
+    end
+
+  # The contract's failures for a source whose entries all have that note, and that lists one more, in doubt
+  def with_entries(doubt:, note: nil)
+    broken do
+      define_method(:list) { super().then { |all| all.with(entries: all.entries.map { it.with(note:) } + [ Htmseek::Entry.new(key: "c", doubt:) ]) } }
+    end
   end
+
+  def test_a_source_with_a_note_or_a_doubt_that_cannot_be_kept
+    long = broken { def fetch(entry) = super.with(note: "x" * 3000) }
+
+    [ with_entries(note: { etag: "x" }, doubt: "it was slow"), with_entries(doubt: ""), long ].each { assert_equal %i[test_source_gives_notes_and_doubts_that_can_be_kept], it }
+  end
+
+  def test_a_source_may_give_notes_and_doubts = assert_empty(with_entries(note: { "etag" => "x" }, doubt: "it was slow") + broken { def fetch(entry) = super.with(note: "x") })
 end
 
 class EnricherContractTest < Minitest::Test

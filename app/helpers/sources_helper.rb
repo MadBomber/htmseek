@@ -1,7 +1,9 @@
 # How the pages of the sources say things
 module SourcesHelper
   STATES = { "done" => "in HTMseek", "waiting" => "waiting", "failed" => "failed" }.freeze
-  LEFTOVERS = { changed: "%<count>d of them changed", gone: "%<count>d gone", left_over: "%<count>d left for the next time", failed: "%<count>d could not be read (%<error>s)" }.freeze
+  LEFTOVERS = { changed: "%<count>d of them changed", gone: "%<count>d gone", left_over: "%<count>d left for the next time", skipped: "%<count>d not taken", failed: "%<count>d could not be read (%<error>s)" }.freeze
+
+  REFUSALS  = { "skip" => "Nothing to keep", "withdrawn" => "Nothing there any more", "failed" => "Could not be read", "gone" => "Not there", "doubt" => "In doubt" }.freeze
 
   # The heading over the bands of a source, which are the newest only when it has very many
   #
@@ -12,7 +14,7 @@ module SourcesHelper
     shown < total ? "The newest #{number_with_delimiter(shown)} of #{all}" : "#{all}, the newest first"
   end
 
-  # A document as a band, the way the Overview draws one
+  # A document as a small mark, coloured by its state
   #
   # @param state [String] one of STATES
   def band(document, state) = tag.i(class: "band #{state}", title: "#{document.title.truncate(120)} (#{STATES[state]})")
@@ -29,7 +31,7 @@ module SourcesHelper
   # Where a document is shown: in the graph once it is in the memory
   def place_of(document)
     shown_as = document.shown_as
-    shown_as ? "#{collection_path(collection)}#/graph?article=#{shown_as}" : document.web_address
+    shown_as ? graph_path_of(shown_as, collection) : document.web_address
   end
 
   # @return [String] such as "3 minutes ago" with the exact time as its title
@@ -53,6 +55,14 @@ module SourcesHelper
     when :paused    then "paused"
     else ago(at)
     end
+  end
+
+  # When a document that was not taken is asked for again, if its source does not say before that it has changed
+  #
+  # @param refusal [Refusal]
+  def next_try(refusal)
+    at = refusal.next_try_at
+    at&.future? ? ago(at) : "at the next reading"
   end
 
   # What one reading of a source came to

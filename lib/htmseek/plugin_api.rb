@@ -25,5 +25,5 @@ module Htmseek
   def self.register(gem, **, &) = registry.register(gem, **, &)
 end
 
-%w[errors value values source enricher relations wording domain facet view setting section contrast theme registration].each { require_relative "plugin_api/#{it}" }
-%w[settings plugins registry domain_folder stand_ins core reading/plan].each { require_relative it }
+%w[errors value note values source enricher relations wording domain facet view setting section contrast theme registration].each { require_relative "plugin_api/#{it}" }
+%w[tag_path settings plugins registry domain_folder stand_ins core reading/plan].each { require_relative it }

@@ -6,7 +6,19 @@
     <% if @form %><%= link_to "New collection", new_collection_path, class: "btn primary narrow-only" %><% end %>
   </header>
   <% if @collections.empty? %>
-    <div class="empty panel"><h2><%= authenticated? ? "No collections yet" : "Nothing is open to visitors" %></h2><% unless authenticated? %><%= link_to "Sign in", new_session_path, class: "btn primary" %><% end %></div>
+    <div class="empty panel">
+      <% if @form %>
+        <h2>No collections yet</h2>
+        <p>Make the first one, then give it a source. Its documents appear as they are read.</p>
+        <%= link_to "New collection", new_collection_path, class: "btn primary" %>
+      <% elsif authenticated? %>
+        <h2>No collections yet</h2>
+        <p>An administrator can make the first one.</p>
+      <% else %>
+        <h2>Nothing is open to visitors</h2>
+        <%= link_to "Sign in", new_session_path, class: "btn primary" %>
+      <% end %>
+    </div>
   <% end %>
   <div class="<%= "beside" if @form %>">
     <% if @collections.any? %><%= render "table", collections: @collections, summaries: @summaries %><% end %>

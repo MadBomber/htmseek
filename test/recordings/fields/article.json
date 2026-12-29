@@ -60,6 +60,10 @@
       ["ML-DS",127],
       [" and illustrates that reducing therapy did not impair excellent outcome. The trial was registered at EudraCT as #2007-006219-2."]
     ],
+    "format": "plain",
+    "links_to": [],
+    "linked_from": [],
+    "link_counts": {"links_to":0,"linked_from":0},
     "propositions": [
       {
         "id": 3902,
@@ -126,7 +130,7 @@
         "name": "Cytogenetic Analysis",
         "vocabulary": "mesh",
         "path": ["analytical diagnostic and therapeutic techniques and equipment","investigative techniques","cytological techniques","cytogenetic analysis"],
-        "articles": 2
+        "articles": 3
       },
       {
         "id": 566,
@@ -155,7 +159,7 @@
         "name": "Antineoplastic Agents",
         "vocabulary": "mesh",
         "path": ["chemicals and drugs","chemical actions and uses","pharmacologic actions","therapeutic uses","antineoplastic agents"],
-        "articles": 1
+        "articles": 2
       },
       {
         "id": 595,
@@ -183,13 +187,13 @@
         "name": "Leukemia, Myeloid",
         "vocabulary": "mesh",
         "path": ["diseases","neoplasms","neoplasms by histologic type","leukemia","leukemia myeloid"],
-        "articles": 5
+        "articles": 8
       },
       {"id":472,"name":"Child, Preschool","vocabulary":"mesh","path":["named groups","persons","age groups","child","child preschool"],"articles":10},
       {"id":1038,"name":"Trisomy","vocabulary":"mesh","path":["phenomena and processes","genetic phenomena","ploidies","aneuploidy","trisomy"],"articles":4},
       {"id":449,"name":"myeloid leukemia","vocabulary":null,"path":["health","clinical trial","open label trial","myeloid leukemia"],"articles":1},
       {"id":447,"name":"acute myeloid leukemia","vocabulary":null,"path":["health","disease","acute myeloid leukemia"],"articles":2},
-      {"id":42,"name":"down syndrome","vocabulary":null,"path":["health","disease","down syndrome"],"articles":3},
+      {"id":42,"name":"down syndrome","vocabulary":null,"path":["health","disease","down syndrome"],"articles":7},
       {"id":448,"name":"etoposide","vocabulary":null,"path":["health","medicine","drug therapy","etoposide"],"articles":1}
     ],
     "entities": [
@@ -201,14 +205,12 @@
       {"id":875,"name":"gain of chromosome 8","type":"variant","propositions":1},
       {"id":132,"name":"trisomy 8","type":"variant","propositions":0}
     ],
-    "topic": {"id":0,"name":"myeloid leukemia of Down syndrome, cytarabine, antineoplastic combined chemotherapy protocols","size":9},
     "similar": [
       {
         "id": 4906,
         "name": "Favorable survival maintained in children who have myeloid leukemia associated with Down syndrome using reduced-dose chemotherapy on Children's Oncology Group trial A2971: a report from the Children's Oncology Group",
         "year": 2012,
         "venue": "Cancer",
-        "topic": 0,
         "text": 0.926,
         "shared": [{"id":130,"name":"etoposide","type":"chemical"},{"id":127,"name":"myeloid leukemia of Down syndrome","type":"disease"}]
       },
@@ -217,7 +219,6 @@
         "name": "CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial",
         "year": 2025,
         "venue": "Blood",
-        "topic": 0,
         "text": 0.88,
         "shared": [
           {"id":132,"name":"trisomy 8","type":"variant"},
@@ -230,7 +231,6 @@
         "name": "Improved outcomes for myeloid leukemia of Down syndrome: a report from the Children's Oncology Group AAML0431 trial",
         "year": 2017,
         "venue": "Blood",
-        "topic": 0,
         "text": 0.919,
         "shared": [{"id":127,"name":"myeloid leukemia of Down syndrome","type":"disease"}]
       },
@@ -239,7 +239,6 @@
         "name": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
         "year": 2018,
         "venue": "Blood advances",
-        "topic": 0,
         "text": 0.906,
         "shared": [{"id":820,"name":"myeloid leukemia","type":"disease"}]
       },
@@ -248,7 +247,6 @@
         "name": "Normal karyotype is a poor prognostic factor in myeloid leukemia of Down syndrome: a retrospective, international study",
         "year": 2013,
         "venue": "Haematologica",
-        "topic": 0,
         "text": 0.898,
         "shared": [{"id":127,"name":"myeloid leukemia of Down syndrome","type":"disease"}]
       },
@@ -257,7 +255,6 @@
         "name": "Developmental origins and clinical translation in myeloid leukemia of Down syndrome: a framework for prioritizing therapeutic vulnerabilities",
         "year": 2026,
         "venue": "Blood research",
-        "topic": 0,
         "text": 0.88,
         "shared": [{"id":127,"name":"myeloid leukemia of Down syndrome","type":"disease"}]
       }

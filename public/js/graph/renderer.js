@@ -9,7 +9,7 @@
 // A card without float pictures has 8 bits, where a sum stops at 1: the alpha
 // before the colours, and their mean would drift to white. On a light field such
 // a card lays each thing over the ones before, which stays within bounds.
-import { LAYERS, LAYER_NAMES, LOOKS, colorOf, ramp, rgb } from './model.js';
+import { LAYERS, LAYER_NAMES, LOOKS, rgb, tints } from './model.js';
 import { token } from '../tokens.js';
 
 const ACROSS = 1024; // points in a row of the texture
@@ -19,8 +19,7 @@ const ACROSS = 1024; // points in a row of the texture
 export function look(read = token) {
   const field = rgb(read('field'));
   const light = 0.2126 * field[0] + 0.7152 * field[1] + 0.0722 * field[2] > 0.5;
-  // what a lit point moves towards: white in the dark, the ink on a light field
-  return { field, light, bright: light ? rgb(read('ink')) : [1, 1, 1] };
+  return { field, light };
 }
 
 /** Whether the picture of lines and glows is laid thing over thing instead of
@@ -28,37 +27,35 @@ export function look(read = token) {
 export const laysOver = (deep, light) => light && !deep;
 
 // view: clip space of a place, = place * xy + zw. In the texture: x, y,
-// brightness (see lighting.js) and topic of each point.
+// and brightness of each point.
 const PLACES = `
 uniform vec4 view; uniform vec2 screen; uniform highp sampler2D places;
 vec4 place(uint i) { return texelFetch(places, ivec2(i % ${ACROSS}u, i / ${ACROSS}u), 0); }`;
 
 // A line is a rectangle with soft edges, as WebGL draws its own one pixel wide
 const LINE = [`${PLACES}
-in uvec2 ends; in vec3 tint; uniform float width, alpha, glow, across, lit;
+in uvec2 ends; in vec3 tint; uniform float width, alpha;
 flat out vec4 color; out float off; flat out float half_width;
 void main() {
   vec4 s = place(ends.x), t = place(ends.y);
   float light = min(s.z, t.z);
   gl_Position = vec4(9, 9, 9, 1);
   if (light < .02) return;
-  // dim ends make a line all but vanish; two lit ones make it glow
-  float strength = light < 1. ? light * light : mix(1., lit, clamp((light - 1.) * 2.2, 0., 1.));
-  if (s.w != t.w) strength *= light > 1. ? max(across, .5) : across;
+  // dim ends make a line all but vanish
+  float strength = light * light;
   vec2 from = s.xy * view.xy + view.zw, to = t.xy * view.xy + view.zw, along = (to - from) * screen * .5;
   if (max(from.x, to.x) < -1.1 || min(from.x, to.x) > 1.1 || max(from.y, to.y) < -1.1 || min(from.y, to.y) > 1.1) return;
   float size = length(along);
   vec2 side = size > 0. ? vec2(-along.y, along.x) / size : vec2(0);
   half_width = width * .5;
-  float reach = half_width + .75 + glow;
+  float reach = half_width + .75;
   off = (gl_VertexID & 1) == 0 ? -reach : reach;
   color = vec4(tint, alpha * strength);
   gl_Position = vec4((gl_VertexID < 2 ? from : to) + side * off * 2. / screen, 0, 1);
 }`, `
-flat in vec4 color; in float off; flat in float half_width; uniform float glow; out vec4 light;
+flat in vec4 color; in float off; flat in float half_width; out vec4 light;
 void main() {
   float d = abs(off), a = clamp(half_width + .5 - d, 0., min(half_width * 2., 1.));
-  if (glow > 0.) { float g = d / (half_width + glow); a = max(a, .4 * exp(-6. * g * g)); }
   light = vec4(color.rgb, 1) * color.a * a;
 }`];
 
@@ -67,9 +64,10 @@ in vec2 look; in vec3 tint; uniform float zoom, rest;
 flat out vec4 color;
 void main() {
   vec4 p = place(uint(gl_VertexID));
-  float lit = max(p.z - 1., 0.), power = p.z >= 1. ? rest * step(5., look.x) + lit * .55 : 0.;
+  // the documents shine a little
+  float power = p.z >= 1. && look.y < .5 ? rest : 0.;
   float r = max(look.x * zoom, 1.5);
-  gl_PointSize = power > 0. ? min(r * mix(5., 7.5, lit) + 10. * lit, 400.) : 0.;
+  gl_PointSize = power > 0. ? min(r * 5., 400.) : 0.;
   gl_Position = power > 0. ? vec4(p.xy * view.xy + view.zw, 0, 1) : vec4(9, 9, 9, 1);
   color = vec4(tint, 1) * power;
 }`, `
@@ -100,15 +98,15 @@ void main() {
 }`];
 
 const POINT = [`${PLACES}
-in vec2 look; in vec3 tint; uniform float zoom, least; uniform vec3 bright;
+in vec2 look; in vec3 tint; uniform float zoom, least;
 flat out vec4 color; flat out float px; flat out int shape;
 void main() {
   vec4 p = place(uint(gl_VertexID));
-  px = max(look.x * 2. * zoom * (1. + .18 * max(p.z - 1., 0.)), least) + 2.;
+  px = max(look.x * 2. * zoom, least) + 2.;
   bool off = p.z < .02;
   gl_PointSize = off ? 0. : px;
   gl_Position = off ? vec4(9, 9, 9, 1) : vec4(p.xy * view.xy + view.zw, 0, 1);
-  color = vec4(mix(tint, bright, .18 * clamp(p.z - 1., 0., 1.)), min(p.z, 1.));
+  color = vec4(tint, min(p.z, 1.));
   shape = int(look.y);
 }`, `
 flat in vec4 color; flat in float px; flat in int shape; uniform vec3 field; out vec4 paint;
@@ -135,16 +133,12 @@ export class Renderer {
     this.deep = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float');
     this.programs = { line: this.program(LINE), halo: this.program(HALO), expose: this.program(EXPOSE), point: this.program(POINT) };
     this.places = new Float32Array(ACROSS * Math.ceil(model.N / ACROSS) * 4);
-    model.member.forEach((topic, i) => { this.places[i * 4 + 3] = topic; });
     this.placesTexture = this.texture(gl.NEAREST);
     this.light = this.texture(gl.LINEAR);
     this.frame = gl.createFramebuffer();
     this.blank = gl.createVertexArray();
     this.points = this.pointArray();
     this.lines = Object.fromEntries(LAYER_NAMES.map(name => [name, this.lineArray(model.layers[name].ends)]));
-    this.traced = this.tracedArray();
-    this.measure = null;
-    this.traces = [];
     gl.enable(gl.BLEND);
     this.size = [0, 0];
   }
@@ -188,8 +182,7 @@ export class Renderer {
     this.buffer(Float32Array.from({ length: model.N * 2 }, (_, i) => i % 2 ? LOOKS[model.kindOf[i >> 1]].shape : model.radius[i >> 1]));
     gl.enableVertexAttribArray(1);
     gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0);
-    this.tints = Float32Array.from(model.kindOf.flatMap(kind => rgb(colorOf(kind))));
-    this.tintBuffer = this.buffer(this.tints, gl.DYNAMIC_DRAW);
+    this.tintBuffer = this.buffer(tints(model), gl.DYNAMIC_DRAW);
     gl.enableVertexAttribArray(2);
     gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 0, 0);
     gl.bindVertexArray(null);
@@ -207,18 +200,6 @@ export class Renderer {
     return { made, buffer };
   }
 
-  // Lines picked out one by one, each with its own colour
-  tracedArray() {
-    const { gl } = this, { made, buffer } = this.lineArray(new Uint32Array(0));
-    gl.bindVertexArray(made);
-    const tints = this.buffer(new Float32Array(0), gl.DYNAMIC_DRAW);
-    gl.enableVertexAttribArray(2);
-    gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 0, 0);
-    gl.vertexAttribDivisor(2, 1);
-    gl.bindVertexArray(null);
-    return { made, buffer, tints, count: 0 };
-  }
-
   // ── What changes ──
   resize(width, height, dpr) {
     this.canvas.width = Math.max(1, Math.round(width * dpr));
@@ -229,34 +210,10 @@ export class Renderer {
 
   /** After the theme changed: what was coloured is coloured again. */
   recolour() {
-    this.tints.set(this.model.kindOf.flatMap(kind => rgb(colorOf(kind))));
-    this.tint(this.measure);
-    this.trace(this.traces);
+    this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.tintBuffer);
+    this.gl.bufferSubData(this.gl.ARRAY_BUFFER, 0, tints(this.model));
   }
-
-  /** @param measure see measureOf in model.js; null gives every point the colour of its kind */
-  tint(measure) {
-    const { gl, model, tints } = this, { from = 0, size = 0 } = model.kinds.article || {};
-    this.measure = measure;
-    for (let i = from; i < from + size; i++) {
-      const value = measure?.value(i);
-      tints.set(!measure ? rgb(colorOf('article')) : value == null ? rgb(token('ink-3')) : ramp((value - measure.low) / (measure.high - measure.low || 1)), i * 3);
-    }
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.tintBuffer);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, tints);
-  }
-
-  /** @param lines [[from, to, layer name], …] drawn on top, glowing */
-  trace(lines) {
-    const { gl, traced } = this;
-    this.traces = lines;
-    traced.count = lines.length;
-    gl.bindBuffer(gl.ARRAY_BUFFER, traced.buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, Uint32Array.from(lines.flatMap(([from, to]) => [from, to])), gl.DYNAMIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, traced.tints);
-    gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from(lines.flatMap(([, , layer]) => rgb(token(LAYERS[layer].token)))), gl.DYNAMIC_DRAW);
-  }
-
+  
   // ── Drawing ──
   use(name, uniforms) {
     const { gl } = this, { made, places } = this.programs[name];
@@ -267,22 +224,18 @@ export class Renderer {
     return places;
   }
 
-  /**
-   * at: x, y of each point; levels: its brightness; view: { scale, x, y }; magnify: size of the points
-   * thickness: of a line, in pixels; quiet: how much the lines step back behind the traced ones
-   * traceStrength: how strong the traced ones are. quick: with half as many pixels for the lines, while things move
-   */
-  draw({ at, levels, view: { scale, x, y }, magnify, thickness, quiet, traceStrength, layers, quick }) {
+  /** at: x, y of each point; levels: its brightness; view: { scale, x, y }; magnify: size of the points; thickness: of a line, in pixels */
+  draw({ at, levels, view: { scale, x, y }, magnify, thickness }) {
     const { gl, dpr, places, model: { N } } = this, [W, H] = this.screen;
     for (let i = 0; i < N; i++) { places[i * 4] = at[i * 2]; places[i * 4 + 1] = at[i * 2 + 1]; places[i * 4 + 2] = levels[i]; }
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.placesTexture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, ACROSS, places.length / 4 / ACROSS, 0, gl.RGBA, gl.FLOAT, places);
 
-    const fine = quick ? Math.min(dpr, 1) : dpr, w = Math.round(W * fine), h = Math.round(H * fine);
+    const w = Math.round(W * dpr), h = Math.round(H * dpr);
     const view = [2 * scale / W, -2 * scale / H, 2 * x / W - 1, 1 - 2 * y / H];
     this.lightSize(w, h);
-    const { field, light, bright } = look();
+    const { field, light } = look();
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.frame);
     gl.viewport(0, 0, w, h);
     gl.clearColor(0, 0, 0, 0);
@@ -290,24 +243,18 @@ export class Renderer {
     const over = laysOver(this.deep, light);
     gl.blendFunc(gl.ONE, over ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE);
 
-    // from far away the lines lie on top of each other, so each gets less
-    const strength = quiet * Math.min(Math.max(Math.sqrt(scale / 0.3), 0.55), 3);
-    const line = this.use('line', { view, screen: [w, h], width: thickness * fine, glow: 0, across: 0.3, lit: Math.min(Math.max(6 * (0.12 / scale) ** 0.6, 1.6), 6) });
+    const line = this.use('line', { view, screen: [w, h] });
     for (const name of LAYER_NAMES) {
-      const { on, count } = layers[name];
-      if (!on || !count) continue;
-      gl.uniform1f(line.alpha, LAYERS[name].alpha * strength);
+      const count = this.model.layers[name].ends.length / 2;
+      if (!count) continue;
+      gl.uniform1f(line.alpha, LAYERS[name].alpha);
+      gl.uniform1f(line.width, thickness * dpr * (LAYERS[name].wide ?? 1));
       gl.vertexAttrib3fv(2, rgb(token(LAYERS[name].token)));
       gl.bindVertexArray(this.lines[name].made);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
     }
-    if (this.traced.count) {
-      this.use('line', { width: Math.max(thickness, 1) * 1.4 * fine, glow: 5 * fine, across: 1, alpha: traceStrength });
-      gl.bindVertexArray(this.traced.made);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.traced.count);
-    }
     gl.bindVertexArray(this.points);
-    this.use('halo', { view, zoom: magnify * fine, rest: light ? 0.06 : 0.14 });
+    this.use('halo', { view, zoom: magnify * dpr, rest: light ? 0.06 : 0.14 });
     gl.drawArrays(gl.POINTS, 0, N);
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -320,7 +267,7 @@ export class Renderer {
 
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.bindTexture(gl.TEXTURE_2D, this.placesTexture);
-    this.use('point', { view, zoom: magnify * dpr, least: 2 * dpr, field, bright });
+    this.use('point', { view, zoom: magnify * dpr, least: 2 * dpr, field });
     gl.bindVertexArray(this.points);
     gl.drawArrays(gl.POINTS, 0, N);
     gl.bindVertexArray(null);
@@ -337,9 +284,6 @@ export class Renderer {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.light, 0);
     gl.bindTexture(gl.TEXTURE_2D, this.placesTexture);
   }
-
-  /** Waits until the graphics card is done; for measuring. */
-  finish() { this.gl.readPixels(0, 0, 1, 1, this.gl.RGBA, this.gl.UNSIGNED_BYTE, new Uint8Array(4)); }
 
   // The browser allows few contexts, so one that is not needed is given back
   stop() { this.gl.getExtension('WEBGL_lose_context')?.loseContext(); }

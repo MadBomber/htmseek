@@ -17,6 +17,24 @@ class PluginsTest < Minitest::Test
     assert_empty Plugins.entries([])
   end
 
+  def test_a_folder_is_where_it_really_is_behind_every_link
+    Dir.mktmpdir do |base|
+      real = Pathname(base).realpath.join("real").tap(&:mkpath)
+      link = Pathname(base).join("link").tap { it.make_symlink(real) }
+
+      assert_equal [ real, real, real.join("lib") ], [ link, link.to_s, link.join("lib/../lib").tap { real.join("lib").mkpath } ].map { Plugins.real(it) }
+      assert_equal real, Dir.chdir(base) { Plugins.real("link") }
+    end
+  end
+
+  def test_a_folder_that_is_not_there_is_as_it_was_named
+    Dir.mktmpdir do |base|
+      dangling = Pathname(base).join("dangling").tap { it.make_symlink("/nowhere/at/all") }
+
+      assert_equal [ Pathname("/nowhere/plugins"), dangling ], [ "/nowhere/else/../plugins", dangling ].map { Plugins.real(it) }
+    end
+  end
+
   def test_entries_are_sorted_and_a_missing_folder_has_none
     entries = Plugins.entries([ Pathname("/nowhere"), PluginFixtures::FOLDER ])
 
@@ -28,6 +46,10 @@ class PluginsTest < Minitest::Test
     Plugins.load([ PluginFixtures::FOLDER ])
 
     assert_equal before, Htmseek.registry.plugins.size
+  end
+
+  def test_a_plugin_can_require_parts_of_htmseek_by_name
+    assert_includes $LOAD_PATH, Plugins::APP_ROOT.join("lib").to_s
   end
 
   # In a process of its own, as this one may have Rails and the database

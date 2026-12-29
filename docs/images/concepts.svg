@@ -1,10 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" role="img" aria-label="An article gives propositions, entities and tags. A topic groups articles." font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="15" fill="#e9eef6">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" role="img" aria-label="An article gives propositions, entities and tags." font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="15" fill="#e9eef6">
 <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" fill="#8a97ab"/></marker></defs>
-<rect x="14" y="30" width="240" height="270" rx="16" fill="#338ced" fill-opacity=".07" stroke="#338ced" stroke-dasharray="5 5"/>
-<text x="34" y="60" font-weight="600">Topic</text><text x="34" y="80" font-size="13" fill="#a9b5c7">articles that belong together</text>
-<g fill="#338ced"><circle cx="60" cy="125" r="9"/><circle cx="60" cy="245" r="9"/><circle cx="60" cy="185" r="13" stroke="#e9eef6" stroke-width="2"/></g>
-<text x="84" y="190" font-weight="600">Article</text><text x="84" y="130" fill="#a9b5c7" font-size="13">another article</text><text x="84" y="250" fill="#a9b5c7" font-size="13">another article</text>
-<g fill="none" stroke="#8a97ab" stroke-width="1.6" marker-end="url(#a)"><path d="M150 185H330"/><path d="M270 185C300 185 300 75 330 75"/><path d="M270 185C300 185 300 275 330 275"/></g>
+<circle cx="60" cy="185" r="13" fill="#338ced" stroke="#e9eef6" stroke-width="2"/>
+<text x="84" y="182" font-weight="600">Article</text><text x="84" y="202" font-size="13" fill="#a9b5c7">a document, as its source has it</text>
+<g fill="none" stroke="#8a97ab" stroke-width="1.6" marker-end="url(#a)"><path d="M290 185H330"/><path d="M290 185C312 185 308 75 330 75"/><path d="M290 185C312 185 308 275 330 275"/></g>
 <circle cx="354" cy="75" r="7" fill="#a9b5c7"/><text x="376" y="72" font-weight="600">Propositions</text><text x="376" y="92" font-size="13" fill="#a9b5c7">one fact each, about twenty an article</text>
 <path d="M354 174 365 185 354 196 343 185z" fill="#e76624"/><text x="376" y="182" font-weight="600">Entities</text><text x="376" y="202" font-size="13" fill="#a9b5c7">diseases, drugs, genes and other named things</text>
 <rect x="346" y="267" width="16" height="16" fill="#00a888"/><text x="376" y="272" font-weight="600">Tags</text><text x="376" y="292" font-size="13" fill="#a9b5c7">MeSH headings, and labels a model made up</text>

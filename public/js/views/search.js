@@ -9,7 +9,6 @@
 // Only the module of the open tab is loaded.
 import { manifest } from '../api.js';
 import { add, viewsOf } from '../components/extensions.js';
-import { panelAddress } from '../search/panels.js';
 import { chips } from '../search/trail.js';
 import * as state from '../state.js';
 import { capital, count, h } from '../ui.js';
@@ -30,8 +29,8 @@ export async function mount(root, ctx) {
   const form = h('form.words', { role: 'search', onsubmit: event => { event.preventDefault(); state.go({ query: state.now().query.search(input.value) }); } }, input, h('button.btn.primary', { type: 'submit' }, 'Search'));
   const column = h('aside.column', { 'aria-label': 'Narrow the search' }), others = h('div.others');
   const trail = h('div.trail'), total = h('p.total', { 'aria-live': 'polite' }), said = h('p.said', { role: 'status' }), tabs = h('nav.tabs', { 'aria-label': 'Ways to look at them' });
-  const start = h('div'), stage = h('div.tab'), foot = h('p.foot');
-  root.append(h('div.search', h('div.side', column, others), h('section.main', form, trail, total, said, start, tabs, stage, foot)));
+  const start = h('div'), stage = h('div.tab');
+  root.append(h('div.search', h('div.side', column, others), h('section.main', form, trail, total, said, start, tabs, stage)));
 
   const parts = [[await import('../search/column.js'), column], [await import('../search/start.js'), start]];
   if (signal.aborted) return;
@@ -50,7 +49,6 @@ export async function mount(root, ctx) {
     waiting ? root.setAttribute('data-waiting', waiting) : root.removeAttribute('data-waiting');
     root.setAttribute('aria-busy', String(Boolean(waiting)));
     tabs.replaceChildren(...Object.entries(TABS).map(([name, text]) => h('a', { href: state.href({ tab: name }), 'aria-current': name === open && 'page' }, text)));
-    foot.replaceChildren(h('a', { href: `#/compare?${new URLSearchParams(query.words ? { q: query.words } : {})}` }, 'Compare what each way to search finds'));
     for (const [part] of parts) part.update(given);
     extensions.update(given);
     return tab.update(given);
@@ -63,7 +61,7 @@ export async function mount(root, ctx) {
       root.removeAttribute('aria-busy');
       total.replaceChildren();
       said.textContent = '';
-      stage.replaceChildren(h('div.empty', { role: 'alert' }, h('p', error.message), h('button.btn', { type: 'button', onclick: () => { tab.leave(); refresh(); } }, 'Try again')));
+      tab.fail(error.message, () => refresh());
     }
   });
 
@@ -128,7 +126,7 @@ export function remarks(answer) {
   return [
     unknown.length > 0 && 'Something this search narrows by is not known here, so nothing can match.',
     meaning.trouble && `Only the words were searched. ${meaning.trouble}`,
-    (total > listed || !exact) && `The first ${count(listed)} are listed. Narrow the search to see the rest.`
+    total > listed ? `The first ${count(listed)} are listed. Narrow the search to see the rest.` : !exact && 'There may be more than are counted here. Narrow the search to find them.'
   ].filter(Boolean);
 }
 
@@ -138,6 +136,12 @@ export function opener(stage, signal, load = name => import(`../search/tabs/${na
   const leave = () => { open?.module?.unmount?.(); open = null; stage.replaceChildren(); };
   return {
     leave,
+    /** Says in place of the tab that the search failed. The tab is left, so that the next answer, after
+     *  "Try again" or after any other step, is drawn in one that is on the page */
+    fail(message, again) {
+      leave();
+      stage.replaceChildren(h('div.empty', { role: 'alert' }, h('p', message), h('button.btn', { type: 'button', onclick: again }, 'Try again')));
+    },
     async update(given) {
       if (open?.name === given.tab) open.given = given; // it may still be loading, and then takes the latest
       else {
@@ -155,25 +159,15 @@ export function opener(stage, signal, load = name => import(`../search/tabs/${na
   };
 }
 
-/** What plugins add below the column. A script that cannot be told of a change is from before there
- *  was a column: it has a page of its own. */
+/** What plugins add below the column, each below its title */
 function beside(element) {
-  const shown = [];
-  let given = {}, gone = false;
-  const ways = h('p');
-  for (const view of viewsOf('search_panel')) {
-    import(view.script).then(script => {
-      if (gone) return;
-      if (!script.update) { ways.append(h('a', { href: panelAddress(view.id, state.now().query.words ?? '') }, view.title)); ways.isConnected || element.append(h('h3', 'Other ways to search'), ways); return; }
-      const place = h('section', h('h3', capital(view.title)));
-      const own = h('div');
-      place.append(own);
-      element.append(place);
-      shown.push(add(view, own, null, given));
-    }).catch(error => console.error(error));
-  }
+  const shown = viewsOf('search_panel').map(view => {
+    const own = h('div');
+    element.append(h('section', h('h3', capital(view.title)), own));
+    return add(view, own, null, {});
+  });
   return {
-    update(now) { given = now; for (const each of shown) each.update(null, now); },
-    leave() { gone = true; for (const each of shown) each.leave(); }
+    update(now) { for (const each of shown) each.update(null, now); },
+    leave() { for (const each of shown) each.leave(); }
   };
 }

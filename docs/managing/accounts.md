@@ -4,7 +4,7 @@ Looking around needs no account. An account is for people who look after HTMseek
 
 | | Without | With an account |
 |---|---|---|
-| Overview, Graph, Knowledge, Charts | yes | yes |
+| Start, Graph, Distributions | yes | yes |
 | Search | 20 in five minutes | as often as you like |
 | Ask | 5 questions an hour | as often as you like |
 | Earlier answers | your own and those that were kept | all |

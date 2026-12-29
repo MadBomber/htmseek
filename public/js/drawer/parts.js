@@ -1,6 +1,7 @@
 // What the kinds of things in the drawer have in common.
+import { manifest } from '../api.js';
 import { select } from '../bus.js';
-import { filter, href } from '../state.js';
+import { filter, href, now } from '../state.js';
 import { Query } from '../query.js';
 import { h, s, mark, thing, count, plural, typeName, ENTITY_TYPES } from '../ui.js';
 
@@ -84,9 +85,30 @@ export const facts = pairs => h('dl.facts', pairs.filter(([, value]) => value !=
 
 const MOST = 100; // documents that an address can name
 
+/** The filter for some documents, of which an address can name the first hundred */
+export const only = ids => filter('only', '', ids.slice(0, MOST).join('-'));
+
 /** A search for these documents and nothing else; nothing when they are too many for an address. */
 export const onlyThese = (ids, words = ids.length === 1 ? 'Only this' : `Only these ${count(ids.length)}`) =>
-  ids.length > 0 && ids.length <= MOST && h('a.btn', { href: href({ tab: 'results', query: new Query().with(filter('only', '', ids.join('-'))) }) }, mark('article'), words);
+  ids.length > 0 && ids.length <= MOST && h('a.btn', { href: href({ tab: 'results', query: new Query().with(only(ids)) }) }, mark('article'), words);
+/** The present search with one more filter, or that filter alone when there is no search.
+ *  @param text  such as 'name.plant.fern'; null when no address can say it */
+export const narrowTo = (text, words = 'Narrow to it', kind = 'a.btn.primary') =>
+  text && !now().query.has(text) && h(kind, { href: href({ tab: now().tab ?? 'results', query: now().query.with(text) }) }, words);
+
+/** The documents of a name or a term: the first of them are listed, and a search finds them all */
+export const found = ({ total, articles }) => section('Articles', plural(total, 'article'), articleList(articles), total > articles.length && h('p.quiet.small', `The first ${count(articles.length)} are listed. Narrow to it to see all of them.`));
+
+/** A way to the graph of these documents.
+ *  @param text  the filter that finds them; null when no address can say it */
+export const inGraph = (text, { open = null, words = 'Show in graph' } = {}) => text ? go(href({ tab: 'graph', query: new Query().with(text), open }), words) : null;
+
+// More than this the graph does not draw, or an address cannot name
+const DRAWN = Math.min(manifest.graph_limit ?? MOST, MOST);
+
+/** The same for documents by their numbers. A single one is opened there too */
+export const documentsInGraph = ids => inGraph(only(ids.slice(0, DRAWN)), { open: ids.length === 1 ? ids[0] : null, words: ids.length > DRAWN ? `Show the first ${count(DRAWN)} in graph` : undefined });
+
 export const go = (address, text) => h('a.btn', { href: address }, text);
 
 /** How HTM knows a memory and what it did with it. */

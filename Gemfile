@@ -10,6 +10,9 @@ gem "sqlite3", ">= 2.1", force_ruby_platform: true
 gem "nokogiri", force_ruby_platform: true # for the same reason
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
+
+# Limits the size of all headers of an answer; lib/htmseek/http relies on it
+gem "net-http", ">= 0.11.1"
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]
 gem "importmap-rails"
 # Hotwire's SPA-like page accelerator [https://turbo.hotwired.dev]
@@ -75,6 +78,8 @@ group :test do
   gem "minitest", "~> 6.0" # its own `minitest` command is what the quality gate runs
   gem "minitest-mock" # stub, which left minitest in 6
   gem "webmock"
+  # Runs the test files a change can affect; before 0.0.4 a changed constant could select too little
+  gem "minitest-changed", ">= 0.0.4", require: false
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
   gem "selenium-webdriver"

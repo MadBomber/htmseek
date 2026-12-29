@@ -6,21 +6,53 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
   include Queries
   include Shelves
 
-  test "the address of HTMseek leads to the collection of the last visit, else to the first" do
+  test "the address of HTMseek leads to the collection of the last visit" do
     make_collection("Aardvarks")
-    get root_path
-    assert_redirected_to "/c/aardvarks"
     get collection_path(fixture_collection)
     get root_path
     assert_redirected_to "/c/down-syndrome-research"
   end
 
-  test "without any collection it leads to the list, which says so" do
+  test "before the first visit it leads to the only collection there is to see, and to the list of several" do
+    make_collection("Hidden", public: false)
+    get root_path
+    assert_redirected_to "/c/down-syndrome-research"
+    make_collection("Aardvarks")
+    get root_path
+    assert_redirected_to collections_path
+    sign_in
+    Collection.dataset.exclude(slug: "aardvarks").update(public: false)
+    get root_path
+    assert_redirected_to collections_path, "who is signed in sees the private ones too"
+  end
+
+  test "who signed out is not led to the private one of the last visit" do
+    hidden = make_collection("Hidden", public: false)
+    sign_in
+    get collection_path(hidden)
+    get root_path
+    assert_redirected_to collection_path(hidden)
+    delete session_path
+    get root_path
+    assert_redirected_to collection_path(fixture_collection)
+  end
+
+  test "without any collection it leads to the list, which says what comes next" do
     Collection.dataset.update(public: false)
     get root_path
     assert_redirected_to collections_path
     follow_redirect!
     assert_select "h2", "Nothing is open to visitors"
+    assert_select ".empty a", "Sign in"
+
+    Collection.dataset.delete
+    sign_in
+    get collections_path
+    assert_select ".empty a[href='#{new_collection_path}']", "New collection"
+    User.update_all(admin: false)
+    get collections_path
+    assert_select ".empty a", 0
+    assert_select ".empty p", /administrator/
   end
 
   test "old addresses of the feeds lead to the sources" do
@@ -63,7 +95,7 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
   test "the page carries what its scripts have to know" do
     get collection_path(fixture_collection)
     assert_equal({ "slug" => "down-syndrome-research", "name" => "Down syndrome research", "domain" => fixture_collection.domain, "public" => true, "path" => "/c/down-syndrome-research", "answers" => "atlas" }, manifest["collection"])
-    assert_equal %w[collection facets kinds longest_question themes views vocabularies wording], manifest.keys.sort
+    assert_equal %w[collection facets graph_limit kinds longest_question themes views vocabularies wording], manifest.keys.sort
     assert_equal 1, manifest["kinds"].find { it["type"] == "disease" }["place"]
   end
 

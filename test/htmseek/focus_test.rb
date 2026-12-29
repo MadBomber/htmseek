@@ -11,13 +11,7 @@ class FocusTest < ActiveSupport::TestCase
   include Lights
 
   # Step => the files that it owes. Take one out with the last use
-  OWED = {
-    "4.2" => %w[public/js/views/overview.js],
-    "4.3" => %w[public/js/views/observatory.js] + %w[change entities extension extraction figure headings likeness map parts ring time].map { "public/js/observatory/#{it}.js" },
-    "4.4" => %w[public/js/graph/labels.js public/js/graph/renderer.js public/js/views/graph.js],
-    "4.5" => %w[public/js/ask/sheet.js],
-    "4.7" => %w[public/js/bus.js public/js/views/knowledge.js]
-  }.freeze
+  OWED = {}.freeze
 
   test "only the views that are still to go light anything up" do
     assert_only_owed_lights("public/js/**/*.js", OWED)
