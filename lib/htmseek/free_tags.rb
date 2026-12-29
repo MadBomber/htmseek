@@ -14,8 +14,46 @@ module Htmseek
 
     module_function
 
-    # @return [Array<Vocabulary>]
-    def vocabularies = Htmseek.registry.vocabularies.select(&:open)
+    # Only a collection that has such a vocabulary, by its domain or one of its sources, keeps its prefix for the
+    # documents: in any other the models may write there, as before the plugin was installed.
+    #
+    # @return [Array<Vocabulary>] the open ones of the collection whose memory is asked now; none outside of any
+    def vocabularies = Here.vocabularies
+
+    # @param ground [Hash] domain: and kinds: of a collection
+    # @return [Array<Vocabulary>] the open ones there
+    def open(**ground) = Htmseek.registry.vocabularies_for(**ground).select(&:open)
+
+    # Which collection is asked, for as long as a block within it runs: so its record is at hand, which asks about its sources once
+    module Here
+      KEY = :htmseek_free_tags
+
+      # home - the namespace; collection - nil when the namespace is of none
+      Held = Struct.new(:home, :collection) do
+        # @return [Array<Vocabulary>]
+        def vocabularies = collection&.open_vocabularies || []
+      end
+
+      module_function
+
+      # @param collection [::Collection]
+      # @return [Object] of the block
+      def within(collection)
+        before = Fiber[KEY]
+        home   = collection.namespace
+        Fiber[KEY] = Held.new(home, collection) unless before&.home == home
+        yield
+      ensure
+        Fiber[KEY] = before
+      end
+
+      # @return [Array<Vocabulary>]
+      def vocabularies
+        home = HTM::Namespace.home
+        held = Fiber[KEY]
+        (held&.home == home ? held : Held.new(home, ::Collection.first(namespace: home))).vocabularies
+      end
+    end
 
     # @param name [String, nil] of any vocabulary
     # @return [Vocabulary, nil] nil also for one that is not open
@@ -63,10 +101,11 @@ module Htmseek
     # An open vocabulary whose prefix begins like the terms of a list that HTM has: the terms would be taken for free tags,
     # or stand among them. Lists with a prefix of their own were compared when the plugins were loaded (Registry::Check).
     #
+    # @param open [Array<Vocabulary>] those that a collection has or would have
     # @return [Array<String>] a sentence each
-    def taken
+    def taken(open = vocabularies)
       prefixed = Htmseek.registry.vocabularies.select(&:prefix).map(&:name)
-      vocabularies.filter_map do |own|
+      open.filter_map do |own|
         prefix = own.prefix
         root   = TagPath.levels(prefix).first
         list   = HTM.db[:vocabulary_terms].where(Sequel.|({ path: root }, Sequel.like(:path, "#{root}:%"))).exclude(vocabulary: prefixed).get(:vocabulary)

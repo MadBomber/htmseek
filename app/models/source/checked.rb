@@ -23,9 +23,13 @@ module Source::Checked
     errors.add(:base, "How often it is read is not one of the choices") if odd_interval?
     validate_place if place_changed?
     validate_overrides if installed?
+    tags_taken.each { errors.add(:base, it) } if new? && collection
   end
 
   private
+    # @return [Array<String>] why the tags that its documents bring have no place of their own, see Htmseek::FreeTags
+    def tags_taken = Htmseek::FreeTags.taken(Htmseek::FreeTags.open(domain: collection.domain, kinds: [ kind ]))
+
     # What it has already stays, also when its plugin lets nobody choose it any more: see Source::Timed#interval
     def odd_interval? = (new? || column_changed?(:every_minutes)) && !interval_choices.value?(every_minutes)
 

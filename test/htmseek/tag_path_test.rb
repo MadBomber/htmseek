@@ -75,6 +75,14 @@ class TagPathTest < Minitest::Test
     refute_equal path, Htmseek::TagPath.fold("a/#{long}x/b")
   end
 
+  def test_what_cannot_be_seen_is_no_tag_and_no_level
+    [ "\u00A0", "\u3000", "\u200B", "\u0301", " \u200B\u00A0 ", "\u00A0/\u200B" ].each { assert_nil Htmseek::TagPath.fold(it), it.dump }
+
+    assert_equal "a:b", Htmseek::TagPath.fold("a/\u200B/b")
+    assert_equal [ %w[shade shade] ], Htmseek::TagPath.folded("\u200B\u00A0shade\u3000")
+    refute Htmseek::TagPath.cut?("\u00A0")
+  end
+
   def test_each_level_with_what_is_written_there
     assert_equal [ [ "projekt", "Projekt" ], [ "ucf2abf0c5b", "日本" ] ], Htmseek::TagPath.folded("Projekt/ 日本")
     assert_equal "a/b", Htmseek::TagPath.folded("a/" * 10 + "b").last.last

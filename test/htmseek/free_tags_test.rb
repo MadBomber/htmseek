@@ -172,17 +172,21 @@ class FreeTagsTest < ActiveSupport::TestCase
   test "an enricher's tags are filed too, and what cannot be is told" do
     gift = Htmseek::Enrichment.new(terms: label("x/y", "日本", "x" * 99))
     batch = Htmseek::Enriching::Batch.allocate
-    assert_nil batch.send(:unknown, gift)
-    assert_match(/xxx.* is long/, Htmseek::FreeTags.notes(gift.terms).sole)
+    @collection.within do
+      assert_nil batch.send(:unknown, gift)
+      assert_match(/xxx.* is long/, Htmseek::FreeTags.notes(gift.terms).sole)
+    end
   end
 
   test "only an open vocabulary has such tags" do
     free = Htmseek::FreeTags
     terms = [ [ "beds", "a" ], [ nil, "a" ], [ "labels", "A" ], [ "labels", "a" ] ].map { |vocabulary, code| { "vocabulary" => vocabulary, "code" => code } }
-    assert_equal [ free::Filed.new(path: "own:labels:a", names: %w[A]) ], free.filed(terms)
-    assert_equal %w[a own], free.without(%w[a own:labels own:labels:x own])
-    assert_equal [ "labels", "labels", nil, nil ], %w[own:labels own:labels:x own:labelsx own].map { free.owner(it)&.name }
-    assert_equal [ true, true, true, false ], %w[own:labels own:labels:x own owns].map { free.touch?(it) }
+    @collection.within do
+      assert_equal [ free::Filed.new(path: "own:labels:a", names: %w[A]) ], free.filed(terms)
+      assert_equal %w[a own], free.without(%w[a own:labels own:labels:x own])
+      assert_equal [ "labels", "labels", nil, nil ], %w[own:labels own:labels:x own:labelsx own].map { free.owner(it)&.name }
+      assert_equal [ true, true, true, false ], %w[own:labels own:labels:x own owns].map { free.touch?(it) }
+    end
   end
 
   test "a collection cannot be set up when a list has its terms where the tags would be" do
@@ -192,6 +196,9 @@ class FreeTagsTest < ActiveSupport::TestCase
     refute_predicate refused, :valid?
     assert_equal [ 'The tags of Labels would begin with "own:labels", as terms of the list "titles" do. One of the two plugins has to be removed.' ], refused.errors.full_messages
     assert_predicate @collection.set(name: "Renamed"), :valid?
+    second = Source.new(collection_id: @collection.id, kind: @source.kind, name: "Second", where: "other", every_hours: 24)
+    refute_predicate second, :valid?
+    assert_includes second.errors.full_messages, refused.errors.full_messages.first
   end
 
   test "the life of the memory tells the documents' tags from the model's" do
@@ -204,8 +211,74 @@ class FreeTagsTest < ActiveSupport::TestCase
     assert_equal({ "tag" => 1, "given" => 2 }, lanes.slice("tag", "given", "filed"))
   end
 
+  test "a path has its room below the prefix" do
+    path = @collection.within { Htmseek::FreeTags.filed([ { "vocabulary" => "labels", "code" => [ *Array.new(6) { "#{"x" * 59}#{it}" }, "y" * 34 ].join("/") } ]).first.path }
+
+    assert_operator path.size, :>, Htmseek::TagPath::LONGEST
+    assert_operator path.delete_prefix("own:labels:").size, :<=, Htmseek::TagPath::LONGEST
+    assert_equal 411, path.size
+  end
+
+  test "documents that were stored before their tags were tags get them at the sweep, and nothing is done twice" do
+    tag_book(:old, "Shade", "c++")
+    tag_book(:bare)
+    read
+    as_before(book("old"))
+    assert_empty tags_of(:old)
+    read
+    assert_empty tags_of(:old), "it is as it was, so no reading writes its tags"
+
+    SweepJob.perform_now
+
+    assert_equal [ "own:labels:#{Htmseek::TagPath.fold("c++")}", "own:labels:shade" ], tags_of(:old)
+    assert_equal %w[Shade c++], counts.all_of("term.labels.").values.map(&:text).sort
+    assert_equal 0, Htmseek::Memory::Refiling.new(@collection).call
+  end
+
+  test "the tags follow a vocabulary that got another prefix, and go with one that is open no more" do
+    tag_book(:old, "Shade")
+    read
+    @labels = ->(**) { [ FreeTagging::LABELS.with(prefix: "own:marks") ] }
+    assert_equal 1, Htmseek::Memory::Refiling.new(@collection.refresh).call
+    assert_equal %w[own:marks:shade], tags_of(:old)
+    @labels = ->(**) { [] }
+    assert_equal 1, Htmseek::Memory::Refiling.new(@collection.refresh).call
+    assert_empty tags_of(:old)
+    assert_empty HTM.db[:htmseek_filings].where(document_id: book("old").id).all
+  end
+
+  test "the pass writes ten documents at a change, in the order of their numbers" do
+    12.times { tag_book("b#{it}", "Shade") }
+    read
+    Document.where(collection_id: @collection.id).each { as_before(it) }
+    asked = []
+    store = Object.new.tap { |fake| fake.define_singleton_method(:annotate) { asked << it } }
+
+    assert_equal 12, Htmseek::Memory::Refiling.new(@collection, store:).call
+    assert_equal [ 10, 2 ], asked.map(&:size)
+    assert_equal asked.flatten.sort, asked.flatten
+  end
+
+  test "only a collection that has such a vocabulary keeps the models from its prefix" do
+    other = make_collection("Without labels")
+    @labels = ->(kinds:, **) { kinds.any? ? [ FreeTagging::LABELS ] : [] }
+    @collection.refresh
+    assert_equal [ [ "labels" ], [] ], [ @collection, other ].map { |one| one.within { Htmseek::FreeTags.vocabularies.map(&:name) } }
+    assert_equal [ "Only documents have tags there", nil ], [ @collection, other ].map { |one| one.within { HTM::TagService.tag_problem("own:labels:pdf") } }
+    assert_nil other.within { Htmseek::FreeTags.owner("own:labels:pdf") }
+    assert_empty Htmseek::FreeTags.vocabularies, "outside any collection"
+    assert_equal [ "labels" ], HTM.with_namespace(@collection.namespace) { Htmseek::FreeTags.vocabularies.map(&:name) }, "as in a job of HTM, which knows the namespace only"
+  end
+
   private
     def counts = Htmseek::ResultSet.new(Htmseek::Query.new, @collection.refresh).counts
+
+    # Takes from a document what this batch gave it: as if it had been stored before
+    def as_before(document)
+      HTM.db[:htmseek_filings].where(document_id: document.id).delete
+      free = HTM.db[:tags].where(namespace: @collection.namespace).where(Sequel.like(:name, "own:labels:%")).select(:id)
+      HTM.db[:node_tags].where(node_id: document.node_ids, tag_id: free).delete
+    end
 
     # @return [Integer] a statement taken from these memories
     def proposition_of(*nodes)

@@ -8,7 +8,8 @@ module Htmseek
     # Letters that Unicode does not take apart into a plain one and a mark
     PLAIN = { "ß" => "ss", "ø" => "o", "æ" => "ae", "œ" => "oe", "đ" => "d", "ð" => "d", "þ" => "th", "ł" => "l", "ħ" => "h", "ı" => "i" }.freeze
 
-    # What a path of fold has at most: characters of a level, levels, and characters in all. An address
+    # What a path of fold has at most: characters of a level, levels, and characters in all. Whoever files it below a
+    # prefix (FreeTags) adds that: at most 60 characters and a colon more, 461. An address
     # takes 500, and PostgreSQL's index of the tags some 2,700.
     LEVEL   = 60
     LEVELS  = 10
@@ -17,6 +18,10 @@ module Htmseek
     SEPARATORS = '\p{Z}\s\p{Pd}\p{Pc}'
     # A sign that says something, as in "c++"
     SIGN = /[\p{S}\p{P}&&[^#{SEPARATORS}]]/
+    # What nobody sees at the ends of a level: spaces of all kinds and signs that only steer the writing
+    EDGE = /\A[\p{Z}\p{Cf}\s]+|[\p{Z}\p{Cf}\s]+\z/
+    # A level says something when it has a letter, a digit or a sign; an accent alone does not
+    SEEN = /[\p{L}\p{N}\p{S}\p{P}]/
     # What is left when all that a path can say was taken over
     LOST = /[^a-z0-9#{SEPARATORS}]/
 
@@ -83,7 +88,7 @@ module Htmseek
     def cut?(text) = written(text).then { |levels| levels.size > LEVELS || levels.any? { plain(it).size > LEVEL } || !room?(levels.map { [ fold_level(it) ] }, LEVELS, LONGEST) }
 
     # @return [Array<String>] the levels as they are written
-    def written(text) = readable(text).split(%r{[/:]}).map(&:strip).reject(&:empty?)
+    def written(text) = readable(text).split(%r{[/:]}).map { it.gsub(EDGE, "") }.grep(SEEN)
 
     # @param level [String]
     # @return [String]

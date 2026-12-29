@@ -64,6 +64,9 @@ class Collection < HtmseekRecord
     return unless new? || column_changed?(:domain)
 
     errors.add(:domain, "is not installed") unless reading_domain
-    Htmseek::FreeTags.taken.each { errors.add(:base, it) }
+    tags_taken.each { errors.add(:base, it) }
   end
+
+  # @return [Array<String>] why the tags that its documents bring have no place of their own, see Htmseek::FreeTags
+  def tags_taken = Htmseek::FreeTags.taken(Htmseek::FreeTags.open(domain:, kinds: new? ? [] : kinds))
 end

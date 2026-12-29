@@ -142,13 +142,15 @@ Every term of it becomes a tag of the document's memory, below the `prefix`. Giv
 |---|---|
 | Levels | `/` and `:` divide the levels: `Projekt/Größe` is `Größe` below `Projekt` |
 | One tag or two | large and small letters are one tag, and so is a letter with and without its accent: `Größe`, `GROSSE` and `grosse` are one. What has letters or signs that a to z and 0 to 9 cannot say gets a mark of its own and stays apart: `c++`, `c#` and `c` are three tags, and so are two words in Cyrillic |
-| Length | a level has at most 60 characters, a tag 10 levels and 400 characters with its prefix. What is longer is cut and gets a mark too, so two long tags stay two |
+| Length | a level has at most 60 characters, a tag 10 levels and 400 characters below its prefix. What is longer is cut and gets a mark too, so two long tags stay two |
 | Taken away | a tag that a later reading of the document does not give any more goes from its memory |
+| Nothing to see | a level of spaces only, of any kind, or of signs that cannot be seen, is left out; a tag of nothing else is no tag |
+| Documents that are there already | get the tags without being read again, within ten minutes after the jobs start and then once a day, or at once with `bin/rails htmseek:tags`. The same when you change the prefix or take the vocabulary out: the tags follow |
 | `prefix` | required: lower case letters, digits and `-`, levels divided by `:`. No two vocabularies may share one, or have one below the other's. A collection whose imported vocabulary already has tags there is refused |
 
 `Htmseek::TagPath.fold("Projekt/Größe")` tells you the path, without the prefix, if you want to show it. Do not send it as the `code`: the written form would be lost.
 
-The models make tags of their own. They are not given the tags below your prefix as examples, and the tools of the memory that merge and group tags leave yours alone. Choose a prefix that no model would write: a tag that one makes below it counts as the documents' own.
+The prefix is kept for the documents only in collections that have the vocabulary: those of your domain, or with a source of your kind. There the models make tags of their own. They are not given the tags below your prefix as examples, are refused one that they make there, and the tools of the memory that merge and group tags leave yours alone. Choose a prefix that no model would write: a tag that one makes below it counts as the documents' own.
 
 ## Errors
 

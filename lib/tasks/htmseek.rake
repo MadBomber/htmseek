@@ -13,6 +13,10 @@ namespace :htmseek do
     server&.close
   end
 
+  desc "Give the documents the tags that their terms say now, at once: after a plugin with tags of its own was installed, removed or given another prefix. The daily sweep does the same"
+  task tags: :environment do
+    Collection.order(:id).all.each { |collection| puts "#{collection.name}: the tags of #{Htmseek::Memory::Refiling.new(collection).call} documents were written." }
+  end
   desc "Create an account, or change its password: bin/rails htmseek:account EMAIL=you@example.org (asks for the password). ADMIN=no: may not change the settings"
   task account: :environment do
     require "io/console"

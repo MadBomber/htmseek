@@ -191,7 +191,8 @@ class LinkTest < ActiveSupport::TestCase
     queries.each do |way, asked|
       assert_equal 1, asked.size, way
       plan = HTM.db.fetch("EXPLAIN #{asked.first[/SELECT.*/m]}").map { it[:"QUERY PLAN"] }.join("\n")
-      assert_no_match(/Seq Scan/, plan, way)
+      # Of the links: a small table beside them may be read whole
+      assert_no_match(/Seq Scan on htmseek_links/, plan, way)
       assert_match(/htmseek_links_(once|to_key)/, plan, way)
     end
   end

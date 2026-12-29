@@ -15,9 +15,12 @@ module FreeTagging
     registry = Htmseek.registry
     all, own = registry.vocabularies, registry.method(:vocabularies_for)
     registry.stub(:vocabularies, [ *all, LABELS ]) do
-      registry.stub(:vocabularies_for, ->(**where) { [ *own.call(**where), LABELS ] }) { super }
+      registry.stub(:vocabularies_for, ->(**where) { [ *own.call(**where), *labels_of(**where) ] }) { super }
     end
   end
+
+  # @return [Array<Vocabulary>] the open ones of a collection of that domain with sources of these kinds; a test may say others
+  def labels_of(**where) = (@labels || ->(**) { [ LABELS ] }).call(**where)
 
   # @param codes [Array<String>] as they are written in the document
   def label(*codes) = codes.map { Htmseek::Term.new(vocabulary: "labels", code: it, name: it) }

@@ -80,10 +80,20 @@ class ApartTest < ActiveSupport::TestCase
 
   test "a model makes none among them, alone or for several texts" do
     said = [ "own:labels:invented", "garden:spade", "own:labels" ]
-    assert_equal %w[garden:spade], HTM::TagService.validate_and_filter_tags(said)
+    assert_equal %w[garden:spade], @collection.within { HTM::TagService.validate_and_filter_tags(said) }
 
     with_extractor(->(_text, _known) { said }) { HTM::Jobs::GenerateTagsJob.perform(node_id: @node) }
     assert_equal %w[garden:plant garden:plants garden:spade own:labels:garden:plant own:labels:garden:plants], tags_on(@node)
+  end
+
+  test "an HTM that no longer has what is gone before is refused at once, by name" do
+    apart = Htmseek::Memory::Apart
+    error = assert_raises(RuntimeError) { apart.before(Class.new, apart::Digests) }
+    assert_match(/shared_tags/, error.message)
+    assert_match(/HTM/, error.message)
+
+    assert_equal 6, apart::PLACES.size
+    apart::PLACES.each { |own, target| assert_empty apart.lost(target, own), own.name }
   end
 
   test "the tag curator has no case with one of them" do
@@ -95,7 +105,7 @@ class ApartTest < ActiveSupport::TestCase
     pairs = [ %w[own:labels:garden:plants own:labels:garden:plant], %w[garden:plant own:labels:garden:plant], %w[own:labels:garden:plant garden:plant], %w[own garden:plant] ]
     pairs.each do |from, into|
       kind  = Htmseek::Caretakers::Kinds.of("tag_curator", { a: from, b: into })
-      error = assert_raises(ArgumentError) { Htmseek::Caretakers::Bounds.check!(kind, :merge_tags, { from:, into: }) }
+      error = assert_raises(ArgumentError) { @collection.within { Htmseek::Caretakers::Bounds.check!(kind, :merge_tags, { from:, into: }) } }
       assert_match(/comes with the documents/, error.message)
     end
     kind = Htmseek::Caretakers::Kinds.of("tag_curator", { a: "garden:plants", b: "garden:plant" })
