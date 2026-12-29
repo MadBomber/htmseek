@@ -143,17 +143,16 @@ class PathsTest < BrowserTest
   end
 
   test "the rail marks the page that is open, and the tab Ask is its Ask" do
-    marked = -> { all("#rail a.view[aria-current='page']").map { it[:id] } }
     open FOUND
-    assert_equal %w[rail-search], marked.call
+    assert_marked "search"
     find(".tabs a", text: "Ask").click
-    settled
-    assert_equal %w[rail-ask], marked.call
+    assert_marked "ask"
+    assert_equal "/search/ask?q=#{WORDS}", address
     go_back
-    until_true { address == FOUND }
-    assert_equal %w[rail-search], marked.call
+    assert_marked "search"
+    assert_equal FOUND, address
     open
-    assert_equal %w[rail-start], marked.call
+    assert_marked "start"
   end
 
   in_each_theme "on a phone a visitor has the whole rail before him" do

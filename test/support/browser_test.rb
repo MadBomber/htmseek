@@ -26,6 +26,20 @@ class BrowserTest < ActionDispatch::SystemTestCase
   # What the page says of itself while an answer is on its way
   BUSY = "[aria-busy=true], .loading"
 
+  # Whether the tab that is marked leads to the search of the address. The document that is open and the
+  # answer that is read are no search: the tabs are not written anew for them.
+  HEARD = <<~'JS'.freeze
+    (() => {
+      const search = hash => {
+        const [path, query = ''] = hash.split(/\?(.*)/s), params = new URLSearchParams(query);
+        for (const name of ['d', 'r']) params.delete(name);
+        return JSON.stringify([path, [...params].sort()]);
+      };
+      const marked = document.querySelector(".tabs a[aria-current='page']");
+      return Boolean(marked) && search(marked.getAttribute('href')) === search(location.hash);
+    })()
+  JS
+
   # A number, and the filter that shall find as many
   Choice = Data.define(:filter, :number)
 
@@ -135,9 +149,23 @@ class BrowserTest < ActionDispatch::SystemTestCase
     def address = page.evaluate_script("location.hash").delete_prefix("#")
 
     # Waits until every part of the page has its answer. The open tab is there a moment after the page
+    # The page has heard of its address and has nothing on its way. A link, and a step back or forward,
+    # change the address at once and the page hears of it a moment later (hashchange), so what was drawn
+    # before is no sign of that. The tabs are: the page writes them anew in the turn in which it hears,
+    # each with the search of the address, and is busy from then.
     def settled
+      until_true { page.evaluate_script(HEARD) } if address.start_with?("/search")
       assert_selector(".tab > *", wait: SLOW) if address.start_with?("/search")
       assert_no_selector(BUSY, wait: SLOW)
+    end
+
+    # The one entry of the rail that is marked as the page that is open. It waits for the mark, as the
+    # page sets it when it hears of the address, which is after the address has changed.
+    #
+    # @param name [String] such as "ask"
+    def assert_marked(name)
+      assert_selector("#rail #rail-#{name}[aria-current='page']", wait: SLOW)
+      assert_equal [ "rail-#{name}" ], all("#rail a.view[aria-current]").map { it[:id] }, "more than one entry is marked"
     end
 
     # @return [Integer] how many documents the page says there are
