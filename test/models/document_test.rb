@@ -19,6 +19,26 @@ class DocumentTest < ActiveSupport::TestCase
     assert_equal [ one.id, two.id, nil ], Array.new(3) { Document.claim&.id }
   end
 
+  test "the collections have their turns, so that two documents do not wait behind two hundred of another" do
+    big, small = make_source("big"), make_source("small", collection: make_collection)
+    many = Array.new(200) { make_document("b#{it}", source: big).id }
+    two  = Array.new(2) { make_document("s#{it}", source: small).id }
+
+    assert_equal [ many[0], two[0], many[1], two[1], many[2] ], Array.new(5) { Document.claim.id }
+  end
+
+  test "the collection that was served longest ago is next, and of it the oldest document" do
+    first, second = make_source("a"), make_source("b", collection: make_collection)
+    late  = make_document(1, source: second)
+    early = [ 2, 3 ].map { make_document(it, source: first) }
+    first.collection.update(served_at: 1.minute.ago)
+    second.collection.update(served_at: 2.minutes.ago)
+
+    assert_equal [ late.id, second.collection_id ], Document.next_in_turn
+    assert_equal [ late.id, early[0].id, early[1].id, nil ], Array.new(4) { Document.claim&.id }
+    assert_operator second.collection.refresh.served_at, :<, first.collection.refresh.served_at
+  end
+
   test "a document waits while all its sources are paused, when it failed, and when it was forgotten" do
     paused, going = make_source("a", paused: true), make_source("b")
     document = make_document(1, source: paused)

@@ -25,15 +25,28 @@ module Document::Progress
   end
 
   class_methods do
-    # Takes the next one. Two workers never get the same.
+    # Takes the next one, and its collection has had its turn. Two workers never get the same.
     #
     # @return [Document, nil]
     def claim
-      while (id = importable.order(:id).get(:id))
-        now     = Time.current
-        claimed = waiting.where(id:).update(started_at: now, error: nil, updated_at: now)
-        return self[id] if claimed == 1
+      while (found = next_in_turn)
+        id, collection_id = found
+        now = Time.current
+        next unless waiting.where(id:).update(started_at: now, error: nil, updated_at: now) == 1
+
+        Collection.where(id: collection_id).update(served_at: now)
+        return self[id]
       end
+    end
+
+    # The oldest of the collection that was served longest ago. One query, from what waits and not from the
+    # collections: it costs the same with two of them and with two hundred.
+    #
+    # @return [Array(Integer, Integer), nil] number of the document and of its collection
+    def next_in_turn
+      turn = Sequel[:turn]
+      importable.select(ID, :collection_id).from_self(alias: :waits).join(Sequel[:htmseek_collections].as(:turn), id: :collection_id)
+                .order(Sequel.asc(turn[:served_at], nulls: :first), turn[:id], Sequel[:waits][:id]).limit(1).get([ Sequel[:waits][:id], :collection_id ])
     end
 
     # After a restart: nobody works on these any more

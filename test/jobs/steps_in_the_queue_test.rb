@@ -42,6 +42,50 @@ class StepsInTheQueueTest < ActiveSupport::TestCase
     end
   end
 
+  # @param waiting [Integer] slow steps that the collection is taken to have waiting
+  # @return [Integer] the priority of a job in a namespace then
+  def priority_with(waiting, job = "GenerateTagsJob", namespace = @collection.namespace)
+    backlog = Object.new.tap { |fake| fake.define_singleton_method(:slow_steps) { |upto:| [ waiting, upto ].min } }
+    Htmseek::Memory::Backlog.stub(:new, backlog) { Htmseek::Memory::Steps.priority("HTM::Jobs::#{job}", namespace) }
+  end
+
+  test "a slow step is later by one for each hundred that its collection has waiting, and no later than 40" do
+    assert_equal [ 20, 20, 21, 27, 40, 40 ], [ 0, 99, 100, 777, 2000, 9000 ].map { priority_with(it) }
+    assert_equal 10, priority_with(9000, "GenerateEmbeddingJob"), "a quick step is before all slow ones"
+    assert_equal 0, priority_with(9000, "GenerateTagsJob", @collection.answers_namespace)
+  end
+
+  test "the priorities rise as documents are stored, and jobs that wait keep theirs" do
+    put(**(1..33).to_h { [ :"book#{it}", "Book #{it} is about moss." ] })
+    @source.add_reading({}).take(@source.reader.list)
+
+    with_models do
+      2.times { ImportNextDocumentJob.perform_now }
+
+      by_job = enqueued_jobs.select { it["queue_name"] == "htm" }.group_by { it["arguments"].first.demodulize }.transform_values { |jobs| jobs.map { it["priority"] } }
+      assert_equal [ [ 10 ] * 34, [ 20 ] * 33 + [ 21 ], [ 20 ] * 33 + [ 21 ], [ 20 ] * 33 + [ 21 ] ], by_job.values_at("GenerateEmbeddingJob", "GenerateTagsJob", "GeneratePropositionsJob", "GenerateEntitiesJob")
+    end
+  end
+
+  test "the backlog counts the slow steps and the pieces that wait in its collection, up to where it is told" do
+    put(moss: "Moss grows on stone.")
+    @source.add_reading({}).take(@source.reader.list)
+    other = attach_shelf(collection: make_collection)
+    other.add_reading({}).take(other.reader.list)
+    backlog = Htmseek::Memory::Backlog.new(@collection)
+
+    with_models do
+      ImportNextDocumentJob.perform_now
+      assert_equal [ 6, 4, 2 ], [ backlog.slow_steps(upto: 100), backlog.slow_steps(upto: 4), backlog.pieces_waiting ]
+      assert_equal 2, Htmseek::Memory::Backlog.new(other.collection).pieces_waiting
+
+      @collection.within { HTM::EnrichmentStamp.mark(book("moss").node_id, :tags) }
+      assert_equal [ 5, 2 ], [ backlog.slow_steps(upto: 100), backlog.pieces_waiting ]
+      work
+      assert_equal [ 0, 0 ], [ backlog.slow_steps(upto: 100), backlog.pieces_waiting ]
+    end
+  end
+
   test "stored again, only what is missing is asked for" do
     with_models do
       ImportNextDocumentJob.perform_now
