@@ -36,10 +36,11 @@ module Htmseek
       # @return [Array<Facet>] all that are declared for its kinds of sources
       def facets = @facets ||= @registry.facets_for(kinds:)
 
+      # @param source [Boolean] whether the one by source is wanted whatever their number, as a search is narrowed by it
       # @return [Array<Matching::Column>] the facets that are counted for every search. By source only when there are two
-      def columns
+      def columns(source: false)
         offered = facets.select(&:narrow)
-        offered = offered.reject { it.key == Core::SOURCE.key } if rows.size < 2
+        offered = offered.reject { it.key == Core::SOURCE.key } if rows.size < 2 && !source
         offered.map { Matching::Column.new(it) }
       end
 

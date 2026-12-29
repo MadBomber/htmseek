@@ -22,7 +22,7 @@ module Htmseek
         # @return [Array<Group>] those that have a value
         def groups
           answers = @set.first[:metadata].merge(widened)
-          @place.columns.map { group(it, answers.fetch(it.name)) }.reject { it.values.empty? }
+          columns.map { group(it, answers.fetch(it.name)) }.reject { it.values.empty? }
         end
 
         # @param key [String] of any facet that is declared
@@ -59,7 +59,10 @@ module Htmseek
         def said(column, value) = (column.source? ? @place.sources : SAID).fetch(value, value).to_s
 
         # @return [Array<String>] names of the columns that are offered
-        def counted = @place.columns.map(&:name)
+        def counted = columns.map(&:name)
+
+        # A chosen source is named, also when it is the only one: the trail has its name from here
+        def columns = @columns ||= @place.columns(source: @set.query.filters_of(:facet, Core::SOURCE.key).any?)
 
         # @return [Array<String>] names of the columns with a filter that a second value would widen
         def open = @open ||= @set.asked.open_columns.map(&:name)

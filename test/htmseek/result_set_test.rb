@@ -106,6 +106,15 @@ class ResultSetTest < ActiveSupport::TestCase
     assert_equal [ 0, 1, 1 ], [ years.undated, result("q=shade").counts.years.undated, result.counts.years.undated ]
   end
 
+  test "a search that is narrowed by the only source has its name" do
+    fill_attic
+    only = @attic.sources_dataset.first
+
+    assert_equal({ only.name => 4 }, counted(result("f=facet.source.#{only.id}", @attic).counts.facets, "facet.source"))
+    source = Htmseek::ResultSet::Answer.new(result("f=facet.source.#{only.id}", @attic)).to_h.dig(:counts, :facets).first
+    assert_equal [ "Source", only.name, true ], [ source[:label], *source[:values].first.values_at(:text, :on) ]
+  end
+
   test "sources are counted when there are two" do
     fill_attic
     assert_equal({ "Shelf main" => 9, "Shelf other" => 4 }, counted(result.counts.facets, "facet.source"))
