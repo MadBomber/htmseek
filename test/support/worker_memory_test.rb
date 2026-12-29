@@ -57,7 +57,7 @@ class WorkerMemoryTest < ActiveSupport::TestCase
     name = HTM.db.get(Sequel.function(:current_database))
     assert_equal [ name ] * 3, [ HTM.config.actual_database_name, HTM.config.expected_database_name, Collection.db.get(Sequel.function(:current_database)) ]
     assert_equal name, ENV.fetch("HTM_DATABASE__URL")[%r{[^/]+\z}]
-    assert_match(/_w#{parallel_worker_id}_test\z/, name) if parallel_worker_id
+    assert_match(parallel_worker_id ? /_w#{parallel_worker_id}_test\z/ : /(?<!_w\d)(?<!_w\d\d)_test\z/, name) # the same number of assertions either way
   end
 
   test "those that are there are found, in the order of their numbers, and those that are missing are made" do
