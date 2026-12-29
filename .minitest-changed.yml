@@ -145,3 +145,7 @@ rules:
   # The folder that the files plugin's tests read: Markdown, text, PDF and a picture
   - files: ["test/plugins/files/folder/**"]
     tests: ["test/plugins/files/**/*_test.rb"]
+
+  # The vault that the Obsidian plugin's tests read
+  - files: ["test/plugins/obsidian/vault/**"]
+    tests: ["test/plugins/obsidian/**/*_test.rb"]
