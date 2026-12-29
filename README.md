@@ -109,7 +109,8 @@ The tests need Google Chrome: those in `test/browser` and `test/plugins/authors/
 Where documents come from and how they are read is a matter of the plugins in `plugins/`; the core knows nothing of PubMed or medicine. So its tests pass without them, with only the made-up plugins in `test/fixtures/plugins`. What needs the real ones is in `test/plugins`.
 
 ```bash
-bin/rails htmseek:test:core   # the core's tests with the made-up plugins, then the pages without any; not beside another run
+bin/rails htmseek:test:core      # the core's tests with the made-up plugins, then the pages without any; not beside another run
+bin/rails htmseek:test:sources   # the core's tests and a source's own with that source as the only real plugin, for pubmed, web, files and obsidian in turn; one line for each. `htmseek:test:source[web]` is one of them
 ```
 
 `asgard quality` runs both, one after the other, as "Test" and "Core Alone", each with a bar that says how far it is.
