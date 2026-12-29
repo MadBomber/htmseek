@@ -179,8 +179,12 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
     post collection_source_loss_path(@collection, @source), params: { reading: read.id }
     assert_equal "2 documents will be taken for gone. That may take some minutes.", flash[:notice]
     assert_not_predicate book("ferns"), :forgotten?, "a job does that"
+    get collection_source_path(@collection, @source)
+    assert_select ".notice", /2 still to be taken for gone/
     perform_enqueued_jobs(only: ForgetLossesJob)
     assert_predicate book("ferns"), :forgotten?
+    get collection_source_path(@collection, @source)
+    assert_select ".notice", { text: /still to be taken for gone/, count: 0 }
     post collection_source_loss_path(@collection, @source), params: { reading: held.id }
     assert_match(/newer reading/, flash[:notice])
   end

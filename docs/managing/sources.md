@@ -60,6 +60,8 @@ PubMed's feed holds only the newest articles, so an article that is not in it an
 
 **A reading that misses too much.** When all of a source's documents are missing, or more than half of ten and more, the source may be at fault, such as a disk that is not mounted. Nothing is changed then, and the Sources page asks. Press **They are gone** or **They are not**. If you do neither, the next reading looks again.
 
+When you press **They are gone**, a job on the `readings` queue takes the missing documents for gone in small batches. This can take several minutes. The source's page shows how many are left. If a reading finds a document again before the job reaches it, the job leaves it alone.
+
 ## Enrichers
 
 The panel shows what plugins add to documents that are in the memory, such as MeSH headings and where authors work, and for how many it is done. An enricher runs only where the collection has the domain, or HTMseek the extension, that it needs; the panel says why it runs. An administrator can press **Ask again** to have it look at every document once more.

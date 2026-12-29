@@ -15,6 +15,17 @@ module Reading::Lost
     lost.each { it.break_off("The job that should read it never came") unless waiting.include?(it.id) }
   end
 
+  # A decision stands even if the queue refused the job or a worker stopped part-way.
+  def resume_losses
+    waiting = nil
+    confirmed_losses.eager(:source).all.each do |reading|
+      next unless reading.source&.installed? && reading.still_gone? && reading.missing.any?
+
+      waiting ||= Reading::Jobs.unfinished(ForgetLossesJob)
+      reading.queue_losses unless waiting.include?(reading.id)
+    end
+  end
+
   # Those whose source does not answer. The thread may still hang, see Reading::Hanging.
   def release_overdue(now = Time.current)
     running.all.select { it.overdue?(now) }.each { it.fail_with("The source did not answer for #{it.patience.in_minutes.round} minutes, so this reading was given up") }

@@ -13,6 +13,14 @@ class Reading < HtmseekRecord
 
     def over     = where(state: %w[finished failed])
 
+    # A later incomplete listing need not include everything a complete one missed.
+    # Within each kind, the latest confirmation covers what is still missing.
+    def confirmed_losses
+      reading = Sequel[:htmseek_readings]
+      unseen  = Listing.where(source_id: reading[:source_id], gone_at: nil).where { last_seen_at < reading[:created_at] }
+      finished.where(decision: "gone").where(unseen.exists).distinct(:source_id, :complete).order(:source_id, :complete, Sequel.desc(:id))
+    end
+
     # That found nothing to tell, or could not be read: a source that is read every five minutes has 288 of them a day
     def quiet = finished.where(held: false, added: 0, changed: 0, gone: 0, failed: 0).or(state: "failed")
 

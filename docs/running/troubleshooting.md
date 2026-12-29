@@ -35,6 +35,9 @@
 **"... documents were not there", though only a few are missing**
 :   The place or a setting of the source was changed, or an earlier question about it is still open. Until an administrator has said whether they are gone, or a complete reading has found everything, nothing of that source is taken for gone without a question.
 
+**I said they are gone and they are still there**
+:   Open the source's page to see how many are still to be taken for gone. A job on the `readings` queue does this in batches, so it can take several minutes. Every minute HTMseek checks for work left by a failed or missing job and tries again. If the count stays the same, check on [Jobs](jobs.md) that a worker is listening to `readings`. With **keep**, the documents stay in the search even after the job marks them as gone.
+
 **"The work of the models is held"**
 :   An administrator holds it, for all collections. An administrator lets it go on on the page [Jobs](jobs.md).
 

@@ -3,6 +3,14 @@ module Source::Questions
   # @return [Reading, nil] the one that asks, while something is missing
   def held_reading = (undecided.all.find { it.missing.any? } if installed?)
 
+  # @return [Integer] how many the jobs of confirmed readings still have to take for gone
+  def losses_left
+    return 0 unless installed?
+
+    listings = readings_dataset.confirmed_losses.all.select(&:still_gone?).map { it.missing.select(:id) }
+    listings.reduce { |one, other| one.union(other) }&.count || 0
+  end
+
   # After a reading: of those that ask only one goes on. That is the new one, unless an earlier one knows
   # more, as its listing was complete. None does when everything was found again.
   #
