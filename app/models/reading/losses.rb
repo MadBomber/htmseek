@@ -11,19 +11,32 @@ class Reading::Losses
     @store  = Htmseek::Memory::Store.new(source.collection)
   end
 
-  # A part at a time, and what is lost already is left alone: it can be done again after it broke off
+  # A part at a time, and what is lost already is left alone: it can be done again after it broke off.
+  # That may take minutes, and readings go on meanwhile. So each part asks anew which of its documents
+  # are still among the listings that are meant, within the change of the memory that loses them.
   #
   # @param document_ids [Array<Integer>]
+  # @param among [Sequel::Dataset] listings of the source that may be lost
+  # @param go_on [#call] asked before each part; false: the rest is left
   # @yieldparam count [Integer] of each part, once it is lost
   # @return [Integer] how many of them the source had until now
-  def call(document_ids)
-    document_ids.each_slice(@slice).sum { |ids| lose(ids).tap { |count| yield count if block_given? } }
+  def call(document_ids, among: @source.listings_dataset, go_on: -> { true })
+    total = 0
+    document_ids.each_slice(@slice) do |ids|
+      break unless go_on.call
+
+      count  = lose(among.where(document_id: ids))
+      total += count
+      yield count if block_given?
+    end
+    total
   end
 
   private
+    # @param listings [Sequel::Dataset]
     # @return [Integer]
-    def lose(document_ids)
-      lost = @source.listings_dataset.where(document_id: document_ids, gone_at: nil)
+    def lose(listings)
+      lost = listings.where(gone_at: nil)
       return 0 if lost.empty?
 
       # One change at a time: of two sources that lose the same document at once, the second one sees that it was the last

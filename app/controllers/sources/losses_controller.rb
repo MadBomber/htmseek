@@ -6,7 +6,10 @@ class Sources::LossesController < Sources::BaseController
 
   # They are. A job takes them for gone: thousands would keep the page waiting for minutes
   def create
-    decide { |reading, by| "#{helpers.pluralize(reading.confirm_later(by:), "document")} will be taken for gone. That may take some minutes." }
+    decide do |reading, by|
+      count = reading.confirm_later(by:)
+      count ? "#{helpers.pluralize(count, "document")} will be taken for gone. That may take some minutes." : "Somebody else has decided about it already. Nothing was changed."
+    end
   end
 
   # They are not

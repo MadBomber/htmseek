@@ -1,12 +1,14 @@
 require "test_helper"
 require "support/shelves"
 require "support/queue_rows"
+require "support/scripted_source"
 
 # What the pages say of sources that fail, hang or lose documents
 class SourcesTroubleTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
   include Shelves
   include QueueRows
+  include ScriptedSource
 
   setup do
     sign_in
@@ -50,5 +52,16 @@ class SourcesTroubleTest < ActionDispatch::IntegrationTest
 
     get jobs_path
     assert_select "#hanging", /1 worker hangs.*Shelf main.*start them again/m
+  end
+
+  test "asking again for what was not taken leaves what said that it is gone, and with it a question" do
+    @source = make_source("one", collection: @collection).tap { it.update(limit: 200) }
+    scripted(keys(1..12))
+    held = scripted({ **keys(1..4).index_with { "New." }, **keys(5..12).index_with(GONE), scan: SKIP }, stamp: "2", complete: false)
+    assert_equal [ true, 8 ], [ held.held?, held.missing.count ]
+    delete collection_source_refusals_path(@collection, @source)
+
+    assert_equal [ 8, %w[gone] ], [ held.missing.count, @source.refusals_dataset.distinct.select_map(:what) ]
+    assert_equal held.id, question&.id
   end
 end

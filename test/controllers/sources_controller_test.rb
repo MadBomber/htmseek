@@ -185,6 +185,22 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
     assert_match(/newer reading/, flash[:notice])
   end
 
+  test "the slower of two administrators is told that somebody was quicker" do
+    @source = attach_shelf
+    put(ferns: "Shade.", hostas: "Slugs.")
+    read
+    books.clear
+    held  = read
+    whole = Source.instance_method(:held_reading)
+    Source.define_method(:held_reading) { whole.bind_call(self).tap { it&.dismiss(by: "quicker@example.org") } }
+    post collection_source_loss_path(@collection, @source), params: { reading: held.id }
+
+    assert_equal "Somebody else has decided about it already. Nothing was changed.", flash[:notice]
+    assert_no_enqueued_jobs(only: ForgetLossesJob)
+  ensure
+    Source.define_method(:held_reading, whole)
+  end
+
   test "what was not taken is listed with the reason, and can be asked for again" do
     @source = make_source
     entries = %w[<b>scan</b> old].map { Htmseek::Entry.new(key: it, stamp: "1") }

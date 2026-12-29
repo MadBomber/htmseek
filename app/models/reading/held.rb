@@ -23,23 +23,34 @@ module Reading::Held
   # The same for a page, where nobody waits until thousands are forgotten: a job does that
   #
   # @param by [String]
-  # @return [Integer] how many will be taken for gone; 0 when somebody was quicker
+  # @return [Integer, nil] how many will be taken for gone; nil when somebody was quicker
   def confirm_later(by:)
     count = missing.count
-    return 0 unless accept_losses(by)
+    return unless accept_losses(by)
 
     ForgetLossesJob.perform_later(source.collection_id, id)
     count
   end
 
-  # Takes for gone what is still missing, once somebody has said so. It can be done again: what came back
-  # meanwhile is not missing any more, and what is lost already is left alone.
+  # Takes for gone what is still missing, once somebody has said so. It can be done again, and readings may
+  # go on beside it: each part looks anew at what is missing, so what a reading found again meanwhile is left
+  # alone, and it ends when the word no longer stands.
   #
   # @return [Integer] how many this time
   def lose_missing
-    return 0 unless decision == "gone" && source
+    return 0 unless still_gone?
 
-    Reading::Losses.new(source).call(missing.select_map(:document_id)) { |count| this.update(gone: Sequel[:gone] + count) }.tap { refresh }
+    still = missing
+    Reading::Losses.new(source).call(still.select_map(:document_id), among: still, go_on: method(:still_gone?)) do |count|
+      this.update(gone: Sequel[:gone] + count)
+    end
+  end
+
+  # @return [Boolean] whether somebody said that what it missed is gone, and nobody has said since, of a later
+  #   reading of its source, that it is not. False too when its source was removed
+  def still_gone?
+    later = Sequel[:id] > id
+    !this.where(decision: "gone").empty? && self.class.where(source_id:, decision: "kept").where(later).empty?
   end
 
   # They are not gone: the source did not show all it has

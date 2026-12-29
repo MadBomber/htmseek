@@ -71,7 +71,7 @@ class ReadingManyLossesTest < ActiveSupport::TestCase
     assert_empty forgotten
 
     reading.dismiss(by: "ann@example.org")
-    assert_equal 0, reading.confirm_later(by: "bob@example.org")
+    assert_nil reading.confirm_later(by: "bob@example.org")
     assert_no_enqueued_jobs(only: ForgetLossesJob)
     ForgetLossesJob.perform_now(@source.collection_id, reading.id)
     assert_empty forgotten
@@ -92,5 +92,52 @@ class ReadingManyLossesTest < ActiveSupport::TestCase
     Source[@source.id].remove
 
     assert_nothing_raised { perform_enqueued_jobs(only: ForgetLossesJob) }
+  end
+
+  # ── what happens while the job is at work: it takes minutes for thousands ──
+
+  # Does the job of a reading that asks about 12, of which 10 are one part, and calls the block after the first part
+  #
+  # @return [Reading]
+  def between_two_parts(&meanwhile)
+    reading = held
+    reading.confirm_later(by: "ann@example.org")
+    whole = Reading::Losses.instance_method(:lose)
+    parts = 0
+    Reading::Losses.define_method(:lose) { |*given| whole.bind_call(self, *given).tap { meanwhile.call(reading) if (parts += 1) == 1 } }
+    perform_enqueued_jobs(only: ForgetLossesJob)
+    Reading.where(id: reading.id).first
+  ensure
+    Reading::Losses.define_method(:lose, whole)
+    Reading::Losses.send(:private, :lose)
+  end
+
+  test "documents that a reading finds again between two parts are not forgotten" do
+    reading = between_two_parts { scripted(keys(1..12), complete: false) }
+
+    assert_equal [ 10, [], 12 ], [ reading.gone, forgotten, there.size ], "the first part is back as well, as the source has it again"
+  end
+
+  test "nor is anything more, once somebody says of a later reading that they are not gone" do
+    reading = between_two_parts do
+      later = scripted([])
+      assert_predicate later, :undecided?, "the two that are left are all it should have"
+      assert later.dismiss(by: "bob@example.org")
+    end
+
+    assert_equal [ 10, 10 ], [ reading.gone, forgotten.size ]
+  end
+
+  test "a source that is removed between two parts ends the job, and that is no failure" do
+    reading = nil
+    assert_nothing_raised { reading = between_two_parts { Source[@source.id].remove } }
+    assert_nil reading
+  end
+
+  test "the slower of two who say that they are gone is told nothing of the kind" do
+    reading = held
+    assert_equal 12, reading.confirm_later(by: "ann@example.org")
+    assert_nil Reading[reading.id].confirm_later(by: "bob@example.org")
+    assert_enqueued_jobs 1, only: ForgetLossesJob
   end
 end

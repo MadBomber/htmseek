@@ -21,10 +21,23 @@ module Reading::Ending
   def settled? = !held && left_over.zero? && failed.zero? && source.refusals_dataset.where(what: "doubt").empty?
 
   private
-    # @yieldparam now [Time] unless its source was removed
+    # Ends it, unless it is over already: a thread that comes back after its reading was given up changes
+    # nothing any more, and its source has not failed a second time.
+    #
+    # @param columns [Hash] what it ends with, beside what was set on it and not saved yet
+    # @return [Boolean] whether it was still going on
+    def end_as(state, now, **columns)
+      set(**columns, state:, finished_at: now)
+      ended = this.going_on.update(values.slice(*changed_columns)) == 1
+      ended ? changed_columns.clear : refresh
+      ended
+    end
+
+    # @yieldparam now [Time] unless it was over, or its source was removed
     def end_with(message)
       now = Time.current
-      update(state: "failed", error: self.class.short(message), finished_at: now)
+      return self unless end_as("failed", now, error: self.class.short(message))
+
       if source
         yield now
         source.readings_dataset.clear_quiet(now)
@@ -35,7 +48,8 @@ module Reading::Ending
     # @return [self]
     def finish(**counts)
       now = Time.current
-      update(**counts, state: "finished", finished_at: now)
+      return self unless end_as("finished", now, **counts)
+
       source.update(last_read_at: now)
       source.recover(now)
       source.rest(now)

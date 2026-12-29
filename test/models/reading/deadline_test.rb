@@ -108,6 +108,31 @@ class ReadingDeadlineTest < ActiveSupport::TestCase
     assert_equal [ "failed", 0 ], [ reading.refresh.state, @source.candidates.count ]
   end
 
+  test "one that is given up while it stores what it fetched stays given up" do
+    reading = begun(4.hours)
+    whole   = Reading::Taking.instance_method(:call)
+    Reading::Taking.define_method(:call) { Reading.release_overdue && whole.bind_call(self) }
+    entry = Htmseek::Entry.new(key: "a", document: Htmseek::Document.new(title: "A", text: "Too late."))
+    reading.take(Htmseek::Listing.new(entries: [ entry ], complete: true), reader: nil)
+
+    assert_equal [ "failed", 1 ], [ reading.refresh.state, @source.refresh.failures ]
+    assert_match(/did not answer/, reading.error)
+    assert_nil @source.last_read_at
+  ensure
+    Reading::Taking.define_method(:call, whole)
+  end
+
+  test "a source that says late that it is down does not count as having failed twice" do
+    reading = begun(4.hours)
+    Reading.release_overdue
+    after = @source.refresh.next_read_at
+    reading.fail_with("The shelf cannot be reached")
+    reading.break_off("Interrupted by a restart")
+
+    assert_equal [ 1, after ], @source.refresh.values.values_at(:failures, :next_read_at)
+    assert_match(/did not answer/, reading.refresh.error)
+  end
+
   test "what a source is read with is noted before it is asked" do
     before = @source.looks_for
     reading = @source.add_reading({}).tap(&:start)
