@@ -77,5 +77,5 @@ class Installed::Bundle
 
     def other_sections = @plugin.sections.reject { @plugin.kinds.include?(it.name) }
 
-    def leftovers = [ @plugin.enrichers, @plugin.facets, @plugin.views, @plugin.vocabularies, @plugin.tables, other_sections ]
+    def leftovers = [ @plugin.enrichers, @plugin.facets, @plugin.views, @plugin.vocabularies, @plugin.tables, @plugin.needs, other_sections ]
 end

@@ -18,6 +18,7 @@ A plugin is done when all of this is true.
 - [ ] `robots.txt` is obeyed, if it reads websites.
 - [ ] No secret in a setting or in the place of a source.
 - [ ] No database and no core internals.
+- [ ] A plugin it does not work without is declared with `plugin.needs`.
 
 ## People
 

@@ -15,10 +15,12 @@ namespace :htmseek do
       with_plugins("", "test/controllers/any_plugins_test.rb", part: "2-none")
     end
 
-    desc "Run the core's tests and a source's own with that source as the only real plugin, for every source in turn (not beside another test run)"
+    # What a source needs is what its registration declares (plugin.needs), read from the registry of
+    # this process, where all of plugins/ is loaded: pubmed alone is pubmed with biomedical.
+    desc "Run the core's tests and a source's own with that source and the plugins it needs as the only real ones, for every source in turn (not beside another test run)"
     task :sources do
       require_relative "../../test/support/plugin_sets"
-      ended = PluginSets::SOURCES.keys.map { source_set(it) }
+      ended = PluginSets::SOURCES.map { source_set(it) }
       puts "", ended.map(&:first)
       abort "Not every set passed." unless ended.all?(&:last)
     end
