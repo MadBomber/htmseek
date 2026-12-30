@@ -4,6 +4,9 @@ module Htmseek
   class Adopting
     # A document on its way into the tables of the documents
     class One
+      # What a document that waits may say of it: these are columns, and no other one is for a plugin to fill
+      WAITING = %i[attempts error failed_at].freeze
+
       attr_reader :document, :memory
 
       # @param document [Adopting::Document]
@@ -51,7 +54,7 @@ module Htmseek
       end
 
       # @return [Hash] with its memory nothing went wrong; without it, it waits for a new one, unless it failed
-      def progress = memory ? { attempts: 0, imported_at: document.imported_at } : document.waiting
+      def progress = memory ? { attempts: 0, imported_at: document.imported_at } : document.waiting.to_h.slice(*WAITING)
 
       # @return [Hash] "facets" and "details", as its source brought them
       def own = { "facets" => document.facets, "details" => document.details }

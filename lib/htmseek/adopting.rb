@@ -9,7 +9,7 @@ module Htmseek
   # links and kept answers stay right. Everything can be done again: what is there is left alone.
   #
   #   adopting = Htmseek::Adopting.new(collection: { slug: "old-ones", name: "Old ones", domain: "general", public: true,
-  #                                                  namespace: "default", answers_namespace: "answers" }, kind: "shelf")
+  #                                                  namespace: "old-ones", answers_namespace: "old-ones-answers" }, kind: "shelf")
   #   report   = adopting.call(sources: [ Htmseek::Adopting::Source.new(ref: 7, name: "Hall", where: "hall") ],
   #                            documents: [ Htmseek::Adopting::Document.new(key: "ferns", title: "Ferns", text: "They like shade.", memory: 41) ],
   #                            listings: [ Htmseek::Adopting::Listed.new(source: 7, key: "ferns", at: Time.now) ])
@@ -18,16 +18,44 @@ module Htmseek
   # The models and tables it writes are the core's own, and may change; this is what a plugin calls instead.
   # A plugin requires "htmseek/adopting" itself, as it is loaded before the core is.
   class Adopting
-    # Another collection is where this one should be. The message says what to do.
+    # Something else is where this should be. The message says what to do.
     class Refused < StandardError
-      # @param wanted [String] the namespace that the memories are in
-      # @param name [String] and slug: and namespace: of the other collection
-      def initialize(wanted, name:, slug:, namespace:)
-        super(<<~WORDS)
-          Nothing was taken over. The collection "#{name}" (/c/#{slug}) was made by hand, in the namespace #{namespace}, and the documents from before are in #{wanted}.
-          Give it another name and address, then do this again:
-          bin/rails runner 'Collection.first(slug: "#{slug}").update(name: "#{name} 2", slug: "#{::Collection.free_slug(slug)}")'
-        WORDS
+      class << self
+        # A collection has the name or the address, in another namespace
+        #
+        # @param wanted [String] the namespace that the memories are in
+        # @param name [String] and slug: and namespace: of the other collection
+        # @return [Refused]
+        def by_hand(wanted, name:, slug:, namespace:)
+          new(<<~WORDS)
+            Nothing was taken over. The collection "#{name}" (/c/#{slug}) was made by hand, in the namespace #{namespace}, and the documents from before are in #{wanted}.
+            Give it another name and address, then do this again:
+            bin/rails runner 'Collection.first(slug: "#{slug}").update(name: "#{name} 2", slug: "#{::Collection.free_slug(slug)}")'
+          WORDS
+        end
+
+        # The namespace is that of a collection which is not the one asked for
+        #
+        # @param wanted [Hash] slug:, name: and namespace: as they were asked for
+        # @param kind [String]
+        # @param name [String] and slug: of the collection that is there
+        # @return [Refused]
+        def another(wanted, kind, name:, slug:)
+          new(<<~WORDS)
+            Nothing was taken over. The namespace #{wanted[:namespace]} is that of the collection "#{name}" (/c/#{slug}), which is not "#{wanted[:name]}" (/c/#{wanted[:slug]}) and has nothing of the kind #{kind}.
+            If the documents from before are its documents, ask for it by its address (slug: "#{slug}"). If they are not, they are in another namespace: say that one.
+          WORDS
+        end
+
+        # A source of another kind has the name
+        #
+        # @return [Refused]
+        def named(name, kind, collection)
+          new(<<~WORDS)
+            Nothing was taken over. The collection "#{collection}" has a source "#{name}" that is not of the kind #{kind}, and two sources of a collection cannot have one name.
+            Give that source another name, then do this again.
+          WORDS
+        end
       end
     end
 
@@ -38,7 +66,7 @@ module Htmseek
 
     # A document as it was known. facets and details: plain JSON with String keys, as a source would have brought them;
     # memory: the number of the memory that HTM has of its text, nil when it never had one; stamp: as its source would
-    # make it now; waiting: attempts:, error: and failed_at:, for one whose memory is not there
+    # make it now; waiting: attempts:, error: and failed_at:, for one whose memory is not there, and nothing else
     Document = Data.define(:key, :title, :text, :address, :date, :facets, :details, :memory, :stamp, :created_at, :imported_at, :waiting) do
       def initialize(address: nil, date: nil, facets: {}, details: {}, memory: nil, stamp: nil, created_at: nil, imported_at: nil, waiting: {}, **) = super
     end
@@ -84,7 +112,8 @@ module Htmseek
       end
     end
 
-    # @param collection [Hash] slug:, name:, domain:, public:, namespace: where the memories are, answers_namespace:
+    # @param collection [Hash] slug:, name:, domain:, public:, namespace: where the memories are, answers_namespace:. The collection in
+    #   that namespace is taken when it has the slug or the name, or something of the kind already; none there: it is made
     # @param kind [String] of the sources and documents: the name of your source
     # @param vocabularies [Array<String>] those whose terms a Remembered shall say
     # @param same_place [#call] where => what two places that are one have in common, as an address may be written in several ways
@@ -126,36 +155,63 @@ module Htmseek
 
     private
 
-    # The collection is known by its namespace, where the memories are; its name
-    # may have been changed since. One that was made by hand has another
-    # namespace: none of the memories would be found, and all be read again.
+    # The collection is known by its namespace, where the memories are. One that
+    # was made by hand has another namespace: none of the memories would be
+    # found, and all be read again. And the one in the namespace has to be the
+    # one that was asked for, as two plugins may say the same namespace.
     #
     # @return [::Collection]
+    # @raise [Refused]
     def place
       slug, name, namespace = @wanted.values_at(:slug, :name, :namespace)
-      ::Collection.first(namespace:) || begin
-        other = ::Collection.where(slug:).or(Sequel.function(:lower, :name) => name.downcase).first
-        raise Refused.new(namespace, **other.values.slice(:name, :slug, :namespace)) if other
+      found = ::Collection.first(namespace:)
+      return asked_for(found) if found
 
-        ::Collection.create(**@wanted)
-      end
+      other = ::Collection.where(slug:).or(Sequel.function(:lower, :name) => name.downcase).first
+      raise Refused.by_hand(namespace, **other.values.slice(:name, :slug, :namespace)) if other
+
+      ::Collection.create(**@wanted)
     end
 
+    # It is the one asked for when it has the address or the name. Both may have
+    # been changed since it was made: then it is known by what it has of this kind.
+    #
+    # @param found [::Collection] the one in the namespace
+    # @return [::Collection] the same
+    # @raise [Refused]
+    def asked_for(found)
+      return found if found.slug == @wanted[:slug] || found.name.casecmp?(@wanted[:name]) || of_this_kind?(found)
+
+      raise Refused.another(@wanted, @kind, **found.values.slice(:name, :slug))
+    end
+
+    # @return [Boolean] whether a source or a document of the kind is in it
+    def of_this_kind?(collection) = [ collection.sources_dataset, collection.documents_dataset ].any? { !it.where(kind: @kind).empty? }
+
     # A source is known by its place, as its name may have been changed since; or
-    # by its name, when the place was
+    # by its name, when the place was. Those of another kind are not this plugin's
     #
     # @return [Array<Array(Object, ::Source, Boolean)>] the ref, its source, and whether that is new
+    # @raise [Refused] a source of another kind has the name of one that would be made
     def adopt_sources(sources)
-      by_name  = @collection.sources_dataset.as_hash(:name)
+      by_name  = @collection.sources_dataset.where(kind: @kind).as_hash(:name)
       by_place = by_name.values.to_h { [ @same_place.call(it.where), it ] }
+      others   = @collection.sources_dataset.exclude(kind: @kind).select_map(:name)
       sources.map do |given|
         source = by_place[@same_place.call(given.where)] || by_name[given.name]
+        raise Refused.named(given.name, @kind, @collection.name) if source.nil? && others.include?(given.name)
+
         [ given.ref, source || ::Source.create(collection_id: @collection.id, kind: @kind, **given.to_h.except(:ref)), source.nil? ]
       end
     end
 
+    # Those of the kind that no source has for itself: the same key may be another document of another kind
+    #
+    # @return [Sequel::Dataset]
+    def own_documents = @collection.documents_dataset.where(kind: @kind, scope_source_id: nil)
+
     # @return [Hash{String => ::Document}] by key, those that are here already
-    def known_documents(documents) = @collection.documents_dataset.where(kind: @kind, key: documents.map(&:key)).as_hash(:key)
+    def known_documents(documents) = own_documents.where(key: documents.map(&:key)).as_hash(:key)
 
     # @param known [Array<String>] keys
     # @return [Array<One>] the documents that are new, stored
@@ -210,7 +266,7 @@ module Htmseek
     # @param mine [Array] see adopt_sources
     # @return [Integer] how many are new
     def adopt_listings(mine, listings, documents)
-      ids    = @collection.documents_dataset.select_hash(:key, :id)
+      ids    = own_documents.select_hash(:key, :id)
       stamps = documents.to_h { [ it.key, it.stamp ] }
       ours   = mine.to_h { |ref, source, _| [ ref, source.id ] }
       rows   = listings.map { { source_id: ours.fetch(it.source), document_id: ids.fetch(it.key), stamp: stamps.fetch(it.key), last_seen_at: it.at, created_at: it.at } }

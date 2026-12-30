@@ -106,6 +106,63 @@ class AdoptingTest < ActiveSupport::TestCase
     assert_match "are in adopting-test", error.message
   end
 
+  test "a document of another kind with the same key is another document: it gets no listing and is not taken for the one" do
+    mine   = Collection.create(**COLLECTION)
+    before = Document.create(collection_id: mine.id, kind: "leaflet", key: "ferns", title: "Of another plugin")
+    assert_equal 4, adopt.counts[:documents]
+    after  = Document.create(collection_id: mine.id, kind: "leaflet", key: "mosses", title: "Of another plugin")
+
+    assert_equal 0, adopt.counts.values.sum
+    assert_equal %w[shelf], Document.where(id: Listing.select(:document_id)).distinct.select_map(:kind)
+    assert_equal [ "Of another plugin" ] * 2, [ before, after ].map { it.refresh.title }
+  end
+
+  test "a source of another kind is not this one, at the same place or not" do
+    mine  = Collection.create(**COLLECTION)
+    other = Source.dataset.insert(collection_id: mine.id, kind: "leaflet", name: "Leaflets", where: "HALL", every_hours: 24, created_at: AT, updated_at: AT)
+    report = adopt
+
+    assert_equal 1, report.counts[:sources]
+    assert_equal [ 0, 3 ], [ other, collection.sources_dataset.first(kind: "shelf").id ].map { Listing.where(source_id: it).count }
+  end
+
+  test "a source of another kind with the name is in the way, and it says so" do
+    mine = Collection.create(**COLLECTION)
+    Source.dataset.insert(collection_id: mine.id, kind: "leaflet", name: "Hall", where: "elsewhere", every_hours: 24, created_at: AT, updated_at: AT)
+    error = assert_raises(Adopting::Refused) { adopt }
+
+    assert_match "has a source \"Hall\" that is not of the kind shelf", error.message
+    assert_equal 0, mine.documents_dataset.count
+  end
+
+  test "the namespace of a collection that is not the one asked for is refused: another plugin may say the same one" do
+    theirs = make_collection("Somebody's own", slug: "their-own", namespace: "adopting-test")
+    error  = assert_raises(Adopting::Refused) { adopt }
+
+    assert_match "is that of the collection \"Somebody's own\" (/c/their-own), which is not \"Old shelf\" (/c/old-shelf) and has nothing of the kind shelf", error.message
+    assert_equal [ 0, 0, nil ], [ theirs.documents_dataset.count, theirs.sources_dataset.count, Collection.first(slug: "old-shelf") ]
+  end
+
+  test "the one asked for is known by its address, by its name, or by what it has of the kind when both were changed" do
+    adopt
+    collection.update(name: "Shelf of old", slug: "shelf-of-old")
+    assert_equal 0, adopt.counts.values.sum, "it has documents of the kind"
+
+    by_slug = make_collection("Another name", slug: "leaflets", namespace: "adopting-two")
+    by_name = make_collection("old LEAFLETS", namespace: "adopting-three")
+    [ [ "adopting-two", by_slug ], [ "adopting-three", by_name ] ].each do |namespace, made|
+      Adopting.new(collection: { **COLLECTION, slug: "leaflets", name: "Old leaflets", namespace: }, kind: "shelf").call(documents: [ document("one") ])
+      assert_equal 1, made.documents_dataset.count
+    end
+  end
+
+  test "of a document that waits only what is meant is written" do
+    waiting = { attempts: 2, error: "why", failed_at: AT, title: "Another title", forgotten_at: AT, collection_id: 0 }
+    adopting.call(documents: [ document("new", waiting:) ])
+
+    assert_equal [ "New", nil, 2, "why" ], documents["new"].values.values_at(:title, :forgotten_at, :attempts, :error)
+  end
+
   test "an old file is read by table, times as UTC, and a table that is not there is empty" do
     Dir.mktmpdir do |folder|
       file = File.join(folder, "old.sqlite3")
