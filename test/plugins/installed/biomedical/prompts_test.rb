@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "../../htmseek/test_helper"
+require_relative "../../../htmseek/test_helper"
 
 # What the robots are told in a biomedical collection with a PubMed source,
 # letter for letter as they were measured. prompts.json was written before the
@@ -10,7 +10,7 @@ class BiomedicalPromptsTest < Minitest::Test
   Tools = Crew::Tools
   Run   = Data.define(:words)
 
-  TOLD = JSON.parse(File.read(File.join(__dir__, "prompts.json")))
+  TOLD = JSON.parse(File.read(File.join(__dir__, "../../biomedical/prompts.json")))
 
   def words = @words ||= Crew::Words.of(HtmseekTestRows.dataset(documents: [ { **HtmseekTestRows.article(1, "Trisomy"), kind: "pubmed" } ], domain: Htmseek::Biomedical::DOMAIN))
 

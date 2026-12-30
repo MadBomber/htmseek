@@ -98,7 +98,9 @@ The second argument also has:
 | `open(kind, id)` | opens something in the drawer |
 | `theme()` | `"dark"` or `"light"`, the name of the theme shown |
 
-For a chart, `/js/observatory/extension.js` gives `asView(chart, address)`, which draws it in the frame of the core's charts, asks the address with the present query and exports `mount`, `update` and `unmount`; a click on a mark should narrow, with `narrow(filter)`. The controller behind the address includes `Narrowed` and counts what `result_set` holds.
+A script imports `/js/plugin.js` and nothing else of the core: it has `h` for elements, words such as `plural`, and `href` for links, see [in the browser](api.md#in-the-browser).
+
+For a chart, `/js/plugin.js` gives `asView(chart, address)`, which draws it in the frame of the core's charts, asks the address with the present query and gives `mount`, `update` and `unmount` to export; a click on a mark should narrow, with `narrow(filter)`. The controller behind the address counts what its `search` holds.
 
 Use the colours of the theme, never your own, see [themes](domains-themes.md#themes).
 
@@ -142,6 +144,19 @@ end
 ```
 
 The route answers at `/c/<collection>/api/x/shelf/items`. Everything in it happens within that collection. Every action needs a login unless you allow it. A visitor never reaches a private collection. `json(...)` answers, `refuse(status, message)` ends with an error that the page can show.
+
+A view of the search asks about the documents that match:
+
+```ruby
+# app/controllers/htmseek/shelf/rooms_controller.rb
+class Htmseek::Shelf::RoomsController < Htmseek::PluginController
+  allow_unauthenticated_access
+
+  def index = answer { { rooms: search.count("room").values } }
+end
+```
+
+The script asks it with `context.ask('/api/x/shelf/rooms')`, which adds the present query. `search` and `answer` are all that such a controller needs; what they give is in [what a plugin may call](api.md#a-controller).
 
 ## Settings
 

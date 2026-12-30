@@ -2,7 +2,7 @@
 
 A plugin is how HTMseek learns something new: a place to read documents from, a field to read them as, a way to look. The core knows none of these by itself. PubMed, the authors and the biomedical domain are plugins.
 
-Start with [your first source](first-source.md). It builds a small plugin from an empty folder to a passing test. The other pages are the reference.
+Start with [your first source](first-source.md). It builds a small plugin from an empty folder to a passing test. The other pages are the reference; [what a plugin may call](api.md) is the whole list of what the core offers.
 
 ## What a plugin is
 
