@@ -164,6 +164,9 @@ module Htmseek
     # @return [Array] another one whenever an answer about this set would be
     def digest = [ *@place.digest, query.fingerprint, query.page ]
 
+    # @return [Array] the same for every page of it: another one whenever its documents would be
+    def fingerprint = [ @place.digest, query.fingerprint ]
+
     private
 
     # When the model does not answer, the words alone have to do
