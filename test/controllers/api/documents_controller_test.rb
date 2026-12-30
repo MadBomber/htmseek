@@ -30,7 +30,7 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
   test "the views show the latest text that is in the memory" do
     without_models { Htmseek::Memory::Store.new(@collection).store(@fern, Version.receive(@fern, "Ferns like deep shade.")) }
     get at("/api/articles/#{@fern.id}", @collection)
-    assert_equal [ [ "Ferns like deep shade." ] ], body["abstract"]
+    assert_equal [ [ "Ferns like deep shade." ] ], body["text"]
   end
 
   test "a stored facet that is no value breaks no view" do

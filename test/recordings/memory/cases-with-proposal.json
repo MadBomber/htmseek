@@ -1,5 +1,5 @@
 {
-  "request": {"method":"GET","path":"/api/memory/cases/tag_curator?offset=0&limit=6"},
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/memory/cases/tag_curator?offset=0&limit=6"},
   "status": 200,
   "type": "application/json",
   "body": {

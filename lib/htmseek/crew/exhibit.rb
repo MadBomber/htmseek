@@ -3,6 +3,7 @@
 require_relative "check"
 require_relative "remark"
 require_relative "citations"
+require_relative "../material"
 
 module Htmseek
   module Crew
@@ -13,8 +14,8 @@ module Htmseek
     Exhibit = Data.define(:claim, :sources, :opening, :astray, :check) do
       def initialize(check: nil, **) = super
 
-      # @return [String] the sources as the skeptic reads them
-      def texts = sources.map { |id, text| "Source #{id}: #{text}" }.join("\n\n")
+      # @return [String] the sources as the skeptic reads them: material, and nothing that it is told
+      def texts = Material.mark(sources.map { |id, text| "Source #{id}: #{text}" }.join("\n\n"))
 
       # Counts are easy to look up
       def hard? = opening || claim.charts.empty?

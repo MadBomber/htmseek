@@ -5,12 +5,12 @@ module Htmseek
     # One document, with the ids of what it and its propositions name.
     #
     # kind      - of the source it is from, and key its name there
-    # abstract  - its text without the title
+    # text      - what it says, without the title
     # facets    - Hash: key => value, of those declared for its kind, see Described
     # venue     - where it appeared, see Described#venue
     # people    - Array<Person>, who made it and where they work
     # node_ids  - the memories of its text, in order
-    Article     = Data.define(:id, :kind, :key, :title, :abstract, :date, :url, :facets, :venue, :people, :node_ids,
+    Article     = Data.define(:id, :kind, :key, :title, :text, :date, :url, :facets, :venue, :people, :node_ids,
                               :topic, :entity_ids, :tag_ids, :proposition_ids) do
       def year = date&.year
 

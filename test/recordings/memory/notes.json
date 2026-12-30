@@ -1,5 +1,5 @@
 {
-  "request": {"method":"GET","path":"/api/memory/notes"},
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/memory/notes"},
   "status": 200,
   "type": "application/json",
   "body": {

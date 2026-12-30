@@ -17,16 +17,7 @@ class CoreWordsTest < Minitest::Test
     "app/models/application_record.rb" => /primary_abstract_class/, # Rails' own
     "lib/htmseek/crew/citations.rb"    => /abstracts\?/,            # a word that a writer may use for its sources
     "lib/htmseek/crew/citing.rb"       => /POINTS = /,             # words that tie a claim to another, and what the writer is told of them
-    "lib/htmseek/crew/members.rb"      => /Never write "that trial"/,
-    # The text of a document is called so until the recordings are made anew (2.8b)
-    "lib/htmseek/dataset/records.rb"   => /:abstract/,
-    "lib/htmseek/dataset/index.rb"     => /abstract: row\.body/,
-    "lib/htmseek/reader.rb"            => /:?abstract/,
-    "lib/htmseek/crew/evidence.rb"     => /article\.abstract/,
-    "lib/htmseek/crew/mentions.rb"     => /article\.abstract/,
-    "public/js/drawer/article.js"      => /it\.abstract/,
-    "public/js/drawer/versions.js"     => /abstract/,
-    "public/css/drawer.css"            => /\.abstract/
+    "lib/htmseek/crew/members.rb"      => /Never write "that trial"/
   }.freeze
 
   # @return [Array<String>] "file:line: what it says" of each line with such a word

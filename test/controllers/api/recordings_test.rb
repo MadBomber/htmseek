@@ -1,6 +1,5 @@
 require "test_helper"
 require_relative "../../support/recording"
-require_relative "../../support/recorded_shape"
 
 # Whether the recordings are all there, and no more than that
 class RecordingsTest < ActiveSupport::TestCase
@@ -27,7 +26,7 @@ class RecordingsTest < ActiveSupport::TestCase
 
     # A proposal's id is recorded as <proposal>
     def route_of(request)
-      path = RecordedShape.address(request["path"].tr("<>", ""), fixture_collection)
+      path = request["path"].tr("<>", "")
       [ request["method"], Rails.application.routes.recognize_path(path, method: request["method"]).values_at(:controller, :action).join("#") ]
     end
 end

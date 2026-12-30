@@ -1,5 +1,5 @@
 {
-  "request": {"method":"POST","path":"/api/memory/notes/999999999/forget","sent":{}},
+  "request": {"method":"POST","path":"/c/down-syndrome-research/api/memory/notes/999999999/forget","sent":{}},
   "status": 422,
   "type": "application/json",
   "body": {"error":"HTM refuses this: Node not found: 999999999"}

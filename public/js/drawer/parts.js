@@ -49,7 +49,7 @@ export function name(id, text, type) {
 }
 export const typesOf = entities => new Map(entities.map(entity => [entity.id, entity.type]));
 
-/** An abstract in paragraphs. Its headings ("RESULTS:") become plain ones. */
+/** A text in paragraphs. Its headings ("RESULTS:") become plain ones. */
 export function paragraphs(pieces, types) {
   const made = [[]];
   for (const [text, id] of pieces) {

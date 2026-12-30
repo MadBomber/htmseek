@@ -1,5 +1,5 @@
 {
-  "request": {"method":"GET","path":"/api/memory/health"},
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/memory/health"},
   "status": 200,
   "type": "application/json",
   "body": {
@@ -8,7 +8,7 @@
         "id": "identifiers",
         "level": "act",
         "title": "24 entities could have an official identifier",
-        "meaning": "Published lists are stored: Gene Ontology (1 record), HGNC genes (8 records), MeSH (86 records). Only 59 entities are linked, although 24 of 192 names mean exactly one record. With an identifier, two names for one gene are never taken for two genes.",
+        "meaning": "Published lists are stored: Gene Ontology (1 record), HGNC genes (8 records), MeSH (86 records). Only 59 entities are linked, although 24 of 192 names mean exactly one record. With an identifier, two names for one thing are never taken for two things.",
         "advice": "The entities were found before the lists were stored. Extract them again, or teach each one its record (HTM::AuthorityMatch).",
         "figure": {"part":24,"whole":192}
       },
@@ -73,18 +73,18 @@
       {"id":"embedding","name":"A vector","articles":{"have":43,"of":43},"propositions":{"have":252,"of":252}},
       {"id":"related","name":"Links to memories like it","articles":{"have":43,"of":43},"propositions":{"have":243,"of":252}},
       {"id":"tags","name":"Tags","articles":{"have":43,"of":43},"propositions":{"have":252,"of":252}},
-      {"id":"mesh","name":"MeSH terms","articles":{"have":39,"of":43},"propositions":{"have":0,"of":252}},
+      {"id":"filed","name":"MeSH terms","articles":{"have":39,"of":43},"propositions":{"have":0,"of":252}},
       {"id":"entities","name":"Entities","articles":{"have":43,"of":43},"propositions":{"have":251,"of":252}}
     ],
     "storage": [
       {"name":"Entities","bytes":"<varies>","indexes":"<varies>"},
       {"name":"Everything else","bytes":"<varies>","indexes":"<varies>"},
       {"name":"Links between memories","bytes":"<varies>","indexes":"<varies>"},
-      {"name":"Lists of genes, diseases and more","bytes":"<varies>","indexes":"<varies>"},
-      {"name":"MeSH terms","bytes":"<varies>","indexes":"<varies>"},
+      {"name":"Lists of official names","bytes":"<varies>","indexes":"<varies>"},
       {"name":"Memories and their vectors","bytes":"<varies>","indexes":"<varies>"},
       {"name":"Recalls","bytes":"<varies>","indexes":"<varies>"},
-      {"name":"Tags","bytes":"<varies>","indexes":"<varies>"}
+      {"name":"Tags","bytes":"<varies>","indexes":"<varies>"},
+      {"name":"Terms of vocabularies","bytes":"<varies>","indexes":"<varies>"}
     ],
     "namespaces": [{"name":"default","memories":295,"forgotten":0},{"name":"atlas","memories":2,"forgotten":1}],
     "read_at": "2027-01-01T12:00:00+00:00"

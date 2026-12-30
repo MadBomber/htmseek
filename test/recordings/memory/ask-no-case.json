@@ -1,5 +1,5 @@
 {
-  "request": {"method":"POST","path":"/api/memory/ask","sent":{"team":"tag_curator","case":"nothing"}},
+  "request": {"method":"POST","path":"/c/down-syndrome-research/api/memory/ask","sent":{"team":"tag_curator","case":"nothing"}},
   "status": 200,
   "type": "text/event-stream",
   "body": [{"event":"refusal","data":{"error":"This case is not on the list any more. Look again."}},{"event":"done","data":{}}]

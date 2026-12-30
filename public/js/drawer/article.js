@@ -52,7 +52,7 @@ export function article(it) {
     ],
     actions: [narrowTo(filter('like', '', it.id), 'More like this one'), it.similar.length > 0 && onlyThese([it.id, ...it.similar.map(other => other.id)], 'Only it and similar ones'), documentsInGraph([it.id])],
     parts: [
-      section('Text', it.pieces > 1 ? `in ${it.pieces} parts` : null, h('div.abstract', it.format === 'markdown' ? written(it.abstract, types) : paragraphs(it.abstract, types))),
+      section('Text', it.pieces > 1 ? `in ${it.pieces} parts` : null, h('div.document-text', it.format === 'markdown' ? written(it.text, types) : paragraphs(it.text, types))),
       section('Propositions', it.propositions.length, list(it.propositions, one =>
         h('button.sentence', { type: 'button', onclick: () => select('proposition', one.id) }, marked(one.text, types, false)), { first: 5, className: 'sentences' })),
       section('Entities', it.entities.length, byType(it.entities).map(([type, found]) =>

@@ -1,5 +1,5 @@
 {
-  "request": {"method":"POST","path":"/api/memory/proposals/<proposal>/undo","sent":{}},
+  "request": {"method":"POST","path":"/c/down-syndrome-research/api/memory/proposals/<proposal>/undo","sent":{}},
   "status": 409,
   "type": "application/json",
   "body": {"error":"There is nothing to undo."}

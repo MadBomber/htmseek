@@ -41,7 +41,7 @@ class HtmseekDatasetPartsTest < Minitest::Test
     row  = Htmseek::Described::Row.new(kind: "catalogue", key: "5", title: "Knee", text: "Knee\n\nAbstract.", facets: { "room" => "J" }, details: { "people" => [ { "name" => "Ann" } ] })
     text = Indexing.text(row, Htmseek::Described.new)
 
-    assert_equal [ "catalogue", "5", "Knee", "Abstract.", nil, "J" ], text.values_at(:kind, :key, :title, :abstract, :date, :venue)
+    assert_equal [ "catalogue", "5", "Knee", "Abstract.", nil, "J" ], text.values_at(:kind, :key, :title, :text, :date, :venue)
     assert_equal({ "room" => "J", "authors" => [ "Ann" ] }, text[:facets].slice("room", "authors"))
     assert_equal [ Htmseek::Person.new(name: "Ann") ], text[:people]
   end

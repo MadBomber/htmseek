@@ -54,7 +54,7 @@ export function versions(article) {
 }
 
 function version(id, one) {
-  const text = h('div.abstract', { hidden: true });
+  const text = h('div.document-text', { hidden: true });
   const read = h('button.btn.bare', { type: 'button', 'aria-expanded': 'false', onclick: told(async () => {
     if (!text.hasChildNodes()) text.append(...(await get(`/api/documents/${id}/versions/${one.number}`)).text.split(/\n\s*\n/).map(part => h('p', part)));
     text.hidden = !text.hidden;

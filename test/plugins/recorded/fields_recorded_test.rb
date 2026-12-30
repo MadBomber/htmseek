@@ -1,14 +1,11 @@
 require "test_helper"
 require_relative "../../support/recorded_test"
 
-# The answers of step 2.4 as they are, with what RecordedShape gives its old name
-# or takes away for the older recordings: venue, pieces, the facets with their
-# labels and addresses, and a tag's vocabulary
+# The tag of a vocabulary that most documents have, and that it says which vocabulary. A document and a
+# proposition were recorded here as well while the others went through a shim for their old names; since the
+# recordings were made anew (2.8b) those are things/article, things/article-without-anything and things/proposition.
 class FieldsRecordedTest < RecordedTest
-  recorded("fields/article", shape: nil) { get "/api/articles/#{article("28400376")}" }
-  recorded("fields/article-without-anything", shape: nil) { get "/api/articles/#{article("43130875")}" }
-  recorded("fields/tag", shape: nil) { get "/api/tags/#{filed.id}" }
-  recorded("fields/proposition", shape: nil) { get "/api/propositions/#{data.article(article("28400376")).proposition_ids[2]}" }
+  recorded("fields/tag") { get "/api/tags/#{filed.id}" }
 
   test "a tag says of which vocabulary it is, by name" do
     names = data.tags.group_by(&:vocabulary).keys

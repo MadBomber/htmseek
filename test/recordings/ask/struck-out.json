@@ -1,5 +1,5 @@
 {
-  "request": {"method":"POST","path":"/api/ask","sent":{"question":"Can children with Down syndrome and leukemia do with less chemotherapy?"}},
+  "request": {"method":"POST","path":"/c/down-syndrome-research/api/ask","sent":{"question":"Can children with Down syndrome and leukemia do with less chemotherapy?"}},
   "status": 200,
   "type": "text/event-stream",
   "body": {
@@ -47,8 +47,8 @@
               "article_id": 3488,
               "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
               "year": 2018,
-              "journal": "Blood advances",
-              "pmid": "29959152",
+              "venue": "Blood advances",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
               "sentence": "Low-dose cytarabine treatment was insufficient to prevent progression to myeloid leukemia in patients with transient myeloproliferative disorder."
             },
             {
@@ -58,8 +58,8 @@
               "article_id": 3488,
               "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
               "year": 2018,
-              "journal": "Blood advances",
-              "pmid": "29959152",
+              "venue": "Blood advances",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
               "sentence": "Low-dose cytarabine treatment did not result in a significantly lower cumulative incidence of ML-DS in the TMD Prevention 2007 trial."
             },
             {
@@ -69,8 +69,8 @@
               "article_id": 3488,
               "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
               "year": 2018,
-              "journal": "Blood advances",
-              "pmid": "29959152",
+              "venue": "Blood advances",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
               "sentence": "The aim of the TMD Prevention 2007 trial was to evaluate the impact of low-dose cytarabine treatment on survival and prevention of ML-DS in patients with transient myeloproliferative disorder."
             },
             {
@@ -80,8 +80,8 @@
               "article_id": 552,
               "title": "CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial",
               "year": 2025,
-              "journal": "Blood",
-              "pmid": "41118594",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/41118594/",
               "sentence": "In the ML-DS 2018 trial, high-risk patients received high-dose cytarabine at 3 g/m2 per 12 hour in consolidation."
             },
             {
@@ -91,8 +91,8 @@
               "article_id": 3924,
               "title": "Improved outcomes for myeloid leukemia of Down syndrome: a report from the Children's Oncology Group AAML0431 trial",
               "year": 2017,
-              "journal": "Blood",
-              "pmid": "28389462",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/28389462/",
               "sentence": "The AAML0431 trial used high-dose araC (HD-araC) in the second induction cycle instead of the intensification cycle."
             },
             {
@@ -102,8 +102,8 @@
               "article_id": 552,
               "title": "CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial",
               "year": 2025,
-              "journal": "Blood",
-              "pmid": "41118594",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/41118594/",
               "sentence": "In the ML-DS 2018 trial, standard-risk patients received cytarabine at a dose of 1 g/m2 per 12 hour in consolidation."
             },
             {
@@ -113,8 +113,8 @@
               "article_id": 3488,
               "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
               "year": 2018,
-              "journal": "Blood advances",
-              "pmid": "29959152",
+              "venue": "Blood advances",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
               "sentence": "Cytarabine treatment in the TMD Prevention 2007 trial was given in case of TMD-related symptoms at diagnosis or detection of minimal residual disease 8 weeks after diagnosis."
             }
           ]
@@ -152,8 +152,8 @@
               "article_id": 3488,
               "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
               "year": 2018,
-              "journal": "Blood advances",
-              "pmid": "29959152",
+              "venue": "Blood advances",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
               "sentence": "Low-dose cytarabine treatment was insufficient to prevent progression to myeloid leukemia in patients with transient myeloproliferative disorder."
             }
           ],
@@ -252,8 +252,8 @@
               "article_id": 3488,
               "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
               "year": 2018,
-              "journal": "Blood advances",
-              "pmid": "29959152",
+              "venue": "Blood advances",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
               "sentence": "Low-dose cytarabine treatment was insufficient to prevent progression to myeloid leukemia in patients with transient myeloproliferative disorder.",
               "cited": false
             },
@@ -264,8 +264,8 @@
               "article_id": 3488,
               "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
               "year": 2018,
-              "journal": "Blood advances",
-              "pmid": "29959152",
+              "venue": "Blood advances",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
               "sentence": "Low-dose cytarabine treatment did not result in a significantly lower cumulative incidence of ML-DS in the TMD Prevention 2007 trial.",
               "cited": false
             },
@@ -276,8 +276,8 @@
               "article_id": 3488,
               "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
               "year": 2018,
-              "journal": "Blood advances",
-              "pmid": "29959152",
+              "venue": "Blood advances",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
               "sentence": "The aim of the TMD Prevention 2007 trial was to evaluate the impact of low-dose cytarabine treatment on survival and prevention of ML-DS in patients with transient myeloproliferative disorder.",
               "cited": false
             },
@@ -288,8 +288,8 @@
               "article_id": 552,
               "title": "CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial",
               "year": 2025,
-              "journal": "Blood",
-              "pmid": "41118594",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/41118594/",
               "sentence": "In the ML-DS 2018 trial, high-risk patients received high-dose cytarabine at 3 g/m2 per 12 hour in consolidation.",
               "cited": false
             },
@@ -300,8 +300,8 @@
               "article_id": 3924,
               "title": "Improved outcomes for myeloid leukemia of Down syndrome: a report from the Children's Oncology Group AAML0431 trial",
               "year": 2017,
-              "journal": "Blood",
-              "pmid": "28389462",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/28389462/",
               "sentence": "The AAML0431 trial used high-dose araC (HD-araC) in the second induction cycle instead of the intensification cycle.",
               "cited": false
             },
@@ -312,8 +312,8 @@
               "article_id": 552,
               "title": "CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial",
               "year": 2025,
-              "journal": "Blood",
-              "pmid": "41118594",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/41118594/",
               "sentence": "In the ML-DS 2018 trial, standard-risk patients received cytarabine at a dose of 1 g/m2 per 12 hour in consolidation.",
               "cited": false
             },
@@ -324,8 +324,8 @@
               "article_id": 3488,
               "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
               "year": 2018,
-              "journal": "Blood advances",
-              "pmid": "29959152",
+              "venue": "Blood advances",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
               "sentence": "Cytarabine treatment in the TMD Prevention 2007 trial was given in case of TMD-related symptoms at diagnosis or detection of minimal residual disease 8 weeks after diagnosis.",
               "cited": false
             }

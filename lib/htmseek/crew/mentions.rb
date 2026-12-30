@@ -115,7 +115,7 @@ module Htmseek
       def all_said_of(article)
         entities = article.entity_ids.filter_map { @data.entity(it)&.name }
         tags     = article.tag_ids.filter_map { @data.tag(it)&.label }
-        [ article.title, article.abstract, *entities, *tags ].join(" ")
+        [ article.title, article.text, *entities, *tags ].join(" ")
       end
     end
   end

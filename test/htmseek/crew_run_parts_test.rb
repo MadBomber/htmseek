@@ -226,11 +226,11 @@ class CrewRunPartsTest < Minitest::Test
   def test_the_messages_to_the_skeptic
     told = nil
     assert_nil exhibit.examined("\nHint") { told = it; "hm" }
-    assert_equal "Source 11: Cytarabine treats leukemia. So.\n\nClaim: Cytarabine treats leukemia.\nHint", told
+    assert_equal "<material>\nSource 11: Cytarabine treats leukemia. So.\n</material>\n\nClaim: Cytarabine treats leukemia.\nHint", told
 
     same = exhibit(check: check)
     assert_same same, same.reviewed { told = it; "verdict | fine" }
-    assert_equal "Source 11: Cytarabine treats leukemia. So.\n\nSentence: Cytarabine treats leukemia.", told
+    assert_equal "<material>\nSource 11: Cytarabine treats leukemia. So.\n</material>\n\nSentence: Cytarabine treats leukemia.", told
     assert_equal %w[partly Off], same.reviewed { "verdict | wrong\nproblem | Off" }.check.then { [ it.verdict, it.why ] }
   end
 

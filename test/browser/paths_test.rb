@@ -42,7 +42,7 @@ class PathsTest < BrowserTest
   in_each_theme "a tag of a document that is open narrows" do
     open FOUND
     assert_step { first(".hit h3 a").click }
-    assert_selector "#drawer .drawer-body .abstract"
+    assert_selector "#drawer .drawer-body .document-text"
     first("#drawer .part .tag-row button.thing").click
     narrow = find("#drawer .actions a", text: "Narrow to it")
     assert_step { narrow.click }
