@@ -59,6 +59,41 @@ class PluginsTest < Minitest::Test
     assert_includes $LOAD_PATH, Plugins::APP_ROOT.join("lib").to_s
   end
 
+  def test_a_plugin_can_require_the_library_of_another_by_name_as_it_will_when_both_are_gems
+    assert_includes $LOAD_PATH, PluginFixtures::FOLDER.join("shelf/lib").to_s
+    assert_equal 1, $LOAD_PATH.count(PluginFixtures::FOLDER.join("shelf/lib").to_s)
+  end
+
+  def test_a_plugin_that_requires_the_library_of_one_that_is_not_installed_is_refused_with_both_names
+    with_entry("needy", %(require "htmseek/absent_one")) do |folder|
+      error = assert_raises(Htmseek::PluginError) { Plugins.load([ folder ]) }
+
+      assert_equal Plugins.lacking("htmseek-needy", "absent_one"), error.message
+    end
+  end
+
+  def test_any_other_library_that_cannot_be_loaded_is_said_as_ruby_says_it
+    with_entry("broken", %(require "htmseek/absent_one/part")) { |folder| assert_raises(LoadError) { Plugins.load([ folder ]) } }
+    with_entry("lonely", %(require "no_library_of_this_name")) { |folder| assert_raises(LoadError) { Plugins.load([ folder ]) } }
+  end
+
+  def test_what_a_plugin_lacks_names_both_and_says_what_to_install
+    assert_equal "htmseek-a needs the plugin b, which is not installed. Install htmseek-b where HTMSEEK_PLUGINS looks (plugins/ unless it is set), or take htmseek-a out.",
+                 Plugins.lacking("htmseek-a", "b")
+  end
+
+  # @yield [Pathname] a folder with one plugin, whose entry file is that code
+  def with_entry(name, code)
+    Dir.mktmpdir do |base|
+      folder = Pathname(base).realpath
+      folder.join(name, "lib").mkpath
+      folder.join(name, "lib", "htmseek-#{name}.rb").write(code)
+      yield folder
+    ensure
+      $LOAD_PATH.delete(folder.join(name, "lib").to_s)
+    end
+  end
+
   # In a process of its own, as this one may have Rails and the database
   def test_the_api_loads_without_rails_and_without_htm
     code = %(require "./lib/htmseek/plugin_api"; Htmseek::Plugins.load(Htmseek::Plugins.paths("test/fixtures/plugins")); ) +
