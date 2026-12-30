@@ -8,14 +8,13 @@
 
 import { token, translucent, THEME_CHANGE } from './tokens.js';
 
+// Vega, Vega-Lite and Vega-Embed are one module and the interpreter of Vega's expressions another. Their names are in the
+// page's import map (config/importmap.rb), their files in vendor/javascript, made by vendor/npm/build.rb. They are
+// fetched when the first chart is drawn.
 let loaded;
 function load() {
-  const script = file => new Promise((done, fail) => {
-    const tag = Object.assign(document.createElement('script'), { src: `/vendor/${file}`, onload: done, onerror: () => fail(new Error(`${file} did not load.`)) });
-    document.head.append(tag);
-  });
-  return loaded ??= script('vega.js').then(() => script('vega-lite.js'))
-    .then(() => Promise.all([import('/vendor/vega-interpreter.js?v=1'), script('vega-embed.js')])).then(([{ expressionInterpreter }]) => expressionInterpreter);
+  return loaded ??= Promise.all([import('vega-embed'), import('vega-interpreter')])
+    .then(([{ default: embed }, { expressionInterpreter }]) => ({ embed, interpreter: expressionInterpreter }));
 }
 
 // Colours in a specification are names, never values: "var(--c1)", as ui.js
@@ -115,11 +114,11 @@ export function leaving(el) {
 
 // on: { mousedown: datum => … } for other events of a mark than a click
 export async function draw(el, spec, { click, on = {}, signals = {}, actions = false } = {}) {
-  const interpreter = await load();
+  const { embed, interpreter } = await load();
   el.classList.add('chart');
   const vega = /\/vega\//.test(spec.$schema || ''), gone = leaving(el);
   const chart = await painted(async () => {
-    const made = await vegaEmbed(el, resolved(spec), {
+    const made = await embed(el, resolved(spec), {
       mode: vega ? 'vega' : 'vega-lite', renderer: 'svg', actions, config: resolved(THEME), theme: undefined,
       ast: true, expr: interpreter, // no eval: see POLICY in app.rb
       tooltip: { theme: 'htmseek' }
