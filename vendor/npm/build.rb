@@ -11,7 +11,9 @@
 # each. entries/ has one file for each module a page may import: its name is the name of the pin in config/importmap.rb,
 # and what it exports is what the pages get. The entries of one folder there are built together: what two of them
 # share is written once, as chunk-….digested.js, which they import by themselves. The folders share nothing, so that
-# a page that loads one does not fetch what only the other needs. built.json says what was built from what:
+# a page that loads one does not fetch what only the other needs. LICENSES.txt has the licence of every package that
+# esbuild read, of those that another package has inside its own file (INLINED), and the notices in the comments of
+# the sources, which the built files do not keep. built.json says what was built from what, this script included:
 # test/htmseek/javascript_libraries_test.rb compares it with the files, so nothing here is changed by hand.
 # docs/running/libraries.md says how a library is updated.
 #
@@ -29,6 +31,17 @@ module ThirdPartyJavascript
   LICENCES = "LICENSES.txt"
   PACKAGE  = %r{\A(node_modules/(?:.*/node_modules/)?(?:@[^/]+/)?[^/]+)/}
   LICENCE  = /\A(licen[sc]e|copying)/i
+  COMMENT  = %r{/\*.*?\*/|(?:^[ \t]*//[^\n]*(?:\n|\z))+}m
+  NOTICE   = /copyright|\(c\)\s*\d{4}|@license/i
+  # Packages that another package has inside its own file, where esbuild sees only the other package: what tells that
+  # it is there, which version it is and where its licence is. A file of a package in build/ or dist/ whose
+  # package.json names a dependency that is in no built file is the sign of one; these are all there are today.
+  # vega-embed 7.1.0 has semver's code of 7.7.2 (the lock file's 7.7.3 compares numbers in another way, and its licence
+  # is word for word the same) and fast-json-patch 3.1.1, the only version its range allows.
+  INLINED  = [
+    { within: "vega-embed", sign: "JSON-Patch", name: "fast-json-patch", version: "3.1.1", licence: "MIT", from: "node_modules/fast-json-patch/LICENSE.txt" },
+    { within: "vega-embed", sign: "SEMVER_SPEC_VERSION", name: "semver", version: "7.7.2", licence: "ISC", from: "node_modules/semver/LICENSE" }
+  ].freeze
   ESBUILD  = %w[--bundle --splitting --format=esm --minify --target=es2022 --legal-comments=none --log-level=warning
                 --entry-names=[name] --chunk-names=chunk-[hash].digested].freeze
 
@@ -45,7 +58,7 @@ module ThirdPartyJavascript
 
   # @param here [String]
   # @return [Array<String>] what the built files are made from, as paths below here: a change of one asks for a build
-  def sources(here = HERE) = [ "package.json", "package-lock.json", *groups(here).values.flatten ]
+  def sources(here = HERE) = [ "build.rb", "package.json", "package-lock.json", *groups(here).values.flatten ]
 
   # @param here [String]
   # @return [Hash{String => Array<String>}] the entries of each folder of entries/, as paths below here
@@ -64,14 +77,50 @@ module ThirdPartyJavascript
   # @return [Hash{String => Array<String>}] of all groups, by the name of the file
   def merged(all) = all.reduce({}) { |sum, more| sum.merge(more) { |_, one, other| (one | other).sort } }.sort.to_h
 
+  # @param metas [Array<Hash>] esbuild's metafiles
+  # @return [Hash{String => Array<String>}] for each package's folder its files that have bytes in a built file
+  def inputs(metas)
+    paths = metas.flat_map { |meta| meta.fetch("outputs").values.flat_map { |said| said.fetch("inputs").select { |_, part| part["bytesInOutput"].positive? }.keys } }
+    paths.uniq.sort.select { PACKAGE.match?(it) }.group_by { it[PACKAGE, 1] }
+  end
+
+  # The comments of a script that name a copyright or a licence, which the built files do not keep: what a package took
+  # from elsewhere says so there and often nowhere else.
+  # @param code [String]
+  # @return [Array<String>] each without the signs of a comment
+  def notices(code)
+    found = code.scan(COMMENT).select { NOTICE.match?(it) }
+    found.map { |comment| comment.gsub(%r{\A/\*+!?|\*/\z}, "").lines.map { it.sub(%r{\A[ \t]*(?://+|\*(?!/))?[ \t]?}, "").rstrip }.join("\n").strip }.uniq
+  end
+
   # @param folder [String] a package's folder, as the lock file names it: "node_modules/three"
+  # @param files [Array<String>] its files that are in a built file
   # @param here [String]
-  # @return [Hash] folder:, name:, version:, licence:, text:
-  def about(folder, here: HERE)
+  # @return [Hash] folder:, name:, version:, licence:, text:, notices:
+  def about(folder, files = [], here: HERE)
     said = JSON.parse(File.read(File.join(here, folder, "package.json")))
     file = Dir.children(File.join(here, folder)).sort.find { LICENCE.match?(it) }
     { folder:, name: said["name"], version: said["version"], licence: said["license"].to_s,
-      text: file ? File.read(File.join(here, folder, file)).strip : "" }
+      text: file ? File.read(File.join(here, folder, file)).strip : "",
+      notices: files.flat_map { notices(File.read(File.join(here, it))) }.uniq }
+  end
+
+  # @param code [String] a built file
+  # @param its [Array<Hash>] the packages esbuild found in it
+  # @param list [Array<Hash>] see INLINED
+  # @param here [String]
+  # @return [Array<Hash>] like #about, the packages that those have inside them and that are in this file
+  def inlined(code, its, list: INLINED, here: HERE)
+    there = list.select { |one| its.any? { it[:name] == one[:within] } && code.include?(one[:sign]) }
+    there.map { it.slice(:name, :version, :licence, :within).merge(text: File.read(File.join(here, it[:from])).strip, notices: []) }
+  end
+
+  # @param one [Hash] see #about
+  # @return [String] its part of the file of licences
+  def part(one)
+    inside  = one[:within] ? "Inside the file of #{one[:within]}, which brings it built in.\n\n" : ""
+    notices = one[:notices].to_a.empty? ? "" : "\n\nIn the files of #{one[:name]} that were built in:\n\n#{one[:notices].join("\n\n")}"
+    "#{'=' * 78}\n#{one[:name]} #{one[:version]}\nLicence: #{one[:licence]}\n#{'=' * 78}\n\n#{inside}#{one[:text]}#{notices}\n"
   end
 
   # @param all [Array<Hash>] see #about
@@ -93,7 +142,7 @@ module ThirdPartyJavascript
   # @return [String] the file of licences
   def licences(files)
     all   = sorted(files.values.flatten)
-    parts = all.map { "#{'=' * 78}\n#{it[:name]} #{it[:version]}\nLicence: #{it[:licence]}\n#{'=' * 78}\n\n#{it[:text]}\n" }
+    parts = all.map { part(it) }
     lines = all.map { "#{it[:name]} #{it[:version]} (#{it[:licence]})" }
     "The packages in the files of this folder, which vendor/npm/build.rb made, and the licence of each.\n\n" \
       "#{files.map { |file, its| "#{file}: #{named(its)}" }.join("\n")}\n\n#{lines.join("\n")}\n\n#{parts.join("\n")}"
@@ -152,7 +201,12 @@ module ThirdPartyJavascript
   # @return [nil]
   def build
     Dir.mktmpdir do |folder|
-      files = merged(bundle(folder).map { contents(it) }).transform_values { |folders| folders.map { about(it) } }
+      metas = bundle(folder)
+      used  = inputs(metas)
+      files = merged(metas.map { contents(it) }).to_h do |file, folders|
+        its = folders.map { about(it, used.fetch(it)) }
+        [ file, its + inlined(File.read(File.join(folder, file)), its) ]
+      end
       clear
       names = write(folder, files)
       File.write(BUILT, "#{JSON.pretty_generate(built(names))}\n")

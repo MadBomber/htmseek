@@ -1,5 +1,6 @@
 {
   "from": {
+    "build.rb": "1b85f03ccf3fe6a33cb6f39cb2b9c057a806ea95022d53eba1e210f505eecc62",
     "entries/charts/vega-embed.js": "49a016453beec373cebfba5e80c1c2196f987dadf3ce59efa77be2d503827fb2",
     "entries/charts/vega-interpreter.js": "4cda50dc49d17e61d298b5451d57d58e988e018d7a8656b0224b467226402c5d",
     "entries/graph/3d-force-graph.js": "27ddf9c6dea163a2e454a22dddb4201cd847ef2416706c4f656fed59d4f18bbf",
@@ -9,11 +10,11 @@
   },
   "files": {
     "3d-force-graph.js": "0a714b5a82716a917fa611c9e9ac58ec0563140aef35c61c5af3ec5b89bbc22b",
-    "LICENSES.txt": "cb838fa9df0e2614a520f5babf8af869253d37d664638a38517c088cdfbee069",
+    "LICENSES.txt": "d9b1d6878ace1eccd158a9415404d1008c456c9d3e8cf372d5e1cdab429c7a0a",
     "chunk-3RVEZ5V2.digested.js": "d60e766cab3a5c649ba4576268bbf8f99b217f0c23d58b11f42e4ed4e5636390",
     "chunk-M24ZOGPC.digested.js": "3944c4d023e126aed25dbd54ecbaa4e6ab60becde56c52b44dc3a65442a4cfac",
     "float-tooltip.js": "b605010b7067b80b18f474d7a755ae1c6531241eb916352b1a2fee5a5c3b6c65",
-    "vega-embed.js": "08272dad3fdf6948430df3192a55480b1317885a6de4f8fb84a7907f970d2a9e",
+    "vega-embed.js": "d57aa5ad4da0a68f8940a335418d00ff20c663df132609a8675ba87f0877014a",
     "vega-interpreter.js": "2f5573993fcabe14d32dedd97b882e0a73cb04e3c18d488cded0a1729ebcf364"
   }
 }

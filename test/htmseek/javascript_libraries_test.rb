@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "importmap/npm"
 require Rails.root.join("vendor/npm/build").to_s
 
 # The JavaScript of others is in this repository: each library in one named version, built by vendor/npm/build.rb into
@@ -49,7 +50,9 @@ class JavascriptLibrariesTest < ActionDispatch::IntegrationTest
                  WANTED.fetch("dependencies").slice("float-tooltip", "vega", "vega-lite", "vega-embed", "vega-interpreter"))
   end
 
-  test "what is in vendor/javascript is what the build made, of the package file, the lock file and the entries as they are" do
+  # What this does not show: that a build of today would give these bytes. Nothing builds in the tests (that needs npm and
+  # the net), so a built file changed together with its line in built.json passes; a review rebuilds.
+  test "what is in vendor/javascript is what built.json says was built, of the script, the package file, the lock file and the entries as they are" do
     there = OUT.children.map { it.basename.to_s } - [ ".keep" ]
 
     assert_equal BUILT.fetch("files").keys.sort, there.sort, "a file that the build did not make, or one it made is gone"
@@ -59,15 +62,22 @@ class JavascriptLibrariesTest < ActionDispatch::IntegrationTest
   end
 
   test "each module a page may import is pinned by its name, in the version that was built, and is not fetched before it is needed" do
-    lines = Rails.root.join("config/importmap.rb").read
+    lines = Rails.root.join("config/importmap.rb").readlines(chomp: true)
 
     assert_equal PINS.keys.sort, NAMES.sort
     NAMES.each do |name|
       pin = Rails.application.importmap.packages.fetch(name)
 
       assert_equal [ "#{name}.js", false ], [ pin.path, pin.preload ]
-      assert_includes lines, %(pin "#{name}", to: "#{name}.js", preload: false # @#{WANTED.fetch("dependencies").fetch(name)})
+      assert_includes lines, %(pin "#{name}", to: "#{name}.js", preload: false # @#{LOCKED.fetch("node_modules/#{name}").fetch("version")}), "the version, and nothing after it"
     end
+  end
+
+  test "what bin/importmap audit and outdated read of the pins is each library's locked version, exactly" do
+    read = Importmap::Npm.new(Rails.root.join("config/importmap.rb")).packages_with_versions.to_h.slice(*NAMES)
+
+    assert_equal NAMES.sort.to_h { [ it, LOCKED.fetch("node_modules/#{it}").fetch("version") ] }, read.sort.to_h
+    assert_equal WANTED.fetch("dependencies").slice(*NAMES), read
   end
 
   test "each module gives the pages what they take from it" do
@@ -100,7 +110,7 @@ class JavascriptLibrariesTest < ActionDispatch::IntegrationTest
   test "every package in a built file has its licence beside them, in the version that is in it" do
     text   = OUT.join(Build::LICENCES).read
     named  = text.scan(/^={78}\n(\S+) (\S+)\nLicence: ([^\n]*)\n={78}\n\n(.*?)(?=\n={78}\n|\z)/m)
-    locked = LOCKED.map { |folder, said| "#{folder.split("node_modules/").last} #{said.fetch("version")}" }
+    locked = LOCKED.map { |folder, said| "#{folder.split("node_modules/").last} #{said.fetch("version")}" } + Build::INLINED.map { "#{it[:name]} #{it[:version]}" }
 
     assert_equal SCRIPTS.flat_map { inside(it) }.uniq.sort, named.map { |name, version, _, _| "#{name} #{version}" }.sort
     assert_empty named.select { |_, _, licence, words| licence.empty? || words.strip.size < 200 }.map(&:first), "these have no licence text"
@@ -108,6 +118,22 @@ class JavascriptLibrariesTest < ActionDispatch::IntegrationTest
     WANTED.fetch("dependencies").each { |name, version| assert_includes named.map { it.first(2) }, [ name, version ] }
     assert_match(/Copyright.*three\.js authors/i, text)
     SCRIPTS.each { assert_includes text, "\n#{it}: #{inside(it).join(', ')}\n" }
+  end
+
+  test "a package that another has inside its own file has its licence too, and so has what a package took from elsewhere" do
+    text  = OUT.join(Build::LICENCES).read
+    signs = Build::INLINED.to_h { [ it[:sign], "#{it[:name]} #{it[:version]}" ] }
+
+    assert_equal %w[JSON-Patch SEMVER_SPEC_VERSION], signs.keys
+    signs.each do |sign, package|
+      homes = SCRIPTS.select { code(it).include?(sign) }
+
+      assert_equal %w[vega-embed.js], homes, sign
+      homes.each { assert_includes inside(it), package }
+      assert_match(/^#{Regexp.escape(package)}\nLicence: (MIT|ISC)\n={78}\n\nInside the file of vega-embed, which brings it built in\.\n\n.{200}/m, text)
+    end
+    assert_match(/Permission to use, copy, modify, and\/or distribute this software/, text[/^semver 7\.7\.2\nLicence: ISC\n={78}\n.*?(?=\n={78}\n)/m])
+    [ "Copyright (c) 2013, Jason Davies.", "Copyright 2020 Google LLC.", "Copyright (c) 2017 Evgeny Poberezkin", "ISC license, Copyright 2018 Vladimir Agafonkin.", "Copyright (C) 2013 Ariya Hidayat" ].each { assert_includes text, it }
   end
 
   test "the page of a collection has the names of the libraries, and fetches them from here only when it needs them" do
@@ -146,16 +172,43 @@ class JavascriptLibrariesTest < ActionDispatch::IntegrationTest
     assert_equal({}, Build.merged([]))
   end
 
+  test "the files of a package that are built in are those with bytes in a built file, and their notices are read without the signs of a comment" do
+    assert_equal({ "node_modules/@babel/runtime" => %w[node_modules/@babel/runtime/helpers/esm/extends.js], "node_modules/a/node_modules/b" => %w[node_modules/a/node_modules/b/index.js],
+                   "node_modules/three" => %w[node_modules/three/build/three.core.js node_modules/three/build/three.module.js] }, Build.inputs([ META, META ]))
+    code = "/*!\n * Part X\n * (c) 2017 A. Writer\n */\nvar a = 1; // counts\n/* nothing to say */\n  // Copyright (c) 2018 B. Other\n  // All rights reserved.\nvar b = '/* Copyright */';\n/** @license MIT */\n/*!\n * Part X\n * (c) 2017 A. Writer\n */\n"
+
+    assert_equal [ "Part X\n(c) 2017 A. Writer", "Copyright (c) 2018 B. Other\nAll rights reserved.", "Copyright", "@license MIT" ], Build.notices(code)
+    assert_empty Build.notices("var a = 1; // nothing\n")
+  end
+
+  test "a package inside another is found by its sign in a built file that has the other" do
+    Dir.mktmpdir do |here|
+      File.write(File.join(here, "LICENSE"), "Do as you like.\n")
+      list = [ { within: "outer", sign: "INNER_SIGN", name: "inner", version: "1.0.0", licence: "MIT", from: "LICENSE" } ]
+      outer = [ { name: "outer", version: "2.0.0" } ]
+
+      assert_equal [ { name: "inner", version: "1.0.0", licence: "MIT", within: "outer", text: "Do as you like.", notices: [] } ], Build.inlined("x.INNER_SIGN=1", outer, list:, here:)
+      assert_empty Build.inlined("nothing of it", outer, list:, here:)
+      assert_empty Build.inlined("x.INNER_SIGN=1", [ { name: "another", version: "1" } ], list:, here:), "the sign alone is a word"
+    end
+    part = Build.part({ name: "inner", version: "1.0.0", licence: "MIT", within: "outer", text: "Do as you like.", notices: [] })
+
+    assert_equal "#{'=' * 78}\ninner 1.0.0\nLicence: MIT\n#{'=' * 78}\n\nInside the file of outer, which brings it built in.\n\nDo as you like.\n", part
+    assert_match(/\n\nTwo\.\n\nIn the files of three that were built in:\n\nA\.\n\nB\.\n\z/, Build.part({ name: "three", version: "0.2.0", licence: "MIT", text: "Two.", notices: %w[A. B.] }))
+  end
+
   test "a package says its version and its licence, whose text is read from its folder" do
     Dir.mktmpdir do |here|
       FileUtils.mkdir_p(File.join(here, "node_modules/@scope/part"))
       File.write(File.join(here, "node_modules/@scope/part/package.json"), JSON.generate(name: "@scope/part", version: "1.2.3", license: "MIT"))
       File.write(File.join(here, "node_modules/@scope/part/LICENSE.md"), "Do as you like.\n")
+      File.write(File.join(here, "node_modules/@scope/part/index.js"), "/* (c) 2020 Somebody */\n")
       FileUtils.mkdir_p(File.join(here, "node_modules/a/node_modules/bare"))
       File.write(File.join(here, "node_modules/a/node_modules/bare/package.json"), JSON.generate(name: "bare", version: "0.1.0"))
 
-      assert_equal({ folder: "node_modules/@scope/part", name: "@scope/part", version: "1.2.3", licence: "MIT", text: "Do as you like." }, Build.about("node_modules/@scope/part", here:))
-      assert_equal({ folder: "node_modules/a/node_modules/bare", name: "bare", version: "0.1.0", licence: "", text: "" }, Build.about("node_modules/a/node_modules/bare", here:))
+      assert_equal({ folder: "node_modules/@scope/part", name: "@scope/part", version: "1.2.3", licence: "MIT", text: "Do as you like.", notices: [ "(c) 2020 Somebody" ] },
+                   Build.about("node_modules/@scope/part", %w[node_modules/@scope/part/index.js], here:))
+      assert_equal({ folder: "node_modules/a/node_modules/bare", name: "bare", version: "0.1.0", licence: "", text: "", notices: [] }, Build.about("node_modules/a/node_modules/bare", here:))
     end
   end
 
@@ -178,11 +231,11 @@ class JavascriptLibrariesTest < ActionDispatch::IntegrationTest
     Dir.mktmpdir do |here|
       out, record = File.join(here, "out"), File.join(here, "built.json")
       FileUtils.mkdir_p([ out, File.join(here, "entries/graph"), File.join(here, "entries/charts") ])
-      { "package.json" => "{}", "package-lock.json" => "{}", "entries/graph/b.js" => "b", "entries/graph/a.js" => "a", "entries/charts/c.js" => "c", "entries/stray.js" => "" }.each { |name, text| File.write(File.join(here, name), text) }
+      { "build.rb" => "", "package.json" => "{}", "package-lock.json" => "{}", "entries/graph/b.js" => "b", "entries/graph/a.js" => "a", "entries/charts/c.js" => "c", "entries/stray.js" => "" }.each { |name, text| File.write(File.join(here, name), text) }
       { "a.js" => "one", "chunk-OLD.digested.js" => "old", "theirs.js" => "kept" }.each { |name, text| File.write(File.join(out, name), text) }
 
       assert_equal({ "charts" => %w[entries/charts/c.js], "graph" => %w[entries/graph/a.js entries/graph/b.js] }, Build.groups(here))
-      assert_equal %w[package.json package-lock.json entries/charts/c.js entries/graph/a.js entries/graph/b.js], Build.sources(here)
+      assert_equal %w[build.rb package.json package-lock.json entries/charts/c.js entries/graph/a.js entries/graph/b.js], Build.sources(here)
       assert_equal({ "a.js" => Digest::SHA256.hexdigest("one"), "chunk-OLD.digested.js" => Digest::SHA256.hexdigest("old") }, Build.sums(out, %w[chunk-OLD.digested.js a.js]))
       said = Build.built(%w[a.js chunk-OLD.digested.js], here:, out:)
 

@@ -4,7 +4,7 @@ The packages in the files of this folder, which vendor/npm/build.rb made, and th
 chunk-3RVEZ5V2.digested.js: d3-selection 3.0.1, dompurify 3.5.2, float-tooltip 1.8.1, kapsule 1.16.3, lodash-es 4.18.1, preact 11.3.0
 chunk-M24ZOGPC.digested.js: vega-interpreter 2.1.0, vega-util 2.1.0
 float-tooltip.js: 
-vega-embed.js: d3-array 3.2.4, d3-array 3.2.5, d3-color 3.1.1, d3-delaunay 6.0.4, d3-dispatch 3.0.2, d3-dsv 3.0.1, d3-force 3.0.0, d3-format 3.1.3, d3-geo 3.1.1, d3-geo-projection 4.0.0, d3-hierarchy 3.1.2, d3-interpolate 3.0.2, d3-path 3.1.0, d3-quadtree 3.0.2, d3-scale 4.0.3, d3-scale-chromatic 3.1.1, d3-shape 3.2.0, d3-time 3.1.1, d3-time-format 4.1.1, d3-timer 3.0.2, delaunator 5.0.1, internmap 2.0.3, json-stringify-pretty-compact 4.0.0, robust-predicates 3.0.2, topojson-client 3.1.0, vega 6.2.0, vega-canvas 2.0.0, vega-crossfilter 5.1.0, vega-dataflow 6.1.0, vega-embed 7.1.0, vega-encode 5.1.0, vega-event-selector 4.0.0, vega-expression 6.1.0, vega-force 5.1.0, vega-format 2.1.0, vega-functions 6.1.0, vega-geo 5.1.0, vega-hierarchy 5.1.0, vega-label 2.1.0, vega-lite 6.4.3, vega-loader 5.1.0, vega-parser 7.1.0, vega-projection 2.1.0, vega-regression 2.1.0, vega-runtime 7.1.0, vega-scale 8.1.0, vega-scenegraph 5.1.0, vega-schema-url-parser 3.0.2, vega-selections 6.1.0, vega-statistics 2.0.0, vega-themes 3.0.0, vega-time 3.1.0, vega-tooltip 1.0.0, vega-transforms 5.1.0, vega-view 6.1.0, vega-view-transforms 5.1.0, vega-voronoi 5.1.0, vega-wordcloud 5.1.0
+vega-embed.js: d3-array 3.2.4, d3-array 3.2.5, d3-color 3.1.1, d3-delaunay 6.0.4, d3-dispatch 3.0.2, d3-dsv 3.0.1, d3-force 3.0.0, d3-format 3.1.3, d3-geo 3.1.1, d3-geo-projection 4.0.0, d3-hierarchy 3.1.2, d3-interpolate 3.0.2, d3-path 3.1.0, d3-quadtree 3.0.2, d3-scale 4.0.3, d3-scale-chromatic 3.1.1, d3-shape 3.2.0, d3-time 3.1.1, d3-time-format 4.1.1, d3-timer 3.0.2, delaunator 5.0.1, fast-json-patch 3.1.1, internmap 2.0.3, json-stringify-pretty-compact 4.0.0, robust-predicates 3.0.2, semver 7.7.2, topojson-client 3.1.0, vega 6.2.0, vega-canvas 2.0.0, vega-crossfilter 5.1.0, vega-dataflow 6.1.0, vega-embed 7.1.0, vega-encode 5.1.0, vega-event-selector 4.0.0, vega-expression 6.1.0, vega-force 5.1.0, vega-format 2.1.0, vega-functions 6.1.0, vega-geo 5.1.0, vega-hierarchy 5.1.0, vega-label 2.1.0, vega-lite 6.4.3, vega-loader 5.1.0, vega-parser 7.1.0, vega-projection 2.1.0, vega-regression 2.1.0, vega-runtime 7.1.0, vega-scale 8.1.0, vega-scenegraph 5.1.0, vega-schema-url-parser 3.0.2, vega-selections 6.1.0, vega-statistics 2.0.0, vega-themes 3.0.0, vega-time 3.1.0, vega-tooltip 1.0.0, vega-transforms 5.1.0, vega-view 6.1.0, vega-view-transforms 5.1.0, vega-voronoi 5.1.0, vega-wordcloud 5.1.0
 vega-interpreter.js: 
 
 3d-force-graph 1.82.0 (MIT)
@@ -38,6 +38,7 @@ d3-timer 3.0.2 (ISC)
 data-bind-mapper 1.0.4 (MIT)
 delaunator 5.0.1 (ISC)
 dompurify 3.5.2 ((MPL-2.0 OR Apache-2.0))
+fast-json-patch 3.1.1 (MIT)
 float-tooltip 1.8.1 (MIT)
 index-array-by 1.4.2 (MIT)
 internmap 2.0.3 (ISC)
@@ -52,6 +53,7 @@ ngraph.random 1.2.0 (BSD-3-Clause)
 polished 4.3.1 (MIT)
 preact 11.3.0 (MIT)
 robust-predicates 3.0.2 (Unlicense)
+semver 7.7.2 (ISC)
 three 0.188.0 (MIT)
 three-forcegraph 1.45.1 (MIT)
 three-render-objects 1.46.1 (MIT)
@@ -242,6 +244,13 @@ OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
+In the files of d3-array that were built in:
+
+https://d3js.org/d3-array/ v3.2.5 Copyright 2010-2026 Mike Bostock
+
+Based on https://github.com/mourner/quickselect
+ISC license, Copyright 2018 Vladimir Agafonkin.
+
 ==============================================================================
 d3-binarytree 1.0.4
 Licence: MIT
@@ -288,6 +297,10 @@ OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
+In the files of d3-color that were built in:
+
+https://d3js.org/d3-color/ v3.1.1 Copyright 2010-2026 Mike Bostock
+
 ==============================================================================
 d3-delaunay 6.0.4
 Licence: ISC
@@ -326,6 +339,10 @@ INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
 OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
+
+In the files of d3-dispatch that were built in:
+
+https://d3js.org/d3-dispatch/ v3.0.2 Copyright 2010-2026 Mike Bostock
 
 ==============================================================================
 d3-dsv 3.0.1
@@ -410,6 +427,10 @@ INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
 OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
+
+In the files of d3-format that were built in:
+
+https://d3js.org/d3-format/ v3.1.3 Copyright 2010-2026 Mike Bostock
 
 ==============================================================================
 d3-geo 3.1.1
@@ -532,6 +553,10 @@ OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
+In the files of d3-interpolate that were built in:
+
+https://d3js.org/d3-interpolate/ v3.0.2 Copyright 2010-2026 Mike Bostock
+
 ==============================================================================
 d3-octree 1.1.2
 Licence: MIT
@@ -597,6 +622,10 @@ OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
+In the files of d3-quadtree that were built in:
+
+https://d3js.org/d3-quadtree/ v3.0.2 Copyright 2010-2026 Mike Bostock
+
 ==============================================================================
 d3-scale 4.0.3
 Licence: ISC
@@ -615,6 +644,10 @@ INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
 OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
+
+In the files of d3-scale that were built in:
+
+https://d3js.org/d3-scale/ v4.0.3 Copyright 2010-2026 Mike Bostock
 
 ==============================================================================
 d3-scale-chromatic 3.1.1
@@ -650,6 +683,10 @@ under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
 CONDITIONS OF ANY KIND, either express or implied. See the License for the
 specific language governing permissions and limitations under the License.
 
+In the files of d3-scale-chromatic that were built in:
+
+https://d3js.org/d3-scale-chromatic/ v3.1.1 Copyright 2010-2026 Mike Bostock; 2002 Cynthia Brewer, Mark Harrower, and The Pennsylvania State University
+
 ==============================================================================
 d3-selection 3.0.1
 Licence: ISC
@@ -668,6 +705,10 @@ INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
 OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
+
+In the files of d3-selection that were built in:
+
+https://d3js.org/d3-selection/ v3.0.1 Copyright 2010-2026 Mike Bostock
 
 ==============================================================================
 d3-shape 3.2.0
@@ -707,6 +748,10 @@ OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
+In the files of d3-time that were built in:
+
+https://d3js.org/d3-time/ v3.1.1 Copyright 2010-2026 Mike Bostock
+
 ==============================================================================
 d3-time-format 4.1.1
 Licence: ISC
@@ -726,6 +771,10 @@ OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
+In the files of d3-time-format that were built in:
+
+https://d3js.org/d3-time-format/ v4.1.1 Copyright 2010-2026 Mike Bostock
+
 ==============================================================================
 d3-timer 3.0.2
 Licence: ISC
@@ -744,6 +793,10 @@ INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
 OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
+
+In the files of d3-timer that were built in:
+
+https://d3js.org/d3-timer/ v3.0.2 Copyright 2010-2026 Mike Bostock
 
 ==============================================================================
 data-bind-mapper 1.0.4
@@ -999,6 +1052,42 @@ Apache License
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+In the files of dompurify that were built in:
+
+@license DOMPurify 3.5.2 | (c) Cure53 and other contributors | Released under the Apache license 2.0 and Mozilla Public License 2.0 | github.com/cure53/DOMPurify/blob/3.5.2/LICENSE
+
+regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE
+
+==============================================================================
+fast-json-patch 3.1.1
+Licence: MIT
+==============================================================================
+
+Inside the file of vega-embed, which brings it built in.
+
+(The MIT License)
+
+Copyright (c) 2013, 2014, 2020 Joachim Wester
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+'Software'), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
 float-tooltip 1.8.1
@@ -1418,6 +1507,29 @@ OTHER DEALINGS IN THE SOFTWARE.
 For more information, please refer to <http://unlicense.org>
 
 ==============================================================================
+semver 7.7.2
+Licence: ISC
+==============================================================================
+
+Inside the file of vega-embed, which brings it built in.
+
+The ISC License
+
+Copyright (c) Isaac Z. Schlueter and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
+IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+==============================================================================
 three 0.188.0
 Licence: MIT
 ==============================================================================
@@ -1443,6 +1555,24 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+In the files of three that were built in:
+
+@license
+Copyright 2010-2026 Three.js Authors
+SPDX-License-Identifier: MIT
+
+algorithm thanks to Real-Time Collision Detection by Christer Ericson,
+published by Morgan Kaufmann Publishers, (c) 2005 Elsevier Inc.,
+under the accompanying license; see chapter 5.1.5 for detailed explanation.
+basically, we're distinguishing which of the voronoi regions of the triangle
+the point lies in with the minimum amount of redundant computation.
+
+cyrb53 (c) 2018 bryc (github.com/bryc). License: Public domain. Attribution appreciated.
+A fast and simple 64-bit (or 53-bit) string hash function with decent collision resistance.
+Largely inspired by MurmurHash2/3, but with a focus on speed/simplicity.
+See https://stackoverflow.com/questions/7616461/generate-a-hash-from-string-in-javascript/52171480#52171480
+https://github.com/bryc/code/blob/master/jshash/experimental/cyrb53.js
 
 ==============================================================================
 three-forcegraph 1.45.1
@@ -1708,6 +1838,35 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+In the files of vega-embed that were built in:
+
+https://github.com/Starcounter-Jack/JSON-Patch
+(c) 2017-2022 Joachim Wester
+MIT licensed
+
+based on https://github.com/epoberezkin/fast-deep-equal
+MIT License
+Copyright (c) 2017 Evgeny Poberezkin
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+https://github.com/Starcounter-Jack/JSON-Patch
+(c) 2017-2021 Joachim Wester
+MIT license
+
 ==============================================================================
 vega-encode 5.1.0
 Licence: BSD-3-Clause
@@ -1806,6 +1965,42 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+In the files of vega-expression that were built in:
+
+The following expression parser is based on Esprima (http://esprima.org/).
+Original header comment and license for Esprima is included here:
+
+Copyright (C) 2013 Ariya Hidayat <ariya.hidayat@gmail.com>
+Copyright (C) 2013 Thaddee Tyl <thaddee.tyl@gmail.com>
+Copyright (C) 2013 Mathias Bynens <mathias@qiwi.be>
+Copyright (C) 2012 Ariya Hidayat <ariya.hidayat@gmail.com>
+Copyright (C) 2012 Mathias Bynens <mathias@qiwi.be>
+Copyright (C) 2012 Joost-Wim Boekesteijn <joost-wim@boekesteijn.nl>
+Copyright (C) 2012 Kris Kowal <kris.kowal@cixar.com>
+Copyright (C) 2012 Yusuke Suzuki <utatane.tea@gmail.com>
+Copyright (C) 2012 Arpad Borsos <arpad.borsos@googlemail.com>
+Copyright (C) 2011 Ariya Hidayat <ariya.hidayat@gmail.com>
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL <COPYRIGHT HOLDER> BE LIABLE FOR ANY
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
 vega-force 5.1.0
@@ -2436,6 +2631,14 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+In the files of vega-themes that were built in:
+
+Copyright 2020 Google LLC.
+
+Use of this source code is governed by a BSD-style
+license that can be found in the LICENSE file or at
+https://developers.google.com/open-source/licenses/bsd
+
 ==============================================================================
 vega-time 3.1.0
 Licence: BSD-3-Clause
@@ -2683,3 +2886,32 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+In the files of vega-wordcloud that were built in:
+
+Copyright (c) 2013, Jason Davies.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+Redistributions of source code must retain the above copyright notice, this
+list of conditions and the following disclaimer.
+
+Redistributions in binary form must reproduce the above copyright notice,
+this list of conditions and the following disclaimer in the documentation
+and/or other materials provided with the distribution.
+
+The name Jason Davies may not be used to endorse or promote products
+derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL JASON DAVIES BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
