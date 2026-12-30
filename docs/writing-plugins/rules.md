@@ -2,15 +2,15 @@
 
 ## No database
 
-A source and an enricher see no database: not HTM's, not the application's, not through a model. Do not call `HTM`, `Sequel`, `ActiveRecord`, or a model such as `::Document` or `::Source`. The contract tests make these calls fail, also from a thread of your own. They refuse the database drivers too (every way `PG` or `SQLite3` opens a connection), `Sequel::Database.connect`, and a connection or pool of `ActiveRecord` that was taken before.
+A plugin sees no database: not HTM's, not the application's, not through a model. Do not name `HTM`, `Sequel`, `ActiveRecord`, a driver, a table, or a model such as `::Document` or `::Source`, anywhere in a plugin. A controller asks `search`, and what the documents say is read by `Htmseek::Library`, see [what a plugin may call](api.md). For a source and an enricher the contract tests make these calls fail, also from a thread of your own. They refuse the database drivers too (every way `PG` or `SQLite3` opens a connection), `Sequel::Database.connect`, and a connection or pool of `ActiveRecord` that was taken before.
 
 Hand over values. The core stores them.
 
 ## No core internals
 
-Use what these pages name: the classes of `lib/htmseek/plugin_api`, `Htmseek.register`, `Htmseek::Settings`, `Htmseek::PluginController`. The rest of `lib/htmseek` and `app/` may change at any time.
+Use what [the list](api.md) names, and nothing else of the core: the classes of `lib/htmseek/plugin_api`, `Htmseek.register`, `Htmseek::Settings`, `Htmseek::Http`, `Htmseek::PluginController` with its `search`, `Htmseek::Library`, `Htmseek::Adopting`, and in the browser `/js/plugin.js`. The rest of `lib/htmseek`, `app/` and `public/js` may change at any time, see [what a plugin may not touch](limits.md#what-a-plugin-may-not-touch).
 
-A controller of a plugin that needs the collection's documents has to use the core's internals today, see [limits](limits.md).
+A test reads every plugin and fails for a name that is not on the list, see [testing](testing.md#the-names-a-plugin-uses). It has no exceptions: when you need something that is not there, say so, and it is added to the list or not.
 
 A plugin does not reach into another plugin. Ask for an extension by name instead. One thing is allowed today: a plugin may require another plugin of this repository that it is built on, and it names that plugin as needed where it requires it. The Obsidian plugin does so with the files plugin (`plugins/obsidian/lib/htmseek/obsidian.rb`), and is only installed together with it. With step 7.1, when a plugin becomes a gem, that becomes a dependency of the gem.
 
