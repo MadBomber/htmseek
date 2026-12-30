@@ -2,7 +2,6 @@
 Rails.application.routes.draw do
   root "collections#home"
   get "feeds(/*rest)" => "collections#feeds", format: false # where the sources were before there were collections
-  get "vendor/:file" => "htmseek#vendor", constraints: { file: /[\w.-]+/ }, format: false
 
   # The same for all collections
   resource :session, only: %i[new create destroy]

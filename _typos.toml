@@ -5,10 +5,11 @@ extend-exclude = [
   "test/fixtures/memory/*.jsonl",
   # Answers with those same words in them
   "test/recordings/**/*.json",
-  # The library of the Graph tab as it was built, the licences of its packages, and their lock file: not ours to spell
-  "vendor/javascript/3d-force-graph.js",
-  "vendor/javascript/3d-force-graph.LICENSES.txt",
-  "vendor/graph/package-lock.json",
+  # The JavaScript libraries as vendor/npm/build.rb built them, the licences of their packages, their lock file
+  # and the sha256 of each built file: not ours to spell
+  "vendor/javascript/*",
+  "vendor/npm/package-lock.json",
+  "vendor/npm/built.json",
 ]
 
 [default.extend-words]

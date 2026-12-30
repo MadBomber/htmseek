@@ -53,8 +53,6 @@ gem "robot_lab-audit"   # a log of every robot run, in SQLite
 gem "robot_lab-durable" # what the robots learn, kept in HTM
 gem "robot_lab-web"     # robot events for the browser
 
-gem "vega" # Vega, Vega-Lite and Vega-Embed, served from the gem: no CDN
-
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"

@@ -1,5 +1,5 @@
 # Scripts come from here only, and none is made from text. Vega would do that;
-# public/js/charts.js gives it an interpreter instead. The nonce is for the import map.
+# public/js/charts.js gives it an interpreter instead (vega-interpreter, config/importmap.rb). The nonce is for the import map.
 Rails.application.configure do
   config.content_security_policy do |policy|
     policy.default_src     :self

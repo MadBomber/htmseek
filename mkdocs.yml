@@ -74,6 +74,7 @@ nav:
       - MeSH headings: running/mesh.md
       - Jobs: running/jobs.md
       - Backup and production: running/operations.md
+      - JavaScript libraries: running/libraries.md
       - Troubleshooting: running/troubleshooting.md
   - Writing a plugin:
       - writing-plugins/index.md

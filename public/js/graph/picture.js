@@ -23,8 +23,8 @@ const REACH = 260; // how far a point pushes others away: one that nothing joins
 /** The library, once for the page. Its name is in the page's import map (config/importmap.rb) */
 export const library = () => import('3d-force-graph');
 
-/** What a point is made of, by LOOKS[kind].shape: a ball, a box, a diamond, a ring. three: what vendor/graph/entry.js gives of
- *  the library's own three.js, where Body and Matt are explained */
+/** What a point is made of, by LOOKS[kind].shape: a ball, a box, a diamond, a ring. three: what vendor/npm/entries/graph/3d-force-graph.js gives
+ *  of the library's own three.js */
 export function shapes(three) {
   return [new three.SphereGeometry(1, 20, 14), new three.BoxGeometry(1.5, 1.5, 1.5), new three.OctahedronGeometry(1.25), new three.TorusGeometry(0.85, 0.32, 10, 24)];
 }
@@ -109,7 +109,7 @@ export class Picture {
 
   /** The body of a point: of the shape of its kind, as large as its lines make it, in the colour of its token */
   shape(node) {
-    const made = new this.three.Body(this.geometries[node.shape], this.material(node.token, this.levels[node.id] < 1));
+    const made = new this.three.Mesh(this.geometries[node.shape], this.material(node.token, this.levels[node.id] < 1));
     made.scale.setScalar(node.radius);
     return made;
   }
@@ -118,7 +118,7 @@ export class Picture {
   material(token, dim) {
     const key = `${token} ${dim}`;
     if (!this.materials.has(key)) {
-      this.materials.set(key, Object.assign(new this.three.Matt({ color: this.colours.points[token], transparent: dim, opacity: dim ? DIM : 1, depthWrite: !dim }), { token }));
+      this.materials.set(key, Object.assign(new this.three.MeshLambertMaterial({ color: this.colours.points[token], transparent: dim, opacity: dim ? DIM : 1, depthWrite: !dim }), { token }));
     }
     return this.materials.get(key);
   }

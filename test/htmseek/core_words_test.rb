@@ -17,7 +17,8 @@ class CoreWordsTest < Minitest::Test
     "app/models/application_record.rb" => /primary_abstract_class/, # Rails' own
     "lib/htmseek/crew/citations.rb"    => /abstracts\?/,            # a word that a writer may use for its sources
     "lib/htmseek/crew/citing.rb"       => /POINTS = /,             # words that tie a claim to another, and what the writer is told of them
-    "lib/htmseek/crew/members.rb"      => /Never write "that trial"/
+    "lib/htmseek/crew/members.rb"      => /Never write "that trial"/,
+    "public/js/graph/picture.js"       => /three\.Mesh/ # three.js's own names for what a point is made of
   }.freeze
 
   # @return [Array<String>] "file:line: what it says" of each line with such a word

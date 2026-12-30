@@ -183,6 +183,10 @@ HTMSEEK_SERVICE_NAME=htmseek3 bin/rails test
 
 `HTMSEEK_DATABASE_URL`, when set, wins, and its database name has to fit the service name.
 
+## JavaScript libraries
+
+Vega, 3d-force-graph and float-tooltip are built from `vendor/npm/package.json` and its lock file into `vendor/javascript` by `ruby vendor/npm/build.rb`, and committed: Node is needed to update one of them, never to run, test or deploy. How to update one, and what to check afterwards: [docs/running/libraries.md](docs/running/libraries.md). `bin/rails htmseek:javascript:audit` asks npm for advisories against the lock file.
+
 ## Production
 
 HTM asks for an encrypted connection to PostgreSQL in production; for a server without SSL end `HTMSEEK_DATABASE_URL` with `?sslmode=prefer`. `SOLID_QUEUE_IN_PUMA=1` runs the jobs inside the web server. Run one web process only: the crew's work and the caretakers' proposals live in its memory. The Dockerfile and `config/deploy.yml` have not been tried.
@@ -191,4 +195,4 @@ What was decided along the way, and what else was possible: [DECISIONS.md](DECIS
 
 ## License
 
-[MIT](LICENSE). The fonts in `public/fonts` are under the Open Font License, beside them.
+[MIT](LICENSE). The fonts in `public/fonts` are under the Open Font License, beside them. The JavaScript libraries in `vendor/javascript` have their own licences, in `LICENSES.txt` there.
