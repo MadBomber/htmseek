@@ -559,7 +559,6 @@ GEM
     unicode-emoji (4.3.0)
     uri (1.1.4)
     useragent (0.16.11)
-    vega (0.6.0)
     web-console (4.3.0)
       actionview (>= 8.0.0)
       bindex (>= 0.4.0)
@@ -618,7 +617,6 @@ DEPENDENCIES
   thruster
   turbo-rails
   tzinfo-data
-  vega
   web-console
   webmock
 
@@ -814,7 +812,6 @@ CHECKSUMS
   unicode-emoji (4.3.0) sha256=11c02fa73290378c066bb0562cd4c87d8e1b706fbbe0059ca12746a4244de8ce
   uri (1.1.4) sha256=06e7fcaad4d0798128e6e083cd41f73fcfcc2e287b69bbcdabd8a61b01dc5099
   useragent (0.16.11) sha256=700e6413ad4bb954bb63547fa098dddf7b0ebe75b40cc6f93b8d54255b173844
-  vega (0.6.0) sha256=781b31ae876058e7f51979e4bedca0b2d6960bcf25e97430838b1a8e52a0f9c6
   web-console (4.3.0) sha256=e13b71301cdfc2093f155b5aa3a622db80b4672d1f2f713119cc7ec7ac6a6da4
   webmock (6.0.0) sha256=ddf2efcd5d643d3a99917a1ba22f808a49eb9fdf82599ddaedd5ad4940607e72
   websocket (1.2.11) sha256=b7e7a74e2410b5e85c25858b26b3322f29161e300935f70a0e0d3c35e0462737

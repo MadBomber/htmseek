@@ -227,7 +227,7 @@ function library({ fails = false } = {}) {
     resumeAnimation() { this.running = true; return this.self; }
     _destructor() { this.did.push('destroyed'); }
   }
-  const made = { default: ForceGraph3D, Body: Mesh, Matt: Material, SphereGeometry: Solid, BoxGeometry: Solid, OctahedronGeometry: Solid, TorusGeometry: Solid };
+  const made = { default: ForceGraph3D, Mesh, MeshLambertMaterial: Material, SphereGeometry: Solid, BoxGeometry: Solid, OctahedronGeometry: Solid, TorusGeometry: Solid };
   return { graphs, made };
 }
 

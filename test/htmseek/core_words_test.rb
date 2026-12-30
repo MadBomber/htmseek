@@ -25,6 +25,7 @@ class CoreWordsTest < Minitest::Test
     "lib/htmseek/crew/evidence.rb"     => /article\.abstract/,
     "lib/htmseek/crew/mentions.rb"     => /article\.abstract/,
     "public/js/drawer/article.js"      => /it\.abstract/,
+    "public/js/graph/picture.js"       => /three\.Mesh/,          # three.js's own names for what a point is made of
     "public/js/drawer/versions.js"     => /abstract/,
     "public/css/drawer.css"            => /\.abstract/
   }.freeze
