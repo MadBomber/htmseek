@@ -3,7 +3,9 @@
 require "test_helper"
 require "support/shelves"
 require_relative "../../obsidian/obsidian_case"
-require Htmseek::Plugins.home("web").join("test/web_case").to_s # the made-up website, which the gem brings
+# The made-up website, which the gem of the websites brings, and with it the plugin: in the set of obsidian
+# (files + obsidian) the websites are not loaded, and this test needs them all the same
+require (Htmseek::Plugins.home("web") || Htmseek::Plugins.gems.fetch("htmseek-web")).join("test/web_case").to_s
 
 # Step 6.4's "done when": a collection with two vaults and a website narrows by any of them. Also by a tag and
 # by a property of the notes, and the links between the notes of a vault are in the picture of the Graph tab
