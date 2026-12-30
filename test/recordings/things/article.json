@@ -1,17 +1,37 @@
 {
-  "request": {"method":"GET","path":"/api/articles/3901"},
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/articles/3901"},
   "status": 200,
   "type": "application/json",
   "body": {
     "kind": "article",
     "name": "Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial",
     "id": 3901,
-    "pmid": "28400376",
-    "doi": "10.1182/blood-2017-01-765057",
-    "pmcid": null,
     "url": "https://pubmed.ncbi.nlm.nih.gov/28400376/",
-    "authors": ["Madita Uffmann","Mareike Rasche","Martin Zimmermann","Christine von Neuhoff","Ursula Creutzig","Michael Dworzak","Lenie Scheffers","Henrik Hasle","C Michel Zwaan","Dirk Reinhardt","Jan-Henning Klusmann"],
-    "journal": "Blood",
+    "venue": "Blood",
+    "people": ["Madita Uffmann","Mareike Rasche","Martin Zimmermann","Christine von Neuhoff","Ursula Creutzig","Michael Dworzak","Lenie Scheffers","Henrik Hasle","C Michel Zwaan","Dirk Reinhardt","Jan-Henning Klusmann"],
+    "facets": [
+      {
+        "key": "authors",
+        "label": "Authors",
+        "values": [
+          {"text":"Madita Uffmann","address":null},
+          {"text":"Mareike Rasche","address":null},
+          {"text":"Martin Zimmermann","address":null},
+          {"text":"Christine von Neuhoff","address":null},
+          {"text":"Ursula Creutzig","address":null},
+          {"text":"Michael Dworzak","address":null},
+          {"text":"Lenie Scheffers","address":null},
+          {"text":"Henrik Hasle","address":null},
+          {"text":"C Michel Zwaan","address":null},
+          {"text":"Dirk Reinhardt","address":null},
+          {"text":"Jan-Henning Klusmann","address":null}
+        ]
+      },
+      {"key":"pmid","label":"PubMed number","values":[{"text":"28400376","address":"https://pubmed.ncbi.nlm.nih.gov/28400376/"}]},
+      {"key":"journal","label":"Journal","values":[{"text":"Blood","address":null}]},
+      {"key":"doi","label":"DOI","values":[{"text":"10.1182/blood-2017-01-765057","address":"https://doi.org/10.1182/blood-2017-01-765057"}]}
+    ],
+    "pieces": 1,
     "date": "2017-04-13",
     "text": [
       ["Children with "],
@@ -101,74 +121,80 @@
       {
         "id": 731,
         "name": "Disease-Free Survival",
-        "mesh": true,
+        "vocabulary": "mesh",
         "path": ["analytical diagnostic and therapeutic techniques and equipment","diagnosis","prognosis","treatment outcome","disease free survival"],
         "articles": 4
       },
       {
         "id": 1037,
         "name": "Cytogenetic Analysis",
-        "mesh": true,
+        "vocabulary": "mesh",
         "path": ["analytical diagnostic and therapeutic techniques and equipment","investigative techniques","cytological techniques","cytogenetic analysis"],
         "articles": 3
       },
       {
         "id": 566,
         "name": "Prospective Studies",
-        "mesh": true,
+        "vocabulary": "mesh",
         "path": ["analytical diagnostic and therapeutic techniques and equipment","investigative techniques","epidemiologic methods","epidemiologic study characteristics","epidemiologic studies","cohort studies","prospective studies"],
         "articles": 6
       },
       {
         "id": 597,
         "name": "Antineoplastic Combined Chemotherapy Protocols",
-        "mesh": true,
+        "vocabulary": "mesh",
         "path": ["analytical diagnostic and therapeutic techniques and equipment","therapeutics","clinical protocols","antineoplastic protocols","antineoplastic combined chemotherapy protocols"],
         "articles": 6
       },
       {
         "id": 1036,
         "name": "Chromosomes, Human, Pair 8",
-        "mesh": true,
+        "vocabulary": "mesh",
         "path": ["anatomy","cells","cellular structures","chromosomes","chromosomes mammalian","chromosomes human","chromosomes human 6 12 and x","chromosomes human pair 8"],
         "articles": 1
       },
-      {"id":598,"name":"Etoposide","mesh":true,"path":["chemicals and drugs","carbohydrates","glycosides","glucosides","etoposide"],"articles":3},
+      {"id":598,"name":"Etoposide","vocabulary":"mesh","path":["chemicals and drugs","carbohydrates","glycosides","glucosides","etoposide"],"articles":3},
       {
         "id": 861,
         "name": "Antineoplastic Agents",
-        "mesh": true,
+        "vocabulary": "mesh",
         "path": ["chemicals and drugs","chemical actions and uses","pharmacologic actions","therapeutic uses","antineoplastic agents"],
         "articles": 2
       },
       {
         "id": 595,
         "name": "Cytarabine",
-        "mesh": true,
+        "vocabulary": "mesh",
         "path": ["chemicals and drugs","nucleic acids nucleotides and nucleosides","nucleosides","arabinonucleosides","cytarabine"],
         "articles": 5
       },
       {
         "id": 599,
         "name": "Idarubicin",
-        "mesh": true,
+        "vocabulary": "mesh",
         "path": ["chemicals and drugs","polycyclic compounds","polycyclic aromatic hydrocarbons","naphthacenes","anthracyclines","daunorubicin","idarubicin"],
         "articles": 2
       },
       {
         "id": 495,
         "name": "Down Syndrome",
-        "mesh": true,
+        "vocabulary": "mesh",
         "path": ["diseases","congenital hereditary and neonatal diseases and abnormalities","congenital abnormalities","abnormalities multiple","down syndrome"],
         "articles": 33
       },
-      {"id":600,"name":"Leukemia, Myeloid","mesh":true,"path":["diseases","neoplasms","neoplasms by histologic type","leukemia","leukemia myeloid"],"articles":8},
-      {"id":472,"name":"Child, Preschool","mesh":true,"path":["named groups","persons","age groups","child","child preschool"],"articles":10},
-      {"id":1038,"name":"Trisomy","mesh":true,"path":["phenomena and processes","genetic phenomena","ploidies","aneuploidy","trisomy"],"articles":4},
-      {"id":449,"name":"myeloid leukemia","mesh":false,"path":["health","clinical trial","open label trial","myeloid leukemia"],"articles":1},
-      {"id":447,"name":"acute myeloid leukemia","mesh":false,"path":["health","disease","acute myeloid leukemia"],"articles":2},
-      {"id":42,"name":"down syndrome","mesh":false,"path":["health","disease","down syndrome"],"articles":7},
-      {"id":448,"name":"etoposide","mesh":false,"path":["health","medicine","drug therapy","etoposide"],"articles":1}
+      {
+        "id": 600,
+        "name": "Leukemia, Myeloid",
+        "vocabulary": "mesh",
+        "path": ["diseases","neoplasms","neoplasms by histologic type","leukemia","leukemia myeloid"],
+        "articles": 8
+      },
+      {"id":472,"name":"Child, Preschool","vocabulary":"mesh","path":["named groups","persons","age groups","child","child preschool"],"articles":10},
+      {"id":1038,"name":"Trisomy","vocabulary":"mesh","path":["phenomena and processes","genetic phenomena","ploidies","aneuploidy","trisomy"],"articles":4},
+      {"id":449,"name":"myeloid leukemia","vocabulary":null,"path":["health","clinical trial","open label trial","myeloid leukemia"],"articles":1},
+      {"id":447,"name":"acute myeloid leukemia","vocabulary":null,"path":["health","disease","acute myeloid leukemia"],"articles":2},
+      {"id":42,"name":"down syndrome","vocabulary":null,"path":["health","disease","down syndrome"],"articles":7},
+      {"id":448,"name":"etoposide","vocabulary":null,"path":["health","medicine","drug therapy","etoposide"],"articles":1}
     ],
     "entities": [
       {"id":12,"name":"Down syndrome","type":"disease","propositions":6},
@@ -184,7 +210,7 @@
         "id": 4906,
         "name": "Favorable survival maintained in children who have myeloid leukemia associated with Down syndrome using reduced-dose chemotherapy on Children's Oncology Group trial A2971: a report from the Children's Oncology Group",
         "year": 2012,
-        "journal": "Cancer",
+        "venue": "Cancer",
         "text": 0.926,
         "shared": [{"id":130,"name":"etoposide","type":"chemical"},{"id":127,"name":"myeloid leukemia of Down syndrome","type":"disease"}]
       },
@@ -192,7 +218,7 @@
         "id": 552,
         "name": "CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial",
         "year": 2025,
-        "journal": "Blood",
+        "venue": "Blood",
         "text": 0.88,
         "shared": [
           {"id":132,"name":"trisomy 8","type":"variant"},
@@ -204,7 +230,7 @@
         "id": 3924,
         "name": "Improved outcomes for myeloid leukemia of Down syndrome: a report from the Children's Oncology Group AAML0431 trial",
         "year": 2017,
-        "journal": "Blood",
+        "venue": "Blood",
         "text": 0.919,
         "shared": [{"id":127,"name":"myeloid leukemia of Down syndrome","type":"disease"}]
       },
@@ -212,7 +238,7 @@
         "id": 3488,
         "name": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
         "year": 2018,
-        "journal": "Blood advances",
+        "venue": "Blood advances",
         "text": 0.906,
         "shared": [{"id":820,"name":"myeloid leukemia","type":"disease"}]
       },
@@ -220,7 +246,7 @@
         "id": 4716,
         "name": "Normal karyotype is a poor prognostic factor in myeloid leukemia of Down syndrome: a retrospective, international study",
         "year": 2013,
-        "journal": "Haematologica",
+        "venue": "Haematologica",
         "text": 0.898,
         "shared": [{"id":127,"name":"myeloid leukemia of Down syndrome","type":"disease"}]
       },
@@ -228,7 +254,7 @@
         "id": 6757,
         "name": "Developmental origins and clinical translation in myeloid leukemia of Down syndrome: a framework for prioritizing therapeutic vulnerabilities",
         "year": 2026,
-        "journal": "Blood research",
+        "venue": "Blood research",
         "text": 0.88,
         "shared": [{"id":127,"name":"myeloid leukemia of Down syndrome","type":"disease"}]
       }

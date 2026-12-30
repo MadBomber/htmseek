@@ -1,5 +1,5 @@
 {
-  "request": {"method":"GET","path":"/api/charts?q=leukemia&y=2000-"},
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/charts?q=leukemia&y=2000-"},
   "status": 200,
   "type": "application/json",
   "body": {

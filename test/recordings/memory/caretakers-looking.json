@@ -1,5 +1,5 @@
 {
-  "request": {"method":"GET","path":"/api/memory/caretakers"},
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/memory/caretakers"},
   "status": 200,
   "type": "application/json",
   "body": {

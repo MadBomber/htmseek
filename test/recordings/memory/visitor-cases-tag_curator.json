@@ -1,1 +1,6 @@
-{"request":{"method":"GET","path":"/api/memory/cases/tag_curator"},"status":401,"type":"application/json","body":{"error":"Sign in to do this."}}
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/memory/cases/tag_curator"},
+  "status": 401,
+  "type": "application/json",
+  "body": {"error":"Sign in to do this."}
+}
