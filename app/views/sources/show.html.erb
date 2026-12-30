@@ -21,7 +21,7 @@
   <section class="panel">
     <h2><%= documents_shown(@documents.size, totals.values.sum) %></h2>
     <% if @documents.any? %>
-      <div class="strip"><% @documents.each do |document, state| %><%= band(document, state) %><% end %></div>
+      <div class="strip"><% @documents.each do |document, state| %><%= band(document, state, reach: false) %><% end %></div>
       <ul class="legend"><% SourcesHelper::STATES.each do |state, words| %><li><i class="band <%= state %>"></i><%= words %>: <span class="num"><%= number_with_delimiter(totals.fetch(state, 0)) %></span></li><% end %></ul>
     <% else %>
       <p class="quiet">Nothing yet. The documents appear here once the source has been read.</p>

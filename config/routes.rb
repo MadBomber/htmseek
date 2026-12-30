@@ -10,6 +10,7 @@ Rails.application.routes.draw do
   draw :jobs
   get "themes.css" => "themes#show", format: false
   draw :settings
+  get "preferences" => "preferences#show", as: :preferences # what the browser keeps: nothing of it is the server's
 
   # The page of a collection. Its views are behind the #: /c/sleep#/graph
   get "c/:collection" => "htmseek#show", as: :collection

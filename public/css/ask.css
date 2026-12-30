@@ -19,7 +19,7 @@
 
   /* ── the page ── */
   .findings { max-width: 740px; width: 100%; justify-self: center; min-width: 0; }
-  .findings h1 { font-size: 32px; overflow-wrap: anywhere; } .earlier li a span, .read-as, .answer, .source-card { overflow-wrap: anywhere; }
+  .findings h1 { font-size: 32px; overflow-wrap: anywhere; } .earlier li a span, .read-as, .answer { overflow-wrap: anywhere; }
   .asked-of { margin-top: var(--s2); color: var(--ink-2); max-width: 68ch; overflow-wrap: anywhere; } .asked-of:empty { display: none; }
   .read-as { margin-top: var(--s1); color: var(--ink-2); max-width: 68ch; }
   .state { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 34px; margin: var(--s3) 0 var(--s5); padding-bottom: var(--s3); border-bottom: 1px solid var(--line); }
@@ -111,13 +111,6 @@
   .evidence details li { grid-template-columns: minmax(0, 1fr); } .evidence details li > span { display: none; }
   .crew-is { color: var(--ink-2); } .roles { display: grid; grid-template-columns: max-content 1fr; gap: 6px var(--s4); } .roles dt { font-weight: 560; } .roles dd { color: var(--ink-2); }
 
-  /* ── the card of a citation ── */
-  .source-card { position: fixed; z-index: 40; width: min(400px, calc(100vw - 16px)); padding: var(--s3) var(--s4); background: var(--raised); border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: 0 12px 40px var(--shadow-deep); }
-  .source-card .sentence { font-size: 15px; line-height: 1.5; max-height: 12em; overflow: auto; } .source-card .sentence + .sentence { margin-top: var(--s2); padding-top: var(--s2); border-top: 1px solid var(--line); }
-  .source-card .from { margin-top: var(--s2); color: var(--ink-2); line-height: 1.4; } .source-card .from svg { margin-right: 6px; }
-  .source-card .how { display: flex; flex-wrap: wrap; gap: 2px var(--s3); margin-top: 4px; color: var(--ink-3); font-size: 13px; }
-  .source-card .head { font-weight: 600; } .source-card .was { margin-top: var(--s2); color: var(--ink-2); }
-
   @container ask (max-width: 1180px) {
     .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
     .earlier { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: start; gap: var(--s4); padding: 0 0 var(--s3); border-right: 0; border-bottom: 1px solid var(--line); }
@@ -137,3 +130,9 @@
     .findings[aria-busy=true] .state { margin-bottom: 0; }
   }
 }
+
+/* ── the card of a citation: it is in the page's tooltip (#tip.wide in shell.css), which is no part of the tab ── */
+.source-card .sentence { font-size: 15px; line-height: 1.5; max-height: 12em; overflow: auto; } .source-card .sentence + .sentence { margin-top: var(--s2); padding-top: var(--s2); border-top: 1px solid var(--line); }
+.source-card .from { margin-top: var(--s2); color: var(--ink-2); line-height: 1.4; } .source-card .from svg { margin-right: 6px; }
+.source-card .how { display: flex; flex-wrap: wrap; gap: 2px var(--s3); margin-top: 4px; color: var(--ink-3); font-size: 13px; }
+.source-card .head { font-weight: 600; } .source-card .was { margin-top: var(--s2); color: var(--ink-2); }

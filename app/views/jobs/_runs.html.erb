@@ -5,7 +5,7 @@
   <div class="columns">
     <% board.runs.each do |start, counts| %>
       <% words = "#{board.span.label(start)}: #{outcomes(counts)}" %>
-      <%= tag.a(**mark_link(board, "time", board.span.key(start)), title: words, "aria-label": words) do %><% %w[failed again done].each do |outcome| %><% if counts[outcome] %><i class="<%= outcome %>" style="height: <%= (counts[outcome] * 100.0 / top).round(2) %>%"></i><% end %><% end %><% end %>
+      <%= tipped(:a, words, **mark_link(board, "time", board.span.key(start)), "aria-label": words) do %><% %w[failed again done].each do |outcome| %><% if counts[outcome] %><i class="<%= outcome %>" style="height: <%= (counts[outcome] * 100.0 / top).round(2) %>%"></i><% end %><% end %><% end %>
     <% end %>
   </div>
   <div class="axis" aria-hidden="true"><span><%= board.span.label(board.runs.keys.first) %></span><span>most: <%= number_with_delimiter(top) %></span><span><%= board.span.label(board.runs.keys.last) %></span></div>

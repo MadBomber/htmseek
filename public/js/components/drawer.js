@@ -3,6 +3,7 @@
 import { get } from '../api.js';
 import { on, select } from '../bus.js';
 import { h, s, mark, KINDS } from '../ui.js';
+import { tipped } from '../tips.js';
 import { article } from '../drawer/article.js';
 import { entity } from '../drawer/entity.js';
 import { proposition } from '../drawer/proposition.js';
@@ -97,9 +98,9 @@ function fill(element, kind, it, take) {
 }
 
 function frame(element, kind, { name, note, color }) {
-  const step = (by, label, d) => h('button.btn.bare.icon', { type: 'button', disabled: !trail[at + by], title: label, 'aria-label': label, onclick: () => move(element, by) }, arrow(d));
+  const step = (by, label, d) => tipped(h('button.btn.bare.icon', { type: 'button', disabled: !trail[at + by], 'aria-label': label, onclick: () => move(element, by) }, arrow(d)), label);
   return h('div.drawer-top',
     step(-1, 'Back', 'M10 3L5 8l5 5'), step(1, 'Forward', 'M6 3l5 5-5 5'),
     h('div.what', h('span.kind-name', mark(kind, color), KINDS[kind].one, note && h('span.quiet', note)), h('span.short', { 'aria-hidden': 'true' }, mark(kind, color), h('span', name))),
-    h('button.btn.bare.icon', { type: 'button', title: 'Close (Esc)', 'aria-label': 'Close the details', onclick: () => select(null) }, arrow('M4 4l8 8M12 4l-8 8')));
+    tipped(h('button.btn.bare.icon', { type: 'button', 'aria-label': 'Close the details', onclick: () => select(null) }, arrow('M4 4l8 8M12 4l-8 8')), 'Close (Esc)'));
 }

@@ -15,20 +15,21 @@ module RailHelper
     settings: [ "Settings", [ "M4 7h9", "M17 7h3", "M15 7m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0", "M4 17h3", "M11 17h9", "M9 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0" ] ],
     plugins: [ "Plugins", [ "M9 3v5", "M15 3v5", "M6 8h12v3a6 6 0 0 1-12 0z", "M12 17v4" ] ],
     jobs: [ "Jobs", [ "M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0", "M12 7.500V12l3 2" ] ],
+    preferences: [ "Preferences", [ "M6 3v15l4-4 3 7 2.500-1-3-7h6z" ] ],
     session: [ "Sign in", [ "M13 4h6v16h-6", "M4 12h10", "M10 8l4 4-4 4" ] ]
   }.freeze
 
   # Memory is for who is signed in
   def rail_views = authenticated? ? VIEWS : VIEWS.except(:memory)
 
-  # Only who is signed in can change anything
+  # Only who is signed in can change anything. What the browser keeps for its reader (Preferences) is everybody's
   #
   # @return [Hash{Symbol => String}] a key of PLACES => its address
   def rail_places
-    return { collections: collections_path, session: new_session_path } unless authenticated?
+    return { collections: collections_path, preferences: preferences_path, session: new_session_path } unless authenticated?
 
     { collections: collections_path, **(open_collection ? { sources: collection_sources_path(open_collection) } : {}),
-      **(Current.user&.admin? ? { settings: settings_path } : {}), plugins: plugins_path, jobs: jobs_path }
+      **(Current.user&.admin? ? { settings: settings_path } : {}), plugins: plugins_path, jobs: jobs_path, preferences: preferences_path }
   end
 
   # @param place [Symbol] of PLACES

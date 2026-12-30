@@ -13,7 +13,7 @@ pin_all_from "app/javascript/controllers", under: "controllers"
 
 # With three.js: public/js/graph/picture.js imports it when a picture is drawn
 pin "3d-force-graph", to: "3d-force-graph.js", preload: false # @1.82.0
-# The same copy the graph has
+# The same copy the graph has: public/js/tips/following.js imports it when the first tooltip follows the pointer
 pin "float-tooltip", to: "float-tooltip.js", preload: false # @1.8.1
 # With Vega 6.2.0 and Vega-Lite 6.4.3: public/js/charts.js imports it when a chart is drawn
 pin "vega-embed", to: "vega-embed.js", preload: false # @7.1.0

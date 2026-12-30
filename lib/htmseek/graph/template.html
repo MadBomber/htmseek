@@ -788,7 +788,6 @@ function choose(c) {
 const clusterButtons = clusters.map((cluster, c) => {
   const item = element('li'), button = element('button');
   button.append(element('span', cluster.name), element('b', cluster.articles));
-  button.title = `${cluster.name}: ${cluster.articles} articles`;
   button.addEventListener('click', () => choose(c));
   item.append(button);
   $('clusters').append(item);
@@ -863,8 +862,18 @@ function hover(i, px, py) {
   const p = points[i];
   tip.replaceChildren(element('div', shorten(p.label, 220)),
     element('div', `${KINDS[p.kind].one}${p.type ? ', ' + p.type.replaceAll('_', ' ') : ''} · ${nearHover.length.toLocaleString()} lines`, 'quiet'));
-  tip.style.left = Math.min(px + 14, W - tip.offsetWidth - 8) + 'px';
-  tip.style.top = Math.min(py + 14, H - tip.offsetHeight - 8) + 'px';
+  const [left, top] = clearOf(px, py, tip.offsetWidth, tip.offsetHeight, W, H);
+  tip.style.left = left + 'px';
+  tip.style.top = top + 'px';
+}
+// Where the tip goes so that a pointer of any size does not cover it. This page stands alone and knows no setting,
+// but an arrow reaches down and to the right of its hot spot: above the hot spot is clear of it, and so is the
+// left of it, where the tip goes when there is no room above. With room at neither it goes to the upper left corner.
+function clearOf(px, py, width, height, across, down) {
+  const GAP = 10, within = (value, most) => Math.max(GAP, Math.min(value, most - GAP));
+  if (py - GAP - height >= GAP) return [within(px, across - width), py - GAP - height];
+  if (px - GAP - width >= GAP) return [px - GAP - width, within(py, down - height)];
+  return [GAP, GAP];
 }
 const topicAt = (px, py) => !grouped ? -1 : clusters.findIndex(({ label }) =>
   label && label.box && px >= label.box[0] && px <= label.box[2] && Math.abs(py - label.box[1]) < 10);

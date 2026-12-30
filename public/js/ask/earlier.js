@@ -2,6 +2,7 @@
 import { get, remove as erase, signedIn } from '../api.js';
 import { read } from '../query.js';
 import { day, h, plural, toast } from '../ui.js';
+import { tipped } from '../tips.js';
 import { within } from './asked_of.js';
 
 const ENDED = { unknown: 'no answer in memory', stopped: 'stopped', offline: 'no model' };
@@ -37,7 +38,7 @@ export function earlier({ state, signal, gone, fresh }) {
     const pages = await get('/api/ask/pages', { signal }), open = el.querySelector('details')?.open;
     const items = threads(pages).map(page => h('li', { class: page.follows ? 'follows' : null },
       h('a', { href: state.href({ tab: 'ask', query: read(page.query ?? ''), run: page.id }), 'data-page': page.id }, h('span', page.question), h('small', about(page))),
-      signedIn && h('button.btn.bare.icon', { type: 'button', 'aria-label': `Remove “${page.question}”`, title: page.kept ? 'Remove this page, and the memory made of it' : 'Remove this page', onclick: event => remove(page, event.currentTarget) }, '×')));
+      signedIn && tipped(h('button.btn.bare.icon', { type: 'button', 'aria-label': `Remove “${page.question}”`, onclick: event => remove(page, event.currentTarget) }, '×'), page.kept ? 'Remove this page, and the memory made of it' : 'Remove this page')));
     el.replaceChildren(h('button.btn.new', { type: 'button', onclick: fresh }, 'New question'),
       h('details', { open: open ?? wide }, h('summary', pages.length ? 'Earlier questions' : 'No earlier questions'), h('ul', items)));
     mark(chosen);

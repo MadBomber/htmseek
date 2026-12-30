@@ -2,6 +2,7 @@
 import { manifest } from '../api.js';
 import { parts } from '../query.js';
 import { capital, count, h } from '../ui.js';
+import { tipped } from '../tips.js';
 
 const last = path => path.split(':').at(-1).replaceAll('-', ' ');
 
@@ -43,7 +44,7 @@ export function chips(query, answer, state) {
   const all = steps(query, known);
   if (!all.length) return [h('p.quiet', 'Nothing narrows it yet.')];
   return [
-    ...all.map(({ text, without }) => h('span.chip', text, h('button', { type: 'button', 'aria-label': `Without ${text}`, title: 'Take this away', onclick: () => state.go({ query: without }) }, '×'))),
+    ...all.map(({ text, without }) => h('span.chip', text, tipped(h('button', { type: 'button', 'aria-label': `Without ${text}`, onclick: () => state.go({ query: without }) }, '×'), 'Take this away'))),
     h('button.btn.bare', { type: 'button', onclick: () => state.go({ query: query.clear() }) }, 'Start over')
   ];
 }

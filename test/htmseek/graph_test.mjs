@@ -233,13 +233,14 @@ function library({ fails = false } = {}) {
 
 /** A picture with such a library. still: whether the reader wants no motion */
 async function picture({ act = {}, still = false, fails = false, drawing = DRAWING } = {}) {
-  const { graphs, made } = library({ fails }), timers = [], painted = [];
+  const { graphs, made } = library({ fails }), timers = [], painted = [], tips = [];
   const shown = new Picture(buildModel(drawing), act, {
     library: async () => made, still: () => still, later: (run, ms) => { timers.push({ run, ms }); return timers.length; },
-    labels: () => ({ element: new Element(), draw: scene => painted.push(scene), measure() {} })
+    labels: () => ({ element: new Element(), draw: scene => painted.push(scene), measure() {} }),
+    tip: { show: what => tips.push(what), hide: () => tips.push(null) } // the tooltip that follows the pointer
   });
   await shown.start();
-  return { shown, graph: graphs[0], graphs, timers, painted, made };
+  return { shown, graph: graphs[0], graphs, timers, painted, made, tips };
 }
 
 test('the library is told the points, the lines and the colours of the theme, and nothing is written in', async () => {
@@ -361,14 +362,16 @@ test('a browser that cannot draw it says so in words', async () => {
 });
 
 test('the one under the pointer stands out with what it is joined to, in the picture and for who asks', async () => {
-  const { shown, graph } = await picture();
+  const { shown, graph, tips } = await picture();
   graph.told.onNodeHover(graph.data.nodes[3]);
   assert.deepEqual(graph.data.nodes.map(node => node.__threeObj.material.opacity), [1, 1, DIM, 1, DIM, DIM]);
   assert.equal(graph.data.nodes[2].__threeObj.material.color.now, '#0000ff', 'what steps back keeps its colour');
-  assert.deepEqual([shown.element.dataset.over, shown.tip.hidden, shown.tip.textContent], [3, false, 'slug. Click to narrow by it']);
+  assert.deepEqual([shown.element.dataset.over, tips], [3, [{ title: 'slug', act: 'Click to narrow by it' }]]);
+  graph.told.onNodeHover(graph.data.nodes[3]);
+  assert.equal(tips.length, 1, 'the same point does not write its tooltip anew');
   assert.equal(graph.told.linkColor(graph.data.links[2]), '#00ff0017', 'a line of the others steps back');
   graph.told.onNodeHover(null);
-  assert.deepEqual([shown.element.dataset.over, shown.tip.hidden], [-1, true]);
+  assert.deepEqual([shown.element.dataset.over, tips.at(-1)], [-1, null]);
   assert.ok(graph.data.nodes.every(node => node.__threeObj.material.opacity === 1));
 });
 

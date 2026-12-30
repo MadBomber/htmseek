@@ -1,0 +1,18 @@
+/* The page Preferences: what the browser keeps. The stand-in is an outline as tall as the pointer is said to be. */
+.pointer-pref form { display: grid; gap: var(--s4); max-width: 72ch; margin-top: var(--s4); }
+.pointer-pref .size { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
+.pointer-pref .size label, .pointer-pref legend { font-weight: 560; }
+.pointer-pref input { accent-color: var(--document); margin: 0; }
+.pointer-pref input[type=range] { width: min(320px, 100%); height: 32px; }
+.pointer-pref output { min-width: 6ch; }
+.pointer-pref fieldset { display: grid; gap: var(--s1); margin: 0; padding: 0; border: 0; }
+.pointer-pref legend { padding: 0; margin-bottom: var(--s1); }
+.pointer-pref .choice { display: flex; align-items: center; gap: var(--s2); min-height: 32px; }
+.pointer-pref .choice input { width: 18px; height: 18px; }
+.tryout { display: grid; gap: var(--s3); margin-top: var(--s5); padding-top: var(--s4); border-top: 1px solid var(--line); }
+.tryout p { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
+.follows { display: grid; place-items: center; min-height: 240px; padding: var(--s4); background: var(--field); border: 1px dashed var(--line-strong); border-radius: var(--radius); color: var(--ink-2); text-align: center; }
+#standin { position: fixed; left: 0; top: 0; z-index: 70; display: block; pointer-events: none; }
+#standin[hidden] { display: none; }
+/* an arrow in the colour of the text with an edge in that of the ground: it stands out in every theme, on whatever it lies */
+#standin path { fill: var(--ink); stroke: var(--field); stroke-width: 1.2; stroke-linejoin: round; }

@@ -1,5 +1,7 @@
 # How the pages of the sources say things
 module SourcesHelper
+  include TipsHelper # a band and a time say more in a tooltip
+
   STATES = { "done" => "in HTMseek", "waiting" => "waiting", "failed" => "failed" }.freeze
   LEFTOVERS = { changed: "%<count>d of them changed", gone: "%<count>d gone", left_over: "%<count>d left for the next time", skipped: "%<count>d not taken", failed: "%<count>d could not be read (%<error>s)" }.freeze
 
@@ -17,7 +19,8 @@ module SourcesHelper
   # A document as a small mark, coloured by its state
   #
   # @param state [String] one of STATES
-  def band(document, state) = tag.i(class: "band #{state}", title: "#{document.title.truncate(120)} (#{STATES[state]})")
+  # @param reach [Boolean] whether the Tab key stops at it: not in a strip of hundreds
+  def band(document, state, reach: true) = tipped(:i, "#{document.title.truncate(120)} (#{STATES[state]})", reach:, class: "band #{state}")
 
   # How a step is spread over its states, as a line
   #
@@ -34,12 +37,12 @@ module SourcesHelper
     shown_as ? graph_path_of(shown_as, collection) : document.web_address
   end
 
-  # @return [String] such as "3 minutes ago" with the exact time as its title
+  # @return [String] such as "3 minutes ago" with the exact time as its tooltip
   def ago(time, none: "never")
     return none unless time
 
     words = distance_of_time_in_words_to_now(time)
-    tag.time(time.future? ? "in #{words}" : "#{words} ago", datetime: time.iso8601, title: l(time, format: :long))
+    tipped(:time, l(time, format: :long), time.future? ? "in #{words}" : "#{words} ago", datetime: time.iso8601)
   end
 
   # @return [String] what becomes of the documents when the source is removed
