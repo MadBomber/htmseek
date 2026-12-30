@@ -19,8 +19,8 @@ To run, test or deploy HTMseek you need none of what follows. You need it to cha
 | `vendor/npm/package-lock.json` | Everything they need, each with its version and a hash |
 | `vendor/npm/entries/` | One file for each module a page may import. Its name is the name in `config/importmap.rb`; what it exports is what the pages get. The entries of one folder are built together and share what they have in common; the folders share nothing |
 | `vendor/npm/build.rb` | Builds them, with npm and esbuild |
-| `vendor/npm/built.json` | The sha256 of each built file, and of what it was built from |
-| `vendor/javascript/` | The built files, and `LICENSES.txt` with the version and licence of every package in them. Never change one by hand |
+| `vendor/npm/built.json` | The sha256 of each built file, and of what it was built from: the script, the package file, the lock file and the entries |
+| `vendor/javascript/` | The built files, and `LICENSES.txt` with the version and licence of every package in them and the copyright notices from the comments of their sources. Never change one by hand |
 
 `chunk-….digested.js` in `vendor/javascript` is what two modules share. They import it by themselves; it has no name in the import map, and its file name changes with its contents.
 
@@ -44,7 +44,7 @@ You need [Node.js](https://nodejs.org) 20 or later, with npm, and the network.
 
     It installs what the lock file says into `vendor/npm/node_modules` (which git ignores), builds, takes away the files of the last build and writes the new ones, the licences and `built.json`. It prints the size of each file. Building again from the same lock file gives the same bytes.
 
-3. If the library has a line in `config/importmap.rb`, change the version in its comment there.
+3. If the library has a line in `config/importmap.rb`, change the version at its end. It stands alone after the `@`, with nothing behind it: `bin/importmap audit` reads it to the next blank.
 
 4. Run the tests that know these files, and the browser's (they need Chrome):
 
@@ -56,7 +56,11 @@ You need [Node.js](https://nodejs.org) 20 or later, with npm, and the network.
 
 6. Commit all of `vendor/npm` and `vendor/javascript` (`git add -A vendor/npm vendor/javascript`: a chunk may have a new name, and the old file is gone), and `config/importmap.rb` if you changed it.
 
-`javascript_libraries_test.rb` fails when a built file does not have the sha256 that `built.json` says, when a file is in `vendor/javascript` that the build did not make, and when `package.json`, the lock file or an entry changed since the last build. So a pull request that only changes the lock file, as Dependabot's do, fails until somebody builds.
+`javascript_libraries_test.rb` fails when a built file does not have the sha256 that `built.json` says, when a file is in `vendor/javascript` that the build did not make, and when `build.rb`, `package.json`, the lock file or an entry changed since the last build. So a pull request that only changes the lock file, as Dependabot's do, fails until somebody builds. The test does not build: that the committed files are what the lock file gives is shown by building again and finding `git status` clean, which whoever reviews an update should do.
+
+### A package inside another package
+
+Some packages ship one file with their dependencies already in it. The build sees only the outer package then, so `INLINED` in `vendor/npm/build.rb` names what is inside: today fast-json-patch and semver, in Vega-Embed. After an update of such a package, look whether the versions named there still hold, and whether the new file has something else inside: a file in `build/` or `dist/` of a package whose `package.json` names a dependency that is not in `LICENSES.txt` is the sign.
 
 ## Check in the browser
 
@@ -79,4 +83,6 @@ Add it with `npm install --package-lock-only --save-exact name@version`, write a
 bin/rails htmseek:javascript:audit
 ```
 
-asks npm whether a package in the lock file has a known advisory, and fails when one has. It needs npm and the network, and installs nothing. Dependabot reads the same lock file (`.github/dependabot.yml`).
+asks npm whether a package in the lock file has a known advisory, and fails when one has. It needs npm and the network, and installs nothing. Dependabot reads the same lock file (`.github/dependabot.yml`). `bin/importmap audit`, which CI runs, asks only about the four pinned names in the versions written in `config/importmap.rb`.
+
+An advisory against a package that is inside another package's file is not cured by a newer version in the lock file: the served bytes are the copy the outer package was released with. Only a release of the outer package that has the fix inside, or one that no longer brings it built in, changes them. npm's audit judges the lock file's version, which may be another than the one inside.
