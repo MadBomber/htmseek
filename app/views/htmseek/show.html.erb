@@ -12,6 +12,8 @@
 <%= theme_tags %>
 <link rel="stylesheet" href="/css/shell.css">
 <%= manifest_tag(collection) %>
+<%# for the one script that is no file of public/js: the library of the Graph tab, by name %>
+<%= javascript_inline_importmap_tag %>
 <script type="module" src="/js/main.js"></script>
 </head>
 <body>

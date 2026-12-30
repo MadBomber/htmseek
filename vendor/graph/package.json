@@ -1,0 +1,12 @@
+{
+  "name": "htmseek-graph-library",
+  "description": "What vendor/javascript/3d-force-graph.js is made of. See build.rb.",
+  "private": true,
+  "dependencies": {
+    "3d-force-graph": "1.82.0",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

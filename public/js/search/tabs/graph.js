@@ -1,6 +1,6 @@
-// Graph: the documents of the search, what two or more of them have, and what one of them leads to. A click on
-// what is shared narrows the search, one on a document opens it. Above the limit
-// there is no picture, but filters that lead to one.
+// Graph: the documents of the search, what two or more of them have, and what one of them leads to, as a picture in
+// three dimensions (graph/picture.js) and, below it, in words. A click on what is shared narrows the search, one on a
+// document opens it. Above the limit there is no picture, but filters that lead to one.
 import { manifest, scoped } from '../../api.js';
 import { buildModel } from '../../graph/model.js';
 import { Picture } from '../../graph/picture.js';
@@ -85,14 +85,22 @@ export class Tab {
     try {
       picture = this.make(buildModel(drawing), act);
     } catch (error) {
-      console.error(error);
-      this.body.replaceChildren(h('p.said', { role: 'alert' }, error.message), ...lists(drawing, act));
+      this.undrawn(error, drawing, act);
       return;
     }
     this.picture = picture;
-    this.body.replaceChildren(h('div.frame', picture.element, controls(picture)), ...lists(drawing, act),
+    this.body.replaceChildren(h('div.frame', picture.element, controls(picture)), h('p.quiet.hint', HINT), ...lists(drawing, act),
       h('p.save', h('a', { href: exportOf(this.state.now().query), download: '' }, 'Save this graph as a page of its own')));
-    picture.start();
+    // the library comes from the server, and the browser may have no WebGL: the lists are there already
+    Promise.resolve(picture.start()).catch(error => { if (picture === this.picture) this.undrawn(error, drawing, act); });
+  }
+
+  /** Without a picture the lists say it alone */
+  undrawn(error, drawing, act) {
+    console.error(error);
+    this.picture?.destroy();
+    this.picture = null;
+    this.body.replaceChildren(h('p.said', { role: 'alert' }, error.message), ...lists(drawing, act));
   }
 
   seen(visible) {
@@ -176,7 +184,11 @@ export function linked(documents, links, left_out, open) {
     left_out > 0 && h('p.quiet', `${plural(left_out, 'more link')} between them ${left_out === 1 ? 'is' : 'are'} not drawn.`));
 }
 
+// How the picture is moved with a mouse or a finger. The buttons in it do the same for the keyboard
+const HINT = 'Drag to turn it. Drag with the right button, or with Shift held, to move it. Pinch, or scroll with Ctrl or ⌘ held, to zoom.';
+
 function controls(picture) {
   const button = (text, label, act) => h('button.btn', { type: 'button', 'aria-label': label, title: label, onclick: act }, text);
-  return h('div.zoom', button('+', 'Closer', () => picture.zoom(1.3)), button('−', 'Farther', () => picture.zoom(1 / 1.3)), button('Fit', 'All of it', () => picture.refit()));
+  return h('div.zoom', button('↺', 'Turn left', () => picture.turn(-1)), button('↻', 'Turn right', () => picture.turn(1)),
+    button('+', 'Closer', () => picture.zoom(1.3)), button('−', 'Farther', () => picture.zoom(1 / 1.3)), button('Fit', 'All of it', () => picture.refit()));
 }
