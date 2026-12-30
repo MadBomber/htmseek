@@ -41,8 +41,9 @@ module PluginSets
   def folders(source, **) = [ FAKES, *plugins(source, **).map { "plugins/#{it}" } ].join(File::PATH_SEPARATOR)
 
   # @param root [String, Pathname] the checkout
-  # @return [Array<String>] the tests of the source itself, from the root
-  def own(source, root: Dir.pwd) = Dir.glob("test/plugins/#{known(source)}/**/*_test.rb", base: root.to_s).sort
+  # @return [Array<String>] the tests of the source itself, from the root: its own, which name nothing of the core that
+  #   is not public (test/plugins/<source>), and those of the application with it installed (test/plugins/installed/<source>)
+  def own(source, root: Dir.pwd) = Dir.glob("test/plugins/{,installed/}#{known(source)}/**/*_test.rb", base: root.to_s).sort
 
   # @param root [String, Pathname] the checkout
   # @return [Array<String>] the tests of the core, as Core Alone chooses them: all but those of the real plugins

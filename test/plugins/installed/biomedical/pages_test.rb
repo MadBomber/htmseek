@@ -1,6 +1,6 @@
 require "test_helper"
-require_relative "../../htmseek/crew_fakes"
-require_relative "../../support/gone_plugins"
+require_relative "../../../htmseek/crew_fakes"
+require_relative "../../../support/gone_plugins"
 
 # What the domain brings to the pages of its collections, and to no others
 class BiomedicalPagesTest < ActionDispatch::IntegrationTest

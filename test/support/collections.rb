@@ -90,6 +90,33 @@ module Collections
     document
   end
 
+  # What a test of a plugin's endpoint does to the documents of its collection, without naming how the core keeps them
+
+  # @return [Array<Integer>] its documents, by number
+  def document_ids(collection) = Document.where(collection_id: collection.id).select_order_map(:id)
+
+  # The text of the document is no longer its current one, as after a newer one was read
+  def outdate(document) = HTM.db[:htmseek_versions].where(document_id: document.id).update(current: false)
+
+  # @param title [String] of the document that somebody forgets
+  def forget_document(collection, title) = Htmseek::Memory::Store.new(collection).forget(Document.first(collection_id: collection.id, title:), by: "me@example.org")
+
+  # @param people [Array<Hash>] who the document says made it, from now on
+  def name_people(id, people) = Document.where(id:).update(details: Sequel.pg_jsonb("people" => people))
+
+  # What was asked of HTM before is asked again
+  def forget_recalls = Htmseek::Memory.forget_recalls
+
+  # What was worked out of the collections is worked out again
+  def forget_answers = Htmseek::ResultSet::Asking.reset!
+
+  # @yield with a failure for whoever reads a whole collection into the process
+  def without_datasets(&block)
+    Htmseek::Dataset.stub(:part, ->(*) { flunk "It reads a dataset." }) do
+      Htmseek::Dataset.stub(:for, ->(*) { flunk "It reads the collection." }, &block)
+    end
+  end
+
   # A document that is in the memory. The numbers of documents run far ahead of
   # those of memories, so that a mix-up of the two is seen.
   #

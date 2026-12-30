@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "test_helper"
-require_relative "files_case"
+require_relative "../../files/files_case"
 
 # A folder as a source of a collection: what a second reading does with files that were changed or taken away
 class FilesReadingTest < ActiveSupport::TestCase
