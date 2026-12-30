@@ -40,7 +40,7 @@ class GraphLibraryTest < ActionDispatch::IntegrationTest
     assert_operator code.bytesize, :>, 1_000_000
     assert_no_match(/\bfrom\s*["']https?:|\bimport\s*\(\s*["']https?:|\bimportScripts\s*\(/, code)
     assert_match(/\bexport\s*\{[^}]*\bas default\b/, code)
-    %w[BoxGeometry Mesh MeshLambertMaterial OctahedronGeometry SphereGeometry TorusGeometry].each { assert_match(/\bas #{it}\b/, code) }
+    %w[BoxGeometry Body Matt OctahedronGeometry SphereGeometry TorusGeometry].each { assert_match(/\bas #{it}\b/, code) }
   end
 
   test "every package in it has its licence beside it, in the version that is in it" do
