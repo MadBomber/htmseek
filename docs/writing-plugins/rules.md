@@ -12,7 +12,7 @@ Use what these pages name: the classes of `lib/htmseek/plugin_api`, `Htmseek.reg
 
 A controller of a plugin that needs the collection's documents has to use the core's internals today, see [limits](limits.md).
 
-A plugin does not reach into another plugin. Ask for an extension by name instead. One thing is allowed today: a plugin may require another plugin of this repository that it is built on, and it names that plugin as needed where it requires it. The Obsidian plugin does so with the files plugin (`plugins/obsidian/lib/htmseek/obsidian.rb`), and is only installed together with it. With step 7.1, when a plugin becomes a gem, that becomes a dependency of the gem.
+A plugin does not reach into another plugin. Ask for an extension by name instead. One thing is allowed: a plugin may be built on the library of another, when it [declares that it needs it](index.md#a-plugin-that-needs-another) and requires the library by its name. The Obsidian plugin does so with the files plugin (`plugin.needs "files"` and `require "htmseek/files"`), and HTMseek does not start with it and without the other. With step 7.1, when a plugin becomes a gem, that is also a dependency of the gem.
 
 ## Network manners
 

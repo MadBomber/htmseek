@@ -79,6 +79,8 @@ A test that requires only `lib/htmseek/contracts` and your entry file runs by it
 bundle exec ruby test/plugins/pages/contracts_test.rb
 ```
 
+When your plugin [needs another](index.md#a-plugin-that-needs-another) and requires its library by name, such a test has to say where that library is, since nothing has loaded the plugins: `$LOAD_PATH.push(File.expand_path("../../../plugins/files/lib", __dir__))` before your own require, as `test/plugins/obsidian/obsidian_case.rb` does.
+
 The application's runner needs PostgreSQL. Use a database name of your own, so that no real data is touched:
 
 ```sh
@@ -97,5 +99,7 @@ bin/rails htmseek:test:core
 ```
 
 The second runs the core with the fake plugins only. It does not run `test/plugins`. Do not run the two at once: they share the test database. `asgard quality` runs it for you, after the whole suite, as its check *Core Alone*, and so does CI.
+
+`bin/rails htmseek:test:sources` runs the core's tests and a source's own with that source as the only real plugin, for each source of `plugins/` in turn; the plugins it declares with `plugin.needs` are in its set. A new source of `plugins/` gets its set by a line in `PluginSets::SOURCES` (`test/support/plugin_sets.rb`).
 
 The whole suite runs in four processes, each with a database of its own beside yours (`htmseekplugin_w0_test` and so on); `HTMSEEK_TEST_WORKERS=1` keeps it to one. A run of a few files is one process. A test run opens at most 8 connections to PostgreSQL for each process, and one more.
