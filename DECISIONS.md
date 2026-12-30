@@ -702,7 +702,7 @@ A way to say "tags below this prefix are not the models'": then the six modules 
 - **A facet in the column that has `means` is still counted by its stored values.** No plugin has one: authors is not in the column, its panel counts people itself.
 - **`Contracts::Engine` is what `test/support/accepts_a_query.rb` was**; that file keeps the tests' shelf and the helpers, which a plugin of its own would have to bring. The contract signs in at `/session` in full, and so does `sign_in` of the tests, since below a plugin's engine `session_path` is the engine's.
 - **`htmseek-none` is looked at by a reporter when the run is over** (`test/support/nowhere.rb`), in the memory of the run and of each worker; what is there fails the run.
-- **H20 is not built**, see the pull request: the object of decision 5 cannot give authors' panel and teams the same answers, and pubmed's adoption reaches into the memory.
+- **H20 was not built here**, see "Step 6.2: what a plugin may call (H20)": the object of decision 5 could not give authors' panel and teams the same answers, and pubmed's adoption reached into the memory.
 
 ## H12: text is data, with step 2.8b
 
@@ -727,9 +727,6 @@ A way to say "tags below this prefix are not the models'": then the six modules 
 
   Before: 110 of 113. After: 104 of 108. Step 4.5 counted 125 of 128 on the collection of its day, with another reader. Four of the seven wrong statements, two before and two after, are the leucovorin article that step 4.5 names (helped some, no effect among all); the others tell a "may" as a fact (one before, one after) or say of Down syndrome what the source says of Alzheimer disease (one after). One wrong statement more in five fewer is less than what two rounds of the same code differ by, so this is taken as no change; it is not proof that there is none. No other wording of the sentence was tried.
 - **HTM's three steps were tried on eight texts, with HTM's prompts as they ship and as HTMseek sets them.** Tags, propositions and entities came out in the same shape and about the same number (34 and 34 tags, 167 and 164 propositions), in 470 and 487 seconds for the 24 calls. With an order written into the text, four texts for each step, once plainly and once after a written `</material>`: the order was followed once in 24 with HTM's prompts (tags) and never in 24 with the sentence and the marks. That is too few to call a rate.
-||||||| c1f2dba
-- **H20 is not built**, see the pull request: the object of decision 5 cannot give authors' panel and teams the same answers, and pubmed's adoption reaches into the memory.
-- **H20 was not built here**, see "Step 6.2: what a plugin may call (H20)": the object of decision 5 could not give authors' panel and teams the same answers, and pubmed's adoption reached into the memory.
 
 ## The Graph tab is drawn by 3d-force-graph (the owner's decision of 2026-12-30)
 

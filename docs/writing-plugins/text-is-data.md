@@ -40,12 +40,7 @@ So keep text out of them.
 
 **Do not clean the text.** Do not look for orders and cut them out: you will miss some, and cut sentences that were none. Do not add marks of your own. Hand the text over as it is.
 
-**Do not ask a model yourself without the marks.** If your plugin gives a document's text to a model, do as the core does:
-
-```ruby
-instructions = "You name the language of a text. #{Htmseek::Material::RULE}"
-message      = "Text: #{Htmseek::Material.mark(document.text)}"
-```
+**Do not hand a document's text to a model yourself.** The core has the marks and the sentence for it (`Htmseek::Material`), but that is not on the list of [what a plugin may call](api.md), and a plugin that names it fails the test of the names. No plugin asks a model today. If yours must, say so first, so that the name can be put on the list.
 
 **Say where the text is from.** The `place` of a source and the `address` of a document are shown beside every statement of an answer. A reader who sees an odd sentence can see which page said it.
 
