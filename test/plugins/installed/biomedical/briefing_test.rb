@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "../../htmseek/test_helper"
+require_relative "../../../htmseek/test_helper"
 
 # What the domain says of medical texts beside their relations: which words and
 # last sentences tell nothing, and which numbers are part of a name

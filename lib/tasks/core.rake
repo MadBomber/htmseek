@@ -1,5 +1,6 @@
 # The core knows nothing of PubMed: its tests pass with the plugins of the tests
-# only. What the real plugins do is tested in test/plugins, with all of them.
+# only. What the real plugins do is tested in test/plugins, with all of them: a plugin's own tests in
+# test/plugins/<name>, and those of the application with it installed in test/plugins/installed/<name>.
 require "open3"
 
 namespace :htmseek do
@@ -15,10 +16,12 @@ namespace :htmseek do
       with_plugins("", "test/controllers/any_plugins_test.rb", part: "2-none")
     end
 
-    desc "Run the core's tests and a source's own with that source as the only real plugin, for every source in turn (not beside another test run)"
+    # What a source needs is what its registration declares (plugin.needs), read from the registry of
+    # this process, where all of plugins/ is loaded: pubmed alone is pubmed with biomedical.
+    desc "Run the core's tests and a source's own with that source and the plugins it needs as the only real ones, for every source in turn (not beside another test run)"
     task :sources do
       require_relative "../../test/support/plugin_sets"
-      ended = PluginSets::SOURCES.keys.map { source_set(it) }
+      ended = PluginSets::SOURCES.map { source_set(it) }
       puts "", ended.map(&:first)
       abort "Not every set passed." unless ended.all?(&:last)
     end

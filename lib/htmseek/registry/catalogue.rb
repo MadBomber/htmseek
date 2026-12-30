@@ -4,6 +4,18 @@ module Htmseek
   class Registry
     # All that the plugins bring, and each thing by its name
     module Catalogue
+      # @param name [String] its short name: "pubmed"
+      # @return [Plugin, nil] nil when it is not installed
+      def plugin(name) = plugins.find { it.name == name }
+
+      # @param name [String] of a plugin
+      # @return [Array<String>] the names of all it does not work without: what it needs, then what those need, each once
+      def needs_of(name)
+        found = [ name ]
+        found.each { |one| found.concat(plugin(one)&.needs.to_a - found) }
+        found.drop(1)
+      end
+
       # @return [Array<Class>]
       def sources = plugins.flat_map(&:sources)
 

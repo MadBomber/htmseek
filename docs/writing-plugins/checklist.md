@@ -5,6 +5,7 @@ A plugin is done when all of this is true.
 ## Behaviour
 
 - [ ] The contract tests of every hook it uses pass.
+- [ ] Every endpoint that asks `search` passes `accepts_a_query`.
 - [ ] `check` refuses what the plugin should not ask, in sentences, without network.
 - [ ] A server that is down raises `Unavailable`. One bad document does not.
 - [ ] `complete` is `true` only when everything is listed, also not after a page or depth limit.
@@ -17,7 +18,8 @@ A plugin is done when all of this is true.
 - [ ] Timeouts, a size limit, a wait between requests, a `User-Agent`.
 - [ ] `robots.txt` is obeyed, if it reads websites.
 - [ ] No secret in a setting or in the place of a source.
-- [ ] No database and no core internals.
+- [ ] No database, and nothing of the core that is not on [the list](api.md): `Contracts::Names` passes for its folder.
+- [ ] A plugin it does not work without is declared with `plugin.needs`.
 
 ## People
 

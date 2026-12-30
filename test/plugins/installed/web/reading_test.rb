@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "test_helper"
-require_relative "web_case"
+require_relative "../../web/web_case"
 
 # A website as a source of a collection: what a second reading does with pages that were changed or taken away
 class WebReadingTest < ActiveSupport::TestCase

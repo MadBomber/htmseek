@@ -2,7 +2,7 @@
 
 A plugin is how HTMseek learns something new: a place to read documents from, a field to read them as, a way to look. The core knows none of these by itself. PubMed, the authors and the biomedical domain are plugins.
 
-Start with [your first source](first-source.md). It builds a small plugin from an empty folder to a passing test. The other pages are the reference.
+Start with [your first source](first-source.md). It builds a small plugin from an empty folder to a passing test. The other pages are the reference; [what a plugin may call](api.md) is the whole list of what the core offers.
 
 ## What a plugin is
 
@@ -49,6 +49,7 @@ A registration may also say:
 | `plugin.extension(name, title:)` | an added ability that others can ask for by name |
 | `plugin.engine(EngineClass)` | your Rails engine, for controllers and routes |
 | `plugin.tables(prefix:, migrations:)` | your own tables in HTM's database |
+| `plugin.needs(*names)` | the plugins that yours does not work without, see [below](#a-plugin-that-needs-another) |
 
 Every call is optional and may be repeated.
 
@@ -67,12 +68,46 @@ A source or enricher class that lacks a method raises `Htmseek::PluginError` at 
 - a plugin name, source kind, enricher name, domain, theme, view id or settings section is registered twice;
 - two plugins give one facet key two types;
 - two table prefixes overlap, or one begins with `htmseek`;
-- something registered is not well formed, such as a facet with no label.
+- something registered is not well formed, such as a facet with no label;
+- a plugin needs one that is not installed.
 
 The message names the plugins.
 
 One thing only gives a warning, in the log at the start and on the Plugins page: two plugins that describe a vocabulary of one name differently, for example with another title. Each collection then shows it as its domain does, or else its first source.
 
+## A plugin that needs another
+
+A plugin that does not work without another one says so in its registration, with the short name that the other registers under:
+
+```ruby
+Htmseek.register "htmseek-pubmed", title: "PubMed", role: "Saved PubMed searches as a source" do |plugin|
+  plugin.needs  "biomedical"
+  plugin.source Htmseek::Pubmed::Source
+end
+```
+
+Declare it when your plugin is wrong or useless without the other: it makes collections of the other's domain, as PubMed does with biomedical, or it is built on the other's library, as Obsidian is on that of the files plugin. Several names may be given, `htmseek-biomedical` is read as `biomedical`, and the call may be repeated.
+
+The need is checked once all plugins are registered, so the order in which they load does not matter. When a needed plugin is not installed, HTMseek does not start, and says which plugin needs which, and what to install:
+
+```
+htmseek-pubmed needs the plugin biomedical, which is not installed. Install htmseek-biomedical where HTMSEEK_PLUGINS looks (plugins/ unless it is set), or take htmseek-pubmed out.
+```
+
+It does not start rather than leave your plugin out, because your entry file has run by then: its classes, its engine and its routes are loaded, and a source that is shown as not installed while its code runs would be worse than a refusal.
+
+To use the other's library, require it by its name. The `lib` folder of every plugin is where Ruby looks for libraries, as that of a gem is:
+
+```ruby
+require "htmseek/files"
+```
+
+A plugin that requires the library of one that is not installed is refused with the same message. When plugins are gems (step 7.1 of the plan), the need is also a dependency in the gemspec: `htmseek-pubmed` on `htmseek-biomedical`, `htmseek-obsidian` on `htmseek-files`. Keep the declaration all the same: it is what the Plugins page shows as *Needs*, and what `bin/rails htmseek:test:sources` builds its sets from.
+
+Do not declare what your plugin can do without. An enricher that only runs in another plugin's domain or with another's extension says that with `needs_domain` and `needs_extension`, see [enrichers](enrichers.md): where the other is not installed it just never runs.
+
 ## When a plugin is removed
 
 Its documents stay and can be searched. Its sources are shown as not installed and are not read. A collection with its domain is read as *General*.
+
+A plugin that another one needs cannot be removed alone: take out the one that needs it too, or HTMseek does not start.

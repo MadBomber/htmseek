@@ -81,6 +81,16 @@ class InstalledTest < ActiveSupport::TestCase
     assert_match Htmseek::Shelf::Watering.about.title, card.facts["Enrichers"]
   end
 
+  test "what a plugin needs is told once, where the rest of it is told" do
+    made = Htmseek::Registry.new
+    made.register("htmseek-shelves", title: "Shelves") { it.needs("garden", "ward").source(Htmseek::Shelf::Source).source(Htmseek::Shelf::Catalogue) }
+    made.register("htmseek-bare", title: "Bare") { it.needs "shelves" }
+
+    assert_equal [ "htmseek-garden, htmseek-ward", nil, "htmseek-shelves" ], cards(of: made).map { it.facts["Needs"] }
+    assert_equal [ "Bare", "plugin" ], cards(of: made).last.then { [ it.title, it.role ] }
+    assert cards.none? { it.facts.key?("Needs") }, "no fake needs another"
+  end
+
   test "the two counts are one query each, with the names" do
     garden = make_collection("Beds", domain: "garden")
     other  = make_collection("Sleep")

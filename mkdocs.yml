@@ -82,6 +82,7 @@ nav:
       - Enrichers: writing-plugins/enrichers.md
       - Facets, views and settings: writing-plugins/facets-views-settings.md
       - Domains and themes: writing-plugins/domains-themes.md
+      - What a plugin may call: writing-plugins/api.md
       - Rules: writing-plugins/rules.md
       - Text is data: writing-plugins/text-is-data.md
       - Testing: writing-plugins/testing.md
