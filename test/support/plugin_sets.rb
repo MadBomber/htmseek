@@ -4,8 +4,14 @@
 # only works beside a plugin it does not declare, or a test of the core that needs a real one,
 # fails in its set.
 #
-#   bin/rails htmseek:test:sources        # every set in turn (lib/tasks/core.rake)
-#   bin/rails htmseek:test:source[web]    # one
+#   bin/rails htmseek:test:sources                       # every set in turn (lib/tasks/core.rake)
+#   bin/rails htmseek:test:source[web]                   # one
+#   bin/rails htmseek:test:source[web,../htmseek-web]    # one, with the source from that folder and not as it is installed
+#   bin/rails htmseek:test:plugin[../htmseek-web]        # the own tests of the plugin in that folder, and no others
+#
+# A plugin is a folder of plugins/, with its own tests in test/plugins/<name>, or a gem, which brings
+# its tests in its folder test/. The tests of the application with it installed are in
+# test/plugins/installed/<name> for both.
 #
 # A plugin that is no source (authors, biomedical) has no set: it is tested with all of them.
 module PluginSets
@@ -37,17 +43,71 @@ module PluginSets
     [ *registry.needs_of(name).reverse, name ]
   end
 
-  # @return [String] for HTMSEEK_PLUGINS: the made-up plugins and the folder of each plugin of the set
-  def folders(source, **) = [ FAKES, *plugins(source, **).map { "plugins/#{it}" } ].join(File::PATH_SEPARATOR)
+  # @param name [String] the short name of a plugin
+  # @param root [String, Pathname] the checkout
+  # @return [String] how HTMSEEK_PLUGINS names it: its folder in plugins/ when it has one, and else its gem
+  def place(name, root: Dir.pwd) = File.directory?(File.join(root.to_s, "plugins", name)) ? "plugins/#{name}" : "htmseek-#{name}"
+
+  # @param from [String, Pathname, nil] a folder to take the source itself from, and not as it is installed
+  # @param root [String, Pathname] the checkout
+  # @return [String] for HTMSEEK_PLUGINS: the made-up plugins and each plugin of the set
+  def folders(source, from: nil, root: Dir.pwd, **)
+    [ FAKES, *plugins(source, **).map { from && it == source.to_s ? from.to_s : place(it, root:) } ].join(File::PATH_SEPARATOR)
+  end
+
+  # @param from [String, Pathname, nil] the folder that was asked for
+  # @param root [String, Pathname] the checkout
+  # @param gems [Hash{String => Pathname}] the plugins that are gems, see Htmseek::Plugins.gems
+  # @return [Pathname, nil] the folder of a source that brings its own tests: the one asked for, or that of its gem;
+  #   nil for a folder of plugins/, whose tests are in test/plugins
+  def home(source, from: nil, root: Dir.pwd, gems: Htmseek::Plugins.gems)
+    return Pathname(from).expand_path(root.to_s) if from
+
+    gems["htmseek-#{known(source)}"] unless place(source.to_s, root:).start_with?("plugins/")
+  end
+
+  # @param home [String, Pathname, nil] the folder of a plugin that is a gem
+  # @return [Array<String>] the tests that it brings, from the root of the disk
+  def brought(home) = home ? Dir.glob(File.join(home.to_s, "test/**/*_test.rb")).sort : []
 
   # @param root [String, Pathname] the checkout
-  # @return [Array<String>] the tests of the source itself, from the root: its own, which name nothing of the core that
-  #   is not public (test/plugins/<source>), and those of the application with it installed (test/plugins/installed/<source>)
-  def own(source, root: Dir.pwd) = Dir.glob("test/plugins/{,installed/}#{known(source)}/**/*_test.rb", base: root.to_s).sort
+  # @param home [String, Pathname, nil] see home
+  # @return [Array<String>] the tests of the source itself: those of the application with it installed
+  #   (test/plugins/installed/<source>), from the root of the checkout, and its own, which name nothing of the core that
+  #   is not public: test/plugins/<source> for a folder of plugins/, and what a gem brings
+  def own(source, root: Dir.pwd, home: nil)
+    Dir.glob("test/plugins/{,installed/}#{known(source)}/**/*_test.rb", base: root.to_s).sort + brought(home)
+  end
+
+  # @param folder [String, Pathname] of a plugin
+  # @return [String, nil] its short name, by its entry file; nil for a folder that is no plugin
+  def named(folder) = Dir.glob(File.join(folder.to_s, "lib/htmseek-*.rb")).first&.then { File.basename(it, ".rb").delete_prefix("htmseek-") }
+
+  # What a gem needs is what its gemspec depends on: of a plugin in a folder of its own no registration is known here
+  #
+  # @param spec [Gem::Specification, nil]
+  # @param specs [Hash{String => Gem::Specification}] the gems of the bundle, by name
+  # @return [Array<String>] the gems that are plugins and that it does not work without, what a needed one needs before it
+  def needed(spec, specs: Gem.loaded_specs)
+    names = spec ? spec.runtime_dependencies.map(&:name).grep(Htmseek::Plugins::GEM) : []
+    names.flat_map { [ *needed(specs[it], specs:), it ] }.uniq
+  end
+
+  # @param folder [String, Pathname] of a plugin with a gemspec
+  # @return [String] for HTMSEEK_PLUGINS: the made-up plugins, the gems that the folder's gemspec depends on, and the folder
+  def beside(folder, **)
+    spec = Dir.glob(File.join(folder.to_s, "*.gemspec")).first&.then { Gem::Specification.load(it) }
+    [ FAKES, *needed(spec, **), folder.to_s ].join(File::PATH_SEPARATOR)
+  end
 
   # @param root [String, Pathname] the checkout
   # @return [Array<String>] the tests of the core, as Core Alone chooses them: all but those of the real plugins
   def core(root: Dir.pwd) = Dir.glob("test/**/*_test.rb", base: root.to_s).reject { it.start_with?("test/plugins/") }.sort
+
+  # @param root [String, Pathname] the checkout
+  # @param before [String, nil] what RUBYLIB is
+  # @return [String] for RUBYLIB: the application's lib folder, before what was there
+  def library(root: Dir.pwd, before: ENV["RUBYLIB"]) = [ File.join(File.expand_path(root.to_s), "lib"), *before ].join(File::PATH_SEPARATOR)
 
   # @param output [String] of a run
   # @return [String, nil] the last line that counts its tests; nil when it has none
@@ -61,10 +121,15 @@ module PluginSets
     success && runs.to_i.positive? && failures.zero? && errors.zero?
   end
 
-  # @return [String] the one line that says how a set ended
-  def line(source, output, success, **)
+  # @param output [String] of a run
+  # @param success [Boolean] how its process ended
+  # @return [String] how it ended, and what it counted last
+  def ended(output, success)
     said = counted(output) || "no test was run"
     said = "NO TEST WAS RUN: #{said}" if said.start_with?("0 runs")
-    "Set #{source} (#{plugins(source, **).join(" + ")}): #{passed?(output, success) ? "passed" : "FAILED"}, #{said}"
+    "#{passed?(output, success) ? "passed" : "FAILED"}, #{said}"
   end
+
+  # @return [String] the one line that says how a set ended
+  def line(source, output, success, **) = "Set #{source} (#{plugins(source, **).join(" + ")}): #{ended(output, success)}"
 end

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "test_helper"
-require_relative "../../web/web_case"
+require Htmseek::Plugins.home("web").join("test/web_case").to_s # the made-up website, which the gem brings
 
 # A website as a source of a collection: what a second reading does with pages that were changed or taken away
 class WebReadingTest < ActiveSupport::TestCase

@@ -3,17 +3,48 @@
 require_relative "plugin_helper"
 require "open3"
 
-# What a plugin may name of the core: every plugin under plugins/ keeps to it, and so do its own tests in
-# test/plugins/<its name>, which go with it when it is a gem. With no exception.
+# What a plugin may name of the core: every plugin keeps to it, and so do its own tests, with no exception. A
+# plugin under plugins/ has its tests in test/plugins/<its name>; one that is a gem of the bundle brings them in
+# its folder test/, and is read here as it is locked, whatever HTMSEEK_PLUGINS says: a change of the core that
+# takes a name away from it fails here.
 # Each has a class with a name of its own, which the workers of a run in parallel know a test by: NamesOfAuthorsTest
-Pathname(__dir__).join("../../plugins").expand_path.children.select(&:directory?).sort.each do |plugin|
+module NamedPlugins
+  HERE = Pathname(__dir__)
+
+  # @param folder [Pathname] plugins/
+  # @param gems [Hash{String => Pathname}] see Htmseek::Plugins.gems
+  # @return [Hash{String => Array(Pathname, Pathname)}] short name => the folder of the plugin, and that of its own tests
+  def self.all(folder: HERE.join("../../plugins").expand_path, gems: Htmseek::Plugins.gems)
+    inside = folder.children.select(&:directory?).to_h { [ it.basename.to_s, [ it, HERE.join("../plugins", it.basename).expand_path ] ] }
+    gems.to_h { |name, home| [ name.delete_prefix("htmseek-"), [ home, home.join("test") ] ] }.merge(inside).sort.to_h
+  end
+end
+
+NamedPlugins.all.each do |name, (plugin, own)|
   tests = Class.new(Minitest::Test) do
     include Htmseek::Contracts::Names
 
     define_method(:folder) { plugin }
-    define_method(:tests)  { Pathname(__dir__).join("../plugins", plugin.basename).expand_path }
+    define_method(:tests)  { own }
   end
-  Object.const_set("NamesOf#{plugin.basename.to_s.capitalize}Test", tests)
+  Object.const_set("NamesOf#{name.capitalize}Test", tests)
+end
+
+class NamedPluginsTest < Minitest::Test
+  def test_a_plugin_is_a_folder_of_plugins_with_its_tests_in_the_application_or_a_gem_that_brings_them
+    Dir.mktmpdir do |base|
+      folder = Pathname(base).join("plugins").tap { it.join("files").mkpath }
+      all    = NamedPlugins.all(folder:, gems: { "htmseek-web" => Pathname("/gems/htmseek-web-abc") })
+
+      assert_equal %w[files web], all.keys
+      assert_equal [ folder.join("files"), NamedPlugins::HERE.join("../plugins/files").expand_path ], all["files"]
+      assert_equal [ Pathname("/gems/htmseek-web-abc"), Pathname("/gems/htmseek-web-abc/test") ], all["web"]
+    end
+  end
+
+  def test_the_gem_of_the_websites_is_read_here
+    assert defined?(NamesOfWebTest), "htmseek-web is not in the bundle"
+  end
 end
 
 # That the contract finds what is wrong, and lets through what is allowed

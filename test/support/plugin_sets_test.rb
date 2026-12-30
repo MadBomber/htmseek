@@ -15,10 +15,90 @@ class PluginSetsTest < ActiveSupport::TestCase
     end
   end
 
+  # A checkout in which files is a folder of plugins/ and nothing else is: the others are gems
+  def checkout
+    Dir.mktmpdir do |root|
+      FileUtils.mkdir_p(File.join(root, "plugins/files"))
+      yield root
+    end
+  end
+
   test "a set is the made-up plugins and one source, with what the source declares that it needs" do
-    assert_equal "test/fixtures/plugins:plugins/web", PluginSets.folders("web", registry:)
-    assert_equal "test/fixtures/plugins:plugins/files:plugins/obsidian", PluginSets.folders(:obsidian, registry:)
+    checkout do |root|
+      assert_equal "test/fixtures/plugins:htmseek-web", PluginSets.folders("web", registry:, root:)
+      assert_equal "test/fixtures/plugins:plugins/files:htmseek-obsidian", PluginSets.folders(:obsidian, registry:, root:)
+    end
     assert_equal %w[files obsidian], PluginSets.plugins("obsidian", registry:)
+  end
+
+  test "a plugin is named by its folder in plugins/ when it has one, and else by its gem" do
+    checkout { |root| assert_equal %w[plugins/files htmseek-web], %w[files web].map { PluginSets.place(it, root:) } }
+  end
+
+  test "the source of a set can be taken from a folder, and what it needs stays as it is installed" do
+    checkout do |root|
+      assert_equal "test/fixtures/plugins:plugins/files:/src/htmseek-obsidian", PluginSets.folders("obsidian", from: "/src/htmseek-obsidian", registry:, root:)
+      assert_equal "test/fixtures/plugins:/src/htmseek-files", PluginSets.folders("files", from: "/src/htmseek-files", registry:, root:)
+    end
+  end
+
+  test "a source that is a gem brings its own tests in its folder, and one of plugins/ has them in the application" do
+    gems = { "htmseek-web" => Pathname("/gems/htmseek-web-abc"), "htmseek-files" => Pathname("/gems/htmseek-files-1") }
+
+    checkout do |root|
+      assert_equal Pathname("/gems/htmseek-web-abc"), PluginSets.home("web", root:, gems:)
+      assert_nil PluginSets.home("files", root:, gems:), "the folder of plugins/ is what is loaded"
+      assert_nil PluginSets.home("obsidian", root:, gems:), "it is nowhere"
+      assert_equal Pathname("/src/htmseek-web"), PluginSets.home("web", from: "/src/htmseek-web", root:, gems:)
+      assert_equal Pathname(root).join("../htmseek-web").expand_path, PluginSets.home("web", from: "../htmseek-web", root:, gems:)
+    end
+  end
+
+  test "the tests that a gem brings are those of its folder test, from the root of the disk" do
+    Dir.mktmpdir do |home|
+      %w[test/a_test.rb test/deep/b_test.rb test/web_case.rb lib/c_test.rb].each { FileUtils.mkdir_p(File.join(home, File.dirname(it))) && FileUtils.touch(File.join(home, it)) }
+
+      assert_equal [ "#{home}/test/a_test.rb", "#{home}/test/deep/b_test.rb" ], PluginSets.brought(home)
+      assert_equal [ "#{home}/test/a_test.rb", "#{home}/test/deep/b_test.rb" ], PluginSets.own("web", root: home, home:), "after those of the application, of which there are none here"
+    end
+    assert_empty PluginSets.brought(nil)
+  end
+
+  test "a folder is a plugin by its entry file, and is known by its short name" do
+    Dir.mktmpdir do |folder|
+      assert_nil PluginSets.named(folder)
+      FileUtils.mkdir_p(File.join(folder, "lib")) && FileUtils.touch(File.join(folder, "lib/htmseek-shed.rb"))
+
+      assert_equal "shed", PluginSets.named(folder)
+    end
+  end
+
+  # A gemspec, as far as it is asked
+  Spec = Struct.new(:name, :needs) do
+    def runtime_dependencies = needs.map { Gem::Dependency.new(it) }
+  end
+
+  test "what the plugin of a folder needs is what its gemspec depends on, and what that depends on before it" do
+    specs = { "htmseek-biomedical" => Spec.new("htmseek-biomedical", %w[htmseek-terms rails]), "htmseek-terms" => Spec.new("htmseek-terms", []) }
+
+    assert_equal %w[htmseek-terms htmseek-biomedical], PluginSets.needed(Spec.new("htmseek-pubmed", %w[nokogiri htmseek-biomedical htmseek-terms]), specs:)
+    assert_empty PluginSets.needed(Spec.new("htmseek-web", %w[nokogiri]), specs:)
+    assert_empty PluginSets.needed(nil, specs:), "a folder without a gemspec"
+    assert_equal %w[htmseek-absent], PluginSets.needed(Spec.new("htmseek-x", %w[htmseek-absent]), specs:), "named all the same: the run then says that it is not installed"
+  end
+
+  test "the plugin of a folder runs beside the made-up ones and the gems that its gemspec depends on" do
+    Dir.mktmpdir do |folder|
+      File.write(File.join(folder, "htmseek-shed.gemspec"), %(Gem::Specification.new { |s| s.name = "htmseek-shed"; s.version = "0.1.0"; s.summary = "x"; s.authors = [ "x" ]; s.add_dependency "htmseek-tools" }))
+
+      assert_equal "test/fixtures/plugins:htmseek-tools:#{folder}", PluginSets.beside(folder, specs: {})
+    end
+    Dir.mktmpdir { |folder| assert_equal "test/fixtures/plugins:#{folder}", PluginSets.beside(folder) }
+  end
+
+  test "a run finds the application's library by its name before anything is loaded" do
+    assert_equal "/app/lib", PluginSets.library(root: "/app", before: nil)
+    assert_equal "/app/lib:/else", PluginSets.library(root: "/app", before: "/else")
   end
 
   test "what a needed plugin needs is in the set too, before it" do
@@ -35,11 +115,14 @@ class PluginSetsTest < ActiveSupport::TestCase
     assert_match(/htmseek-web is not installed here.*without HTMSEEK_PLUGINS/, error.message)
   end
 
-  test "every set has tests of its own" do
+  test "every set has tests of its own: in the application for a folder of plugins/, in its folder for a gem" do
     PluginSets::SOURCES.each do |source|
-      assert_path_exists Rails.root.join("plugins", source, "lib", "htmseek-#{source}.rb")
-      assert_not_empty PluginSets.own(source, root: Rails.root), source
-      assert PluginSets.own(source, root: Rails.root).all? { it.start_with?("test/plugins/#{source}/", "test/plugins/installed/#{source}/") }
+      home = PluginSets.home(source, root: Rails.root)
+      own  = PluginSets.own(source, root: Rails.root, home:)
+
+      assert_path_exists (home || Rails.root.join("plugins", source)).join("lib", "htmseek-#{source}.rb")
+      assert_not_empty own.grep_v(%r{\Atest/plugins/installed/}), source
+      assert own.all? { it.start_with?("test/plugins/#{source}/", "test/plugins/installed/#{source}/", "#{home}/test/") }
     end
   end
 
@@ -70,6 +153,8 @@ class PluginSetsTest < ActiveSupport::TestCase
     assert_not PluginSets.passed?("", true)
     assert_match(/\ASet web \(web\): FAILED, NO TEST WAS RUN: 0 runs/, PluginSets.line("web", "0 runs, 0 assertions, 0 failures, 0 errors, 0 skips", true, registry:))
     assert_equal "Set web (web): FAILED, no test was run", PluginSets.line("web", "it could not load", false, registry:)
+    assert_equal "FAILED, no test was run", PluginSets.ended("it could not load", false)
+    assert_equal "passed, 12 runs, 40 assertions, 0 failures, 0 errors, 1 skips", PluginSets.ended(GOOD, true)
   end
 
   test "the line of a set says which plugins it had and what the run counted last" do

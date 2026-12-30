@@ -106,6 +106,7 @@ jobs:
   # The suite with each set of plugins by itself: the made-up ones alone (and the pages without any), then
   # each real source as the only real plugin, with the plugins that its registration declares it needs
   # (plugin.needs; test/support/plugin_sets.rb reads them): pubmed with biomedical, obsidian with files.
+  # A source that is a gem (web) is the gem as Gemfile.lock names it, with the tests that it brings.
   # The runner is Linux: what the files plugin only does there (the name of an open file in
   # /proc/self/fd, a limit on pdftotext's memory with rlimit_as) runs for real in the sets files and obsidian.
   test_sets:

@@ -32,5 +32,6 @@ A plugin is done when all of this is true.
 - [ ] No test uses the real network.
 - [ ] `bin/rails test` and `bin/rails htmseek:test:core` pass.
 - [ ] `asgard quality` passes, with its *Core Alone* check. Its gates read `plugins/` too.
+- [ ] For a gem: `rake test` and `rake rubocop` pass in its repository, and for a source `rake test:set`.
 - [ ] You attached it to a collection, read it, changed something at the place, and read it again.
 - [ ] You wrote down every place where the core would have to change. That list is welcome.

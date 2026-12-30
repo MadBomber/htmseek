@@ -84,3 +84,22 @@ group :test do
   gem "capybara"
   gem "selenium-webdriver"
 end
+
+# The plugins: each is a gem of its own, in a group that Rails does not require. Htmseek::Plugins loads
+# them (config/application.rb), so that HTMSEEK_PLUGINS can leave any of them out.
+group :plugins do
+  gem "htmseek-web", github: "MadBomber/htmseek-web", branch: "main"
+end
+
+# An installation's own plugins that are gems: Gemfile.plugins, which is not tracked, with lines such as
+#   gem "htmseek-shed", github: "somebody/htmseek-shed"
+# What Bundler resolves is then written beside it, begun as a copy of the lock of this file, which stays as
+# it came. See docs/managing/plugins.md
+own = File.expand_path("Gemfile.plugins", __dir__)
+if File.exist?(own)
+  require "fileutils"
+  came, kept = "#{Bundler.default_gemfile}.lock", "#{Bundler.default_gemfile}.plugins.lock"
+  FileUtils.cp(came, kept) if File.exist?(came) && !File.exist?(kept)
+  lockfile kept
+  group(:plugins) { eval_gemfile own }
+end

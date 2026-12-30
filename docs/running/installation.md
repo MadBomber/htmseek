@@ -34,6 +34,8 @@ bin/dev                                        # the web server and the jobs
 
 Open <http://localhost:3000>. There is no collection yet. Sign in, make one, and [add a source](../managing/sources.md) to it.
 
+`bundle install` also fetches the plugins that come with HTMseek, such as the one for websites; each is a gem of its own. [Plugins](../managing/plugins.md#installing-a-plugin) says how to add others and how to leave one out. After a later `git pull`, run `bundle install` again.
+
 ??? note "Beside a checkout of HTM"
     HTM comes from GitHub. To use the sibling directory `../htm` instead, set `BUNDLE_GEMFILE=Gemfile.local`. In the htm_project, `asgard dev` does that.
 
