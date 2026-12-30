@@ -15,7 +15,7 @@ pin_all_from "app/javascript/controllers", under: "controllers"
 pin "3d-force-graph", to: "3d-force-graph.js", preload: false # @1.82.0
 # The same copy the graph has: public/js/tips/following.js imports it when the first tooltip follows the pointer
 pin "float-tooltip", to: "float-tooltip.js", preload: false # @1.8.1
-# With Vega 6.2.0 and Vega-Lite 6.4.3: public/js/charts.js imports it when a chart is drawn
-pin "vega-embed", to: "vega-embed.js", preload: false # @7.1.0
+# With Vega 6.4.6 and Vega-Lite 6.5.0: public/js/charts.js imports it when a chart is drawn
+pin "vega-embed", to: "vega-embed.js", preload: false # @8.0.2
 # Instead of eval, which the content security policy forbids
-pin "vega-interpreter", to: "vega-interpreter.js", preload: false # @2.1.0
+pin "vega-interpreter", to: "vega-interpreter.js", preload: false # @2.3.6
