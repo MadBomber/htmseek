@@ -103,6 +103,10 @@ module Htmseek
     # @param engine [Class] the plugin's Rails::Engine
     def engine(engine) = add(:engines, engine)
 
+    # @param plugins [Array<String, Symbol>] the plugins that this one does not work without, by the name they
+    #   register under, with htmseek- or without: "biomedical". HTMseek does not start when one is not installed
+    def needs(*plugins) = add(:needs, *plugins.flatten.map { it.to_s.delete_prefix("htmseek-") }).tap { given[:needs].uniq! }
+
     private
 
     def add(kind, *things)

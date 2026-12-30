@@ -19,6 +19,7 @@ A plugin is done when all of this is true.
 - [ ] `robots.txt` is obeyed, if it reads websites.
 - [ ] No secret in a setting or in the place of a source.
 - [ ] No database, and nothing of the core that is not on [the list](api.md): `Contracts::Names` passes for its folder.
+- [ ] A plugin it does not work without is declared with `plugin.needs`.
 
 ## People
 

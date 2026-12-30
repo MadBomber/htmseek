@@ -12,7 +12,7 @@ Use what [the list](api.md) names, and nothing else of the core: the classes of 
 
 A test reads every plugin and fails for a name that is not on the list, see [testing](testing.md#the-names-a-plugin-uses). It has no exceptions: when you need something that is not there, say so, and it is added to the list or not.
 
-A plugin does not reach into another plugin. Ask for an extension by name instead. One thing is allowed today: a plugin may require another plugin of this repository that it is built on, and it names that plugin as needed where it requires it. The Obsidian plugin does so with the files plugin (`plugins/obsidian/lib/htmseek/obsidian.rb`), and is only installed together with it. With step 7.1, when a plugin becomes a gem, that becomes a dependency of the gem.
+A plugin does not reach into another plugin. Ask for an extension by name instead. One thing is allowed: a plugin may be built on the library of another, when it [declares that it needs it](index.md#a-plugin-that-needs-another) and requires the library by its name. The Obsidian plugin does so with the files plugin (`plugin.needs "files"` and `require "htmseek/files"`), and HTMseek does not start with it and without the other. With step 7.1, when a plugin becomes a gem, that is also a dependency of the gem.
 
 ## Network manners
 

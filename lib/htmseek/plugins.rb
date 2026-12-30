@@ -37,8 +37,33 @@ module Htmseek
     # @return [Array<Pathname>] the entry file of every plugin in them, sorted
     def entries(paths) = paths.flat_map { it.glob("{*/,}lib/htmseek-*.rb") }.uniq.sort
 
+    # @param gem [String] the plugin that cannot be without the other: "htmseek-pubmed"
+    # @param need [String] the short name of the other: "biomedical"
+    # @return [String] what is wrong, and what to do
+    def lacking(gem, need)
+      "#{gem} needs the plugin #{need}, which is not installed. Install htmseek-#{need} where HTMSEEK_PLUGINS looks (plugins/ unless it is set), or take #{gem} out."
+    end
+
+    # The lib folder of every plugin is where Ruby looks for a library, as it is of a gem: a plugin
+    # that is built on another requires it by its name, "htmseek/files", in whatever order they load.
+    #
     # @param paths [Array<Pathname>]
     # @return [Array<Pathname>] what was loaded
-    def load(paths) = entries(paths).each { require it.to_s }
+    def load(paths)
+      found = entries(paths)
+      $LOAD_PATH.push(*found.map { it.dirname.to_s }).uniq!
+      found.each { enter(it) }
+    end
+
+    # @param entry [Pathname] the entry file of a plugin
+    # @return [Boolean] as require says
+    # @raise [PluginError] when it requires the library of a plugin that is not installed
+    # @raise [LoadError] for any other library that is not there
+    def enter(entry)
+      require entry.to_s
+    rescue LoadError => e
+      need = e.path.to_s[%r{\Ahtmseek/(\w+)\z}, 1] or raise
+      raise PluginError, lacking(entry.basename(".rb").to_s, need)
+    end
   end
 end

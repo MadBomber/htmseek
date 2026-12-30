@@ -2,9 +2,9 @@
 
 module Htmseek
   class Registry
-    # A plugin that is installed: who it is, and all it brings, each an Array
+    # A plugin that is installed: who it is, all it brings, and the names of the plugins it needs, each an Array
     class Plugin < Value.define(:gem, :title, :role, sources: [], enrichers: [], domains: [], themes: [], facets: [], views: [],
-                                vocabularies: [], sections: [], assets: [], extensions: [], tables: [], engines: [])
+                                vocabularies: [], sections: [], assets: [], extensions: [], tables: [], engines: [], needs: [])
       # Heading on the Plugins page => what puts a plugin under it
       GROUPS = { "Sources" => :sources, "Domains" => :domains, "Themes" => :themes, "Extensions" => :extensions }.freeze
 

@@ -21,13 +21,21 @@ module Htmseek
       end
 
       # @return [Array<String>] a sentence for each, naming the plugins
-      def problems = twice + torn_facets + @plugins.flat_map { PluginCheck.new(it).problems } + overlapping_tables + Prefixes.new(claims(&:known_vocabularies)).problems
+      def problems = twice + unmet + torn_facets + @plugins.flat_map { PluginCheck.new(it).problems } + overlapping_tables + Prefixes.new(claims(&:known_vocabularies)).problems
 
       # @return [Array<String>] a sentence for each difference that does no harm
       def warnings = torn_vocabularies
 
       # @return [Array<String>] what is registered more than once
       def twice = ONCE.flat_map { |what, things| repeated(claims(&things)).map { "The #{what} #{it}" } }
+
+      # Asked once all are registered, so the order in which they came does not matter.
+      #
+      # @return [Array<String>] the plugins that need one which is not installed
+      def unmet
+        installed = @plugins.map(&:name)
+        @plugins.flat_map { |plugin| (plugin.needs - installed).map { Plugins.lacking(plugin.gem, it) } }
+      end
 
       # @return [Array<String>] the facets that two plugins give different types
       def torn_facets

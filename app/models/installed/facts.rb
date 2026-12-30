@@ -19,7 +19,7 @@ module Installed::Facts
            "Reference lists" => domain.authorities.values.join(", ") })
   end
 
-  # What a plugin brings that has no card
+  # What a plugin brings that has no card, and the plugins it does not work without
   #
   # @param plugin [Htmseek::Registry::Plugin]
   # @param enrichers [Array<Class>] those that no source card tells
@@ -28,7 +28,8 @@ module Installed::Facts
            "Facets" => plugin.facets.map(&:label).join(", "),
            "Vocabulary" => plugin.vocabularies.map(&:title).join(", "),
            "Views" => plugin.views.map(&:title).join(", "),
-           "Tables" => plugin.tables.map { "#{it.prefix}_*" }.join(", ") })
+           "Tables" => plugin.tables.map { "#{it.prefix}_*" }.join(", "),
+           "Needs" => plugin.needs.map { "htmseek-#{it}" }.join(", ") })
   end
 
   # @param about [Htmseek::EnricherInfo]
