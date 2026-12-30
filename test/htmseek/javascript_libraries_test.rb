@@ -122,14 +122,15 @@ class JavascriptLibrariesTest < ActionDispatch::IntegrationTest
     text  = OUT.join(Build::LICENCES).read
     signs = Build::INLINED.to_h { [ it[:sign], "#{it[:name]} #{it[:version]}" ] }
 
-    assert_equal [ "JSON-Patch", "SEMVER_SPEC_VERSION", "Expected coords to contain numbers.", "134217729" ], signs.keys
+    assert_equal [ "JSON-Patch", "SEMVER_SPEC_VERSION", "Expected coords to contain numbers.", "134217729", "_intern" ], signs.keys
     signs.each do |sign, package|
       homes = SCRIPTS.select { code(it).include?(sign) }
 
-      assert_equal %w[vega-embed.js], homes, sign
+      assert_equal sign == "_intern" ? %w[3d-force-graph.js vega-embed.js] : %w[vega-embed.js], homes, sign
       homes.each { assert_includes inside(it), package }
-      assert_match(/^#{Regexp.escape(package)}\nLicence: (MIT|ISC|Unlicense)\n={78}\n\nInside the file of (vega-embed|d3-delaunay), which brings it built in\.\n\n.{200}/m, text)
+      assert_match(/^#{Regexp.escape(package)}\nLicence: (MIT|ISC|Unlicense)\n={78}\n\nInside the file of (vega-embed|d3-delaunay|d3-array), which brings it built in\.\n\n.{200}/m, text)
     end
+    assert_match(/^3d-force-graph\.js: .*\binternmap 2\.0\.3\b/, text, "d3-array has it inside for the Graph tab too, where nothing else brings it")
     assert_match(/Permission to use, copy, modify, and\/or distribute this software/, text[/^semver \S+\nLicence: ISC\n={78}\n.*?(?=\n={78}\n)/m])
     assert_match(/Copyright \(c\) \d+, Mapbox/, text[/^delaunator \S+\nLicence: ISC\n={78}\n.*?(?=\n={78}\n)/m])
     assert_match(/This is free and unencumbered software released into the public domain/, text[/^robust-predicates \S+\nLicence: Unlicense\n={78}\n.*?(?=\n={78}\n)/m])
@@ -219,8 +220,16 @@ class JavascriptLibrariesTest < ActionDispatch::IntegrationTest
 
     assert_equal [ "inner 1.0.0 needs innermost", "outer 2.0.0 needs missing" ], Build.unexplained(all, absent: { "types" => "types only", "shell" => "its command line" })
     assert_empty Build.unexplained(all.first(2) + [ { name: "innermost", version: "1" }, { name: "missing", version: "1" } ], absent: { "types" => "", "shell" => "" })
+    assert_equal [ "outer 2.0.0 needs missing" ], Build.unexplained(all, read: %w[innermost], absent: { "types" => "", "shell" => "" }), "read and nothing of it kept"
     assert_empty Build::ABSENT.keys & SCRIPTS.flat_map { inside(it) }.map { it.split.first }, "what is said to be in no built file is in one"
     assert Build::ABSENT.values.all? { it.size > 8 }, "each with its reason"
+  end
+
+  test "the packages esbuild read for a group are known by name, kept or not" do
+    meta = { "inputs" => { "entries/graph/a.js" => {}, "node_modules/three/build/three.module.js" => {}, "node_modules/three/src/x.js" => {},
+                           "node_modules/a/node_modules/@scope/part/index.js" => {}, "node_modules/d3-format/src/index.js" => {} } }
+
+    assert_equal %w[@scope/part d3-format three], Build.read(meta)
   end
 
   test "the file of licences and the first line of a built file name every package, each once" do

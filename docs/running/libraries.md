@@ -60,7 +60,7 @@ You need [Node.js](https://nodejs.org) 20 or later, with npm, and the network.
 
 ### A package inside another package
 
-Some packages ship one file with their dependencies already in it. The build sees only the outer package then, so `INLINED` in `vendor/npm/build.rb` names what is inside: today fast-json-patch and semver in Vega-Embed, and delaunator and robust-predicates in d3-delaunay. After an update of such a package, look whether the versions named there still hold. The build stops by itself when a package that is built in names a dependency that is in no built file: then it is either inside that package's own file and belongs in `INLINED`, with its version and its licence, or it is not needed in a browser (types, a command line) and belongs in `ABSENT`, with the reason.
+Some packages ship one file with their dependencies already in it. The build sees only the outer package then, so `INLINED` in `vendor/npm/build.rb` names what is inside: today fast-json-patch and semver in Vega-Embed, delaunator and robust-predicates in d3-delaunay, and internmap in d3-array. After an update of such a package, look whether the versions named there still hold. The build stops by itself when a package that is built in names a dependency that esbuild read no file of for the files built together with it: then it is either inside that package's own file and belongs in `INLINED`, with its version and its licence, or it is not needed in a browser (types, a command line) and belongs in `ABSENT`, with the reason.
 
 ## Check in the browser
 

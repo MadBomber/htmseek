@@ -35,7 +35,8 @@ module ThirdPartyJavascript
   NOTICE   = /copyright|\(c\)\s*\d{4}|@license/i
   # Packages that another package has inside its own file, where esbuild sees only the other package: what tells that
   # it is there, which version it is and where its licence is. A package whose package.json names a dependency that
-  # esbuild read no file of is the sign of one: the build stops at a dependency that is neither here nor in ABSENT.
+  # esbuild read no file of, for the files that are built together, is the sign of one: the build stops at a
+  # dependency that is neither here nor in ABSENT.
   # vega-embed 8.0.2 has semver's code of 7.8.6 (it trims the blanks of a comparator in a function of its own, which
   # no earlier version has; the lock file has 7.8.6 too) and the code of fast-json-patch 3.1.1, which 3.1.2 has
   # unchanged: all its lines are in the file, and those that 3.1.3 added (ownValue) are not. The lock file has 3.1.1.
@@ -45,7 +46,10 @@ module ThirdPartyJavascript
     # d3-delaunay 6.0.6 has delaunator inside (its class is that of 5.1.0, line for line) and with it what delaunator
     # needs, robust-predicates (3.0.3 was the newest when d3-delaunay 6.0.6 was made, as it is in the lock file).
     { within: "d3-delaunay", sign: "Expected coords to contain numbers.", name: "delaunator", version: "5.1.0", licence: "ISC", from: "node_modules/delaunator/LICENSE" },
-    { within: "d3-delaunay", sign: "134217729", name: "robust-predicates", version: "3.0.3", licence: "Unlicense", from: "node_modules/robust-predicates/LICENSE" }
+    { within: "d3-delaunay", sign: "134217729", name: "robust-predicates", version: "3.0.3", licence: "Unlicense", from: "node_modules/robust-predicates/LICENSE" },
+    # d3-array 3.2.5 has the two classes of internmap inside, the same lines as in 2.0.3, which the lock file has.
+    # The older d3-array that vega-selections brings imports internmap instead, so Vega's file has it both ways.
+    { within: "d3-array", sign: "_intern", name: "internmap", version: "2.0.3", licence: "ISC", from: "node_modules/internmap/LICENSE" }
   ].freeze
   # Dependencies that a package names and that are in no built file, and why
   ABSENT   = {
@@ -117,11 +121,18 @@ module ThirdPartyJavascript
       notices: files.flat_map { notices(File.read(File.join(here, it))) }.uniq, needs: said.fetch("dependencies", {}).keys }
   end
 
-  # @param all [Array<Hash>] every package in the built files, see #about and #inlined
+  # @param meta [Hash] esbuild's metafile of one group
+  # @return [Array<String>] the names of the packages esbuild read a file of for this group, kept or not: a package
+  #   that another imports and uses nothing of is among them, one that another has inside its own file is not
+  def read(meta) = meta.fetch("inputs").keys.filter_map { it[PACKAGE, 1] }.uniq.map { it.split("node_modules/").last }.sort
+
+  # @param all [Array<Hash>] every package in the built files of one group, see #about and #inlined
+  # @param read [Array<String>] see #read
   # @param absent [Hash] see ABSENT
-  # @return [Array<String>] "package needs dependency" for each dependency that is in no built file and that nobody explains
-  def unexplained(all, absent: ABSENT)
-    there = all.map { it[:name] }
+  # @return [Array<String>] "package needs dependency" for each dependency that is not in these files, that esbuild
+  #   did not read for them either, and that nobody explains
+  def unexplained(all, read: [], absent: ABSENT)
+    there = all.map { it[:name] } | read
     all.flat_map { |one| one[:needs].to_a.reject { there.include?(it) || absent.key?(it) }.map { "#{one[:name]} #{one[:version]} needs #{it}" } }.uniq.sort
   end
 
@@ -230,7 +241,8 @@ module ThirdPartyJavascript
         its = folders.map { about(it, used.fetch(it)) }
         [ file, its + inlined(File.read(File.join(folder, file)), its) ]
       end
-      unexplained(files.values.flatten).then { raise "In no built file, and neither in INLINED nor in ABSENT: #{it.join('; ')}" if it.any? }
+      metas.flat_map { unexplained(files.values_at(*contents(it).keys).flatten, read: read(it)) }.uniq
+           .then { raise "In no built file of its group, and neither in INLINED nor in ABSENT: #{it.join('; ')}" if it.any? }
       clear
       names = write(folder, files)
       File.write(BUILT, "#{JSON.pretty_generate(built(names))}\n")

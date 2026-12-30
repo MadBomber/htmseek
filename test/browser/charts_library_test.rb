@@ -22,6 +22,20 @@ class ChartsLibraryTest < BrowserTest
     assert_equal "undefined", page.evaluate_script("typeof vega + typeof vegaEmbed").delete_suffix("undefined"), "Vega is a module of the page, not a global"
   end
 
+  # The library's own style sheet has `#vg-tooltip-element h2` at 13px with 10px below, and since vega-tooltip 2 it comes
+  # after the page's sheets: only a rule of the page that is more specific keeps the heading at the page's size.
+  in_each_theme "the heading of a chart's tooltip has the page's size and space, whatever the order of the style sheets" do
+    open "/search/charts?q=#{WORDS}"
+    settled
+    first("#{PLOT} .mark-rect path[aria-label*='Kind:']").hover
+
+    assert_selector "#vg-tooltip-element.visible.htmseek-theme h2"
+    assert_equal({ "size" => "14px", "above" => "0px", "below" => "4px", "height" => "18.9px" }, page.evaluate_script(<<~JS))
+      (() => { const style = getComputedStyle(document.querySelector('#vg-tooltip-element h2'));
+               return { size: style.fontSize, above: style.marginTop, below: style.marginBottom, height: style.lineHeight }; })()
+    JS
+  end
+
   private
     # @return [Array<String>] the addresses of all that the page has fetched
     def fetched = page.evaluate_script("performance.getEntriesByType('resource').map(it => it.name)")
