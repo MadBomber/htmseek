@@ -34,14 +34,26 @@ module ThirdPartyJavascript
   COMMENT  = %r{/\*.*?\*/|(?:^[ \t]*//[^\n]*(?:\n|\z))+}m
   NOTICE   = /copyright|\(c\)\s*\d{4}|@license/i
   # Packages that another package has inside its own file, where esbuild sees only the other package: what tells that
-  # it is there, which version it is and where its licence is. A file of a package in build/ or dist/ whose
-  # package.json names a dependency that is in no built file is the sign of one; these are all there are today.
-  # vega-embed 7.1.0 has semver's code of 7.7.2 (the lock file's 7.7.3 compares numbers in another way, and its licence
-  # is word for word the same) and fast-json-patch 3.1.1, the only version its range allows.
+  # it is there, which version it is and where its licence is. A package whose package.json names a dependency that
+  # esbuild read no file of is the sign of one: the build stops at a dependency that is neither here nor in ABSENT.
+  # vega-embed 8.0.2 has semver's code of 7.8.6 (it trims the blanks of a comparator in a function of its own, which
+  # no earlier version has; the lock file has 7.8.6 too) and the code of fast-json-patch 3.1.1, which 3.1.2 has
+  # unchanged: all its lines are in the file, and those that 3.1.3 added (ownValue) are not. The lock file has 3.1.1.
   INLINED  = [
     { within: "vega-embed", sign: "JSON-Patch", name: "fast-json-patch", version: "3.1.1", licence: "MIT", from: "node_modules/fast-json-patch/LICENSE.txt" },
-    { within: "vega-embed", sign: "SEMVER_SPEC_VERSION", name: "semver", version: "7.7.2", licence: "ISC", from: "node_modules/semver/LICENSE" }
+    { within: "vega-embed", sign: "SEMVER_SPEC_VERSION", name: "semver", version: "7.8.6", licence: "ISC", from: "node_modules/semver/LICENSE" },
+    # d3-delaunay 6.0.6 has delaunator inside (its class is that of 5.1.0, line for line) and with it what delaunator
+    # needs, robust-predicates (3.0.3 was the newest when d3-delaunay 6.0.6 was made, as it is in the lock file).
+    { within: "d3-delaunay", sign: "Expected coords to contain numbers.", name: "delaunator", version: "5.1.0", licence: "ISC", from: "node_modules/delaunator/LICENSE" },
+    { within: "d3-delaunay", sign: "134217729", name: "robust-predicates", version: "3.0.3", licence: "Unlicense", from: "node_modules/robust-predicates/LICENSE" }
   ].freeze
+  # Dependencies that a package names and that are in no built file, and why
+  ABSENT   = {
+    "vega-typings" => "types only", "@types/estree" => "types only",
+    "yargs" => "the command line of vega-lite", "commander" => "the command lines of d3-dsv, d3-geo-projection and topojson-client",
+    "iconv-lite" => "the command line of d3-dsv", "rw" => "the command line of d3-dsv",
+    "tslib" => "vega-lite and vega-embed name it and import nothing of it"
+  }.freeze
   ESBUILD  = %w[--bundle --splitting --format=esm --minify --target=es2022 --legal-comments=none --log-level=warning
                 --entry-names=[name] --chunk-names=chunk-[hash].digested].freeze
 
@@ -102,7 +114,15 @@ module ThirdPartyJavascript
     file = Dir.children(File.join(here, folder)).sort.find { LICENCE.match?(it) }
     { folder:, name: said["name"], version: said["version"], licence: said["license"].to_s,
       text: file ? File.read(File.join(here, folder, file)).strip : "",
-      notices: files.flat_map { notices(File.read(File.join(here, it))) }.uniq }
+      notices: files.flat_map { notices(File.read(File.join(here, it))) }.uniq, needs: said.fetch("dependencies", {}).keys }
+  end
+
+  # @param all [Array<Hash>] every package in the built files, see #about and #inlined
+  # @param absent [Hash] see ABSENT
+  # @return [Array<String>] "package needs dependency" for each dependency that is in no built file and that nobody explains
+  def unexplained(all, absent: ABSENT)
+    there = all.map { it[:name] }
+    all.flat_map { |one| one[:needs].to_a.reject { there.include?(it) || absent.key?(it) }.map { "#{one[:name]} #{one[:version]} needs #{it}" } }.uniq.sort
   end
 
   # @param code [String] a built file
@@ -112,7 +132,10 @@ module ThirdPartyJavascript
   # @return [Array<Hash>] like #about, the packages that those have inside them and that are in this file
   def inlined(code, its, list: INLINED, here: HERE)
     there = list.select { |one| its.any? { it[:name] == one[:within] } && code.include?(one[:sign]) }
-    there.map { it.slice(:name, :version, :licence, :within).merge(text: File.read(File.join(here, it[:from])).strip, notices: []) }
+    there.map do |one|
+      needs = JSON.parse(File.read(File.join(here, File.dirname(one[:from]), "package.json"))).fetch("dependencies", {}).keys
+      one.slice(:name, :version, :licence, :within).merge(text: File.read(File.join(here, one[:from])).strip, notices: [], needs:)
+    end
   end
 
   # @param one [Hash] see #about
@@ -207,6 +230,7 @@ module ThirdPartyJavascript
         its = folders.map { about(it, used.fetch(it)) }
         [ file, its + inlined(File.read(File.join(folder, file)), its) ]
       end
+      unexplained(files.values.flatten).then { raise "In no built file, and neither in INLINED nor in ABSENT: #{it.join('; ')}" if it.any? }
       clear
       names = write(folder, files)
       File.write(BUILT, "#{JSON.pretty_generate(built(names))}\n")

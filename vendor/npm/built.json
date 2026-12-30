@@ -1,20 +1,20 @@
 {
   "from": {
-    "build.rb": "1b85f03ccf3fe6a33cb6f39cb2b9c057a806ea95022d53eba1e210f505eecc62",
+    "build.rb": "686e589e9d1d6ce55704dafe5e8bd7e3970c07015e7024ba7092f78bc6b0ee8f",
     "entries/charts/vega-embed.js": "49a016453beec373cebfba5e80c1c2196f987dadf3ce59efa77be2d503827fb2",
     "entries/charts/vega-interpreter.js": "4cda50dc49d17e61d298b5451d57d58e988e018d7a8656b0224b467226402c5d",
     "entries/graph/3d-force-graph.js": "27ddf9c6dea163a2e454a22dddb4201cd847ef2416706c4f656fed59d4f18bbf",
     "entries/graph/float-tooltip.js": "97b9189b2f7ad481442ea12231caa11ba37cce5b644b4451f7baee16814ddd26",
-    "package-lock.json": "84895dc0f9b8ff0c2d62d9ce648e1f7726fbd6dd25ff8ca429e5c699bfc6eace",
-    "package.json": "cbe420d8857c77337de3d1c61343e4bd6b5b66c50ce7c0ec5b07a8ec14551c6e"
+    "package-lock.json": "b8a4a471a74a6302c47d8a6d7337e7a5d7eab58596a32404f4ce185b232ba3c9",
+    "package.json": "d0a183d902874aae7bf4665ee9b34be9cb9758e238a55d34eda777e25da80f21"
   },
   "files": {
     "3d-force-graph.js": "0a714b5a82716a917fa611c9e9ac58ec0563140aef35c61c5af3ec5b89bbc22b",
-    "LICENSES.txt": "d9b1d6878ace1eccd158a9415404d1008c456c9d3e8cf372d5e1cdab429c7a0a",
+    "LICENSES.txt": "7234f69d505045688a220ef055e8a6e59719f6a36156acf6d481718fd3b55c8b",
     "chunk-3RVEZ5V2.digested.js": "d60e766cab3a5c649ba4576268bbf8f99b217f0c23d58b11f42e4ed4e5636390",
-    "chunk-M24ZOGPC.digested.js": "3944c4d023e126aed25dbd54ecbaa4e6ab60becde56c52b44dc3a65442a4cfac",
+    "chunk-PYLTBEZC.digested.js": "15e0be7a8bbff83c17646328f6fccb23a868322951e3b9b7841d57450e49bf95",
     "float-tooltip.js": "b605010b7067b80b18f474d7a755ae1c6531241eb916352b1a2fee5a5c3b6c65",
-    "vega-embed.js": "d57aa5ad4da0a68f8940a335418d00ff20c663df132609a8675ba87f0877014a",
-    "vega-interpreter.js": "2f5573993fcabe14d32dedd97b882e0a73cb04e3c18d488cded0a1729ebcf364"
+    "vega-embed.js": "e376bbc760b19d922c850abeb2758014c70f0705acf3e87171e4ab092b1a5010",
+    "vega-interpreter.js": "604835025fbcef385e47bec568ad887c9e034f4181706aee22c79fae2b0fb544"
   }
 }

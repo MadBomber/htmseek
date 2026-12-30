@@ -46,8 +46,6 @@ class JavascriptLibrariesTest < ActionDispatch::IntegrationTest
     assert all.values.all? { it.match?(/\A\d+\.\d+\.\d+\z/) }, "no range: #{all}"
     assert_empty all.reject { |name, version| LOCKED.fetch("node_modules/#{name}").fetch("version") == version }
     assert_empty LOCKED.reject { |_, said| said["integrity"].to_s.start_with?("sha512-") && said["resolved"].to_s.start_with?("https://registry.npmjs.org/") }.keys
-    assert_equal({ "float-tooltip" => "1.8.1", "vega" => "6.2.0", "vega-lite" => "6.4.3", "vega-embed" => "7.1.0", "vega-interpreter" => "2.1.0" },
-                 WANTED.fetch("dependencies").slice("float-tooltip", "vega", "vega-lite", "vega-embed", "vega-interpreter"))
   end
 
   # What this does not show: that a build of today would give these bytes. Nothing builds in the tests (that needs npm and
@@ -124,15 +122,17 @@ class JavascriptLibrariesTest < ActionDispatch::IntegrationTest
     text  = OUT.join(Build::LICENCES).read
     signs = Build::INLINED.to_h { [ it[:sign], "#{it[:name]} #{it[:version]}" ] }
 
-    assert_equal %w[JSON-Patch SEMVER_SPEC_VERSION], signs.keys
+    assert_equal [ "JSON-Patch", "SEMVER_SPEC_VERSION", "Expected coords to contain numbers.", "134217729" ], signs.keys
     signs.each do |sign, package|
       homes = SCRIPTS.select { code(it).include?(sign) }
 
       assert_equal %w[vega-embed.js], homes, sign
       homes.each { assert_includes inside(it), package }
-      assert_match(/^#{Regexp.escape(package)}\nLicence: (MIT|ISC)\n={78}\n\nInside the file of vega-embed, which brings it built in\.\n\n.{200}/m, text)
+      assert_match(/^#{Regexp.escape(package)}\nLicence: (MIT|ISC|Unlicense)\n={78}\n\nInside the file of (vega-embed|d3-delaunay), which brings it built in\.\n\n.{200}/m, text)
     end
-    assert_match(/Permission to use, copy, modify, and\/or distribute this software/, text[/^semver 7\.7\.2\nLicence: ISC\n={78}\n.*?(?=\n={78}\n)/m])
+    assert_match(/Permission to use, copy, modify, and\/or distribute this software/, text[/^semver \S+\nLicence: ISC\n={78}\n.*?(?=\n={78}\n)/m])
+    assert_match(/Copyright \(c\) \d+, Mapbox/, text[/^delaunator \S+\nLicence: ISC\n={78}\n.*?(?=\n={78}\n)/m])
+    assert_match(/This is free and unencumbered software released into the public domain/, text[/^robust-predicates \S+\nLicence: Unlicense\n={78}\n.*?(?=\n={78}\n)/m])
     [ "Copyright (c) 2013, Jason Davies.", "Copyright 2020 Google LLC.", "Copyright (c) 2017 Evgeny Poberezkin", "ISC license, Copyright 2018 Vladimir Agafonkin.", "Copyright (C) 2013 Ariya Hidayat" ].each { assert_includes text, it }
   end
 
@@ -184,10 +184,12 @@ class JavascriptLibrariesTest < ActionDispatch::IntegrationTest
   test "a package inside another is found by its sign in a built file that has the other" do
     Dir.mktmpdir do |here|
       File.write(File.join(here, "LICENSE"), "Do as you like.\n")
+      File.write(File.join(here, "package.json"), JSON.generate(name: "inner", dependencies: { "innermost" => "1" }))
       list = [ { within: "outer", sign: "INNER_SIGN", name: "inner", version: "1.0.0", licence: "MIT", from: "LICENSE" } ]
       outer = [ { name: "outer", version: "2.0.0" } ]
 
-      assert_equal [ { name: "inner", version: "1.0.0", licence: "MIT", within: "outer", text: "Do as you like.", notices: [] } ], Build.inlined("x.INNER_SIGN=1", outer, list:, here:)
+      assert_equal [ { name: "inner", version: "1.0.0", licence: "MIT", within: "outer", text: "Do as you like.", notices: [], needs: %w[innermost] } ],
+                   Build.inlined("x.INNER_SIGN=1", outer, list:, here:)
       assert_empty Build.inlined("nothing of it", outer, list:, here:)
       assert_empty Build.inlined("x.INNER_SIGN=1", [ { name: "another", version: "1" } ], list:, here:), "the sign alone is a word"
     end
@@ -200,16 +202,25 @@ class JavascriptLibrariesTest < ActionDispatch::IntegrationTest
   test "a package says its version and its licence, whose text is read from its folder" do
     Dir.mktmpdir do |here|
       FileUtils.mkdir_p(File.join(here, "node_modules/@scope/part"))
-      File.write(File.join(here, "node_modules/@scope/part/package.json"), JSON.generate(name: "@scope/part", version: "1.2.3", license: "MIT"))
+      File.write(File.join(here, "node_modules/@scope/part/package.json"), JSON.generate(name: "@scope/part", version: "1.2.3", license: "MIT", dependencies: { "bare" => "^0.1.0" }))
       File.write(File.join(here, "node_modules/@scope/part/LICENSE.md"), "Do as you like.\n")
       File.write(File.join(here, "node_modules/@scope/part/index.js"), "/* (c) 2020 Somebody */\n")
       FileUtils.mkdir_p(File.join(here, "node_modules/a/node_modules/bare"))
       File.write(File.join(here, "node_modules/a/node_modules/bare/package.json"), JSON.generate(name: "bare", version: "0.1.0"))
 
-      assert_equal({ folder: "node_modules/@scope/part", name: "@scope/part", version: "1.2.3", licence: "MIT", text: "Do as you like.", notices: [ "(c) 2020 Somebody" ] },
+      assert_equal({ folder: "node_modules/@scope/part", name: "@scope/part", version: "1.2.3", licence: "MIT", text: "Do as you like.", notices: [ "(c) 2020 Somebody" ], needs: %w[bare] },
                    Build.about("node_modules/@scope/part", %w[node_modules/@scope/part/index.js], here:))
-      assert_equal({ folder: "node_modules/a/node_modules/bare", name: "bare", version: "0.1.0", licence: "", text: "", notices: [] }, Build.about("node_modules/a/node_modules/bare", here:))
+      assert_equal({ folder: "node_modules/a/node_modules/bare", name: "bare", version: "0.1.0", licence: "", text: "", notices: [], needs: [] }, Build.about("node_modules/a/node_modules/bare", here:))
     end
+  end
+
+  test "a dependency that is in no built file is explained, or the build stops" do
+    all = [ { name: "outer", version: "2.0.0", needs: %w[inner types shell missing] }, { name: "inner", version: "1.0.0", needs: %w[innermost] }, { name: "plain", version: "3.0.0" } ]
+
+    assert_equal [ "inner 1.0.0 needs innermost", "outer 2.0.0 needs missing" ], Build.unexplained(all, absent: { "types" => "types only", "shell" => "its command line" })
+    assert_empty Build.unexplained(all.first(2) + [ { name: "innermost", version: "1" }, { name: "missing", version: "1" } ], absent: { "types" => "", "shell" => "" })
+    assert_empty Build::ABSENT.keys & SCRIPTS.flat_map { inside(it) }.map { it.split.first }, "what is said to be in no built file is in one"
+    assert Build::ABSENT.values.all? { it.size > 8 }, "each with its reason"
   end
 
   test "the file of licences and the first line of a built file name every package, each once" do

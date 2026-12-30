@@ -2,9 +2,9 @@ The packages in the files of this folder, which vendor/npm/build.rb made, and th
 
 3d-force-graph.js: 3d-force-graph 1.82.0, @babel/runtime 7.29.20, @tweenjs/tween.js 25.0.0, accessor-fn 1.5.3, d3-array 3.2.5, d3-binarytree 1.0.4, d3-color 3.1.1, d3-dispatch 3.0.2, d3-force-3d 3.0.9, d3-interpolate 3.0.2, d3-octree 1.1.2, d3-quadtree 3.0.2, d3-scale 4.0.3, d3-scale-chromatic 3.1.1, d3-timer 3.0.2, data-bind-mapper 1.0.4, index-array-by 1.4.2, ngraph.events 1.4.0, ngraph.forcelayout 4.0.0, ngraph.graph 20.1.2, ngraph.merge 1.0.0, ngraph.random 1.2.0, polished 4.3.1, three 0.188.0, three-forcegraph 1.45.1, three-render-objects 1.46.1, tinycolor2 1.6.0
 chunk-3RVEZ5V2.digested.js: d3-selection 3.0.1, dompurify 3.5.2, float-tooltip 1.8.1, kapsule 1.16.3, lodash-es 4.18.1, preact 11.3.0
-chunk-M24ZOGPC.digested.js: vega-interpreter 2.1.0, vega-util 2.1.0
+chunk-PYLTBEZC.digested.js: vega-interpreter 2.3.6, vega-util 2.1.7
 float-tooltip.js: 
-vega-embed.js: d3-array 3.2.4, d3-array 3.2.5, d3-color 3.1.1, d3-delaunay 6.0.4, d3-dispatch 3.0.2, d3-dsv 3.0.1, d3-force 3.0.0, d3-format 3.1.3, d3-geo 3.1.1, d3-geo-projection 4.0.0, d3-hierarchy 3.1.2, d3-interpolate 3.0.2, d3-path 3.1.0, d3-quadtree 3.0.2, d3-scale 4.0.3, d3-scale-chromatic 3.1.1, d3-shape 3.2.0, d3-time 3.1.1, d3-time-format 4.1.1, d3-timer 3.0.2, delaunator 5.0.1, fast-json-patch 3.1.1, internmap 2.0.3, json-stringify-pretty-compact 4.0.0, robust-predicates 3.0.2, semver 7.7.2, topojson-client 3.1.0, vega 6.2.0, vega-canvas 2.0.0, vega-crossfilter 5.1.0, vega-dataflow 6.1.0, vega-embed 7.1.0, vega-encode 5.1.0, vega-event-selector 4.0.0, vega-expression 6.1.0, vega-force 5.1.0, vega-format 2.1.0, vega-functions 6.1.0, vega-geo 5.1.0, vega-hierarchy 5.1.0, vega-label 2.1.0, vega-lite 6.4.3, vega-loader 5.1.0, vega-parser 7.1.0, vega-projection 2.1.0, vega-regression 2.1.0, vega-runtime 7.1.0, vega-scale 8.1.0, vega-scenegraph 5.1.0, vega-schema-url-parser 3.0.2, vega-selections 6.1.0, vega-statistics 2.0.0, vega-themes 3.0.0, vega-time 3.1.0, vega-tooltip 1.0.0, vega-transforms 5.1.0, vega-view 6.1.0, vega-view-transforms 5.1.0, vega-voronoi 5.1.0, vega-wordcloud 5.1.0
+vega-embed.js: d3-array 3.2.4, d3-array 3.2.5, d3-color 3.1.1, d3-delaunay 6.0.6, d3-dispatch 3.0.2, d3-dsv 3.0.2, d3-ease 3.0.2, d3-force 3.0.1, d3-format 3.1.3, d3-geo 3.1.2, d3-geo-projection 4.0.1, d3-hierarchy 3.1.3, d3-interpolate 3.0.2, d3-path 3.1.1, d3-quadtree 3.0.2, d3-scale 4.0.3, d3-scale-chromatic 3.1.1, d3-shape 3.2.1, d3-time 3.1.1, d3-time-format 4.1.1, d3-timer 3.0.2, delaunator 5.1.0, fast-json-patch 3.1.1, internmap 2.0.3, json-stringify-pretty-compact 4.0.0, robust-predicates 3.0.3, semver 7.8.6, topojson-client 3.1.0, vega 6.4.6, vega-canvas 2.0.2, vega-crossfilter 5.1.8, vega-dataflow 6.1.8, vega-embed 8.0.2, vega-encode 5.2.6, vega-event-selector 4.0.0, vega-expression 6.2.6, vega-force 5.1.7, vega-format 2.1.7, vega-functions 6.2.6, vega-geo 5.1.7, vega-hierarchy 5.1.7, vega-label 2.1.8, vega-lite 6.5.0, vega-loader 5.1.7, vega-parser 7.1.7, vega-projection 2.1.7, vega-regression 2.1.8, vega-runtime 7.1.7, vega-scale 8.1.7, vega-scenegraph 5.3.5, vega-schema-url-parser 3.0.2, vega-selections 6.1.9, vega-statistics 2.0.2, vega-themes 3.0.0, vega-time 3.3.5, vega-tooltip 2.0.1, vega-transforms 5.2.7, vega-view 6.2.5, vega-view-transforms 5.2.6, vega-voronoi 5.1.7, vega-wordcloud 5.1.7
 vega-interpreter.js: 
 
 3d-force-graph 1.82.0 (MIT)
@@ -15,28 +15,29 @@ d3-array 3.2.4 (ISC)
 d3-array 3.2.5 (ISC)
 d3-binarytree 1.0.4 (MIT)
 d3-color 3.1.1 (ISC)
-d3-delaunay 6.0.4 (ISC)
+d3-delaunay 6.0.6 (ISC)
 d3-dispatch 3.0.2 (ISC)
-d3-dsv 3.0.1 (ISC)
-d3-force 3.0.0 (ISC)
+d3-dsv 3.0.2 (ISC)
+d3-ease 3.0.2 (BSD-3-Clause)
+d3-force 3.0.1 (ISC)
 d3-force-3d 3.0.9 (MIT)
 d3-format 3.1.3 (ISC)
-d3-geo 3.1.1 (ISC)
-d3-geo-projection 4.0.0 (ISC)
-d3-hierarchy 3.1.2 (ISC)
+d3-geo 3.1.2 (ISC)
+d3-geo-projection 4.0.1 (ISC)
+d3-hierarchy 3.1.3 (ISC)
 d3-interpolate 3.0.2 (ISC)
 d3-octree 1.1.2 (MIT)
-d3-path 3.1.0 (ISC)
+d3-path 3.1.1 (ISC)
 d3-quadtree 3.0.2 (ISC)
 d3-scale 4.0.3 (ISC)
 d3-scale-chromatic 3.1.1 (ISC)
 d3-selection 3.0.1 (ISC)
-d3-shape 3.2.0 (ISC)
+d3-shape 3.2.1 (ISC)
 d3-time 3.1.1 (ISC)
 d3-time-format 4.1.1 (ISC)
 d3-timer 3.0.2 (ISC)
 data-bind-mapper 1.0.4 (MIT)
-delaunator 5.0.1 (ISC)
+delaunator 5.1.0 (ISC)
 dompurify 3.5.2 ((MPL-2.0 OR Apache-2.0))
 fast-json-patch 3.1.1 (MIT)
 float-tooltip 1.8.1 (MIT)
@@ -52,48 +53,48 @@ ngraph.merge 1.0.0 (MIT)
 ngraph.random 1.2.0 (BSD-3-Clause)
 polished 4.3.1 (MIT)
 preact 11.3.0 (MIT)
-robust-predicates 3.0.2 (Unlicense)
-semver 7.7.2 (ISC)
+robust-predicates 3.0.3 (Unlicense)
+semver 7.8.6 (ISC)
 three 0.188.0 (MIT)
 three-forcegraph 1.45.1 (MIT)
 three-render-objects 1.46.1 (MIT)
 tinycolor2 1.6.0 (MIT)
 topojson-client 3.1.0 (ISC)
-vega 6.2.0 (BSD-3-Clause)
-vega-canvas 2.0.0 (BSD-3-Clause)
-vega-crossfilter 5.1.0 (BSD-3-Clause)
-vega-dataflow 6.1.0 (BSD-3-Clause)
-vega-embed 7.1.0 (BSD-3-Clause)
-vega-encode 5.1.0 (BSD-3-Clause)
+vega 6.4.6 (BSD-3-Clause)
+vega-canvas 2.0.2 (BSD-3-Clause)
+vega-crossfilter 5.1.8 (BSD-3-Clause)
+vega-dataflow 6.1.8 (BSD-3-Clause)
+vega-embed 8.0.2 (BSD-3-Clause)
+vega-encode 5.2.6 (BSD-3-Clause)
 vega-event-selector 4.0.0 (BSD-3-Clause)
-vega-expression 6.1.0 (BSD-3-Clause)
-vega-force 5.1.0 (BSD-3-Clause)
-vega-format 2.1.0 (BSD-3-Clause)
-vega-functions 6.1.0 (BSD-3-Clause)
-vega-geo 5.1.0 (BSD-3-Clause)
-vega-hierarchy 5.1.0 (BSD-3-Clause)
-vega-interpreter 2.1.0 (BSD-3-Clause)
-vega-label 2.1.0 (BSD-3-Clause)
-vega-lite 6.4.3 (BSD-3-Clause)
-vega-loader 5.1.0 (BSD-3-Clause)
-vega-parser 7.1.0 (BSD-3-Clause)
-vega-projection 2.1.0 (BSD-3-Clause)
-vega-regression 2.1.0 (BSD-3-Clause)
-vega-runtime 7.1.0 (BSD-3-Clause)
-vega-scale 8.1.0 (BSD-3-Clause)
-vega-scenegraph 5.1.0 (BSD-3-Clause)
+vega-expression 6.2.6 (BSD-3-Clause)
+vega-force 5.1.7 (BSD-3-Clause)
+vega-format 2.1.7 (BSD-3-Clause)
+vega-functions 6.2.6 (BSD-3-Clause)
+vega-geo 5.1.7 (BSD-3-Clause)
+vega-hierarchy 5.1.7 (BSD-3-Clause)
+vega-interpreter 2.3.6 (BSD-3-Clause)
+vega-label 2.1.8 (BSD-3-Clause)
+vega-lite 6.5.0 (BSD-3-Clause)
+vega-loader 5.1.7 (BSD-3-Clause)
+vega-parser 7.1.7 (BSD-3-Clause)
+vega-projection 2.1.7 (BSD-3-Clause)
+vega-regression 2.1.8 (BSD-3-Clause)
+vega-runtime 7.1.7 (BSD-3-Clause)
+vega-scale 8.1.7 (BSD-3-Clause)
+vega-scenegraph 5.3.5 (BSD-3-Clause)
 vega-schema-url-parser 3.0.2 (BSD-3-Clause)
-vega-selections 6.1.0 (BSD-3-Clause)
-vega-statistics 2.0.0 (BSD-3-Clause)
+vega-selections 6.1.9 (BSD-3-Clause)
+vega-statistics 2.0.2 (BSD-3-Clause)
 vega-themes 3.0.0 (BSD-3-Clause)
-vega-time 3.1.0 (BSD-3-Clause)
-vega-tooltip 1.0.0 (BSD-3-Clause)
-vega-transforms 5.1.0 (BSD-3-Clause)
-vega-util 2.1.0 (BSD-3-Clause)
-vega-view 6.1.0 (BSD-3-Clause)
-vega-view-transforms 5.1.0 (BSD-3-Clause)
-vega-voronoi 5.1.0 (BSD-3-Clause)
-vega-wordcloud 5.1.0 (BSD-3-Clause)
+vega-time 3.3.5 (BSD-3-Clause)
+vega-tooltip 2.0.1 (BSD-3-Clause)
+vega-transforms 5.2.7 (BSD-3-Clause)
+vega-util 2.1.7 (BSD-3-Clause)
+vega-view 6.2.5 (BSD-3-Clause)
+vega-view-transforms 5.2.6 (BSD-3-Clause)
+vega-voronoi 5.1.7 (BSD-3-Clause)
+vega-wordcloud 5.1.7 (BSD-3-Clause)
 
 ==============================================================================
 3d-force-graph 1.82.0
@@ -302,11 +303,11 @@ In the files of d3-color that were built in:
 https://d3js.org/d3-color/ v3.1.1 Copyright 2010-2026 Mike Bostock
 
 ==============================================================================
-d3-delaunay 6.0.4
+d3-delaunay 6.0.6
 Licence: ISC
 ==============================================================================
 
-Copyright 2018-2021 Observable, Inc.
+Copyright 2018-2026 Observable, Inc.
 Copyright 2021 Mapbox
 
 Permission to use, copy, modify, and/or distribute this software for any purpose
@@ -320,6 +321,10 @@ INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
 OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
+
+In the files of d3-delaunay that were built in:
+
+https://github.com/d3/d3-delaunay v6.0.6 Copyright 2018-2026 Observable, Inc., 2021 Mapbox
 
 ==============================================================================
 d3-dispatch 3.0.2
@@ -345,11 +350,11 @@ In the files of d3-dispatch that were built in:
 https://d3js.org/d3-dispatch/ v3.0.2 Copyright 2010-2026 Mike Bostock
 
 ==============================================================================
-d3-dsv 3.0.1
+d3-dsv 3.0.2
 Licence: ISC
 ==============================================================================
 
-Copyright 2013-2021 Mike Bostock
+Copyright 2013-2026 Mike Bostock
 
 Permission to use, copy, modify, and/or distribute this software for any purpose
 with or without fee is hereby granted, provided that the above copyright notice
@@ -363,12 +368,54 @@ OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
+In the files of d3-dsv that were built in:
+
+https://d3js.org/d3-dsv/ v3.0.2 Copyright 2013-2026 Mike Bostock
+
 ==============================================================================
-d3-force 3.0.0
+d3-ease 3.0.2
+Licence: BSD-3-Clause
+==============================================================================
+
+Copyright 2010-2026 Mike Bostock
+Copyright 2001 Robert Penner
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the author nor the names of contributors may be used to
+  endorse or promote products derived from this software without specific prior
+  written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+In the files of d3-ease that were built in:
+
+https://d3js.org/d3-ease/ v3.0.2 Copyright 2010-2026 Mike Bostock, 2001 Robert Penner
+
+==============================================================================
+d3-force 3.0.1
 Licence: ISC
 ==============================================================================
 
-Copyright 2010-2021 Mike Bostock
+Copyright 2010-2026 Mike Bostock
 
 Permission to use, copy, modify, and/or distribute this software for any purpose
 with or without fee is hereby granted, provided that the above copyright notice
@@ -381,6 +428,10 @@ INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
 OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
+
+In the files of d3-force that were built in:
+
+https://d3js.org/d3-force/ v3.0.1 Copyright 2010-2026 Mike Bostock
 
 ==============================================================================
 d3-force-3d 3.0.9
@@ -433,11 +484,11 @@ In the files of d3-format that were built in:
 https://d3js.org/d3-format/ v3.1.3 Copyright 2010-2026 Mike Bostock
 
 ==============================================================================
-d3-geo 3.1.1
+d3-geo 3.1.2
 Licence: ISC
 ==============================================================================
 
-Copyright 2010-2024 Mike Bostock
+Copyright 2010-2026 Mike Bostock
 
 Permission to use, copy, modify, and/or distribute this software for any purpose
 with or without fee is hereby granted, provided that the above copyright notice
@@ -472,12 +523,16 @@ COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+In the files of d3-geo that were built in:
+
+https://d3js.org/d3-geo/ v3.1.2 Copyright 2010-2026 Mike Bostock, 2008-2012 Charles Karney, HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+
 ==============================================================================
-d3-geo-projection 4.0.0
+d3-geo-projection 4.0.1
 Licence: ISC
 ==============================================================================
 
-Copyright 2013-2021 Mike Bostock
+Copyright 2013-2026 Mike Bostock
 
 Permission to use, copy, modify, and/or distribute this software for any purpose
 with or without fee is hereby granted, provided that the above copyright notice
@@ -515,12 +570,16 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
+In the files of d3-geo-projection that were built in:
+
+https://d3js.org/d3-geo-projection/ v4.0.1 Copyright 2013-2026 Mike Bostock, 2015 Ricky Reusser
+
 ==============================================================================
-d3-hierarchy 3.1.2
+d3-hierarchy 3.1.3
 Licence: ISC
 ==============================================================================
 
-Copyright 2010-2021 Mike Bostock
+Copyright 2010-2026 Mike Bostock
 
 Permission to use, copy, modify, and/or distribute this software for any purpose
 with or without fee is hereby granted, provided that the above copyright notice
@@ -533,6 +592,10 @@ INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
 OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
+
+In the files of d3-hierarchy that were built in:
+
+https://d3js.org/d3-hierarchy/ v3.1.3 Copyright 2010-2026 Mike Bostock
 
 ==============================================================================
 d3-interpolate 3.0.2
@@ -585,11 +648,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-d3-path 3.1.0
+d3-path 3.1.1
 Licence: ISC
 ==============================================================================
 
-Copyright 2015-2022 Mike Bostock
+Copyright 2015-2026 Mike Bostock
 
 Permission to use, copy, modify, and/or distribute this software for any purpose
 with or without fee is hereby granted, provided that the above copyright notice
@@ -602,6 +665,10 @@ INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
 OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
+
+In the files of d3-path that were built in:
+
+https://d3js.org/d3-path/ v3.1.1 Copyright 2015-2026 Mike Bostock
 
 ==============================================================================
 d3-quadtree 3.0.2
@@ -711,11 +778,11 @@ In the files of d3-selection that were built in:
 https://d3js.org/d3-selection/ v3.0.1 Copyright 2010-2026 Mike Bostock
 
 ==============================================================================
-d3-shape 3.2.0
+d3-shape 3.2.1
 Licence: ISC
 ==============================================================================
 
-Copyright 2010-2022 Mike Bostock
+Copyright 2010-2026 Mike Bostock
 
 Permission to use, copy, modify, and/or distribute this software for any purpose
 with or without fee is hereby granted, provided that the above copyright notice
@@ -728,6 +795,10 @@ INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
 OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
+
+In the files of d3-shape that were built in:
+
+https://d3js.org/d3-shape/ v3.2.1 Copyright 2010-2026 Mike Bostock
 
 ==============================================================================
 d3-time 3.1.1
@@ -826,13 +897,15 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-delaunator 5.0.1
+delaunator 5.1.0
 Licence: ISC
 ==============================================================================
 
+Inside the file of d3-delaunay, which brings it built in.
+
 ISC License
 
-Copyright (c) 2021, Mapbox
+Copyright (c) 2026, Mapbox
 
 Permission to use, copy, modify, and/or distribute this software for any purpose
 with or without fee is hereby granted, provided that the above copyright notice
@@ -1477,9 +1550,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-robust-predicates 3.0.2
+robust-predicates 3.0.3
 Licence: Unlicense
 ==============================================================================
+
+Inside the file of d3-delaunay, which brings it built in.
 
 This is free and unencumbered software released into the public domain.
 
@@ -1507,7 +1582,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 For more information, please refer to <http://unlicense.org>
 
 ==============================================================================
-semver 7.7.2
+semver 7.8.6
 Licence: ISC
 ==============================================================================
 
@@ -1674,7 +1749,7 @@ TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
 ==============================================================================
-vega 6.2.0
+vega 6.4.6
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -1707,7 +1782,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-canvas 2.0.0
+vega-canvas 2.0.2
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -1740,7 +1815,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-crossfilter 5.1.0
+vega-crossfilter 5.1.8
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -1773,7 +1848,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-dataflow 6.1.0
+vega-dataflow 6.1.8
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -1806,7 +1881,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-embed 7.1.0
+vega-embed 8.0.2
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -1868,7 +1943,7 @@ https://github.com/Starcounter-Jack/JSON-Patch
 MIT license
 
 ==============================================================================
-vega-encode 5.1.0
+vega-encode 5.2.6
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -1934,7 +2009,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-expression 6.1.0
+vega-expression 6.2.6
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -2003,7 +2078,7 @@ ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-force 5.1.0
+vega-force 5.1.7
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -2036,7 +2111,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-format 2.1.0
+vega-format 2.1.7
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -2069,7 +2144,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-functions 6.1.0
+vega-functions 6.2.6
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -2102,7 +2177,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-geo 5.1.0
+vega-geo 5.1.7
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -2135,7 +2210,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-hierarchy 5.1.0
+vega-hierarchy 5.1.7
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -2168,7 +2243,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-interpreter 2.1.0
+vega-interpreter 2.3.6
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -2201,7 +2276,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-label 2.1.0
+vega-label 2.1.8
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -2234,7 +2309,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-lite 6.4.3
+vega-lite 6.5.0
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -2267,7 +2342,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-loader 5.1.0
+vega-loader 5.1.7
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -2300,7 +2375,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-parser 7.1.0
+vega-parser 7.1.7
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -2333,7 +2408,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-projection 2.1.0
+vega-projection 2.1.7
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -2366,7 +2441,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-regression 2.1.0
+vega-regression 2.1.8
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -2399,7 +2474,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-runtime 7.1.0
+vega-runtime 7.1.7
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -2432,7 +2507,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-scale 8.1.0
+vega-scale 8.1.7
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -2465,7 +2540,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-scenegraph 5.1.0
+vega-scenegraph 5.3.5
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -2533,7 +2608,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-selections 6.1.0
+vega-selections 6.1.9
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -2566,7 +2641,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-statistics 2.0.0
+vega-statistics 2.0.2
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -2640,7 +2715,7 @@ license that can be found in the LICENSE file or at
 https://developers.google.com/open-source/licenses/bsd
 
 ==============================================================================
-vega-time 3.1.0
+vega-time 3.3.5
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -2673,7 +2748,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-tooltip 1.0.0
+vega-tooltip 2.0.1
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -2690,7 +2765,7 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-transforms 5.1.0
+vega-transforms 5.2.7
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -2723,7 +2798,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-util 2.1.0
+vega-util 2.1.7
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -2756,7 +2831,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-view 6.1.0
+vega-view 6.2.5
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -2789,7 +2864,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-view-transforms 5.1.0
+vega-view-transforms 5.2.6
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -2822,7 +2897,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-voronoi 5.1.0
+vega-voronoi 5.1.7
 Licence: BSD-3-Clause
 ==============================================================================
 
@@ -2855,7 +2930,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-vega-wordcloud 5.1.0
+vega-wordcloud 5.1.7
 Licence: BSD-3-Clause
 ==============================================================================
 
