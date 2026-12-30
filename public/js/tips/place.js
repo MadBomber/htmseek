@@ -10,13 +10,6 @@ export const WIDE = 2 / 3;  // an arrow is about two thirds as wide as it is tal
 
 const within = (value, least, most) => Math.max(least, Math.min(value, most));
 
-/** The room an arrow takes whose hot spot is at x, y.
- *  @returns { left, top, right, bottom } */
-export const arrow = (x, y, height) => ({ left: x, top: y, right: x + height * WIDE, bottom: y + height });
-
-/** Whether two rectangles { left, top, right, bottom } have a point in common */
-export const touching = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-
 /** Where a tooltip goes that belongs to a thing of the page: above it; below it, under the pointer's foot, when there
  *  is no room above; beside it when there is room neither way; and over it only when the window has no room at all.
  *  @param thing    { left, top, right, bottom } of what it describes, in the window

@@ -102,9 +102,6 @@ export function leaveSoon() {
   leaving = setTimeout(hideAnchored, LINGER);
 }
 
-/** @returns the element whose tooltip is shown, or null */
-export const shownFor = () => owner;
-
 // A finger has no hover: what it taps is pressed, and says more only when it was made to (click)
 function over(event) {
   if (event.pointerType === 'touch') return;
@@ -140,6 +137,16 @@ function down(event) {
   if (owner && !owner.contains(event.target) && !box.contains(event.target) && by !== 'mouse') hideAnchored();
 }
 
+// A page that Turbo has drawn again, as the page Jobs is every few seconds, has the thing still, without what was
+// written on it; and the tooltip may have gone with the old body
+function again() {
+  const [element, clear, how] = [owner, clearance, by];
+  if (!element) return;
+  if (!element.isConnected) { hideAnchored(); return; }
+  tie(element, true);
+  showAnchored(element, clear, how);
+}
+
 let started = false;
 
 /** Listens on the document, once: what is drawn later has its tooltip without anything more. Where there is no page
@@ -157,6 +164,5 @@ export function start() {
   // whatever scrolls, the tooltip goes with its thing
   document.addEventListener('scroll', put, { capture: true, passive: true });
   globalThis.addEventListener?.('resize', put);
-  // a page that Turbo has drawn again has the thing still, without what was written on it
-  document.addEventListener('turbo:render', () => { if (owner?.isConnected) { frame(); tie(owner, true); put(); } else if (owner) hideAnchored(); });
+  document.addEventListener('turbo:render', again);
 }

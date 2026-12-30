@@ -20,11 +20,3 @@ export function card(what) {
   const plain = !kind && !act && !lines.length;
   return [kind && made('span.tt-kind', kind), title && made(plain ? 'span.tt-text' : 'strong.tt-title', title), ...lines.map(line), act && made('div.tt-act', act)].filter(Boolean);
 }
-
-/** The same as one text, for what cannot hold elements */
-export function words(what) {
-  if (typeof what === 'string') return what;
-  if (typeof what === 'function') return card(what).map(node => node.textContent).join(' ');
-  const { kind, title, lines = [], act } = what ?? {};
-  return [kind, title, ...lines.map(one => Array.isArray(one) ? one.join(' ') : one), act].filter(Boolean).join('. ');
-}

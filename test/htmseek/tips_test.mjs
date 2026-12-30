@@ -10,14 +10,18 @@ class Element {
 }
 globalThis.document = { createElement: tag => new Element(tag) };
 
-const { arrow, beside, clear, touching, GAP, WIDE } = await import('../../public/js/tips/place.js');
+const { beside, clear, GAP, WIDE } = await import('../../public/js/tips/place.js');
 const { read, KEY, LARGEST, SMALLEST, USUAL } = await import('../../public/js/tips/pointer.js');
-const { card, words } = await import('../../public/js/tips/card.js');
+const { card } = await import('../../public/js/tips/card.js');
 const { describing, saidBy } = await import('../../public/js/tips/anchored.js');
 const { offsets } = await import('../../public/js/tips/following.js');
 const { tipped } = await import('../../public/js/tips.js');
 
 const WINDOW = { across: 1440, down: 1000 }, TIP = { width: 240, height: 90 };
+// The room an arrow takes whose hot spot is at x, y: it reaches down and to the right, two thirds as wide as tall
+const arrow = (x, y, height) => ({ left: x, top: y, right: x + height * WIDE, bottom: y + height });
+// Whether two rectangles have a point in common
+const touching = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 const thing = (left, top, width = 80, height = 24) => ({ left, top, right: left + width, bottom: top + height });
 const room = ({ left, top }, { width, height } = TIP) => ({ left, top, right: left + width, bottom: top + height });
 const inside = (box, { across, down } = WINDOW) => box.left >= 0 && box.top >= 0 && box.right <= across && box.bottom <= down;
@@ -147,10 +151,6 @@ test('the library is told across in px, and down in px or, for above, by the too
   assert.deepEqual(offsets({ left: 574, top: 80, side: 'right' }, { x: 500, y: 80 }), ['74px', '0px']);
 });
 
-test('an arrow reaches down and to the right of its hot spot, two thirds as wide as tall', () => {
-  assert.deepEqual(arrow(10, 20, 96), { left: 10, top: 20, right: 74, bottom: 116 });
-});
-
 test('what the browser keeps of the pointer is read with care: the usual for what is missing or no sense', () => {
   assert.equal(KEY, 'htmseek-pointer');
   assert.deepEqual(read(null), USUAL);
@@ -184,11 +184,6 @@ test('markup in what a tooltip says is text, never elements', () => {
   const [made] = card('<img src=x onerror=alert(1)>');
   assert.equal(made.textContent, '<img src=x onerror=alert(1)>');
   assert.equal(made.children.length, 0);
-});
-
-test('the same in one text', () => {
-  assert.equal(words('Take this away'), 'Take this away');
-  assert.equal(words({ kind: 'Room', title: 'Hall', lines: [['Notes', 9]], act: 'Click' }), 'Room. Hall. Notes 9. Click');
 });
 
 test('aria-describedby gets the tooltip and loses it again, and keeps what it had', () => {

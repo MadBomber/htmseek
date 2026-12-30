@@ -17,6 +17,7 @@ class TipsTest < BrowserTest
   KEPT    = "htmseek-pointer".freeze
   WIDE    = 2.0 / 3 # an arrow is about two thirds as wide as it is tall
   LINGERS = 0.22    # seconds that a tooltip stays after the pointer has left its thing
+  BAR     = "#times .columns a[data-tip]".freeze # the jobs of an hour or a day, on the page Jobs
 
   # What a test has the browser keep is not the next one's. Before the browser is given back: until then a page of
   # this server is open, and only such a page reaches what is kept for it
@@ -118,6 +119,33 @@ class TipsTest < BrowserTest
     find(".tryout button").hover
     assert_selector TIP, text: "This tooltip belongs to the button"
     assert_no_selector FOLLOWS
+  end
+
+  test "a page that the server draws has its tooltips too, and one stays when Turbo draws the page again" do
+    ann = User.create!(email_address: "ann@example.org", password: "long enough")
+    visit new_session_path
+    fill_in "Email address", with: "ann@example.org"
+    fill_in "Password", with: "long enough"
+    click_button "Sign in"
+    assert_selector "#rail-jobs" # signed in: the rail has the pages of who may manage
+    visit jobs_path
+    assert_selector BAR, minimum: 2
+    assert_empty titled("body")
+
+    find(BAR, match: :first).hover
+    said = find(BAR, match: :first)["data-tip"]
+    assert_selector TIP, text: said
+    assert_operator box(TIP)[:bottom], :<=, box(BAR)[:top], "above the bar, where no pointer covers it"
+    assert_equal said, find(BAR, match: :first)["aria-label"], "the bar keeps its name"
+
+    tab_to BAR
+    assert_selector TIP, text: said
+    page.execute_script("document.addEventListener('turbo:render', () => { window.drawnAgain = true; }, { once: true }); Turbo.visit(location.href, { action: 'replace' })")
+    until_true { page.evaluate_script("window.drawnAgain === true") }
+    assert_selector TIP, text: said
+    assert_inside box(TIP)
+  ensure
+    ann&.destroy # nothing of this test is taken back: the server has connections of its own
   end
 
   %w[above below].each do |place|
