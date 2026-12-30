@@ -1,5 +1,5 @@
 {
-  "request": {"method":"GET","path":"/api/charts?y=1950-1951"},
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/charts?y=1950-1951"},
   "status": 200,
   "type": "application/json",
   "body": {

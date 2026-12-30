@@ -65,6 +65,7 @@ nav:
       - Obsidian vaults: managing/vaults.md
       - Plugins: managing/plugins.md
       - Memory: managing/memory.md
+      - What a text can do: managing/text-is-data.md
       - Accounts: managing/accounts.md
   - Running it:
       - Installation: running/installation.md
@@ -84,6 +85,7 @@ nav:
       - Domains and themes: writing-plugins/domains-themes.md
       - What a plugin may call: writing-plugins/api.md
       - Rules: writing-plugins/rules.md
+      - Text is data: writing-plugins/text-is-data.md
       - Testing: writing-plugins/testing.md
       - Checklist: writing-plugins/checklist.md
       - Not possible yet: writing-plugins/limits.md

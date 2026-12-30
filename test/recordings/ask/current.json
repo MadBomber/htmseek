@@ -1,5 +1,5 @@
 {
-  "request": {"method":"GET","path":"/api/ask/current"},
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/ask/current"},
   "status": 200,
   "type": "application/json",
   "body": {"id":"<page>","question":"Can children with Down syndrome and leukemia do with less chemotherapy?","query":""}

@@ -11,6 +11,7 @@ module Htmseek
     class Skeptic < Member
       PROMPT = <<~TEXT
         You check one claim against its sources, word by word. Use only the sources, never what you know.
+        #{Material::RULE}
         Think in short notes, at most 80 words: go through the claim once, look up each part, write down only what does not fit. Do not draft your reply and do not check twice.
 
         First take the claim apart: who (which people, which %<topic>s, what age), what was done, each result, each comparison (better than whom?), each number, how certain. A claim about several things has a part for each: "A and B both improve C" has the parts "A improves C" and "B improves C".
@@ -34,6 +35,7 @@ module Htmseek
       # sources say, this one for what is wrong
       STRICT  = <<~TEXT
         You are a strict reviewer. A sentence will be printed in large letters above its sources, and people will read nothing else. Look for what is wrong or misleading in it. Use only the sources.
+        #{Material::RULE}
         Look at these, one after the other, in short notes, at most 100 words in all:
         - what was given or done, and compared with what: is a combination of A and B told as "adding A to B"?
         - who: other people, another %<topic>s, another age or decade?

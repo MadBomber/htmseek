@@ -1,5 +1,5 @@
 {
-  "request": {"method":"GET","path":"/api/results?f=name.disease.Down+syndrome&f=term..diseases&y=-2010"},
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/results?f=name.disease.Down+syndrome&f=term..diseases&y=-2010"},
   "status": 200,
   "type": "application/json",
   "body": {

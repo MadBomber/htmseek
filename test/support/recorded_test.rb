@@ -1,12 +1,10 @@
 require_relative "recording"
-require_relative "recorded_shape"
 require_relative "stable_sorting"
 require_relative "fake_models"
 
 # Asks an endpoint what a view asks it, and compares the whole answer with the
 # recorded one. RECORD=1 writes the answers down instead.
 #
-# What is asked and answered goes through RecordedShape, as it is called otherwise now.
 # The memory is the fixture's, and the clock stands still at MemoryFixture::NOW.
 class RecordedTest < ActionDispatch::IntegrationTest
   self.takes_back = false # searches and the crew work in threads of their own, which must see what is written
@@ -51,13 +49,19 @@ class RecordedTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # The addresses as they were, see RecordedShape
+  # What a collection is asked, as a view of it asks: "/api/charts" is asked of the fixture's collection
   %i[get post delete process].each do |verb|
-    define_method(verb) { |*path, **given| super(*path.map { it.is_a?(String) ? RecordedShape.address(it, collection) : it }, **given) }
+    define_method(verb) { |*path, **given| super(*path.map { it.is_a?(String) ? of_the_collection(it) : it }, **given) }
   end
 
   private
     SLUG = MemoryFixture::SLUG
+    # What an address begins with that is a collection's
+    SCOPED = %r{\A/(?:api|export)/}
+
+    # @param path [String] as a test writes it
+    # @return [String] as it is asked
+    def of_the_collection(path) = path.match?(SCOPED) ? "/c/#{collection.slug}#{path}" : path
 
     # Asked for anew each time: its revision changes
     def collection = fixture_collection
@@ -102,15 +106,14 @@ class RecordedTest < ActionDispatch::IntegrationTest
 
     # @return [Hash] what was asked for, so that a recording can be read on its own
     def asked
-      { "method" => request.request_method, "path" => RecordedShape.old_address(request.fullpath), "sent" => (request.post? ? @sent : nil) }.compact.transform_values { it.is_a?(String) ? it.truncate(1100) : it }
+      { "method" => request.request_method, "path" => request.fullpath, "sent" => (request.post? ? @sent : nil) }.compact.transform_values { it.is_a?(String) ? it.truncate(1100) : it }
     end
 
     # @param names [Hash] see Recording
-    # @param shape [#call] nil: the answer is compared as it is
     # @yieldparam body [Object] the response, to bring what has no order of its own into one
-    def assert_recorded(name, names: {}, shape: RecordedShape.method(:old), &arrange)
+    def assert_recorded(name, names: {}, &arrange)
       recording = Recording.new(name, names: { HTM.config.actual_database_name => "<database>", **names })
-      answer    = { "request" => JSON.parse(JSON.generate(asked)), "status" => response.status, "type" => response.media_type, "body" => (shape ? shape.call(body_of(response)) : body_of(response)).then { arrange ? arrange.call(it) : it } }
+      answer    = { "request" => JSON.parse(JSON.generate(asked)), "status" => response.status, "type" => response.media_type, "body" => body_of(response).then { arrange ? arrange.call(it) : it } }
       return recording.write(answer) && pass if ENV["RECORD"] == "1"
 
       assert recording.there?, "#{name} was never recorded. See test/recordings/README.md."

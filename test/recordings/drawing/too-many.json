@@ -1,5 +1,5 @@
 {
-  "request": {"method":"GET","path":"/api/drawing"},
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/drawing"},
   "status": 200,
   "type": "application/json",
   "body": {

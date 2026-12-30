@@ -13,16 +13,16 @@ class ResultsRecordedTest < RecordedTest
     "results/malformed" => "results?y=soon",
     "results/values" => "values?q=leukemia&of=name.disease&like=leu",
     "results/values-of-nothing" => "values?of=facet.colour" }.each do |name, path|
-    recorded(name, shape: nil) { get "/api/#{path}" }
+    recorded(name) { get "/api/#{path}" }
   end
 
   test "the answer is as recorded: results/close" do
     FakeModels.new(fixture).during { get "/api/close?q=sleep+apnea" }
-    assert_recorded("results/close", shape: nil)
+    assert_recorded("results/close")
   end
 
   test "the answer is as recorded: results/by-meaning" do
     FakeModels.new(fixture).during { get "/api/results?q=sleep+apnea&m=1" }
-    assert_recorded("results/by-meaning", shape: nil)
+    assert_recorded("results/by-meaning")
   end
 end

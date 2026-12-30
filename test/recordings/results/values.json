@@ -1,5 +1,5 @@
 {
-  "request": {"method":"GET","path":"/api/values?q=leukemia&of=name.disease&like=leu"},
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/values?q=leukemia&of=name.disease&like=leu"},
   "status": 200,
   "type": "application/json",
   "body": {

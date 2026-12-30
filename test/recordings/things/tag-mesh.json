@@ -1,12 +1,12 @@
 {
-  "request": {"method":"GET","path":"/api/tags/66"},
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/tags/66"},
   "status": 200,
   "type": "application/json",
   "body": {
     "kind": "tag",
     "id": 66,
     "name": "exercise therapy",
-    "mesh": false,
+    "vocabulary": null,
     "path": [
       {"label":"health","id":null,"articles":39},
       {"label":"medicine","id":null,"articles":19},
@@ -27,13 +27,13 @@
         "id": 598,
         "name": "Efficacy of adding manual therapy to hip and knee exercises in patients with patellofemoral pain syndrome: a double-blinded randomized controlled clinical trial",
         "year": 2025,
-        "journal": "Scientific reports"
+        "venue": "Scientific reports"
       },
       {
         "id": 1535,
         "name": "Electromyostimulation With Blood Flow Restriction for Patellofemoral Pain Syndrome in Active Duty Military Personnel: A Randomized Controlled Trial",
         "year": 2023,
-        "journal": "Military medicine"
+        "venue": "Military medicine"
       }
     ],
     "years": [

@@ -40,14 +40,14 @@
 /* a name of an entity in running text: a line in its type's colour */
 .name { padding: 0 1px; margin: 0; font: inherit; color: inherit; text-align: inherit; background: color-mix(in oklab, var(--of) 13%, transparent); border: 0; border-bottom: 1.5px solid var(--of); border-radius: 2px 2px 0 0; display: inline; }
 .name { box-decoration-break: clone; -webkit-box-decoration-break: clone; } .name.live { cursor: pointer; } .name.live:hover { background: color-mix(in oklab, var(--of) 34%, transparent); }
-.abstract { display: grid; gap: 10px; font-size: 14.5px; line-height: 1.62; max-width: 68ch; }
-.abstract strong { font-weight: 620; }
-.abstract h4, .abstract h5, .abstract h6 { margin: 6px 0 0; font-size: 15px; font-weight: 620; } .abstract h4 { font-size: 16.5px; }
-.abstract ul, .abstract ol { margin: 0; padding-left: 22px; list-style: disc; } .abstract ol { list-style: decimal; } .abstract a { overflow-wrap: anywhere; }
-.abstract blockquote { margin: 0; padding-left: 12px; border-left: 3px solid var(--line-strong); color: var(--ink-2); display: grid; gap: 10px; }
-.abstract pre { margin: 0; padding: 8px 10px; overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
-.abstract code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
-.abstract hr { width: 100%; border: 0; border-top: 1px solid var(--line); }
+.document-text { display: grid; gap: 10px; font-size: 14.5px; line-height: 1.62; max-width: 68ch; }
+.document-text strong { font-weight: 620; }
+.document-text h4, .document-text h5, .document-text h6 { margin: 6px 0 0; font-size: 15px; font-weight: 620; } .document-text h4 { font-size: 16.5px; }
+.document-text ul, .document-text ol { margin: 0; padding-left: 22px; list-style: disc; } .document-text ol { list-style: decimal; } .document-text a { overflow-wrap: anywhere; }
+.document-text blockquote { margin: 0; padding-left: 12px; border-left: 3px solid var(--line-strong); color: var(--ink-2); display: grid; gap: 10px; }
+.document-text pre { margin: 0; padding: 8px 10px; overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
+.document-text code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+.document-text hr { width: 100%; border: 0; border-top: 1px solid var(--line); }
 .part .kind { margin-left: 6px; color: var(--ink-2); font-style: italic; }
 
 .sentences { margin: 0 -8px; display: grid; }
@@ -65,7 +65,7 @@
 /* versions of a document, and the list of the forgotten */
 .added:has(> div:empty), .history:empty { display: none; }
 .versions { display: grid; gap: 4px; } .versions li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 var(--s3); min-height: 30px; }
-.versions .btn { min-height: 28px; padding: 0 10px; font-size: 13px; } .versions .abstract { grid-column: 1 / -1; padding: 6px 0 10px; color: var(--ink-2); }
+.versions .btn { min-height: 28px; padding: 0 10px; font-size: 13px; } .versions .document-text { grid-column: 1 / -1; padding: 6px 0 10px; color: var(--ink-2); }
 .forget { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s5); } .forget .btn { min-height: 30px; padding: 0 10px; font-size: 13px; } :is(.forget, .sure) .danger { color: var(--bad); }
 
 .tags { position: relative; } .tag-row { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); padding: 1px 0; }

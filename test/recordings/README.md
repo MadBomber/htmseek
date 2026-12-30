@@ -9,7 +9,7 @@ What every JSON endpoint answers, asked as the views ask it, one file for each q
 | `memory` | Memory | `memory_recorded_test.rb` |
 | `empty` | all of them, before the first article | `empty_recorded_test.rb` |
 
-A file has the request, the status, the type and the body. A stream is the list of its events; in `ask`, one list for each robot, because three of them work side by side.
+A file has the request, the status, the type and the body. A test writes an address as a view does, within its collection (`/api/charts`); it is asked of the fixture's collection, and the file has the whole address (`/c/down-syndrome-research/api/charts`). A stream is the list of its events; in `ask`, one list for each robot, because three of them work side by side.
 
 ## Record again
 
