@@ -15,6 +15,7 @@ A test holds every plugin to the list, see [testing](testing.md#the-names-a-plug
 | `Htmseek::Library` | what the documents of a collection say of themselves, [below](#the-documents-of-a-collection) |
 | `Htmseek::Adopting` | taking over documents from before there were collections, [below](#taking-documents-over) |
 | `/js/plugin.js` | the one file of the core that a script imports, [below](#in-the-browser) |
+| `Htmseek::Contracts` | for your tests only: the contracts of the hooks, and a made-up search, [below](#in-your-tests) |
 
 ## A controller
 
@@ -37,7 +38,7 @@ class Htmseek::Shelf::RoomsController < Htmseek::PluginController
 end
 ```
 
-A visitor has a limited number of searches in five minutes. The first use of `search` in a request counts as one of them, together with what the search page asks; beyond the limit the answer is 429, and your action ends there. A query that cannot be read is answered with 400 and a sentence. Write no code for either.
+A visitor has a limited number of searches in five minutes. The first use of `search` in a request counts as one of them, together with what the search page asks; beyond the limit the answer is 429, and your action ends there. There is no way around the count: whatever reads the query in a controller of a plugin is counted. A query that cannot be read is answered with 400 and a sentence. Write no code for either.
 
 An endpoint that passes `accepts_a_query` does all that a view of a search owes, see [testing](testing.md#an-endpoint).
 
@@ -63,8 +64,8 @@ An endpoint that passes `accepts_a_query` does all that a view of a search owes,
 | `search.filter(facet, value)` | the filter that chooses a value, as a text for `context.narrow` in the browser: `"facet.room.hall"`. `nil` when no address can say it |
 | `search.suggestions` | filters that would narrow a large result well, as `api/results` has them: a list of Hashes |
 | `search.column_values` | how many values a list beside the results shows, as the installation has set it |
-| `search.documents` | the `Htmseek::Library` of the collection |
-| `search.keep(name) { ... }` | what the block works out of this search, whatever its page. It is made once and kept for the last few searches, until the collection changes. Nothing is kept when a model was down |
+| `search.documents` | the `Htmseek::Library` of the collection, which keeps for your plugin |
+| `search.keep(name) { ... }` | what the block works out of this search, whatever its page. It is made once and kept for the last few searches, until the collection changes. It is kept for your plugin: another plugin's `keep` of the same name is another thing. Nothing is kept when a model was down, before the block or while the block asked the search again |
 
 `total_with` and `among` narrow the search by one more filter. A search that has twenty already cannot take it; the visitor then gets a 400 with a sentence, and you write nothing for it.
 
@@ -78,17 +79,17 @@ A plugin sees no database. `Htmseek::Library` reads for it what the documents sa
 
 | Call | What it returns |
 |---|---|
-| `Htmseek::Library.of(collection)` | the library of a collection. A facet's `means:` and `ids:` are given the collection; a controller has `search.documents` |
+| `Htmseek::Library.of(collection, plugin: "authors")` | the library of a collection. A facet's `means:` and `ids:` are given the collection; a controller has `search.documents`, which knows whose it is. `plugin:` is the name your plugin is registered under, without `htmseek-`. Leave it out when you only read |
 | `library.people` | who made each document that a search can find: `{ 12 => [#<Htmseek::Person name="Ann Lee" places=["Oslo"]>] }`. A document that names nobody is left out. One statement |
 | `library.cards(ids)` | of these documents, by number: a `Card` each with `id`, `date` (a `Date` or `nil`), `title` and `people`. Forgotten documents and those of another collection are left out. One statement, without the texts |
-| `library.keep(name) { ... }` | what the block works out of the whole collection: made once, and kept until the collection changes |
+| `library.keep(name) { ... }` | what the block works out of the whole collection: made once, and kept until the collection changes. It is kept under the name of your plugin, so two plugins may both keep `:people`; a library made without `plugin:` raises `ArgumentError` here |
 
 ```ruby
 FACET = Htmseek::Facet.new(key: "authors", label: "Authors", type: :list, read: ->(document) { document.people.map(&:name) },
                            means: ->(collection, name) { Authors.of(collection).spellings(name) })
 
 def self.of(collection)
-  library = Htmseek::Library.of(collection)
+  library = Htmseek::Library.of(collection, plugin: "authors")
   library.keep(:authors) { new(library.people) }
 end
 ```
@@ -103,7 +104,7 @@ For a plugin whose documents were stored somewhere before there were collections
 require "htmseek/adopting"
 
 adopting = Htmseek::Adopting.new(collection: { slug: "old-ones", name: "Old ones", domain: "general", public: true,
-                                               namespace: "default", answers_namespace: "answers" }, kind: "shelf")
+                                               namespace: "old-ones", answers_namespace: "old-ones-answers" }, kind: "shelf")
 report   = adopting.call(sources:   [ Htmseek::Adopting::Source.new(ref: 7, name: "Hall", where: "hall") ],
                          documents: [ Htmseek::Adopting::Document.new(key: "ferns", title: "Ferns", text: "They like shade.", memory: 41) ],
                          listings:  [ Htmseek::Adopting::Listed.new(source: 7, key: "ferns", at: Time.now) ],
@@ -113,7 +114,7 @@ report.counts   # => { sources: 1, documents: 1, listings: 1, readings: 0 }
 
 | Name | What it is |
 |---|---|
-| `Htmseek::Adopting.new(collection:, kind:, ...)` | `collection`: its `slug`, `name`, `domain`, `public`, and the `namespace` the memories are in; it is found by that namespace, or made. `kind`: the name of your source. Also `vocabularies:`, `same_place:`, `gifts:` and `apart:`, below |
+| `Htmseek::Adopting.new(collection:, kind:, ...)` | `collection`: its `slug`, `name`, `domain`, `public`, and the `namespace` the memories are in; it is found by that namespace, or made. The namespace is where your memories are, and no other plugin's: the one in the example is made up, and `default` is PubMed's. A collection that is found there is taken when it has the `slug` or the `name` you say, or has sources or documents of your `kind` already (its name may have been changed since); any other is refused. `kind`: the name of your source; sources and documents of another kind in the collection are not yours, and are left alone. Also `vocabularies:`, `same_place:`, `gifts:` and `apart:`, below |
 | `#call(sources:, documents:, listings:, readings:)` | does all of it in one change, and returns a `Report`. Raises `Refused`, with nothing done |
 | `Htmseek::Adopting::Source` | a place that was read: `ref` (what your listings and readings call it), `name`, `where`, and if you know them `every_hours`, `overrides`, `paused`, `next_read_at` |
 | `Htmseek::Adopting::Document` | `key`, `title`, `text`, and if you know them `address`, `date`, `facets` and `details` (plain JSON with text keys, as your source would bring them), `memory` (the number of the memory HTM has of its text), `stamp`, `created_at`, `imported_at`, `waiting` (`attempts:`, `error:`, `failed_at:` for one without a memory) |
@@ -121,7 +122,7 @@ report.counts   # => { sources: 1, documents: 1, listings: 1, readings: 0 }
 | `Htmseek::Adopting::Read` | one reading as it ended: `source`, `trigger`, `state`, `created_at`, and `found`, `added`, `left_over`, `error`, `finished_at` |
 | `Htmseek::Adopting::Remembered` | what HTM has of a document's text, given to `gifts:`: `id`, `metadata`, and `terms` of the `vocabularies:` you named |
 | `Htmseek::Adopting::Report` | `counts` (what was made anew), `shared` (`[key, memory, number]` of a document whose memory another has too), `missing` (keys whose memory is gone; they wait to be imported), `repaired` |
-| `Htmseek::Adopting::Refused` | another collection has the name or the address, in another namespace. The message says what to do |
+| `Htmseek::Adopting::Refused` | nothing was done, and the message says what to do: another collection has the name or the address, in another namespace; or the namespace is that of a collection which is not the one you asked for; or a source of another kind has the name of one of yours |
 | `Htmseek::Adopting::OldFile` | a SQLite file from before, read only: `OldFile.new(path).rows(:feeds)` gives its rows by id, with text keys, and none for a table that is not there. `OldFile.own` is the file of the application's own database |
 | `Htmseek::Adopting::One`, `Htmseek::Adopting::Mending` | how the core does it. Not for you to call |
 | `Htmseek::Adopting.ready?` | whether the memory's database has the tables of the documents |
@@ -142,6 +143,8 @@ A script of a view imports `/js/plugin.js`, its own files, and nothing else:
 import { h, href, plural } from '/js/plugin.js';
 ```
 
+A path that is written from where the script is (`./parts.js`, `../tools.js`) has to stay within your own files, which are served below `/plugins/<name>/`: `../../js/ui.js` is the core's.
+
 | Name | What it does |
 |---|---|
 | `h(what, attributes, ...children)` | makes an element: `h('button.link', { type: 'button', onclick }, 'More')`. Texts are put in as texts, never as HTML |
@@ -151,6 +154,7 @@ import { h, href, plural } from '/js/plugin.js';
 | `list(words)` | `"a, b and c"` |
 | `day(date)` | `"Mar 1, 2024"` for `"2024-03-01"`; `""` for nothing |
 | `href(change)` | the address of the page with something changed, for a link: `href({ query: query.with(filter('facet', 'authors', 'Ann Lee')) })`, also `{ tab: 'graph' }` |
+| `queryOf(text)` | the query that an address says after the `?`, as `context.query` is one: `queryOf('q=shade&f=facet.room.hall')`. For a link to another search, and for the tests of a script, which no page gives a query. It never throws: what cannot be read is left out |
 | `asView(chart, address)` | a chart in the frame of the core's own, for the slot `observatory`. It asks the address with the present query, draws, and gives `mount`, `update` and `unmount` to export. `chart` has `name`, `title`, `about`, `empty(data)`, `none(data)`, `says(data)`, `spec({ data, width })` in Vega-Lite, `click(datum, context)` and `table(data, context)` |
 | `INK`, `FIELD`, `ARTICLE`, `SPAN` | colours of the theme for the marks of a chart, by name, so that they follow dark and light: text, the ground behind the marks, a document, a line that joins marks |
 | `fit(text, width)` | the text cut to so many pixels in the charts' font, at a word when it can: `"A long…"` |
@@ -178,3 +182,23 @@ The rest comes with the call: `mount(element, context)`, see [views](facets-view
 | `narrow(filter)` | adds a filter to the search, or takes it away |
 | `open(kind, id)` | opens something in the drawer |
 | `theme()` | `"dark"` or `"light"` |
+
+## In your tests
+
+Your own tests are held to this list too, see [testing](testing.md#the-names-a-plugin-uses). Beside it they may name `Htmseek::Contracts`, which only tests load (`require "htmseek/contracts"`): the contracts of the hooks, and a search that is made up, for what your code does with its `search`.
+
+| Call | What it gives |
+|---|---|
+| `Htmseek::Contracts::Searches.of(ids, query = "", ...)` | a `Htmseek::Search` of these documents and of the query as an address has it, without a database. `complete:` and `exact:` are what `complete?` and `exact?` say; `values: { "room" => { "hall" => 3 } }` what `count("room")` says, `capped:` whether those are minimums; `left: { "attic" => 7 }` what `total_with(facet, "attic")` says; `inside: [1, 5]` the documents that match, for `among`; `trouble:` what `trouble` says. `asked:` is an Array that is filled with `:total` and `:documents`, one for each `total_with` and `among` |
+| `Htmseek::Contracts::Searches.with_limit(limit) { ... }` | within the block `Htmseek::Search.limit` is so many, so that what happens above HTM's limit can be tried with three documents. Also for a test of an endpoint |
+| `Htmseek::Contracts::Searches::MadeUp` | raised by `documents` and `keep` of such a search: it has no collection. Test what reads the library with an endpoint, see [testing](testing.md#an-endpoint) |
+
+```ruby
+def test_a_person_is_counted_once_however_the_name_is_written
+  search = Htmseek::Contracts::Searches.of([ 1, 2, 3 ], values: { "authors" => { "Ann Lee" => 2, "A Lee" => 1 } })
+
+  assert_equal [ [ "Ann Lee", 3 ] ], Panel.new(search, authors).people
+end
+```
+
+A test of the core holds the made-up search to the real one (`test/htmseek/searches_test.rb`), so it does not fall behind.

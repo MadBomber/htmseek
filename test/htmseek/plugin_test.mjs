@@ -12,7 +12,7 @@ globalThis.document = {
 
 const plugin = await import('../../public/js/plugin.js');
 
-const NAMES = ['ARTICLE', 'FIELD', 'INK', 'SPAN', 'asView', 'capital', 'count', 'day', 'fit', 'h', 'href', 'list', 'plural'];
+const NAMES = ['ARTICLE', 'FIELD', 'INK', 'SPAN', 'asView', 'capital', 'count', 'day', 'fit', 'h', 'href', 'list', 'plural', 'queryOf'];
 
 test('it has the names that the guide lists, and no other', () => {
   assert.deepEqual(Object.keys(plugin).sort(), NAMES);
@@ -33,4 +33,6 @@ test('a chart becomes a view that can be mounted', () => {
   const view = plugin.asView({}, '/api/x/shelf/rooms');
   assert.deepEqual(Object.keys(view).sort(), ['mount', 'unmount', 'update']);
   assert.match(plugin.href({ tab: 'graph' }), /graph/);
+  assert.equal(plugin.queryOf('q=shade&f=facet.room.hall').toString(), 'q=shade&f=facet.room.hall');
+  assert.equal(plugin.queryOf('f=facet.room.hall').has('facet.room.hall'), true);
 });

@@ -9,10 +9,13 @@ module Htmseek
     # plugin that is a gem of its own. The code is read, not run. The test supplies:
     #
     #   folder - Pathname of the plugin, with its lib, app, config and public
+    #   tests  - Pathname of the plugin's own tests, if they are not below folder: they are held to the same list,
+    #            and may name the contracts and the stand-ins of Htmseek::Contracts beside it
     #
     #   class AuthorsNamesTest < Minitest::Test
     #     include Htmseek::Contracts::Names
     #     def folder = Pathname(__dir__).join("../../../plugins/authors")
+    #     def tests  = Pathname(__dir__)
     #   end
     #
     # The list for people is docs/writing-plugins/api.md, which a test holds to what is written here.
@@ -22,7 +25,7 @@ module Htmseek
 
       # The constants of the core that a plugin may name, beside all that lib/htmseek/plugin_api defines
       # (Htmseek::Facet, Htmseek::Document, ...). All below these are meant too.
-      PUBLIC = %w[Htmseek::Search Htmseek::Library Htmseek::Adopting Htmseek::Http].freeze
+      PUBLIC = %w[Htmseek::Search Htmseek::Library Htmseek::Adopting Htmseek::Http Htmseek::Contracts].freeze
       # The same, but not what is below them
       ALONE  = %w[Htmseek Htmseek::PluginController Htmseek::Settings].freeze
       # What the module Htmseek itself may be asked
@@ -32,15 +35,37 @@ module Htmseek
       # The one file of the core that a script may import; its head says what each name is
       SCRIPT = "/js/plugin.js"
       # What that file exports
-      SCRIPT_NAMES = %w[ARTICLE FIELD INK SPAN asView capital count day fit h href list plural].freeze
-      # The core's own tables begin so; a plugin's may not (Htmseek::Tables#reserved?)
-      OWN_TABLE = /\bhtmseek_[a-z0-9_]+/
-      # HTM's tables and the application's, which no statement of a plugin may name
+      SCRIPT_NAMES = %w[ARTICLE FIELD INK SPAN asView capital count day fit h href list plural queryOf].freeze
+      # The core's own tables. A text or a symbol that says one of these names it, wherever: nothing else is called so.
+      # A test with a database holds the list to the tables that are there
+      CORE_TABLES = %w[htmseek_collections htmseek_documents htmseek_enrichments htmseek_filings htmseek_links htmseek_listings htmseek_pieces htmseek_readings
+                       htmseek_refusals htmseek_relations htmseek_runs htmseek_schema_migrations htmseek_settings htmseek_sources htmseek_tries htmseek_versions].freeze
+      # One of them, or the sequence of its numbers, as a whole word: not htmseek_shed, and not htmseek_documents_of_mine
+      OWN_TABLE = /(?<![A-Za-z0-9_])(?:#{CORE_TABLES.join("|")})(?:_id_seq)?(?![A-Za-z0-9_])/
+      # HTM's tables and the application's. Their names are common words, so only a statement names them
       TABLES = %w[authority_records entities entity_aliases entity_identifiers file_sources namespace_domains node_entities node_links node_relationships
                   node_tags nodes profile_entries recall_logs robot_nodes robots schema_migrations step_failures tags vocabulary_terms
                   ar_internal_metadata articles feed_articles feed_runs feeds import_queues sessions users].freeze
-      # A text that reads as a statement and names one of them. A sentence may say "from tags"
-      STATEMENT = /\A(?=.*\b(?:select|insert|delete|update|create|drop|alter|truncate)\b).*?\b(?:from|join|into|update|table)\s+"?(?:#{TABLES.join("|")})\b/im
+      # In a statement: one of those, or anything with the core's prefix, which a later version may have
+      TABLE = /"?(?<table>#{TABLES.join("|")}|htmseek_[a-z0-9_]+)"?(?![A-Za-z0-9_])/
+      # What follows a table in a statement
+      NEXT  = /where|join|inner|left|right|full|cross|natural|order|group|having|limit|offset|union|except|intersect|returning|for|on|using|set|values/
+      # The table is the last word, or another name for it and then the statement goes on. In a sentence, words follow
+      ENDS  = /(?=\s*(?:(?:as\s+)?(?!(?:#{NEXT})\b)[a-z_][a-z0-9_]*\s*)?(?:\z|[;),]|(?:#{NEXT})\b))/
+      # What reads as a statement on a table, not as a sentence: "Could not update feeds" has no set, "Create a list of
+      # names from articles" no select, and after "from feeds you trust" no statement goes on
+      STATEMENTS = [
+        /\bselect\b(?<list>.*?)\bfrom\s+#{TABLE}#{ENDS}/im,
+        /\binsert\s+into\s+#{TABLE}\s*(?:\(|values\b|select\b|default\b)/im,
+        /\bdelete\s+from\s+#{TABLE}#{ENDS}/im,
+        /\bupdate\s+#{TABLE}\s+set\b/im,
+        /\b(?:select|update|delete)\b.*?\bjoin\s+#{TABLE}\s+(?:(?:as\s+)?[a-z_][a-z0-9_]*\s+)?(?:on|using)\b/im,
+        /\b(?:create|drop|alter|truncate)\s+table\s+(?:if\s+(?:not\s+)?exists\s+)?(?:only\s+)?#{TABLE}/im
+      ].freeze
+      # What is selected, when it is words and nothing else: "Select a tag from tags"
+      WORDS = /\A\s*(?!(?:distinct|all)\b)[a-z']+(?:[\s.:;!?-]+[a-z']+)+\s*\z/i
+      # What a script of the tests may import beside the files: what Node brings
+      BUILT_IN = /\Anode:/
       # A comment, which is passed over, or one of the ways to import: from a file, a file alone, later, or later from what is not written out
       IMPORT = %r{//[^\n]*|/\*.*?\*/|\b(?:import|export)\b[^;'"`()]*?\bfrom\s*["'](?<from>[^"']+)["']|\bimport\s*["'](?<bare>[^"']+)["']|\bimport\s*\(\s*["'](?<late>[^"']+)["']\s*\)|\b(?<unsaid>import)\s*\(}m
 
@@ -157,6 +182,14 @@ module Htmseek
           folder.glob(files).sort.sum(Read.none) { Reader.new(it.relative_path_from(folder).to_s).read(it.read) }
         end
 
+        # @param folder [Pathname] of a plugin
+        # @param tests [Pathname, nil] of its own tests, when they are elsewhere
+        # @return [Read] of both: what the tests define is the plugin's own too
+        def told(folder, tests = nil) = read(folder) + (tests && !inside?(tests, folder) ? read(tests) : Read.none)
+
+        # @return [Boolean] whether the path is the folder or below it
+        def inside?(path, folder) = path.cleanpath.to_s.then { it == folder.cleanpath.to_s || it.start_with?("#{folder.cleanpath}/") }
+
         # @param names [Array<String>] full names
         # @return [Set<String>] with every name that they are below
         def with_parents(names) = names.flat_map { parents(it) }.to_set
@@ -230,7 +263,17 @@ module Htmseek
 
         # @return [Array<String>] the texts and symbols that name a table of the core, of HTM or of the application
         def tables(read)
-          read.texts.filter_map { |text| (text.text[OWN_TABLE] || text.text[STATEMENT])&.then { "#{it} (#{text.file}:#{text.line})" } }
+          read.texts.filter_map { |text| table_in(text.text)&.then { "#{it} (#{text.file}:#{text.line})" } }
+        end
+
+        # @param text [String]
+        # @return [String, nil] the table of the core that it names, or the one of anybody else that it is a statement on
+        def table_in(text) = text[OWN_TABLE] || STATEMENTS.lazy.filter_map { stated(text, it) }.first
+
+        # @param shape [Regexp] one of STATEMENTS
+        # @return [String, nil] the table, unless what is selected is plain words
+        def stated(text, shape)
+          text.to_enum(:scan, shape).lazy.map { Regexp.last_match }.find { !it.names.include?("list") || !it[:list].match?(WORDS) }&.[](:table)
         end
 
         # @param source [String] of a script
@@ -239,39 +282,56 @@ module Htmseek
           source.to_enum(:scan, IMPORT).filter_map { Regexp.last_match.then { it[:from] || it[:bare] || it[:late] || (it[:unsaid] && "import(...)") } }
         end
 
-        # @param address [String] what a script of the plugin imports
-        # @param plugin [String] the name its own files are served under
+        # A plugin's files are served below /plugins/<its name>, from public/plugins/<its name>. A path that is
+        # written from where the script is has to stay there: ../../js/ui.js is the core's
+        #
+        # @param address [String] what a script imports
+        # @param from [Pathname] the script
+        # @param folder [Pathname] of the plugin
+        # @param tests [Pathname, nil] of its tests, whose scripts may import each other, the plugin's and Node's
         # @return [Boolean] whether it is the core's file for plugins, or one of the plugin's own
-        def own_script?(address, plugin) = address == SCRIPT || address.start_with?("./", "../", "/plugins/#{plugin}/")
+        def own_script?(address, from:, folder:, tests: nil)
+          served = folder.join("public/plugins", folder.basename)
+          return true if address == SCRIPT || address.start_with?("/plugins/#{folder.basename}/")
+          return tests && inside?(from, tests) && address.match?(BUILT_IN) unless address.start_with?("./", "../")
+
+          target = from.dirname.join(address).cleanpath
+          inside?(target, served) || (!inside?(target, folder.join("public")) && [ folder, tests ].compact.any? { inside?(target, it) })
+        end
 
         # @param folder [Pathname] of a plugin
+        # @param tests [Pathname, nil] of its own tests
         # @return [Array<String>] what its scripts import and may not
-        def scripts(folder)
-          plugin = folder.basename.to_s
-          folder.glob("**/*.{js,mjs}").sort.flat_map do |file|
-            imports(file.read).reject { own_script?(it, plugin) }.map { "#{it} (#{file.relative_path_from(folder)})" }
+        def scripts(folder, tests = nil)
+          [ folder, *tests ].uniq.flat_map do |place|
+            place.glob("**/*.{js,mjs}").sort.flat_map do |file|
+              imports(file.read).reject { own_script?(it, from: file, folder:, tests:) }.map { "#{it} (#{file.relative_path_from(place)})" }
+            end
           end
         end
       end
 
+      # @return [Pathname, nil] where the plugin's own tests are, when the test says so
+      def tests = nil
+
       def test_it_names_no_constant_of_the_core_that_is_not_public
-        assert_empty Names.forbidden(Names.read(folder)), "these are the core's own and may change; docs/writing-plugins/api.md lists what a plugin may call"
+        assert_empty Names.forbidden(Names.told(folder, tests)), "these are the core's own and may change; docs/writing-plugins/api.md lists what a plugin may call"
       end
 
       def test_it_names_nothing_that_leads_to_a_database
-        assert_empty Names.databases(Names.read(folder)), "a plugin sees no database; Htmseek::Search, Htmseek::Library and Htmseek::Adopting read and write for it"
+        assert_empty Names.databases(Names.told(folder, tests)), "a plugin sees no database; Htmseek::Search, Htmseek::Library and Htmseek::Adopting read and write for it"
       end
 
       def test_it_asks_the_module_and_the_settings_only_what_is_public
-        assert_empty Names.calls(Names.read(folder)), "of the module Htmseek a plugin calls register, and of the settings it reads a section of its own"
+        assert_empty Names.calls(Names.told(folder, tests)), "of the module Htmseek a plugin calls register, and of the settings it reads a section of its own"
       end
 
       def test_it_names_no_table_that_is_not_its_own
-        assert_empty Names.tables(Names.read(folder)), "these are tables of the core, of HTM or of the application"
+        assert_empty Names.tables(Names.told(folder, tests)), "these name a table of the core, or read as a statement on a table of HTM or of the application"
       end
 
       def test_its_scripts_import_only_the_file_for_plugins
-        assert_empty Names.scripts(folder), "a script imports #{SCRIPT} and files of its own, and nothing else of the core"
+        assert_empty Names.scripts(folder, tests), "a script imports #{SCRIPT} and files of its own, and nothing else of the core"
       end
     end
   end

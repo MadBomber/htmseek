@@ -1,5 +1,6 @@
 # The core knows nothing of PubMed: its tests pass with the plugins of the tests
-# only. What the real plugins do is tested in test/plugins, with all of them.
+# only. What the real plugins do is tested in test/plugins, with all of them: a plugin's own tests in
+# test/plugins/<name>, and those of the application with it installed in test/plugins/installed/<name>.
 require "open3"
 
 namespace :htmseek do

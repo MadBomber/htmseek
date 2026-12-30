@@ -2,8 +2,8 @@
 
 require "test_helper"
 require "support/shelves"
-require_relative "obsidian_case"
-require_relative "../web/web_case"
+require_relative "../../obsidian/obsidian_case"
+require_relative "../../web/web_case"
 
 # Step 6.4's "done when": a collection with two vaults and a website narrows by any of them. Also by a tag and
 # by a property of the notes, and the links between the notes of a vault are in the picture of the Graph tab

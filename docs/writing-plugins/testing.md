@@ -64,12 +64,17 @@ class ShelfNamesTest < Minitest::Test
   include Htmseek::Contracts::Names
 
   def folder = Pathname(__dir__).join("../../../plugins/shelf")
+  def tests  = Pathname(__dir__)          # your own tests, held to the same list
 end
 ```
 
 It reads the Ruby files and the scripts of the folder, without running them, and fails when one names something of the core that is not on [the list](api.md): a constant, a database, a table that is not yours, a call of the module `Htmseek` other than `register`, the core's own settings, or a script other than `/js/plugin.js`. The message names each with its file and line. [What a plugin may not touch](limits.md#what-a-plugin-may-not-touch) says what to use instead.
 
-The application runs it for every plugin in `plugins/` (`test/htmseek_plugins/names_test.rb`), with no exceptions.
+The application runs it for every plugin in `plugins/` and for its tests in `test/plugins/<name>` (`test/htmseek_plugins/names_test.rb`), with no exceptions. In your tests you may name `Htmseek::Contracts` as well, and a script of a test may import your own scripts, `/js/plugin.js` and what Node brings (`node:test`).
+
+What your code does with a `search` is tested without a database, with a search that is made up: `Htmseek::Contracts::Searches.of([ 1, 2, 3 ], values: { "room" => { "hall" => 3 } })`, see [the list](api.md#in-your-tests).
+
+A test that needs the core's own classes (a document read through the jobs and looked at in its table) is no test of your plugin but of the application with it: those are in `test/plugins/installed/<name>`, and the names test does not read them.
 
 ### An endpoint
 

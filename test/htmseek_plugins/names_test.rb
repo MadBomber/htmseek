@@ -3,13 +3,15 @@
 require_relative "plugin_helper"
 require "open3"
 
-# What a plugin may name of the core: every plugin under plugins/ keeps to it, with no exception.
+# What a plugin may name of the core: every plugin under plugins/ keeps to it, and so do its own tests in
+# test/plugins/<its name>, which go with it when it is a gem. With no exception.
 # Each has a class with a name of its own, which the workers of a run in parallel know a test by: NamesOfAuthorsTest
 Pathname(__dir__).join("../../plugins").expand_path.children.select(&:directory?).sort.each do |plugin|
   tests = Class.new(Minitest::Test) do
     include Htmseek::Contracts::Names
 
     define_method(:folder) { plugin }
+    define_method(:tests)  { Pathname(__dir__).join("../plugins", plugin.basename).expand_path }
   end
   Object.const_set("NamesOf#{plugin.basename.to_s.capitalize}Test", tests)
 end
@@ -54,12 +56,14 @@ class NamesContractTest < Minitest::Test
 
   # @param files [Hash{String => String}] path => text
   # @return [Array<Symbol>] the tests of the contract that fail for a plugin of these files
-  def failing(files)
+  def failing(given = {}, tests: nil, **named)
+    files = given.merge(named)
     Dir.mktmpdir do |base|
-      folder = Pathname(base).join("shed")
-      files.each { |path, text| folder.join(path).tap { it.dirname.mkpath }.write(text) }
+      folder, beside = Pathname(base).join("plugins/shed"), Pathname(base).join("test/plugins/shed")
+      { folder => files, beside => tests.to_h }.each { |place, texts| texts.each { |path, text| place.join(path).tap { it.dirname.mkpath }.write(text) } }
       bench = Class.new { include Minitest::Assertions, Names; attr_accessor :assertions }.new.tap { it.assertions = 0 }
       bench.define_singleton_method(:folder) { folder }
+      bench.define_singleton_method(:tests) { beside } if tests
       TESTS.select { |test| fails?(bench, test) }
     end
   end
@@ -90,10 +94,28 @@ class NamesContractTest < Minitest::Test
   end
 
   def test_a_table_that_is_not_the_plugin_s_own_is_found
-    [ "x[:htmseek_documents]", "run('select 1 from htmseek_pieces')", "run(<<~SQL)\n  SELECT id\n  FROM nodes\nSQL", "run(\"delete from \#{x} where id in (select node_id from node_tags)\")" ].each do |code|
+    [ "x[:htmseek_documents]", "run('select 1 from htmseek_pieces')", "run(<<~SQL)\n  SELECT id\n  FROM nodes\nSQL", "run(\"delete from \#{x} where id in (select node_id from node_tags)\")",
+      "run('SELECT d.title FROM htmseek_documents d WHERE d.id = 1')", "run(\"setval('htmseek_documents_id_seq', 1)\")", "x.join(:htmseek_versions, id: :version_id)",
+      "run('select count(*) from htmseek_of_tomorrow')", "run('INSERT INTO users (id) VALUES (1)')", "run('update nodes set content = 1')", "run('DELETE FROM sessions')",
+      "run('select t.name from shed_tools t join tags g on g.id = t.tag_id')", "run('drop table if exists feeds')", "run('TRUNCATE TABLE articles')",
+      "run('select id, name from tags order by name')", "run('select distinct name from tags')", "x.from('htmseek_documents.id')" ].each do |code|
       assert_equal %i[test_it_names_no_table_that_is_not_its_own], failing("lib/shed.rb" => code, "lib/tasks/shed.rake" => code), code
     end
-    assert_empty failing("lib/shed.rb" => "x[:shed_tools]; say('Take what you need from tags and nodes.')")
+  end
+
+  # What reading cannot tell from a statement is a text that is one, word for word. docs/writing-plugins/limits.md says so
+  def test_a_label_that_is_a_statement_word_for_word_is_taken_for_one
+    assert_equal %i[test_it_names_no_table_that_is_not_its_own], failing("lib/shed.rb" => "say('Delete from tags')")
+  end
+
+  # What an honest author writes: sentences with the words that statements are made of, and names with the core's prefix in them
+  def test_a_sentence_is_no_statement_and_a_name_is_no_table
+    [ "Could not update feeds: PubMed did not answer.", "Create a list of names from articles of this author", "Take what you need from tags and nodes.",
+      "Select the articles from feeds you trust", "Delete the old sessions, then insert your notes into articles of your own.", "Update users about what was dropped from the table",
+      "Join nodes on a walk", "htmseek_shed/version", "htmseek_shed", "plugins/htmseek_shed/tools.js", "The tags of these nodes were read from sessions of other users.",
+      "No articles were selected from feeds.", "htmseek_documents_of_mine", "Select a tag from tags", "Select a tag. Then remove it from tags" ].each do |sentence|
+      assert_empty failing("lib/shed.rb" => "say(#{sentence.inspect}); x[:shed_tools]; y(:#{sentence[/\A[a-z_]+\z/] || "tool"})"), sentence
+    end
   end
 
   def test_asking_the_module_for_more_than_registering_is_found_and_so_is_reading_the_core_s_settings
@@ -106,6 +128,38 @@ class NamesContractTest < Minitest::Test
     [ "import { h } from '/js/ui.js';", "import {\n  h,\n  count\n} from \"/js/ui.js\";", "export { asView } from '/js/observatory/extension.js';", "import '/js/main.js';",
       "const ui = await import('/js/ui.js');", "const ui = await import(path);", "import { h } from '/plugins/authors/people.js';", "import vega from '/vendor/vega.js';" ].each do |code|
       assert_equal %i[test_its_scripts_import_only_the_file_for_plugins], failing("public/plugins/shed/tools.js" => code), code
+    end
+  end
+
+  # The files of a plugin are served below /plugins/<its name>: what a relative path reaches above that is the core's, or another plugin's
+  def test_a_relative_path_that_leaves_the_plugin_s_folder_is_the_core_s
+    [ "import { h } from '../../js/ui.js';", "import { h } from './../../js/ui.js';", "import { h } from '../authors/names.js';", "const ui = await import('../../../public/js/ui.js');",
+      "export { h } from './parts/../../../js/ui.js';" ].each do |code|
+      assert_equal %i[test_its_scripts_import_only_the_file_for_plugins], failing("public/plugins/shed/tools.js" => code), code
+      assert_equal %i[test_its_scripts_import_only_the_file_for_plugins], failing("public/plugins/shed/parts/more.js" => code.sub("'.", "'../.")), "#{code} one folder down"
+    end
+    assert_empty failing("public/plugins/shed/parts/more.js" => "import { tools } from '../tools.js'; import { one } from './one.js'; import { two } from '../parts/two.js';")
+  end
+
+  def test_a_plugin_s_tests_are_held_to_the_same_list_and_may_use_the_contracts
+    ours = { "lib/htmseek/shed.rb" => ALLOWED, "public/plugins/shed/tools.js" => SCRIPT }
+    fine = <<~RUBY
+      class ShedTest < Minitest::Test
+        include Htmseek::Contracts::Source
+        def search = Htmseek::Contracts::Searches.of([ 1, 2 ], values: { "tool" => { "saw" => 2 } })
+        def test_tools = assert_equal 2, Htmseek::Shed.limit + ActiveSupport::TestCase.name.size
+      end
+    RUBY
+    script = "import test from 'node:test';\nimport { tools } from '../../../plugins/shed/public/plugins/shed/tools.js';\nimport { made } from './support/made.mjs';"
+
+    assert_empty failing(ours, tests: { "shed_test.rb" => fine, "tools_test.mjs" => script })
+    { "Htmseek::ResultSet.new(1, 2)" => :test_it_names_no_constant_of_the_core_that_is_not_public, "Document.first" => :test_it_names_no_constant_of_the_core_that_is_not_public,
+      "HTM.db[:nodes].count" => :test_it_names_nothing_that_leads_to_a_database, "Htmseek.registry" => :test_it_asks_the_module_and_the_settings_only_what_is_public,
+      "x('select id from htmseek_documents')" => :test_it_names_no_table_that_is_not_its_own }.each do |code, test|
+      assert_equal [ test ], failing(ours, tests: { "support/shed_case.rb" => code }), code
+    end
+    [ "import { read } from '../../../public/js/query.js';", "import { h } from '/js/ui.js';", "import x from '../authors/support/x.mjs';" ].each do |code|
+      assert_equal %i[test_its_scripts_import_only_the_file_for_plugins], failing(ours, tests: { "tools_test.mjs" => code }), code
     end
   end
 

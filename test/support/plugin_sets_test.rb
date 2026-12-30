@@ -39,20 +39,22 @@ class PluginSetsTest < ActiveSupport::TestCase
     PluginSets::SOURCES.each do |source|
       assert_path_exists Rails.root.join("plugins", source, "lib", "htmseek-#{source}.rb")
       assert_not_empty PluginSets.own(source, root: Rails.root), source
-      assert PluginSets.own(source, root: Rails.root).all? { it.start_with?("test/plugins/#{source}/") }
+      assert PluginSets.own(source, root: Rails.root).all? { it.start_with?("test/plugins/#{source}/", "test/plugins/installed/#{source}/") }
     end
   end
 
   test "the tests of the core are all but those of the real plugins" do
     Dir.mktmpdir do |root|
-      %w[test/models/a_test.rb test/plugins/web/b_test.rb test/plugins/c_test.rb test/support/d_test.rb test/support/d.rb].each do
+      %w[test/models/a_test.rb test/plugins/web/b_test.rb test/plugins/c_test.rb test/support/d_test.rb test/support/d.rb
+         test/plugins/installed/web/e_test.rb test/plugins/installed/files/f_test.rb].each do
         FileUtils.mkdir_p(File.join(root, File.dirname(it)))
         FileUtils.touch(File.join(root, it))
       end
 
       assert_equal %w[test/models/a_test.rb test/support/d_test.rb], PluginSets.core(root:)
-      assert_equal %w[test/plugins/web/b_test.rb], PluginSets.own("web", root:)
-      assert_empty PluginSets.own("files", root:)
+      assert_equal %w[test/plugins/installed/web/e_test.rb test/plugins/web/b_test.rb], PluginSets.own("web", root:)
+      assert_equal %w[test/plugins/installed/files/f_test.rb], PluginSets.own("files", root:)
+      assert_empty PluginSets.own("obsidian", root:)
     end
   end
 
