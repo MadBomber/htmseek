@@ -11,7 +11,7 @@ class HtmseekDatasetTest < Minitest::Test
     assert_equal [ 11, 12 ], article.proposition_ids
     assert_equal [ 1, 2, 3 ], article.entity_ids.sort
     assert_equal [ 1, 3 ], article.tag_ids
-    assert_equal "Abstract of Trisomy and leukemia.", article.abstract
+    assert_equal "Abstract of Trisomy and leukemia.", article.text
     assert_equal 2024, article.year
   end
 
