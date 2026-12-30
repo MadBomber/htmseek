@@ -74,7 +74,6 @@ test('a choice is painted, told and kept in the cookie', () => {
 // ── what step 2.7 made of the colours of the page ──
 const { entityColours, KINDS } = await import('../../public/js/ui.js');
 const { resolved, painted, leaving, RAMP } = await import('../../public/js/charts.js');
-const { look, laysOver } = await import('../../public/js/graph/renderer.js');
 
 test('an entity type has the colour of its place, whatever its name', () => {
   const made = entityColours([{ type: 'soil', place: 3 }, { type: 'mulch' }, { type: 'plant', place: 1 }]);
@@ -164,13 +163,3 @@ test('a chart whose element has left the page stops by itself', async () => {
   assert.equal(slow.waiting.length, 0);
 });
 
-test('only a card of 8 bits on a light field lays instead of summing', () => {
-  assert.deepEqual([[true, true], [true, false], [false, false], [false, true]].map(([deep, light]) => laysOver(deep, light)), [false, false, false, true]);
-});
-
-test('the graph adds light on a dark field and lays colour on a light one', () => {
-  const theme = values => name => values[name];
-  const dark = look(theme({ field: '#070b13', ink: '#e9eef6' })), light = look(theme({ field: '#f3f6fa', ink: '#000000' }));
-  assert.deepEqual([dark.light, dark.field.map(part => Math.round(part * 255))], [false, [7, 11, 19]]);
-  assert.deepEqual([light.light, light.field.map(part => Math.round(part * 255))], [true, [243, 246, 250]]);
-});

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 class Element extends EventTarget {
-  constructor(tag = 'div') { super(); Object.assign(this, { tag, children: [], className: '', textContent: '', attributes: {}, properties: {} }); }
+  constructor(tag = 'div') { super(); Object.assign(this, { tag, children: [], className: '', textContent: '', attributes: {}, properties: {}, dataset: {} }); }
   style = { setProperty: (name, value) => { this.properties[name] = value; } };
   classList = { add: name => { this.className += ` ${name}`; }, toggle() {}, remove() {} };
   append(...all) { this.children.push(...all); }
@@ -13,19 +13,27 @@ class Element extends EventTarget {
   removeAttribute(name) { delete this.attributes[name]; }
   hasAttribute(name) { return name in this.attributes; }
   getContext() { return null; }
+  getBoundingClientRect() { return { left: 0, top: 0, width: 800, height: 600 }; }
+  querySelector() { return null; }
 }
 globalThis.Node = Element;
 globalThis.document = Object.assign(new EventTarget(), { getElementById: () => null, querySelector: () => null, createElement: tag => new Element(tag), createElementNS: (_, tag) => new Element(tag), head: new Element(), documentElement: { dataset: {} } });
 globalThis.requestAnimationFrame = () => 1;
 globalThis.cancelAnimationFrame = () => {};
+globalThis.ResizeObserver = class { observe() {} disconnect() {} };
+// The page, as far as a picture knows it: its theme, and the word that the theme has changed
+const page = new EventTarget(), THEME = { field: '#101010', ink: '#f0f0f0', document: '#0000ff', c2: '#ff0000', tag: '#00ff00', proposition: '#808080', entity: '#ffa500' };
+globalThis.addEventListener = page.addEventListener.bind(page);
+globalThis.getComputedStyle = () => ({ getPropertyValue: name => THEME[name.slice(2)] ?? '' });
 
-const { arrows, buildModel, forLayout, brightness, pointAt, tints, LAYERS } = await import('../../public/js/graph/model.js');
-const { Layout } = await import('../../public/js/graph/layout.js');
-const { fitted, zoomed, middle } = await import('../../public/js/graph/geometry.js');
-const { fits, byRank, head } = await import('../../public/js/graph/labels.js');
-const { Picture } = await import('../../public/js/graph/picture.js');
+const { arrows, buildModel, brightness, DIM, LAYERS } = await import('../../public/js/graph/model.js');
+const { nodesOf, linksOf, palette, lineColour, arrowColour, end } = await import('../../public/js/graph/scene.js');
+const { closer, turned, times, view, onScreen, middle, fitted, lens, sides, spread, away, level } = await import('../../public/js/graph/camera.js');
+const { fits, byRank, beside, written, inMiddle } = await import('../../public/js/graph/labels.js');
+const { Picture, shapes } = await import('../../public/js/graph/picture.js');
 const { searchFor } = await import('../../public/js/graph/old_address.js');
 const { Tab, tooMany, groups, lists, linked, exportOf } = await import('../../public/js/search/tabs/graph.js');
+const { THEME_CHANGE } = await import('../../public/js/tokens.js');
 
 /** Every element in the tree with this tag */
 const all = (element, tag) => [element, ...element.children ?? []].flatMap((one, i) => !one?.tag ? [] : i === 0 ? (one.tag === tag ? [one] : []) : all(one, tag));
@@ -51,34 +59,110 @@ test('the documents come first, then what they share; a line counts once, and no
   assert.ok(made.radius[0] > made.radius[2], 'more lines, a larger point');
 });
 
-test('each point has the colour of its token, in the theme as it is', () => {
-  const made = buildModel(DRAWING), read = name => name === 'c2' ? '#ff0000' : '#000000';
-  assert.deepEqual([...tints(made, read)].slice(9, 12), [1, 0, 0]);
-  assert.equal(tints(made, read).length, 18);
-});
-
 test('one that the pointer is over stands out with what it is joined to', () => {
   const made = buildModel(DRAWING);
   assert.deepEqual([...brightness(made)], [1, 1, 1, 1, 1, 1]);
   assert.deepEqual([...brightness(made, 3)].map(level => level === 1), [true, true, false, true, false, false]);
 });
 
-test('the point under the pointer is the nearest within reach', () => {
-  const model = { N: 2, radius: [5, 5] }, places = [0, 0, 30, 0], view = { scale: 1, x: 10, y: 10 };
-  assert.equal(pointAt(model, places, view, 1, 40, 12), 1);
-  assert.equal(pointAt(model, places, view, 1, 12, 10), 0);
-  assert.equal(pointAt(model, places, view, 1, 100, 100), -1);
+// ── what the library is given: scene.js ──
+test('the library gets a node for each point, of the shape and size of its kind', () => {
+  const made = buildModel(DRAWING), nodes = nodesOf(made);
+  assert.deepEqual(nodes.map(one => [one.id, one.kind, one.token, one.shape]), [[0, 'document', 'document', 0], [1, 'document', 'document', 0], [2, 'document', 'document', 0], [3, 'name', 'c2', 2], [4, 'term', 'tag', 1], [5, 'facet', 'proposition', 3]]);
+  assert.ok(nodes.every((one, i) => one.radius === made.radius[i] && Math.abs(Math.cbrt(one.val) - one.radius) < 1e-6), 'the library takes the radius from the volume');
+  assert.ok(nodes[0].charge < nodes[3].charge && nodes[3].charge < 0, 'a document pushes harder than what is shared');
 });
 
-test('views fit and zoom around the pointer', () => {
-  const free = { left: 0, right: 100, top: 0, bottom: 100 }, view = fitted([0, 1], [0, 0, 60, 60], free, { left_out: 0 });
-  assert.equal(30 * view.scale + view.x, 50);
-  assert.equal(fitted([], [], free), null);
-  const near = zoomed({ scale: 1, x: 0, y: 0 }, 10, 10, 2);
-  assert.deepEqual([near.scale, 10 * near.scale + near.x], [2, 10]);
-  assert.deepEqual(middle([3, 1, 2], 0), [1, 3]);
+test('the library gets a link for each line, with the spring of its layer, and an arrow only from document to document', () => {
+  const links = linksOf(buildModel({ ...DRAWING, links: [{ from: 7, to: 9, kind: 'embed' }] }));
+  assert.deepEqual(links.map(one => [one.source, one.target, one.layer]), [[0, 3, 'name'], [1, 3, 'name'], [0, 4, 'term'], [2, 4, 'term'], [0, 5, 'facet'], [1, 5, 'facet'], [0, 2, 'link']]);
+  assert.deepEqual(links.map(one => one.arrow > 0), [false, false, false, false, false, false, true]);
+  assert.deepEqual([links[0].distance, links[0].strength], [LAYERS.name.rest, LAYERS.name.pull]);
+  assert.ok(links.at(-1).width > links[0].width, 'a link is thicker than what is shared');
+  assert.deepEqual(linksOf(buildModel({ documents: DRAWING.documents, shared: [] })), []);
 });
 
+test('every colour of the picture is one of the theme, read when it is asked for', () => {
+  const made = buildModel(DRAWING), asked = [], colours = palette(made, name => { asked.push(name); return `<${name}>`; });
+  assert.deepEqual(colours, { field: '<field>', ink: '<ink>', points: { document: '<document>', c2: '<c2>', tag: '<tag>', proposition: '<proposition>' },
+    lines: { name: '<entity>', term: '<tag>', facet: '<proposition>', link: '<ink>' } });
+  assert.deepEqual(new Set(asked), new Set(['field', 'ink', 'document', 'c2', 'tag', 'proposition', 'entity']));
+  assert.equal(palette(made).points.c2, '#ff0000', 'by default from the page');
+});
+
+test('a line lets through what its layer says, and steps back with either of its ends', () => {
+  const made = buildModel({ ...DRAWING, links: [{ from: 7, to: 9, kind: 'embed' }] }), colours = palette(made), links = linksOf(made);
+  assert.equal(lineColour(colours, links[0], brightness(made)), '#ffa50080');
+  assert.equal(lineColour(colours, links[0], brightness(made, 2)), '#ffa5001a', 'neither end is near the third document');
+  assert.equal(lineColour(colours, { ...links[0], source: { id: 0 }, target: { id: 3 } }, brightness(made, 3)), '#ffa50080', 'the layout has put the nodes where the numbers were');
+  assert.equal(end({ id: 4 }), 4);
+  assert.equal(arrowColour(colours, links.at(-1), brightness(made)), '#f0f0f0ff');
+  assert.equal(arrowColour(colours, links.at(-1), brightness(made, 1)), `#f0f0f0${Math.round(DIM / 3 * 255).toString(16).padStart(2, '0')}`);
+});
+
+// ── where the camera is: camera.js ──
+const near = (a, b) => Object.keys(b).every(key => Math.abs(a[key] - b[key]) < 1e-9);
+const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+// A camera at z = 10 that looks at the middle; of what is at distance 1, 1 upwards is the rim of the picture
+const PROJECTION = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, -1, 0, 0, -0.2, 0], AWAY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -10, 1];
+
+test('the camera comes closer on its line, and turns around what it looks at', () => {
+  assert.ok(near(closer({ x: 0, y: 0, z: 100 }, { x: 0, y: 0, z: 0 }, 2), { x: 0, y: 0, z: 50 }));
+  assert.ok(near(closer({ x: 10, y: 20, z: 110 }, { x: 10, y: 20, z: 10 }, 0.5), { x: 10, y: 20, z: 210 }));
+  const quarter = turned({ x: 0, y: 5, z: 100 }, { x: 0, y: 0, z: 0 }, Math.PI / 2);
+  assert.ok(near(quarter, { x: 100, y: 5, z: 0 }), 'as far away, as high');
+  assert.ok(near(turned(quarter, { x: 0, y: 0, z: 0 }, -Math.PI / 2), { x: 0, y: 5, z: 100 }));
+});
+
+test('a place in the graph is a place on the screen, larger when it is nearer, and none behind the camera', () => {
+  assert.deepEqual(times(IDENTITY, AWAY), AWAY);
+  const seen = view(PROJECTION, AWAY);
+  assert.deepEqual(onScreen(seen, { x: 0, y: 0, z: 0 }, 800, 600), { x: 400, y: 300, scale: 30 });
+  const up = onScreen(seen, { x: 0, y: 5, z: 0 }, 800, 600), nearer = onScreen(seen, { x: 0, y: 0, z: 5 }, 800, 600);
+  assert.deepEqual([up.x, up.y], [400, 150]);
+  assert.equal(nearer.scale, 60);
+  assert.equal(onScreen(seen, { x: 0, y: 0, z: 20 }, 800, 600), null);
+});
+
+test('all of it fits: the camera keeps its direction and stands as near as the widest of them lets it', () => {
+  const balls = [{ x: -50, y: 0, z: 0, radius: 10 }, { x: 50, y: 20, z: 0, radius: 10 }], camera = { position: { x: 0, y: 0, z: 500 }, target: { x: 0, y: 0, z: 0 } };
+  assert.deepEqual(middle(balls), { x: 0, y: 10, z: 0 });
+  const to = fitted(balls, camera, { tall: 1, wide: 2 });
+  assert.ok(near(to.target, { x: 0, y: 10, z: 0 }));
+  assert.ok(near(to.position, { x: 0, y: 10, z: 30 }), 'sideways it is 60 from the middle to the rim of a ball, and the lens sees twice its distance');
+  const seen = view([0.5, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, -1, 0, 0, -0.2, 0], [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -10, -30, 1]);
+  assert.ok(Math.abs(onScreen(seen, { x: 60, y: 10, z: 0 }, 800, 400).x - 800) < 1e-6, 'the rim of the ball is at the rim of the picture');
+  assert.equal(fitted([], camera, { tall: 1, wide: 2 }), null);
+  assert.ok(Number.isFinite(fitted(balls, { position: { x: 0, y: 0, z: 0 }, target: { x: 0, y: 0, z: 0 } }, { tall: 1, wide: 2 }).position.z), 'a camera that looks nowhere looks ahead');
+});
+
+test('what is nearer is larger, so the camera looks at the middle of the picture and not of the box', () => {
+  const balls = [{ x: -50, y: 0, z: 0, radius: 10 }, { x: 50, y: 20, z: 0, radius: 10 }, { x: 0, y: -60, z: 40, radius: 5 }], glass = { tall: 1, wide: 2 };
+  for (const position of [{ x: 500, y: 0, z: 0 }, { x: 300, y: 200, z: -100 }, { x: 0, y: 0, z: 500 }]) {
+    const camera = { position, target: { x: 0, y: 0, z: 0 } }, to = fitted(balls, camera, glass), facing = sides(camera);
+    assert.ok(near(sides(to).forward, facing.forward), 'it looks the way it looked');
+    const far = Math.hypot(to.position.x - to.target.x, to.position.y - to.target.y, to.position.z - to.target.z);
+    assert.ok(Math.abs(far - away(balls, to.target, facing, glass)) < 1e-9);
+    const { across, upwards } = spread(balls, to.target, far, facing);
+    assert.ok(Math.max(-across[0], across[1]) <= glass.wide + 1e-9 && Math.max(-upwards[0], upwards[1]) <= glass.tall + 1e-9, 'all of them are in the picture');
+    assert.ok(Math.max(-across[0], across[1]) > glass.wide * 0.97 || Math.max(-upwards[0], upwards[1]) > glass.tall * 0.97, 'and one is at its rim');
+    assert.ok(Math.abs(across[0] + across[1]) < 0.06 && Math.abs(upwards[0] + upwards[1]) < 0.06, 'as much is left free on one side as on the other');
+  }
+});
+
+test('the middle of a picture is nearer to what is near the camera', () => {
+  assert.ok(Math.abs(level([{ at: -10, radius: 0, deep: 100 }, { at: 10, radius: 0, deep: 100 }])) < 1e-6);
+  const by = level([{ at: -10, radius: 2, deep: 100 }, { at: 10, radius: 2, deep: 20 }]);
+  assert.ok(Math.abs((-12 - by) / 100 + (12 - by) / 20) < 1e-6 && by > 5);
+});
+
+test('the lens leaves room at the rims, more at the sides, where the names are', () => {
+  const made = lens(0.5, 800, 400, 20, 80);
+  assert.ok(near(made, { tall: 0.5 * 0.9, wide: 0.5 * 2 * 0.8 }));
+  assert.ok(lens(0.5, 100, 400, 500, 500).tall > 0, 'however small the picture is');
+});
+
+// ── the names over the picture: labels.js ──
 test('shared things are named first, and names do not cover each other', () => {
   const made = buildModel(DRAWING);
   assert.deepEqual(byRank(made), [3, 4, 5, 0, 1, 2]);
@@ -86,21 +170,27 @@ test('shared things are named first, and names do not cover each other', () => {
   assert.ok(fits([10, 50, 50], [[40, 10, 80]]));
 });
 
-const layout = () => new Layout(forLayout(buildModel(DRAWING), 1.5));
-test('the layout settles with every point at a place of its own, and is the same each time', () => {
-  const one = layout(), two = layout();
-  while (!one.cold) { one.tick(); two.tick(); }
-  assert.ok([...one.x, ...one.y].every(Number.isFinite));
-  assert.equal(new Set([...one.x].map((x, i) => `${x.toFixed(1)}:${one.y[i].toFixed(1)}`)).size, 6);
-  assert.deepEqual(one.x, two.x);
+test('a name stands to the right of its point, or to the left where the picture ends', () => {
+  assert.equal(beside({ x: 100, reach: 5 }, 60, 800), 112);
+  assert.equal(beside({ x: 780, reach: 5 }, 60, 800), 708);
+  assert.equal(beside({ x: 30, reach: 5 }, 790, 800), 42, 'one that fits on neither side begins at its point');
 });
 
-test('the tree has room for points that are all in one place', () => {
-  const made = layout();
-  made.x.fill(1);
-  made.y.fill(1);
-  made.tick();
-  assert.ok([...made.x].every(Number.isFinite));
+test('names are written where there is room, in their order, and never for a point that is not seen', () => {
+  const points = [{ x: 100, y: 100, reach: 5 }, { x: 104, y: 104, reach: 5 }, null, { x: 900, y: 100, reach: 5 }, { x: 100, y: 300, reach: 5 }];
+  const widths = [50, 50, 50, 50, 50], size = { width: 800, height: 600 };
+  assert.deepEqual(written([0, 1, 2, 3, 4], points, widths, size), [{ i: 0, left: 112, y: 100 }, { i: 4, left: 112, y: 300 }]);
+  assert.deepEqual(written([1, 0], points, widths, size).map(one => one.i), [1], 'the first in the order has the place');
+  const boxes = [[100, 104, 200]];
+  assert.deepEqual(written([1, 4], points, widths, size, boxes, true).map(one => one.i), [1, 4], 'the one under the pointer is written whatever is there');
+  assert.equal(boxes.length, 3, 'and what is written takes its place');
+});
+
+test('the kind of a link is written in the middle of its line, where there is room', () => {
+  const points = [{ x: 100, y: 100, reach: 5 }, { x: 300, y: 100, reach: 5 }, null], size = { width: 800, height: 600 };
+  const arrows = [{ from: 0, to: 1, kinds: ['embed'] }, { from: 1, to: 0, kinds: ['link'] }, { from: 0, to: 2, kinds: ['link'] }, { from: 0, to: 1, kinds: [] }];
+  assert.deepEqual(inMiddle(arrows, points, [40, 40, 40, 40], size, []), [{ k: 0, x: 200, y: 100 }]);
+  assert.deepEqual(inMiddle(arrows, points, [40, 40, 40, 40], size, [], true).map(one => one.k), [0, 1], 'those of the point under the pointer are all written');
 });
 
 test('a link to the old graph leads to the graph of a search', () => {
@@ -108,45 +198,221 @@ test('a link to the old graph leads to the graph of a search', () => {
   for (const other of ['', 'topic=3', 'article=nine', 'article=0']) assert.equal(searchFor(new URLSearchParams(other)), '#/search/graph', other);
 });
 
-function picture(act = {}) {
-  const workers = [], drawn = [];
-  const worker = () => {
-    const made = { sent: [], stopped: false, postMessage: message => made.sent.push(message), terminate: () => { made.stopped = true; } };
-    workers.push(made);
-    return made;
-  };
-  const shown = new Picture(buildModel(DRAWING), act, {
-    worker, renderer: () => ({ draw: scene => drawn.push(scene), resize() {}, recolour() {}, stop() {} }), labels: () => ({ draw() {}, resize() {} })
-  });
-  shown.size = [800, 600];
-  return { shown, workers, drawn };
+// ── the picture: picture.js, with a library that draws nothing ──
+/** 3d-force-graph as far as a picture uses it: what it was told, and what it was asked to do */
+function library({ fails = false } = {}) {
+  const graphs = [];
+  class Solid { constructor(...given) { this.given = given; this.disposed = false; } dispose() { this.disposed = true; } }
+  class Material extends Solid { constructor(given) { super(given); Object.assign(this, given, { color: { now: given.color, set: value => { this.color.now = value; } } }); } }
+  class Mesh { constructor(geometry, material) { Object.assign(this, { geometry, material, scale: { setScalar: size => { this.size = size; } } }); } }
+  class ForceGraph3D {
+    constructor(element, options) {
+      if (fails) throw new Error('Error creating WebGL context.');
+      Object.assign(this, { element, options, told: {}, forces: {}, did: [], running: true, flights: [], heard: {}, shown: {} });
+      this.target = { x: 0, y: 0, z: 0 };
+      this.position = { x: 0, y: 0, z: 1000 };
+      graphs.push(this);
+      // whatever else it is told, it keeps, and says again when asked: graph.width(800) and graph.width()
+      this.self = new Proxy(this, { get: (graph, name) => name in graph ? graph[name] : (...given) => given.length ? (graph.told[name] = given[0], graph.self) : graph.told[name] });
+      return this.self;
+    }
+    d3Force(name) { const force = this.forces[name] ??= { told: {} }; return new Proxy(force, { get: (_, key) => key === 'told' ? force.told : value => { force.told[key] = value; return this.d3Force(name); } }); }
+    graphData(data) { if (!data) return this.data; this.data = data; data.nodes.forEach(node => { node.__threeObj = this.told.nodeThreeObject(node); Object.assign(node, { x: node.id * 10, y: 0, z: 0 }); }); return this.self; }
+    controls() { return { target: this.target, addEventListener: (type, heard) => { this.heard[type] = heard; } }; }
+    scene() { return this.shown; }
+    camera() { return { projectionMatrix: { elements: PROJECTION }, matrixWorldInverse: { elements: AWAY } }; }
+    renderer() { return { forceContextLoss: () => this.did.push('lost') }; }
+    cameraPosition(position, target, ms) { if (!position) return { ...this.position }; this.flights.push(ms); this.position = position; this.target = target; return this.self; }
+    pauseAnimation() { this.running = false; return this.self; }
+    resumeAnimation() { this.running = true; return this.self; }
+    _destructor() { this.did.push('destroyed'); }
+  }
+  const made = { default: ForceGraph3D, Body: Mesh, Matt: Material, SphereGeometry: Solid, BoxGeometry: Solid, OctahedronGeometry: Solid, TorusGeometry: Solid };
+  return { graphs, made };
 }
-const places = () => new Float32Array([0, 0, 10, 0, 20, 0, 0, 10, 10, 10, 20, 10]);
 
-test('a stopped layout is not heard, and going on starts from where it was', () => {
-  const { shown, workers } = picture();
-  shown.run();
-  workers[0].onmessage({ data: { places: places(), cold: false } });
-  shown.halt();
-  assert.ok(workers[0].stopped);
-  shown.run();
-  assert.equal(workers[1].sent[0].at[2], 10);
-  const late = places().fill(999);
-  workers[0].onmessage({ data: { places: late, cold: true } });
-  assert.equal(shown.places[2], 10);
-  assert.ok(!shown.settled);
-  workers[1].onmessage({ data: { places: places(), cold: true } });
-  assert.ok(shown.settled && workers[1].stopped);
-  shown.run();
-  assert.equal(workers.length, 2, 'what has come to rest is not laid out again');
+/** A picture with such a library. still: whether the reader wants no motion */
+async function picture({ act = {}, still = false, fails = false, drawing = DRAWING } = {}) {
+  const { graphs, made } = library({ fails }), timers = [], painted = [];
+  const shown = new Picture(buildModel(drawing), act, {
+    library: async () => made, still: () => still, later: (run, ms) => { timers.push({ run, ms }); return timers.length; },
+    labels: () => ({ element: new Element(), draw: scene => painted.push(scene), measure() {} })
+  });
+  await shown.start();
+  return { shown, graph: graphs[0], graphs, timers, painted, made };
+}
+
+test('the library is told the points, the lines and the colours of the theme, and nothing is written in', async () => {
+  const { shown, graph } = await picture({ drawing: { ...DRAWING, links: [{ from: 7, to: 9, kind: 'embed' }] } });
+  assert.equal(graph.options.controlType, 'orbit');
+  assert.deepEqual([graph.data.nodes.length, graph.data.links.length], [6, 7]);
+  assert.equal(graph.told.backgroundColor, '#101010');
+  assert.deepEqual(graph.data.nodes.map(node => node.__threeObj.material.color.now), ['#0000ff', '#0000ff', '#0000ff', '#ff0000', '#00ff00', '#808080']);
+  assert.deepEqual(graph.data.nodes.map(node => node.__threeObj.size), [...shown.model.radius]);
+  assert.equal(new Set(graph.data.nodes.map(node => node.__threeObj.geometry)).size, 4, 'a shape for each kind');
+  assert.equal(graph.told.linkColor(graph.data.links[0]), '#ffa50080');
+  assert.equal(graph.told.linkDirectionalArrowColor(graph.data.links.at(-1)), '#f0f0f0ff');
+  assert.deepEqual([graph.told.linkDirectionalArrowLength, graph.told.linkWidth, graph.told.nodeVal], ['arrow', 'width', 'val']);
+  assert.equal(graph.forces.link.told.distance(graph.data.links[0]), LAYERS.name.rest);
+  assert.equal(graph.forces.charge.told.strength(graph.data.nodes[0]), graph.data.nodes[0].charge);
+  assert.deepEqual([graph.told.showNavInfo, graph.told.enableNodeDrag, graph.told.width, graph.told.height], [false, false, 800, 600]);
+  assert.deepEqual([shown.element.attributes['data-points'], shown.element.attributes['data-lines'], shown.element.attributes['data-links']], [6, 7, 1]);
+  assert.equal(shapes(Object.fromEntries(['SphereGeometry', 'BoxGeometry', 'OctahedronGeometry', 'TorusGeometry'].map(name => [name, class { constructor() { this.name = name; } }]))).map(one => one.name).join(' '),
+    'SphereGeometry BoxGeometry OctahedronGeometry TorusGeometry', 'in the order of LOOKS: ball, box, diamond, ring');
 });
 
-test('a click on what is shared narrows, one on a document opens it', () => {
-  const done = [], { shown } = picture({ open: id => done.push(['open', id]), narrow: filter => done.push(['narrow', filter]) });
-  shown.choose(3);
-  shown.choose(1);
+test('it rests: the layout ends after its steps, and then nothing is drawn unless somebody is at it', async () => {
+  const { shown, graph, timers } = await picture();
+  assert.ok(Number.isFinite(graph.told.cooldownTicks) && graph.told.cooldownTicks > 0, 'the layout has an end');
+  assert.equal(graph.told.cooldownTime, Infinity, 'which is a number of steps, not a time: a page that was hidden is not cut short');
+  assert.ok(graph.running && shown.awake);
+  timers.at(-1).run();
+  assert.ok(graph.running, 'not while it is laid out');
+  graph.told.onEngineStop();
+  assert.deepEqual([shown.settled, shown.element.dataset.state], [true, 'settled']);
+  timers.at(-1).run();
+  assert.deepEqual([graph.running, shown.awake, shown.element.dataset.awake], [false, false, 'false']);
+  shown.element.dispatchEvent(new Event('pointermove'));
+  assert.ok(graph.running, 'the pointer wakes it');
+  timers.at(-1).run();
+  assert.ok(!graph.running, 'and it rests again');
+  for (const act of [() => shown.zoom(1.3), () => shown.turn(1), () => shown.refit()]) { act(); assert.ok(graph.running); timers.at(-1).run(); assert.ok(!graph.running); }
+});
+
+test('while it is laid out all of it stays in the picture, until the reader looks at something', async () => {
+  const { shown, graph } = await picture();
+  graph.told.onEngineTick();
+  assert.deepEqual(graph.flights, [0]);
+  assert.ok(graph.position.z < 1000 && Math.abs(graph.target.x - 25) < 5, 'the camera looks at the middle of the points, which lie from 0 to 50');
+  graph.heard.start();
+  graph.told.onEngineTick();
+  graph.told.onEngineStop();
+  assert.equal(graph.flights.length, 1, 'the view is the reader\'s');
+  shown.refit();
+  assert.equal(graph.flights.length, 2);
+  assert.ok(!shown.moved);
+});
+
+test('a page that nobody looks at draws nothing, and goes on when it is looked at', async () => {
+  const { shown, graph, timers } = await picture();
+  shown.halt();
+  assert.ok(!graph.running);
+  shown.element.dispatchEvent(new Event('pointermove'));
+  assert.ok(!graph.running, 'whatever the pointer does');
+  shown.run();
+  assert.ok(graph.running);
+  assert.ok(timers.length > 0);
+});
+
+test('a picture that was stopped before the library came does not start drawing', async () => {
+  const { made, graphs } = library();
+  let arrive;
+  const shown = new Picture(buildModel(DRAWING), {}, { library: () => new Promise(done => { arrive = done; }), still: () => false, later: () => 1, labels: () => ({ element: new Element(), draw() {}, measure() {} }) });
+  const started = shown.start();
+  shown.halt();
+  arrive(made);
+  await started;
+  assert.ok(!graphs[0].running);
+});
+
+test('who wants no motion gets none: the layout is done before it is shown, and the camera does not fly', async () => {
+  const { shown, graph } = await picture({ still: true });
+  assert.deepEqual([graph.told.cooldownTicks, graph.told.warmupTicks > 100], [0, true]);
+  graph.told.onEngineStop();
+  shown.zoom(1.3);
+  shown.turn(-1);
+  shown.refit();
+  assert.deepEqual(graph.flights, [0, 0, 0, 0]);
+  const moving = await picture();
+  moving.shown.zoom(1.3);
+  assert.ok(moving.graph.flights[0] > 0, 'who does not mind sees the camera go there');
+});
+
+test('the buttons bring the camera closer and turn it around what it looks at', async () => {
+  const { shown, graph } = await picture();
+  shown.zoom(2);
+  assert.deepEqual(graph.position, { x: 0, y: 0, z: 500 });
+  shown.turn(4);
+  assert.ok(Math.abs(graph.position.x - 500) < 1e-6 && Math.abs(graph.position.z) < 1e-6, 'four steps are a quarter');
+  assert.ok(shown.moved);
+});
+
+test('leaving frees what WebGL held, and a library that comes too late draws nothing', async () => {
+  const { shown, graph } = await picture();
+  const held = [...shown.geometries, ...shown.materials.values()];
+  shown.destroy();
+  assert.deepEqual(graph.did, ['destroyed', 'lost']);
+  assert.ok(held.length >= 8 && held.every(one => one.disposed));
+  assert.deepEqual([shown.graph, shown.awake], [null, false]);
+  shown.wake();
+  shown.zoom(2);
+  shown.refit();
+  assert.ok(!graph.running || graph.flights.length === 0, 'what is gone is not moved');
+  const { made, graphs } = library();
+  const late = new Picture(buildModel(DRAWING), {}, { library: async () => made, labels: () => ({ element: new Element(), draw() {}, measure() {} }) });
+  const started = late.start();
+  late.destroy();
+  await started;
+  assert.equal(graphs.length, 0);
+});
+
+test('a browser that cannot draw it says so in words', async () => {
+  await assert.rejects(picture({ fails: true }), /cannot be drawn here: it needs WebGL\. The lists below say the same/);
+});
+
+test('the one under the pointer stands out with what it is joined to, in the picture and for who asks', async () => {
+  const { shown, graph } = await picture();
+  graph.told.onNodeHover(graph.data.nodes[3]);
+  assert.deepEqual(graph.data.nodes.map(node => node.__threeObj.material.opacity), [1, 1, DIM, 1, DIM, DIM]);
+  assert.equal(graph.data.nodes[2].__threeObj.material.color.now, '#0000ff', 'what steps back keeps its colour');
+  assert.deepEqual([shown.element.dataset.over, shown.tip.hidden, shown.tip.textContent], [3, false, 'slug. Click to narrow by it']);
+  assert.equal(graph.told.linkColor(graph.data.links[2]), '#00ff0017', 'a line of the others steps back');
+  graph.told.onNodeHover(null);
+  assert.deepEqual([shown.element.dataset.over, shown.tip.hidden], [-1, true]);
+  assert.ok(graph.data.nodes.every(node => node.__threeObj.material.opacity === 1));
+});
+
+test('the names are written anew after each frame, where the camera sees the points', async () => {
+  const { shown, graph, painted } = await picture();
+  graph.scene().onAfterRender();
+  assert.deepEqual([painted[0].width, painted[0].height, painted[0].hovered], [800, 600, -1]);
+  assert.deepEqual(painted[0].places(2), graph.data.nodes[2]);
+  assert.equal(painted[0].seen.focal, 1);
+  assert.match(shown.element.className, /ready/);
+});
+
+test('when the theme changes the picture has its colours, without being made anew', async () => {
+  const { shown, graph } = await picture(), before = graph.data.nodes[0].__threeObj;
+  Object.assign(THEME, { field: '#fafafa', document: '#000080', entity: '#804000' });
+  page.dispatchEvent(new Event(THEME_CHANGE));
+  assert.equal(graph.told.backgroundColor, '#fafafa');
+  assert.equal(graph.data.nodes[0].__threeObj.material.color.now, '#000080');
+  assert.equal(graph.data.nodes[0].__threeObj, before);
+  assert.equal(graph.told.linkColor(graph.data.links[0]), '#80400080');
+  assert.ok(graph.running, 'and is drawn once more');
+  shown.destroy();
+  Object.assign(THEME, { field: '#101010', document: '#0000ff', entity: '#ffa500' });
+  page.dispatchEvent(new Event(THEME_CHANGE));
+  assert.equal(graph.told.backgroundColor, '#fafafa', 'one that is gone hears nothing');
+});
+
+test('a click on what is shared narrows, one on a document opens it', async () => {
+  const done = [], { shown, graph } = await picture({ act: { open: id => done.push(['open', id]), narrow: filter => done.push(['narrow', filter]) } });
+  graph.told.onNodeClick(graph.data.nodes[3]);
+  graph.told.onNodeClick(graph.data.nodes[1]);
   shown.choose(-1);
   assert.deepEqual(done, [['narrow', 'name.pest.slug'], ['open', 8]]);
+});
+
+test('the wheel scrolls the page, and zooms only with Ctrl or ⌘ held', async () => {
+  const { shown, graph, timers } = await picture();
+  graph.told.onEngineStop();
+  timers.at(-1).run();
+  const wheel = keys => { const event = Object.assign(new Event('wheel'), keys); let stopped = false; event.stopPropagation = () => { stopped = true; }; shown.element.dispatchEvent(event); return stopped; };
+  assert.ok(wheel({}), 'the library does not hear of it');
+  assert.ok(!graph.running, 'and nothing is drawn for it');
+  assert.ok(!wheel({ ctrlKey: true }) && graph.running);
+  assert.ok(!wheel({ metaKey: true }));
 });
 
 test('above the limit the filters are offered, each a click', () => {
@@ -175,7 +441,7 @@ function tab() {
     ask: (path, given) => new Promise((done, failed) => asked.push({ path, query: given.toString(), done, failed })),
     narrow: filter => steps.push(filter), go: (change, how) => steps.push([change, how])
   };
-  const make = () => { const one = { element: new Element(), calls: [], start() { this.calls.push('start'); }, run() { this.calls.push('run'); }, halt() { this.calls.push('halt'); }, destroy() { this.calls.push('destroy'); } }; made.push(one); return one; };
+  const make = () => { const one = { element: new Element(), calls: [], turn() {}, start() { this.calls.push('start'); }, run() { this.calls.push('run'); }, halt() { this.calls.push('halt'); }, destroy() { this.calls.push('destroy'); } }; made.push(one); return one; };
   const element = new Element();
   return { made, asked, steps, element, search: value => { query = value; }, shown: new Tab(element, state, undefined, make) };
 }
@@ -270,6 +536,35 @@ test('above the limit there is no picture', async () => {
   assert.match(text(shown.body), /Too many to draw/);
 });
 
+test('a picture that cannot start, as without WebGL, leaves the lists', async () => {
+  const { shown, asked, made } = tab(), log = console.error;
+  const make = shown.make;
+  shown.make = (...given) => Object.assign(make(...given), { start: () => Promise.reject(new Error('The picture cannot be drawn here: it needs WebGL.')) });
+  console.error = () => {};
+  const first = shown.update({ answer: { query: 'q=shade' } });
+  asked[0].done(DRAWING);
+  await first;
+  await new Promise(done => setImmediate(done));
+  console.error = log;
+  assert.match(text(shown.body), /needs WebGL.*Shared by these documents/);
+  assert.deepEqual(all(shown.body, 'canvas'), []);
+  assert.equal(made[0].calls.at(-1), 'destroy');
+  assert.equal(shown.picture, null);
+});
+
+test('the picture has buttons to turn it, to come closer and to see all of it, and says how the mouse moves it', async () => {
+  const { shown, asked, made } = tab(), turns = [];
+  const first = shown.update({ answer: { query: 'q=shade' } });
+  asked[0].done(DRAWING);
+  await first;
+  made[0].turn = steps => turns.push(steps);
+  const buttons = all(shown.body.children[0], 'button');
+  assert.deepEqual(buttons.map(one => one.attributes['aria-label']), ['Turn left', 'Turn right', 'Closer', 'Farther', 'All of it']);
+  buttons.slice(0, 2).forEach(button => button.dispatchEvent(new Event('click')));
+  assert.deepEqual(turns, [-1, 1]);
+  assert.match(text(shown.body.children[1]), /Drag to turn it.*to move it.*to zoom/);
+});
+
 test('without a way to draw, the lists still say it', async () => {
   const { shown, asked } = tab(), log = console.error;
   shown.make = () => { throw new Error('The graph needs a browser with WebGL 2.'); };
@@ -291,7 +586,7 @@ test('a link is a line of its own from one document to another, once for each di
   assert.deepEqual([...made.layers.link.ends], [0, 2, 2, 0]);
   assert.deepEqual([made.near[0].filter(i => i === 2), made.near[2].filter(i => i === 0)], [[2], [0]], 'each is near the other once');
   assert.deepEqual([...buildModel(DRAWING).layers.link.ends], [], 'a drawing from before has none');
-  assert.equal(forLayout(made).layers.at(-1).count, 2, 'and the layout pulls them together');
+  assert.equal(linksOf(made).filter(one => one.layer === 'link').length, 2, 'and the layout pulls them together');
   assert.deepEqual(arrows([{ from: 1, to: 2, kind: 'x' }], new Map()), []);
 });
 
@@ -304,14 +599,6 @@ test('two documents that share nothing are joined by their link', () => {
 test('a link is drawn in the ink of the theme, thicker than what is shared', () => {
   assert.equal(LAYERS.link.token, 'ink');
   assert.ok(LAYERS.link.wide > 1 && LAYERS.link.alpha > Math.max(LAYERS.name.alpha, LAYERS.term.alpha, LAYERS.facet.alpha));
-});
-
-test('the head of an arrow is at the rim of the document it leads to, and points there', () => {
-  const [tip, left, right] = head([0, 0], [100, 0], 10);
-  assert.deepEqual(tip, [90, 0]);
-  assert.deepEqual([left[0], right[0], left[1] + right[1]], [81, 81, 0]);
-  assert.ok(left[1] !== right[1]);
-  assert.equal(head([5, 5], [5, 5], 10), null);
 });
 
 test('the links are listed in words: from which to which, and of what kind', () => {
