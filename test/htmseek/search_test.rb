@@ -7,7 +7,7 @@ class SearchTest < ActiveSupport::TestCase
 
   setup { fill_shelves }
 
-  def search(string = "") = Htmseek::Search.new(result(string))
+  def search(string = "", plugin: "shelf") = Htmseek::Search.new(result(string), plugin:)
 
   test "it says how many match, which, and whether those are all" do
     all, shade = search, search("q=shade")
@@ -95,9 +95,36 @@ class SearchTest < ActiveSupport::TestCase
 
   test "what is worked out of a collection is kept until it changes" do
     made = 0
-    2.times { Htmseek::Library.of(@shelf).keep(:census) { made += 1 } }
+    2.times { Htmseek::Library.of(@shelf, plugin: "shelf").keep(:census) { made += 1 } }
     assert_equal 1, made
     @shelf.changed_now!
-    assert_equal 2, Htmseek::Library.of(@shelf).keep(:census) { made += 1 }
+    assert_equal 2, Htmseek::Library.of(@shelf, plugin: "shelf").keep(:census) { made += 1 }
+  end
+
+  test "what one plugin keeps under a name is not what another keeps under it" do
+    of = ->(plugin) { Htmseek::Library.of(@shelf, plugin:) }
+
+    assert_equal %w[shelf ward shelf], [ of["shelf"].keep(:people) { "shelf" }, of["ward"].keep(:people) { "ward" }, of["shelf"].keep(:people) { "again" } ]
+    assert_equal %w[shelf ward shelf], [ search(plugin: "shelf").keep(:people) { "shelf" }, search(plugin: "ward").keep(:people) { "ward" }, search(plugin: "shelf").keep(:people) { "again" } ]
+    assert_equal "shelf", search.documents.keep(:people) { "again" }, "the library of a search is that plugin's"
+  end
+
+  test "nothing is kept for somebody who does not say who it is, and the sentence says how" do
+    [ -> { Htmseek::Library.of(@shelf).keep(:people) { 1 } }, -> { Htmseek::Search.new(result).keep(:people) { 1 } } ].each do |nameless|
+      assert_match 'Htmseek::Library.of(collection, plugin: "shelf")', assert_raises(ArgumentError, &nameless).message
+    end
+    assert_equal 12, Htmseek::Library.of(@shelf).people.size + 1, "reading needs no name"
+  end
+
+  test "what a block works out after a model stopped answering is given, and not kept" do
+    troubles = []
+    silenced = lambda do
+      result("q=shade").tap { |set| set.define_singleton_method(:trouble) { troubles.first } }.then { Htmseek::Search.new(it, plugin: "shelf") }
+    end
+    # The block asks the search again, as a panel does, and the model fails then
+    given = silenced.call.keep(:names) { troubles.push("The model did not answer.") && "of the words alone" }
+    troubles.clear
+
+    assert_equal [ "of the words alone", "of the meaning" ], [ given, silenced.call.keep(:names) { "of the meaning" } ]
   end
 end

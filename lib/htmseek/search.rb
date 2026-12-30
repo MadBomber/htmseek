@@ -23,10 +23,11 @@ module Htmseek
     def self.limit = ResultSet::KEPT
 
     # @param set [ResultSet]
-    # @param documents [Library, nil] of the set's collection; made when it is asked for
-    def initialize(set, documents: nil)
+    # @param plugin [String, nil] the name of the plugin whose controller asks: what is kept is kept for it
+    def initialize(set, plugin: nil)
       @set       = set
-      @documents = documents
+      @plugin    = plugin
+      @documents = nil
     end
 
     # @return [Hash] what every answer about a search begins with: query: as every address has it, and total:
@@ -90,19 +91,21 @@ module Htmseek
     def among(ids) = ids.each_slice(Search.limit).flat_map { listed(it) }.to_set
 
     # @return [Library] the documents of the collection, to read what they say
-    def documents = @documents ||= Library.new(@set.collection, revision: @set.revision)
+    def documents = @documents ||= Library.new(@set.collection, revision: @set.revision, plugin: @plugin)
 
     # What is worked out of this search, whatever its page: kept for the last few searches until the collection
-    # changes. Not kept when a model did not answer, as the documents are other ones then
+    # changes, for the plugin of the controller. Not kept when a model did not answer, before the block or
+    # while it asked the search again: the documents are other ones then
     #
     # @param name [Symbol] of what it is
     # @yieldreturn [Object]
     # @return [Object]
-    def keep(name, &)
+    def keep(name)
+      kept = documents.keep([ :searches, name ]) { Dataset::Parts.new }
       ids # the model is asked now, if at all
       return yield if trouble
 
-      documents.keep([ :searches, name ]) { Dataset::Parts.new }.fetch(@set.fingerprint, &)
+      catch(:not_kept) { kept.fetch(@set.fingerprint) { yield.tap { throw :not_kept, it if trouble } } }
     end
 
     private

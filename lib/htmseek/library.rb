@@ -4,7 +4,7 @@ module Htmseek
   # The documents of a collection, for a plugin to read what they say beside their texts. A facet's +means:+
   # and +ids:+ are given the collection and make one with Library.of; a controller has search.documents.
   #
-  #   library = Htmseek::Library.of(collection)
+  #   library = Htmseek::Library.of(collection, plugin: "authors")
   #   library.people           # => { 12 => [#<Htmseek::Person name="Ann Lee" places=["Oslo"]>], ... }
   #   library.cards([12, 7])   # => [#<Card id=7 date=... title="..." people=[...]>, #<Card id=12 ...>]
   #   library.keep(:authors) { Authors.new(library.people) }
@@ -15,14 +15,18 @@ module Htmseek
     Card = Data.define(:id, :date, :title, :people)
 
     # @param collection [::Collection] as the core hands it over
+    # @param plugin [String, nil] the name of the plugin that asks, as it is registered ("authors" of htmseek-authors):
+    #   what it keeps is kept under that name. Without it the library reads, and keeps nothing
     # @return [Library]
-    def self.of(collection) = new(collection)
+    def self.of(collection, plugin: nil) = new(collection, plugin:)
 
     # @param collection [::Collection]
     # @param revision [Integer] of the collection, which what is kept is of
-    def initialize(collection, revision: collection.revision)
+    # @param plugin [String, nil] see Library.of
+    def initialize(collection, revision: collection.revision, plugin: nil)
       @collection = collection
       @revision   = revision
+      @plugin     = plugin&.to_s
     end
 
     # @return [Hash{Integer => Array<Htmseek::Person>}] who made each document that a search can find; one that
@@ -39,12 +43,17 @@ module Htmseek
       rows.map { Card.new(**it, people: persons(it[:people])) }
     end
 
-    # What is worked out of the whole collection: made once, and kept until the collection changes
+    # What is worked out of the whole collection: made once, and kept until the collection changes. It is
+    # kept for the plugin that the library was made for, so that two plugins may use one name
     #
     # @param name [Object] of what it is
     # @yieldreturn [Object]
     # @return [Object]
-    def keep(name, &) = ResultSet::Asking::ANSWERS[@collection].at(@revision).keep([ :plugins, name ], &)
+    # @raise [ArgumentError] the library was made without the name of a plugin
+    def keep(name, &)
+      @plugin or raise ArgumentError, 'Say whose it is, so that no other plugin is given it: Htmseek::Library.of(collection, plugin: "shelf"). In a controller, search.documents knows.'
+      ResultSet::Asking::ANSWERS[@collection].at(@revision).keep([ :plugins, @plugin, name ], &)
+    end
 
     private
 

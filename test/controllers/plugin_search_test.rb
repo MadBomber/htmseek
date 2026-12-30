@@ -36,6 +36,26 @@ class PluginSearchTest < ActionDispatch::IntegrationTest
     assert_equal 1, statements_of { ask_with("q=shade")["titles"] }.grep(/people/).size
   end
 
+  test "whatever way a controller takes to the documents, a visitor is counted" do
+    Htmseek::Settings.set("core", "visitor_steps", 2, by: "me@example.org")
+
+    %w[rooms rooms/direct rooms/known].each do |way|
+      Rails.cache.clear
+      statuses = Array.new(3) { get("/c/#{@shelf.slug}/api/x/shelf/#{way}") && response.status }
+      assert_equal [ 200, 200, 429 ], statuses, way
+    end
+  end
+
+  test "what it keeps is kept under the name of its plugin" do
+    get "/c/#{@shelf.slug}/api/x/shelf/rooms/whose?as=first"
+    assert_equal({ "kept" => "first", "of_all" => "first" }, response.parsed_body)
+    Htmseek::Library.of(@shelf, plugin: "ward").keep(:whose) { "of another" }
+    get "/c/#{@shelf.slug}/api/x/shelf/rooms/whose?as=second"
+
+    assert_equal({ "kept" => "first", "of_all" => "first" }, response.parsed_body)
+    assert_equal "first", Htmseek::Library.of(@shelf, plugin: "shelf").keep(:whose) { "mine" }
+  end
+
   test "an endpoint that asks no search is not counted against a visitor, and reads no query" do
     Htmseek::Settings.set("core", "visitor_steps", 1, by: "me@example.org")
     3.times { get "/c/#{@shelf.slug}/api/x/shelf/items?y=soon" }

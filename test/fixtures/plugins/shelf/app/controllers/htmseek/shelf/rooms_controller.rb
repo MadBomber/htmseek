@@ -10,6 +10,14 @@ class Htmseek::Shelf::RoomsController < Htmseek::PluginController
     end
   end
 
+  # What a plugin may not do, and what the tests show to be counted all the same: the core's own ways to the documents
+  def direct = json(total: result_set.total)
+
+  def known = unless_known { json(known: false) }
+
+  # Under whose name it keeps
+  def whose = json(kept: search.keep(:whose) { params[:as] }, of_all: search.documents.keep(:whose) { params[:as] })
+
   private
     def titles = search.documents.cards(search.ids).map(&:title)
 end
