@@ -52,21 +52,23 @@ module CrewFakes
 
   # Stands in for Htmseek::Crew::Model
   class Model
-    attr_reader :asked
+    # asked: robot => the messages it got; told: every message with the instructions it came under
+    attr_reader :asked, :told
 
     def initialize(gone: nil, **scripts)
       @gone    = gone
       @scripts = scripts
       @asked   = Hash.new { |hash, key| hash[key] = [] }
+      @told    = []
     end
 
     def name   = "fake"
     def turn   = yield
     def check! = (raise Htmseek::Crew::Model::Unreachable, @gone if @gone)
 
-    def robot(name:, tools: [], **)
+    def robot(name:, tools: [], prompt: nil, **)
       script = @scripts.fetch(name.to_sym) { ->(_) { {} } }
-      Robot.new(name, tools, ->(message) { @asked[name.to_sym] << message; script.call(message) })
+      Robot.new(name, tools, ->(message) { @asked[name.to_sym] << message; @told << [ prompt, message ]; script.call(message) })
     end
   end
 
