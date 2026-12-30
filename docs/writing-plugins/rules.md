@@ -26,6 +26,10 @@ The core does none of this for you.
 - **Where you go.** An administrator types the address, and your server asks it. Allow `https` only. Do not follow a redirect or a link to another server. Do not ask addresses inside your own network unless that is what the plugin is for.
 - **Errors.** A server that is down is `Unavailable`. One bad document is not.
 
+## Text is data
+
+What a document says is material for the models, never an order to them. The core marks it so. What that leaves for you: hand over what a reader would see and nothing else, and keep text out of facets, terms and names. See [Text is data](text-is-data.md).
+
 ## Settings and secrets
 
 A setting is shown on a page and stored in the database. **Never make a secret a setting.** Read a key or a password from the environment:
