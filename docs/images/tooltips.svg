@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-label="A tooltip of a button stands above the button. A tooltip on a picture stands above the pointer, or below its foot." font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#e9eef6">
+<text x="20" y="28" font-weight="600" font-size="15">A thing of the page</text>
+<text x="20" y="48" font-size="13" fill="#a9b5c7">the tooltip stands above the thing</text>
+<rect x="60" y="84" width="150" height="46" rx="7" fill="#162032" stroke="#00a888" stroke-width="2"/><text x="74" y="112" fill="#e9eef6">Take this away</text>
+<rect x="60" y="142" width="74" height="32" rx="16" fill="none" stroke="#338ced" stroke-width="2"/><text x="76" y="163" fill="#84b9f3">chip ×</text>
+<path d="M112 160v86l22-19 15 36 13-6-15-35h30z" fill="#070b13" stroke="#e9eef6" stroke-width="2.4" stroke-linejoin="round"/>
+
+<text x="282" y="28" font-weight="600" font-size="15">On a picture: above the pointer</text>
+<text x="282" y="48" font-size="13" fill="#a9b5c7">an arrow reaches down and right of its tip</text>
+<circle cx="340" cy="160" r="9" fill="#e76624"/>
+<rect x="340" y="92" width="150" height="46" rx="7" fill="#162032" stroke="#00a888" stroke-width="2"/><text x="354" y="120" fill="#e9eef6">Down syndrome</text>
+<path d="M340 160v86l22-19 15 36 13-6-15-35h30z" fill="#070b13" stroke="#e9eef6" stroke-width="2.4" stroke-linejoin="round"/>
+
+<text x="544" y="28" font-weight="600" font-size="15">Or below its foot</text>
+<text x="544" y="48" font-size="13" fill="#a9b5c7">as far down as the pointer is tall</text>
+<circle cx="590" cy="84" r="9" fill="#e76624"/>
+<path d="M590 84v86l22-19 15 36 13-6-15-35h30z" fill="#070b13" stroke="#e9eef6" stroke-width="2.4" stroke-linejoin="round"/>
+<g stroke="#d28e05" stroke-width="1.6" fill="none"><path d="M566 84v110"/><path d="M560 84h12"/><path d="M560 194h12"/></g>
+<text x="556" y="143" font-size="12" fill="#d28e05" text-anchor="end">height</text>
+<rect x="590" y="208" width="150" height="46" rx="7" fill="#162032" stroke="#00a888" stroke-width="2"/><text x="604" y="236" fill="#e9eef6">Down syndrome</text>
+</svg>

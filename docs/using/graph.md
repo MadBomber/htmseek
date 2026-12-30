@@ -12,7 +12,7 @@ It is drawn for 60 documents or fewer (the setting `graph_limit`). Above that th
 
 | Gesture | Does |
 |---|---|
-| Point at something | it and what it is joined to stand out, the rest steps back |
+| Point at something | it and what it is joined to stand out, the rest steps back. Its name and what a click does appear beside the pointer, [clear of it](pointer.md) |
 | Click a name, a term or another shared thing | narrows the search by it |
 | Click a document | opens it in the drawer |
 | Drag | turns the picture around its middle |
