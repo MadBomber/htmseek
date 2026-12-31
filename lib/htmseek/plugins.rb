@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "pathname"
+require_relative "version"
 
 # So that a plugin can require a part of HTMseek that is only loaded when it is asked for: "htmseek/http"
 $LOAD_PATH.push(File.expand_path("..", __dir__)).uniq!
@@ -23,6 +24,9 @@ module Htmseek
   #
   # A word that is none of these stops the start. Of two plugins with one name, the one in a folder is
   # taken and the gem of the bundle is not: a checkout takes the place of what is installed.
+  #
+  # A plugin is made for one HTMseek and has its first two numbers: a gem of the bundle that has others
+  # stops the start too. A folder has no version that could be read without running it, and is not judged.
   module Plugins
     APP_ROOT = Pathname(__dir__).join("../..").expand_path
 
@@ -138,6 +142,56 @@ module Htmseek
       "HTMSEEK_PLUGINS leaves out #{wrong.join(", ")}, and there is no such plugin: there are #{there.join(", ")}. Nothing was started." if wrong.any?
     end
 
+    # @param specs [Enumerable<#name, #version>] see gems
+    # @return [Hash{String => String}] the name of each gem that is a plugin => its version, sorted
+    def versions(specs = Gem.loaded_specs.values)
+      specs.select { it.name.match?(GEM) }.sort_by(&:name).to_h { [ it.name, it.version.to_s ] }
+    end
+
+    # The third number is free on both sides, and so is what follows it.
+    #
+    # @param plugin [String] the version of a plugin: "0.4.2"
+    # @param ours [String] that of HTMseek
+    # @return [Boolean] whether the plugin is made for this HTMseek: both have the same first two numbers
+    def fits?(plugin, ours) = minor(plugin) == minor(ours)
+
+    # @param version [String] "0.4.2", "0.4.0.pre", "1"
+    # @return [Array(Integer, Integer)] its first two numbers; one that is left out is 0
+    def minor(version) = version.to_s.split(".").first(2).then { [ it[0].to_i, it[1].to_i ] }
+
+    # @param found [Array<Pathname>] the entry files that are to be loaded
+    # @param gems [Hash{String => Pathname}] see gems
+    # @param versions [Hash{String => String}] see versions
+    # @param ours [String] the version of HTMseek
+    # @return [Hash{String => String}] each gem that one of them is in and that is of another HTMseek => its version
+    def misfits(found, gems: self.gems, versions: self.versions, ours: VERSION)
+      inside = found.map { real(it.dirname) }
+      gems.select { |name, home| inside.include?(real(home.join("lib"))) && versions[name] && !fits?(versions[name], ours) }
+          .to_h { |name, _| [ name, versions[name] ] }
+    end
+
+    # @param gem [String] "htmseek-web"
+    # @param version [String] its version
+    # @param ours [String] that of HTMseek
+    # @return [String] what is wrong, which way, and what to do about that way
+    def misfit(gem, version, ours)
+      old = older?(version, ours)
+      "#{gem} is version #{version}, #{old ? "older" : "newer"} than this HTMseek, #{ours}: a plugin is made for one HTMseek and has its first two numbers, " \
+        "#{Htmseek.line(ours)}. #{old ? behind(gem) : AHEAD} Nothing was started."
+    end
+
+    # What to do about a plugin that is newer than HTMseek: fetching it again would bring the same
+    AHEAD = "Update HTMseek, or go back to the plugins that came with it: `git checkout Gemfile.lock && bundle install`."
+
+    # @param gem [String] "htmseek-web"
+    # @return [String] what to do about a plugin that is older than HTMseek
+    def behind(gem) = "Get the one for this HTMseek with `bundle update #{gem}`."
+
+    # @param plugin [String] the version of a plugin
+    # @param ours [String] that of HTMseek
+    # @return [Boolean] whether the first two numbers of the plugin are lower, as numbers: 0.9 is older than 0.10
+    def older?(plugin, ours) = (minor(plugin) <=> minor(ours)).negative?
+
     # @param gem [String] the plugin that cannot be without the other: "htmseek-pubmed"
     # @param need [String] the short name of the other: "biomedical"
     # @return [String] what is wrong, and what to do
@@ -153,11 +207,15 @@ module Htmseek
     # @param paths [Array<Pathname>]
     # @param gems [Hash{String => Pathname}] see gems
     # @param without [Array<String>] the short names of plugins to leave out; the application gives those of HTMSEEK_PLUGINS
+    # @param versions [Hash{String => String}] see versions
+    # @param ours [String] the version of HTMseek
     # @return [Array<Pathname>] what was loaded
-    # @raise [PluginError] when a plugin is left out that is not there
-    def load(paths, gems: self.gems, without: [])
+    # @raise [PluginError] when a plugin is left out that is not there, or when one is a gem that is made for another HTMseek
+    def load(paths, gems: self.gems, without: [], versions: self.versions, ours: VERSION)
       nobody(without, paths)&.then { raise PluginError, it }
       found = entries(paths, without:, gems:)
+      wrong = misfits(found, gems:, versions:, ours:)
+      raise PluginError, wrong.map { |gem, version| misfit(gem, version, ours) }.join("\n") if wrong.any?
       $LOAD_PATH.replace($LOAD_PATH - left_out(found, gems))
       $LOAD_PATH.push(*found.map { it.dirname.to_s }).uniq!
       found.each { enter(it) }

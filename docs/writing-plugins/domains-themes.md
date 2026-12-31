@@ -4,7 +4,7 @@
 
 A domain says how a collection's documents are read: which kinds of name HTM extracts, what the words on the pages are, how relations are recognised. Each collection picks one. The core has one, *General*.
 
-The smallest real one is `test/fixtures/plugins/garden`. The gem [`htmseek-biomedical`](https://github.com/MadBomber/htmseek-biomedical) is a full one.
+The smallest one is the made-up plugin `garden` of the application's tests, in `test/fixtures/plugins/garden`. The gem [`htmseek-biomedical`](https://github.com/MadBomber/htmseek-biomedical) is a full one.
 
 ```ruby
 plugin.domain Htmseek::Garden::DOMAIN
@@ -77,7 +77,7 @@ field panel raised hover line line-strong ink ink-2 ink-3 document entity tag pr
 good warn bad link ramp-1 ramp-2 ramp-3 ramp-4 ramp-5 ramp-6 ramp-7
 ```
 
-The contrast of `ink` on `field` must be at least 4.5 to 1, and of each palette colour on `panel` at least 3 to 1. The copy to start from is `MOSS` in `test/fixtures/plugins/garden`.
+The contrast of `ink` on `field` must be at least 4.5 to 1, and of each palette colour on `panel` at least 3 to 1. The copy to start from is `MOSS` of the made-up plugin `garden`, in the application's `test/fixtures/plugins/garden`.
 
 `/themes.css` is made from all themes, and the theme switch lists them. In your own CSS use `var(--ink)`, `var(--c1)` and so on.
 

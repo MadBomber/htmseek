@@ -1,94 +1,92 @@
-# Troubleshooting
+# When something goes wrong
+
+Each entry says whether it was seen while this manual was written. The others are what HTMseek is built to say; they were not provoked.
+
+## When installing and starting
+
+**`bin/rails db:prepare` prints many lines with `database "htmseek_development" does not exist`** (seen)
+:   On a new installation this is expected. The command still does its work. Run `bin/rails htmseek:database` next; it makes that database.
+
+**HTMseek does not start, and names a plugin** (seen)
+:   `HTMSEEK_PLUGINS` leaves out a plugin that another one needs, or has a word that fits nothing. The message names the word. See [Plugins](../managing/plugins.md#what-htmseek_plugins-says).
+
+**HTMseek does not start after an update, and names a gem** (not provoked)
+:   Run `bundle install`.
+
+**HTMseek does not start, and says that a plugin is older or newer than this HTMseek** (seen)
+:   A plugin has the first two numbers of the HTMseek it is for. For an older plugin, run the `bundle update htmseek-<name>` that the message names. For a newer one, update HTMseek, or go back to the plugins that came with it: `git checkout Gemfile.lock`, then `bundle install`. See [When a plugin does not fit](operations.md#when-a-plugin-does-not-fit).
+
+**Port 3000 is taken** (not provoked)
+:   Start with another one: `PORT=3001 bin/dev`.
+
+**A database name "does not match expected"** (not provoked)
+:   The memory's database must be named `<service>_development`. The service is `htmseek` unless `HTMSEEK_SERVICE_NAME` names another.
+
+**After an update a page behaves oddly** (not provoked)
+:   Reload the page. A page that was open during the update can still run the scripts of the old version ([issue #62](https://github.com/MadBomber/htmseek/issues/62)).
 
 ## On the Sources page
 
-**"Nothing runs the imports"**
-:   The jobs aren't running. Start everything with `bin/dev`, or only the jobs with `bin/jobs`.
+**Documents wait, and nothing happens** (not provoked)
+:   Look at three things, in this order:
 
-**"Nobody does a part of the work"**
-:   Your `config/queue.yml` is from an older version. Add the queues that the page names, as in the file that HTMseek brings, and start the jobs again.
+    1. Is the source paused? Press **Go on**.
+    2. Does the Jobs page say that the work of the models is held? An administrator presses **Let it go on** there.
+    3. Does LM Studio answer? Run `lms server status` in a terminal. If the server is not running, `lms server start` starts it. HTMseek tries again by itself after some minutes.
 
-**"The models do not answer"**
-:   The page names the reason. Start the server in LM Studio (`lms server start`) and check that the model it names is there. HTMseek tries again every five minutes by itself.
+**The Sources page says that nothing runs the jobs** (not provoked)
+:   The jobs are not running. Stop HTMseek and start it with `bin/dev`, which starts the web server and the jobs together.
 
-**Articles wait, and nothing happens**
-:   Is the source paused? Waiting articles of a paused source are left alone. Otherwise the next one starts within a minute. After a crash it may take some minutes until lost steps are found.
+**A document is listed as failed** (not provoked)
+:   The page of the source lists it with the step and the reason, and the [Jobs page](jobs.md#do-something-again) has the button to run it again. A reason that stays, such as a text a model cannot cope with, makes it fail again.
 
-**"PubMed could not be read"**
-:   Open the source's link in a browser. If it shows nothing, create it anew on PubMed and change the link.
+**A source could not be read** (not provoked)
+:   The page of the source gives the reason of the last try. **Read now** tries at once. For what a kind of source needs, see the manual of its [plugin](../managing/plugins.md).
 
-**"must be a PubMed search feed"**
-:   Only links that start with `https://pubmed.ncbi.nlm.nih.gov/rss/search/` are taken. The address of a search page is not a feed; use *Create RSS*.
+**A plugin's sources are "not read"** (seen)
+:   The plugin is installed and was left out with `HTMSEEK_PLUGINS`. The Plugins page says so. Start HTMseek without that word.
 
-**An article I expect is missing**
-:   Perhaps it is still left for the next reading, or the feed lists fewer items than the search has. See [the number of items](../managing/sources.md#add-a-source).
+**It takes very long** (seen)
+:   That is how it is with a model on your own computer. See [What takes long](time.md).
 
-**"... could not be read 3 times in a row"**
-:   The page of the source gives the reason of the last try and says when the next one is. After each failure in a row HTMseek waits twice as long, up to a day, and never shorter than the source's own interval. **Read now** tries at once and begins anew; so does a change of the source's place or settings.
+## In the search
 
-**"The source did not answer for ... minutes, so this reading was given up"**
-:   A reading has three times the minutes of the setting `reading_minutes` (60, so three hours): for the listing, for the documents, and for the last of them. After that it is over and the source is read again at its next time. If this comes back, the source is too slow for its budget, or it hangs: see *workers hang* below.
+**Nothing matches all of that** (seen)
+:   No document has all of your words. Use fewer words, or take a step away above the results. What is close in meaning is listed below.
 
-**"The job that should read it never came"**
-:   The reading waited longer than `reading_lost_minutes` and there was no job for it any more: the queue did not keep it, or somebody discarded it. The next reading comes at the source's time. A reading whose job still waits behind long readings of other sources is not given up.
+**A document I expect is missing** (not provoked)
+:   Perhaps it is above the source's limit of new documents for one reading, and comes with the next. Or it was [forgotten](../using/drawer.md#forgetting-a-document): look in the list of forgotten documents.
 
-**"... documents were not there", though only a few are missing**
-:   The place or a setting of the source was changed, or an earlier question about it is still open. Until an administrator has said whether they are gone, or a complete reading has found everything, nothing of that source is taken for gone without a question.
+**A name that I know is in the text is not in the lists** (seen)
+:   The models find names of five kinds in the General domain, and miss some. The text is still found by its words.
 
-**"The work of the models is held"**
-:   An administrator holds it, for all collections. An administrator lets it go on on the page [Jobs](jobs.md).
+**The same author is listed twice in the graph** (seen)
+:   Once as what the source says and once as what the plugin `htmseek-authors` made of it.
 
-## On the Jobs page
-
-**"No worker was heard from"**
-:   The jobs aren't running. Start them with `bin/jobs`, or everything with `bin/dev`.
-
-**"1 worker hangs in a source that does not answer"**
-:   The reading was given up after three times its `reading_minutes`, but the worker that did it still waits for the source, as for a file on a server that went away. HTMseek cannot interrupt that. Two workers read all sources, so with one of them lost the others wait longer, and with both lost nothing is read. **Stop the jobs and start them again** (`bin/jobs`, or the service that runs them); nothing else frees the worker. Until then that source is not given another worker, and a reading of it fails at once with "An earlier reading still hangs in its worker". Then see why the source hangs: a network folder that is no longer there is the usual reason.
-
-**"The job was lost"**
-:   The step was started several times and never came to its end. Use *Run again*. If the jobs stop each time, look in the log what happened to them, and leave that document alone.
-
-**A failure comes back after "Run again"**
-:   The reason is beside it. A text that is too long for a model, for example, stays too long.
-
-## In the views
-
-**"There is nothing here yet"**
-:   No article has been read yet. Add a source and wait a minute or two.
-
-**New articles don't show**
-:   They appear after every tenth and at the end. Then reload the page.
-
-**The first visit after a start is slow**
-:   What is counted of the collection is being calculated: the numbers beside the filters, the distributions, the layout of the graph. Afterwards it is quick.
-
-**What is close in meaning comes late**
-:   A model reads your words first. Reading articles at the same time slows it further.
-
-**The log says that the index of the vectors finds less than there is**
-:   Run `VACUUM nodes;` on the memory database (if the warning stays, `REINDEX INDEX CONCURRENTLY idx_nodes_embedding;`); until then the Memory view and "documents like this" are slower. If neither helps, and the collection is small beside another whose memories are alike, it is no fault: the index is one for all collections, and nothing needs to be done.
+**A tooltip is under my pointer** (not seen)
+:   Say how tall your pointer is, on [Preferences](../using/preferences.md).
 
 ## In Ask
 
-**"The robots are answering someone else's question"**
-:   The crew takes one at a time. Try again in a minute or two.
+**The crew is busy** (not provoked)
+:   The crew takes one question at a time. Try again in a minute or two.
 
-**No answer in memory**
-:   HTMseek has nothing on it. Try other words, or look with [Search](../using/search.md).
+**An answer says that the documents have nothing on it** (not provoked)
+:   The crew answers from your documents only. Try other words, or look with [Search](../using/search.md) whether a document says it at all.
 
-## On the command line
+**A statement is right but leaves something out** (known, [issue #65](https://github.com/MadBomber/htmseek/issues/65))
+:   Read the source of the statement. It is one click on its number.
 
-**A database name "does not match expected"**
-:   HTM wants `<service>_<environment>`, the service being `htmseek` unless `HTMSEEK_SERVICE_NAME` names another. Name it so in `HTMSEEK_DATABASE_URL`.
+## On the Memory page
 
-**"server does not support SSL, but SSL was required"**
-:   Add `?sslmode=prefer` to `HTMSEEK_DATABASE_URL`.
+**Very many cases of the contradiction detector** (seen)
+:   Most are none. You need not work through them.
 
-**The copy of a database is refused: "being accessed by other users"**
-:   Close everything that is connected to the original.
+**A change cannot be undone** (seen)
+:   The page says so before you apply it, and after. A merge of two tags is one of these. Only a [backup](operations.md#backup) made before brings the old state back.
 
-**The pages look outdated after a change to the code**
-:   `assets:precompile` was run in development. Remove `public/assets`.
+## When you report a fault
 
-More is in the logs: `log/development.log`, or the terminal in production.
+Faults are reported at <https://github.com/MadBomber/htmseek/issues>. Say which page it was, what you did step by step, and what you saw. More is in the file `log/development.log` in the folder `htmseek`; it can contain the text of your documents and your questions, so read it before you share it.
+
+[Not built, or known to be broken](known.md) lists what is known already.

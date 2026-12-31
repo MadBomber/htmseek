@@ -42,7 +42,7 @@ A `read` lambda gets the stored document, with `facets["source_ids"]` added. If 
 - The **first** `:text` facet with `narrow: true` is the *venue*: the word beside a document's title, and what some charts and the robots count by.
 - Its values are written beside every piece in HTM, so searches and counts can use them.
 
-Filters by facet on the search page come with step 4.1 of the plan. `narrow: true` is what marks a facet for them, so declare it on what people should filter by.
+- A facet with `narrow: true` is offered in the column beside the results of a search: its values with their numbers, and a click narrows the search to one.
 
 ## Views
 
@@ -64,7 +64,7 @@ plugin.assets Pathname(__dir__).join("../public").expand_path
 | `replaces` | `nil` | `"people"`: your drawer view takes the place of the line of names |
 | `icon` | `nil` | not used yet |
 
-With `assets`, the file `public/plugins/shelf/place.js` is served as `/plugins/shelf/place.js`.
+With `assets`, the file `public/plugins/shelf/place.js` of the plugin is served as `/plugins/shelf/place.js`. The folder is named from the entry file, so it is found wherever the gem is installed.
 
 | Slot | Where | `item` |
 |---|---|---|
@@ -106,7 +106,7 @@ Use the colours of the theme, never your own, see [themes](domains-themes.md#the
 
 ### Data for a view
 
-A view's numbers come from your own controllers. Give the plugin an engine:
+A view's numbers come from your own controllers. Give the plugin an engine; [a plugin with pages](pages.md) builds one step by step, with its script and style sheet, in a gem.
 
 ```ruby
 # lib/htmseek/shelf/engine.rb

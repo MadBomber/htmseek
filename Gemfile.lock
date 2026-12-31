@@ -1,47 +1,47 @@
 GIT
   remote: https://github.com/MadBomber/htmseek-authors.git
-  revision: e6e3f30f93eeb6483a72a89749fb5baa8d94c6ba
+  revision: 0e39ee415ccc634dba41273a1ed3ce8df8cada59
   branch: main
   specs:
-    htmseek-authors (0.1.0)
+    htmseek-authors (0.4.0)
 
 GIT
   remote: https://github.com/MadBomber/htmseek-biomedical.git
-  revision: 7c182b5f60c4043e6190c2ffc16a52fb6b03355a
+  revision: fb6538a73fa2ac3dbe19e7ca54fb36c78b6454c1
   branch: main
   specs:
-    htmseek-biomedical (0.1.0)
+    htmseek-biomedical (0.4.0)
 
 GIT
   remote: https://github.com/MadBomber/htmseek-files.git
-  revision: cd1aaac85fb34ed31943abbfbcb497e8718e595e
+  revision: 1f4c6962efc8456e2a0ef17e934472546883d4d3
   branch: main
   specs:
-    htmseek-files (0.1.0)
+    htmseek-files (0.4.0)
 
 GIT
   remote: https://github.com/MadBomber/htmseek-obsidian.git
-  revision: 55c1cfd95e9680ab1a7a013ad012f7618f7f69e7
+  revision: a423fc705ea6d9dfc517e70b1b04b80c59587e1c
   branch: main
   specs:
-    htmseek-obsidian (0.1.0)
-      htmseek-files (>= 0.1.0)
+    htmseek-obsidian (0.4.0)
+      htmseek-files (~> 0.4.0)
 
 GIT
   remote: https://github.com/MadBomber/htmseek-pubmed.git
-  revision: cbf8da8592747764461a80b05f93c304c939bd90
+  revision: d0ff9bd37f42398fc528527ac35acdf7ad1eda52
   branch: main
   specs:
-    htmseek-pubmed (0.1.0)
-      htmseek-biomedical (>= 0.1)
+    htmseek-pubmed (0.4.0)
+      htmseek-biomedical (~> 0.4.0)
       rexml (>= 3.2)
 
 GIT
   remote: https://github.com/MadBomber/htmseek-web.git
-  revision: 144f8c19401d6e03bbee2ab98c76cb54e5be4c22
+  revision: 4574a78fca96010cf54df8d746416a9bbd2cbab6
   branch: main
   specs:
-    htmseek-web (0.1.0)
+    htmseek-web (0.4.0)
       nokogiri (>= 1.18)
 
 GEM
@@ -727,12 +727,12 @@ CHECKSUMS
   globalid (1.5.0) sha256=2b38ddb12f0765feba4a38b71032d8917ee341aaec0931f5d362eb5b192de4a3
   hashdiff (2.0.1) sha256=3c87c4ab7991b7481de66616081821f4785246c49bc3e40e7aed014e041cf55d
   htm (0.4.0) sha256=5afd92436df977fa22d3af4edcdeb84e9aa9013049150ec6748d67bff9c30ebe
-  htmseek-authors (0.1.0)
-  htmseek-biomedical (0.1.0)
-  htmseek-files (0.1.0)
-  htmseek-obsidian (0.1.0)
-  htmseek-pubmed (0.1.0)
-  htmseek-web (0.1.0)
+  htmseek-authors (0.4.0)
+  htmseek-biomedical (0.4.0)
+  htmseek-files (0.4.0)
+  htmseek-obsidian (0.4.0)
+  htmseek-pubmed (0.4.0)
+  htmseek-web (0.4.0)
   i18n (1.15.2) sha256=00f9eb62412fe593b2a65a97daa75300d37abb8f7202ec748e94b6d46a9dd1b5
   importmap-rails (2.2.3) sha256=7101be2a4dc97cf1558fb8f573a718404c5f6bcfe94f304bf1f39e444feeb16a
   io-console (0.9.6) sha256=1df4aee1622ab6666cd0a5ae5ad9ccc77bddd32d6c3a325fa452011ef1e4b9c1

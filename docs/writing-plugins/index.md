@@ -1,38 +1,24 @@
 # Writing a plugin
 
-A plugin is how HTMseek learns something new: a place to read documents from, a field to read them as, a way to look. The core knows none of these by itself. PubMed, the authors and the biomedical domain are plugins.
+A plugin is how HTMseek learns something new: a place to read documents from, a field to read them as, a way to look. The core knows none of these by itself. PubMed, websites, folders, Obsidian vaults, the authors and the biomedical domain are plugins, and each is a gem with a repository of its own.
 
-Start with [your first source](first-source.md). It builds a small plugin from an empty folder to a passing test. The other pages are the reference; [what a plugin may call](api.md) is the whole list of what the core offers.
+This guide is for somebody who wants to write one. Start with [your first plugin gem](first-source.md): it goes from an empty folder to a gem that HTMseek loads, and every command in it was run as printed. The other pages are the reference.
 
-## What a plugin is
+| To | Read |
+|---|---|
+| build one, step by step | [Your first plugin gem](first-source.md) |
+| know a hook in full | [Sources](sources.md), [Enrichers](enrichers.md), [Facets, views and settings](facets-views-settings.md), [Domains and themes](domains-themes.md) |
+| give it pages of its own: controllers, routes, scripts, CSS | [A plugin with pages](pages.md) |
+| know what you may use of the core | [What a plugin may call](api.md) |
+| know what your code must keep to | [Rules](rules.md), [Text is data](text-is-data.md) |
+| test it | [Testing](testing.md) |
+| give it a repository, CI and a release | [The gem](gem.md) |
+| know what is not there | [Not possible yet](limits.md) |
+| check that it is done | [Checklist](checklist.md) |
 
-A plugin is a folder with an entry file, `lib/htmseek-<name>.rb`, which calls `Htmseek.register` once. With a gemspec beside it, the folder is a gem; [below](#a-plugin-as-a-gem) says what that adds.
+## What a plugin may do
 
-```
-plugins/pages/
-  lib/htmseek-pages.rb             the entry file: requires the rest, registers
-  lib/htmseek/pages.rb             the plugin's module and its constants
-  lib/htmseek/pages/source.rb      one file for each class
-  config/settings.yml              settings, if it has any
-  config/domains/pages.yml         HTM profiles, if it brings a domain
-  config/routes.rb                 routes, if it has controllers
-  app/controllers/htmseek/pages/   controllers, if it has any
-  public/plugins/pages/            browser modules, if it draws anything
-```
-
-Only the entry file is required. HTMseek looks for `lib/htmseek-*.rb` in each place that `HTMSEEK_PLUGINS` names: a folder that holds plugins, the folder of one plugin, the name of a gem of the bundle that is one (`htmseek-web`), or the word `plugins`, which stands for all that comes with HTMseek: the folder `plugins/` and every gem of the bundle whose name begins with `htmseek-`. Without it, the value is `plugins`. The words are joined with `:`, and relative folders start at the application's folder. A folder may be a symbolic link, or lie behind one, and so may a single plugin in it. `-pages` leaves the plugin `pages` out. [Plugins](../managing/plugins.md#what-htmseek_plugins-says) has the whole table, and what stops the start.
-
-```sh
-HTMSEEK_PLUGINS=plugins:/home/me/my-plugins bin/dev
-```
-
-Of two plugins with one name, the one in a folder is loaded and the gem of the bundle is not. The plugins are loaded in the order of their names, wherever they are installed: that is the order of their facets and views.
-
-Bundler puts the library of every gem where Ruby looks, and requires none of the plugins: they are in the group `plugins` of the `Gemfile`, which Rails does not ask for. HTMseek requires the entry files of those that `HTMSEEK_PLUGINS` lets in, and takes the libraries of the others away again. So a plugin that is left out is as absent as a folder that is not there.
-
-Plugins are loaded once, at start. Restart the web server and the jobs after you change one.
-
-## The seven hooks
+A plugin brings any of these, and the core does the rest: it stores, compares, schedules, hands texts to the models, counts and draws.
 
 | Hook | You give | It is for | Reference |
 |---|---|---|---|
@@ -41,7 +27,7 @@ Plugins are loaded once, at start. Restart the web server and the jobs after you
 | Domain | `plugin.domain(Domain)` | how a collection's documents are read | [Domains and themes](domains-themes.md#domains) |
 | Theme | `plugin.theme(Theme)` | how the application looks | [Domains and themes](domains-themes.md#themes) |
 | Facets | `plugin.facets(*Facet)` | properties that documents are counted by | [Facets, views and settings](facets-views-settings.md#facets) |
-| Views | `plugin.views(*View)` | a part of the page that you draw | [Facets, views and settings](facets-views-settings.md#views) |
+| Views | `plugin.views(*View)` | a part of a page that you draw | [Facets, views and settings](facets-views-settings.md#views) |
 | Settings | `plugin.settings(file)` | values somebody can change without code | [Facets, views and settings](facets-views-settings.md#settings) |
 
 A registration may also say:
@@ -51,11 +37,45 @@ A registration may also say:
 | `plugin.vocabularies(*Vocabulary)` | lists of terms that your sources bring |
 | `plugin.assets(folder)` | serves a folder from the root of the site |
 | `plugin.extension(name, title:)` | an added ability that others can ask for by name |
-| `plugin.engine(EngineClass)` | your Rails engine, for controllers and routes |
-| `plugin.tables(prefix:, migrations:)` | your own tables in HTM's database |
+| `plugin.engine(EngineClass)` | your Rails engine, for controllers and routes, see [a plugin with pages](pages.md) |
+| `plugin.tables(prefix:, migrations:)` | your own tables in HTM's database. No plugin uses it yet |
 | `plugin.needs(*names)` | the plugins that yours does not work without, see [below](#a-plugin-that-needs-another) |
 
 Every call is optional and may be repeated.
+
+## What is promised
+
+[What a plugin may call](api.md) is the whole list of what the core offers a plugin: the classes of the hooks, `Htmseek.register`, a few classes for settings, requests, controllers and searches, and one script. **Nothing else is promised.** Everything else in `lib/htmseek`, `app/` and `public/js` may change at any time, without a word, and a plugin that uses it breaks.
+
+A test holds every plugin to the list, your own tests included. HTMseek has a version, and it is an application and no gem, so a gemspec cannot depend on it. What holds a plugin to its HTMseek is the rule at the start: a plugin gem has HTMseek's first two numbers, see [the version](#the-version). Within those, a plugin says in its README which state of HTMseek it is built against, and its CI tests it against HTMseek's `develop`, see [the gem](gem.md#ci).
+
+## What a plugin is
+
+A plugin is a gem named `htmseek-<name>` with an entry file, `lib/htmseek-<name>.rb`, which calls `Htmseek.register` once.
+
+```
+htmseek-pages/
+  htmseek-pages.gemspec            name htmseek-<name>, the gems it requires, the plugins it needs
+  lib/htmseek-pages.rb             the entry file: requires the rest, registers
+  lib/htmseek/pages.rb             the plugin's module and its constants
+  lib/htmseek/pages/version.rb     Htmseek::Pages::VERSION
+  lib/htmseek/pages/source.rb      one file for each class
+  config/settings.yml              settings, if it has any
+  config/domains/pages.yml         HTM profiles, if it brings a domain
+  config/routes.rb                 routes, if it has controllers
+  app/controllers/htmseek/pages/   controllers, if it has any
+  public/plugins/pages/            scripts and style sheets, if it draws anything
+  test/                            its own tests, which go with it
+  docs/manual.md                   what it adds, for the people who use HTMseek
+  README.md, CHANGELOG.md, LICENSE
+```
+
+Only the gemspec and the entry file are required.
+
+- **The name** is `htmseek-<name>`, the name that the plugin registers under. HTMseek finds its plugins among the gems of its bundle by that beginning.
+- **HTMseek is no dependency**, since it is no gem.
+- **There is no `Rakefile`.** The tests of a plugin are run by HTMseek's tasks, in a checkout of HTMseek that is given the folder of the gem, see [testing](testing.md).
+- **The files of the gem** are all that the plugin is made of, not only Ruby, see [the gem](gem.md#what-the-package-holds).
 
 ## Registering
 
@@ -65,7 +85,7 @@ Htmseek.register "htmseek-pages", title: "Pages", role: "The pages that a site's
 end
 ```
 
-The first argument is the plugin's full name. Without `htmseek-` it is the short name, `pages`, which is used in addresses and in view ids. `title` and `role` are what the Plugins page shows.
+The first argument is the plugin's full name. Without `htmseek-` it is the short name, `pages`, which is used in addresses and in view ids. The Plugins page has a card for each source, domain, theme and extension, under its own title and with the name of the gem; `title` names the card of a plugin that brings none of these. `role` says in a line what the plugin is for. No page shows it today.
 
 A source or enricher class that lacks a method raises `Htmseek::PluginError` at once. After all plugins are loaded the whole set is checked, and HTMseek does not start when:
 
@@ -79,6 +99,36 @@ The message names the plugins.
 
 One thing only gives a warning, in the log at the start and on the Plugins page: two plugins that describe a vocabulary of one name differently, for example with another title. Each collection then shows it as its domain does, or else its first source.
 
+The plugins are loaded in the order of their names: that is the order of their facets and views. They are loaded once, at start. Restart the web server and the jobs after you change one.
+
+## The version
+
+The version of a plugin is that of its gem, which the gemspec takes from `Htmseek::Pages::VERSION`. No page shows it. It does two things.
+
+**Its first two numbers are HTMseek's.** HTMseek has a version, `Htmseek::VERSION` in `lib/htmseek/version.rb`, whose first two numbers are those of the htm gem it is built on: HTMseek 0.4 is built on htm 0.4. A plugin gem for HTMseek 0.4 is a 0.4 too. The third number is free on both sides: yours counts your own changes, and HTMseek 0.4.3 loads a plugin 0.4.0 or 0.4.11.
+
+A plugin gem of another 0.x is not loaded, and not left out quietly either. HTMseek does not start, and says which way the plugin is off, as the repair differs. For an older plugin:
+
+```
+htmseek-pages is version 0.3.2, older than this HTMseek, 0.4.0: a plugin is made for one HTMseek and has its first two numbers, 0.4. Get the one for this HTMseek with `bundle update htmseek-pages`. Nothing was started.
+```
+
+For a newer one, which fetching again would only bring again:
+
+```
+htmseek-pages is version 0.5.0, newer than this HTMseek, 0.4.0: a plugin is made for one HTMseek and has its first two numbers, 0.4. Update HTMseek, or go back to the plugins that came with it: `git checkout Gemfile.lock && bundle install`. Nothing was started.
+```
+
+A plugin that `HTMSEEK_PLUGINS` leaves out is not judged, so HTMseek starts without it, unless another plugin needs it.
+
+So when HTMseek goes from 0.4 to 0.5, every plugin needs a 0.5, also one that has nothing to change. That is the point: a 0.5 of your plugin says that somebody ran it with HTMseek 0.5. A dependency on another plugin gem is written the same way, `spec.add_dependency "htmseek-files", "~> 0.4.0"`.
+
+Only a plugin that is a gem of the bundle is held to this. A folder in `plugins/`, or one that `HTMSEEK_PLUGINS` names by its path, has no version that HTMseek could read, and is loaded as it is.
+
+**A new version number makes each source of the plugin ask once more for what it could not take.** The version is part of what a source remembers having asked with. So when a change lets the plugin read what it refused before, raise the number, or those documents wait until their turn comes. What it costs: one request for every refused document of every source of that kind, at its next reading, and the pauses between tries begin again at one hour.
+
+A new revision with the same number does not do this. Nothing else follows from the number: documents that were read are not read again for it.
+
 ## A plugin that needs another
 
 A plugin that does not work without another one says so in its registration, with the short name that the other registers under:
@@ -90,7 +140,7 @@ Htmseek.register "htmseek-pubmed", title: "PubMed", role: "Saved PubMed searches
 end
 ```
 
-Declare it when your plugin is wrong or useless without the other: it makes collections of the other's domain, as PubMed does with biomedical, or it is built on the other's library, as Obsidian is on that of the files plugin. Several names may be given, `htmseek-biomedical` is read as `biomedical`, and the call may be repeated.
+Declare it when your plugin is wrong or useless without the other: its enricher works in the other's domain only, as PubMed's does with biomedical, or it is built on the other's library, as Obsidian is on that of the files plugin. Several names may be given, `htmseek-biomedical` is read as `biomedical`, and the call may be repeated.
 
 The need is checked once all plugins are registered, so the order in which they load does not matter. When a needed plugin is not installed, HTMseek does not start, and says which plugin needs which, and what to install:
 
@@ -100,69 +150,37 @@ htmseek-pubmed needs the plugin biomedical, which is not installed. Install htms
 
 It does not start rather than leave your plugin out, because your entry file has run by then: its classes, its engine and its routes are loaded, and a source that is shown as not installed while its code runs would be worse than a refusal.
 
-To use the other's library, require it by its name. The `lib` folder of every plugin is where Ruby looks for libraries, as that of a gem is:
+To use the other's library, require it by its name. Bundler puts the `lib` folder of every gem where Ruby looks:
 
 ```ruby
 require "htmseek/files"
 ```
 
-A plugin that requires the library of one that is not installed is refused with the same message. In a plugin that is a gem, the need is also a dependency in the gemspec: `htmseek-pubmed` on `htmseek-biomedical`, `htmseek-obsidian` on `htmseek-files`. Keep the declaration all the same: it is what the Plugins page shows as *Needs*, and what `bin/rails htmseek:test:sources` builds its sets from. The gemspec is what `bin/rails htmseek:test:plugin[folder]` reads, which knows no registration.
+A plugin that requires `htmseek/<name>` of a plugin that is not installed is refused with the same message. Two things to know, both [known gaps](limits.md#known-gaps): a deeper path, `require "htmseek/files/reader"`, gives a plain `LoadError`; and the core's own `lib` comes first where Ruby looks, so do not give a plugin the name of a part of the core (`http`, `graph`, `health`, `reader`, `settings`, `query`, `memory`).
 
-Do not declare what your plugin can do without. An enricher that only runs in another plugin's domain or with another's extension says that with `needs_domain` and `needs_extension`, see [enrichers](enrichers.md): where the other is not installed it just never runs.
+In the gemspec the need is also a dependency: `spec.add_dependency "htmseek-files"`. Keep the declaration all the same: it is what the Plugins page shows as *Needs*, and what HTMseek builds its test sets from. The gemspec is what `bin/rails "htmseek:test:plugin[folder]"` reads, which knows no registration.
 
-## A plugin as a gem
+Do not declare what your plugin can do without. An enricher that only runs in another plugin's domain or with another's extension says that with `needs_domain` and `needs_extension`, see [enrichers](enrichers.md): where the other is not installed it never runs.
 
-The plugins that come with HTMseek are gems, each with a repository of its own; [`htmseek-web`](https://github.com/MadBomber/htmseek-web) is the one to copy from. The folder is the same as above, with these beside it:
+## How somebody gets your plugin
 
+Today a plugin is installed by a line in HTMseek's own `Gemfile`, in its group `plugins`, and `bundle install`:
+
+```ruby
+group :plugins do
+  gem "htmseek-pages", github: "you/htmseek-pages", branch: "main"
+end
 ```
-htmseek-pages/
-  htmseek-pages.gemspec            name htmseek-<name>, the gems it requires, the plugins it needs
-  lib/htmseek/pages/version.rb     Htmseek::Pages::VERSION
-  test/                            its own tests, which go with it
-  README.md, CHANGELOG.md, LICENSE
-```
 
-- **The name** is `htmseek-<name>`, the name that the plugin registers under. HTMseek finds its plugins among the gems by that beginning.
-- **HTMseek is no dependency.** It is an application and no gem. Say in the README which state of it the gem is built against.
-- **A gem with pages** has them where a folder has them: the controllers of its engine in `app/`, its routes in `config/routes.rb`, and its scripts and style sheets in `public/plugins/<name>/`. HTMseek mounts the engine and serves the files from the folder of the gem, wherever Bundler put it; `plugin.assets` in the registration names that folder from the entry file (`Pathname(__dir__).join("../public")`). [`htmseek-authors`](https://github.com/MadBomber/htmseek-authors) is the one to copy. Its tests in a browser are tests of the application with it installed.
-- **There is no `Rakefile`.** The tests of a gem are run by HTMseek's tasks, in a checkout of HTMseek that is given the folder of the gem, see [testing](testing.md#a-plugin-that-is-a-gem). The README of the gem names the commands.
-- **The files of the gem include `test/`** when the application's tests of your plugin use something of it, as those of websites use `test/web_case.rb`. `Htmseek::Plugins.home("pages")` is the folder of the plugin as it is loaded.
-- **A new version number** makes each of its sources ask once more for what it could not take: `Htmseek::Pages::VERSION` is part of what a source remembers having asked with. A new revision with the same number does not. So when a change lets the plugin read what it refused before, raise the number, or those pages wait until their turn comes. What it costs: one request for every refused page of every source of that kind, at its next reading, and the pauses between tries begin again at one hour.
-- **To be installed** by somebody else, the gem is cloned into a folder that `HTMSEEK_PLUGINS` names, see [Plugins](../managing/plugins.md#installing-a-plugin). Then it can use only the gems that HTMseek has. One that comes with HTMseek is a line in the group `plugins` of HTMseek's `Gemfile`, and has its tests with the application installed in `test/plugins/installed/<name>` there.
-- **What the gemspec lists as files** is all that the plugin is made of, not only Ruby: `app/`, `public/`, `config/` with `routes.rb`, and in `test/` the fixtures that are no `.rb` (a PDF, a picture, a vault of notes, JSON, `.mjs`), and in `lib/tasks` the `.rake` files that its engine brings. A glob of `lib/**/*.rb` and `test/**/*.rb` leaves them out, and `test/**/*` still leaves out every name that begins with a dot (a hidden file of a made-up folder, `.obsidian` of a made-up vault) unless it is given `File::FNM_DOTMATCH`. Bundler checks out the whole repository, so nothing is missed while the gem is fetched from there: build the gem (`gem build`), unpack it and run its tests from that folder before you release it. `htmseek-files.gemspec` is one to copy.
-- **A plugin gem that needs another** names it in the gemspec (`add_dependency "htmseek-files"`) and declares it with `plugin.needs`. While the other is not released, the gem's own `Gemfile` needs a line for it, `gem "htmseek-files", github: "MadBomber/htmseek-files"`, since a gemspec cannot say where a gem is fetched from.
-- **What the application says when a needed plugin is missing** is a test of the application, in `test/plugins/installed/<name>` there, and none of the gem: it starts a process without Bundler (`test/support/alone.rb`), which cannot find a gem by its name, and it names `Htmseek::Plugins`, which a plugin's own tests may not. There it names each plugin by the folder it is loaded from, `Htmseek::Plugins.home("files")`, and compares with `Htmseek::Plugins.lacking`, not with a sentence written out.
-- **The own tests of a gem that needs another** run with the other as the application's bundle has it, in the revision that `Gemfile.lock` names: a test that needs no Rails loads no plugins, and Bundler is what puts the library where Ruby looks. To run them with a checkout of the other, put its `lib` folder first and start the tests directly, `RUBYLIB=$PWD/lib:$PWD/../htmseek-files/lib bin/rails test ../htmseek-obsidian/test`. The tasks `htmseek:test:plugin` and `htmseek:test:source` cannot do this: they load the application, and the library would be loaded from both places.
+A folder on the same computer is `gem "htmseek-pages", path: "../htmseek-pages"`, and a released gem is `gem "htmseek-pages", "~> 0.4.0"`. After `bundle install` and a restart, **Plugins** lists it. The six plugins that come with HTMseek are such lines.
 
-[Testing](testing.md#a-plugin-that-is-a-gem) says how its tests run.
+Which of the installed plugins are loaded is said by `HTMSEEK_PLUGINS`. Without it all of them are. `HTMSEEK_PLUGINS=plugins:-pages` leaves yours out; the word `plugins` stands for all that comes with the bundle. [Plugins](../managing/plugins.md#what-htmseek_plugins-says) in the manual has the whole table.
 
-### The revision that HTMseek names, and the gem's `main`
+Bundler puts the library of every gem where Ruby looks, and requires none of the plugins: Rails does not ask for the group `plugins`. HTMseek requires the entry files of those that `HTMSEEK_PLUGINS` lets in, and takes the libraries of the others away again. So a plugin that is left out is as absent as one that is not installed.
 
-HTMseek's `Gemfile.lock` names one revision of each plugin gem. That is what an installation runs and what the application's gate tests: `bin/rails htmseek:test:gems` runs the own tests of every plugin gem of the bundle, and `asgard quality` has it as *Plugin Gems*. The gem's own CI tests the head of its `main` against the application's `develop`, on every push, once a week, and when it is started by hand. So each side notices when the other has left it behind, and neither is changed by the other's merge.
+**The folder `plugins/` of HTMseek** is empty, and git ignores what is put into it. HTMseek still loads a folder with a `lib/htmseek-<name>.rb` that lies there, or anywhere that `HTMSEEK_PLUGINS` names. That is a way to try something, without a gemspec. It is not how a plugin is given to others: such a folder can use only the gems that HTMseek has, it has no version, and its tests have no place.
 
-The rule: **`develop` of the application is never red**, so its lock always names a revision that passes with it. The revision moves with a pull request of the application that runs `bundle update htmseek-<name>` and changes nothing else in `Gemfile.lock`. The gem's `main` may be ahead of the lock for as long as nothing in the application needs what is new.
-
-A change that needs both sides:
-
-1. A branch in each. In the application's branch, test with the gem's branch from its folder: `bin/rails "htmseek:test:plugin[../htmseek-pages]"` and `bin/rails "htmseek:test:source[pages,../htmseek-pages]"`. In the gem's pull request, start its CI by hand with `htmseek_ref` set to the application's branch: that run is the proof, the one against `develop` may be red.
-2. **The gem is merged first.** Its `main` is then red against `develop` when the change needs the new core; that is expected, and it is the only thing that is red.
-3. The application's pull request carries its change and the new lock together (`bundle update htmseek-pages`). Its gate is green at once, since the lock names the merged revision.
-4. After that merge, start the gem's CI on `main` once: it is green again.
-
-When the old revision of the gem passes with the new core, the application may be merged first and the lock moved later; when the new gem passes with the old core, there is no red at all. Make changes so, where you can: add to the core before a gem uses it, and take away from it only after no locked revision does.
-
-### Releasing a plugin gem
-
-None of the gems that come with HTMseek is released yet: HTMseek takes each from its repository, at the revision that its `Gemfile.lock` names. A release is made in the gem's repository, in the owner's workspace, by the tasks of its `.loki`. Nobody releases without the owner's word.
-
-1. **The order.** A gem that another needs is released first: `htmseek-biomedical` before `htmseek-pubmed`, `htmseek-files` before `htmseek-obsidian`. Once the needed gem is on rubygems.org, the `github:` line for it leaves the other's own `Gemfile`, and with it the `Gemfile`, which has nothing else.
-2. **Before.** On `main`, with nothing uncommitted, at a state that passes with HTMseek's `develop` (the gem's CI). `CHANGELOG.md` names the version with its date and no longer "not released", `lib/htmseek/<name>/version.rb` has the number, and the README says which state of HTMseek the version is built against.
-3. **`asgard quality`** runs every gate, in a checkout of HTMseek (`HTMSEEK_APP`): the plugin's own tests, after them the set of a source or, for a domain, HTMseek's tests of it as it is installed, RuboCop in HTMseek's style, the spelling, and the others. Reek, Flay and Flog are not held, as in HTMseek. The gems that the plugin runs with are HTMseek's, so they are audited there (`asgard bundler_audit_check` in HTMseek, on its `Gemfile.lock`) and not in the gem. No gate may fail. The set and the installed tests write to the test database of the checkout.
-4. **`asgard build`** runs the same and builds `pkg/htmseek-<name>-<version>.gem`. One of the gates, `package_check`, refuses a package that would hold a file which git does not track: the gemspec takes its files from the disk, and what a Mac or an editor left in a packaged folder would go into the gem unseen. When the gemspec's list of files changed, look into the package (`gem unpack`) and run the plugin's own tests from the unpacked folder, `bin/rails "htmseek:test:plugin[folder]"`: an installation from rubygems.org has only what is in the package.
-5. **`asgard release`** refuses every branch but `main`, runs 3 and 4, asks, refuses a tree with changes and a tag that is there already, and then: `git tag v<version>`, `git push`, `git push origin v<version>`, `gem push pkg/htmseek-<name>-<version>.gem`. The gemspec asks for a second factor (`rubygems_mfa_required`) and lets the gem be pushed to rubygems.org alone (`allowed_push_host`). The tag is pushed before the gem: when `gem push` fails, push the package by hand, as a second `asgard release` stops at the tag.
-6. **In HTMseek afterwards**, as a change of its own with its gates: the gem's line in the group `plugins` of the `Gemfile` names a version and no repository, `gem "htmseek-pages", "~> 0.1"`, then `bundle install`. `Gemfile.lock` names the version from then on, and what is said above of the locked revision holds for it: a change of the gem reaches HTMseek by a release and `bundle update htmseek-pages`.
-
-`asgard install` puts the built package among the gems of the machine. HTMseek does not take it from there, since its bundle says where each gem comes from. A process that is started without Bundler finds it by its name, though, so uninstall it when you have looked: `gem uninstall htmseek-pages`.
+**Planned, and not built:** the owner wants a plugin to be installed with `gem install htmseek-<name>` and switched on in the Plugins section of the settings, with no line in the `Gemfile` and nothing in HTMseek's source that names a real plugin. None of that exists. [Issue 118](https://github.com/MadBomber/htmseek/issues/118) has the plan and what an experiment showed. Until then, installing a plugin changes two tracked files of HTMseek, and so does every `git pull` that touches them.
 
 ## When a plugin is removed
 
