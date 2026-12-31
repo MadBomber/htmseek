@@ -24,7 +24,7 @@ GIT
 
 GIT
   remote: https://github.com/MadBomber/htmseek-web.git
-  revision: a1f6982a4fccd189735c9e51bc518dd16f4cca99
+  revision: edd7316a824c6f8dc5411125ee7197c9cf98c395
   branch: main
   specs:
     htmseek-web (0.1.0)
