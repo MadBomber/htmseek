@@ -134,10 +134,6 @@ rules:
   - files: ["test/htmseek/raw_queries/**"]
     tests: ["test/htmseek/raw_queries_test.rb"]
 
-  # What the robots are told, as the biomedical domain words it
-  - files: ["test/plugins/biomedical/prompts.json"]
-    tests: ["test/plugins/installed/biomedical/prompts_test.rb"]
-
   # CrewReachTest reads the crew's files as text: nothing but Reach and Kept may ask the memory
   - files: ["lib/htmseek/crew/**"]
     tests: ["test/htmseek/crew_reach_test.rb"]

@@ -43,6 +43,18 @@ namespace :htmseek do
       abort "The tests of #{name} did not pass." unless passed
     end
 
+    # The application's tests of a plugin (test/plugins/installed/<name>) name what is not public and need the database,
+    # so they are no part of the plugin's gem. This runs them with the plugin from a folder: what a change of a gem that
+    # is no source, and so has no set, is proved with before the lock names it.
+    desc "Run the application's tests of the plugin in a folder as it is installed (test/plugins/installed/<name>), beside all that comes with HTMseek (needs the test database): htmseek:test:installed[../htmseek-pages]"
+    task :installed, [ :folder ] do |_, given|
+      require_relative "../../test/support/plugin_sets"
+      folder = File.expand_path(given[:folder].to_s)
+      name, said, passed = installed_tests(folder)
+      puts "", "Plugin #{name} installed (#{folder}): #{said}"
+      abort "The application's tests of #{name} installed did not pass." unless passed
+    end
+
     # The own tests of a plugin left the suite when it became a gem. This counts them again, at the revision that
     # Gemfile.lock names: a change of the core that breaks a plugin is seen here and not first in the gem's CI.
     desc "Run the own tests of every plugin that is a gem of the bundle, each as htmseek:test:plugin runs them (not beside another test run)"
@@ -61,6 +73,17 @@ namespace :htmseek do
       abort "The plugin #{name} has no tests in #{folder}/test: nothing was run." if own.empty?
 
       output, success = run_tests(PluginSets.beside(folder), own, part: name)
+      [ name, PluginSets.ended(output, success), PluginSets.passed?(output, success) ]
+    end
+
+    # @param folder [String] of a plugin, from the root of the disk
+    # @return [Array(String, String, Boolean)] its short name, how the application's tests of it ended, and whether they passed
+    def installed_tests(folder)
+      name  = PluginSets.named(folder) or abort "There is no plugin in #{folder}: it has no lib/htmseek-<name>.rb."
+      files = PluginSets.installed(name)
+      abort "The application has no tests of #{name} as it is installed (test/plugins/installed/#{name}): nothing was run." if files.empty?
+
+      output, success = run_tests(PluginSets.among(folder), files, part: "#{name}-installed")
       [ name, PluginSets.ended(output, success), PluginSets.passed?(output, success) ]
     end
 

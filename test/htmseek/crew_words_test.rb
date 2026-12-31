@@ -3,7 +3,7 @@
 require_relative "test_helper"
 
 # What the robots are told, in the words of each domain. What the biomedical one
-# makes of it is in test/plugins/biomedical.
+# makes of it is in test/plugins/installed/biomedical.
 class CrewWordsTest < Minitest::Test
   Crew  = Htmseek::Crew
   Words = Crew::Words

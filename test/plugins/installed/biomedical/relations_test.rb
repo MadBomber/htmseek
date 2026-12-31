@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require_relative "../../htmseek/test_helper"
-require_relative "../../support/sentences"
+require_relative "../../../htmseek/test_helper"
+require_relative "../../../support/sentences"
 
 # What the rules of medical English make of every sentence that the core's own
 # tests read with a made-up domain, and of a few that only medicine has

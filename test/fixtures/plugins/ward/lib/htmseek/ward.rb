@@ -3,7 +3,7 @@
 module Htmseek
   # A domain with the kinds and the few cues that the core's own tests read their
   # made-up sentences with, and that the fixture's memory has where the biomedical
-  # plugin is not. What that makes of medical English: test/plugins/biomedical.
+  # plugin is not. What that makes of medical English: test/plugins/installed/biomedical.
   module Ward
     def self.kind(type, place, **) = EntityKind.new(type:, label: type.capitalize, plural: "#{type.capitalize}s", place:, **)
     def self.cue(predicate, pattern, **) = Cue.new(predicate:, pattern:, **)

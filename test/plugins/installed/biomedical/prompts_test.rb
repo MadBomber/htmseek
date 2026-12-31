@@ -10,7 +10,7 @@ class BiomedicalPromptsTest < Minitest::Test
   Tools = Crew::Tools
   Run   = Data.define(:words)
 
-  TOLD = JSON.parse(File.read(File.join(__dir__, "../../biomedical/prompts.json")))
+  TOLD = JSON.parse(Htmseek::Plugins.home("biomedical").join("test/prompts.json").read) # the gem brings it
 
   def words = @words ||= Crew::Words.of(HtmseekTestRows.dataset(documents: [ { **HtmseekTestRows.article(1, "Trisomy"), kind: "pubmed" } ], domain: Htmseek::Biomedical::DOMAIN))
 
