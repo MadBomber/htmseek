@@ -27,28 +27,52 @@ bundle install
 
 Each is a gem with a repository of its own. Websites are `htmseek-web`. PubMed, the biomedical domain, authors, folders and Obsidian vaults are still folders in `plugins/` and are becoming gems one by one.
 
-**A plugin of somebody else, as a gem.** Write a file `Gemfile.plugins` beside the `Gemfile`, with a line for each, and run `bundle install`:
-
-```ruby
-gem "htmseek-shed", github: "somebody/htmseek-shed"
-gem "htmseek-barn", path: "/home/me/htmseek-barn"
-```
-
-Git does not track that file, so `git pull` never touches it. While it is there, Bundler writes what it resolved to `Gemfile.plugins.lock`, which begins as a copy of `Gemfile.lock`, and leaves `Gemfile.lock` as it came. After a `git pull` that changed `Gemfile.lock`, delete `Gemfile.plugins.lock` and run `bundle install` again, so that it begins anew from what came.
-
-**A plugin as a folder.** Put it in `plugins/`, or name its folder in `HTMSEEK_PLUGINS`. Bundler does not see it, so it can only use gems that HTMseek has already.
-
-## Leaving one out
-
-Without `HTMSEEK_PLUGINS`, every plugin in `plugins/` and every gem of the bundle whose name begins with `htmseek-` is loaded. Set it to name those you want and no others, joined with `:`. Each is the name of a gem, a folder that holds plugins, or the folder of one:
+**A plugin of your own, or of somebody else.** It is a folder with `lib/htmseek-<name>.rb` in it; a checkout of a plugin's repository is one. Put it in `plugins/`, or keep it anywhere and name it in `HTMSEEK_PLUGINS` beside the word `plugins`:
 
 ```sh
-HTMSEEK_PLUGINS=plugins:htmseek-web bin/dev          # the folder plugins/ and the websites
+git clone https://github.com/somebody/htmseek-shed /home/me/my-plugins/htmseek-shed
+HTMSEEK_PLUGINS=plugins:/home/me/my-plugins bin/dev
+```
+
+Nothing that Git tracks is changed by that, so `git pull` never meets it. Bundler does not see such a plugin: it can only use the gems that HTMseek has already. HTMseek's `Gemfile` and `Gemfile.lock` are the only ones; there is no second file for gems of your own.
+
+## What `HTMSEEK_PLUGINS` says
+
+Without it, everything that comes with HTMseek is loaded. With it, exactly what it names is, joined with `:`:
+
+| Word | Stands for |
+|---|---|
+| `plugins` | all that comes with HTMseek: the folder `plugins/` and every plugin that is a gem of the bundle. It is the whole value when you set none |
+| `htmseek-web` | that gem of the bundle, by its name |
+| a folder | one that holds plugins, or that is one. It has to be there |
+| `-web` | without that plugin |
+
+```sh
+HTMSEEK_PLUGINS=plugins:/home/me/my-plugins bin/dev  # all that comes with HTMseek, and your own
+HTMSEEK_PLUGINS=plugins:-web bin/dev                 # all that comes with HTMseek but the websites
 HTMSEEK_PLUGINS=plugins:../htmseek-web bin/dev       # the websites from a checkout of your own, not from the bundle
+HTMSEEK_PLUGINS=plugins/files:htmseek-web bin/dev    # folders and websites, and nothing else
 HTMSEEK_PLUGINS= bin/dev                             # none
 ```
 
+- A value from before the plugins were gems, such as `plugins:/home/me/my-plugins`, means what it meant: `plugins` was all that came with HTMseek then, and it is now.
+- A folder with a plugin wins over the gem of the same name in the bundle, so a checkout takes the place of what is installed.
+- **HTMseek does not start** with a word that is neither a folder that is there nor a gem of the bundle (`htmseek-webb`), nor when `-name` names a plugin that is not there. The sentence names the word and what there is.
+- **A plugin that is in the bundle and not loaded is named** in the log at start and at the top of the *Plugins* page and of every *Sources* page, with the reason: the value leaves it out, the value names others and not `plugins`, or Bundler was told to leave the group out (`BUNDLE_WITHOUT=plugins`). Its sources are not read until it is loaded again.
+
 A gem that is left out cannot be used by the others either. A plugin that [another one needs](../writing-plugins/index.md#a-plugin-that-needs-another) cannot be left out alone.
+
+## In a Docker image
+
+The image is built with `bundle install` from the `Gemfile` and `Gemfile.lock`, so it holds the plugins that come with HTMseek. A plugin of your own is a folder there as well: copy it in an image of yours that begins `FROM` this one, or mount it, and name it.
+
+```dockerfile
+FROM htmseek
+COPY my-plugins /rails/my-plugins
+ENV HTMSEEK_PLUGINS=plugins:/rails/my-plugins
+```
+
+This was not tried: the image itself does not build yet, see [Backup and production](../running/operations.md).
 
 ## After an update
 
@@ -57,6 +81,8 @@ git pull
 bundle install
 ```
 
-Since the plugins are gems, `bundle install` is what brings a plugin's new version, and it is needed after every `git pull` that changed `Gemfile.lock`. An installation from before websites were a gem needs this one step and no other: its sources, documents and settings stay as they are. Each website source then asks once more for the pages that it could not take before, as it does after every new version of its plugin.
+Since the plugins are gems, `bundle install` is what brings a plugin's new version, and it is needed after every `git pull` that changed `Gemfile.lock`. HTMseek does not start with a bundle that is older than `Gemfile.lock`: Bundler says which gem is missing. An installation from before websites were a gem needs this one step and no other: its sources, documents and settings stay as they are, and so does its `HTMSEEK_PLUGINS` if it has one with the word `plugins` in it. One that names single folders of `plugins/` and not `plugins` (`plugins/files:plugins/web`) names the websites as `htmseek-web` from now on; HTMseek does not start until it does, and says so.
+
+Each website source then asks once more for the pages that it could not take before: one request for each such page. It does so whenever the version number of its plugin is another, not with every new revision of it.
 
 If a source or a collection needs a plugin that is not installed, the page names it at the top.

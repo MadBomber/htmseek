@@ -155,6 +155,6 @@ The gem's `Rakefile` calls the tasks, with `HTMSEEK_APP` for the application's f
 
 One file by itself, from the application's folder: `bundle exec ruby -Ilib ../htmseek-pages/test/source_test.rb`.
 
-The application's own gate does not run a gem's tests with the whole suite. It runs them in the source's set, for the version that `Gemfile.lock` names, and it reads every plugin gem of the bundle for the names it uses.
+The application's whole suite does not run a gem's tests. Its gate does, for the revision that `Gemfile.lock` names: `bin/rails htmseek:test:gems` runs the own tests of every plugin gem of the bundle, one after the other as `htmseek:test:plugin` runs them, and ends with one line, `Plugin gems: pages passed, 135 runs, ...`. `asgard quality` runs it after *Core Alone*, as its check *Plugin Gems*; `asgard plugin_gems_check` runs the three test gates in their order. The source's set runs them too, and does not run at all when the gem brought no tests. And the suite reads every plugin gem of the bundle for the names it uses.
 
 The whole suite runs in four processes, each with a database of its own beside yours (`htmseekplugin_w0_test` and so on); `HTMSEEK_TEST_WORKERS=1` keeps it to one. A run of a few files is one process. A test run opens at most 8 connections to PostgreSQL for each process, and one more.

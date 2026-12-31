@@ -73,4 +73,4 @@ bin/rails server
 - Put it behind HTTPS before others use it: passwords pass through it.
 - Everyone who can reach it can read HTMseek and make your computer answer a few questions an hour.
 
-The Dockerfile and `config/deploy.yml` are there but were never tried.
+The Dockerfile and `config/deploy.yml` are there but were never used. The image does not build as it is (tried on 2026-12-30): `bundle install` stops at `tiktoken_ruby`, a gem that HTM needs and that is compiled with Rust, which the image does not have. [Plugins](../managing/plugins.md#in-a-docker-image) says how an image gets plugins of your own once it builds.
