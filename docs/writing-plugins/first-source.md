@@ -466,7 +466,7 @@ bin/rails "htmseek:test:source[pages]"
 It runs the core's tests and your own with `pages` as the only real plugin, and ends with one line:
 
 ```
-Set pages (pages): passed, 2567 runs, 33504 assertions, 0 failures, 0 errors, 0 skips
+Set pages (pages): passed, 2574 runs, 33529 assertions, 0 failures, 0 errors, 0 skips
 ```
 
 The numbers grow with the application. With the line in the list, `bin/rails test` still has one failure, now another test of the same file, which spells out the four sets. Do not commit the line either. That a plugin from elsewhere has to change the application to be tested fully is a [known gap](limits.md#known-gaps).

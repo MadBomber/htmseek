@@ -175,7 +175,7 @@ module Htmseek
     # @param ours [String] that of HTMseek
     # @return [String] what is wrong, and what to do
     def misfit(gem, version, ours)
-      "#{gem} is version #{version}, and this is HTMseek #{ours}: a plugin is made for one HTMseek, and has its first two numbers, #{minor(ours).join(".")}. " \
+      "#{gem} is version #{version}, and this is HTMseek #{ours}: a plugin is made for one HTMseek, and has its first two numbers, #{Htmseek.line(ours)}. " \
         "Get the one for this HTMseek with `bundle update #{gem}`, or leave it out with HTMSEEK_PLUGINS=#{FOLDER}#{File::PATH_SEPARATOR}#{WITHOUT}#{short(gem)}. Nothing was started."
     end
 

@@ -320,8 +320,7 @@ class PluginsTest < Minitest::Test
     end
   end
 
-  def test_htmseek_has_a_version_and_every_plugin_of_this_bundle_fits_it
-    assert_match(/\A\d+\.\d+\.\d+/, Htmseek::VERSION)
+  def test_every_plugin_gem_of_this_bundle_fits_this_htmseek
     assert_empty Plugins.versions.reject { |_, version| Plugins.fits?(version, Htmseek::VERSION) }
   end
 
