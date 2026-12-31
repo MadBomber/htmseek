@@ -150,6 +150,19 @@ A change that needs both sides:
 
 When the old revision of the gem passes with the new core, the application may be merged first and the lock moved later; when the new gem passes with the old core, there is no red at all. Make changes so, where you can: add to the core before a gem uses it, and take away from it only after no locked revision does.
 
+### Releasing a plugin gem
+
+None of the gems that come with HTMseek is released yet: HTMseek takes each from its repository, at the revision that its `Gemfile.lock` names. A release is made in the gem's repository, in the owner's workspace, by the tasks of its `.loki`. Nobody releases without the owner's word.
+
+1. **The order.** A gem that another needs is released first: `htmseek-biomedical` before `htmseek-pubmed`, `htmseek-files` before `htmseek-obsidian`. Once the needed gem is on rubygems.org, the `github:` line for it leaves the other's own `Gemfile`, and with it the `Gemfile`, which has nothing else.
+2. **Before.** On `main`, with nothing uncommitted, at a state that passes with HTMseek's `develop` (the gem's CI). `CHANGELOG.md` names the version with its date and no longer "not released", `lib/htmseek/<name>/version.rb` has the number, and the README says which state of HTMseek the version is built against.
+3. **`asgard quality`** runs every gate, in a checkout of HTMseek (`HTMSEEK_APP`): the plugin's own tests, after them the set of a source or, for a domain, HTMseek's tests of it as it is installed, RuboCop in HTMseek's style, the spelling, and the others. Reek, Flay and Flog are not held, as in HTMseek. The gems that the plugin runs with are HTMseek's, so they are audited there (`asgard bundler_audit_check` in HTMseek, on its `Gemfile.lock`) and not in the gem. No gate may fail. The set and the installed tests write to the test database of the checkout.
+4. **`asgard build`** runs the same and builds `pkg/htmseek-<name>-<version>.gem`. When the gemspec's list of files changed, look into the package (`gem unpack`) and run the plugin's own tests from the unpacked folder, `bin/rails "htmseek:test:plugin[folder]"`: an installation from rubygems.org has only what is in the package.
+5. **`asgard release`** refuses every branch but `main`, runs 3 and 4, asks, refuses a tree with changes and a tag that is there already, and then: `git tag v<version>`, `git push`, `git push origin v<version>`, `gem push pkg/htmseek-<name>-<version>.gem`. The gemspec asks for a second factor (`rubygems_mfa_required`) and lets the gem be pushed to rubygems.org alone (`allowed_push_host`). The tag is pushed before the gem: when `gem push` fails, push the package by hand, as a second `asgard release` stops at the tag.
+6. **In HTMseek afterwards**, as a change of its own with its gates: the gem's line in the group `plugins` of the `Gemfile` names a version and no repository, `gem "htmseek-pages", "~> 0.1"`, then `bundle install`. `Gemfile.lock` names the version from then on, and what is said above of the locked revision holds for it: a change of the gem reaches HTMseek by a release and `bundle update htmseek-pages`.
+
+`asgard install` puts the built package among the gems of the machine. HTMseek does not take it from there, since its bundle says where each gem comes from. A process that is started without Bundler finds it by its name, though, so uninstall it when you have looked: `gem uninstall htmseek-pages`.
+
 ## When a plugin is removed
 
 Its documents stay and can be searched. Its sources are shown as not installed and are not read. A collection with its domain is read as *General*.
