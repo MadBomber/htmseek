@@ -9,10 +9,10 @@
 #   bin/rails htmseek:test:source[web,../htmseek-web]    # one, with the source from that folder and not as it is installed
 #   bin/rails htmseek:test:plugin[../htmseek-web]        # the own tests of the plugin in that folder, and no others
 #   bin/rails htmseek:test:gems                          # the own tests of every plugin that is a gem of the bundle, as it is locked
-#   bin/rails htmseek:test:installed[../htmseek-biomedical]  # the application's tests of the plugin in that folder as it is installed
+#   bin/rails htmseek:test:installed[../htmseek-biomedical]  # the application's tests of the plugin in that folder as it is installed, and its rules for a plugin's files
 #
-# A plugin is a folder of plugins/, with its own tests in test/plugins/<name>, or a gem, which brings
-# its tests in its folder test/. The tests of the application with it installed are in
+# A plugin is a gem, which brings its tests in its folder test/, or a folder of plugins/, with its own
+# tests in test/plugins/<name>; all that come with HTMseek are gems. The tests of the application with it installed are in
 # test/plugins/installed/<name> for both.
 #
 # A plugin that is no source (authors, biomedical) has no set: it is tested with all of them. From a folder of its
@@ -22,6 +22,11 @@ module PluginSets
 
   # The real sources: each has a set
   SOURCES = %w[pubmed web files obsidian].freeze
+
+  # The application's rules for the files of every plugin: no colour written out, nothing lit up, nothing of a search
+  # kept in the browser, no query without its namespace. They read the plugins wherever they are (PluginCode), and a
+  # plugin that a task takes from a folder is read from there: so a set and htmseek:test:installed run them too
+  RULES = %w[test/htmseek/colour_literals_test.rb test/htmseek/focus_test.rb test/htmseek/raw_queries_test.rb test/plugins/focus_test.rb].freeze
 
   RESULT = /^\d+ runs, \d+ assertions, \d+ failures, \d+ errors, \d+ skips\b.*$/
 
@@ -125,6 +130,10 @@ module PluginSets
   # @param root [String, Pathname] the checkout
   # @return [Array<String>] the application's tests of it as it is installed, from the root of the checkout
   def installed(name, root: Dir.pwd) = Dir.glob("test/plugins/installed/#{name}/**/*_test.rb", base: root.to_s).sort
+
+  # @param root [String, Pathname] the checkout
+  # @return [Array<String>] the rules that are there, see RULES
+  def rules(root: Dir.pwd) = RULES.select { File.exist?(File.join(root.to_s, it)) }
 
   # @param folder [String, Pathname] of a plugin
   # @return [String] for HTMSEEK_PLUGINS: what the whole suite runs with, all that comes with HTMseek and the made-up

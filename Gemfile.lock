@@ -23,6 +23,13 @@ GIT
       tiktoken_ruby
 
 GIT
+  remote: https://github.com/MadBomber/htmseek-authors.git
+  revision: e6e3f30f93eeb6483a72a89749fb5baa8d94c6ba
+  branch: main
+  specs:
+    htmseek-authors (0.1.0)
+
+GIT
   remote: https://github.com/MadBomber/htmseek-biomedical.git
   revision: 7c182b5f60c4043e6190c2ffc16a52fb6b03355a
   branch: main
@@ -630,6 +637,7 @@ DEPENDENCIES
   capybara
   debug
   htm!
+  htmseek-authors!
   htmseek-biomedical!
   htmseek-files!
   htmseek-obsidian!
@@ -725,6 +733,7 @@ CHECKSUMS
   globalid (1.5.0) sha256=2b38ddb12f0765feba4a38b71032d8917ee341aaec0931f5d362eb5b192de4a3
   hashdiff (2.0.1) sha256=3c87c4ab7991b7481de66616081821f4785246c49bc3e40e7aed014e041cf55d
   htm (0.4.0)
+  htmseek-authors (0.1.0)
   htmseek-biomedical (0.1.0)
   htmseek-files (0.1.0)
   htmseek-obsidian (0.1.0)

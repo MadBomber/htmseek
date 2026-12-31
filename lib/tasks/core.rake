@@ -45,7 +45,8 @@ namespace :htmseek do
 
     # The application's tests of a plugin (test/plugins/installed/<name>) name what is not public and need the database,
     # so they are no part of the plugin's gem. This runs them with the plugin from a folder: what a change of a gem that
-    # is no source, and so has no set, is proved with before the lock names it.
+    # is no source, and so has no set, is proved with before the lock names it. With them run the application's rules
+    # for the files of every plugin (PluginSets::RULES), which read the plugin from that folder.
     desc "Run the application's tests of the plugin in a folder as it is installed (test/plugins/installed/<name>), beside all that comes with HTMseek (needs the test database): htmseek:test:installed[../htmseek-pages]"
     task :installed, [ :folder ] do |_, given|
       require_relative "../../test/support/plugin_sets"
@@ -83,7 +84,7 @@ namespace :htmseek do
       files = PluginSets.installed(name)
       abort "The application has no tests of #{name} as it is installed (test/plugins/installed/#{name}): nothing was run." if files.empty?
 
-      output, success = run_tests(PluginSets.among(folder), files, part: "#{name}-installed")
+      output, success = run_tests(PluginSets.among(folder), [ *files, *PluginSets.rules ], part: "#{name}-installed")
       [ name, PluginSets.ended(output, success), PluginSets.passed?(output, success) ]
     end
 
@@ -98,7 +99,7 @@ namespace :htmseek do
       own  = PluginSets.own(source, home:)
       PluginSets.empty(source, own:, home:)&.then { abort it }
 
-      output, success = run_tests(PluginSets.folders(source, from:), [ *PluginSets.core, *own ], part: source)
+      output, success = run_tests(PluginSets.folders(source, from:), [ *PluginSets.core, *own, *PluginSets.rules ].uniq, part: source)
       [ PluginSets.line(source, output, success), PluginSets.passed?(output, success) ]
     rescue PluginSets::Unknown => e
       abort e.message

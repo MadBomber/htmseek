@@ -1,5 +1,5 @@
 require "test_helper"
-require_relative "../../support/accepts_a_query"
+require "support/accepts_a_query"
 
 # Every team of the chart, chosen as teams.js chooses it, by all of its documents: one gets as many
 class TeamsMarksTest < ActionDispatch::IntegrationTest

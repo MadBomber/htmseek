@@ -921,6 +921,30 @@ The owner's requirement: the `.loki` of each gem can do all that its build and r
 - **Afterwards the application's `Gemfile` names versions** in the group `plugins` and no repositories; the `github:` lines of today are for as long as nothing is released. That is a change of the application, made when the owner releases. Not done here.
 - **Seen in the shared release task and left as it is:** it pushes the tag before the gem, so when `gem push` fails a second run stops at the tag, and the package has to be pushed by hand.
 
+### A package holds what git tracks, and nothing else
+
+The gemspecs take their files from the disk by a glob, so that a checkout by Bundler and a folder without git are plugins too. The shared `release` task looks at tracked files only, on the assumption of a gemspec made of `git ls-files`. Between the two a file that nobody committed would go into the gem unseen: `test/.DS_Store`, or `test/vault/.obsidian/workspace.json` once somebody opens the made-up vault in Obsidian, which holds paths of that machine.
+
+- **Each gem's `.loki` has the gate `package_check`**: it loads the gemspec, compares its files with `git ls-files`, and fails naming every file that would be packaged and is not tracked. `build` depends on every gate, so no package is built then. Where there is no git it is skipped and says so. Shown in `htmseek-obsidian` with both files planted: `asgard build` ended with `[FAIL] Package` and no file in `pkg/`.
+- **The glob stays.** Not chosen: `git ls-files` in the gemspec, which is empty in a folder without git and runs git inside Bundler's checkout at every start.
+- **`.gitignore` of each gem** names `.DS_Store` and `**/.obsidian/workspace*`. Being ignored keeps a file out of git and not out of the glob: the gate compares with what git tracks, so an ignored file is named too.
+- **The helper is not tested by a test.** It is three lines in a task file that only asgard loads; it was tried by hand and by the planted files. A test of the gem cannot do the same: the application runs a gem's tests in Bundler's checkout, where no git command may be run.
+
+### The sixth gem: `htmseek-authors`
+
+The last plugin of `plugins/`, and the one with pages: an engine with two controllers and routes, three scripts and a style sheet. It is no source, so it follows `htmseek-biomedical`: `htmseek:test:installed`, `installed_check`. `plugins/` stays as an empty folder for plugins of one's own.
+
+- **`Contracts::Names` names a plugin by its entry file** (`Names.name_of`, `lib/htmseek-<name>.rb`), and the test may say `plugin_name`. It took the name from the folder, which Bundler calls `htmseek-authors-<revision>`: every script that imports `/plugins/authors/…` would have been a finding. A folder without an entry file is named as before.
+- **The rules for a plugin's files are the application's tests, and read every plugin where it is** (`test/support/plugin_code.rb`): no colour written out, nothing lit up, nothing of a search kept in the browser, a query names its namespace. They read `plugins/` only, so the five gems had left them without anybody noticing; they hold for all six now, and none is lost. A plugin that a task takes from a folder in the place of its gem is read from there, and `htmseek:test:installed` and the sets run the rules (`PluginSets::RULES`): the CI of a gem holds a change to them before the lock names it. A test holds the list to every test that reads the plugins so. Not chosen: contracts that a gem's own tests include. The rules are about what the application's pages may look like and ask, they change with it, and each would have been one more public name to keep.
+- **Its own tests load the application**, as those of the biomedical gem do: the stand-in for a search that plugins are given (`Htmseek::Contracts::Searches`) is made of the application's classes. They need no database on a development machine, and no browser. Not chosen: a second kind of run for `htmseek:test:plugin`.
+- **Six tests are the application's, with the plugin installed** (`test/plugins/installed/authors`): the two endpoints, the marks of the chart, the people of the Graph tab, two collections, and the browser. They were moved, not copied, and require `test/support` by name.
+- **The tests of the scripts are told where the application is** (`HTMSEEK_ROOT`, from `Names::ROOT`): they import `/js/plugin.js`, which they found three folders up when the plugin was inside.
+- **The pages come from the folder of the gem.** `plugin.assets` and the engine are named from the entry file, so nothing had to change: the browser test passes with the gem as the bundle has it, in a folder that Bundler names.
+- **The four `title` attributes stay** (issue 113, point 3). The application's tooltips are not among what a plugin may import, and this step does not widen that. The gem's README says so under *Known gaps*, and the issue has a note.
+- **Some names in its tests are those of authors of published articles**, in the several spellings that public PubMed records have: putting those together is what the plugin does. All of them were in this repository's public history before; nothing new was published with the gem.
+- **In the application:** `plugins/.keep`, and `.gitignore` leaves what is put into `plugins/` out of git; `.loki` no longer reads `plugins` for its structural gates; `.reek.yml` lost its two exceptions for `Htmseek::Authors`; the rules of `.minitest-changed.yml` name the browser test where it is now, and no longer the tests that went with the gem.
+- **Steps 7 and 8 of the list above are done by this**; step 6 was needed here for the first time, and `test` was already where Ruby looks.
+
 ## Step 7.1: the biomedical domain and PubMed as gems
 
 `plugins/biomedical` is [`htmseek-biomedical`](https://github.com/MadBomber/htmseek-biomedical) and `plugins/pubmed` is [`htmseek-pubmed`](https://github.com/MadBomber/htmseek-pubmed), each with its history (24 and 55 commits before the one that makes it a gem). Neither is released. They followed the eleven steps; this is where the steps did not fit, and what was decided.

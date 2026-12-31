@@ -196,6 +196,14 @@ class PluginSetsTest < ActiveSupport::TestCase
     assert_not_empty PluginSets.installed("biomedical", root: Rails.root)
   end
 
+  test "the rules for a plugin's files are every test that reads the plugins wherever they are" do
+    reading = Dir.glob("test/**/*_test.rb", base: Rails.root).select { Rails.root.join(it).read.include?(%(require "support/plugin_) + %(code")) } # in two parts: this file is none of them
+
+    assert_equal reading.sort, PluginSets::RULES.sort, "a rule that is not listed is not run with a plugin from a folder"
+    assert_equal PluginSets::RULES, PluginSets.rules(root: Rails.root)
+    Dir.mktmpdir { |root| assert_empty PluginSets.rules(root:) }
+  end
+
   test "they run with all that the whole suite has, and the plugin from its folder" do
     assert_equal "plugins:test/fixtures/plugins:/src/htmseek-biomedical", PluginSets.among("/src/htmseek-biomedical")
   end

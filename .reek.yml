@@ -9,8 +9,6 @@ detectors:
   LongParameterList:
     max_params: 5
     exclude:
-      # Step 4.6. What a visitor chose about the panel, by name; the last says how much may be asked
-      - "Htmseek::Authors::Panel#initialize"
       # Slice A. A public keyword API: what to count, and who signs the chart
       - "Htmseek::Crew::Chart#self.build"
       # Step 2.6. The signatures of the design (section, key, source: or by:), and after them
@@ -186,9 +184,6 @@ detectors:
       - "Htmseek::ResultSet::Order#dated"
       # A collection says which documents, a dataset what is in them
       - "Htmseek::Dataset::Keeping#part"
-      # ── step 4.6: people ──
-      # What was typed is checked, and is all the method is about
-      - "Htmseek::Authors::PeopleController#sought"
       # ── step 4.2: results and drawer ──
       # What the drawer shows of a document, put together
       - "Htmseek::Reader#article"

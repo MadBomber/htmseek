@@ -32,8 +32,9 @@ Each is a gem with a repository of its own:
 - PubMed: [`htmseek-pubmed`](https://github.com/MadBomber/htmseek-pubmed), which needs the biomedical domain
 - folders: [`htmseek-files`](https://github.com/MadBomber/htmseek-files)
 - Obsidian vaults: [`htmseek-obsidian`](https://github.com/MadBomber/htmseek-obsidian), which needs the folders
+- authors and where they work: [`htmseek-authors`](https://github.com/MadBomber/htmseek-authors)
 
-Authors is still a folder in `plugins/` and is to become a gem too.
+The folder `plugins/` of HTMseek is empty: it is for plugins of your own.
 
 **A plugin of your own, or of somebody else.** It is a folder with `lib/htmseek-<name>.rb` in it; a checkout of a plugin's repository is one. Put it in `plugins/`, or keep it anywhere and name it in `HTMSEEK_PLUGINS` beside the word `plugins`:
 

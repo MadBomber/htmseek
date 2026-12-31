@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "support/plugin_code"
 
 # A theme gives every colour: none is written into a style sheet, a script or
 # Ruby. They name a colour, var(--ink) or token("ink").
@@ -10,8 +11,9 @@ class ColourLiteralsTest < ActiveSupport::TestCase
     public/js/**/*.js
     lib/**/*.{rb,html}
     app/**/*.{rb,html.erb}
-    plugins/**/*.{rb,js,css,erb,html}
   ].freeze
+  # The same of every plugin, in its folder: of plugins/, or of its gem (see PluginCode). Not its tests
+  PLUGIN_FILES = "{lib,app,config,public}/**/*.{rb,js,css,erb,html}"
 
   # Where the colours are written: the themes themselves
   DEFINITIONS = %w[lib/htmseek/core/themes.rb].freeze
@@ -52,6 +54,13 @@ class ColourLiteralsTest < ActiveSupport::TestCase
     assert_operator paths.size, :>, 100
 
     assert_empty (paths - DEFINITIONS).flat_map { literals_of(it) }
+  end
+
+  test "there is no colour in a plugin either, also in one that is a gem" do
+    files = PluginCode.files(PLUGIN_FILES)
+    assert_operator files.size, :>, 20
+
+    assert_empty files.flat_map { |name, file| self.class.literals(name, file.read) }
   end
 
   test "what is a literal is noticed" do

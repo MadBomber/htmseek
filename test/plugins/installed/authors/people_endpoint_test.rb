@@ -1,7 +1,7 @@
 require "test_helper"
 require "support/accepts_a_query"
 require "support/scripted_models"
-require_relative "../../../lib/htmseek/contracts"
+require "htmseek/contracts"
 
 # GET api/x/authors/people, and the two filters that the plugin declares
 class AuthorsPeopleEndpointTest < ActionDispatch::IntegrationTest
