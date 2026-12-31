@@ -13,7 +13,7 @@ class InstalledTest < ActiveSupport::TestCase
     end
   end
 
-  def installed(sources: {}, domains: {}, of: registry) = Installed.new(registry: of, usage: Installed::Usage.new(sources:, domains:))
+  def installed(sources: {}, domains: {}, of: registry, idle: {}) = Installed.new(registry: of, usage: Installed::Usage.new(sources:, domains:), idle:)
 
   def cards(...) = installed(...).groups.values.flatten
 
@@ -64,7 +64,7 @@ class InstalledTest < ActiveSupport::TestCase
 
   test "the plugins that are in the bundle and were not loaded, each with the reason" do
     assert_empty installed.idle
-    assert_equal [ "htmseek-web is not loaded." ], Installed.new(registry:, usage: Installed::Usage.new(sources: {}, domains: {}), idle: { "web" => "htmseek-web is not loaded." }).idle
+    assert_equal [ "htmseek-web is not loaded." ], installed(idle: { "web" => "htmseek-web is not loaded." }).idle
   end
 
   test "with only the core there is no source and no extension" do
