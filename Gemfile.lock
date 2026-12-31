@@ -31,7 +31,7 @@ GIT
 
 GIT
   remote: https://github.com/MadBomber/htmseek-obsidian.git
-  revision: a143fa9a3b0538b8f05372d2d98b990d781d8474
+  revision: 2cb60a00eed2cc9334aaa86d8531547185f87c4b
   branch: main
   specs:
     htmseek-obsidian (0.1.0)
