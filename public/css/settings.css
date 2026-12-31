@@ -14,3 +14,4 @@
 .switched { display: flex; align-items: center; gap: var(--s2); }
 .foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); margin-top: var(--s4); font-size: 12px; }
 @media (max-width: 960px) { .settings { grid-template-columns: minmax(0, 1fr); } .setrow { grid-template-columns: minmax(0, 1fr); } .setrow .state { justify-items: start; text-align: left; } }
+.seclist .versions { margin: var(--s3) 10px 0; font-size: 12px; }

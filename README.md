@@ -22,7 +22,7 @@ Read the [user's manual](https://madbomber.github.io/htmseek/). Its source is in
 
 ## Setup
 
-In the htm_project, `asgard dev` chooses `Gemfile.local`, which takes htm from `../htm`. Otherwise htm comes from GitHub (`develop`).
+In the htm_project, `asgard dev` chooses `Gemfile.local`, which takes htm from `../htm`. Otherwise htm is the released gem from rubygems.org.
 
 ```bash
 bundle install
