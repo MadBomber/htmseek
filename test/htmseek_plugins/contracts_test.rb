@@ -487,6 +487,50 @@ class RefusingTest < Minitest::Test
   end
 
   def test_what_leaves_it_alone_gets_its_answer = assert_equal(3, Contracts.refusing([ [ open_door, :db ] ], "the door") { 3 })
+
+  # htm as a gem from a folder (Gemfile.local, HTMSEEK_HTM_PATH): Bundler reads its gemspec, which requires its
+  # version, and that leaves the constant HTM with nothing in it. A test that loads no htm meets it so
+  def test_the_ways_of_htm_are_named_also_when_only_its_constant_is_there
+    assert_equal [ [ bare = Class.new, :new ], [ bare, :db ] ], Contracts.htm_ways(bare)
+    assert_empty Contracts.htm_ways(nil)
+  end
+
+  def test_a_way_that_is_not_there_yet_does_not_stop_the_block_is_refused_in_it_and_is_no_method_after_it
+    bare = Class.new
+
+    assert_equal 3, Contracts.refusing(Contracts.htm_ways(bare), "a database") { 3 }
+    assert_raises(NoMethodError) { bare.db }
+    assert_raises(Contracts::Forbidden) { Contracts.refusing(Contracts.htm_ways(bare), "a database") { bare.db } }
+    assert_raises(NoMethodError) { bare.db }
+  end
+
+  def test_a_way_that_comes_to_be_inside_the_block_is_refused_and_works_afterwards
+    bare = Class.new
+
+    assert_raises(Contracts::Forbidden) do
+      Contracts.refusing(Contracts.htm_ways(bare), "a database") do
+        bare.define_singleton_method(:db) { :open } # as when htm is loaded now
+        bare.db
+      end
+    end
+    assert_equal :open, bare.db
+    assert_raises(Contracts::Forbidden) { Contracts.refusing(Contracts.htm_ways(bare), "a database") { bare.db } } # in a second block as well
+    assert_equal :open, bare.db
+  end
+
+  def test_a_way_that_came_later_is_open_to_the_threads_that_were_there_before
+    bare  = Class.new
+    asked = Queue.new
+    told  = Queue.new
+    Thread.new { asked.pop && told.push(bare.db) }.tap do |thread|
+      Contracts.refusing(Contracts.htm_ways(bare), "a database") do
+        bare.define_singleton_method(:db) { :open }
+        asked << true
+        assert_equal :open, told.pop
+      end
+      thread.join
+    end
+  end
 end
 
 # What a browser module really exports

@@ -115,7 +115,13 @@ module Htmseek
     #   connections, and those that somebody has already
     def memory = htm_ways + sequel_ways + record_ways + driver_ways
 
-    def htm_ways = defined?(::HTM) ? [ [ ::HTM, :new ], [ ::HTM, :db ] ] : []
+    # The constant may be there without the library: with htm as a gem from a folder, Bundler reads its gemspec,
+    # which requires its version and so leaves HTM with nothing in it. Its ways are named all the same, as the
+    # library may be loaded inside the block (see Later).
+    #
+    # @param htm [Module, nil] the constant HTM, when it is there
+    # @return [Array<Array(Object, Symbol)>] the ways to its database
+    def htm_ways(htm = (::HTM if defined?(::HTM))) = htm ? [ [ htm, :new ], [ htm, :db ] ] : []
 
     def sequel_ways
       return [] unless defined?(::Sequel)
@@ -150,8 +156,9 @@ module Htmseek
     def refusing(ways, what, code: [], &block)
       tried   = []
       others  = Others.new(Thread.list - [ Thread.current ], code)
+      why     = -> { tried.push("it used #{what}").last }
       guarded = ways.reduce(block) do |inner, (object, name)|
-        proc { object.stub(name, refusal(object.method(name), others) { tried.push("it used #{what}").last }, &inner) }
+        proc { Later.way?(object, name) ? Later.refusing(object, name, others, why, &inner) : object.stub(name, refusal(object.method(name), others, &why), &inner) }
       end
       guarded.call
     ensure
@@ -161,6 +168,50 @@ module Htmseek
     # @param tried [Array<String>]
     # @raise [Forbidden] when something was
     def tell(tried) = tried.each { raise Forbidden, it }
+
+    # A way that an object does not have when a block opens can come to be inside it: the library that defines it
+    # is loaded there. A stub could not stand in for what is not there, and a method put in its place would be
+    # written over by the real one. So a module goes before the object's own methods, once and for good, and holds
+    # the way: while a block is open it refuses as a stub does, and otherwise it passes on to what is behind it, which
+    # is no method as long as there is none. One difference stays: the object answers respond_to? for the way from then on.
+    module Later
+      @held = {}
+      @open = Hash.new { |open, key| open[key] = [] }
+
+      class << self
+        # @return [Boolean] whether the way is held here: the object has no such method, or had none at an earlier block
+        def way?(object, name) = @held.key?(key(object, name)) || !object.respond_to?(name, true)
+
+        # @param others [Others] to whom the way is not refused
+        # @param why [#call] gives the reason, and notes that it was tried
+        # @yield with the way refused
+        # @return [Object] what the block returns
+        def refusing(object, name, others, why)
+          hold(object, name)
+          @open[key(object, name)].push([ others, why ])
+          yield
+        ensure
+          @open[key(object, name)].pop
+        end
+
+        # @return [Array(Others, #call), nil] the refusal of the innermost open block for this way
+        def open(object, name) = @open[key(object, name)].last
+
+        def key(object, name) = [ object.object_id, name ]
+
+        # Puts the module before the object's own methods, once
+        def hold(object, name)
+          @held[key(object, name)] ||= Module.new do
+            define_method(name) do |*given, **more, &block|
+              others, why = Later.open(self, name)
+              raise(Forbidden, why.call) if others && !others.go_on?
+
+              super(*given, **more, &block)
+            end
+          end.tap { object.singleton_class.prepend(it) }
+        end
+      end
+    end
 
     # What the current thread gets that asks for something refused
     #
