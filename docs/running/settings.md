@@ -1,54 +1,80 @@
-# Settings and models
+# Settings
 
-## The Settings page
+**Settings** in the rail holds what an administrator can change while HTMseek runs. It is for the whole installation, all collections together. Other accounts are told that the page is for administrators.
 
-An administrator changes these under **Settings**, while HTMseek runs. Each plugin brings a section of its own. A key shows its default, and who changed it and when; **reset** goes back. Saving writes only the fields you changed. A key marked *not in use yet* has no effect.
+![The Settings page: the sections on the left, and the settings of the core, each with its value, what it does and its default](../images/settings.webp)
 
-The first of these that has a value wins:
+## The page
 
-1. what one source has of its own, for the keys that allow it
-2. what was saved on the page
-3. the environment variable, for the keys that name one
-4. the default of the plugin
+The sections are on the left. **Core** is HTMseek's own, with 27 settings. Below it, under **Sources**, are the sections of the plugins that bring settings. Of the six plugins, four do: `files`, `obsidian`, `pubmed` and `web`. The manual of each plugin describes its section. `htmseek-biomedical` and `htmseek-authors` have none.
 
-A change is read the next time it is needed. A key marked *needs a restart* counts after HTMseek and its jobs are started again. No passwords or keys are settings; they stay in the environment.
+Under the list of sections the page shows the version: *HTMseek 0.4.0, htm 0.4.0*. [Your data, backup and updates](operations.md#versions) says what the numbers mean.
 
-### For one source (for plugin and page writers)
+Each setting shows:
 
-A form of a source renders the fields with `render "settings/overrides", source: source` and permits `own_settings: {}`; `Source#own_settings=` takes them. An empty field means "as the settings say".
+- its name and what kind of value it takes;
+- its value, in a field you can change;
+- a sentence that says what it does;
+- its **default**.
+
+A setting marked **needs a restart** counts after HTMseek is stopped and started again. The others count the next time they are needed.
+
+A value that you changed here is not overwritten by an update. No passwords or keys are settings: these stay in the environment.
+
+## The settings you are most likely to change
+
+| Setting | Default | What it does |
+|---|---|---|
+| `default_theme` | dark | the theme of somebody who has not chosen one |
+| `results_shown` | 25 | documents on one page of the results |
+| `column_values` | 6 | lines of each list beside the results before **More** |
+| `graph_limit` | 60 | the most documents a graph is drawn for |
+| `search_by_meaning` | on | whether a search by words also lists what is close in meaning. That asks a model |
+| `meaning_from` | 70 | how close in meaning a document has to be, in percent |
+| `offer_forget` | on | whether who is signed in is offered to forget a document |
+| `whole_up_to` | 8000 | characters up to which a document is kept in one piece. Applies to what is stored from then on |
+| `htm_threads` | 1 | how many jobs analyse documents at once. Needs a restart |
+| `ask_model` | `qwen4-35b-a3b-mlx` | the model that answers questions and looks after the memory. Needs a restart |
+| `visitor_questions` | 5 | questions that somebody who is not signed in may ask in an hour |
+| `visitor_searches` | 20 | searches by meaning that such a visitor may make in 5 minutes |
+| `allow_intranet` | off | whether sources may read addresses in the networks of this computer |
+
+The page lists the others, with what each does.
+
+For this manual the settings were read and left as they are. Changing one was not tried.
+
+## For one source only
+
+Some settings can differ for one source. The form of a source lists them under **For this source only**. What one source has of its own wins over the page.
+
+## The models
+
+Three models do the work. They run in LM Studio on your computer. Their names are in the file `config/models.yml`.
+
+| Model | Does | Size as loaded |
+|---|---|---|
+| `text-embedding-nomic-embed-text-v1.5` | the embedding of each text, for the search by meaning | 84 MB |
+| `qwen4-35b-a3b-mlx` | reads the documents: tags, propositions, entities. Answers the questions in Ask and makes the caretakers' proposals | 32 GB |
+| `openai/gpt-oss-20b` | named for the robots of HTM itself. It was never loaded while this manual was written | 12 GB |
+
+!!! warning "The embedding model"
+    The numbers of two embedding models cannot be compared. Decide on the embedding model before the first reading. Changing it later means that everything stored has to be embedded again, and this manual has no procedure for that.
+
+Another model for tags, propositions or entities is used for the documents that come after the change. Those that are there stay as they are.
+
+### More documents at a time
+
+`htm_threads` is 1, so one step runs at a time, and the model stays free for a question between two steps. On a computer with room for more you can raise it. LM Studio then has to be set to answer as many requests at once, or they only wait there. This was not tried for this manual.
 
 ## Environment variables
 
-| Variable | Meaning | If not set |
-|---|---|---|
-| `HTMSEEK_DATABASE_URL` | PostgreSQL on another server, or another user. HTM insists on the database name `<service>_<environment>` | this computer |
-| `HTMSEEK_SERVICE_NAME` | the memory's service name, and so the start of its database's name | `htmseek` |
-| `HTM_PROVIDERS__LMS__URL` | where LM Studio is | `http://localhost:1234/v1` |
-| `HTMSEEK_MODEL` | the model of the crew in *Ask* and of the caretakers, unless one was saved on the Settings page | `qwen4-35b-a3b-mlx` |
-| `HTMSEEK_PARALLEL` | how many robots may ask the model at once, 1 to 4 | 1 |
-| `HTMSEEK_STORAGE` | where answers and the run log are kept | `storage/htmseek` |
-| `PORT` | the web server's port | 3000 |
-| `SOLID_QUEUE_IN_PUMA` | runs the jobs inside the web server | separate |
+A few things are said when HTMseek is started, before the command:
 
-## The models that read the articles
-
-They are in `config/models.yml`, one for each job:
-
-| Entry | Does |
-|---|---|
-| `embedding` | turns a text into numbers, for searching by meaning |
-| `tag` | suggests tags; also reads the question in *Both together* |
-| `proposition` | takes the facts from an abstract |
-| `entity` | finds the named things |
-| `robots` | HTM's own robots |
-
-Restart after a change.
-
-!!! warning "The embedding model"
-    Vectors of two models can't be compared. If you change `embedding`, all that is stored must be embedded again. Best decide before the first import.
-
-Another `tag`, `proposition` or `entity` model is used for new articles only; the ones that are there stay as they are.
-
-## More articles at a time
-
-One step at a time keeps the models free for questions. If your computer has room for more, raise **Htm threads** in the settings, up to 8, and restart. LM Studio has to be set to answer as many requests at once, or they only wait there.
+| Variable | Meaning | If not set | Tried for this manual |
+|---|---|---|---|
+| `PORT` | the port of the web server | 3000 | yes |
+| `HTMSEEK_PLUGINS` | which plugins are loaded, see [Plugins](../managing/plugins.md#what-htmseek_plugins-says) | all that are installed | yes |
+| `HTMSEEK_SERVICE_NAME` | the first part of the name of the memory's database, `<name>_development` | `htmseek` | yes |
+| `HTMSEEK_DATABASE_URL` | PostgreSQL on another computer, or as another user | this computer | no |
+| `HTM_PROVIDERS__LMS__URL` | where LM Studio is | `http://localhost:1234/v1` | no |
+| `HTMSEEK_MODEL` | the model of the crew and the caretakers, unless `ask_model` was changed on the page | `qwen4-35b-a3b-mlx` | no |

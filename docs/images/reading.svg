@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 250" role="img" aria-label="A reading lists what the source has. A document that is known is skipped. A new one is stored, and is found by its words from then on. Then the models work on it in five steps: embedding, tags, propositions, entities and relationships." font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#e9eef6" text-anchor="middle">
+<defs><marker id="r" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" fill="#8a97ab"/></marker></defs>
+<g stroke-width="1.5">
+<rect x="10" y="60" width="130" height="60" rx="8" fill="#cf8a0c" fill-opacity=".14" stroke="#cf8a0c"/>
+<path d="M255 40 325 90 255 140 185 90z" fill="#8a97ab" fill-opacity=".14" stroke="#8a97ab"/>
+<rect x="375" y="60" width="120" height="60" rx="8" fill="#338ced" fill-opacity=".16" stroke="#338ced"/>
+<rect x="545" y="44" width="345" height="92" rx="8" fill="#9887ef" fill-opacity=".14" stroke="#9887ef"/>
+<rect x="180" y="190" width="150" height="46" rx="8" fill="none" stroke="#8a97ab" stroke-dasharray="4 4"/>
+</g>
+<g fill="none" stroke="#8a97ab" stroke-width="1.6" marker-end="url(#r)"><path d="M140 90H183"/><path d="M325 90H373"/><path d="M495 90H543"/><path d="M255 140V188"/></g>
+<text x="75" y="87">Reading</text><text x="75" y="105" font-size="12" fill="#a9b5c7">lists the source</text>
+<text x="255" y="87">Known</text><text x="255" y="104">already?</text>
+<text x="349" y="80" font-size="12" fill="#a9b5c7">no</text><text x="272" y="168" font-size="12" fill="#a9b5c7">yes</text>
+<text x="255" y="218">Skipped</text>
+<text x="435" y="87">Stored</text><text x="435" y="105" font-size="12" fill="#a9b5c7">found by words</text>
+<text x="717" y="72">The models work on it</text>
+<text x="717" y="96" font-size="12" fill="#a9b5c7">embedding, tags, propositions,</text><text x="717" y="114" font-size="12" fill="#a9b5c7">entities, relationships</text>
+<text x="75" y="42" font-size="12" fill="#a9b5c7">on a schedule, or by hand</text>
+<text x="435" y="42" font-size="12" fill="#a9b5c7">moments</text>
+<text x="717" y="28" font-size="12" fill="#a9b5c7">seconds to minutes for each document, one at a time</text>
+</svg>

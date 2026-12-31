@@ -1,28 +1,33 @@
 # Start
 
-The first page of a collection. Type what you are looking for, or choose from what is there.
+Start is the first page of a collection. Type what you are looking for, or choose from what is there.
 
-![The start page](../images/start.webp)
+![The Start page: a field for words, the documents by year as bars, and lists of folders, authors, tags and organizations with their counts](../images/start.webp)
 
 ## Search
 
-Type words or a name and press **Search**. Under the field are examples to try. What you find opens in [Search](search.md), where you narrow it down.
+Type words or a name into the field and press **Search**. What you find opens in [Search](search.md), where you narrow it down.
+
+The line under the heading says how many documents the collection has.
 
 ## Or start from what is here
 
-Everything below the field leads to a search.
+Everything below the field starts a search.
 
-By year
-:   Articles for each year. Click a bar, drag over several, or type the years below it.
+**All documents** opens a search of the whole collection, the newest first.
 
-Sources, headings and names
-:   The most frequent values of everything that tells articles apart. The number is how many articles have it. **More** shows the others, with a field to find one.
+**Documents by year** has a bar for each year. Click a bar, drag over several, or type the years into **From** and **To** and press **Set**.
 
-The newest
-:   The latest by date of publication, not by when they were added. When nothing has a date, as in a folder of notes, the panel is called **The latest to arrive** and lists what was added last.
+**The lists** show the most frequent values of everything that tells the documents apart, each with its number of documents. Click a line to search for the documents that have it. **More** shows the lines that did not fit, with a field to find one.
 
-A collection without articles says what comes next instead.
+Which lists there are depends on the collection:
+
+- one for each facet that a source brings, such as *Folder* and *Author* of a folder;
+- one for the tags that a source brings;
+- one for each kind of name of the domain, such as *Organizations*, *Places*, *Products* and *Events* in the General domain.
+
+**The newest**, at the foot of the page, lists the five latest documents by their own date.
 
 ## Which collection opens
 
-The address of HTMseek leads to the collection you visited last. On a first visit it leads to the only one there is to see, or to the list when there are several. When nothing is open to visitors, the list says so and offers to sign in.
+The address of HTMseek leads to the collection you visited last. When you visit for the first time and only one collection is yours to see, it opens. When there is none, you get the list of [collections](../managing/collections.md).

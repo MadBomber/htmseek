@@ -34,9 +34,9 @@ bin/dev                                       # web server and jobs, http://loca
 
 Sign in, make a collection, and add a source to it. On PubMed: search, choose "Create RSS" under the search box, set the number of items, copy the link.
 
-### Coming from version 0.4
+### Coming from PubMed Atlas
 
-Version 0.4 was PubMed Atlas (`pubmed_atlas`). Its feeds and articles were in SQLite. [Moving from pubmed_atlas](docs/running/moving.md) is the full procedure, with backup, checks and the way back. Follow it; what differs, in short:
+HTMseek was PubMed Atlas (`pubmed_atlas`) before it had this name. That application kept its feeds and articles in SQLite. [Moving from pubmed_atlas](docs/running/moving.md) is the full procedure, with backup, checks and the way back. Follow it; what differs, in short:
 
 - The database `pubmed_atlas_<env>` is now `htmseek_<env>`. Copy it to the new name before you run anything, or `htmseek:database` makes an empty one.
 - The crew's answers moved: `mv storage/atlas storage/htmseek`.

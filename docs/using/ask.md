@@ -1,73 +1,92 @@
 # Ask
 
-Ask a question in plain language. Six robots read the documents that match your [search](search.md), write an answer with sources, and check it.
+Ask a question in plain language. Six robots, the crew, read the documents that match your [search](search.md), write an answer with sources, and check each statement against its source.
 
-![An answer and what it rests on](../images/ask.webp)
+![An answer of the crew: the question, the answer with numbered sources and two statements marked "corrected", and beside it the sentences the answer rests on](../images/ask.webp)
 
-Ask is a tab of the search, and **Ask** in the rail leads to it: from a search with what that search found, from any other page for a question about the whole collection. Type the question and press ++enter++, or **Ask the crew**. It takes one to two minutes, and you can read along while they work. If you go elsewhere, the crew goes on; open Ask again to see it.
+## Asking
+
+Ask is a tab of the search. **Ask** in the rail leads to the same tab.
+
+1. Type your question into the field.
+2. Press ++enter++, or **Ask the crew**. ++shift+enter++ begins a new line.
+3. Read along while the crew works. **Stop** ends it.
+
+The question of the picture took 75 seconds. A question takes as long as the large model needs for some ten calls, so expect one to a few minutes.
 
 ## What the crew reads
 
-The crew reads only what matches. The line below the question field says how much that is.
+The line under the field says what the crew reads: *The crew reads the whole collection, 20 documents.*
 
-- **Nothing narrows the search:** the whole collection.
-- **Something does:** only those documents. The crew finds, counts and cites nothing else, and shows no answer kept earlier that rests on anything else, or that counted other documents. Of more than 1,000 it reads 1,000, and the line says which: the best matches for your words, or without words the newest, whatever the results are sorted by. Where some documents have no date it says only "the first", as nobody knows which are the newest.
-
-Below are questions to start from, made of the names that come up most often in these documents.
-
-The page of an answer says what it was asked of, with a link to those documents. Its address holds the search and the answer, so you can copy it.
+When something narrows the search, the crew reads only the documents that match. It finds, counts and cites nothing else.
 
 ## The crew
-
-![How the six robots work together](../images/crew.svg)
 
 | Robot | Does |
 |---|---|
 | Planner | turns the question into searches |
 | Librarian | finds texts and chooses what the writer reads |
-| Cataloguer | looks up the named things: diseases, drugs and genes in medical texts |
+| Cataloguer | looks up the names; in the General domain people, organizations, places, products and events |
 | Analyst | draws a chart when numbers help |
 | Writer | answers from what was found, and cites it |
 | Skeptic | holds each statement against its source |
 
-They know only what is in HTMseek. How they speak, and what they look up, comes from the domain of the collection.
-
-A long document counts as one source. The crew reads the passages that were found in it, and never more than about 8,000 characters of it at once.
+The small drawing beside the answer shows the six with the time each took. **How the crew worked** below it opens the whole record: every search, what was found, and what the skeptic said about each statement.
 
 ## Reading an answer
 
-The numbers are sources. Hold the pointer over one to see the sentence; click it to open the article. The line under the question says how many statements were checked and supported.
+The line under the question says what the answer is: *Written by a language model from 3 articles. 4 of 4 statements checked against their sources and supported (2 after a correction).*
 
-A statement without a remark was found to be supported. Others say so:
+**The numbers are sources.** Point at one, or reach it with ++tab++, to see the sentence it stands for. Click it to open the document. **What the answer rests on**, beside the answer, lists them all.
+
+A statement without a remark was checked and found to be supported. Others carry a remark:
 
 | Remark | Means |
 |---|---|
-| *corrected* | it was wrong or went too far; the skeptic put it right and checked again |
-| *partly supported* | the sources say it only in part |
-| *not checked* | nobody checked it: read the source yourself |
+| *corrected* | the skeptic found that it said more than its source, put it right, and checked again |
 
-Click the remark for the reason. Statements that didn't hold up at all are taken out; you find them struck through at the end of the answer.
+In the picture the writer had dated two events to 2024 and 2025. The skeptic noted that the sources give no years, and the statement was corrected.
+
+The crew is built to mark statements as *partly supported* or *not checked* as well, and to strike out those that did not hold up. This manual's questions did not produce these.
 
 !!! warning "Supported is not the same as true"
-    The check compares a statement with the text it cites. It doesn't judge whether the study was good, or whether other studies disagree.
+    The check compares a statement with the text it cites. It does not judge whether that text is right.
 
-**The memory has no answer to this** is a normal result. It means that your collection doesn't cover the question; what comes nearest is listed. Another [source](../managing/sources.md) may help.
+## After an answer
+
+**Keep this answer**
+:   stores its supported statements, so that the crew can show them beside later questions on the subject. In a public collection visitors can read kept answers.
+
+**Copy as Markdown**
+:   copies the answer with its references.
+
+**Keep only the … cited**
+:   narrows the search to the documents the answer cites.
+
+**See them in the graph**
+:   opens the [Graph](graph.md) tab for those documents.
+
+**Follow-up question**
+:   the field below the buttons asks more about the same matter.
+
+**New question** and **Earlier questions**, above the answer, lead to a fresh form and to what was asked before. The address of an answer holds it, so you can copy the link.
 
 ## Good questions
 
-- Ask one thing: *Does speech therapy help people with Down syndrome?*
-- Name what you mean: *cytarabine in children*, not *the drug*.
-- Ask for a count to get a chart: *How did the number of articles about exercise change over the years?*
-
-To go on, use **Ask more about this** below the answer. The crew then knows what came before.
-
-## Afterwards
-
-- **Copy as Markdown** copies the answer with its references.
-- **Keep only the … cited** narrows the search to them, and **See them in the graph** does the same in the graph. A mark in a chart narrows, too. Back returns to the answer.
-- **Keep this answer** stores the supported statements in the memory. The crew shows them beside later questions on the subject, but never as a source. Pressing again lets it go. This needs an account.
-- **Earlier questions**, below the field, lists what was asked before; **×** there removes one, which needs an account.
+- Ask one thing.
+- Name what you mean: *copper tape*, not *that method*.
+- Ask about what the documents say. The crew knows nothing else.
 
 ## Limits
 
-The crew takes one question at a time. If it is busy with one of yours, you can watch it or stop it. If it is busy with someone else's, try again in a minute or two; with an account you can stop that too. While an administrator holds the work of the models, the crew takes no new questions and says so. Without an account you have five questions an hour, unless the [settings](../running/settings.md) say otherwise, and you see only your own answers and those that were kept. Signing out makes the browser forget which questions were asked with it.
+The crew takes one question at a time.
+
+Who is not signed in can ask 5 questions an hour; the setting *visitor_questions* changes that. A question can have 500 characters, as *question_length* says.
+
+While an administrator [holds the work of the models](../running/jobs.md#hold-the-work-of-the-models), the crew takes no question.
+
+## Known
+
+- Many statements are right and leave out a condition that the source states ([issue #65](https://github.com/MadBomber/htmseek/issues/65)). Read the source.
+- A remark of the skeptic can be shown as if it were the corrected statement ([issue #64](https://github.com/MadBomber/htmseek/issues/64)).
+- The browser's Back button from a first answer does not return to the form with the question ([issue #60](https://github.com/MadBomber/htmseek/issues/60)).

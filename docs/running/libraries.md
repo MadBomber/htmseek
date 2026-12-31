@@ -7,7 +7,7 @@ HTMseek's own scripts are plain modules in `public/js`; nothing builds them. The
 | Vega, Vega-Lite and Vega-Embed | Every chart | When the first chart of a page is drawn |
 | vega-interpreter | Reads Vega's expressions, because the page's content security policy forbids `eval` | With them |
 | 3d-force-graph, with three.js | The Graph tab of a search | When the Graph tab is opened |
-| float-tooltip | The tooltip that follows the pointer, on the picture of the Graph tab and on a chart ([A large pointer](../using/pointer.md)); it is the copy that the graph brings | With the graph, or when the first such tooltip is shown |
+| float-tooltip | The tooltip that follows the pointer, on the picture of the Graph tab and on a chart ([Preferences](../using/preferences.md)); it is the copy that the graph brings | With the graph, or when the first such tooltip is shown |
 
 To run, test or deploy HTMseek you need none of what follows. You need it to change a library.
 
