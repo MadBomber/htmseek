@@ -31,14 +31,14 @@ GIT
 
 GIT
   remote: https://github.com/MadBomber/htmseek-files.git
-  revision: a94da75a9a514f533da0bbf28d1f95e53c1de7e6
+  revision: 44d260d31a7047e6d5745d802e4631abe361f57a
   branch: main
   specs:
     htmseek-files (0.1.0)
 
 GIT
   remote: https://github.com/MadBomber/htmseek-obsidian.git
-  revision: 598e0fff96f42a9bd78cb323c6cd552738e19c25
+  revision: 0b42929bbf444173bf9468c3ee4d9d93d6750ef7
   branch: main
   specs:
     htmseek-obsidian (0.1.0)
