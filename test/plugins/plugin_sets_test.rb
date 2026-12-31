@@ -11,6 +11,12 @@ class RealPluginSetsTest < ActiveSupport::TestCase
     assert_equal "test/fixtures/plugins:htmseek-web", PluginSets.folders("web"), "a gem is named by its name"
   end
 
+  test "a source that is a gem and needs a gem is in a set with it, both by their names" do
+    assert_equal "test/fixtures/plugins:htmseek-files", PluginSets.folders("files")
+    assert_equal "test/fixtures/plugins:htmseek-files:htmseek-obsidian", PluginSets.folders("obsidian")
+    assert_equal %w[htmseek-files], PluginSets.needed(Gem.loaded_specs.fetch("htmseek-obsidian")), "as its gemspec says, for htmseek:test:plugin"
+  end
+
   # The made-up plugins are sources too, and have no set
   def real = Htmseek::Plugins.homes.reject { |_, home| home.to_s.start_with?(Rails.root.join(PluginSets::FAKES).to_s) }
 

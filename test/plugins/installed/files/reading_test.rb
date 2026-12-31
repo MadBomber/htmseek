@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "test_helper"
-require_relative "../../files/files_case"
+require Htmseek::Plugins.home("files").join("test/files_case").to_s # a folder of the test's own, which the gem brings
 
 # A folder as a source of a collection: what a second reading does with files that were changed or taken away
 class FilesReadingTest < ActiveSupport::TestCase

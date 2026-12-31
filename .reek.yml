@@ -105,8 +105,6 @@ detectors:
 
   DataClump:
     exclude:
-      # Step 6.3. A file's key and size are what Folder::Found says of it, and what its stamp and turn are made of
-      - "Htmseek::Files::Reader"
       # A setting is named by its section and its key, in get, set and reset alike: the
       # signatures of the approved design (2.1, Settings)
       - "Htmseek::Settings"
@@ -162,8 +160,6 @@ detectors:
 
   FeatureEnvy:
     exclude:
-      # Step 6.3. The name that is looked at is one of the level: its path, its key and what is within
-      - "Htmseek::Files::Folder#look"
       # A job is about the record it is given: it notes on the document what went wrong
       - "ImportNextDocumentJob#settle"
       # A page and a row are Hashes, which have no methods of their own
@@ -206,9 +202,6 @@ detectors:
       # ── step 4.1: narrowing ──
       # The interface of the design, and its twin in the browser: one small method for each question a page asks of a query
       - "Htmseek::Query"
-      # ── step 6.3: the files plugin ──
-      # One class opens all files, so that there is one place to judge; each method is one question of the system
-      - "Htmseek::Files::Folder"
       # ── step 4.1: narrowing, again ──
       # One small method for each line of the table of filters
       - "Htmseek::Matching"

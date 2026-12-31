@@ -45,6 +45,11 @@ class NamedPluginsTest < Minitest::Test
   def test_the_gem_of_the_websites_is_read_here
     assert defined?(NamesOfWebTest), "htmseek-web is not in the bundle"
   end
+
+  def test_the_gems_of_the_folders_and_of_the_vaults_are_read_here
+    assert defined?(NamesOfFilesTest), "htmseek-files is not in the bundle"
+    assert defined?(NamesOfObsidianTest), "htmseek-obsidian is not in the bundle"
+  end
 end
 
 # That the contract finds what is wrong, and lets through what is allowed

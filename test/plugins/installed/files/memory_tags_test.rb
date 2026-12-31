@@ -2,7 +2,7 @@
 
 require "test_helper"
 require "support/shelves"
-require_relative "../../files/files_case"
+require Htmseek::Plugins.home("files").join("test/files_case").to_s # a folder of the test's own, which the gem brings
 
 # The tags of a file's head are tags of its memory: the plugin gives them as they are written, as terms of
 # its open vocabulary, and the core files them below the vocabulary's prefix (step 6.2, batch C)

@@ -66,7 +66,7 @@ RUN groupadd --system --gid 1000 rails && \
     mkdir -p /data/files
 USER 1000:1000
 
-# The one folder whose files may be read as sources (plugins/files); mount folders below it
+# The one folder whose files may be read as sources (the plugin htmseek-files); mount folders below it
 ENV HTMSEEK_FILES_ROOTS="/data/files"
 
 # Copy built artifacts: gems, application
