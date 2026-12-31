@@ -276,6 +276,8 @@ class PluginsTest < Minitest::Test
     refute Plugins.fits?("0.1.0", "0.4.0")
     refute Plugins.fits?("0.5.0", "0.4.9")
     refute Plugins.fits?("1.4.0", "0.4.0")
+    refute Plugins.fits?("0.10.0", "0.1.0"), "numbers are compared, not their first digits"
+    assert Plugins.fits?("0.10.3", "0.10.0")
   end
 
   def test_the_plugins_of_the_bundle_have_the_versions_that_bundler_says
@@ -296,10 +298,24 @@ class PluginsTest < Minitest::Test
     end
   end
 
-  def test_what_is_said_of_a_plugin_that_does_not_fit_names_both_versions_and_what_to_do
-    assert_equal "htmseek-web is version 0.1.0, and this is HTMseek 0.4.2: a plugin is made for one HTMseek, and has its first two numbers, 0.4. " \
-                 "Get the one for this HTMseek with `bundle update htmseek-web`, or leave it out with HTMSEEK_PLUGINS=plugins:-web. Nothing was started.",
+  def test_what_is_said_of_an_older_plugin_names_both_versions_and_the_update_of_the_plugin
+    assert_equal "htmseek-web is version 0.1.0, older than this HTMseek, 0.4.2: a plugin is made for one HTMseek and has its first two numbers, 0.4. " \
+                 "Get the one for this HTMseek with `bundle update htmseek-web`. Nothing was started.",
                  Plugins.misfit("htmseek-web", "0.1.0", "0.4.2")
+  end
+
+  def test_what_is_said_of_a_newer_plugin_does_not_advise_to_fetch_the_same_again
+    said = Plugins.misfit("htmseek-web", "0.10.0", "0.9.2")
+
+    assert_equal "htmseek-web is version 0.10.0, newer than this HTMseek, 0.9.2: a plugin is made for one HTMseek and has its first two numbers, 0.9. " \
+                 "Update HTMseek, or go back to the plugins that came with it: `git checkout Gemfile.lock && bundle install`. Nothing was started.", said
+    refute_includes said, "bundle update"
+  end
+
+  def test_a_plugin_is_older_or_newer_by_its_first_two_numbers_as_numbers
+    assert Plugins.older?("0.9.9", "0.10.0")
+    refute Plugins.older?("0.10.0", "0.9.2")
+    refute Plugins.older?("1.0.0", "0.12.0")
   end
 
   def test_a_gem_of_another_minor_number_stops_the_start_before_any_plugin_is_entered

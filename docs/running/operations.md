@@ -115,6 +115,28 @@ Then start HTMseek with `bin/dev`, and **reload every HTMseek page that is open 
 
 HTMseek does not start with gems that are older than the new version asks for. The message names the gem that is missing; run `bundle install`.
 
+### When a plugin does not fit
+
+HTMseek does not start with a plugin whose first two numbers are not its own. It names the plugin, both versions and which way the plugin is off, and ends with *Nothing was started.* Nothing is changed by this: no document, no source.
+
+**The plugin is older.** This is what you see when `bundle install` was left out after `git pull`, or did not fetch that plugin:
+
+```
+htmseek-web is version 0.3.2, older than this HTMseek, 0.4.0: a plugin is made for one HTMseek and has its first two numbers, 0.4. Get the one for this HTMseek with `bundle update htmseek-web`. Nothing was started.
+```
+
+Run the command it names, `bundle update htmseek-web`, then start again.
+
+**The plugin is newer.** The `Gemfile` takes each plugin from the newest state of its repository. So a `bundle update` on an HTMseek that was not updated itself can fetch plugins for the next HTMseek:
+
+```
+htmseek-web is version 0.5.0, newer than this HTMseek, 0.4.0: a plugin is made for one HTMseek and has its first two numbers, 0.4. Update HTMseek, or go back to the plugins that came with it: `git checkout Gemfile.lock && bundle install`. Nothing was started.
+```
+
+Either update HTMseek, as described above, or go back to the plugins that came with your HTMseek: `git checkout Gemfile.lock`, then `bundle install`. Running `bundle update` again fetches the same plugins again.
+
+Starting without the plugin (`HTMSEEK_PLUGINS=plugins:-web`) also works, for a plugin that no other one needs. Without `htmseek-biomedical` or `htmseek-files` alone, HTMseek stops because `htmseek-pubmed` or `htmseek-obsidian` needs it. See [Plugins](../managing/plugins.md#what-htmseek_plugins-says).
+
 ### What an update does again
 
 Your documents and what was read in them stay. An update does not send them through the models again. Some smaller things are done once more:

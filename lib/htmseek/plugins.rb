@@ -173,11 +173,24 @@ module Htmseek
     # @param gem [String] "htmseek-web"
     # @param version [String] its version
     # @param ours [String] that of HTMseek
-    # @return [String] what is wrong, and what to do
+    # @return [String] what is wrong, which way, and what to do about that way
     def misfit(gem, version, ours)
-      "#{gem} is version #{version}, and this is HTMseek #{ours}: a plugin is made for one HTMseek, and has its first two numbers, #{Htmseek.line(ours)}. " \
-        "Get the one for this HTMseek with `bundle update #{gem}`, or leave it out with HTMSEEK_PLUGINS=#{FOLDER}#{File::PATH_SEPARATOR}#{WITHOUT}#{short(gem)}. Nothing was started."
+      old = older?(version, ours)
+      "#{gem} is version #{version}, #{old ? "older" : "newer"} than this HTMseek, #{ours}: a plugin is made for one HTMseek and has its first two numbers, " \
+        "#{Htmseek.line(ours)}. #{old ? behind(gem) : AHEAD} Nothing was started."
     end
+
+    # What to do about a plugin that is newer than HTMseek: fetching it again would bring the same
+    AHEAD = "Update HTMseek, or go back to the plugins that came with it: `git checkout Gemfile.lock && bundle install`."
+
+    # @param gem [String] "htmseek-web"
+    # @return [String] what to do about a plugin that is older than HTMseek
+    def behind(gem) = "Get the one for this HTMseek with `bundle update #{gem}`."
+
+    # @param plugin [String] the version of a plugin
+    # @param ours [String] that of HTMseek
+    # @return [Boolean] whether the first two numbers of the plugin are lower, as numbers: 0.9 is older than 0.10
+    def older?(plugin, ours) = (minor(plugin) <=> minor(ours)).negative?
 
     # @param gem [String] the plugin that cannot be without the other: "htmseek-pubmed"
     # @param need [String] the short name of the other: "biomedical"

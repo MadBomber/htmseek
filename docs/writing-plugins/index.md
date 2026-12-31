@@ -47,7 +47,7 @@ Every call is optional and may be repeated.
 
 [What a plugin may call](api.md) is the whole list of what the core offers a plugin: the classes of the hooks, `Htmseek.register`, a few classes for settings, requests, controllers and searches, and one script. **Nothing else is promised.** Everything else in `lib/htmseek`, `app/` and `public/js` may change at any time, without a word, and a plugin that uses it breaks.
 
-A test holds every plugin to the list, your own tests included. HTMseek has no version number that a gem could depend on: it is an application and no gem. So a plugin says in its README which state of HTMseek it is built against, and its CI tests it against HTMseek's `develop`, see [the gem](gem.md#ci).
+A test holds every plugin to the list, your own tests included. HTMseek has a version, and it is an application and no gem, so a gemspec cannot depend on it. What holds a plugin to its HTMseek is the rule at the start: a plugin gem has HTMseek's first two numbers, see [the version](#the-version). Within those, a plugin says in its README which state of HTMseek it is built against, and its CI tests it against HTMseek's `develop`, see [the gem](gem.md#ci).
 
 ## What a plugin is
 
@@ -107,11 +107,19 @@ The version of a plugin is that of its gem, which the gemspec takes from `Htmsee
 
 **Its first two numbers are HTMseek's.** HTMseek has a version, `Htmseek::VERSION` in `lib/htmseek/version.rb`, whose first two numbers are those of the htm gem it is built on: HTMseek 0.4 is built on htm 0.4. A plugin gem for HTMseek 0.4 is a 0.4 too. The third number is free on both sides: yours counts your own changes, and HTMseek 0.4.3 loads a plugin 0.4.0 or 0.4.11.
 
-A plugin gem of another 0.x is not loaded, and not left out quietly either. HTMseek does not start, and says:
+A plugin gem of another 0.x is not loaded, and not left out quietly either. HTMseek does not start, and says which way the plugin is off, as the repair differs. For an older plugin:
 
 ```
-htmseek-pages is version 0.3.2, and this is HTMseek 0.4.0: a plugin is made for one HTMseek, and has its first two numbers, 0.4. Get the one for this HTMseek with `bundle update htmseek-pages`, or leave it out with HTMSEEK_PLUGINS=plugins:-pages. Nothing was started.
+htmseek-pages is version 0.3.2, older than this HTMseek, 0.4.0: a plugin is made for one HTMseek and has its first two numbers, 0.4. Get the one for this HTMseek with `bundle update htmseek-pages`. Nothing was started.
 ```
+
+For a newer one, which fetching again would only bring again:
+
+```
+htmseek-pages is version 0.5.0, newer than this HTMseek, 0.4.0: a plugin is made for one HTMseek and has its first two numbers, 0.4. Update HTMseek, or go back to the plugins that came with it: `git checkout Gemfile.lock && bundle install`. Nothing was started.
+```
+
+A plugin that `HTMSEEK_PLUGINS` leaves out is not judged, so HTMseek starts without it, unless another plugin needs it.
 
 So when HTMseek goes from 0.4 to 0.5, every plugin needs a 0.5, also one that has nothing to change. That is the point: a 0.5 of your plugin says that somebody ran it with HTMseek 0.5. A dependency on another plugin gem is written the same way, `spec.add_dependency "htmseek-files", "~> 0.4.0"`.
 
