@@ -14,10 +14,6 @@
 # Names the path of the sibling checkout of htm
 /Gemfile.local.lock
 
-# An installation's own plugins that are gems, and what Bundler resolved with them (docs/managing/plugins.md)
-/Gemfile.plugins
-/Gemfile*.plugins.lock
-
 # Ignore all logfiles and tempfiles.
 /log/*
 /tmp/*

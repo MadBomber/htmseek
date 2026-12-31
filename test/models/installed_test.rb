@@ -62,6 +62,11 @@ class InstalledTest < ActiveSupport::TestCase
     assert_equal "The plugin of the domain sea is not installed: A and B are read as General.", missing.call(:domain, %w[A B])
   end
 
+  test "the plugins that are in the bundle and were not loaded, each with the reason" do
+    assert_empty installed.idle
+    assert_equal [ "htmseek-web is not loaded." ], Installed.new(registry:, usage: Installed::Usage.new(sources: {}, domains: {}), idle: { "web" => "htmseek-web is not loaded." }).idle
+  end
+
   test "with only the core there is no source and no extension" do
     core = Htmseek::Registry.new.tap { Htmseek::Core.register(it) }
     groups = installed(of: core).groups

@@ -9,10 +9,11 @@ Bundler.require(*Rails.groups)
 
 # The plugins, before the application is initialized: Rails has to see their engines.
 # They are the gems of the Gemfile's group plugins, which Bundler has not required, and the folders
-# of plugins/. HTMSEEK_PLUGINS names others, or fewer. The tests have the made-up ones as well.
+# of plugins/: that is what "plugins" means in HTMSEEK_PLUGINS, and what it is when nobody sets it.
+# The tests have the made-up ones as well. lib/htmseek/plugins.rb says what else it can name.
 require_relative "../lib/htmseek/plugin_api"
-ENV["HTMSEEK_PLUGINS"] ||= [ Htmseek::Plugins.default, "test/fixtures/plugins" ].join(File::PATH_SEPARATOR) if Rails.env.test?
-Htmseek::Plugins.load(Htmseek::Plugins.paths)
+ENV["HTMSEEK_PLUGINS"] ||= "plugins:test/fixtures/plugins" if Rails.env.test?
+Htmseek::Plugins.load(Htmseek::Plugins.paths, without: Htmseek::Plugins.without)
 Htmseek.registry.check!
 
 module Htmseek

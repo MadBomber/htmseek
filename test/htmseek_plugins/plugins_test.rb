@@ -7,9 +7,23 @@ require_relative "plugin_helper"
 class PluginsTest < Minitest::Test
   Plugins = Htmseek::Plugins
 
+  # A bundle with two plugins, as Bundler would have it, and an application with a folder plugins/ and one elsewhere
+  Spec   = Struct.new(:name, :full_gem_path)
+  BUNDLE = { "htmseek-files" => Pathname("/gems/htmseek-files-1"), "htmseek-web" => Pathname("/gems/htmseek-web-abc") }.freeze
+
+  # @yield [Pathname, Pathname] the root of an application with plugins/ in it, and a folder elsewhere
+  def with_application
+    Dir.mktmpdir do |base|
+      root = Pathname(base).realpath
+      yield root.join("app").tap { it.join("plugins").mkpath }, root.join("mine").tap(&:mkpath)
+    end
+  end
+
   def test_folders_are_a_list_from_the_root_of_the_application
-    assert_equal [ Pathname("/app/plugins"), Pathname("/else/where") ], Plugins.paths([ "plugins", "/else/where" ].join(File::PATH_SEPARATOR), root: "/app")
-    assert_equal [ Plugins::APP_ROOT.join("plugins") ], Plugins.paths("plugins")
+    with_application do |root, mine|
+      assert_equal [ root.join("plugins"), mine ], Plugins.paths([ "plugins", mine ].join(File::PATH_SEPARATOR), root:, gems: {})
+    end
+    assert_equal [ Plugins::APP_ROOT.join("plugins") ], Plugins.paths("plugins", gems: {})
   end
 
   def test_empty_means_no_plugins
@@ -17,10 +31,6 @@ class PluginsTest < Minitest::Test
     assert_empty Plugins.paths("", gems: BUNDLE)
     assert_empty Plugins.entries([])
   end
-
-  # A bundle with two plugins and other gems, as Bundler would have it
-  Spec   = Struct.new(:name, :full_gem_path)
-  BUNDLE = { "htmseek-files" => Pathname("/gems/htmseek-files-1"), "htmseek-web" => Pathname("/gems/htmseek-web-abc") }.freeze
 
   def test_the_gems_that_are_plugins_are_known_by_their_names
     specs = [ Spec.new("rails", "/gems/rails"), Spec.new("htmseek-web", "/gems/htmseek-web-abc"), Spec.new("htm", "/gems/htm"),
@@ -31,24 +41,129 @@ class PluginsTest < Minitest::Test
     assert_empty Plugins.gems([])
   end
 
-  def test_without_a_word_the_plugins_are_the_folder_and_every_gem_that_is_one
-    assert_equal "plugins:htmseek-files:htmseek-web", Plugins.default(gems: BUNDLE)
-    assert_equal "plugins", Plugins.default(gems: {})
-    assert_equal [ Pathname("/app/plugins"), *BUNDLE.values ], Plugins.paths(Plugins.default(gems: BUNDLE), root: "/app", gems: BUNDLE)
+  def test_without_a_word_the_plugins_are_all_that_comes_with_htmseek
+    before = ENV.delete("HTMSEEK_PLUGINS")
+
+    assert_equal %w[plugins], Plugins.words
+    assert_equal [ Plugins::APP_ROOT.join("plugins"), *BUNDLE.values ], Plugins.paths(gems: BUNDLE)
+  ensure
+    ENV["HTMSEEK_PLUGINS"] = before if before
   end
 
-  def test_a_gem_is_named_by_its_name_and_a_folder_of_that_name_is_a_folder_where_no_such_gem_is
-    assert_equal [ Pathname("/gems/htmseek-web-abc"), Pathname("/app/test/fixtures/plugins") ], Plugins.paths("htmseek-web:test/fixtures/plugins", root: "/app", gems: BUNDLE)
-    assert_equal [ Pathname("/app/htmseek-web") ], Plugins.paths("htmseek-web", root: "/app", gems: {})
+  # What an installation had set while all plugins were folders: the old guide's own example
+  def test_the_word_plugins_stands_for_the_folder_and_every_gem_that_is_a_plugin_so_an_old_value_means_what_it_meant
+    with_application do |root, mine|
+      assert_equal [ root.join("plugins"), *BUNDLE.values, mine ], Plugins.paths("plugins:#{mine}", root:, gems: BUNDLE)
+      assert_equal [ root.join("plugins") ], Plugins.paths(root.join("plugins").to_s, root:, gems: BUNDLE), "the folder by its path is the folder alone"
+      assert_equal [ root.join("plugins") ], Plugins.paths("./plugins", root:, gems: BUNDLE)
+    end
+  end
+
+  def test_a_gem_is_named_by_its_name_and_then_it_is_that_gem_alone
+    with_application do |root, mine|
+      assert_equal [ Pathname("/gems/htmseek-web-abc"), mine ], Plugins.paths("htmseek-web:#{mine}", root:, gems: BUNDLE)
+    end
+  end
+
+  def test_a_word_that_is_neither_a_folder_that_is_there_nor_a_gem_of_the_bundle_stops_the_start
+    with_application do |root, mine|
+      error = assert_raises(Htmseek::PluginError) { Plugins.paths("plugins:htmseek-webb:#{mine}:/nowhere/at/all", root:, gems: BUNDLE) }
+
+      assert_equal "HTMSEEK_PLUGINS names htmseek-webb, /nowhere/at/all, which is neither a folder that is there nor a gem of the bundle: " \
+                   "the gems of the bundle that are plugins are htmseek-files, htmseek-web. Nothing was started.", error.message
+      error = assert_raises(Htmseek::PluginError) { Plugins.paths("plugins:htmseek-web", root:, gems: {}) }
+      assert_match(/names htmseek-web, .* no plugin is a gem of the bundle \(BUNDLE_WITHOUT may leave the group plugins out\)/, error.message)
+      assert_equal [ root.join("plugins") ], Plugins.paths("plugins", root: root, gems: {}), "plugins itself need not be there, and is none of the gems"
+      assert_equal [ root.join("gone/plugins") ], Plugins.paths("plugins", root: root.join("gone"), gems: {})
+    end
+  end
+
+  def test_a_plugin_is_left_out_by_its_name_with_a_minus
+    assert_equal %w[web files], Plugins.without("plugins:-web:-htmseek-files:/else")
+    assert_empty Plugins.without("plugins:htmseek-web")
+    with_application { |root, _| assert_equal [ root.join("plugins"), *BUNDLE.values ], Plugins.paths("plugins:-web", root:, gems: BUNDLE) }
+    assert_equal %w[htmseek-garden.rb htmseek-ward.rb], Plugins.entries([ PluginFixtures::FOLDER ], without: %w[shelf]).map { it.basename.to_s }
+  end
+
+  def test_leaving_out_a_plugin_that_is_not_there_stops_the_start
+    error = assert_raises(Htmseek::PluginError) { Plugins.load([ PluginFixtures::FOLDER ], without: %w[shelff ward]) }
+
+    assert_equal "HTMSEEK_PLUGINS leaves out shelff, and there is no such plugin: there are garden, shelf, ward. Nothing was started.", error.message
+    assert_nil Plugins.nobody(%w[ward], [ PluginFixtures::FOLDER ])
+  end
+
+  # @yield [Hash{String => Pathname}] two plugins, each in a folder of the given name below a folder of its own
+  def with_plugins_in(*folders)
+    Dir.mktmpdir do |base|
+      yield %w[zebra apple].zip(folders).to_h { |name, folder|
+        home = Pathname(base).realpath.join(folder, "htmseek-#{name}-1")
+        home.join("lib").mkpath
+        home.join("lib/htmseek-#{name}.rb").write(%(Htmseek.register("htmseek-#{name}", title: "#{name}") { |plugin| plugin.facets Htmseek::Facet.new(key: "#{name}", label: "#{name}", type: :text) }))
+        [ "htmseek-#{name}", home ]
+      }
+    end
+  end
+
+  # Bundler installs a gem where it likes: below the Ruby, below vendor/bundle, below a path of its own
+  def test_the_order_of_loading_is_that_of_the_names_wherever_the_plugins_are_installed
+    orders = [ %w[a z], %w[z a] ].map do |folders|
+      with_plugins_in(*folders) do |gems|
+        entries  = Plugins.entries(gems.values, gems:)
+        registry = Htmseek::Registry.new
+        entries.each { |entry| registry.instance_eval(entry.read.sub("Htmseek.register", "register")) }
+        [ entries.map { Plugins.short(it) }, registry.plugins.map(&:name), registry.digest ]
+      end
+    end
+
+    assert_equal [ %w[apple zebra], %w[apple zebra] ], orders.first.first(2)
+    assert_equal orders.first, orders.last, "the same order and the same digest from other folders"
+  end
+
+  def test_of_two_plugins_with_one_name_the_folder_is_taken_and_the_gem_of_the_bundle_is_not
+    with_plugins_in("gems", "gems") do |gems|
+      checkout = gems["htmseek-apple"].join("../../mine/apple").tap { it.join("lib").mkpath }
+      checkout.join("lib/htmseek-apple.rb").write("")
+
+      assert_equal [ checkout.join("lib/htmseek-apple.rb").cleanpath, gems["htmseek-zebra"].join("lib/htmseek-zebra.rb") ],
+                   Plugins.entries([ *gems.values, checkout.cleanpath ], gems:)
+      assert_equal 3, Plugins.entries([ *gems.values, checkout.cleanpath ], gems: {}).size, "two folders with one name are both found: the registry refuses the second"
+    end
+  end
+
+  def test_a_gem_that_is_installed_and_not_loaded_is_named_with_the_reason
+    gems  = BUNDLE
+    files = [ Pathname("/gems/htmseek-files-1/lib/htmseek-files.rb") ]
+
+    assert_empty Plugins.idle(gems.values.map { it.join("lib", "#{it.basename.to_s[/htmseek-[a-z]+/]}.rb") }, gems:, without: [], declared: [])
+    assert_equal({ "web" => "htmseek-web is installed and not loaded: HTMSEEK_PLUGINS names other plugins and neither htmseek-web nor plugins, which stands for all that comes with HTMseek. Its sources are not read." },
+                 Plugins.idle(files, gems:, without: [], declared: []))
+    assert_equal({ "web" => "htmseek-web is installed and not loaded: HTMSEEK_PLUGINS leaves it out (-web). Its sources are not read." }, Plugins.idle(files, gems:, without: %w[web], declared: []))
+    assert_empty Plugins.idle([ Pathname("/src/htmseek-web/lib/htmseek-web.rb"), *files ], gems:, without: [], declared: []), "a checkout of it is loaded in its place"
+  end
+
+  Dependency = Struct.new(:name)
+
+  def test_the_plugins_that_the_gemfile_names_are_known_also_when_bundler_left_their_group_out
+    assert_equal %w[htmseek-files htmseek-web], Plugins.declared(%w[rails htmseek-web htm htmseek-files].map { Dependency.new(it) })
+    assert_empty Plugins.declared([])
+    assert_includes Plugins.declared, "htmseek-web", "of this bundle"
+  end
+
+  def test_a_plugin_of_the_gemfile_that_bundler_left_out_is_named_with_the_reason
+    said = Plugins.idle([], gems: {}, without: [], declared: %w[htmseek-web])
+
+    assert_equal({ "web" => "htmseek-web is in the Gemfile and not in the bundle: Bundler was told to leave its group out (BUNDLE_WITHOUT). Its sources are not read." }, said)
+    assert_empty Plugins.idle([ Pathname("/gems/htmseek-web-abc/lib/htmseek-web.rb") ], gems: BUNDLE.slice("htmseek-web"), without: [], declared: %w[htmseek-web])
   end
 
   def test_the_folder_of_a_plugin_is_found_by_its_short_and_by_its_full_name
     paths = [ PluginFixtures::FOLDER ]
 
-    assert_equal %w[garden shelf ward], Plugins.homes(paths).keys
-    assert_equal PluginFixtures::FOLDER.join("shelf"), Plugins.home("shelf", paths)
-    assert_equal PluginFixtures::FOLDER.join("shelf"), Plugins.home("htmseek-shelf", [ PluginFixtures::FOLDER.join("shelf") ])
-    assert_nil Plugins.home("web", paths)
+    assert_equal %w[garden shelf ward], Plugins.homes(paths, without: []).keys
+    assert_equal PluginFixtures::FOLDER.join("shelf"), Plugins.home("shelf", paths, without: [])
+    assert_equal PluginFixtures::FOLDER.join("shelf"), Plugins.home("htmseek-shelf", [ PluginFixtures::FOLDER.join("shelf") ], without: [])
+    assert_nil Plugins.home("web", paths, without: [])
+    assert_equal %w[web web shelf], [ "web", "htmseek-web", PluginFixtures::FOLDER.join("shelf/lib/htmseek-shelf.rb") ].map { Plugins.short(it) }
   end
 
   # Bundler has the lib folder of every gem where Ruby looks. Of the plugins, only those that are loaded stay there
@@ -69,13 +184,22 @@ class PluginsTest < Minitest::Test
       folder.join("twice/lib/htmseek/twice/part.rb").write("TWICE_FROM = :folder")
       gem = folder.join("gem/htmseek-twice").tap { it.join("lib/htmseek/twice").mkpath }
       gem.join("lib/htmseek/twice/part.rb").write("TWICE_FROM = :gem")
+      gem.join("lib/htmseek-twice.rb").write(%(raise "the gem was entered"))
       $LOAD_PATH.unshift(gem.join("lib").to_s)
 
-      Plugins.load([ folder.join("twice") ], gems: { "htmseek-twice" => gem })
+      Plugins.load([ gem, folder.join("twice") ], gems: { "htmseek-twice" => gem })
 
       assert_equal :folder, TWICE_FROM
       refute_includes $LOAD_PATH, gem.join("lib").to_s
     end
+  end
+
+  # A second lock kept the old revision of every gem after git pull and bundle install, and said nothing
+  def test_the_bundle_has_one_gemfile_and_one_lock
+    gemfile = Plugins::APP_ROOT.join("Gemfile").read
+
+    refute_match(/^\s*(lockfile|eval_gemfile)\b/, gemfile)
+    refute_match(/Gemfile\.plugins/, gemfile + Plugins::APP_ROOT.join(".gitignore").read)
   end
 
   def test_a_folder_is_where_it_really_is_behind_every_link
