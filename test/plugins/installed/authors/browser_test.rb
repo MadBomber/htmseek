@@ -1,5 +1,5 @@
 require "test_helper"
-require_relative "../../support/browser_test"
+require "support/browser_test"
 
 # People and Teams as a reader has them, with a real browser and the plugin as shipped. The core's own
 # paths (test/browser) name nothing of a plugin, so they pass without this one.

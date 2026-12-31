@@ -1,7 +1,7 @@
 require "test_helper"
-require_relative "../../support/accepts_a_query"
+require "support/accepts_a_query"
 require "support/statements"
-require_relative "../../../lib/htmseek/contracts"
+require "htmseek/contracts"
 
 # The teams are those of the documents of a query
 class TeamsControllerTest < ActionDispatch::IntegrationTest

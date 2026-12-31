@@ -4,8 +4,9 @@
 import_up "repo_dev.loki"
 
 class Tasks
-  # The structural gates (Flog, Flay, Reek, Fasterer) read the Rails part and the plugins too
-  @@quality_dirs = %w[app lib plugins].freeze
+  # The structural gates (Flog, Flay, Reek, Fasterer) read the Rails part. No plugin is in plugins/ any more: each
+  # is a gem with gates of its own
+  @@quality_dirs = %w[app lib].freeze
 
   # Where the test runs say how far they are (test/support/progress_file.rb), for the board of `asgard quality`
   TEST_PROGRESS = "tmp/test_progress"

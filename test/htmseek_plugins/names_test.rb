@@ -46,6 +46,13 @@ class NamedPluginsTest < Minitest::Test
     assert defined?(NamesOfWebTest), "htmseek-web is not in the bundle"
   end
 
+  # The one with scripts: they are served below /plugins/authors, whatever Bundler calls the folder of the gem
+  def test_the_gem_of_the_authors_is_read_here_with_its_scripts
+    assert defined?(NamesOfAuthorsTest), "htmseek-authors is not in the bundle"
+    assert_equal "authors", Htmseek::Contracts::Names.name_of(Htmseek::Plugins.gems.fetch("htmseek-authors"))
+    refute_empty Htmseek::Plugins.gems.fetch("htmseek-authors").glob("public/plugins/authors/*.js")
+  end
+
   def test_the_gems_of_the_folders_and_of_the_vaults_are_read_here
     assert defined?(NamesOfFilesTest), "htmseek-files is not in the bundle"
     assert defined?(NamesOfObsidianTest), "htmseek-obsidian is not in the bundle"
@@ -92,10 +99,10 @@ class NamesContractTest < Minitest::Test
 
   # @param files [Hash{String => String}] path => text
   # @return [Array<Symbol>] the tests of the contract that fail for a plugin of these files
-  def failing(given = {}, tests: nil, **named)
+  def failing(given = {}, tests: nil, as: "shed", **named)
     files = given.merge(named)
     Dir.mktmpdir do |base|
-      folder, beside = Pathname(base).join("plugins/shed"), Pathname(base).join("test/plugins/shed")
+      folder, beside = Pathname(base).join("plugins", as), Pathname(base).join("test/plugins/shed")
       { folder => files, beside => tests.to_h }.each { |place, texts| texts.each { |path, text| place.join(path).tap { it.dirname.mkpath }.write(text) } }
       bench = Class.new { include Minitest::Assertions, Names; attr_accessor :assertions }.new.tap { it.assertions = 0 }
       bench.define_singleton_method(:folder) { folder }
@@ -165,6 +172,18 @@ class NamesContractTest < Minitest::Test
       "const ui = await import('/js/ui.js');", "const ui = await import(path);", "import { h } from '/plugins/authors/people.js';", "import vega from '/vendor/vega.js';" ].each do |code|
       assert_equal %i[test_its_scripts_import_only_the_file_for_plugins], failing("public/plugins/shed/tools.js" => code), code
     end
+  end
+
+  # Bundler names the folder of a gem that comes from a repository htmseek-shed-<revision>, and its files are
+  # served below /plugins/shed all the same: the name is that of the entry file
+  def test_a_plugin_is_named_by_its_entry_file_and_not_by_its_folder
+    bundled = "htmseek-shed-0a1b2c3d4e5f"
+    own     = { "lib/htmseek-shed.rb" => "", "public/plugins/shed/tools.js" => "import { saw } from '/plugins/shed/saw.js'; import { one } from './one.js';" }
+
+    assert_empty failing(own, as: bundled)
+    assert_equal %i[test_its_scripts_import_only_the_file_for_plugins], failing(own.merge("public/plugins/shed/more.js" => "import { h } from '/plugins/#{bundled}/saw.js';"), as: bundled)
+    assert_equal %i[test_its_scripts_import_only_the_file_for_plugins], failing(own.merge("public/plugins/shed/more.js" => "import { h } from '../authors/names.js';"), as: bundled)
+    assert_equal "shed", Names.name_of(Pathname("/nowhere/plugins/shed")), "a folder without an entry file is named as it is"
   end
 
   # The files of a plugin are served below /plugins/<its name>: what a relative path reaches above that is the core's, or another plugin's

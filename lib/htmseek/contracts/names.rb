@@ -8,13 +8,14 @@ module Htmseek
     # What a plugin may name of the core, and nothing else: so that the core can change without breaking a
     # plugin that is a gem of its own. The code is read, not run. The test supplies:
     #
-    #   folder - Pathname of the plugin, with its lib, app, config and public
-    #   tests  - Pathname of the plugin's own tests, if they are not below folder: they are held to the same list,
-    #            and may name the contracts and the stand-ins of Htmseek::Contracts beside it
+    #   folder      - Pathname of the plugin, with its lib, app, config and public
+    #   tests       - Pathname of the plugin's own tests, if they are not below folder: they are held to the same list,
+    #                 and may name the contracts and the stand-ins of Htmseek::Contracts beside it
+    #   plugin_name - only when the plugin has no entry file lib/htmseek-<name>.rb to tell it: "authors"
     #
-    #   class AuthorsNamesTest < Minitest::Test
+    #   class AuthorsNamesTest < Minitest::Test   # test/names_test.rb of the gem htmseek-authors
     #     include Htmseek::Contracts::Names
-    #     def folder = Pathname(__dir__).join("../../../plugins/authors")
+    #     def folder = Pathname(__dir__).join("..").expand_path
     #     def tests  = Pathname(__dir__)
     #   end
     #
@@ -288,24 +289,33 @@ module Htmseek
         # @param address [String] what a script imports
         # @param from [Pathname] the script
         # @param folder [Pathname] of the plugin
+        # @param name [String] of the plugin, see name_of
         # @param tests [Pathname, nil] of its tests, whose scripts may import each other, the plugin's and Node's
         # @return [Boolean] whether it is the core's file for plugins, or one of the plugin's own
-        def own_script?(address, from:, folder:, tests: nil)
-          served = folder.join("public/plugins", folder.basename)
-          return true if address == SCRIPT || address.start_with?("/plugins/#{folder.basename}/")
+        def own_script?(address, from:, folder:, tests: nil, name: name_of(folder))
+          served = folder.join("public/plugins", name)
+          return true if address == SCRIPT || address.start_with?("/plugins/#{name}/")
           return tests && inside?(from, tests) && address.match?(BUILT_IN) unless address.start_with?("./", "../")
 
           target = from.dirname.join(address).cleanpath
           inside?(target, served) || (!inside?(target, folder.join("public")) && [ folder, tests ].compact.any? { inside?(target, it) })
         end
 
+        # The name that a plugin registers under without "htmseek-", which is where its files are served. The folder
+        # does not tell: Bundler names that of a gem from a repository htmseek-<name>-<revision>.
+        #
+        # @param folder [Pathname] of a plugin
+        # @return [String] by its entry file, lib/htmseek-<name>.rb; as the folder is named when it has none
+        def name_of(folder) = folder.glob("lib/htmseek-*.rb").min&.then { it.basename(".rb").to_s.delete_prefix("htmseek-") } || folder.basename.to_s
+
         # @param folder [Pathname] of a plugin
         # @param tests [Pathname, nil] of its own tests
+        # @param name [String] of the plugin, see name_of
         # @return [Array<String>] what its scripts import and may not
-        def scripts(folder, tests = nil)
+        def scripts(folder, tests = nil, name: name_of(folder))
           [ folder, *tests ].uniq.flat_map do |place|
             place.glob("**/*.{js,mjs}").sort.flat_map do |file|
-              imports(file.read).reject { own_script?(it, from: file, folder:, tests:) }.map { "#{it} (#{file.relative_path_from(place)})" }
+              imports(file.read).reject { own_script?(it, from: file, folder:, tests:, name:) }.map { "#{it} (#{file.relative_path_from(place)})" }
             end
           end
         end
@@ -313,6 +323,9 @@ module Htmseek
 
       # @return [Pathname, nil] where the plugin's own tests are, when the test says so
       def tests = nil
+
+      # @return [String] the name of the plugin; a test that knows better says so
+      def plugin_name = Names.name_of(folder)
 
       def test_it_names_no_constant_of_the_core_that_is_not_public
         assert_empty Names.forbidden(Names.told(folder, tests)), "these are the core's own and may change; docs/writing-plugins/api.md lists what a plugin may call"
@@ -331,7 +344,7 @@ module Htmseek
       end
 
       def test_its_scripts_import_only_the_file_for_plugins
-        assert_empty Names.scripts(folder, tests), "a script imports #{SCRIPT} and files of its own, and nothing else of the core"
+        assert_empty Names.scripts(folder, tests, name: plugin_name), "a script imports #{SCRIPT} and files of its own, and nothing else of the core"
       end
     end
   end
