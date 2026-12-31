@@ -11,6 +11,7 @@
         <%= link_to settings_section_path(section.name), "aria-current": ("page" if section == @section) do %><span><%= section.name %></span><span class="quiet num"><%= section.keys.size %></span><% end %>
       <% end %>
     <% end %>
+    <p class="quiet mono versions">HTMseek <%= Htmseek::VERSION %>, htm <%= HTM::VERSION %></p>
   </nav>
 
   <section class="panel">
