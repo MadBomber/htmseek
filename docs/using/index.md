@@ -1,6 +1,6 @@
 # Finding your way
 
-Every page has the same frame: a rail on the left, and a bar at the top.
+Every page has a rail on the left and a bar at the top. What is in the bar depends on the page.
 
 ![The search page: the rail on the left, the bar with the collection's name at the top, the column of counts, and the results](../images/search.webp)
 
@@ -27,13 +27,20 @@ Start, Search, Ask, Memory and Sources are there only while you are in a collect
 
 ## The bar at the top
 
-**The name of the collection** opens a list of the collections you may see, to go to another one. Beside it are its domain and whether it is public or private.
+**The name of the collection** opens a list of the collections you may see, to go to another one. Beside it are its domain and whether it is public or private. On a page that belongs to no collection, such as Settings, the same place reads **Collections**.
 
-**Find a document, a name or a term** opens a small window to jump to one thing. Press it, or ++cmd+k++ (++ctrl+k++ on other keyboards), or ++slash++ when you are not typing into a field. Type a few letters, choose with the arrow keys and press ++enter++. The last line passes your words on to the search.
+HTMseek has two sorts of page, and their bars differ:
+
+| | Start, Search, Ask, Memory | Collections, Sources, Settings, Plugins, Jobs, Preferences |
+|---|---|---|
+| **Find a document, a name or a term** | yes | no |
+| Your address and **Sign out** | no | yes |
+
+So to sign out while you search, open **Collections** in the rail first.
+
+**Find a document, a name or a term** opens a small window to jump to one thing. Press it, or ++cmd+k++ (++ctrl+k++ on other keyboards), or ++slash++ when you are not typing into a field. Type a few letters, choose with the arrow keys and press ++enter++. The last line passes your words on to the search. Field and keys are there on Start, Search, Ask and Memory only.
 
 ![The window to find a thing: the letters "fern" find a place, an organization and a document](../images/palette.webp)
-
-**Sign out** is at the right, beside your address.
 
 ## A search has four tabs
 

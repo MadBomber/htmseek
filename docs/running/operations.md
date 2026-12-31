@@ -15,31 +15,83 @@ Two things are kept by your browser, not by HTMseek: the theme, and the height o
 
 ## Backup
 
-Stop HTMseek first (++ctrl+c++ in its terminal), so that nothing changes meanwhile. Then, in the folder `htmseek`:
+Stop HTMseek first (++ctrl+c++ in its Terminal window), so that nothing changes meanwhile. Then, in the folder `htmseek`:
 
 ```bash
-pg_dump -Fc htmseek_development -f htmseek.dump
-tar czf htmseek-storage.tgz storage
+db=htmseek_development
+stamp=$(date +%Y%m%d-%H%M%S)
+mkdir -p ~/htmseek-backups
+pg_dump -Fc "$db" -f ~/htmseek-backups/htmseek-$stamp.dump
+tar czf ~/htmseek-backups/htmseek-storage-$stamp.tgz storage
+ls -l ~/htmseek-backups
 ```
 
-Keep the two files together, somewhere else than on this disk.
+Each backup is two files with the same date and time in their names, such as `htmseek-20261231-120000.dump` and `htmseek-storage-20261231-120000.tgz`. An earlier backup is not overwritten.
+
+They go to the folder `htmseek-backups` in your home folder, outside the folder `htmseek`, so that `git` does not see them and an update cannot touch them. That folder is on the same disk as your data. Copy it to another disk as well; a backup beside the original does not survive the disk.
+
+If your database has another name, because `HTMSEEK_SERVICE_NAME` is set, write that name in the first line.
 
 ## Bringing a backup back
 
-!!! warning "This replaces what is there now"
-    The commands below delete the present database and the present folder `storage`, and put the backup in their place.
+The backup is first checked, then restored into a database of its own. What you have now is only moved aside. It is deleted in the last step, by you, after you have seen that the restored data is right.
 
 With HTMseek stopped, in the folder `htmseek`:
 
+**1. Name the two files, and check that both can be read.**
+
 ```bash
-dropdb htmseek_development
-createdb htmseek_development
-pg_restore -d htmseek_development htmseek.dump
-rm -r storage
-tar xzf htmseek-storage.tgz
+db=htmseek_development
+dump=~/htmseek-backups/htmseek-20261231-120000.dump
+archive=~/htmseek-backups/htmseek-storage-20261231-120000.tgz
+pg_restore --list "$dump" > /dev/null && tar -tzf "$archive" > /dev/null && echo "Both can be read."
 ```
 
-Then start HTMseek again.
+Use the names of your own two files. **Go on only if the last line answers `Both can be read.`** If it names an error instead, a file is missing or damaged, and nothing has been changed.
+
+**2. Restore into a new database.**
+
+```bash
+createdb "${db}_restored" && pg_restore -d "${db}_restored" "$dump" && echo "Restored."
+```
+
+Go on only if it answers `Restored.` If it does not, remove the half-made database with `dropdb "${db}_restored"`; your present data is untouched.
+
+**3. Move the present data aside, and put the restored data in its place.**
+
+```bash
+stamp=$(date +%Y%m%d-%H%M%S)
+psql -d postgres -c "alter database \"$db\" rename to \"${db}_before_$stamp\""
+psql -d postgres -c "alter database \"${db}_restored\" rename to \"$db\""
+mv storage ~/htmseek-backups/storage-before-$stamp
+tar xzf "$archive"
+```
+
+**4. Start HTMseek and look.** Open your collections and a document.
+
+**5. Delete what was moved aside**, when the restored data is right:
+
+!!! warning "This deletes data for good"
+    The two commands below delete the database and the folder `storage` as they were before the restore. Nothing brings them back.
+
+```bash
+dropdb "${db}_before_$stamp"
+rm -r ~/htmseek-backups/storage-before-$stamp
+```
+
+Run them in the same Terminal window as step 3, which still knows `$db` and `$stamp`. In another window, look up the two names first: `psql -l` lists the databases, and `ls ~/htmseek-backups` the folders.
+
+If the restored data is not right, go the other way: stop HTMseek, rename the two databases back, and move the folder `storage` back.
+
+## Versions
+
+The Settings page shows the version under the list of sections: *HTMseek 0.4.0, htm 0.4.0*. The file `CHANGELOG.md` in the folder `htmseek` says what each version brought.
+
+A version has three numbers. The first two are shared:
+
+- HTMseek's first two numbers are those of **htm**, the memory it runs on. HTMseek 0.4 runs on htm 0.4.
+- A plugin's first two numbers are those of **HTMseek**. A plugin 0.4 is for HTMseek 0.4.
+- The third number is each one's own.
 
 ## Updating
 
@@ -59,7 +111,7 @@ bin/rails htmseek:database
 | `bin/rails db:prepare` | brings the files of the accounts and the jobs up to date |
 | `bin/rails htmseek:database` | brings the tables of the documents up to date. It prints a line for each collection, such as *Kitchen garden notes: 0 links to terms that a document had lost were deleted*, and ends with `htmseek_development is ready.` |
 
-Then start HTMseek with `bin/dev`.
+Then start HTMseek with `bin/dev`, and **reload every HTMseek page that is open in your browser**. A page that was open during the update can go on with the scripts of the old version until it is reloaded ([issue #62](https://github.com/MadBomber/htmseek/issues/62)).
 
 HTMseek does not start with gems that are older than the new version asks for. The message names the gem that is missing; run `bundle install`.
 

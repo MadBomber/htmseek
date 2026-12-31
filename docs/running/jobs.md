@@ -46,4 +46,4 @@ While it is held:
 
 ## Times on this page
 
-Point at "3 minutes ago" to see the exact time. Some of these exact times are in UTC and others in your own time zone, on the same page. This is a fault that has no issue number yet.
+Point at "3 minutes ago" to see the exact time. Some of these exact times are in UTC and others in your own time zone, on the same page. This is a known fault ([issue #125](https://github.com/MadBomber/htmseek/issues/125)).

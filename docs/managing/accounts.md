@@ -24,7 +24,7 @@ If HTMseek runs on your own computer and only you use it, you need one account, 
 
 **Sign in** is in the rail. A page that needs an account leads to the form by itself.
 
-**Sign out** is in the bar at the top of every page, beside your address.
+**Sign out** is at the right of the bar at the top, beside your address, on these pages: Collections, Sources, Settings, Plugins, Jobs and Preferences. The pages inside a collection (Start, Search, Ask and Memory) show neither your address nor **Sign out**. From there, open **Collections** in the rail first.
 
 ## Making an account
 

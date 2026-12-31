@@ -6,6 +6,8 @@ HTMseek itself knows nothing of PubMed, of folders or of medicine. A plugin brin
 
 `bundle install` fetches all six, and all six are loaded unless you say otherwise.
 
+A plugin's version follows HTMseek's: its first two numbers are those of the HTMseek it is for, so a plugin 0.4 belongs to HTMseek 0.4. See [Versions](../running/operations.md#versions).
+
 | Plugin | What it adds | Its manual |
 |---|---|---|
 | `htmseek-files` | the source kind **Folder**: the Markdown, text and PDF files of a folder | [files](https://github.com/MadBomber/htmseek-files/blob/main/docs/manual.md) |

@@ -23,14 +23,16 @@ Opening the page starts their search. The line at the top says how many cases wa
 | Archivist | old memories that nobody has asked for in 90 days |
 | Profile keeper | new memories about people and things that have a profile |
 
-After the first reading of the twenty notes, the tag curator had 7 cases, the consolidator 144 and the contradiction detector 357. The other three had none.
+In the picture, taken after the first reading of the twenty notes, the tag curator has 8 cases, the consolidator 3 and the contradiction detector 190. The other three have none. The numbers move with every document: with one long note more, the consolidator had 144 cases and the contradiction detector 357.
 
 ### Working through a case
 
 1. Choose a caretaker. Each case shows two sides, **A** and **B**, with the documents they rest on.
 2. Press **Ask the robot**. It proposes something and says why. In the walk for this manual that took 8 seconds.
 3. Read what the proposal would change.
-4. **Apply…** asks once more, and then changes the memory.
+4. **Apply…** asks once more, and then changes the memory. **Dismiss** puts the proposal away and changes nothing.
+
+The list of the caretakers takes the arrow keys: ++arrow-down++ chooses the next one, ++arrow-up++ the one before.
 
 What you applied is listed under **Applied since the app was started**. The list says for each change whether it can be undone. A merge of two tags *cannot be undone*.
 
@@ -47,7 +49,7 @@ The contradiction detector finds very many cases in a small collection, and most
 
 Health shows what an inspection of the memory found, in groups: what is worth doing something about, **Good to know**, and **In order**. Each finding says what it means and what you could do.
 
-Below the findings, **What a memory has** says which share of the documents and of the propositions has a vector, links, tags and entities. A chart shows how close each memory is to its nearest.
+Below the findings, **What a memory has** says which share of the documents and of the propositions has a vector, links, tags and entities. A chart shows how close each memory is to its nearest. It has no table: its numbers are in the tooltips of its bars only ([issue #113](https://github.com/MadBomber/htmseek/issues/113)).
 
 Two things to know when you read it:
 

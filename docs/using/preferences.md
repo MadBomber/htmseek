@@ -1,8 +1,10 @@
 # Preferences
 
-**Preferences** in the rail holds what your browser keeps for you: how tall your pointer is, and where a tooltip goes. The theme is kept by your browser as well, and is chosen in the rail.
+**Preferences** in the rail holds two things: how tall your pointer is, and where a tooltip goes. Everybody has this page, signed in or not.
 
-Everybody has this page, signed in or not. None of it is sent to the server. Another browser, or another computer, has its own.
+Your browser keeps both, and neither is sent to the server. Another browser, or another computer, has its own.
+
+The theme is chosen in the rail, not on this page, and it is kept differently: see [The theme](#the-theme).
 
 ![The Preferences page: a slider for the height of the pointer, set to 96 pixels, and a stand-in pointer of that height drawn on the page; below it the choice of where a following tooltip goes](../images/preferences.webp)
 
@@ -48,11 +50,12 @@ There are two sorts of tooltip.
 
 - ++tab++ to a thing shows its tooltip.
 - ++esc++ takes the tooltip away.
-- Nothing is said in a tooltip only. A screen reader reads the same text from the thing itself, and every chart has a **Table**.
+- A screen reader reads the text of a tooltip from the thing itself.
+- Each chart of the Distributions tab has a **Table** with its numbers. The chart in the Health part of the Memory page and a chart inside an answer have none: their numbers are in the tooltips only, which the keyboard does not reach ([issue #113](https://github.com/MadBomber/htmseek/issues/113)).
 
 ## The theme
 
-The small list in the rail, above *Collections*, sets the colours: **Light**, **Dark**, or **System**, which follows the setting of your Mac. The choice is kept by this browser.
+The small list in the rail, above *Collections*, sets the colours: **Light**, **Dark**, or **System**, which follows the setting of your Mac. The choice is kept in a cookie of this browser, named `theme`. Unlike the height of the pointer, it is sent to the server with every page, so that a page arrives in your theme.
 
 ![The search page in the light theme](../images/search-light.webp)
 

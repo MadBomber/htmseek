@@ -17,7 +17,7 @@ A new installation opens on **Collections**, with a form.
 
 ## 2. Attach a source
 
-HTMseek now shows the form **Add a source**. The buttons at the top are the kinds of source that are installed.
+HTMseek now shows the Sources page of the new collection. It says *No sources yet*. Press **Attach a source**. The form **Add a source** opens; the buttons at its top are the kinds of source that are installed.
 
 ![The form for a new source of the kind Folder: a name, the path of the folder, how often to read it](images/source-new.webp)
 

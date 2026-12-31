@@ -6,7 +6,9 @@
 
 ## The page
 
-The sections are on the left. **Core** is HTMseek's own, with 27 settings. Each plugin brings a section of its own, under **Sources**; the manual of the plugin describes it.
+The sections are on the left. **Core** is HTMseek's own, with 27 settings. Below it, under **Sources**, are the sections of the plugins that bring settings. Of the six plugins, four do: `files`, `obsidian`, `pubmed` and `web`. The manual of each plugin describes its section. `htmseek-biomedical` and `htmseek-authors` have none.
+
+Under the list of sections the page shows the version: *HTMseek 0.4.0, htm 0.4.0*. [Your data, backup and updates](operations.md#versions) says what the numbers mean.
 
 Each setting shows:
 

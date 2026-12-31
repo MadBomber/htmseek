@@ -59,7 +59,7 @@ When a list is long, a line **Narrow further** above it suggests what would divi
 
 A model on your computer also looks for documents that say something similar in other words. What it finds comes a moment later, in a part of its own below the results: **Close in meaning**, with the number of documents.
 
-![A search whose words no document has: "Nothing matches all of that", and below it three documents that are close in meaning, with the button "Take them in"](../images/close.webp)
+![A search whose words no document has: "Nothing matches all of that", and below it two documents that are close in meaning, with the button "Take them in"](../images/close.webp)
 
 In the walk for this manual, this part showed for searches whose words no document had. Searches that found documents by their words showed nothing close beside them.
 
