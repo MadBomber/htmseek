@@ -1,28 +1,4 @@
 GIT
-  remote: https://github.com/MadBomber/htm.git
-  revision: ecf497fbc408df36a45fd2a79af41a4152a92d71
-  branch: develop
-  specs:
-    htm (0.4.0)
-      async (~> 2.0)
-      chronic
-      logger
-      lru_redux
-      myway_config (>= 0.1.2)
-      pg (>= 1.5.0)
-      robot_lab (>= 0.6.2)
-      ruby_llm (>= 2.2.3, < 2.3)
-      ruby_llm-providers-apfel (>= 0.2.1)
-      ruby_llm-providers-claude_code (>= 0.0.1)
-      ruby_llm-providers-codex (>= 0.0.1)
-      ruby_llm-providers-copilot (>= 0.0.1)
-      ruby_llm-providers-lms (>= 0.2.1)
-      sequel (>= 5.0)
-      sequel_pg
-      simple_flow
-      tiktoken_ruby
-
-GIT
   remote: https://github.com/MadBomber/htmseek-authors.git
   revision: e6e3f30f93eeb6483a72a89749fb5baa8d94c6ba
   branch: main
@@ -256,6 +232,24 @@ GEM
     globalid (1.5.0)
       activesupport (>= 6.1)
     hashdiff (2.0.1)
+    htm (0.4.0)
+      async (~> 2.0)
+      chronic
+      logger
+      lru_redux
+      myway_config (>= 0.1.2)
+      pg (>= 1.5.0)
+      robot_lab (>= 0.6.2)
+      ruby_llm (>= 2.2.3, < 2.3)
+      ruby_llm-providers-apfel (>= 0.2.1)
+      ruby_llm-providers-claude_code (>= 0.0.1)
+      ruby_llm-providers-codex (>= 0.0.1)
+      ruby_llm-providers-copilot (>= 0.0.1)
+      ruby_llm-providers-lms (>= 0.2.1)
+      sequel (>= 5.0)
+      sequel_pg
+      simple_flow
+      tiktoken_ruby
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
     importmap-rails (2.2.3)
@@ -636,7 +630,7 @@ DEPENDENCIES
   bundler-audit
   capybara
   debug
-  htm!
+  htm (~> 0.4)
   htmseek-authors!
   htmseek-biomedical!
   htmseek-files!
@@ -732,7 +726,7 @@ CHECKSUMS
   fugit (1.14.0) sha256=e311a9cc85a54bb67649df45060e721282a1e2c8ebad40e41874a3a7d576f37e
   globalid (1.5.0) sha256=2b38ddb12f0765feba4a38b71032d8917ee341aaec0931f5d362eb5b192de4a3
   hashdiff (2.0.1) sha256=3c87c4ab7991b7481de66616081821f4785246c49bc3e40e7aed014e041cf55d
-  htm (0.4.0)
+  htm (0.4.0) sha256=5afd92436df977fa22d3af4edcdeb84e9aa9013049150ec6748d67bff9c30ebe
   htmseek-authors (0.1.0)
   htmseek-biomedical (0.1.0)
   htmseek-files (0.1.0)
