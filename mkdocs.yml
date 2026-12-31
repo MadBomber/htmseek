@@ -49,34 +49,33 @@ validation:
 
 nav:
   - Welcome: index.md
+  - Installing on a Mac: running/installation.md
   - A first tour: tour.md
   - What is in HTMseek: concepts.md
-  - Looking around:
+  - The pages:
       - using/index.md
+      - Collections: managing/collections.md
+      - Sources and readings: managing/sources.md
+      - Jobs: running/jobs.md
       - Start: using/start.md
       - Search: using/search.md
       - Distributions: using/charts.md
       - Graph: using/graph.md
+      - A document and the drawer: using/drawer.md
       - Ask: using/ask.md
-      - A large pointer: using/pointer.md
-  - Managing:
-      - Collections: managing/collections.md
-      - Sources: managing/sources.md
-      - Folders: managing/folders.md
-      - Obsidian vaults: managing/vaults.md
+      - Memory and its health: managing/memory.md
+      - Settings: running/settings.md
+      - Preferences: using/preferences.md
+  - Looking after it:
       - Plugins: managing/plugins.md
-      - Memory: managing/memory.md
-      - What a text can do: managing/text-is-data.md
       - Accounts: managing/accounts.md
-  - Running it:
-      - Installation: running/installation.md
+      - What a text can do: managing/text-is-data.md
+      - What takes long: running/time.md
+      - Your data, backup and updates: running/operations.md
+      - When something goes wrong: running/troubleshooting.md
+      - Not built, or known to be broken: running/known.md
       - Moving from pubmed_atlas: running/moving.md
-      - Settings and models: running/settings.md
-      - MeSH headings: running/mesh.md
-      - Jobs: running/jobs.md
-      - Backup and production: running/operations.md
       - JavaScript libraries: running/libraries.md
-      - Troubleshooting: running/troubleshooting.md
   - Writing a plugin:
       - writing-plugins/index.md
       - Your first source: writing-plugins/first-source.md
@@ -91,5 +90,5 @@ nav:
       - Checklist: writing-plugins/checklist.md
       - Not possible yet: writing-plugins/limits.md
   - Reference:
-      - Keys and gestures: reference/keys.md
+      - Keys: reference/keys.md
       - Glossary: reference/glossary.md

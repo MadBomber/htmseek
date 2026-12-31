@@ -1,54 +1,65 @@
-# Memory
+# Memory and its health
 
-All that was read is kept in a memory called HTM. Models make small mistakes: two tags for one idea, one disease under two names. This view helps you find and mend them. It needs an [account](accounts.md).
+All that was read is kept in a memory called HTM. Models make small mistakes: two tags for one idea, the same statement twice. **Memory** in the rail helps you find and mend them. It needs an [account](accounts.md).
 
-You don't have to do anything here. HTMseek works without it; tidying makes it better.
+You do not have to do anything here. HTMseek works without it.
+
+The page has four parts: **Caretakers**, **Health**, **Life so far** and **Robot notes**.
 
 ## Caretakers
 
-![A caretaker's proposal](../images/memory.webp)
+![The Memory page: six caretakers with their numbers of cases, and a case of the tag curator with two tags, A and B, and the robot's proposal](../images/memory.webp)
 
-Six caretakers each look for one sort of trouble. Opening the view starts the search. Most take seconds; the two that compare every memory with the others take about a second for every 250 memories, and stop after 20,000 of them or three minutes. The page says so then, and **Look again** goes on with the older ones, until the server is started anew.
+HTM has six robots that keep a memory tidy. Here each one only proposes. Nothing changes until you apply it.
 
-| Caretaker | Looks for | If you apply it |
-|---|---|---|
-| Tag curator | two tags for one idea | the memories move to one of them |
-| Consolidator | memories that say the same | the better one is kept, or a new wording with all the facts |
-| Contradiction detector | memories that can't both be true | the outdated one is retired, or the conflict is noted |
-| Entity curator | two records of one real thing | one stands for both, or they are noted as different |
-| Archivist | old memories nobody asked for | a group is replaced by one digest |
-| Profile keeper | news about things with a profile | one line of the profile changes |
+Opening the page starts their search. The line at the top says how many cases wait. **Look again** searches anew.
+
+| Caretaker | Looks for |
+|---|---|
+| Tag curator | two tags for one idea: a plural, another spelling, the same term in two places |
+| Consolidator | memories that say the same thing in other words |
+| Contradiction detector | memories about one subject that cannot both be true |
+| Entity curator | two records of one real thing: an abbreviation, a synonym |
+| Archivist | old memories that nobody has asked for in 90 days |
+| Profile keeper | new memories about people and things that have a profile |
+
+After the first reading of the twenty notes, the tag curator had 7 cases, the consolidator 144 and the contradiction detector 357. The other three had none.
 
 ### Working through a case
 
-1. Choose a caretaker and look at the two sides, **A** and **B**.
-2. Press **Ask the robot**. After about ten seconds it proposes something and says why. Clear cases say **See what HTM would do** instead; those are decided by a rule.
-3. Read **If you apply it**. It lists every change and whether it can be undone.
-4. **Apply…** asks once more, then changes the memory. **Dismiss** leaves the case on the list. If the robot wants to leave things as they are, **Agree and close the case** takes it off.
+1. Choose a caretaker. Each case shows two sides, **A** and **B**, with the documents they rest on.
+2. Press **Ask the robot**. It proposes something and says why. In the walk for this manual that took 8 seconds.
+3. Read what the proposal would change.
+4. **Apply…** asks once more, and then changes the memory.
+
+What you applied is listed under **Applied since the app was started**. The list says for each change whether it can be undone. A merge of two tags *cannot be undone*.
 
 !!! warning "The robot suggests, you decide"
-    Asked about the same two tags twice, it once kept A and once kept B. It is good at seeing *that* two things are the same, less good at choosing between them. Check especially when the change can't be undone.
+    A language model wrote the proposal. Read it before you apply it, most of all when the change cannot be undone. Before a long session, make a [backup](../running/operations.md#backup).
 
-| Change | Can it be undone? |
-|---|---|
-| Merge entities | yes |
-| Retire an outdated memory | yes |
-| Merge memories | in part: the retired one comes back, the kept one keeps its new wording |
-| Replace by a digest | in part: the memories come back, the digest stays |
-| Merge tags | no |
+Only a merge of two tags was applied for this manual. The other caretakers' changes, and undoing one, were not tried.
 
-**Undo** is in the list *Applied since the app was started*. After a restart of the application that list is empty, so undo soon. Before a long session, make a [backup](../running/operations.md#backup).
-
-**Where to begin:** the entity curator. One name for one thing improves the graph, the charts and the answers at once. The contradiction detector finds thousands of cases, and most of them are none; leave it for last.
+The contradiction detector finds very many cases in a small collection, and most of them are none. Leave it for last.
 
 ## Health
 
-What an inspection found, in three groups: worth doing something about, good to know, and in order. Each finding says what it means and what you could do. Some of the remedies need HTM's own tools and somebody who knows them.
+![The Health part of the Memory page: findings in groups, each with what it means and what you could do](../images/memory-health.webp)
+
+Health shows what an inspection of the memory found, in groups: what is worth doing something about, **Good to know**, and **In order**. Each finding says what it means and what you could do.
+
+Below the findings, **What a memory has** says which share of the documents and of the propositions has a vector, links, tags and entities. A chart shows how close each memory is to its nearest.
+
+Two things to know when you read it:
+
+- The texts of the findings were written for a medical collection. In a General collection one of them speaks of "study design", which does not fit.
+- *Propositions name no entity* is a large number in a General collection, because only five kinds of names are looked for.
 
 ## Life so far
 
-What was stored when, and what was asked. Click a question to search for it again.
+Life so far shows what was stored when: documents, propositions, entities, tags and recalls, each as a row over time.
+
+**What was asked** lists the searches that the crew's librarian made for your questions, and what each got. Below it, the page counts how many memories were ever recalled, and names those recalled most.
 
 ## Robot notes
 
-Answers that were kept in [Ask](../using/ask.md) are stored here, apart from the articles. **Forget** takes one out of use, and **Restore** brings it back. Below them are the questions the crew worked on.
+Answers that were kept in [Ask](../using/ask.md) are stored here, apart from the documents. Below them are the questions the crew worked on.

@@ -1,59 +1,84 @@
 # Search
 
-Type words, or narrow all articles down without any. Both at once works too.
+Search with words, or narrow all documents down without any. Both at once works too.
+
+![A search for compost, narrowed by the tag compost: four documents, the column of counts on the left, the steps above the results](../images/search.webp)
+
+## Words
+
+Type words into the field above the results and press **Search**. A document is found when it has **all** of your words. Word forms count: *worms* also finds *worm*.
+
+The line below says how many documents match: *8 of 20 documents*.
 
 ## Narrowing it down
 
-The column on the left counts what the articles found are about: their years, what their sources say of them, the headings they are filed under, and the names in their text. **The number beside a line is how many are left when you click it.** Click it again to take it back. **More** shows the lines that did not fit, with a field to find one. Drag over the bars of the years to choose some. On a phone the column comes after the results; **Narrow** leads there.
+The column on the left counts what the documents found have in common.
 
-Above the results is everything that narrows the search, in the order you added it. The × takes one step away, **Start over** all of them. The browser's Back button undoes the last step.
+**The number beside a line is how many documents are left when you click it.** Click the line to narrow the search by it. Click it again to take that back.
 
-Two values of the same list, such as two headings, mean articles that have both. Two values of something an article has only one of mean either.
+| In the column | What it is |
+|---|---|
+| Years | a bar for each year. Click one, drag over several, or type **From** and **To** and press **Set** |
+| A list for each facet | what a source says of its documents, such as their folder or author |
+| A list for the tags of a source | the tags that somebody wrote into the documents |
+| A list for each kind of name | the entities that the models found, such as organizations and places |
 
-The address holds the whole search. Copy it to share it or to keep it.
+**More**, under a list, shows the lines that did not fit, with a field to find one.
+
+Two rules decide what several choices mean:
+
+- **Two values of a list where a document can have several**, such as two tags, find the documents that have **both**. The search gets narrower.
+- **Two values of a list where a document has only one**, such as two folders, find the documents that have **either**. The search gets wider.
+
+## The steps above the results
+
+Everything that narrows the search stands above the results, in the order you added it: your words in quotation marks, then each choice.
+
+- The **×** on a step takes it away.
+- **Start over** takes all of them away.
+- The browser's Back button undoes the last step.
+
+The address holds the whole search. Copy it to keep it or to share it.
 
 ## The results
 
-The best come first, and without words the newest. The passage shows where your words are. The small buttons below it are names and headings of that article; each narrows the search. **Narrow further** suggests what would divide a long list well.
+With words, the best matches come first. Without words, the newest. **Best first**, **Newest first** and **Oldest first** change the order.
 
-At most 1,000 articles are listed, however many there are. The counts are of all of them.
+Each result has:
 
-A source can have more articles than its search finds: some still wait, some could not be read, and of two with the same text one is found. A line above the results says how many.
+- its title, which opens the document in [the drawer](drawer.md);
+- a line with what its source says of it and its date;
+- a passage of its text, with your words marked;
+- small buttons with its tags and names. Each narrows the search by it.
+
+A page has 25 results, as the setting *results_shown* says.
+
+When a list is long, a line **Narrow further** above it suggests what would divide it well. The collection of this manual was too small to show it.
 
 ## Close in meaning
 
-Below the results are up to ten articles that say something similar without having your words. A model on your computer looks for them, so they come a moment later. **Take them in** makes them part of the search. That can bring more documents than were listed: all that are as close, and those with a name that your words name. A setting switches this off. When the model does not answer, or a visitor has searched a lot in a short time, a line says that they are missing; the results above are complete.
+A model on your computer also looks for documents that say something similar in other words. What it finds comes a moment later, in a part of its own below the results: **Close in meaning**, with the number of documents.
 
-## By author or institution
+![A search whose words no document has: "Nothing matches all of that", and below it three documents that are close in meaning, with the button "Take them in"](../images/close.webp)
 
-**People**, below the counts, lists who wrote the documents that match and where they work, each with the number of documents there are after choosing it. A click narrows the search to that person or institution, and another click takes it away. It is a filter like any other: it stands above the results, in the address, and Back undoes it. With an author chosen, **See them in the graph** opens the graph of that search.
+In the walk for this manual, this part showed for searches whose words no document had. Searches that found documents by their words showed nothing close beside them.
 
-To look for somebody, type a name or a place of work in the field and press **Find**: `Ptomey`, `Espinosa JM`, `Crnic`, `University of Kansas`. Capital letters and accents don't matter. For words of a place of work there is a line **With “…”**, which takes every affiliation that has them all.
+**Take them in** makes them part of the search. That can bring more documents than were listed, and the page says so. It does not say how many ([issue #61](https://github.com/MadBomber/htmseek/issues/61)).
 
-An author's name in the drawer of an article narrows the search by that author.
+When no document has all of your words, the page says **Nothing matches all of that**, and what is close in meaning is all you get.
 
-This comes from the plugin for authors, and is there for every source that says who wrote a document.
+The setting *search_by_meaning* switches this off. *meaning_from* says how close a document has to be.
 
-Good to know:
+## People
 
-- An institution is every affiliation with all of its words, as the authors wrote them. *Crnic* finds more than a full official name. Affiliations that differ only in capitals, accents, marks or small words are one line.
-- If nothing has your spelling, the closest one is used, and the panel says so.
-- Spellings of a name count as one person when they fit together and share a co-author. Two people with the same name cannot be told apart.
-- Where more than 1,000 documents match, authors are counted and institutions are not listed. Narrow the search to see them; a place of work that you type after **Find** is still offered.
-- Somebody can be chosen whatever the number of documents. A place of work with more than 1,000 cannot be chosen yet, and the panel says when it leaves one out.
-- With search by meaning, where more than 1,000 documents match, a number may read **at least**, and a place of work that you type is not counted.
-- If an address names a place of work with more than 1,000 documents, the search has the first 1,000 of them only, and every number in the panel reads **at least**.
-- The number at a name is that person's documents among those of the search. If the panel says that not every name was counted, somebody with more documents than those shown may be missing: type the name after **Find**.
-- PubMed is asked for affiliations when an import ends, and once a day for articles that it has no record of yet. A few articles have none.
-
-## A long document is one result
-
-A long document is kept in several parts. It comes once, at the place of its best part, and that part is shown as the passage under the title. A search reads the latest version of a document only.
+Below the column, **People** lists who wrote the documents that match, each with a number, and has a field to find somebody. This panel comes from the plugin `htmseek-authors`; see its [manual](https://github.com/MadBomber/htmseek-authors/blob/main/docs/manual.md).
 
 ## When nothing useful comes
 
-- Few results: use fewer words, or **Take them in** under *Close in meaning*.
-- Nothing at all: a filter is too narrow.
+- **Nothing matches all of that:** use fewer words, or take a step away above the results.
+- **Few results:** look under *Close in meaning*.
+- **Too many:** narrow by a line of the column.
 
-Without an account you can search 20 times in five minutes, unless the [settings](../running/settings.md) say otherwise.
+## Limits for visitors
 
+Who is not signed in can make 20 searches by meaning in 5 minutes, and 300 steps of any kind. The settings *visitor_searches* and *visitor_steps* change that.

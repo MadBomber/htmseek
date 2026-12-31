@@ -1,41 +1,79 @@
 # A first tour
 
-Ten minutes, in the order that makes most sense the first time. The examples come from a collection about Down syndrome; yours will be about something else. Everything here is only looking: you can't break anything.
+This tour makes a collection, fills it and searches it. It takes about half an hour, most of it waiting for the models. HTMseek has to be [installed and started](running/installation.md), and you have to be signed in.
 
-## 1. See what is there
+You need a folder with some text files in it. Ten to twenty short Markdown or text files are enough. Everything in the folder goes to the models, so take one whose files may be read.
 
-Open **Start**. Below the field for words are the articles by year, and the journals, headings and names that come up most, each with its number of articles.
+## 1. Make a collection
 
-Click one that interests you. **Search** opens with the articles that have it.
+A new installation opens on **Collections**, with a form.
 
-## 2. Search, and narrow it down
+![The Collections page of a new installation, with the form for a new collection filled in](images/collection-new.webp)
 
-Type a word in the field above the results and press **Search**. The column on the left counts what the articles found are about; the number beside a line is how many are left when you click it. Every step is shown above the results with an × to take it away, and the browser's Back button undoes the last one.
+1. Give the collection a name.
+2. Leave **Read its documents as** on *General*.
+3. Leave it *Private*.
+4. Press **Create, then attach sources**.
 
-Below the results are articles that say something similar in other words, under **Close in meaning**.
+## 2. Attach a source
 
-## 3. Open an article
+HTMseek now shows the form **Add a source**. The buttons at the top are the kinds of source that are installed.
 
-Click a title. The **drawer** opens on the right with the abstract, the named things underlined, the facts that were read from it, its MeSH headings and similar articles. **PubMed number** and **DOI** lead to the original.
+![The form for a new source of the kind Folder: a name, the path of the folder, how often to read it](images/source-new.webp)
 
-Click any underlined name. The drawer now shows that disease, drug or gene, and the articles that name it. The arrows at the top of the drawer go back and forward.
+1. Choose **Folder**.
+2. Give the source a name.
+3. Under **Folder**, type the full path of your folder, such as `/Users/Shared/garden-notes`.
+4. Press **Add and read it**.
 
-## 4. Look at them in other ways
+The kind *Folder* comes from the plugin `htmseek-files`. Its [manual](https://github.com/MadBomber/htmseek-files/blob/main/docs/manual.md) says which files are read and what the other fields mean.
 
-The tabs above the results show the same articles differently, and keep everything that narrows the search.
+## 3. Watch the reading
 
-**Distributions** shows how they spread over the years, the journals, the headings and the names. Click a bar and the search is narrowed by it.
+HTMseek reads the folder at once. The page of the source says what it found: *16 documents: 16 new, 0 already here*.
 
-**Graph** draws them with what they share, when there are 60 or fewer; above that it offers filters that lead there. Click a shared name to narrow by it, or a document to read it.
+Open **Sources** in the rail. The table **Steps** shows how far the documents are.
 
-## 5. Ask a question
+![The Sources page during a first reading: sixteen documents are stored, three have their tags, propositions and entities](images/sources.webp)
 
-Open the tab **Ask**. The crew reads only what your search found, and the line below the field says how much that is. Choose one of the questions to start from, or type your own, and watch the robots work. After a minute or two you have an answer. Hold the pointer over a number to see the sentence it rests on.
+*Stored* and *Embedding* are done within seconds. *Tags*, *Propositions* and *Entities* are the work of the large model. For the twenty short notes of this manual they took nine and a half minutes. The page refreshes by itself.
 
-**Ask** in the rail leads to the same tab: from a search with what it found, from anywhere else for a question about the whole collection.
+You need not wait. A document is found by its words as soon as it is stored.
 
-## 6. Come back later
+## 4. Search, and narrow
 
-HTMseek grows while you're away. The newest articles are at the bottom of **Start**.
+Open **Start** in the rail. Type a word into the field and press **Search**.
 
-Next: [what is in HTMseek](concepts.md) explains the words used above.
+![A search for compost, narrowed by the tag compost: four documents, with the column of counts on the left](images/search.webp)
+
+The column on the left counts what the documents found have in common. The number beside a line is how many documents are left when you click it. Click one. It appears above the results with an ×, which takes it away again.
+
+## 5. Open a document
+
+Click a title. The document opens in a drawer on the right, with its text, the statements a model took from it, the names in it and its tags.
+
+![A document open in the drawer beside the results, with its text and its propositions](images/drawer.webp)
+
+Click an underlined name. The drawer now shows that name and the documents that have it. ++esc++ closes the drawer.
+
+## 6. Look at them in other ways
+
+The tabs above the results show the same documents differently.
+
+- **Distributions** shows how they spread over the years, the folders, the tags and the names.
+- **Graph** draws them with what they share.
+- **Ask** answers a question from them.
+
+## 7. Ask a question
+
+Open the tab **Ask**, type a question about your documents and press ++enter++. Six robots work on it, and you can read along. The question in the picture took 75 seconds.
+
+![An answer of the crew, with numbered sources beside it and the remark "corrected" on two statements](images/ask.webp)
+
+The numbers lead to the sentences the answer rests on.
+
+## What next
+
+- [What is in HTMseek](concepts.md) explains the words used here.
+- [Sources and readings](managing/sources.md) says what happens when your files change.
+- [What takes long](running/time.md) says what to expect from a large source.

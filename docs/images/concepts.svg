@@ -1,9 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" role="img" aria-label="An article gives propositions, entities and tags." font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="15" fill="#e9eef6">
-<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" fill="#8a97ab"/></marker></defs>
-<circle cx="60" cy="185" r="13" fill="#338ced" stroke="#e9eef6" stroke-width="2"/>
-<text x="84" y="182" font-weight="600">Article</text><text x="84" y="202" font-size="13" fill="#a9b5c7">a document, as its source has it</text>
-<g fill="none" stroke="#8a97ab" stroke-width="1.6" marker-end="url(#a)"><path d="M290 185H330"/><path d="M290 185C312 185 308 75 330 75"/><path d="M290 185C312 185 308 275 330 275"/></g>
-<circle cx="354" cy="75" r="7" fill="#a9b5c7"/><text x="376" y="72" font-weight="600">Propositions</text><text x="376" y="92" font-size="13" fill="#a9b5c7">one fact each, about twenty an article</text>
-<path d="M354 174 365 185 354 196 343 185z" fill="#e76624"/><text x="376" y="182" font-weight="600">Entities</text><text x="376" y="202" font-size="13" fill="#a9b5c7">diseases, drugs, genes and other named things</text>
-<rect x="346" y="267" width="16" height="16" fill="#00a888"/><text x="376" y="272" font-weight="600">Tags</text><text x="376" y="292" font-size="13" fill="#a9b5c7">MeSH headings, and labels a model made up</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" role="img" aria-label="A collection has sources. A reading of a source brings documents. From each document the models take propositions, entities and tags." font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#e9eef6" text-anchor="middle">
+<defs><marker id="c" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" fill="#8a97ab"/></marker></defs>
+<rect x="8" y="34" width="884" height="288" rx="12" fill="none" stroke="#8a97ab" stroke-width="1.2" stroke-dasharray="5 5"/>
+<text x="24" y="24" text-anchor="start" font-weight="600">Collection</text><text x="104" y="24" text-anchor="start" font-size="12" fill="#a9b5c7">searched and drawn together, apart from all others</text>
+<g stroke-width="1.5">
+<rect x="30" y="80" width="150" height="56" rx="8" fill="#cf8a0c" fill-opacity=".14" stroke="#cf8a0c"/>
+<rect x="30" y="196" width="150" height="56" rx="8" fill="#cf8a0c" fill-opacity=".14" stroke="#cf8a0c"/>
+<rect x="250" y="138" width="130" height="56" rx="8" fill="#8a97ab" fill-opacity=".14" stroke="#8a97ab"/>
+<rect x="450" y="138" width="150" height="56" rx="8" fill="#338ced" fill-opacity=".16" stroke="#338ced"/>
+<rect x="690" y="56" width="180" height="60" rx="8" fill="#8a97ab" fill-opacity=".14" stroke="#a9b5c7"/>
+<rect x="690" y="136" width="180" height="60" rx="8" fill="#e8662a" fill-opacity=".16" stroke="#e8662a"/>
+<rect x="690" y="216" width="180" height="60" rx="8" fill="#00a888" fill-opacity=".16" stroke="#00a888"/>
+</g>
+<g fill="none" stroke="#8a97ab" stroke-width="1.6" marker-end="url(#c)"><path d="M180 108C215 108 215 166 248 166"/><path d="M180 224C215 224 215 166 248 166"/><path d="M380 166H448"/><path d="M600 166C645 166 645 86 688 86"/><path d="M600 166H688"/><path d="M600 166C645 166 645 246 688 246"/></g>
+<text x="105" y="105">Source</text><text x="105" y="123" font-size="12" fill="#a9b5c7">a folder of notes</text>
+<text x="105" y="221">Another source</text><text x="105" y="239" font-size="12" fill="#a9b5c7">a website</text>
+<text x="315" y="163">Reading</text><text x="315" y="181" font-size="12" fill="#a9b5c7">on a schedule</text>
+<text x="525" y="163">Document</text><text x="525" y="181" font-size="12" fill="#a9b5c7">as its source has it</text>
+<text x="780" y="82">Propositions</text><text x="780" y="100" font-size="12" fill="#a9b5c7">one statement each</text>
+<text x="780" y="162">Entities</text><text x="780" y="180" font-size="12" fill="#a9b5c7">the things that are named</text>
+<text x="780" y="242">Tags</text><text x="780" y="260" font-size="12" fill="#a9b5c7">what it is about</text>
+<text x="644" y="300" font-size="12" fill="#a9b5c7">taken from each document by models on your computer</text>
 </svg>

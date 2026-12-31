@@ -1,41 +1,55 @@
 # Accounts
 
-Looking around needs no account. An account is for people who look after HTMseek.
+There are three sorts of people for HTMseek: a visitor, who is not signed in; somebody with an account; and an administrator.
 
-| | Without | With an account |
-|---|---|---|
-| Start, Graph, Distributions | yes | yes |
-| Search | 20 in five minutes | as often as you like |
-| Ask | 5 questions an hour | as often as you like |
-| Earlier answers | your own and those that were kept | all |
-| Keep or remove answers | no | yes |
-| Memory, Sources, private collections | no | yes |
-| Settings | no | administrators only |
-| Making a collection, changing its name or who sees it | no | administrators only |
-| Attaching, changing and removing sources; **Ask again** of an enricher | no | administrators only |
+| | Visitor | Account | Administrator |
+|---|---|---|---|
+| Public collections: Start, Search, Distributions, Graph | yes | yes | yes |
+| Ask | 5 questions an hour | yes | yes |
+| Preferences | yes | yes | yes |
+| Private collections | no | yes | yes |
+| Memory, Sources, Jobs, Plugins | no | yes | yes |
+| **Read now**, **Pause** and **Go on** of a source | no | yes | yes |
+| Forget a document | no | yes | yes |
+| Make a collection, change its name or who sees it | no | no | yes |
+| Attach, change and remove a source | no | no | yes |
+| Settings | no | no | yes |
+| Hold the work of the models | no | no | yes |
 
-An account is an administrator unless it is made with `ADMIN=no`. Only that sets the two apart.
+An account is an administrator unless it is made with `ADMIN=no`.
 
-## Signing in
+If HTMseek runs on your own computer and only you use it, you need one account, your own, and the rest of this page matters little.
 
-**Sign in** is at the bottom of the rail on the left. **Sign out** is at the top right of the Sources page.
+## Signing in and out
+
+**Sign in** is in the rail. A page that needs an account leads to the form by itself.
+
+**Sign out** is in the bar at the top of every page, beside your address.
 
 ## Making an account
 
-Accounts are made on the computer that runs HTMseek:
+Accounts are made in the Terminal, in the folder of HTMseek:
 
 ```bash
 bin/rails htmseek:account EMAIL=you@example.org
 ```
 
-It asks for a password of at least ten characters.
+It asks for a password of ten characters or more. The password does not show while you type. Then it says: *you@example.org can sign in, as an administrator.*
 
-**An account that may not change the settings** gets `ADMIN=no` after its email. `ADMIN=yes` gives the right back; without `ADMIN` an account keeps what it has. Nothing but `yes` or `no` is taken.
+**An account that is no administrator** gets `ADMIN=no`:
+
+```bash
+bin/rails htmseek:account EMAIL=reader@example.org ADMIN=no
+```
+
+`ADMIN=yes` gives the right back. Without `ADMIN`, an account that exists keeps what it has.
 
 **A forgotten password** is replaced with the same command. The person is then signed out everywhere.
 
 **To remove an account:**
 
 ```bash
-bin/rails runner 'User.find_by!(email_address: "you@example.org").destroy!'
+bin/rails runner 'User.find_by!(email_address: "reader@example.org").destroy!'
 ```
+
+It says nothing when it worked.
