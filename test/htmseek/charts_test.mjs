@@ -190,3 +190,35 @@ test('a chart of a plugin is asked for again when the collection has another tot
   await view.update(place, given(null));
   assert.deepEqual(figure.filled, [3, 4]);
 });
+
+const { said, teller } = await import('../../public/js/charts.js');
+
+test('what a mark says is the card of a tooltip: the field called title heads it, the others are lines', () => {
+  assert.deepEqual(said({ title: 'Hall', Year: 2001, Notes: '1,234' }), { title: 'Hall', lines: [['Year', '2001'], ['Notes', '1,234']] });
+  assert.deepEqual(said({ Year: 2001 }), { title: undefined, lines: [['Year', '2001']] });
+  assert.equal(said('a word'), 'a word');
+  assert.equal(said(7), '7');
+  assert.deepEqual(said(['a', 2]), { lines: ['a', '2'] });
+  assert.deepEqual(said({ title: 'Hall', more: { a: 1 } }).lines, [['more', '{"a":1}']]);
+  assert.deepEqual([said(null), said(undefined), said('')], [null, null, null]);
+});
+
+test('the tooltip of a mark follows the pointer: it is written once for a mark, and taken away when the pointer leaves it', () => {
+  const did = [], tell = teller({ show: what => did.push(what), hide: () => did.push('hidden') });
+  tell(null, {}, {}, { title: 'Hall', Notes: 9 });
+  tell(null, {}, {}, { title: 'Hall', Notes: 9 }); // the pointer moves on the same mark
+  tell(null, {}, {}, { title: 'Stairs', Notes: 2 });
+  tell(null, {}, {}, null);
+  tell(null, {}, {}, null);
+  assert.deepEqual(did, [{ title: 'Hall', lines: [['Notes', '9']] }, { title: 'Stairs', lines: [['Notes', '2']] }, 'hidden']);
+});
+
+test('a chart that goes takes its tooltip with it, and one that showed none takes nothing away', () => {
+  const did = [], tell = teller({ show: what => did.push(what), hide: () => did.push('hidden') });
+  tell.stop();
+  assert.deepEqual(did, []);
+  tell(null, {}, {}, 'a word');
+  tell.stop();
+  tell.stop();
+  assert.deepEqual(did, ['a word', 'hidden']);
+});

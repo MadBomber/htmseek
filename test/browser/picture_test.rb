@@ -1,15 +1,17 @@
 require "test_helper"
 require_relative "../support/browser_test"
+require_relative "../support/pictured"
 
 # The picture of the Graph tab with a real browser. It is a canvas, so nobody can ask it what it shows or click a point of it by
 # name. It says of itself what a test needs (data- of .picture: how many points and lines it has, whether it has come to rest
 # and is still drawn, which point the pointer is on, the colour of its field), and each name that is written says where on it its
 # point is. With that the pointer is moved and pressed as a reader's is.
 class PictureTest < BrowserTest
+  include Pictured
+
   WORDS   = "leukemia"
   GRAPH   = "/search/graph?q=#{WORDS}"
   LIBRARY = /3d-force-graph/
-  PICTURE = ".graph .picture"
 
   in_each_theme "the picture is drawn in the colours of the theme, with names at its points, and comes to rest" do
     open GRAPH
@@ -28,7 +30,7 @@ class PictureTest < BrowserTest
     open GRAPH
     drawn
     point_at ".name.shared"
-    assert_selector "#{PICTURE} .tip", text: "Click to narrow by it"
+    assert_selector FOLLOWS, text: "Click to narrow by it"
     assert_step { press && until_true { address != GRAPH } } # the library says of a click in its next frame
     assert_selector ".trail .chip", count: 2
   end
@@ -37,7 +39,7 @@ class PictureTest < BrowserTest
     open GRAPH
     drawn
     point_at ".name:not(.shared)"
-    assert_selector "#{PICTURE} .tip", text: "Click to read it"
+    assert_selector FOLLOWS, text: "Click to read it"
     press
     assert_selector "#drawer .drawer-body h2"
     go_back
@@ -118,12 +120,6 @@ class PictureTest < BrowserTest
   end
 
   private
-    # The layout has come to rest and a frame is drawn
-    def drawn = assert_selector("#{PICTURE}.ready[data-state=settled]", wait: SLOW)
-
-    # Nothing is drawn any more
-    def rested = assert_selector("#{PICTURE}[data-awake=false]", wait: SLOW)
-
     def theme_now = Htmseek.registry.themes.find { it.name == page.evaluate_script("document.documentElement.dataset.theme") }
 
     # @return [Array<String>] the addresses of all that the page has fetched
@@ -139,21 +135,6 @@ class PictureTest < BrowserTest
     # @param wish [String, nil] what the reader has set about motion; nil: as the machine has it
     def motion(wish)
       page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: wish ? [ { name: "prefers-reduced-motion", value: wish } ] : [])
-    end
-
-    # Moves the pointer onto a point of the picture: one whose name is written, and that no other point is in front of
-    #
-    # @param names [String] a selector of names, of which the first that can be pointed at is taken
-    # @return [Integer] which point it is
-    def point_at(names)
-      picture = find(PICTURE)
-      width, height = picture.native.size.then { [ it.width, it.height ] }
-      found = all("#{PICTURE} .names #{names}:not(.off)", minimum: 1).map { [ it["data-point"], it["data-x"].to_i, it["data-y"].to_i ] }.find do |point, x, y|
-        page.driver.browser.action.move_to(picture.native, x - width / 2, y - height / 2).perform
-        has_selector?("#{PICTURE}[data-over='#{point}']", wait: 2)
-      end
-      assert found, "no point of #{names} can be pointed at"
-      found.first.to_i
     end
 
     # Presses the button of the mouse where the pointer is

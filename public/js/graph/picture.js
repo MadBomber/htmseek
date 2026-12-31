@@ -10,6 +10,7 @@ import { Labels } from './labels.js';
 import { brightness, DIM } from './model.js';
 import { arrowColour, lineColour, linksOf, nodesOf, palette } from './scene.js';
 import { closer, fitted, lens, turned, view } from './camera.js';
+import { follow, unfollow } from '../tips/following.js';
 
 const WARM = 60;    // steps of the layout before it is first shown
 const TICKS = 300;  // steps after which it has come to rest
@@ -30,7 +31,7 @@ export function shapes(three) {
 }
 
 export class Picture {
-  /** act: { open(documentId), narrow(filter) }.  make: { library, labels, still, later }, a test seam */
+  /** act: { open(documentId), narrow(filter) }.  make: { library, labels, still, later, tip }, a test seam */
   constructor(model, act, make = {}) {
     this.model = model;
     this.act = act;
@@ -39,6 +40,9 @@ export class Picture {
       labels: () => new Labels(model),
       still: () => matchMedia('(prefers-reduced-motion: reduce)').matches, // who wants no motion gets none
       later: (act, ms) => setTimeout(act, ms),
+      // A point of a canvas is no element, so its tooltip follows the pointer, clear of it (tips/following.js). It says the
+      // name, which is written at the point and stands in the lists below the picture, where the keyboard comes to it
+      tip: { show: follow, hide: unfollow },
       ...make
     };
     this.graph = null;
@@ -50,14 +54,12 @@ export class Picture {
     this.levels = brightness(model);
     this.colours = palette(model);
     this.materials = new Map();
-    this.pointer = [0, 0];
     this.size = { width: 0, height: 0 }; // of the picture on the page, px
     this.scene = h('div.scene', { role: 'img', 'aria-label': 'A graph of these documents, what they share and which of them leads to which, in three dimensions. The lists below say the same.' });
     this.labels = this.make.labels();
-    this.tip = h('div.tip', { hidden: true });
     // for the tests, which cannot ask a canvas: how much it has, what it does, the point under the pointer, and its field
     this.element = h('div.picture', { 'data-links': model.arrows.length, 'data-points': model.N, 'data-lines': linksOf(model).length, 'data-state': 'loading', 'data-over': -1, 'data-field': this.colours.field },
-      this.scene, this.labels.element, this.tip);
+      this.scene, this.labels.element);
     this.listening = new AbortController();
   }
 
@@ -179,6 +181,7 @@ export class Picture {
 
   destroy() {
     this.listening.abort();
+    if (this.hovered >= 0) this.make.tip.hide();
     this.observer?.disconnect();
     clearTimeout(this.dozing);
     if (!this.graph) return;
@@ -249,10 +252,8 @@ export class Picture {
 
   /** i and what it is joined to stand out, the rest steps back; -1: all are as bright as each other */
   hover(i) {
-    this.tip.hidden = i < 0;
-    if (i >= 0) this.tip.textContent = `${shorten(this.model.labels[i], 160)}. ${this.says(i)}`;
-    this.point();
     if (i === this.hovered) return;
+    if (i < 0) this.make.tip.hide(); else this.make.tip.show(this.told(i));
     this.hovered = i;
     this.element.dataset.over = i;
     this.levels = brightness(this.model, i);
@@ -262,11 +263,8 @@ export class Picture {
     this.wake();
   }
 
-  // The tip is beside the pointer
-  point() {
-    const [px, py] = this.pointer, { width } = this.size;
-    Object.assign(this.tip.style, { left: `${Math.min(px + 14, Math.max(width - 260, 0))}px`, top: `${py + 14}px` });
-  }
+  /** What the tooltip of a point says: its name, and what a click on it does */
+  told(i) { return { title: shorten(this.model.labels[i], 160), act: this.says(i) }; }
 
   /** What a click on a point does, in words */
   says(i) { return this.model.filters[i] ? 'Click to narrow by it' : 'Click to read it'; }
@@ -289,13 +287,7 @@ export class Picture {
   // scrolls the page otherwise: the library does not hear of it then
   gestures(signal) {
     const on = (type, handler, options) => this.element.addEventListener(type, handler, { signal, capture: true, ...options });
-    on('pointermove', event => {
-      const box = this.element.getBoundingClientRect();
-      this.pointer = [event.clientX - box.left, event.clientY - box.top];
-      this.point();
-      this.wake();
-    }, { passive: true });
-    for (const type of ['pointerdown', 'pointerup', 'touchstart', 'keydown']) on(type, () => this.wake(), { passive: true });
+    for (const type of ['pointermove', 'pointerdown', 'pointerup', 'touchstart', 'keydown']) on(type, () => this.wake(), { passive: true });
     on('pointerleave', () => this.left(), { capture: false });
     on('wheel', event => { if (event.ctrlKey || event.metaKey) this.wake(); else event.stopPropagation(); }, { passive: true });
   }

@@ -1,4 +1,5 @@
 import { day, h, thing } from '../ui.js';
+import { tipped } from '../tips.js';
 import { select } from '../bus.js';
 import { documentsInGraph, entityThing, onlyThese, list, marked, memoryPart, section, typesOf } from './parts.js';
 
@@ -13,7 +14,7 @@ export function proposition(it) {
       it.entities.length > 0 && section('Entities', it.entities.length, h('div.flow', it.entities.map(entityThing))),
       section('Similar propositions', null, list(it.similar, other => [
         h('button.sentence', { type: 'button', onclick: () => select('proposition', other.id) }, other.text),
-        h('div.why', h('span.close', { title: 'How close the embeddings of the two sentences are, from 0 to 1' }, h('i', { style: { width: `${other.weight * 40}px` } }), `text ${other.weight.toFixed(2)}`),
+        h('div.why', tipped(h('span.close', h('i', { style: { width: `${other.weight * 40}px` } }), `text ${other.weight.toFixed(2)}`), 'How close the embeddings of the two sentences are, from 0 to 1'),
           h('span', other.article.id === it.article.id ? 'same article' : [other.article.venue, other.article.year].filter(Boolean).join(', ')))
       ], { first: 5, className: 'sentences' })),
       memoryPart(it.memory, day)

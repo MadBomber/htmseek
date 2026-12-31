@@ -9,7 +9,7 @@ Everything is a search. **Start** offers what the collection has, and each choic
 | [Graph](graph.md) | what they share, drawn |
 | [Ask](ask.md) | an answer of the crew, from these articles only |
 
-What narrows a search stays when you change the tab. The rail on the left leads to Start, Search and Ask; who is signed in also has Memory there, and the pages for [managing](../managing/collections.md).
+What narrows a search stays when you change the tab. Many things say more when you point at them or reach them with ++tab++; the tooltip keeps clear of the pointer, also of [a large one](pointer.md). The rail on the left leads to Start, Search and Ask; who is signed in also has Memory there, and the pages for [managing](../managing/collections.md).
 
 ![A document open in the drawer, beside the results](../images/drawer.webp)
 

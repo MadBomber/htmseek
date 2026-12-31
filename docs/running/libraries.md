@@ -7,7 +7,7 @@ HTMseek's own scripts are plain modules in `public/js`; nothing builds them. The
 | Vega, Vega-Lite and Vega-Embed | Every chart | When the first chart of a page is drawn |
 | vega-interpreter | Reads Vega's expressions, because the page's content security policy forbids `eval` | With them |
 | 3d-force-graph, with three.js | The Graph tab of a search | When the Graph tab is opened |
-| float-tooltip | Tooltips; it is the copy that the graph brings | With the graph, or when a script imports it |
+| float-tooltip | The tooltip that follows the pointer, on the picture of the Graph tab and on a chart ([A large pointer](../using/pointer.md)); it is the copy that the graph brings | With the graph, or when the first such tooltip is shown |
 
 To run, test or deploy HTMseek you need none of what follows. You need it to change a library.
 
@@ -60,15 +60,15 @@ You need [Node.js](https://nodejs.org) 20 or later, with npm, and the network.
 
 ### A package inside another package
 
-Some packages ship one file with their dependencies already in it. The build sees only the outer package then, so `INLINED` in `vendor/npm/build.rb` names what is inside: today fast-json-patch and semver, in Vega-Embed. After an update of such a package, look whether the versions named there still hold, and whether the new file has something else inside: a file in `build/` or `dist/` of a package whose `package.json` names a dependency that is not in `LICENSES.txt` is the sign.
+Some packages ship one file with their dependencies already in it. The build sees only the outer package then, so `INLINED` in `vendor/npm/build.rb` names what is inside: today fast-json-patch and semver in Vega-Embed, delaunator and robust-predicates in d3-delaunay, and internmap in d3-array. After an update of such a package, look whether the versions named there still hold. The build stops by itself when a package that is built in names a dependency that esbuild read no file of for the files built together with it: then it is either inside that package's own file and belongs in `INLINED`, with its version and its licence, or it is not needed in a browser (types, a command line) and belongs in `ABSENT`, with the reason.
 
 ## Check in the browser
 
 With the browser's console open, in a collection that has documents:
 
-- **A search, tab Distributions:** every chart is drawn. Point at a mark: its tooltip shows. Click a mark: the search narrows. In a chart's menu, save it as SVG and as PNG.
+- **A search, tab Distributions:** every chart is drawn. Point at a mark: its tooltip shows, above the pointer or below its foot as Preferences says, and never under it. Click a mark: the search narrows. In a chart's menu, save it as SVG and as PNG.
 - **Memory** and **Ask** (an answer with a chart): their charts are drawn.
-- **A search, tab Graph:** the picture is drawn and comes to rest. Turn it, zoom, point at a point (its name shows), click a shared point (the search narrows) and a document (the drawer opens).
+- **A search, tab Graph:** the picture is drawn and comes to rest. Turn it, zoom, point at a point (its name shows, clear of the pointer), click a shared point (the search narrows) and a document (the drawer opens).
 - **Another theme**, chosen at the bottom of the rail: charts and picture take its colours without a reload.
 - **The console is empty.** A line about `Content-Security-Policy` or `unsafe-eval` means that a library tried to make a function from text: the charts must go on using the interpreter (`ast: true` and `expr` in `public/js/charts.js`), and the policy is not to be loosened.
 - **The network panel** shows requests to this server only, and none for `vega-…` before a chart is drawn or for `3d-force-graph` before the Graph tab is opened.
