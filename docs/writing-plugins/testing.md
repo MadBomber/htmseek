@@ -112,7 +112,7 @@ A test that requires only `lib/htmseek/contracts` and your entry file runs by it
 bundle exec ruby test/plugins/pages/contracts_test.rb
 ```
 
-When your plugin [needs another](index.md#a-plugin-that-needs-another) and requires its library by name, such a test has to say where that library is, since nothing has loaded the plugins: `$LOAD_PATH.push(File.expand_path("../../../plugins/files/lib", __dir__))` before your own require, as `test/plugins/obsidian/obsidian_case.rb` does.
+When your plugin [needs another](index.md#a-plugin-that-needs-another) and requires its library by name, such a test has to find that library, since nothing has loaded the plugins. When the other is a gem of HTMseek's bundle, as `htmseek-files` is, Bundler has put its `lib` folder where Ruby looks and there is nothing to do: `test/obsidian_case.rb` of `htmseek-obsidian` requires only its own library. When the other is a folder, say where it is before your own require: `$LOAD_PATH.push(File.expand_path("../../../plugins/shed/lib", __dir__))`.
 
 The application's runner needs PostgreSQL. Use a database name of your own, so that no real data is touched:
 

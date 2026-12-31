@@ -112,6 +112,7 @@ Then only these folders and those below them can be attached or read. **An empty
 Whatever the variable says, these are never read, and no folder that holds one of them:
 
 - HTMseek's own folder, with its keys and databases;
+- the folder that the plugin itself is installed in (`bundle info htmseek-files` names it);
 - any hidden folder, or one inside it, such as `.ssh`;
 - `/etc`, `/root`, `/proc`, `/sys`, `/dev`, `/run/secrets`: the system's settings, secrets and environment;
 - `/var/lib`, `/var/db`, `/var/log`, `/opt/homebrew/var`, `/usr/local/var`: databases and logs.
