@@ -87,6 +87,8 @@ end
 # them (config/application.rb), so that HTMSEEK_PLUGINS can leave any of them out.
 group :plugins do
   gem "htmseek-biomedical", github: "MadBomber/htmseek-biomedical", branch: "main"
+  gem "htmseek-files", github: "MadBomber/htmseek-files", branch: "main"
+  gem "htmseek-obsidian", github: "MadBomber/htmseek-obsidian", branch: "main"
   gem "htmseek-pubmed", github: "MadBomber/htmseek-pubmed", branch: "main"
   gem "htmseek-web", github: "MadBomber/htmseek-web", branch: "main"
 end

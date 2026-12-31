@@ -2,24 +2,18 @@
 
 require "test_helper"
 require "support/shelves"
-require_relative "../../obsidian/obsidian_case"
-# The made-up website, which the gem of the websites brings, and with it the plugin: in the set of obsidian
-# (files + obsidian) the websites are not loaded, and this test needs them all the same
-require (Htmseek::Plugins.home("web") || Htmseek::Plugins.gems.fetch("htmseek-web")).join("test/web_case").to_s
+require Htmseek::Plugins.home("obsidian").join("test/obsidian_case").to_s # a vault of the test's own, which the gem brings
 
 # Step 6.4's "done when": a collection with two vaults and a website narrows by any of them. Also by a tag and
-# by a property of the notes, and the links between the notes of a vault are in the picture of the Graph tab
+# by a property of the notes, and the links between the notes of a vault are in the picture of the Graph tab.
+# The website is a made-up shelf here (test/fixtures/plugins): in the set of obsidian (files + obsidian) no other
+# real source is loaded, and what is asked is that a source of another kind stands beside the vaults
 class ObsidianCollectionTest < ActiveSupport::TestCase
   include Shelves
   include VaultCase
-  include FakeWebsite
 
   setup do
-    @client = Htmseek::Web::Source.instance_method(:client)
-    replace_client { Htmseek::Http::Client.new(pause: 0, spelling: Htmseek::Web::Address.method(:tidy)) }
-    nothing_else
-    serve("/sitemap.xml", urlset("#{HOME}a" => "2026-01-01"))
-    serve("/a", html("Hostas", "Hostas like shade, the website of the vault test says."))
+    put(hostas: "Hostas like shade, the shelf of the vault test says.")
     @collection = make_collection
     @garden  = attach("obsidian", "Garden", vault("garden",
                                                   "Ferns.md"     => "---\nstatus: growing\ntags: [shade]\n---\nFerns like shade, see [[Moss]] and the [[Recipes|kitchen]].\n",
@@ -27,16 +21,8 @@ class ObsidianCollectionTest < ActiveSupport::TestCase
     @kitchen = attach("obsidian", "Kitchen", vault("kitchen",
                                                    "Recipes.md" => "---\nstatus: draft\n---\nA soup of nettles, the vault test says. #food\n",
                                                    "Ferns.md"   => "Ferns are not eaten, the kitchen says.\n"))
-    @site    = attach("web", "Website", HOME, "least_letters" => 0)
-    [ @garden, @kitchen, @site ].each { read(it) }
-  end
-
-  teardown { replace_client(@client) }
-
-  # The one that asks the network, by one that does not wait
-  def replace_client(method = nil, &block)
-    Htmseek::Web::Source.remove_method(:client)
-    Htmseek::Web::Source.define_method(:client, method || block)
+    @shelf   = attach_shelf(collection: @collection)
+    [ @garden, @kitchen, @shelf ].each { read(it) }
   end
 
   # @return [String] the path of a vault with these notes
@@ -45,8 +31,8 @@ class ObsidianCollectionTest < ActiveSupport::TestCase
     File.join(dir, name).tap { FileUtils.mkdir_p(File.join(it, ".obsidian")) }
   end
 
-  def attach(kind, name, where, own_settings = {})
-    ::Source.create(collection_id: @collection.id, kind:, name:, where:, every_hours: 24, own_settings:)
+  def attach(kind, name, where)
+    ::Source.create(collection_id: @collection.id, kind:, name:, where:, every_hours: 24)
   end
 
   def set(filter = "") = Htmseek::ResultSet.new(Htmseek::Query.read(filter), @collection.refresh)
@@ -56,11 +42,11 @@ class ObsidianCollectionTest < ActiveSupport::TestCase
 
   def number(source, key) = source.documents_dataset.first(key:).id
 
-  test "a collection with two vaults and a website narrows by any of them, by a tag and by a property" do
+  test "a collection with two vaults and a source of another kind narrows by any of them, by a tag and by a property" do
     assert_equal %w[Ferns Ferns Hostas Moss Recipes], found
     assert_equal %w[Ferns Moss], found("f=facet.source.#{@garden.id}")
     assert_equal %w[Ferns Recipes], found("f=facet.source.#{@kitchen.id}")
-    assert_equal %w[Hostas], found("f=facet.source.#{@site.id}")
+    assert_equal %w[Hostas], found("f=facet.source.#{@shelf.id}")
 
     assert_equal %w[Ferns Moss], found("f=term..obsidian%3Ashade"), "a tag, with what is below it"
     assert_equal %w[Moss], found("f=term..obsidian%3Ashade%3Adeep")
@@ -69,7 +55,7 @@ class ObsidianCollectionTest < ActiveSupport::TestCase
     assert_equal %w[Moss], found("f=facet.folder.beds")
 
     counts = set.counts
-    assert_equal({ "Garden" => 2, "Kitchen" => 2, "Website" => 1 }, counts.facets.find { it.of == "facet.source" }.values.to_h { [ it.text, it.count ] })
+    assert_equal({ "Garden" => 2, "Kitchen" => 2, "Shelf main" => 1 }, counts.facets.find { it.of == "facet.source" }.values.to_h { [ it.text, it.count ] })
     assert_equal({ "status: draft" => 1, "status: growing" => 1, "none" => 2 }, counts.facets.find { it.of == "facet.property" }.values.to_h { [ it.text, it.count ] })
     assert_equal({ "shade" => 2, "food" => 1 }, counts.terms.find { it.label == "Obsidian tags" }.values.to_h { [ it.text, it.count ] })
   end

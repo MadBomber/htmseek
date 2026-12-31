@@ -24,14 +24,29 @@ GIT
 
 GIT
   remote: https://github.com/MadBomber/htmseek-biomedical.git
-  revision: ec1ebcb51a54f430f9cce172e15e7a0e567672f6
+  revision: 7c182b5f60c4043e6190c2ffc16a52fb6b03355a
   branch: main
   specs:
     htmseek-biomedical (0.1.0)
 
 GIT
+  remote: https://github.com/MadBomber/htmseek-files.git
+  revision: cd1aaac85fb34ed31943abbfbcb497e8718e595e
+  branch: main
+  specs:
+    htmseek-files (0.1.0)
+
+GIT
+  remote: https://github.com/MadBomber/htmseek-obsidian.git
+  revision: 55c1cfd95e9680ab1a7a013ad012f7618f7f69e7
+  branch: main
+  specs:
+    htmseek-obsidian (0.1.0)
+      htmseek-files (>= 0.1.0)
+
+GIT
   remote: https://github.com/MadBomber/htmseek-pubmed.git
-  revision: 60824ea7758471676bcc9901546bed103f8d27c5
+  revision: cbf8da8592747764461a80b05f93c304c939bd90
   branch: main
   specs:
     htmseek-pubmed (0.1.0)
@@ -40,7 +55,7 @@ GIT
 
 GIT
   remote: https://github.com/MadBomber/htmseek-web.git
-  revision: edd7316a824c6f8dc5411125ee7197c9cf98c395
+  revision: 144f8c19401d6e03bbee2ab98c76cb54e5be4c22
   branch: main
   specs:
     htmseek-web (0.1.0)
@@ -616,6 +631,8 @@ DEPENDENCIES
   debug
   htm!
   htmseek-biomedical!
+  htmseek-files!
+  htmseek-obsidian!
   htmseek-pubmed!
   htmseek-web!
   importmap-rails
@@ -709,6 +726,8 @@ CHECKSUMS
   hashdiff (2.0.1) sha256=3c87c4ab7991b7481de66616081821f4785246c49bc3e40e7aed014e041cf55d
   htm (0.4.0)
   htmseek-biomedical (0.1.0)
+  htmseek-files (0.1.0)
+  htmseek-obsidian (0.1.0)
   htmseek-pubmed (0.1.0)
   htmseek-web (0.1.0)
   i18n (1.15.2) sha256=00f9eb62412fe593b2a65a97daa75300d37abb8f7202ec748e94b6d46a9dd1b5

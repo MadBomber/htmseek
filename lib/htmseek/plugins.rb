@@ -112,7 +112,7 @@ module Htmseek
     # In the order of the plugins' names, whatever folders they are in: Bundler installs a gem where it likes,
     # and the order of loading is that of the registry, of the facets and views, and of what the pages are kept by.
     #
-    # @param paths [Array<Pathname>] each a folder of plugins, or the folder of one plugin: plugins/files alone is a set of one
+    # @param paths [Array<Pathname>] each a folder of plugins, or the folder of one plugin: a checkout of htmseek-files alone is a set of one
     # @param without [Array<String>] the short names of plugins to leave out
     # @param gems [Hash{String => Pathname}] see gems: one of these gives way to a folder with a plugin of its name
     # @return [Array<Pathname>] the entry file of every plugin in them, sorted by the name of the plugin

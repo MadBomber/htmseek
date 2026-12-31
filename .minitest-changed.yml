@@ -137,11 +137,3 @@ rules:
   # CrewReachTest reads the crew's files as text: nothing but Reach and Kept may ask the memory
   - files: ["lib/htmseek/crew/**"]
     tests: ["test/htmseek/crew_reach_test.rb"]
-
-  # The folder that the files plugin's tests read: Markdown, text, PDF and a picture
-  - files: ["test/plugins/files/folder/**"]
-    tests: ["test/plugins/files/**/*_test.rb", "test/plugins/installed/files/**/*_test.rb"]
-
-  # The vault that the Obsidian plugin's tests read
-  - files: ["test/plugins/obsidian/vault/**"]
-    tests: ["test/plugins/obsidian/**/*_test.rb", "test/plugins/installed/obsidian/**/*_test.rb"]
