@@ -15,11 +15,9 @@ Do not work around these inside a plugin. Say that you need them.
 | `View#icon` | not used |
 | A secret for each source | one environment variable for the installation |
 | Settings that are decimals or lists | five types only |
-| Keeping state between readings, such as ETags | only the stamp of each listed document is kept, and you are not given it back: `note` and `attached.known` are declared, and the core keeps and fills neither, see below |
 | Reading documents in pieces as they arrive | all new and changed documents of a reading are fetched before any is stored |
 | A proxy for requests | `Htmseek::Http` asks every server directly, and takes none from the environment (`https_proxy`). A setting for a proxy for named hosts may come |
-| Binary files | a document is text. There is no PDF reading |
-| A plugin as a gem, with its own tests | a plugin is a folder. Its own tests are in the application's `test/plugins/<name>`, and name nothing of the core that is not public. The tests of the application with the plugin installed (reading through the jobs, what the pages say) are in `test/plugins/installed/<name>`: they name the core freely, and stay with the application. A test of an endpoint still needs the application's `test/support` |
+| Binary files | a document is text. The core reads no other format: a plugin makes text of a file itself, as the files plugin does of a PDF with the program `pdftotext` |
 | Your own tables | the hook is there, but no plugin uses it |
 
 ## What a plugin may not touch
@@ -41,7 +39,7 @@ What is not on [the list](api.md) is the core's own. It may change in any releas
 | Another plugin's name for what you keep, and another plugin's collection for what you adopt | `Htmseek::Library.of(collection, plugin: "yours")`; a namespace and a kind of your own |
 | In a controller, the ways of the core's own controllers to the documents: `result_set`, `unless_known`, `about_set`, `query` | `search` and `answer`. Those four are counted against a visitor all the same, so nothing is gained |
 
-The test reads your own tests as well (`test/plugins/<name>`), which go with your plugin when it is a gem; they may name `Htmseek::Contracts` beside the list. It cannot see what you reach without naming it: a method of the controller that the list does not name (`result_set`, `query`, `data`), a method of `collection` beyond `slug` and `name`, a global of the page, an address of the core's own endpoints. These are not public either.
+The test reads your own tests as well, the folder `test/` of your gem; they may name `Htmseek::Contracts` beside the list. It cannot see what you reach without naming it: a method of the controller that the list does not name (`result_set`, `query`, `data`), a method of `collection` beyond `slug` and `name`, a global of the page, an address of the core's own endpoints. These are not public either.
 
 The table rule reads texts, so it can be wrong about a sentence. It lets through "Could not update feeds", "Create a list of names from articles of this author" and "Select the articles from feeds you trust": a statement needs its shape (`select ... from <table>` with nothing but a statement after it, `update <table> set`, `insert into <table> (`, `delete from <table>`). A label that is exactly a statement, such as "Delete from tags", fails; word it otherwise.
 
@@ -63,8 +61,22 @@ These work:
 | `Facet#means` | `->(collection, value) { [stored values] }`, for a value that stands for several stored ones |
 | the facet key `lacks` | the core's own, for documents without a value. A facet of yours with this key is refused |
 
-This one has no effect yet:
+This one has only a part of its effect yet:
 
-| Name | What it will be for |
+| Name | What it does, and does not |
 |---|---|
-| `title` of a setting | what the pages call it, instead of its key |
+| `title` of a setting | the form of a source shows it, under *For this source only*. The Settings page still calls a setting by its key |
+
+## Known gaps
+
+What a writer of a plugin gem meets today, each with its issue. None of them is yours to work around in a plugin.
+
+| Gap | Issue |
+|---|---|
+| **Installing.** A plugin is a line in HTMseek's own `Gemfile` and `bundle install`. Finding installed plugin gems and switching them on in the settings is planned and not built | [118](https://github.com/MadBomber/htmseek/issues/118) |
+| **Tests that need the application** (an endpoint, a reading through the jobs, a browser) have no place in a gem: they are in the application's `test/plugins/installed/<name>`, which only the plugins that come with HTMseek have. A source from elsewhere also has no set unless its name is added to a list in the application | [118](https://github.com/MadBomber/htmseek/issues/118) |
+| **Tooltips.** `/js/plugin.js` does not export the application's tooltips, so a view has only the browser's `title`. The authors plugin has four | [113](https://github.com/MadBomber/htmseek/issues/113), point 3 |
+| **A plugin that needs another.** Only `require "htmseek/<name>"` of a missing plugin gets the message that names what to install; a deeper path gives a plain `LoadError`. A misspelt `require "htmseek/…"` of a part of the core gets that message wrongly. The core's `lib` comes first where Ruby looks, so a plugin named like a part of the core (`http`, `graph`, `health`, `reader`, `settings`, `query`, `memory`) would load the core's file. A cycle of needs is not refused | [96](https://github.com/MadBomber/htmseek/issues/96) |
+| **The contract's refusal of a database** covers `HTM.new` and `HTM.db` for code that loads HTM later, but not a connection that such code opens by itself (`Sequel.connect`), and not every nesting of threads. A plugin's own tests load no application, so there it is not stopped; the names test still fails for the name | [120](https://github.com/MadBomber/htmseek/issues/120) |
+| **The rules for a plugin's files** read the folders `lib`, `app`, `config` and `public` of a plugin gem of the bundle. Not read: a folder of another name that `plugin.assets` serves, `.mjs` files, and a plugin that is loaded from a folder without a gem of its name in the bundle. Nothing checks that a plugin serves files below its own name only. The check of the package is skipped where there is no git, and does not notice a kind of file that the gemspec's list leaves out | [122](https://github.com/MadBomber/htmseek/issues/122) |
+| **Tests in a browser in a gem's CI.** The runner's Chrome cannot draw the application's pages, so they are skipped there | [122](https://github.com/MadBomber/htmseek/issues/122), point 6 |

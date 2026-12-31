@@ -267,6 +267,63 @@ class PluginsTest < Minitest::Test
                  Plugins.lacking("htmseek-a", "b")
   end
 
+  def test_a_plugin_fits_when_its_first_two_numbers_are_those_of_htmseek
+    assert Plugins.fits?("0.4.0", "0.4.0")
+    assert Plugins.fits?("0.4.11", "0.4.3"), "the third number is free on both sides"
+    assert Plugins.fits?("0.4", "0.4.0")
+    assert Plugins.fits?("0.4.0.pre", "0.4.1")
+    assert Plugins.fits?("1", "1.0.2"), "a number that is left out is 0"
+    refute Plugins.fits?("0.1.0", "0.4.0")
+    refute Plugins.fits?("0.5.0", "0.4.9")
+    refute Plugins.fits?("1.4.0", "0.4.0")
+  end
+
+  def test_the_plugins_of_the_bundle_have_the_versions_that_bundler_says
+    specs = [ Gem::Specification.new("htmseek-web", "0.4.2"), Gem::Specification.new("rails", "8.1.0"), Gem::Specification.new("htmseek-files", "0.4.0") ]
+
+    assert_equal({ "htmseek-files" => "0.4.0", "htmseek-web" => "0.4.2" }, Plugins.versions(specs))
+  end
+
+  def test_what_does_not_fit_is_every_gem_of_another_minor_number_and_no_folder
+    with_application do |root, mine|
+      gems  = %w[htmseek-old htmseek-new htmseek-fine htmseek-unknown].to_h { [ it, root.join("gems", it).tap { |home| home.join("lib").mkpath } ] }
+      found = gems.map { |name, home| home.join("lib/#{name}.rb") } + [ mine.join("lib/htmseek-mine.rb") ]
+      versions = { "htmseek-old" => "0.3.9", "htmseek-new" => "0.5.0", "htmseek-fine" => "0.4.7", "htmseek-mine" => "0.1.0" }
+
+      assert_equal({ "htmseek-new" => "0.5.0", "htmseek-old" => "0.3.9" }, Plugins.misfits(found, gems:, versions:, ours: "0.4.0"))
+      assert_empty Plugins.misfits(found, gems:, versions:, ours: "0.4.0").slice("htmseek-mine"), "a folder is no gem, whatever a gem of its name would be"
+      assert_empty Plugins.misfits([], gems:, versions:, ours: "0.4.0"), "what is not loaded is not judged"
+    end
+  end
+
+  def test_what_is_said_of_a_plugin_that_does_not_fit_names_both_versions_and_what_to_do
+    assert_equal "htmseek-web is version 0.1.0, and this is HTMseek 0.4.2: a plugin is made for one HTMseek, and has its first two numbers, 0.4. " \
+                 "Get the one for this HTMseek with `bundle update htmseek-web`, or leave it out with HTMSEEK_PLUGINS=plugins:-web. Nothing was started.",
+                 Plugins.misfit("htmseek-web", "0.1.0", "0.4.2")
+  end
+
+  def test_a_gem_of_another_minor_number_stops_the_start_before_any_plugin_is_entered
+    with_entry("old", %(raise "the plugin was entered")) do |folder|
+      gems  = { "htmseek-old" => folder.join("old") }
+      error = assert_raises(Htmseek::PluginError) { Plugins.load([ folder.join("old") ], gems:, versions: { "htmseek-old" => "0.3.9" }, ours: "0.4.0") }
+
+      assert_equal Plugins.misfit("htmseek-old", "0.3.9", "0.4.0"), error.message
+      refute_includes Plugins.loaded, folder.join("old/lib/htmseek-old.rb")
+    end
+  end
+
+  def test_a_gem_of_another_minor_number_that_is_left_out_stops_nothing
+    with_entry("old", %(raise "the plugin was entered")) do |folder|
+      gems = { "htmseek-old" => folder.join("old") }
+
+      assert_empty Plugins.load([ folder.join("old") ], gems:, without: %w[old], versions: { "htmseek-old" => "0.3.9" }, ours: "0.4.0")
+    end
+  end
+
+  def test_every_plugin_gem_of_this_bundle_fits_this_htmseek
+    assert_empty Plugins.versions.reject { |_, version| Plugins.fits?(version, Htmseek::VERSION) }
+  end
+
   # @yield [Pathname] a folder with one plugin, whose entry file is that code
   def with_entry(name, code)
     Dir.mktmpdir do |base|
