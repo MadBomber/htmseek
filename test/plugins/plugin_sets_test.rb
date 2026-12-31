@@ -8,15 +8,20 @@ class RealPluginSetsTest < ActiveSupport::TestCase
 
     assert_equal({ "pubmed" => %w[biomedical pubmed], "web" => %w[web], "files" => %w[files], "obsidian" => %w[files obsidian] }, sets)
     assert_equal "test/fixtures/plugins:plugins/biomedical:plugins/pubmed", PluginSets.folders("pubmed")
+    assert_equal "test/fixtures/plugins:htmseek-web", PluginSets.folders("web"), "a gem is named by its name"
   end
 
-  test "every plugin of a set is a folder of plugins/" do
-    PluginSets::SOURCES.flat_map { PluginSets.plugins(it) }.each { assert_path_exists Rails.root.join("plugins", it, "lib", "htmseek-#{it}.rb") }
+  # The made-up plugins are sources too, and have no set
+  def real = Htmseek::Plugins.homes.reject { |_, home| home.to_s.start_with?(Rails.root.join(PluginSets::FAKES).to_s) }
+
+  test "every plugin of a set is installed: a folder of plugins/, or a gem of the bundle" do
+    assert_empty PluginSets::SOURCES.flat_map { PluginSets.plugins(it) }.uniq - real.keys
+    assert_equal Htmseek::Plugins.gems["htmseek-web"], real["web"]
   end
 
   test "every real source has a set" do
-    real = Htmseek.registry.plugins.select { it.sources.any? && Rails.root.join("plugins", it.name).directory? }
+    sources = Htmseek.registry.plugins.select { it.sources.any? && real.key?(it.name) }
 
-    assert_equal PluginSets::SOURCES.sort, real.map(&:name).sort
+    assert_equal PluginSets::SOURCES.sort, sources.map(&:name).sort
   end
 end

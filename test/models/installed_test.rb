@@ -13,7 +13,7 @@ class InstalledTest < ActiveSupport::TestCase
     end
   end
 
-  def installed(sources: {}, domains: {}, of: registry) = Installed.new(registry: of, usage: Installed::Usage.new(sources:, domains:))
+  def installed(sources: {}, domains: {}, of: registry, idle: {}) = Installed.new(registry: of, usage: Installed::Usage.new(sources:, domains:), idle:)
 
   def cards(...) = installed(...).groups.values.flatten
 
@@ -60,6 +60,11 @@ class InstalledTest < ActiveSupport::TestCase
     missing = ->(what, users) { Installed::Missing.new(what:, name: "sea", users:).sentence }
     assert_equal "The plugin of sea sources is not installed: Buoys is not read.", missing.call(:source, %w[Buoys])
     assert_equal "The plugin of the domain sea is not installed: A and B are read as General.", missing.call(:domain, %w[A B])
+  end
+
+  test "the plugins that are in the bundle and were not loaded, each with the reason" do
+    assert_empty installed.idle
+    assert_equal [ "htmseek-web is not loaded." ], installed(idle: { "web" => "htmseek-web is not loaded." }).idle
   end
 
   test "with only the core there is no source and no extension" do

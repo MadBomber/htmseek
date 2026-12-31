@@ -82,3 +82,9 @@ group :test do
   gem "capybara"
   gem "selenium-webdriver"
 end
+
+# The plugins: each is a gem of its own, in a group that Rails does not require. Htmseek::Plugins loads
+# them (config/application.rb), so that HTMSEEK_PLUGINS can leave any of them out.
+group :plugins do
+  gem "htmseek-web", github: "MadBomber/htmseek-web", branch: "main"
+end

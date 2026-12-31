@@ -15,7 +15,7 @@ The way described here works on copies. Your old folder and your old database st
 | Crew's answers in `storage/atlas` | `storage/htmseek` |
 | Feeds and articles in SQLite | Sources and documents of a **collection**, in PostgreSQL |
 | One set of pages | One set for each collection, at `/c/<collection>` |
-| PubMed built in | PubMed is a **plugin**, in `plugins/pubmed` |
+| PubMed built in | PubMed is a **plugin**, in `plugins/pubmed` (the plugins are becoming gems of their own, see [Plugins](../managing/plugins.md#installing-a-plugin)) |
 | `bin/rails atlas:…` | `bin/rails htmseek:…` |
 
 **Database name.** It is `<service>_<environment>`. The service is `htmseek` unless `HTMSEEK_SERVICE_NAME` names another.

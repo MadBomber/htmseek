@@ -27,9 +27,11 @@ class Installed
 
   # @param registry [Htmseek::Registry]
   # @param usage [Installed::Usage]
-  def initialize(registry:, usage: Usage.new)
+  # @param idle [Hash{String => String}] see Htmseek::Plugins.idle
+  def initialize(registry:, usage: Usage.new, idle: Htmseek::Plugins.idle)
     @registry = registry
     @usage    = usage
+    @idle     = idle
   end
 
   # @return [Hash{String => Array<Card>}] heading => its cards; "Also installed" only when there is any
@@ -40,6 +42,9 @@ class Installed
 
   # @return [Array<Missing>] the sources and collections whose plugin is gone
   def missing = lacking(:source, @usage.sources) { @registry.source(it) } + lacking(:domain, @usage.domains) { @registry.domain(it) }
+
+  # @return [Array<String>] of each plugin that Bundler installed and HTMSEEK_PLUGINS did not let in: that, and why
+  def idle = @idle.values
 
   # @return [Array<String>] what does not go together quite, see Htmseek::Registry#warnings
   def warnings = @registry.warnings

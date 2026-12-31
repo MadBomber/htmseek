@@ -12,6 +12,7 @@ class SourcesController < ApplicationController
 
   def index
     @sources   = collection.sources_dataset.by_name.all
+    @idle      = Htmseek::Plugins.idle.values
     @overview  = Source::Overview.new(@sources)
     @report    = Pipeline::Report.new(collection)
     @works     = Htmseek::Enriching.all(collection)

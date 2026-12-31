@@ -327,7 +327,7 @@ class RegistryCheckTest < Minitest::Test
   def test_a_plugin_whose_needed_plugin_is_not_installed_is_refused_with_both_names_and_what_to_install
     said = refusal("htmseek-one": -> { it.needs "two", "three" }, "htmseek-three": proc { })
 
-    assert_equal "htmseek-one needs the plugin two, which is not installed. Install htmseek-two where HTMSEEK_PLUGINS looks (plugins/ unless it is set), or take htmseek-one out.", said
+    assert_equal "htmseek-one needs the plugin two, which is not installed. Install htmseek-two (docs/managing/plugins.md says how), or take htmseek-one out.", said
   end
 
   def test_a_needed_plugin_may_be_registered_after_the_one_that_needs_it

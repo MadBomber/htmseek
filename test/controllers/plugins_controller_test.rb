@@ -3,7 +3,7 @@ require "test_helper"
 class PluginsControllerTest < ActionDispatch::IntegrationTest
   test "it shows what is installed, with the settings as links for an administrator" do
     sign_in
-    get plugins_path
+    Htmseek::Plugins.stub(:idle, {}) { get plugins_path } # where this runs with the made-up plugins only, the real ones of the bundle are idle
     assert_response :success
     assert_select "#rail-plugins[aria-current=page]"
     assert_select "#sources h3", "Shelf"
@@ -32,6 +32,13 @@ class PluginsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#sources p", "None is installed."
     assert_select ".notice.bad", /shelf sources is not installed: Back wall is not read/
     assert_select ".notice.bad", /the domain garden is not installed/
+  end
+
+  test "a plugin that is in the bundle and was not loaded is named, with the reason" do
+    sign_in
+    Htmseek::Plugins.stub(:idle, { "web" => "htmseek-web is installed and not loaded: HTMSEEK_PLUGINS leaves it out (-web). Its sources are not read." }) { get plugins_path }
+    assert_response :success
+    assert_select ".notice.bad", "htmseek-web is installed and not loaded: HTMSEEK_PLUGINS leaves it out (-web). Its sources are not read."
   end
 
   test "two plugins that describe one vocabulary differently are told of, and everything else is there" do
