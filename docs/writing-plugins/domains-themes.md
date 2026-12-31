@@ -4,7 +4,7 @@
 
 A domain says how a collection's documents are read: which kinds of name HTM extracts, what the words on the pages are, how relations are recognised. Each collection picks one. The core has one, *General*.
 
-The smallest real one is `test/fixtures/plugins/garden`. `plugins/biomedical` is a full one.
+The smallest real one is `test/fixtures/plugins/garden`. The gem [`htmseek-biomedical`](https://github.com/MadBomber/htmseek-biomedical) is a full one.
 
 ```ruby
 plugin.domain Htmseek::Garden::DOMAIN

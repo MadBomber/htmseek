@@ -25,7 +25,15 @@ A plugin is a gem, such as [`htmseek-web`](https://github.com/MadBomber/htmseek-
 bundle install
 ```
 
-Each is a gem with a repository of its own. Websites are `htmseek-web`, folders are [`htmseek-files`](https://github.com/MadBomber/htmseek-files) and Obsidian vaults are [`htmseek-obsidian`](https://github.com/MadBomber/htmseek-obsidian), which needs `htmseek-files`. PubMed, the biomedical domain and authors are still folders in `plugins/` and are becoming gems one by one.
+Each is a gem with a repository of its own:
+
+- websites: [`htmseek-web`](https://github.com/MadBomber/htmseek-web)
+- the biomedical domain: [`htmseek-biomedical`](https://github.com/MadBomber/htmseek-biomedical)
+- PubMed: [`htmseek-pubmed`](https://github.com/MadBomber/htmseek-pubmed), which needs the biomedical domain
+- folders: [`htmseek-files`](https://github.com/MadBomber/htmseek-files)
+- Obsidian vaults: [`htmseek-obsidian`](https://github.com/MadBomber/htmseek-obsidian), which needs the folders
+
+Authors is still a folder in `plugins/` and is to become a gem too.
 
 **A plugin of your own, or of somebody else.** It is a folder with `lib/htmseek-<name>.rb` in it; a checkout of a plugin's repository is one. Put it in `plugins/`, or keep it anywhere and name it in `HTMSEEK_PLUGINS` beside the word `plugins`:
 
@@ -81,7 +89,7 @@ git pull
 bundle install
 ```
 
-Since the plugins are gems, `bundle install` is what brings a plugin's new version, and it is needed after every `git pull` that changed `Gemfile.lock`. HTMseek does not start with a bundle that is older than `Gemfile.lock`: Bundler says which gem is missing. An installation from before the plugins were gems needs this one step and no other: its sources, documents and settings stay as they are, and so does its `HTMSEEK_PLUGINS` if it has one with the word `plugins` in it. One that names single folders of `plugins/` and not `plugins` (`plugins/files:plugins/web`) names each plugin that has become a gem by its gem from now on (`htmseek-files:htmseek-web`); HTMseek does not start until it does, and says so.
+Since the plugins are gems, `bundle install` is what brings a plugin's new version, and it is needed after every `git pull` that changed `Gemfile.lock`. HTMseek does not start with a bundle that is older than `Gemfile.lock`: Bundler says which gem is missing. An installation from before the plugins were gems needs this one step and no other: its sources, documents and settings stay as they are, and so does its `HTMSEEK_PLUGINS` if it has one with the word `plugins` in it. One that names single folders of `plugins/` and not `plugins` (`plugins/files:plugins/web`) names each plugin that has become a gem by its gem from now on (`htmseek-files:htmseek-web`; `plugins/biomedical` and `plugins/pubmed` are `htmseek-biomedical` and `htmseek-pubmed`, `plugins/obsidian` is `htmseek-obsidian`); HTMseek does not start until it does, and says so.
 
 Each source of a plugin that has become a gem then asks once more for what it could not take before: one request for each such page of a website, one look at each such file of a folder or a vault. It does so whenever the version number of its plugin is another, not with every new revision of it.
 

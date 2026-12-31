@@ -184,4 +184,19 @@ class PluginSetsTest < ActiveSupport::TestCase
     assert_equal "Set obsidian (files + obsidian): passed, 12 runs, 40 assertions, 0 failures, 0 errors, 1 skips", PluginSets.line("obsidian", twice, true, registry:)
     assert_match(/\ASet pubmed \(terms \+ biomedical \+ pubmed\): FAILED, 12 runs/, PluginSets.line("pubmed", GOOD, false, registry:))
   end
+
+  test "the application's tests of a plugin as it is installed are those of its folder there, and of no other plugin" do
+    Dir.mktmpdir do |root|
+      %w[installed/biomedical/pages_test.rb installed/biomedical/deep/more_test.rb installed/biomedical/support.rb installed/pubmed/reading_test.rb biomedical/old_test.rb]
+        .each { FileUtils.mkdir_p(File.join(root, "test/plugins", File.dirname(it))) && FileUtils.touch(File.join(root, "test/plugins", it)) }
+
+      assert_equal %w[test/plugins/installed/biomedical/deep/more_test.rb test/plugins/installed/biomedical/pages_test.rb], PluginSets.installed("biomedical", root:)
+      assert_empty PluginSets.installed("authors", root:)
+    end
+    assert_not_empty PluginSets.installed("biomedical", root: Rails.root)
+  end
+
+  test "they run with all that the whole suite has, and the plugin from its folder" do
+    assert_equal "plugins:test/fixtures/plugins:/src/htmseek-biomedical", PluginSets.among("/src/htmseek-biomedical")
+  end
 end

@@ -1,4 +1,4 @@
-# Raw queries of step 2.3: jobs, reading, enriching, sources, plugins/pubmed.
+# Raw queries of step 2.3: jobs, reading, enriching, sources, the PubMed plugin.
 # "file table", or "file fetch": why it cannot bring what is of another collection.
 app/models/pipeline/memories.rb htmseek_pieces: of documents of the collection
 app/models/pipeline/memories.rb node_links: of memories of these pieces, to propositions that were read within the namespace

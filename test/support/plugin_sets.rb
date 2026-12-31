@@ -9,12 +9,14 @@
 #   bin/rails htmseek:test:source[web,../htmseek-web]    # one, with the source from that folder and not as it is installed
 #   bin/rails htmseek:test:plugin[../htmseek-web]        # the own tests of the plugin in that folder, and no others
 #   bin/rails htmseek:test:gems                          # the own tests of every plugin that is a gem of the bundle, as it is locked
+#   bin/rails htmseek:test:installed[../htmseek-biomedical]  # the application's tests of the plugin in that folder as it is installed
 #
 # A plugin is a folder of plugins/, with its own tests in test/plugins/<name>, or a gem, which brings
 # its tests in its folder test/. The tests of the application with it installed are in
 # test/plugins/installed/<name> for both.
 #
-# A plugin that is no source (authors, biomedical) has no set: it is tested with all of them.
+# A plugin that is no source (authors, biomedical) has no set: it is tested with all of them. From a folder of its
+# own, htmseek:test:installed does that for the tests in test/plugins/installed/<name>.
 module PluginSets
   FAKES = "test/fixtures/plugins".freeze
 
@@ -118,6 +120,16 @@ module PluginSets
     spec = Dir.glob(File.join(folder.to_s, "*.gemspec")).first&.then { Gem::Specification.load(it) }
     [ FAKES, *needed(spec, **), folder.to_s ].join(File::PATH_SEPARATOR)
   end
+
+  # @param name [String] the short name of a plugin
+  # @param root [String, Pathname] the checkout
+  # @return [Array<String>] the application's tests of it as it is installed, from the root of the checkout
+  def installed(name, root: Dir.pwd) = Dir.glob("test/plugins/installed/#{name}/**/*_test.rb", base: root.to_s).sort
+
+  # @param folder [String, Pathname] of a plugin
+  # @return [String] for HTMSEEK_PLUGINS: what the whole suite runs with, all that comes with HTMseek and the made-up
+  #   plugins, and the folder, whose plugin is taken in the place of the gem of its name
+  def among(folder) = [ Htmseek::Plugins::FOLDER, FAKES, folder.to_s ].join(File::PATH_SEPARATOR)
 
   # @param root [String, Pathname] the checkout
   # @return [Array<String>] the tests of the core, as Core Alone chooses them: all but those of the real plugins
