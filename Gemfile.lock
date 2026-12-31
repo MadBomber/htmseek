@@ -630,7 +630,7 @@ DEPENDENCIES
   bundler-audit
   capybara
   debug
-  htm (~> 0.4)
+  htm (~> 0.4.0)
   htmseek-authors!
   htmseek-biomedical!
   htmseek-files!
