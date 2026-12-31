@@ -6,7 +6,7 @@ HTMseek itself knows nothing of PubMed, of folders or of medicine. A plugin brin
 
 `bundle install` fetches all six, and all six are loaded unless you say otherwise.
 
-A plugin's version follows HTMseek's: its first two numbers are those of the HTMseek it is for, so a plugin 0.4 belongs to HTMseek 0.4. See [Versions](../running/operations.md#versions).
+A plugin's version follows HTMseek's: its first two numbers are those of the HTMseek it is for, so a plugin 0.4 belongs to HTMseek 0.4. See [Versions](../running/operations.md#versions). HTMseek does not start with a plugin of another 0.x; [When a plugin does not fit](../running/operations.md#when-a-plugin-does-not-fit) has the sentence and what to do.
 
 | Plugin | What it adds | Its manual |
 |---|---|---|

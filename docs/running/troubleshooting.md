@@ -13,6 +13,9 @@ Each entry says whether it was seen while this manual was written. The others ar
 **HTMseek does not start after an update, and names a gem** (not provoked)
 :   Run `bundle install`.
 
+**HTMseek does not start, and says that a plugin is older or newer than this HTMseek** (seen)
+:   A plugin has the first two numbers of the HTMseek it is for. For an older plugin, run the `bundle update htmseek-<name>` that the message names. For a newer one, update HTMseek, or go back to the plugins that came with it: `git checkout Gemfile.lock`, then `bundle install`. See [When a plugin does not fit](operations.md#when-a-plugin-does-not-fit).
+
 **Port 3000 is taken** (not provoked)
 :   Start with another one: `PORT=3001 bin/dev`.
 

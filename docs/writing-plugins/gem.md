@@ -6,7 +6,7 @@ The commands here are plain ones, of git, RubyGems and HTMseek. The six plugins 
 
 ## Beside the code
 
-- **`README.md`** says what the plugin adds, which state of HTMseek it is built against (HTMseek has no version to depend on), how it is installed, and how its tests are run.
+- **`README.md`** says what the plugin adds, which state of HTMseek it is built against (HTMseek is no gem, so the gemspec cannot depend on it; the version's [first two numbers](index.md#the-version) say which HTMseek it is for), how it is installed, and how its tests are run.
 - **`docs/manual.md`** is for the people who use HTMseek, not for those who write code: what appears in the application with this plugin, what it needs outside the application, what a first reading does and costs, what a refusal means, what happens when it is removed, and what is not built. HTMseek's manual links to it at that path. Those of the six plugins are examples: [websites](https://github.com/MadBomber/htmseek-web/blob/main/docs/manual.md), [authors](https://github.com/MadBomber/htmseek-authors/blob/main/docs/manual.md).
 - **`CHANGELOG.md`** names each version with its date, and "not released" until it is.
 - **`.rubocop.yml`** names the application's style, see [the walk-through](first-source.md#8-the-style).
