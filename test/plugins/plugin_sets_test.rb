@@ -7,7 +7,7 @@ class RealPluginSetsTest < ActiveSupport::TestCase
     sets = PluginSets::SOURCES.to_h { [ it, PluginSets.plugins(it) ] }
 
     assert_equal({ "pubmed" => %w[biomedical pubmed], "web" => %w[web], "files" => %w[files], "obsidian" => %w[files obsidian] }, sets)
-    assert_equal "test/fixtures/plugins:plugins/biomedical:plugins/pubmed", PluginSets.folders("pubmed")
+    assert_equal "test/fixtures/plugins:htmseek-biomedical:htmseek-pubmed", PluginSets.folders("pubmed")
     assert_equal "test/fixtures/plugins:htmseek-web", PluginSets.folders("web"), "a gem is named by its name"
   end
 

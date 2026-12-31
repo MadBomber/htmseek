@@ -137,14 +137,15 @@ The second runs the core with the fake plugins only. It does not run `test/plugi
 
 ## A plugin that is a gem
 
-Its own tests are in its repository, in `test/`. They need the application, which is no gem: its contracts, its stand-ins, its gems. So they run in a checkout of HTMseek, and the application has two tasks for it, which take the folder of the plugin:
+Its own tests are in its repository, in `test/`. They need the application, which is no gem: its contracts, its stand-ins, its gems. So they run in a checkout of HTMseek, and the application has three tasks for it, which take the folder of the plugin:
 
 ```sh
 bin/rails "htmseek:test:plugin[../htmseek-pages]"        # the plugin's own tests, and no others
 bin/rails "htmseek:test:source[pages,../htmseek-pages]"  # a source's set, with the source from that folder and not as it is installed
+bin/rails "htmseek:test:installed[../htmseek-pages]"     # the application's tests of the plugin as it is installed, with the plugin from that folder
 ```
 
-Both run with the folder as the only real plugin, beside the made-up ones and the plugins that it needs: for the first, the gems that its gemspec depends on. The application's `lib` folder is where Ruby looks in these runs, so a test requires `htmseek/contracts` by its name, and its own entry file from where it is:
+The first two run with the folder as the only real plugin, beside the made-up ones and the plugins that it needs: for the first, the gems that its gemspec depends on. The application's `lib` folder is where Ruby looks in these runs, so a test requires `htmseek/contracts` by its name, and its own entry file from where it is:
 
 ```ruby
 require "htmseek/contracts"
@@ -154,6 +155,10 @@ require_relative "../lib/htmseek-pages"
 The gem's `Rakefile` calls the tasks, with `HTMSEEK_APP` for the application's folder, so that `rake test` works in the gem's repository; that of `htmseek-web` is the one to copy. Its CI checks HTMseek out at `develop` beside the gem and runs the same.
 
 One file by itself, from the application's folder: `bundle exec ruby -Ilib ../htmseek-pages/test/source_test.rb`.
+
+**The third task is for what cannot be among the gem's own tests.** A test that names the core's own classes, needs the database, or uses the application's `test/support` is a test of the application with the plugin installed, and stays in the application's `test/plugins/installed/<name>`. A source's set runs those with the source from the folder. A plugin that is no source, such as a domain, has no set: `htmseek:test:installed[folder]` runs them for it, beside all that comes with HTMseek, as the whole suite does, with the plugin from the folder in the place of the gem. It needs the test database. `htmseek-biomedical` has it as `rake test:installed`.
+
+**A gem's own tests need no database, with one exception.** Most contracts need neither Rails nor a database, and a test of a gem that requires only `htmseek/contracts` and its own entry file runs before any database is made. The contract of a domain asks HTM for the profile, so its test loads the application (`require Htmseek::Contracts::Names::ROOT.join("config/environment").to_s`). On a development machine that asks no database. Where the application loads all of its code at once, as it does under CI, it does: the CI of such a gem prepares the database before `rake test`, and its `Rakefile` says so.
 
 The application's whole suite does not run a gem's tests. Its gate does, for the revision that `Gemfile.lock` names: `bin/rails htmseek:test:gems` runs the own tests of every plugin gem of the bundle, one after the other as `htmseek:test:plugin` runs them, and ends with one line, `Plugin gems: pages passed, 135 runs, ...`. `asgard quality` runs it after *Core Alone*, as its check *Plugin Gems*; `asgard plugin_gems_check` runs the three test gates in their order. The source's set runs them too, and does not run at all when the gem brought no tests. And the suite reads every plugin gem of the bundle for the names it uses.
 

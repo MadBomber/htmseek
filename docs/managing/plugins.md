@@ -25,7 +25,13 @@ A plugin is a gem, such as [`htmseek-web`](https://github.com/MadBomber/htmseek-
 bundle install
 ```
 
-Each is a gem with a repository of its own. Websites are `htmseek-web`. PubMed, the biomedical domain, authors, folders and Obsidian vaults are still folders in `plugins/` and are becoming gems one by one.
+Each is a gem with a repository of its own:
+
+- websites: [`htmseek-web`](https://github.com/MadBomber/htmseek-web)
+- the biomedical domain: [`htmseek-biomedical`](https://github.com/MadBomber/htmseek-biomedical)
+- PubMed: [`htmseek-pubmed`](https://github.com/MadBomber/htmseek-pubmed), which needs the biomedical domain
+
+Authors, folders and Obsidian vaults are still folders in `plugins/` and are becoming gems one by one.
 
 **A plugin of your own, or of somebody else.** It is a folder with `lib/htmseek-<name>.rb` in it; a checkout of a plugin's repository is one. Put it in `plugins/`, or keep it anywhere and name it in `HTMSEEK_PLUGINS` beside the word `plugins`:
 
@@ -81,7 +87,7 @@ git pull
 bundle install
 ```
 
-Since the plugins are gems, `bundle install` is what brings a plugin's new version, and it is needed after every `git pull` that changed `Gemfile.lock`. HTMseek does not start with a bundle that is older than `Gemfile.lock`: Bundler says which gem is missing. An installation from before websites were a gem needs this one step and no other: its sources, documents and settings stay as they are, and so does its `HTMSEEK_PLUGINS` if it has one with the word `plugins` in it. One that names single folders of `plugins/` and not `plugins` (`plugins/files:plugins/web`) names the websites as `htmseek-web` from now on; HTMseek does not start until it does, and says so.
+Since the plugins are gems, `bundle install` is what brings a plugin's new version, and it is needed after every `git pull` that changed `Gemfile.lock`. HTMseek does not start with a bundle that is older than `Gemfile.lock`: Bundler says which gem is missing. An installation from before websites were a gem needs this one step and no other: its sources, documents and settings stay as they are, and so does its `HTMSEEK_PLUGINS` if it has one with the word `plugins` in it. One that names single folders of `plugins/` and not `plugins` (`plugins/files:plugins/web`) names the websites as `htmseek-web` from now on; HTMseek does not start until it does, and says so. The same holds for `plugins/biomedical` and `plugins/pubmed`, which are `htmseek-biomedical` and `htmseek-pubmed` since they are gems.
 
 Each website source then asks once more for the pages that it could not take before: one request for each such page. It does so whenever the version number of its plugin is another, not with every new revision of it.
 
