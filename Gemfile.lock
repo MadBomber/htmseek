@@ -24,21 +24,21 @@ GIT
 
 GIT
   remote: https://github.com/MadBomber/htmseek-biomedical.git
-  revision: ec1ebcb51a54f430f9cce172e15e7a0e567672f6
+  revision: 1dc16001e256681d0d333fdf97d4b42d7300682e
   branch: main
   specs:
     htmseek-biomedical (0.1.0)
 
 GIT
   remote: https://github.com/MadBomber/htmseek-files.git
-  revision: 44d260d31a7047e6d5745d802e4631abe361f57a
+  revision: 4abceaea6ca62a23654bb3e9d8d5df80254bd676
   branch: main
   specs:
     htmseek-files (0.1.0)
 
 GIT
   remote: https://github.com/MadBomber/htmseek-obsidian.git
-  revision: 0b42929bbf444173bf9468c3ee4d9d93d6750ef7
+  revision: ca52bcbb5a9b91d6d3806e63e718174916c5a736
   branch: main
   specs:
     htmseek-obsidian (0.1.0)
@@ -46,7 +46,7 @@ GIT
 
 GIT
   remote: https://github.com/MadBomber/htmseek-pubmed.git
-  revision: 60824ea7758471676bcc9901546bed103f8d27c5
+  revision: 033393abc27abee6919dfe5b9e48b06304c7fefd
   branch: main
   specs:
     htmseek-pubmed (0.1.0)
@@ -55,7 +55,7 @@ GIT
 
 GIT
   remote: https://github.com/MadBomber/htmseek-web.git
-  revision: edd7316a824c6f8dc5411125ee7197c9cf98c395
+  revision: f2ebb8562cf8f0b68122bdb01a3acf928efaa963
   branch: main
   specs:
     htmseek-web (0.1.0)

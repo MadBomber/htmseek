@@ -119,12 +119,12 @@ htmseek-pages/
   htmseek-pages.gemspec            name htmseek-<name>, the gems it requires, the plugins it needs
   lib/htmseek/pages/version.rb     Htmseek::Pages::VERSION
   test/                            its own tests, which go with it
-  Rakefile                         rake test, in a checkout of HTMseek
   README.md, CHANGELOG.md, LICENSE
 ```
 
 - **The name** is `htmseek-<name>`, the name that the plugin registers under. HTMseek finds its plugins among the gems by that beginning.
 - **HTMseek is no dependency.** It is an application and no gem. Say in the README which state of it the gem is built against.
+- **There is no `Rakefile`.** The tests of a gem are run by HTMseek's tasks, in a checkout of HTMseek that is given the folder of the gem, see [testing](testing.md#a-plugin-that-is-a-gem). The README of the gem names the commands.
 - **The files of the gem include `test/`** when the application's tests of your plugin use something of it, as those of websites use `test/web_case.rb`. `Htmseek::Plugins.home("pages")` is the folder of the plugin as it is loaded.
 - **A new version number** makes each of its sources ask once more for what it could not take: `Htmseek::Pages::VERSION` is part of what a source remembers having asked with. A new revision with the same number does not. So when a change lets the plugin read what it refused before, raise the number, or those pages wait until their turn comes. What it costs: one request for every refused page of every source of that kind, at its next reading, and the pauses between tries begin again at one hour.
 - **To be installed** by somebody else, the gem is cloned into a folder that `HTMSEEK_PLUGINS` names, see [Plugins](../managing/plugins.md#installing-a-plugin). Then it can use only the gems that HTMseek has. One that comes with HTMseek is a line in the group `plugins` of HTMseek's `Gemfile`, and has its tests with the application installed in `test/plugins/installed/<name>` there.

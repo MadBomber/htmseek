@@ -32,6 +32,6 @@ A plugin is done when all of this is true.
 - [ ] No test uses the real network.
 - [ ] `bin/rails test` and `bin/rails htmseek:test:core` pass.
 - [ ] `asgard quality` passes, with its checks *Core Alone* and *Plugin Gems*. Its other gates read `plugins/` too, and not the gems: a gem is linted in its own repository.
-- [ ] For a gem: `rake test` and `rake rubocop` pass in its repository, and for a source `rake test:set`.
+- [ ] For a gem: in a checkout of HTMseek, `bin/rails "htmseek:test:plugin[folder]"` and `bin/rubocop --config folder/.rubocop.yml folder` pass with the folder of the gem, and for a source `bin/rails "htmseek:test:source[name,folder]"`.
 - [ ] You attached it to a collection, read it, changed something at the place, and read it again.
 - [ ] You wrote down every place where the core would have to change. That list is welcome.
