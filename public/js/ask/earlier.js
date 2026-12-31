@@ -38,7 +38,7 @@ export function earlier({ state, signal, gone, fresh }) {
     const pages = await get('/api/ask/pages', { signal }), open = el.querySelector('details')?.open;
     const items = threads(pages).map(page => h('li', { class: page.follows ? 'follows' : null },
       h('a', { href: state.href({ tab: 'ask', query: read(page.query ?? ''), run: page.id }), 'data-page': page.id }, h('span', page.question), h('small', about(page))),
-      signedIn && tipped(h('button.btn.bare.icon', { type: 'button', 'aria-label': `Remove “${page.question}”`, onclick: event => remove(page, event.currentTarget) }, '×'), page.kept ? 'Remove this page, and the memory made of it' : 'Remove this page')));
+      signedIn && tipped(h('button.btn.bare.icon', { type: 'button', 'aria-label': `Remove “${page.question}”`, onclick: event => remove(page, event.currentTarget) }, '×'), page.kept ? 'Remove this page, and the memory made of it' : 'Remove this page', { standing: true })));
     el.replaceChildren(h('button.btn.new', { type: 'button', onclick: fresh }, 'New question'),
       h('details', { open: open ?? wide }, h('summary', pages.length ? 'Earlier questions' : 'No earlier questions'), h('ul', items)));
     mark(chosen);

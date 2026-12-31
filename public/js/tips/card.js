@@ -20,3 +20,13 @@ export function card(what) {
   const plain = !kind && !act && !lines.length;
   return [kind && made('span.tt-kind', kind), title && made(plain ? 'span.tt-text' : 'strong.tt-title', title), ...lines.map(line), act && made('div.tt-act', act)].filter(Boolean);
 }
+
+/** What a tooltip adds to the name of its thing, as one text for who does not see it: the kind, the lines and what a
+ *  click does. The title is left out: it is what the thing itself says. Nothing for what a function draws.
+ *  @returns String */
+export function words(what) {
+  if (typeof what === 'string') return what;
+  if (typeof what === 'function' || !what) return '';
+  const { kind, lines = [], act } = what;
+  return [kind, ...lines.map(one => Array.isArray(one) ? one.join(' ') : String(one)), act].filter(Boolean).join('. ');
+}

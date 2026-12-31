@@ -37,12 +37,18 @@ module SourcesHelper
     shown_as ? graph_path_of(shown_as, collection) : document.web_address
   end
 
-  # @return [String] such as "3 minutes ago" with the exact time as its tooltip
+  # A time as "3 minutes ago". The exact time is its tooltip, for the mouse; it is no stop of the Tab key (there is one
+  # in every row of a table, and some stand in a link), so the exact time is also in its text, unseen, for who reads
+  # the page with a screen reader or without the style sheet.
+  #
+  # @return [String]
   def ago(time, none: "never")
     return none unless time
 
-    words = distance_of_time_in_words_to_now(time)
-    tipped(:time, l(time, format: :long), time.future? ? "in #{words}" : "#{words} ago", datetime: time.iso8601)
+    words, exact = distance_of_time_in_words_to_now(time), l(time, format: :long)
+    tipped(:time, exact, reach: false, datetime: time.iso8601) do
+      safe_join([ time.future? ? "in #{words}" : "#{words} ago", tag.span(" (#{exact})", class: "sr") ])
+    end
   end
 
   # @return [String] what becomes of the documents when the source is removed

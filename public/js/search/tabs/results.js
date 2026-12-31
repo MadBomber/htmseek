@@ -23,7 +23,7 @@ export function update({ query, answer }) {
   if (!answer) return; // what is there stays, and fades
   const offered = offersNear(query, answer), close = h('section.close', { 'aria-live': 'polite', hidden: !offered }), missing = h('p.quiet.missing', { hidden: true });
   element.replaceChildren(...[
-    answer.suggestions.length > 0 && h('p.further', 'Narrow further: ', answer.suggestions.map(one => tipped(h('button.sug', { type: 'button', onclick: () => state.narrow(one.filter) }, one.text, h('span.num', count(one.count))), { kind: one.of, title: one.text, act: 'Click to narrow by it' }))),
+    answer.suggestions.length > 0 && h('p.further', 'Narrow further: ', answer.suggestions.map(one => tipped(h('button.sug', { type: 'button', onclick: () => state.narrow(one.filter) }, one.text, h('span.num', count(one.count))), { kind: one.of, title: one.text, act: 'Click to narrow by it' }, { standing: true }))),
     answer.total > 1 && sorts(query, answer), missing,
     answer.hits.length ? h('ol.hits', answer.hits.map(hit)) : h('div.empty', h('h2', answer.total ? 'There is no such page' : 'Nothing matches all of that'), h('p', 'Take something away above, or use other words.')),
     pages(query, answer), close
@@ -51,7 +51,7 @@ function hit(one) {
   };
   return h('li.hit', h('h3', h('a', { href: state.href({ open: one.id }), onclick: open }, one.title)),
     h('p.about', about, one.address && [about && ', ', h('a', { href: one.address, target: '_blank', rel: 'noopener' }, 'the source')]), passage(one.passage),
-    one.marks.length > 0 && h('p.marks', one.marks.map(mark => tipped(h('button.sug', { type: 'button', style: { '--of': colourOf(mark.filter) }, onclick: () => state.narrow(mark.filter) }, h('i.dot'), mark.text), { kind: mark.of, title: mark.text, act: 'Click to narrow by it' }))));
+    one.marks.length > 0 && h('p.marks', one.marks.map(mark => tipped(h('button.sug', { type: 'button', style: { '--of': colourOf(mark.filter) }, onclick: () => state.narrow(mark.filter) }, h('i.dot'), mark.text), { kind: mark.of, title: mark.text, act: 'Click to narrow by it' }, { standing: true }))));
 }
 
 function pages(query, { page, pages: all }) {

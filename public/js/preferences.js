@@ -1,7 +1,7 @@
 // The page Preferences: how tall the reader's pointer is, and where a tooltip goes that follows it. The browser
 // keeps both (tips/pointer.js). A stand-in pointer of that height is drawn at the real one, so that the two can be
 // compared, and the page has one tooltip of each kind to try.
-import { keep, pointer, CHANGED, USUAL } from './tips/pointer.js';
+import { keep, pointer, CHANGED, USUAL } from './tips/pointer.js'; // the height is in CSS pixels as the zoom is now: see there
 import { WIDE } from './tips/place.js';
 import { follow, unfollow } from './tips.js';
 
@@ -28,7 +28,7 @@ const moved = (standin, x, y) => { standin.style.transform = `translate(${x}px, 
 export function shown(form, standin, { size, place } = pointer()) {
   form.elements.size.value = size;
   form.elements.place.value = place;
-  form.elements.shown.value = `${size} px`;
+  form.elements.shown.value = `${size} px`; // the slider ends at 160; a pointer set at a larger zoom may be taller here
   standin.style.height = `${size}px`;
   standin.style.width = `${size * WIDE}px`;
   standin.toggleAttribute('hidden', !form.elements.standin.checked);
@@ -40,7 +40,7 @@ function start() {
   form.dataset.ready = 'true';
   const standin = outline(), show = () => shown(form, standin);
   form.addEventListener('input', () => { keep({ size: Number(form.elements.size.value), place: form.elements.place.value }); show(); });
-  form.elements.usual.addEventListener('click', () => { keep(USUAL); show(); });
+  form.elements.usual.addEventListener('click', () => { keep({ size: null, place: USUAL.place }); show(); });
   addEventListener(CHANGED, show);
   // until the pointer has moved, the outline lies in the field where a tooltip is tried
   const at = field.getBoundingClientRect();

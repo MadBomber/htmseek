@@ -44,7 +44,7 @@ export function chips(query, answer, state) {
   const all = steps(query, known);
   if (!all.length) return [h('p.quiet', 'Nothing narrows it yet.')];
   return [
-    ...all.map(({ text, without }) => h('span.chip', text, tipped(h('button', { type: 'button', 'aria-label': `Without ${text}`, onclick: () => state.go({ query: without }) }, '×'), 'Take this away'))),
+    ...all.map(({ text, without }) => h('span.chip', text, tipped(h('button', { type: 'button', 'aria-label': `Without ${text}`, onclick: () => state.go({ query: without }) }, '×'), 'Take this away', { standing: true }))),
     h('button.btn.bare', { type: 'button', onclick: () => state.go({ query: query.clear() }) }, 'Start over')
   ];
 }

@@ -164,7 +164,7 @@ export function lists({ documents, shared, left_out, links = [], links_left_out 
     h('p.legend', h('span', swatch('document', 'document'), capital(DOCUMENTS)), groups(shared).map(one => h('span', swatch(one.kind, one.token), one.label)),
       joined && h('span', h('i.swatch.link', { 'aria-hidden': 'true' }, '→'), 'Leads to')),
     shared.length ? h('section.shared', h('h3', `Shared by these ${DOCUMENTS}`), groups(shared).map(one => h('p.further', h('b', one.label),
-      one.things.map(thing => tipped(h('button.sug', { type: 'button', onclick: () => narrow(thing.filter) }, thing.text, h('span.num', count(thing.documents.length))), 'Narrow by it')))),
+      one.things.map(thing => tipped(h('button.sug', { type: 'button', onclick: () => narrow(thing.filter) }, thing.text, h('span.num', count(thing.documents.length))), 'Narrow by it', { standing: true })))),
       left_out > 0 && h('p.quiet', `${plural(left_out, 'more thing')} that fewer of them share ${left_out === 1 ? 'is' : 'are'} not drawn.`))
       : h('p.quiet', documents.length > 1 ? `These ${DOCUMENTS} share nothing${joined ? '. Links join them.' : ' that could join them.'}` : 'One alone shares nothing.'),
     joined && linked(documents, links, links_left_out, open),

@@ -15,8 +15,9 @@ class SourcesHelperTest < ActionView::TestCase
 
   test "ago says how long ago or how soon, with the exact time" do
     freeze_time do
-      assert_match %r{<time datetime="[^"]+" data-tip="[^"]+" tabindex="0">3 minutes ago</time>}, ago(3.minutes.ago)
-      assert_includes ago(2.hours.from_now), ">in about 2 hours</time>"
+      assert_match %r{\A<time datetime="[^"]+" data-tip="([^"]+)">3 minutes ago<span class="sr"> \(\1\)</span></time>\z}, ago(3.minutes.ago)
+      assert_no_match(/tabindex/, ago(3.minutes.ago), "it stands in links and in every row of a table: the Tab key passes it by")
+      assert_includes ago(2.hours.from_now), ">in about 2 hours<span"
     end
     assert_equal "never", ago(nil)
     assert_equal "-", ago(nil, none: "-")

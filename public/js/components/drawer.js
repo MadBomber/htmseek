@@ -102,5 +102,5 @@ function frame(element, kind, { name, note, color }) {
   return h('div.drawer-top',
     step(-1, 'Back', 'M10 3L5 8l5 5'), step(1, 'Forward', 'M6 3l5 5-5 5'),
     h('div.what', h('span.kind-name', mark(kind, color), KINDS[kind].one, note && h('span.quiet', note)), h('span.short', { 'aria-hidden': 'true' }, mark(kind, color), h('span', name))),
-    tipped(h('button.btn.bare.icon', { type: 'button', 'aria-label': 'Close the details', onclick: () => select(null) }, arrow('M4 4l8 8M12 4l-8 8')), 'Close (Esc)'));
+    tipped(h('button.btn.bare.icon', { type: 'button', 'aria-label': 'Close the details', onclick: () => select(null) }, arrow('M4 4l8 8M12 4l-8 8')), 'Close (Esc)', { standing: true }));
 }

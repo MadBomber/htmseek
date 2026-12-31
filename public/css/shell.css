@@ -91,8 +91,10 @@ kbd { font: 11px var(--mono); font-stretch: 80%; color: var(--ink-3); }
 /* ── tooltips, clear of a large pointer. #tip belongs to a thing of the page and stands above it (js/tips/anchored.js);
    the other follows the pointer where there is no thing: on the picture of the Graph tab and on a chart
    (js/tips/following.js, with the library float-tooltip, whose grey box gets the theme here). Neither takes room in the page. ── */
-#tip, body > .float-tooltip-kap { z-index: 60; max-width: min(300px, calc(100vw - 20px)); padding: 9px 11px 10px; background: var(--raised); color: var(--ink);
+#tip, body > .float-tooltip-kap { z-index: 60; box-sizing: border-box; max-width: min(300px, calc(100vw - 20px)); padding: 9px 11px 10px; background: var(--raised); color: var(--ink);
                                   border: 1px solid var(--line-strong); border-radius: 7px; box-shadow: var(--shadow); font: 13px/1.4 var(--sans); overflow-wrap: anywhere; }
+/* made to fit where it fits nowhere (js/tips/place.js): #tip is scrolled then; the other, which nothing can reach, is cut off */
+body > .float-tooltip-kap { overflow: hidden; }
 #tip { position: fixed; inset: auto; left: 0; top: 0; width: max-content; max-height: calc(100dvh - 20px); margin: 0; overflow: auto; user-select: text; cursor: auto; animation: tip-in .12s var(--ease); }
 #tip.wide { width: min(400px, calc(100vw - 20px)); max-width: none; padding: var(--s3) var(--s4); border-radius: 8px; box-shadow: 0 12px 40px var(--shadow-deep); }
 @keyframes tip-in { from { opacity: 0; } }
