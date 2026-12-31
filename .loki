@@ -24,6 +24,14 @@ class Tasks
              summary: ->(output, result) { output.scan(/^\d+ runs, .*/).join(" + ").then { it.empty? ? result.to_s : it } })
   end
 
+  desc "Run the own tests of every plugin that is a gem of the bundle, at the revision that is locked"
+  # They left the suite with the plugin, and are counted here on every change. After the others and not beside them
+  depends_on :core_alone_check
+  def plugin_gems_check
+    run_gate(:plugin_gems, "Plugin Gems", "bin/rails htmseek:test:gems",
+             summary: ->(output, result) { output[/^Plugin gems: (.*)/, 1] || result.to_s })
+  end
+
   # The owner's decision of 2026-12-29: the three structural gates hold nothing up in HTMseek. The tests
   # of a change (minitest-changed) and the whole test gate decide; RuboCop, ArchSpec and the others stay.
   # To have one back, take its task out of here: the shared task of repo_dev.loki runs again.

@@ -8,6 +8,7 @@
 #   bin/rails htmseek:test:source[web]                   # one
 #   bin/rails htmseek:test:source[web,../htmseek-web]    # one, with the source from that folder and not as it is installed
 #   bin/rails htmseek:test:plugin[../htmseek-web]        # the own tests of the plugin in that folder, and no others
+#   bin/rails htmseek:test:gems                          # the own tests of every plugin that is a gem of the bundle, as it is locked
 #
 # A plugin is a folder of plugins/, with its own tests in test/plugins/<name>, or a gem, which brings
 # its tests in its folder test/. The tests of the application with it installed are in
@@ -77,6 +78,24 @@ module PluginSets
   #   is not public: test/plugins/<source> for a folder of plugins/, and what a gem brings
   def own(source, root: Dir.pwd, home: nil)
     Dir.glob("test/plugins/{,installed/}#{known(source)}/**/*_test.rb", base: root.to_s).sort + brought(home)
+  end
+
+  # The tests of the application with a source installed (test/plugins/installed/<source>) are always there, so
+  # that there are some says nothing about the gem: a gemspec that leaves test/ out would pass unnoticed.
+  #
+  # @param own [Array<String>] see own
+  # @param home [String, Pathname, nil] see home
+  # @return [String, nil] why the set cannot be run; nil when it has tests of its own
+  def empty(source, own:, home:)
+    return "The set #{source} has no tests of its own, neither in test/plugins nor in its gem: nothing was run." if own.empty?
+
+    "The set #{source} has no tests of its own: its gem in #{home} brought none in test/ (its gemspec may leave them out). Nothing was run." if home && brought(home).empty?
+  end
+
+  # @param ended [Array<Array(String, String)>] the short name of each plugin that is a gem, and how its own tests ended
+  # @return [String] the one line that counts them all
+  def gems_line(ended)
+    "Plugin gems: #{ended.empty? ? "none is in the bundle, NO TEST WAS RUN" : ended.map { it.join(" ") }.join(" + ")}"
   end
 
   # @param folder [String, Pathname] of a plugin

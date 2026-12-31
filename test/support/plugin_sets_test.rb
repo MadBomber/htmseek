@@ -126,6 +126,27 @@ class PluginSetsTest < ActiveSupport::TestCase
     end
   end
 
+  test "a set of a gem that brought no tests of its own is not run, though the application has tests with it installed" do
+    Dir.mktmpdir do |gem|
+      installed = [ "test/plugins/installed/web/reading_test.rb" ]
+
+      assert_equal "The set web has no tests of its own: its gem in #{gem} brought none in test/ (its gemspec may leave them out). Nothing was run.",
+                   PluginSets.empty("web", own: installed, home: gem)
+      FileUtils.mkdir_p(File.join(gem, "test"))
+      File.write(File.join(gem, "test/address_test.rb"), "")
+      assert_nil PluginSets.empty("web", own: installed + PluginSets.brought(gem), home: gem)
+    end
+    assert_nil PluginSets.empty("files", own: [ "test/plugins/files/reader_test.rb" ], home: nil), "a folder of plugins/ has its own in the application"
+    assert_equal "The set files has no tests of its own, neither in test/plugins nor in its gem: nothing was run.", PluginSets.empty("files", own: [], home: nil)
+  end
+
+  test "the line of the plugins that are gems counts each, and says so when there is none" do
+    ended = [ [ "web", "passed, 135 runs, 481 assertions, 0 failures, 0 errors, 0 skips" ], [ "files", "FAILED, 9 runs, 9 assertions, 1 failures, 0 errors, 0 skips" ] ]
+
+    assert_equal "Plugin gems: web passed, 135 runs, 481 assertions, 0 failures, 0 errors, 0 skips + files FAILED, 9 runs, 9 assertions, 1 failures, 0 errors, 0 skips", PluginSets.gems_line(ended)
+    assert_equal "Plugin gems: none is in the bundle, NO TEST WAS RUN", PluginSets.gems_line([])
+  end
+
   test "the tests of the core are all but those of the real plugins" do
     Dir.mktmpdir do |root|
       %w[test/models/a_test.rb test/plugins/web/b_test.rb test/plugins/c_test.rb test/support/d_test.rb test/support/d.rb
