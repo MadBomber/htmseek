@@ -1,4 +1,5 @@
 // Small parts the views are made of.
+import { manifest } from './api.js';
 import { select } from './bus.js';
 
 /** h('button.btn.primary', { onclick, disabled, 'aria-label': … }, 'Text', node, [nodes]) */
@@ -30,27 +31,31 @@ export function s(tag, attributes = {}, ...children) {
 }
 
 // ── Kinds: the same colour and shape everywhere ──
+// A colour is var(--name), which follows the theme by itself. What draws on a
+// canvas asks token() for the name in `token`.
+const kind = (one, many, token) => ({ one, many, token, color: `var(--${token})` });
 export const KINDS = {
-  article: { one: 'Article', many: 'Articles', color: '#338ced' },
-  proposition: { one: 'Proposition', many: 'Propositions', color: '#8a97ab' },
-  entity: { one: 'Entity', many: 'Entities', color: '#e76624' },
-  tag: { one: 'Tag', many: 'Tags', color: '#00a888' },
-  topic: { one: 'Topic', many: 'Topics', color: '#e9eef6' },
-  robot: { one: 'Robot', many: 'Robots', color: '#e9eef6' }
+  article: kind('Article', 'Articles', 'document'),
+  proposition: kind('Proposition', 'Propositions', 'proposition'),
+  entity: kind('Entity', 'Entities', 'entity'),
+  tag: kind('Tag', 'Tags', 'tag'),
+  robot: kind('Robot', 'Robots', 'robot')
 };
-// Entity types in a fixed order; a type keeps its colour whatever is filtered
-export const ENTITY_TYPES = {
-  disease: '#338ced', chemical: '#e76624', gene: '#00a888', biological_process: '#d28e05',
-  anatomy: '#e24d8b', cell_type: '#0aac23', variant: '#9887ef', species: '#eb6263'
-};
+
+/** The entity types of the collection's domain, each with its place in the
+ *  palette, in the order of the places. A type without a place has no colour. */
+export const entityColours = (kinds = []) => Object.fromEntries(kinds.filter(one => one.place)
+  .toSorted((a, b) => a.place - b.place).map(one => [one.type, `var(--c${one.place})`]));
+
+export const ENTITY_TYPES = entityColours(manifest.kinds);
 export const typeName = type => String(type || 'other').replaceAll('_', ' ');
 
 const SHAPES = {
   article: () => s('circle', { cx: 5, cy: 5, r: 4.5 }), proposition: () => s('circle', { cx: 5, cy: 5, r: 2.8 }),
   entity: () => s('path', { d: 'M5 0l5 5-5 5-5-5z' }), tag: () => s('rect', { x: .8, y: .8, width: 8.4, height: 8.4 }),
-  topic: () => s('rect', { x: 2.5, y: 0, width: 5, height: 10, rx: 2.5 }), robot: () => s('circle', { cx: 5, cy: 5, r: 3.5, fill: 'none', stroke: '#e9eef6', 'stroke-width': 2 })
+  robot: color => s('circle', { cx: 5, cy: 5, r: 3.5, style: `fill: none; stroke: ${color}`, 'stroke-width': 2 })
 };
-export const mark = (kind, color = KINDS[kind].color) => s('svg', { class: 'kind', viewBox: '0 0 10 10', fill: color, 'aria-hidden': 'true' }, SHAPES[kind]());
+export const mark = (kind, color = KINDS[kind].color) => s('svg', { class: 'kind', viewBox: '0 0 10 10', style: `fill: ${color}`, 'aria-hidden': 'true' }, SHAPES[kind](color));
 
 /** A button that opens the thing in the drawer. */
 export const thing = (kind, id, label, color) =>
@@ -63,10 +68,11 @@ export const capital = text => text ? text[0].toUpperCase() + text.slice(1) : ''
 export const shorten = (text, max) => text.length > max ? text.slice(0, max - 1).trimEnd() + '…' : text;
 export const day = iso => iso ? new Date(`${iso.slice(0, 10)}T12:00`).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
 
-export function toast(message, bad = false) {
+/** @param stays  milliseconds; longer for one with something to press */
+export function toast(message, bad = false, stays = bad ? 9000 : 4000) {
   const made = h('div.toast' + (bad ? '.bad' : ''), message);
   document.getElementById('toasts').append(made);
-  setTimeout(() => made.remove(), bad ? 9000 : 4000);
+  setTimeout(() => made.remove(), stays);
 }
 
 /** Shows a glow in el while promise is open; an error is written there with a way to try again. */

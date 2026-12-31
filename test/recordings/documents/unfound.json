@@ -1,0 +1,6 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/documents/unfound?source=<source>"},
+  "status": 200,
+  "type": "application/json",
+  "body": {"listed":1,"failed":0,"waiting":0,"twins":0}
+}

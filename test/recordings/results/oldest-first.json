@@ -1,0 +1,169 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/results?q=leukemia&s=oldest&p=2"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "query": "q=leukemia&s=oldest&p=2",
+    "total": 11,
+    "exact": true,
+    "of": 43,
+    "page": 2,
+    "pages": 1,
+    "size": 25,
+    "listed": 11,
+    "sort": "oldest",
+    "unknown": [],
+    "meaning": {"asked":false,"offered":true,"trouble":null},
+    "hits": [],
+    "counts": {
+      "years": {
+        "now": [[2006,1],[2011,1],[2012,1],[2013,1],[2014,1],[2016,1],[2017,2],[2018,1],[2025,1],[2026,1]],
+        "all": [
+          [1998,1],
+          [1999,1],
+          [2005,1],
+          [2006,1],
+          [2008,1],
+          [2009,2],
+          [2010,2],
+          [2011,1],
+          [2012,3],
+          [2013,2],
+          [2014,2],
+          [2016,1],
+          [2017,3],
+          [2018,4],
+          [2021,2],
+          [2022,1],
+          [2023,2],
+          [2025,3],
+          [2026,10]
+        ],
+        "undated": 0
+      },
+      "facets": [],
+      "terms": [
+        {
+          "vocabulary": "mesh",
+          "under": null,
+          "label": "MeSH",
+          "of": "term.mesh.",
+          "more": true,
+          "values": [
+            {
+              "text": "analytical diagnostic and therapeutic techniques and equipment",
+              "count": 11,
+              "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment",
+              "on": false,
+              "below": true
+            },
+            {"text":"diseases","count":10,"filter":"term..diseases","on":false,"below":true},
+            {"text":"named groups","count":10,"filter":"term..named-groups","on":false,"below":true},
+            {"text":"chemicals and drugs","count":7,"filter":"term..chemicals-and-drugs","on":false,"below":true},
+            {"text":"phenomena and processes","count":4,"filter":"term..phenomena-and-processes","on":false,"below":true},
+            {"text":"anatomy","count":3,"filter":"term..anatomy","on":false,"below":true}
+          ]
+        }
+      ],
+      "names": [
+        {
+          "type": "disease",
+          "label": "Diseases",
+          "of": "name.disease",
+          "more": true,
+          "values": [
+            {"text":"Down syndrome","count":11,"filter":"name.disease.Down syndrome","on":false},
+            {"text":"myeloid leukemia of Down syndrome","count":6,"filter":"name.disease.myeloid leukemia of Down syndrome","on":false},
+            {"text":"acute myeloid leukemia","count":4,"filter":"name.disease.acute myeloid leukemia","on":false},
+            {"text":"leukemia","count":2,"filter":"name.disease.leukemia","on":false},
+            {"text":"myeloid leukemia","count":2,"filter":"name.disease.myeloid leukemia","on":false},
+            {"text":"acute lymphocytic leukemia","count":1,"filter":"name.disease.acute lymphocytic leukemia","on":false}
+          ]
+        },
+        {
+          "type": "chemical",
+          "label": "Chemicals",
+          "of": "name.chemical",
+          "more": true,
+          "values": [
+            {"text":"cytarabine","count":4,"filter":"name.chemical.cytarabine","on":false},
+            {"text":"etoposide","count":3,"filter":"name.chemical.etoposide","on":false},
+            {"text":"CPX-351","count":2,"filter":"name.chemical.CPX-351","on":false},
+            {"text":"daunorubicin","count":2,"filter":"name.chemical.daunorubicin","on":false},
+            {"text":"chemotherapy","count":1,"filter":"name.chemical.chemotherapy","on":false},
+            {"text":"dexamethasone","count":1,"filter":"name.chemical.dexamethasone","on":false}
+          ]
+        },
+        {
+          "type": "gene",
+          "label": "Genes",
+          "of": "name.gene",
+          "more": false,
+          "values": [
+            {"text":"GATA1","count":2,"filter":"name.gene.GATA1","on":false},
+            {"text":"DLK1","count":1,"filter":"name.gene.DLK1","on":false},
+            {"text":"GATA1s","count":1,"filter":"name.gene.GATA1s","on":false}
+          ]
+        },
+        {
+          "type": "biological_process",
+          "label": "Biological processes",
+          "of": "name.biological_process",
+          "more": false,
+          "values": [
+            {"text":"fetal liver hematopoiesis","count":1,"filter":"name.biological_process.fetal liver hematopoiesis","on":false},
+            {"text":"GATA1s-DLK1 axis","count":1,"filter":"name.biological_process.GATA1s-DLK1 axis","on":false},
+            {"text":"lineage skewing","count":1,"filter":"name.biological_process.lineage skewing","on":false}
+          ]
+        },
+        {
+          "type": "anatomy",
+          "label": "Anatomy",
+          "of": "name.anatomy",
+          "more": false,
+          "values": [
+            {"text":"bone marrow","count":1,"filter":"name.anatomy.bone marrow","on":false},
+            {"text":"central nervous system","count":1,"filter":"name.anatomy.central nervous system","on":false},
+            {"text":"fetal liver","count":1,"filter":"name.anatomy.fetal liver","on":false}
+          ]
+        },
+        {
+          "type": "cell_type",
+          "label": "Cell types",
+          "of": "name.cell_type",
+          "more": false,
+          "values": [
+            {"text":"leukemic blast","count":2,"filter":"name.cell_type.leukemic blast","on":false},
+            {"text":"blast cell","count":1,"filter":"name.cell_type.blast cell","on":false},
+            {"text":"Monocytes","count":1,"filter":"name.cell_type.Monocytes","on":false},
+            {"text":"Neutrophils","count":1,"filter":"name.cell_type.Neutrophils","on":false}
+          ]
+        },
+        {
+          "type": "variant",
+          "label": "Variants",
+          "of": "name.variant",
+          "more": false,
+          "values": [
+            {"text":"trisomy 21","count":3,"filter":"name.variant.trisomy 21","on":false},
+            {"text":"trisomy 8","count":2,"filter":"name.variant.trisomy 8","on":false},
+            {"text":"gain of chromosome 8","count":1,"filter":"name.variant.gain of chromosome 8","on":false},
+            {"text":"truncating GATA1 mutation","count":1,"filter":"name.variant.truncating GATA1 mutation","on":false}
+          ]
+        },
+        {
+          "type": "species",
+          "label": "Species",
+          "of": "name.species",
+          "more": false,
+          "values": [
+            {"text":"Gram-Negative Bacteria","count":1,"filter":"name.species.Gram-Negative Bacteria","on":false},
+            {"text":"viridans group streptococci","count":1,"filter":"name.species.viridans group streptococci","on":false}
+          ]
+        }
+      ]
+    },
+    "suggestions": [],
+    "limits": {"graph":60,"listed":1000}
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/documents/3901/versions/7"},
+  "status": 404,
+  "type": "application/json",
+  "body": {"error":"There is no such version."}
+}

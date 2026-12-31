@@ -1,3 +1,4 @@
+# Any address under /api that is nothing
 class Api::MissingController < Api::BaseController
   allow_unauthenticated_access
 

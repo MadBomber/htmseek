@@ -1,0 +1,64 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/memory/notes"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "notes": [
+      {
+        "id": 10090,
+        "text": "Nothing that anybody needs.",
+        "question": "What was asked by mistake?",
+        "why": "Two statements were checked.",
+        "page": "20261226-120012-abcdef",
+        "status": "inferred",
+        "confidence": 0.8,
+        "at": "2026-12-26T22:59:11+00:00",
+        "forgotten": true,
+        "evidence": [
+          {
+            "kind": "proposition",
+            "id": 3516,
+            "name": "Forty women with patellofemoral pain participated in the randomized controlled trial of hip, quadriceps, and stretching exercises.",
+            "article_id": 3512
+          },
+          {
+            "kind": "proposition",
+            "id": 3517,
+            "name": "The forty women with patellofemoral pain were randomly allocated into four groups: hip exercises, quadriceps exercises, stretching exercises, and a control group receiving no intervention.",
+            "article_id": 3512
+          }
+        ]
+      },
+      {
+        "id": 10089,
+        "text": "One trial could not show that it prevents leukemia.",
+        "question": "Is low-dose cytarabine enough?",
+        "why": "Two statements were checked.",
+        "page": "20261226-120011-abcdef",
+        "status": "inferred",
+        "confidence": 0.8,
+        "at": "2026-12-26T22:58:23+00:00",
+        "forgotten": false,
+        "evidence": [
+          {"kind":"proposition","id":1432,"name":"The high-dose ato-oxy regimen consisted of 1.2 mg/kg atomoxetine and 5 mg oxybutynin.","article_id":1424},
+          {"kind":"proposition","id":1447,"name":"The most common adverse effects of ato-oxy were irritability and fatigue.","article_id":1424}
+        ]
+      },
+      {
+        "id": 10088,
+        "text": "Trials report more strength in the lower limbs.",
+        "question": "Does resistance training make people with Down syndrome stronger?",
+        "why": "Two statements were checked.",
+        "page": "20261226-120010-abcdef",
+        "status": "inferred",
+        "confidence": 0.8,
+        "at": "2026-12-26T22:57:35+00:00",
+        "forgotten": false,
+        "evidence": [
+          {"kind":"proposition","id":204,"name":"Adults with Down syndrome have a high risk for Alzheimer's disease.","article_id":203},
+          {"kind":"proposition","id":205,"name":"Exercise improves cognition and brain health in the general population.","article_id":203}
+        ]
+      }
+    ]
+  }
+}

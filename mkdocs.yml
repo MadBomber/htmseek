@@ -1,8 +1,8 @@
-site_name: PubMed Atlas
-site_description: User's manual for PubMed Atlas, a map of the articles that your PubMed searches find
-site_url: https://madbomber.github.io/pubmed_atlas/
-repo_url: https://github.com/MadBomber/pubmed_atlas
-repo_name: MadBomber/pubmed_atlas
+site_name: HTMseek
+site_description: User's manual for HTMseek, a map of the documents that your sources bring
+site_url: https://madbomber.github.io/htmseek/
+repo_url: https://github.com/MadBomber/htmseek
+repo_name: MadBomber/htmseek
 docs_dir: docs
 site_dir: site
 
@@ -26,7 +26,7 @@ theme:
     - content.code.copy
 
 extra_css:
-  - stylesheets/atlas.css
+  - stylesheets/htmseek.css
 
 plugins:
   - search
@@ -50,25 +50,46 @@ validation:
 nav:
   - Welcome: index.md
   - A first tour: tour.md
-  - What is in the atlas: concepts.md
+  - What is in HTMseek: concepts.md
   - Looking around:
       - using/index.md
-      - Overview: using/overview.md
-      - Graph: using/graph.md
-      - Knowledge: using/knowledge.md
-      - Charts: using/charts.md
+      - Start: using/start.md
       - Search: using/search.md
+      - Distributions: using/charts.md
+      - Graph: using/graph.md
       - Ask: using/ask.md
+      - A large pointer: using/pointer.md
   - Managing:
-      - Feeds: managing/feeds.md
+      - Collections: managing/collections.md
+      - Sources: managing/sources.md
+      - Folders: managing/folders.md
+      - Obsidian vaults: managing/vaults.md
+      - Plugins: managing/plugins.md
       - Memory: managing/memory.md
+      - What a text can do: managing/text-is-data.md
       - Accounts: managing/accounts.md
   - Running it:
       - Installation: running/installation.md
+      - Moving from pubmed_atlas: running/moving.md
       - Settings and models: running/settings.md
       - MeSH headings: running/mesh.md
+      - Jobs: running/jobs.md
       - Backup and production: running/operations.md
+      - JavaScript libraries: running/libraries.md
       - Troubleshooting: running/troubleshooting.md
+  - Writing a plugin:
+      - writing-plugins/index.md
+      - Your first source: writing-plugins/first-source.md
+      - Sources: writing-plugins/sources.md
+      - Enrichers: writing-plugins/enrichers.md
+      - Facets, views and settings: writing-plugins/facets-views-settings.md
+      - Domains and themes: writing-plugins/domains-themes.md
+      - What a plugin may call: writing-plugins/api.md
+      - Rules: writing-plugins/rules.md
+      - Text is data: writing-plugins/text-is-data.md
+      - Testing: writing-plugins/testing.md
+      - Checklist: writing-plugins/checklist.md
+      - Not possible yet: writing-plugins/limits.md
   - Reference:
       - Keys and gestures: reference/keys.md
       - Glossary: reference/glossary.md

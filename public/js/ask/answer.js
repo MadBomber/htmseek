@@ -16,7 +16,6 @@ export function numbering(sources) {
   const key = id => sources.get(id)?.article_id ?? id;
   return {
     of: id => numbers.get(key(id)) ?? numbers.set(key(id), numbers.size + 1).get(key(id)),
-    known: id => numbers.has(key(id)),
     use(given) { numbers = new Map(Object.entries(given || {}).map(([id, number]) => [key(Number(id)), number])); }
   };
 }
@@ -98,11 +97,12 @@ export function citation(source, { numbers, pop }, sentences = [source.sentence]
   return pop.attach(el, () => sourceCard(source, sentences));
 }
 
-export const open = source => select(source.kind, source.id);
+// An article is known by its document, a proposition by its memory
+export const open = source => select(source.kind, source.kind === 'article' ? source.article_id : source.id);
 
 function sourceCard(source, sentences) {
   return [...sentences.map(sentence => h('p.sentence', sentence)), h('p.from', mark('article'), source.title),
-    h('p.how', [source.journal, source.year].filter(Boolean).join(', '), h('span', STATUS[source.status]), h('span', `memory ${source.id}`))];
+    h('p.how', [source.venue, source.year].filter(Boolean).join(', '), h('span', STATUS[source.status]), h('span', `memory ${source.id}`))];
 }
 
 function chartChip(number, ctx) {

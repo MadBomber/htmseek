@@ -1,0 +1,19 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/documents/forgotten"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "count": 1,
+    "page": 1,
+    "pages": 1,
+    "documents": [
+      {
+        "id": 3901,
+        "title": "Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial",
+        "date": "2017-04-13",
+        "forgotten_at": "2027-01-01T12:00:00+00:00",
+        "by": "me@example.org"
+      }
+    ]
+  }
+}

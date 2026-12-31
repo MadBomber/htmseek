@@ -1,0 +1,18 @@
+<section class="panel" id="steps">
+  <header class="inline"><h2><%= board.collection ? "Documents of #{board.collection.name} through the steps" : "Documents through the steps" %></h2>
+    <ul class="legend"><li><i class="key done"></i>done</li><li><i class="key waiting"></i>waiting</li><li><i class="key failed"></i>failed</li></ul></header>
+  <% if board.steps.empty? %><p class="quiet">There is no collection yet. <%= link_to "Make one", new_collection_path %>.</p><% end %>
+  <% board.steps.each do |step| %>
+    <%= tag.a(**mark_link(board, "step", step.name), class: "stackrow") do %>
+      <span><%= step.title %><% if step.name.start_with?("enricher:") %> <small class="badge">plugin</small><% end %></span>
+      <%= share(step) %>
+      <span class="num quiet" aria-hidden="true"><%= number_with_delimiter(step.done) %> · <%= number_with_delimiter(step.waiting) %> · <span class="<%= "bad" if step.failed.positive? %>"><%= number_with_delimiter(step.failed) %></span></span>
+    <% end %>
+  <% end %>
+  <% if board.report&.pieces_left&.positive? %><p class="quiet"><%= pluralize(number_with_delimiter(board.report.pieces_left), "piece") %> wait for the models. <%= time_left(board.report) %></p><% end %>
+  <% if board.answers.values.sum.positive? %>
+    <div class="kept"><span>Kept answers: <%= board.answers[:waiting] %> wait, <%= board.answers[:failed] %> failed.</span>
+      <% if board.answers[:failed].positive? %><%= button_to "Run again", jobs_retries_path, params: { collection: board.collection.slug, answers: 1 }, class: "btn" %><% end %></div>
+  <% end %>
+  <%= render "below", board:, kind: "step", hint: "Click a step to list what waits for it and what failed. The numbers are of documents; one may have failed with several of its memories." if board.steps.any? %>
+</section>

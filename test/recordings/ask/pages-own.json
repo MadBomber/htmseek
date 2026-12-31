@@ -1,0 +1,18 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/ask/pages"},
+  "status": 200,
+  "type": "application/json",
+  "body": [
+    {
+      "id": "<page>",
+      "question": "Can children with Down syndrome and leukemia do with less chemotherapy?",
+      "asked": "Can children with Down syndrome and leukemia do with less chemotherapy?",
+      "query": "",
+      "parent": null,
+      "at": "2027-01-01T12:00:00+00:00",
+      "state": "answered",
+      "seconds": "<varies>",
+      "articles": 2
+    }
+  ]
+}

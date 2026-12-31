@@ -1,0 +1,301 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/close?q=sleep+apnea"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "query": "q=sleep+apnea",
+    "hits": [
+      {
+        "id": 5453,
+        "title": "Oxidative stress and metabolism at rest and during exercise in persons with Down syndrome",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/18277183/",
+        "date": "2008-02-16",
+        "year": 2008,
+        "venue": "European journal of cardiovascular prevention and rehabilitation : official journal of the European Society of Cardiology, Working Groups on Epidemiology & Prevention and Cardiac Rehabilitation and Exercise Physiology",
+        "kind": "pubmed",
+        "passage": [
+          ["BACKGROUND: Down syndrome (DS) is a risk factor for metabolic syndrome and cardiovascular disease. The greater oxidative stress described in DS can increase this risk owing to its potential deleterious…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Exercise","of":"mesh","filter":"term..anthropology-education-sociology-and-social-phenomena:human-activities:exercise"},
+          {"text":"Cardiovascular disease","of":"disease","filter":"name.disease.Cardiovascular disease"},
+          {"text":"insulin resistance","of":"biological_process","filter":"name.biological_process.insulin resistance"},
+          {"text":"lipid oxidation","of":"biological_process","filter":"name.biological_process.lipid oxidation"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 5603,
+        "title": "A prospective study of the natural history of transient leukemia (TL) in neonates with Down syndrome (DS): Children's Oncology Group (COG) study POG-9481",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/16469874/",
+        "date": "2006-02-14",
+        "year": 2006,
+        "venue": "Blood",
+        "kind": "pubmed",
+        "passage": [
+          ["A unique transient leukemia (TL) has been described in newborns with Down syndrome (DS; or trisomy 21 mosaics). This leukemia has a high incidence of spontaneous remission; however, early death…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {
+            "text": "Follow-Up Studies",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:cohort-studies:follow-up-studies"
+          },
+          {"text":"Infant, Newborn","of":"mesh","filter":"term..named-groups:persons:age-groups:infant:infant-newborn"},
+          {"text":"Leukocyte Count","of":"mesh","filter":"term..phenomena-and-processes:cell-physiological-phenomena:cell-count:blood-cell-count:leukocyte-count"},
+          {"text":"blast cell","of":"cell_type","filter":"name.cell_type.blast cell"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 4978,
+        "title": "Myelosuppression and infectious complications in children with Down syndrome and acute lymphoblastic leukemia",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/22106003/",
+        "date": "2011-11-23",
+        "year": 2011,
+        "venue": "Pediatric blood & cancer",
+        "kind": "pubmed",
+        "passage": [
+          ["Children with Down syndrome (DS) bear an increased risk of acute lymphoblastic leukemia (ALL) and treatment complications. We compared blood counts and toxicities in 22 DS and 44 non-DS…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Leukocyte Count","of":"mesh","filter":"term..phenomena-and-processes:cell-physiological-phenomena:cell-count:blood-cell-count:leukocyte-count"},
+          {"text":"acute lymphocytic leukemia","of":"disease","filter":"name.disease.acute lymphocytic leukemia"},
+          {"text":"Cellulitis","of":"disease","filter":"name.disease.Cellulitis"},
+          {"text":"cutaneous infections","of":"disease","filter":"name.disease.cutaneous infections"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 5237,
+        "title": "A study protocol of a randomised controlled trial to investigate if a community based strength training programme improves work task performance in young adults with Down syndrome",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/20334692/",
+        "date": "2010-03-26",
+        "year": 2010,
+        "venue": "BMC pediatrics",
+        "kind": "pubmed",
+        "passage": [
+          ["BACKGROUND: Muscle strength is important for young people with Down syndrome as they make the transition to adulthood, because their workplace activities typically emphasise physical rather than cognitive skills. Muscle…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {
+            "text": "Resistance Training",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:physical-therapy-modalities:exercise-therapy:resistance-training"
+          },
+          {"text":"Young Adult","of":"mesh","filter":"term..named-groups:persons:age-groups:adult:young-adult"},
+          {
+            "text": "Follow-Up Studies",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:cohort-studies:follow-up-studies"
+          },
+          {
+            "text": "Muscle Strength",
+            "of": "mesh",
+            "filter": "term..phenomena-and-processes:musculoskeletal-and-neural-physiological-phenomena:musculoskeletal-physiological-phenomena:muscle-strength"
+          }
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 2344,
+        "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/33532037/",
+        "date": "2021-02-03",
+        "year": 2021,
+        "venue": "Oxidative medicine and cellular longevity",
+        "kind": "pubmed",
+        "passage": [
+          ["Previous studies have found aerobic training improved oxidative damage in people with Down syndrome (DS). However, there is a lack of information regarding the influence of resistance training on redox…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {
+            "text": "Resistance Training",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:physical-therapy-modalities:exercise-therapy:resistance-training"
+          },
+          {"text":"Young Adult","of":"mesh","filter":"term..named-groups:persons:age-groups:adult:young-adult"},
+          {"text":"circuit resistance training","of":"biological_process","filter":"name.biological_process.circuit resistance training"},
+          {"text":"resistance training","of":"biological_process","filter":"name.biological_process.resistance training"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 4888,
+        "title": "A 21-week bone deposition promoting exercise programme increases bone mass in young people with Down syndrome",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/22409634/",
+        "date": "2012-03-14",
+        "year": 2012,
+        "venue": "Developmental medicine and child neurology",
+        "kind": "pubmed",
+        "passage": [
+          ["AIM: To determine whether the bone mass of young people with Down syndrome may increase, following a 21-week conditioning training programme including plyometric jumps.\n\nMETHOD: Twenty-eight participants with…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Young Adult","of":"mesh","filter":"term..named-groups:persons:age-groups:adult:young-adult"},
+          {
+            "text": "Follow-Up Studies",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:cohort-studies:follow-up-studies"
+          },
+          {"text":"Body Composition","of":"mesh","filter":"term..phenomena-and-processes:metabolism:body-composition"},
+          {
+            "text": "Patient Compliance",
+            "of": "mesh",
+            "filter": "term..psychiatry-and-psychology:behavior-and-behavior-mechanisms:attitude:attitude-to-health:treatment-adherence-and-compliance:patient-acceptance-of-health-care:patient-compliance"
+          }
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 10074,
+        "title": "Fragile X Syndrome",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/29083768/",
+        "date": "2026-12-27",
+        "year": 2026,
+        "venue": "StatPearls",
+        "kind": "pubmed",
+        "passage": [
+          ["Fragile X syndrome (FXS), formerly known as Martin-Bell syndrome, is a non-Mendelian trinucleotide repeat disorder. FXS is the most prevalent inherited cause of mild-to-severe intellectual disability…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {"text":"intellectual disability","of":"disease","filter":"name.disease.intellectual disability"},
+          {"text":"ataxia","of":"disease","filter":"name.disease.ataxia"},
+          {"text":"Autism Spectrum Disorder","of":"disease","filter":"name.disease.Autism Spectrum Disorder"},
+          {"text":"CGG repeat expansion","of":"variant","filter":"name.variant.CGG repeat expansion"},
+          {"text":"FMR1","of":"gene","filter":"name.gene.FMR1"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 5202,
+        "title": "A student-led progressive resistance training program increases lower limb muscle strength in adolescents with Down syndrome: a randomised controlled trial",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/20795925/",
+        "date": "2010-08-28",
+        "year": 2010,
+        "venue": "Journal of physiotherapy",
+        "kind": "pubmed",
+        "passage": [
+          ["QUESTION: Does progressive resistance training improve muscle strength and physical function in adolescents with Down syndrome?\n\nDESIGN: Randomised controlled trial with concealed allocation, assessor blinding, and intention-to-treat analysis…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {
+            "text": "Resistance Training",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:physical-therapy-modalities:exercise-therapy:resistance-training"
+          },
+          {
+            "text": "Muscle Strength",
+            "of": "mesh",
+            "filter": "term..phenomena-and-processes:musculoskeletal-and-neural-physiological-phenomena:musculoskeletal-physiological-phenomena:muscle-strength"
+          },
+          {"text":"Treatment Outcome","of":"mesh","filter":"term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:prognosis:treatment-outcome"},
+          {"text":"Muscle, Skeletal","of":"mesh","filter":"term..anatomy:musculoskeletal-system:muscles:muscle-skeletal"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 3488,
+        "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
+        "date": "2018-07-01",
+        "year": 2018,
+        "venue": "Blood advances",
+        "kind": "pubmed",
+        "passage": [
+          ["Approximately 5% to 10% of children with Down syndrome (DS) are diagnosed with transient myeloproliferative disorder (TMD). Approximately 20% of these patients die within 6 months (early death), and another…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Infant, Newborn","of":"mesh","filter":"term..named-groups:persons:age-groups:infant:infant-newborn"},
+          {"text":"ascites","of":"disease","filter":"name.disease.ascites"},
+          {"text":"cytarabine","of":"chemical","filter":"name.chemical.cytarabine"},
+          {"text":"high white blood cell count","of":"disease","filter":"name.disease.high white blood cell count"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 2130,
+        "title": "Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/34501582/",
+        "date": "2021-09-10",
+        "year": 2021,
+        "venue": "International journal of environmental research and public health",
+        "kind": "pubmed",
+        "passage": [
+          ["Recent studies have emphasized that regular exercise should be encouraged as a key part of care and support for people with Down syndrome (DS). However, muscle hypotonia has traditionally been…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {
+            "text": "Resistance Training",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:physical-therapy-modalities:exercise-therapy:resistance-training"
+          },
+          {"text":"Young Adult","of":"mesh","filter":"term..named-groups:persons:age-groups:adult:young-adult"},
+          {
+            "text": "Muscle Strength",
+            "of": "mesh",
+            "filter": "term..phenomena-and-processes:musculoskeletal-and-neural-physiological-phenomena:musculoskeletal-physiological-phenomena:muscle-strength"
+          },
+          {"text":"circuit resistance training","of":"biological_process","filter":"name.biological_process.circuit resistance training"}
+        ],
+        "pieces": 1
+      }
+    ],
+    "trouble": null
+  }
+}

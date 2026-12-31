@@ -1,0 +1,26 @@
+<section class="panel scroll">
+  <header class="inline"><h2>Attached sources</h2><% if Current.user.admin? %><%= link_to "Attach a source", new_collection_source_path(collection), class: "btn primary" %><% end %></header>
+  <% if sources.empty? %>
+    <p class="empty">No sources yet. Documents appear here once there is a place to read them from.</p>
+  <% else %>
+    <table class="data">
+      <thead><tr><th>Name</th><th>Kind</th><th>Where</th><th>Read</th><th>Last</th><th>Documents</th><th>When one changes</th><th>When one is deleted</th><th>State</th><th></th></tr></thead>
+      <tbody>
+        <% sources.each do |source| %>
+          <tr id="<%= dom_id(source) %>">
+            <td><%= link_to source.name, [ collection, source ] %></td>
+            <td><%= source.plugin&.about&.title || source.kind %></td>
+            <td><% place = whereabouts(source) %><%= tipped(:span, (place if place.length > 40), place.truncate(40)) %></td>
+            <td><%= source.interval_name %>, next: <%= next_reading(source) %></td>
+            <td><% if (reading = overview.last_reading(source)) %><div class="last <%= "bad" if reading.failed? %>"><%= ago(reading.finished_at || reading.created_at) %>: <%= reading_result(reading, source) %></div><% else %>never<% end %><%= doubt_line(source, overview.doubt(source)) %></td>
+            <td><%= render "counts", source:, counts: counts.fetch(source.id, {}), twins: twins.fetch(source.id, 0) %></td>
+            <% Source::POLICIES.each do |key| %><td><%= render("policy", source:, key:, overview:) %></td><% end %>
+            <td><%= source.paused? ? "paused" : "on" %></td>
+            <td><%= render "actions", source:, going_on: overview.going_on?(source) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <p class="quiet">"When one changes" and "when one is deleted" start from each source plugin's settings and can be set for one source. A change applies from the next reading.</p>
+  <% end %>
+</section>

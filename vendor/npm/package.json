@@ -1,0 +1,17 @@
+{
+  "name": "htmseek-third-party-javascript",
+  "description": "Every JavaScript library of others that a page of HTMseek loads. build.rb makes vendor/javascript of it.",
+  "private": true,
+  "dependencies": {
+    "3d-force-graph": "1.82.0",
+    "float-tooltip": "1.8.1",
+    "three": "0.188.0",
+    "vega": "6.4.6",
+    "vega-embed": "8.0.2",
+    "vega-interpreter": "2.3.6",
+    "vega-lite": "6.5.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

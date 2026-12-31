@@ -1,0 +1,14 @@
+<% last = forgotten[:documents] %>
+<section class="panel" id="forgotten">
+  <h2>Forgotten</h2>
+  <% if last.empty? %>
+    <p class="quiet">Nothing was forgotten.</p>
+  <% else %>
+    <p class="quiet"><%= pluralize(number_with_delimiter(forgotten[:count]), "document") %> taken out of the memory. <%= link_to "See and restore them", "#{collection_path(collection)}#/forgotten", data: { turbo: false } %>.<% if forgotten[:count] > last.size %> The last <%= last.size %>:<% end %></p>
+    <ul class="forgotten">
+      <% last.each do |document| %>
+        <li><%= document[:title].to_s.truncate(90) %> <span class="quiet"><%= ago(Time.iso8601(document[:forgotten_at])) %>, by <%= document[:by] %></span></li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

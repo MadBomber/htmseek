@@ -1,0 +1,542 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/entities/12"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "kind": "entity",
+    "id": 12,
+    "name": "Down syndrome",
+    "type": "disease",
+    "aliases": ["DS","Down syndrome (DS)","non-DS populations","Down's syndrome","Down","non-Down syndrome"],
+    "filter": "name.disease.Down syndrome",
+    "total": 35,
+    "articles": [
+      {"id":10074,"name":"Fragile X Syndrome","year":2026,"venue":"StatPearls"},
+      {
+        "id": 6757,
+        "name": "Developmental origins and clinical translation in myeloid leukemia of Down syndrome: a framework for prioritizing therapeutic vulnerabilities",
+        "year": 2026,
+        "venue": "Blood research"
+      },
+      {
+        "id": 7325,
+        "name": "Correction: Long-term benefits of early obstructive sleep apnea treatment in infants with Down syndrome",
+        "year": 2026,
+        "venue": "Journal of clinical sleep medicine : JCSM : official publication of the American Academy of Sleep Medicine"
+      },
+      {
+        "id": 9049,
+        "name": "Parents' experiences of supporting their child with down syndrome and obstructive sleep apnea syndrome undergoing non-invasive ventilation",
+        "year": 2026,
+        "venue": "Sleep medicine"
+      },
+      {
+        "id": 9319,
+        "name": "Positional Obstructive Sleep Apnea in Children With Down Syndrome: Prevalence, Clinical Characteristics, and Polysomnographic Features",
+        "year": 2026,
+        "venue": "Cureus"
+      },
+      {
+        "id": 9570,
+        "name": "Long-term benefits of early obstructive sleep apnea treatment in infants with Down syndrome",
+        "year": 2026,
+        "venue": "Journal of clinical sleep medicine : JCSM : official publication of the American Academy of Sleep Medicine"
+      },
+      {
+        "id": 203,
+        "name": "The impact of a 12-month randomized exercise intervention on cognitive function and brain volume in adults with down syndrome",
+        "year": 2026,
+        "venue": "Disability and health journal"
+      },
+      {
+        "id": 460,
+        "name": "Outcomes of an Exercise Intervention in Adults With Down Syndrome and Congenital Heart Disease: A Secondary Analysis",
+        "year": 2026,
+        "venue": "Journal of intellectual disability research : JIDR"
+      },
+      {
+        "id": 552,
+        "name": "CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial",
+        "year": 2025,
+        "venue": "Blood"
+      },
+      {
+        "id": 684,
+        "name": "Blunted exercise hyperemic response to lower limb exercise in individuals with Down syndrome",
+        "year": 2025,
+        "venue": "American journal of physiology. Heart and circulatory physiology"
+      },
+      {
+        "id": 1424,
+        "name": "The combination of atomoxetine and oxybutynin for the treatment of obstructive sleep apnea in children with Down syndrome",
+        "year": 2023,
+        "venue": "Journal of clinical sleep medicine : JCSM : official publication of the American Academy of Sleep Medicine"
+      },
+      {
+        "id": 1568,
+        "name": "The effect of a telehealth exercise intervention on balance in adults with Down syndrome",
+        "year": 2022,
+        "venue": "Journal of applied research in intellectual disabilities : JARID"
+      },
+      {
+        "id": 2130,
+        "name": "Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome",
+        "year": 2021,
+        "venue": "International journal of environmental research and public health"
+      },
+      {
+        "id": 2344,
+        "name": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
+        "year": 2021,
+        "venue": "Oxidative medicine and cellular longevity"
+      },
+      {
+        "id": 3488,
+        "name": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
+        "year": 2018,
+        "venue": "Blood advances"
+      },
+      {
+        "id": 3558,
+        "name": "Changes in cognitive function after a 12-week exercise intervention in adults with Down syndrome",
+        "year": 2018,
+        "venue": "Disability and health journal"
+      },
+      {"id":3901,"name":"Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial","year":2017,"venue":"Blood"},
+      {
+        "id": 3924,
+        "name": "Improved outcomes for myeloid leukemia of Down syndrome: a report from the Children's Oncology Group AAML0431 trial",
+        "year": 2017,
+        "venue": "Blood"
+      },
+      {
+        "id": 4275,
+        "name": "Infectious complications in children with acute myeloid leukemia: decreased mortality in multicenter trial AML-BFM 2004",
+        "year": 2016,
+        "venue": "Blood cancer journal"
+      },
+      {
+        "id": 4542,
+        "name": "Infection-related mortality in children with acute lymphoblastic leukemia: an analysis of infectious deaths on UKALL2003",
+        "year": 2014,
+        "venue": "Blood"
+      },
+      {
+        "id": 4608,
+        "name": "Salivary testosterone and immunoglobulin A were increased by resistance training in adults with Down syndrome",
+        "year": 2014,
+        "venue": "Brazilian journal of medical and biological research = Revista brasileira de pesquisas medicas e biologicas"
+      },
+      {
+        "id": 4661,
+        "name": "Resistance circuit training reduced inflammatory cytokines in a cohort of male adults with Down syndrome",
+        "year": 2013,
+        "venue": "Medical science monitor : international medical journal of experimental and clinical research"
+      },
+      {
+        "id": 4716,
+        "name": "Normal karyotype is a poor prognostic factor in myeloid leukemia of Down syndrome: a retrospective, international study",
+        "year": 2013,
+        "venue": "Haematologica"
+      },
+      {"id":4775,"name":"Chromosomal microarray versus karyotyping for prenatal diagnosis","year":2012,"venue":"The New England journal of medicine"},
+      {
+        "id": 4888,
+        "name": "A 21-week bone deposition promoting exercise programme increases bone mass in young people with Down syndrome",
+        "year": 2012,
+        "venue": "Developmental medicine and child neurology"
+      },
+      {
+        "id": 4906,
+        "name": "Favorable survival maintained in children who have myeloid leukemia associated with Down syndrome using reduced-dose chemotherapy on Children's Oncology Group trial A2971: a report from the Children's Oncology Group",
+        "year": 2012,
+        "venue": "Cancer"
+      },
+      {
+        "id": 4978,
+        "name": "Myelosuppression and infectious complications in children with Down syndrome and acute lymphoblastic leukemia",
+        "year": 2011,
+        "venue": "Pediatric blood & cancer"
+      },
+      {
+        "id": 5202,
+        "name": "A student-led progressive resistance training program increases lower limb muscle strength in adolescents with Down syndrome: a randomised controlled trial",
+        "year": 2010,
+        "venue": "Journal of physiotherapy"
+      },
+      {
+        "id": 5237,
+        "name": "A study protocol of a randomised controlled trial to investigate if a community based strength training programme improves work task performance in young adults with Down syndrome",
+        "year": 2010,
+        "venue": "BMC pediatrics"
+      },
+      {"id":5310,"name":"Role of second-trimester genetic sonography after Down syndrome screening","year":2009,"venue":"Obstetrics and gynecology"},
+      {
+        "id": 5453,
+        "name": "Oxidative stress and metabolism at rest and during exercise in persons with Down syndrome",
+        "year": 2008,
+        "venue": "European journal of cardiovascular prevention and rehabilitation : official journal of the European Society of Cardiology, Working Groups on Epidemiology & Prevention and Cardiac Rehabilitation and Exercise Physiology"
+      },
+      {
+        "id": 5603,
+        "name": "A prospective study of the natural history of transient leukemia (TL) in neonates with Down syndrome (DS): Children's Oncology Group (COG) study POG-9481",
+        "year": 2006,
+        "venue": "Blood"
+      },
+      {"id":5626,"name":"First-trimester or second-trimester screening, or both, for Down's syndrome","year":2005,"venue":"The New England journal of medicine"},
+      {
+        "id": 5876,
+        "name": "A screening program for trisomy 21 at 10-14 weeks using fetal nuchal translucency, maternal serum free beta-human chorionic gonadotropin and pregnancy-associated plasma protein-A",
+        "year": 1999,
+        "venue": "Ultrasound in obstetrics & gynecology : the official journal of the International Society of Ultrasound in Obstetrics and Gynecology"
+      },
+      {"id":5978,"name":"Screening of maternal serum for fetal Down's syndrome in the first trimester","year":1998,"venue":"The New England journal of medicine"}
+    ],
+    "years": [
+      [1998,1],
+      [1999,1],
+      [2000,0],
+      [2001,0],
+      [2002,0],
+      [2003,0],
+      [2004,0],
+      [2005,1],
+      [2006,1],
+      [2007,0],
+      [2008,1],
+      [2009,1],
+      [2010,2],
+      [2011,1],
+      [2012,3],
+      [2013,2],
+      [2014,2],
+      [2015,0],
+      [2016,1],
+      [2017,2],
+      [2018,2],
+      [2019,0],
+      [2020,0],
+      [2021,2],
+      [2022,1],
+      [2023,1],
+      [2024,0],
+      [2025,2],
+      [2026,8]
+    ],
+    "propositions": [
+      {"id":204,"text":"Adults with Down syndrome have a high risk for Alzheimer's disease."},
+      {"id":206,"text":"Few long-term studies have evaluated the effects of exercise on cognition and brain health in adults with Down syndrome."},
+      {
+        "id": 207,
+        "text": "The study examined the impact of a 12-month remotely delivered exercise program on cognitive function and brain volume in adults with Down syndrome."
+      },
+      {"id":208,"text":"The 12-month randomized exercise intervention study enrolled 81 adults with Down syndrome."},
+      {
+        "id": 223,
+        "text": "Improvements in reaction time, right hippocampal volume, and grey matter preservation in the 12-month randomized exercise study suggest that structured exercise may influence cognition and brain health in adults with Down syndrome."
+      },
+      {
+        "id": 462,
+        "text": "Among adults with Down syndrome, those with congenital heart disease have lower physical activity than adults with Down syndrome without congenital heart disease."
+      },
+      {
+        "id": 463,
+        "text": "Many exercise trials exclude people with congenital heart disease, leaving the safety and effectiveness of exercise interventions for adults with Down syndrome and congenital heart disease unknown."
+      },
+      {
+        "id": 464,
+        "text": "The purpose of the analysis was to evaluate the safety and preliminary effectiveness of an exercise intervention in adults with Down syndrome and congenital heart disease for increasing physical activity and fitness."
+      },
+      {
+        "id": 478,
+        "text": "The analysis provides preliminary support that young adults with Down syndrome and congenital heart disease can safely participate in appropriately designed exercise interventions."
+      },
+      {
+        "id": 479,
+        "text": "The exercise interventions demonstrated preliminary effectiveness for increasing physical activity and fitness in adults with Down syndrome and congenital heart disease."
+      },
+      {
+        "id": 480,
+        "text": "The authors concluded that the findings should be repeated and confirmed in a larger, more diverse sample to understand the safety and impact of exercise on health in persons with Down syndrome and congenital heart disease."
+      },
+      {
+        "id": 555,
+        "text": "The Phase 3 Clinical Trial for CPX-351 in ML-DS 2018 aimed to maintain the excellent event-free survival achieved in the previous ML-DS 2006 trial."
+      },
+      {"id":556,"text":"The Phase 3 Clinical Trial for CPX-351 in ML-DS 2018 aimed to reduce treatment intensity compared with the ML-DS 2006 trial."},
+      {"id":557,"text":"The ML-DS 2018 trial replaced induction and reinduction therapy with cytarabine and idarubicin with or without etoposide with CPX-351."},
+      {"id":558,"text":"In the ML-DS 2018 trial, CPX-351 was dosed at 66 U/m2 on 3 days in course 1 and on 2 days in course 2."},
+      {"id":560,"text":"In the ML-DS 2018 trial, high-risk patients received high-dose cytarabine at 3 g/m2 per 12 hour in consolidation."},
+      {"id":561,"text":"In the ML-DS 2018 trial, standard-risk patients received cytarabine at a dose of 1 g/m2 per 12 hour in consolidation."},
+      {
+        "id": 687,
+        "text": "Researchers examined the effects of lower limb dynamic exercise on femoral blood flow and blood pressure to both active and inactive limbs at relative and absolute exercise intensities in individuals with and without Down syndrome."
+      },
+      {"id":699,"text":"There were no group differences in mean arterial pressure between individuals with and without Down syndrome during lower limb exercise."},
+      {"id":701,"text":"The findings suggest individuals with Down syndrome are unable to direct blood flow to working muscles during lower limb exercise."},
+      {"id":702,"text":"Individuals with Down syndrome show an unfavorable increase in inactive limb blood flow during lower limb exercise."},
+      {
+        "id": 705,
+        "text": "Individuals with Down syndrome demonstrate reduced femoral artery blood flow and vascular conductance to the active limb during lower limb dynamic exercise testing."
+      },
+      {
+        "id": 706,
+        "text": "Individuals with Down syndrome show only marginal augmentation of blood flow and vascular conductance to the inactive limb during lower limb dynamic exercise testing."
+      },
+      {"id":1425,"text":"The combination of atomoxetine and oxybutynin was evaluated as a treatment for obstructive sleep apnea in children with Down syndrome."},
+      {"id":1430,"text":"Participants in the ato-oxy trial were children ages 6-7 years old with Down syndrome and obstructive sleep apnea."},
+      {
+        "id": 1569,
+        "text": "The study titled \"The effect of a telehealth exercise intervention on balance in adults with Down syndrome\" examined a virtual exercise program's effects on balance."
+      },
+      {"id":1570,"text":"People with Down syndrome often present with balance deficits, which compromise safety during daily activity."},
+      {"id":1571,"text":"Evidence shows that exercise can improve balance in the Down syndrome population."},
+      {"id":1573,"text":"Eighteen low-active participants with Down syndrome completed the telehealth exercise program."},
+      {"id":1584,"text":"Balance in low-active adults with Down syndrome significantly improved following the 12-week telehealth exercise program."},
+      {
+        "id": 2131,
+        "text": "The study titled \"Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome\" examined circuit resistance training in people with Down syndrome."
+      },
+      {"id":2133,"text":"Muscle hypotonia has traditionally been considered a major barrier to resistance training in people with Down syndrome."},
+      {
+        "id": 2134,
+        "text": "The main objective of the study was to analyze the impact of circuit resistance training on markers of muscle damage in adults with Down syndrome."
+      },
+      {"id":2137,"text":"The thirty-six men with Down syndrome were randomly assigned to either a circuit resistance training program or a control group."},
+      {"id":2138,"text":"Eighteen men with Down syndrome were assigned to the circuit resistance training program group."},
+      {
+        "id": 2345,
+        "text": "A study titled \"A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome\" examined the effects of resistance training on the antioxidant defence system."
+      },
+      {"id":2346,"text":"Previous studies found that aerobic training improved oxidative damage in people with Down syndrome (DS)."},
+      {
+        "id": 2347,
+        "text": "Prior to this study there was a lack of information regarding the influence of resistance training on redox imbalance in people with Down syndrome."
+      },
+      {
+        "id": 2360,
+        "text": "The study concluded that resistance training improved the antioxidant defence system and reduced oxidative damage in adults with Down syndrome."
+      },
+      {
+        "id": 3491,
+        "text": "Approximately 20% to 30% of children with transient myeloproliferative disorder progress to myeloid leukemia (ML-DS) within their first 4 years of life."
+      },
+      {
+        "id": 3493,
+        "text": "The aim of the TMD Prevention 2007 trial was to evaluate the impact of low-dose cytarabine treatment on survival and prevention of ML-DS in patients with transient myeloproliferative disorder."
+      },
+      {"id":3506,"text":"Low-dose cytarabine treatment did not result in a significantly lower cumulative incidence of ML-DS in the TMD Prevention 2007 trial."},
+      {"id":3559,"text":"Between 250,000 and 400,000 individuals in the United States are diagnosed with Down syndrome (DS)."},
+      {"id":3560,"text":"Nearly all adults with Down syndrome develop Alzheimer's disease pathology starting in their thirties."},
+      {
+        "id": 3562,
+        "text": "The study on \"Changes in cognitive function after a 12-week exercise intervention in adults with Down syndrome\" aimed to evaluate changes in cognitive function after completion of the 12-week exercise intervention."
+      },
+      {"id":3563,"text":"Study participants with Down syndrome were randomized to attend 30-minute group exercise sessions 1 or 2 times a week for 12 weeks."},
+      {"id":3564,"text":"The 12-week group exercise sessions for participants with Down syndrome were delivered via video conferencing on a tablet computer."},
+      {"id":3570,"text":"Twenty-seven participants with Down syndrome enrolled and completed the 12-week exercise intervention."},
+      {
+        "id": 3902,
+        "text": "\"Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial\" is the title of the study described."
+      },
+      {"id":3903,"text":"Children with myeloid leukemia associated with Down syndrome (ML-DS) have superior outcome compared with non-Down syndrome patients."},
+      {
+        "id": 3907,
+        "text": "The ML-DS 2006 trial was conducted by the Nordic Society for Pediatric Hematology and Oncology (NOPHO), Dutch Childhood Oncology Group (DCOG), and Acute Myeloid Leukemia-Berlin-Frankfurt-Münster (AML-BFM) study group."
+      },
+      {"id":3909,"text":"The ML-DS 2006 trial reduced treatment intensity by lowering the cumulative dose of etoposide from 950 to 450 mg/m2."},
+      {"id":3910,"text":"The ML-DS 2006 trial reduced treatment intensity by lowering intrathecal central nervous system prophylaxis."},
+      {"id":3918,"text":"Gain of chromosome 8 was identified as an independent prognostic factor predicting worse event-free survival in the ML-DS 2006 trial."},
+      {
+        "id": 3925,
+        "text": "Patients with myeloid leukemia of Down syndrome (ML-DS) have favorable event-free survival but experience significant treatment-related morbidity and mortality."
+      },
+      {"id":3926,"text":"ML-DS blast cells ex vivo have increased sensitivity to cytarabine (araC) and daunorubicin."},
+      {"id":3931,"text":"The AAML0431 trial enrolled 204 eligible patients with myeloid leukemia of Down syndrome."},
+      {"id":3942,"text":"Minimal residual disease was identified as a new prognostic factor for myeloid leukemia of Down syndrome patients."},
+      {"id":3943,"text":"Minimal residual disease can be used for risk stratification in future clinical trials for myeloid leukemia of Down syndrome."},
+      {"id":4278,"text":"Patients with Down syndrome were excluded from the analysis of infectious complications in the AML-BFM 2004 trial."},
+      {
+        "id": 4553,
+        "text": "Down syndrome was the most significant risk factor for infection-related mortality in UKALL2003, with an odds ratio of 12.08 (95% CI, 6.54-22.32; P < .0001)."
+      },
+      {"id":4609,"text":"Salivary testosterone and immunoglobulin A were increased by resistance training in adults with Down syndrome."},
+      {
+        "id": 4610,
+        "text": "A study assessed the influence of resistance training on salivary immunoglobulin A (IgA) levels and hormone profile in sedentary adults with Down syndrome."
+      },
+      {"id":4625,"text":"A short-term resistance training protocol improved mucosal immunity response in sedentary adults with Down syndrome."},
+      {"id":4626,"text":"A short-term resistance training protocol improved salivary testosterone levels in sedentary adults with Down syndrome."},
+      {"id":4662,"text":"Resistance circuit training reduced inflammatory cytokines in a cohort of male adults with Down syndrome"},
+      {
+        "id": 4665,
+        "text": "The trial was described as the first study conducted to determine the effect of resistance circuit training on low-grade systemic inflammation in adults with Down syndrome"
+      },
+      {"id":4673,"text":"Plasma levels of leptin, adiponectin, and TNF-a were assessed by commercial ELISA kits in the Down syndrome trial"},
+      {"id":4674,"text":"C-reactive protein (CRP) was assessed by nephelometry in the Down syndrome trial"},
+      {
+        "id": 4677,
+        "text": "Plasma levels of leptin, TNF-a, and IL-6 were significantly decreased after the completion of the 12-week resistance circuit training program in men with Down syndrome"
+      },
+      {"id":4681,"text":"No changes in leptin, TNF-a, IL-6, fat-free mass, or waist circumference were observed in the control group of men with Down syndrome"},
+      {
+        "id": 4717,
+        "text": "A retrospective, international study examined clinical characteristics, cytogenetics, treatment, and outcome of 451 children with myeloid leukemia of Down syndrome."
+      },
+      {"id":4718,"text":"Myeloid leukemia of Down syndrome has a better prognosis than sporadic pediatric acute myeloid leukemia."},
+      {"id":4719,"text":"Most cases of myeloid leukemia of Down syndrome are characterized by additional cytogenetic changes besides the constitutional trisomy 21."},
+      {
+        "id": 4720,
+        "text": "In the international study of myeloid leukemia of Down syndrome, all karyotypes were centrally reviewed before assigning patients to subgroups."
+      },
+      {"id":4721,"text":"The overall 7-year event-free survival for the entire cohort of 451 children with myeloid leukemia of Down syndrome was 78% (± 2%)."},
+      {"id":4722,"text":"The overall survival rate for the entire cohort of children with myeloid leukemia of Down syndrome was 79% (± 2%)."},
+      {"id":4783,"text":"An abnormal result on Down's syndrome screening was the indication for prenatal diagnosis in 18.8% of the women in the study."},
+      {"id":4889,"text":"A 21-week bone deposition promoting exercise programme increases bone mass in young people with Down syndrome."},
+      {
+        "id": 4890,
+        "text": "The study aimed to determine whether the bone mass of young people with Down syndrome may increase following a 21-week conditioning training programme including plyometric jumps."
+      },
+      {
+        "id": 4902,
+        "text": "After the 21-week intervention, higher increments in total bone mineral content, hip bone mineral content, and total lean mass were observed in the DS-E group, with all p<0.05."
+      },
+      {
+        "id": 4904,
+        "text": "The increment in total lean mass, height, and Tanner stage accounted for almost 60% of the increment in total bone mineral content in the DS-NE group, with p<0.05."
+      },
+      {"id":4905,"text":"Twenty-one weeks of training has a positive effect on the acquisition of bone mass in young people with Down syndrome."},
+      {"id":4907,"text":"Myeloid leukemia associated with Down syndrome (DS) in children has a more favorable survival outcome than myeloid leukemia without DS."},
+      {
+        "id": 4908,
+        "text": "Children treated for myeloid leukemia associated with Down syndrome experience superior survival compared with children who have myeloid leukemia without Down syndrome."
+      },
+      {
+        "id": 4910,
+        "text": "COG A2971 was the first trial solely designed to provide uniform treatment of myeloid leukemia in North American children with Down syndrome."
+      },
+      {"id":4915,"text":"COG A2971 enrolled 132 patients who had Down syndrome."},
+      {
+        "id": 4940,
+        "text": "The COG A2971 trial reduced the chemotherapy dose while maintaining survival to that achieved by the CCG 2891 trial in children who had myeloid leukemia associated with Down syndrome."
+      },
+      {"id":4979,"text":"Myelosuppression and infectious complications are notable in children with Down syndrome and acute lymphoblastic leukemia."},
+      {"id":4983,"text":"Patients with Down syndrome and acute lymphoblastic leukemia had deeper and longer neutrophil count nadirs than non-Down syndrome patients."},
+      {"id":4984,"text":"Patients with Down syndrome and acute lymphoblastic leukemia had deeper and longer monocyte count nadirs than non-Down syndrome patients."},
+      {"id":4988,"text":"Patients with Down syndrome and acute lymphoblastic leukemia had more frequent mucositis, with a hazard ratio of 29.0 and P = 0.0006."},
+      {"id":4989,"text":"Patients with Down syndrome and acute lymphoblastic leukemia had more frequent cellulitis, with a hazard ratio of 3.0 and P = 0.033."},
+      {
+        "id": 4990,
+        "text": "Severe neutropenia, monocytopenia, and increased cellulitis in Down syndrome-associated acute lymphoblastic leukemia suggest the importance of skin hygiene, vigilance, and aggressive treatment of cutaneous infections."
+      },
+      {
+        "id": 5203,
+        "text": "A randomised controlled trial studied whether progressive resistance training improves muscle strength and physical function in adolescents with Down syndrome."
+      },
+      {
+        "id": 5204,
+        "text": "The trial on progressive resistance training in adolescents with Down syndrome used concealed allocation, assessor blinding, and intention-to-treat analysis."
+      },
+      {"id":5205,"text":"The trial enrolled 23 adolescents with Down syndrome, comprising 17 boys and 6 girls with a mean age of 15.6 +/- 1.6 years."},
+      {"id":5206,"text":"The 23 adolescents with Down syndrome in the trial were randomly assigned to an experimental group of 11 or a control group of 12."},
+      {"id":5211,"text":"The control group in the Down syndrome resistance training trial continued with their usual activities."},
+      {
+        "id": 5215,
+        "text": "There were no significant differences between the experimental and control groups for upper limb muscle strength measures in the Down syndrome trial."
+      }
+    ],
+    "sentences": 153,
+    "sentences_read": 153,
+    "related": [
+      {"id":127,"name":"myeloid leukemia of Down syndrome","type":"disease","weight":38},
+      {"id":340,"name":"obstructive sleep apnea","type":"disease","weight":18},
+      {"id":428,"name":"leukemia","type":"disease","weight":12},
+      {"id":128,"name":"cytarabine","type":"chemical","weight":10},
+      {"id":474,"name":"resistance training","type":"biological_process","weight":10},
+      {"id":95,"name":"trisomy 21","type":"variant","weight":8},
+      {"id":572,"name":"acute lymphocytic leukemia","type":"disease","weight":7},
+      {"id":475,"name":"circuit resistance training","type":"biological_process","weight":7},
+      {"id":117,"name":"congenital heart disease","type":"disease","weight":7},
+      {"id":102,"name":"lower limb","type":"anatomy","weight":7},
+      {"id":1174,"name":"maternal serum","type":"anatomy","weight":7},
+      {"id":1116,"name":"transient leukemia","type":"disease","weight":7}
+    ],
+    "goes_with": [
+      {
+        "type": "disease",
+        "entities": 26,
+        "sentences": 108,
+        "top": [
+          {"id":127,"name":"myeloid leukemia of Down syndrome","type":"disease","sentences":32},
+          {"id":340,"name":"obstructive sleep apnea","type":"disease","sentences":13},
+          {"id":428,"name":"leukemia","type":"disease","sentences":10},
+          {"id":117,"name":"congenital heart disease","type":"disease","sentences":6}
+        ]
+      },
+      {
+        "type": "biological_process",
+        "entities": 19,
+        "sentences": 44,
+        "top": [
+          {"id":474,"name":"resistance training","type":"biological_process","sentences":8},
+          {"id":475,"name":"circuit resistance training","type":"biological_process","sentences":5},
+          {"id":1912,"name":"non-invasive ventilation","type":"biological_process","sentences":5},
+          {"id":162,"name":"lower limb dynamic exercise","type":"biological_process","sentences":3}
+        ]
+      },
+      {
+        "type": "chemical",
+        "entities": 20,
+        "sentences": 42,
+        "top": [
+          {"id":128,"name":"cytarabine","type":"chemical","sentences":6},
+          {"id":126,"name":"CPX-351","type":"chemical","sentences":4},
+          {"id":1172,"name":"free beta-human chorionic gonadotropin","type":"chemical","sentences":4},
+          {"id":849,"name":"pregnancy-associated plasma protein-A","type":"chemical","sentences":3}
+        ]
+      },
+      {
+        "type": "anatomy",
+        "entities": 13,
+        "sentences": 29,
+        "top": [
+          {"id":102,"name":"lower limb","type":"anatomy","sentences":6},
+          {"id":1174,"name":"maternal serum","type":"anatomy","sentences":5},
+          {"id":35,"name":"brain","type":"anatomy","sentences":3},
+          {"id":847,"name":"fetal nuchal translucency","type":"anatomy","sentences":3}
+        ]
+      },
+      {
+        "type": "variant",
+        "entities": 3,
+        "sentences": 8,
+        "top": [
+          {"id":95,"name":"trisomy 21","type":"variant","sentences":5},
+          {"id":1379,"name":"truncating GATA1 mutation","type":"variant","sentences":2},
+          {"id":875,"name":"gain of chromosome 8","type":"variant","sentences":1}
+        ]
+      },
+      {
+        "type": "cell_type",
+        "entities": 4,
+        "sentences": 7,
+        "top": [
+          {"id":1117,"name":"blast cell","type":"cell_type","sentences":3},
+          {"id":483,"name":"leukemic blast","type":"cell_type","sentences":2},
+          {"id":1044,"name":"Neutrophils","type":"cell_type","sentences":1},
+          {"id":1045,"name":"Monocytes","type":"cell_type","sentences":1}
+        ]
+      },
+      {
+        "type": "gene",
+        "entities": 3,
+        "sentences": 7,
+        "top": [
+          {"id":1380,"name":"GATA1s","type":"gene","sentences":3},
+          {"id":131,"name":"GATA1","type":"gene","sentences":2},
+          {"id":1382,"name":"DLK1","type":"gene","sentences":2}
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/charts"},
+  "status": 200,
+  "type": "application/json",
+  "body": {"query":"","total":0,"exact":true,"of":0,"years":{"now":[],"all":[],"undated":0},"groups":[],"grid":null}
+}

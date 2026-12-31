@@ -1,0 +1,22 @@
+# What the views of a collection ask for: /c/:collection/api/...
+#
+# A new route needs a recording (test/controllers/api/recordings_test.rb).
+# Each part of the search has a file of its own.
+%w[results charts drawing asking things].each { draw "api/#{it}" }
+
+scope "memory", controller: :memory do
+  %i[caretakers proposals health closeness life].each { get it }
+  post :look
+  post :ask
+  get  "cases/:team"             => "memory#cases"
+  %i[apply dismiss undo].each  { |change| post "proposals/:id/#{change}" => "memory##{change}" }
+  get "notes"                  => "notes#index"
+  %i[forget restore].each      { |change| post "notes/:id/#{change}" => "notes##{change}" }
+end
+
+# What the plugins answer: /c/:collection/api/x/<plugin>/... Their controllers are Htmseek::PluginControllers.
+Htmseek.registry.plugins.each do |plugin|
+  plugin.engines.each { |engine| mount engine => "x/#{plugin.name}" }
+end
+
+match "*path" => "missing#show", via: :all

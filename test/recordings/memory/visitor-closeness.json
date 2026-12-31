@@ -1,0 +1,6 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/memory/closeness"},
+  "status": 401,
+  "type": "application/json",
+  "body": {"error":"Sign in to do this."}
+}

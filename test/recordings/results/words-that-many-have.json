@@ -1,0 +1,627 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/results?q=children"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "query": "q=children",
+    "total": 15,
+    "exact": true,
+    "of": 43,
+    "page": 1,
+    "pages": 1,
+    "size": 25,
+    "listed": 15,
+    "sort": "best",
+    "unknown": [],
+    "meaning": {"asked":false,"offered":true,"trouble":null},
+    "hits": [
+      {
+        "id": 4906,
+        "title": "Favorable survival maintained in children who have myeloid leukemia associated with Down syndrome using reduced-dose chemotherapy on Children's Oncology Group trial A2971: a report from the Children's Oncology Group",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/22392565/",
+        "date": "2012-03-07",
+        "year": 2012,
+        "venue": "Cancer",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["Children",true],
+          [" who are treated for myeloid leukemia associated with Down syndrome (DS) experience superior survival compared with ",false],
+          ["children",true],
+          [" who have myeloid leukemia without DS. To maintain excellent outcomes while avoiding…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Child, Preschool","of":"mesh","filter":"term..named-groups:persons:age-groups:child:child-preschool"},
+          {
+            "text": "Antineoplastic Combined Chemotherapy Protocols",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:clinical-protocols:antineoplastic-protocols:antineoplastic-combined-chemotherapy-protocols"
+          },
+          {"text":"myeloid leukemia of Down syndrome","of":"disease","filter":"name.disease.myeloid leukemia of Down syndrome"},
+          {
+            "text": "Disease-Free Survival",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:prognosis:treatment-outcome:disease-free-survival"
+          }
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 9319,
+        "title": "Positional Obstructive Sleep Apnea in Children With Down Syndrome: Prevalence, Clinical Characteristics, and Polysomnographic Features",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/43005816/",
+        "date": "2026-11-10",
+        "year": 2026,
+        "venue": "Cureus",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["children",true],
+          [" with DS were identified. Only 132 (87%) of the ",false],
+          ["children",true],
+          [" had OSA. POSA was identified in 61 (46.2%) ",false],
+          ["children",true],
+          [" and non-POSA in 71 (53.8%) ",false],
+          ["children",true],
+          [". There was no significant…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {"text":"obstructive sleep apnea","of":"disease","filter":"name.disease.obstructive sleep apnea"},
+          {"text":"Apnea","of":"disease","filter":"name.disease.Apnea"},
+          {"text":"Non-positional Obstructive Sleep Apnea","of":"disease","filter":"name.disease.Non-positional Obstructive Sleep Apnea"},
+          {"text":"Positional Obstructive Sleep Apnea","of":"disease","filter":"name.disease.Positional Obstructive Sleep Apnea"},
+          {"text":"Snoring","of":"disease","filter":"name.disease.Snoring"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 1424,
+        "title": "The combination of atomoxetine and oxybutynin for the treatment of obstructive sleep apnea in children with Down syndrome",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/37555595/",
+        "date": "2023-08-09",
+        "year": 2023,
+        "venue": "Journal of clinical sleep medicine : JCSM : official publication of the American Academy of Sleep Medicine",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["children",true],
+          [" with Down syndrome.\n\nMETHODS: ",false],
+          ["Children",true],
+          [" ages 6-7 years old with Down syndrome and OSA participated in a double-blind crossover clinical trial evaluating two dose regimens of ato-oxy. Participants…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"obstructive sleep apnea","of":"disease","filter":"name.disease.obstructive sleep apnea"},
+          {"text":"Treatment Outcome","of":"mesh","filter":"term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:prognosis:treatment-outcome"},
+          {
+            "text": "Sleep Apnea, Obstructive",
+            "of": "mesh",
+            "filter": "term..diseases:respiratory-tract-diseases:respiration-disorders:apnea:sleep-apnea-syndromes:sleep-apnea-obstructive"
+          },
+          {"text":"atomoxetine","of":"chemical","filter":"name.chemical.atomoxetine"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 4275,
+        "title": "Infectious complications in children with acute myeloid leukemia: decreased mortality in multicenter trial AML-BFM 2004",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/26771808/",
+        "date": "2016-01-16",
+        "year": 2016,
+        "venue": "Blood cancer journal",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["children",true],
+          [" treated according to the trial AML-BFM 2004. Patients with Down syndrome were excluded from the analysis. Data were gathered from the medical records in the hospital where the patients…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {"text":"Child, Preschool","of":"mesh","filter":"term..named-groups:persons:age-groups:child:child-preschool"},
+          {
+            "text": "Antineoplastic Combined Chemotherapy Protocols",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:clinical-protocols:antineoplastic-protocols:antineoplastic-combined-chemotherapy-protocols"
+          },
+          {"text":"acute myeloid leukemia","of":"disease","filter":"name.disease.acute myeloid leukemia"},
+          {"text":"Infant, Newborn","of":"mesh","filter":"term..named-groups:persons:age-groups:infant:infant-newborn"},
+          {
+            "text": "Leukemia, Myeloid, Acute",
+            "of": "mesh",
+            "filter": "term..diseases:neoplasms:neoplasms-by-histologic-type:leukemia:leukemia-myeloid:leukemia-myeloid-acute"
+          }
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 9570,
+        "title": "Long-term benefits of early obstructive sleep apnea treatment in infants with Down syndrome",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/42986502/",
+        "date": "2026-11-05",
+        "year": 2026,
+        "venue": "Journal of clinical sleep medicine : JCSM : official publication of the American Academy of Sleep Medicine",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["Children",true],
+          [" from the initial study diagnosed with and treated for OSA underwent neurocognitive assessment at 60 months of age using the Griffiths Scales of Child Development, Third Edition (Griffiths III); the Vineland…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Child, Preschool","of":"mesh","filter":"term..named-groups:persons:age-groups:child:child-preschool"},
+          {"text":"obstructive sleep apnea","of":"disease","filter":"name.disease.obstructive sleep apnea"},
+          {"text":"Treatment Outcome","of":"mesh","filter":"term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:prognosis:treatment-outcome"},
+          {
+            "text": "Follow-Up Studies",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:cohort-studies:follow-up-studies"
+          }
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 9049,
+        "title": "Parents' experiences of supporting their child with down syndrome and obstructive sleep apnea syndrome undergoing non-invasive ventilation",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/43019882/",
+        "date": "2026-11-12",
+        "year": 2026,
+        "venue": "Sleep medicine",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["children",true],
+          [" with Down Syndrome (DS). Implementation and adherence can be difficult. The aim of this study was to conduct a qualitative exploration of parental experiences of NIV.\n\nMETHOD: Semi-structured…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Child, Preschool","of":"mesh","filter":"term..named-groups:persons:age-groups:child:child-preschool"},
+          {"text":"obstructive sleep apnea","of":"disease","filter":"name.disease.obstructive sleep apnea"},
+          {
+            "text": "Sleep Apnea, Obstructive",
+            "of": "mesh",
+            "filter": "term..diseases:respiratory-tract-diseases:respiration-disorders:apnea:sleep-apnea-syndromes:sleep-apnea-obstructive"
+          },
+          {"text":"non-invasive ventilation","of":"biological_process","filter":"name.biological_process.non-invasive ventilation"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 5603,
+        "title": "A prospective study of the natural history of transient leukemia (TL) in neonates with Down syndrome (DS): Children's Oncology Group (COG) study POG-9481",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/16469874/",
+        "date": "2006-02-14",
+        "year": 2006,
+        "venue": "Blood",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["children",true],
+          [" were able to spontaneously clear peripheral blasts (89%), normalize blood counts (74%), and maintain a complete remission (64%). Early death occurred in 17% of infants and was significantly correlated…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {
+            "text": "Follow-Up Studies",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:cohort-studies:follow-up-studies"
+          },
+          {"text":"Infant, Newborn","of":"mesh","filter":"term..named-groups:persons:age-groups:infant:infant-newborn"},
+          {"text":"leukemia","of":"disease","filter":"name.disease.leukemia"},
+          {"text":"trisomy 21","of":"variant","filter":"name.variant.trisomy 21"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 4978,
+        "title": "Myelosuppression and infectious complications in children with Down syndrome and acute lymphoblastic leukemia",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/22106003/",
+        "date": "2011-11-23",
+        "year": 2011,
+        "venue": "Pediatric blood & cancer",
+        "kind": "pubmed",
+        "passage": [
+          ["Children",true],
+          [" with Down syndrome (DS) bear an increased risk of acute lymphoblastic leukemia (ALL) and treatment complications. We compared blood counts and toxicities in 22 DS and 44 non-DS ALL patients…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Child, Preschool","of":"mesh","filter":"term..named-groups:persons:age-groups:child:child-preschool"},
+          {
+            "text": "Antineoplastic Combined Chemotherapy Protocols",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:clinical-protocols:antineoplastic-protocols:antineoplastic-combined-chemotherapy-protocols"
+          },
+          {
+            "text": "Precursor Cell Lymphoblastic Leukemia-Lymphoma",
+            "of": "mesh",
+            "filter": "term..diseases:neoplasms:neoplasms-by-histologic-type:leukemia:leukemia-lymphoid:precursor-cell-lymphoblastic-leukemia-lymphoma"
+          },
+          {"text":"Leukocyte Count","of":"mesh","filter":"term..phenomena-and-processes:cell-physiological-phenomena:cell-count:blood-cell-count:leukocyte-count"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 3924,
+        "title": "Improved outcomes for myeloid leukemia of Down syndrome: a report from the Children's Oncology Group AAML0431 trial",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/28389462/",
+        "date": "2017-04-09",
+        "year": 2017,
+        "venue": "Blood",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["Children",true],
+          ["'s Oncology Group (COG) AAML0431 trial consisted of 4 cycles of induction and 2 cycles of intensification therapy based on the treatment schema of the previous COG A2971 trial…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Child, Preschool","of":"mesh","filter":"term..named-groups:persons:age-groups:child:child-preschool"},
+          {
+            "text": "Antineoplastic Combined Chemotherapy Protocols",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:clinical-protocols:antineoplastic-protocols:antineoplastic-combined-chemotherapy-protocols"
+          },
+          {"text":"myeloid leukemia of Down syndrome","of":"disease","filter":"name.disease.myeloid leukemia of Down syndrome"},
+          {
+            "text": "Disease-Free Survival",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:prognosis:treatment-outcome:disease-free-survival"
+          }
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 3901,
+        "title": "Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/28400376/",
+        "date": "2017-04-13",
+        "year": 2017,
+        "venue": "Blood",
+        "kind": "pubmed",
+        "passage": [
+          ["Children",true],
+          [" with myeloid leukemia associated with Down syndrome (ML-DS) have superior outcome compared with non-DS patients, but suffer from higher constitutional cytotoxic drug susceptibility. We analyzed the outcome…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Child, Preschool","of":"mesh","filter":"term..named-groups:persons:age-groups:child:child-preschool"},
+          {
+            "text": "Antineoplastic Combined Chemotherapy Protocols",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:therapeutics:clinical-protocols:antineoplastic-protocols:antineoplastic-combined-chemotherapy-protocols"
+          },
+          {"text":"myeloid leukemia of Down syndrome","of":"disease","filter":"name.disease.myeloid leukemia of Down syndrome"},
+          {
+            "text": "Disease-Free Survival",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:prognosis:treatment-outcome:disease-free-survival"
+          }
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 3488,
+        "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
+        "date": "2018-07-01",
+        "year": 2018,
+        "venue": "Blood advances",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["children",true],
+          [" with Down syndrome (DS) are diagnosed with transient myeloproliferative disorder (TMD). Approximately 20% of these patients die within 6 months (early death), and another 20% to 30% progress to myeloid…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Cytarabine","of":"mesh","filter":"term..chemicals-and-drugs:nucleic-acids-nucleotides-and-nucleosides:nucleosides:arabinonucleosides:cytarabine"},
+          {"text":"Leukemia, Myeloid","of":"mesh","filter":"term..diseases:neoplasms:neoplasms-by-histologic-type:leukemia:leukemia-myeloid"},
+          {"text":"cytarabine","of":"chemical","filter":"name.chemical.cytarabine"},
+          {"text":"Infant, Newborn","of":"mesh","filter":"term..named-groups:persons:age-groups:infant:infant-newborn"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 10074,
+        "title": "Fragile X Syndrome",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/29083768/",
+        "date": "2026-12-27",
+        "year": 2026,
+        "venue": "StatPearls",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["children",true],
+          [" have features of autism and delayed speech that are present from an early age. Hyperactivity and seizures are common.\n\nClinicians should consider FXS testing in the differential diagnosis of any individual…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {"text":"ataxia","of":"disease","filter":"name.disease.ataxia"},
+          {"text":"Autism Spectrum Disorder","of":"disease","filter":"name.disease.Autism Spectrum Disorder"},
+          {"text":"CGG repeat expansion","of":"variant","filter":"name.variant.CGG repeat expansion"},
+          {"text":"FMR1","of":"gene","filter":"name.gene.FMR1"},
+          {"text":"fragile X syndrome","of":"disease","filter":"name.disease.fragile X syndrome"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 4775,
+        "title": "Chromosomal microarray versus karyotyping for prenatal diagnosis",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/23215555/",
+        "date": "2012-12-11",
+        "year": 2012,
+        "venue": "The New England journal of medicine",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["children",true],
+          [". We aimed to evaluate the accuracy, efficacy, and incremental yield of chromosomal microarray analysis as compared with karyotyping for routine prenatal diagnosis.\n\nMETHODS: Samples from women undergoing prenatal diagnosis…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"aneuploidy","of":"variant","filter":"name.variant.aneuploidy"},
+          {"text":"balanced translocation","of":"variant","filter":"name.variant.balanced translocation"},
+          {"text":"deletion","of":"variant","filter":"name.variant.deletion"},
+          {"text":"developmental delay","of":"disease","filter":"name.disease.developmental delay"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 4716,
+        "title": "Normal karyotype is a poor prognostic factor in myeloid leukemia of Down syndrome: a retrospective, international study",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/23935021/",
+        "date": "2013-08-13",
+        "year": 2013,
+        "venue": "Haematologica",
+        "kind": "pubmed",
+        "passage": [
+          ["…",false],
+          ["children",true],
+          [" with myeloid leukemia of Down syndrome. All karyotypes were centrally reviewed before assigning patients to subgroups. The overall 7-year event-free survival for the entire cohort was 78% (± 2%), with…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Child, Preschool","of":"mesh","filter":"term..named-groups:persons:age-groups:child:child-preschool"},
+          {"text":"myeloid leukemia of Down syndrome","of":"disease","filter":"name.disease.myeloid leukemia of Down syndrome"},
+          {
+            "text": "Disease-Free Survival",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:prognosis:treatment-outcome:disease-free-survival"
+          },
+          {"text":"Leukemia, Myeloid","of":"mesh","filter":"term..diseases:neoplasms:neoplasms-by-histologic-type:leukemia:leukemia-myeloid"}
+        ],
+        "pieces": 1
+      },
+      {
+        "id": 4542,
+        "title": "Infection-related mortality in children with acute lymphoblastic leukemia: an analysis of infectious deaths on UKALL2003",
+        "address": "https://pubmed.ncbi.nlm.nih.gov/24904116/",
+        "date": "2014-06-07",
+        "year": 2014,
+        "venue": "Blood",
+        "kind": "pubmed",
+        "passage": [
+          ["Although infection is the major cause of treatment-related mortality (TRM) in childhood acute lymphoblastic leukemia, factors associated with infection-related mortality (IRM) are poorly understood. To address this, we…",false]
+        ],
+        "marks": [
+          {"text":"Down syndrome","of":"disease","filter":"name.disease.Down syndrome"},
+          {
+            "text": "Down Syndrome",
+            "of": "mesh",
+            "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome"
+          },
+          {"text":"Child, Preschool","of":"mesh","filter":"term..named-groups:persons:age-groups:child:child-preschool"},
+          {"text":"Treatment Outcome","of":"mesh","filter":"term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:prognosis:treatment-outcome"},
+          {
+            "text": "Retrospective Studies",
+            "of": "mesh",
+            "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:case-control-studies:retrospective-studies"
+          },
+          {
+            "text": "Precursor Cell Lymphoblastic Leukemia-Lymphoma",
+            "of": "mesh",
+            "filter": "term..diseases:neoplasms:neoplasms-by-histologic-type:leukemia:leukemia-lymphoid:precursor-cell-lymphoblastic-leukemia-lymphoma"
+          }
+        ],
+        "pieces": 1
+      }
+    ],
+    "counts": {
+      "years": {
+        "now": [[2006,1],[2011,1],[2012,2],[2013,1],[2014,1],[2016,1],[2017,2],[2018,1],[2023,1],[2026,4]],
+        "all": [
+          [1998,1],
+          [1999,1],
+          [2005,1],
+          [2006,1],
+          [2008,1],
+          [2009,2],
+          [2010,2],
+          [2011,1],
+          [2012,3],
+          [2013,2],
+          [2014,2],
+          [2016,1],
+          [2017,3],
+          [2018,4],
+          [2021,2],
+          [2022,1],
+          [2023,2],
+          [2025,3],
+          [2026,10]
+        ],
+        "undated": 0
+      },
+      "facets": [],
+      "terms": [
+        {
+          "vocabulary": "mesh",
+          "under": null,
+          "label": "MeSH",
+          "of": "term.mesh.",
+          "more": true,
+          "values": [
+            {
+              "text": "analytical diagnostic and therapeutic techniques and equipment",
+              "count": 13,
+              "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment",
+              "on": false,
+              "below": true
+            },
+            {"text":"diseases","count":13,"filter":"term..diseases","on":false,"below":true},
+            {"text":"named groups","count":11,"filter":"term..named-groups","on":false,"below":true},
+            {"text":"chemicals and drugs","count":7,"filter":"term..chemicals-and-drugs","on":false,"below":true},
+            {"text":"anatomy","count":4,"filter":"term..anatomy","on":false,"below":true},
+            {"text":"phenomena and processes","count":4,"filter":"term..phenomena-and-processes","on":false,"below":true}
+          ]
+        }
+      ],
+      "names": [
+        {
+          "type": "disease",
+          "label": "Diseases",
+          "of": "name.disease",
+          "more": true,
+          "values": [
+            {"text":"Down syndrome","count":15,"filter":"name.disease.Down syndrome","on":false},
+            {"text":"myeloid leukemia of Down syndrome","count":4,"filter":"name.disease.myeloid leukemia of Down syndrome","on":false},
+            {"text":"obstructive sleep apnea","count":4,"filter":"name.disease.obstructive sleep apnea","on":false},
+            {"text":"acute myeloid leukemia","count":3,"filter":"name.disease.acute myeloid leukemia","on":false},
+            {"text":"leukemia","count":2,"filter":"name.disease.leukemia","on":false},
+            {"text":"myeloid leukemia","count":2,"filter":"name.disease.myeloid leukemia","on":false}
+          ]
+        },
+        {
+          "type": "chemical",
+          "label": "Chemicals",
+          "of": "name.chemical",
+          "more": true,
+          "values": [
+            {"text":"cytarabine","count":3,"filter":"name.chemical.cytarabine","on":false},
+            {"text":"daunorubicin","count":2,"filter":"name.chemical.daunorubicin","on":false},
+            {"text":"etoposide","count":2,"filter":"name.chemical.etoposide","on":false},
+            {"text":"atomoxetine","count":1,"filter":"name.chemical.atomoxetine","on":false},
+            {"text":"atomoxetine-oxybutynin (ato-oxy)","count":1,"filter":"name.chemical.atomoxetine-oxybutynin (ato-oxy)","on":false},
+            {"text":"chemotherapy","count":1,"filter":"name.chemical.chemotherapy","on":false}
+          ]
+        },
+        {"type":"gene","label":"Genes","of":"name.gene","more":false,"values":[{"text":"FMR1","count":1,"filter":"name.gene.FMR1","on":false}]},
+        {
+          "type": "biological_process",
+          "label": "Biological processes",
+          "of": "name.biological_process",
+          "more": false,
+          "values": [
+            {"text":"non-invasive ventilation","count":1,"filter":"name.biological_process.non-invasive ventilation","on":false},
+            {"text":"sleep architecture","count":1,"filter":"name.biological_process.sleep architecture","on":false}
+          ]
+        },
+        {
+          "type": "anatomy",
+          "label": "Anatomy",
+          "of": "name.anatomy",
+          "more": false,
+          "values": [
+            {"text":"bone marrow","count":1,"filter":"name.anatomy.bone marrow","on":false},
+            {"text":"central nervous system","count":1,"filter":"name.anatomy.central nervous system","on":false}
+          ]
+        },
+        {
+          "type": "cell_type",
+          "label": "Cell types",
+          "of": "name.cell_type",
+          "more": false,
+          "values": [
+            {"text":"blast cell","count":1,"filter":"name.cell_type.blast cell","on":false},
+            {"text":"leukemic blast","count":1,"filter":"name.cell_type.leukemic blast","on":false},
+            {"text":"Monocytes","count":1,"filter":"name.cell_type.Monocytes","on":false},
+            {"text":"Neutrophils","count":1,"filter":"name.cell_type.Neutrophils","on":false}
+          ]
+        },
+        {
+          "type": "variant",
+          "label": "Variants",
+          "of": "name.variant",
+          "more": true,
+          "values": [
+            {"text":"trisomy 21","count":2,"filter":"name.variant.trisomy 21","on":false},
+            {"text":"aneuploidy","count":1,"filter":"name.variant.aneuploidy","on":false},
+            {"text":"balanced translocation","count":1,"filter":"name.variant.balanced translocation","on":false},
+            {"text":"CGG repeat expansion","count":1,"filter":"name.variant.CGG repeat expansion","on":false},
+            {"text":"deletion","count":1,"filter":"name.variant.deletion","on":false},
+            {"text":"duplication","count":1,"filter":"name.variant.duplication","on":false}
+          ]
+        },
+        {
+          "type": "species",
+          "label": "Species",
+          "of": "name.species",
+          "more": false,
+          "values": [
+            {"text":"Gram-Negative Bacteria","count":1,"filter":"name.species.Gram-Negative Bacteria","on":false},
+            {"text":"viridans group streptococci","count":1,"filter":"name.species.viridans group streptococci","on":false}
+          ]
+        }
+      ]
+    },
+    "suggestions": [],
+    "limits": {"graph":60,"listed":1000}
+  }
+}

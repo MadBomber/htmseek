@@ -1,0 +1,6 @@
+# Raw queries of step 2.4: dataset, reader, graph, clusters, export, authors.
+# "file table", or "file fetch", and a word of the line where there are more: why it cannot bring what is of another collection.
+lib/htmseek/reader/facts.rb NEIGHBOURS: what is near given memories, each within its own namespace
+lib/htmseek/reader/facts.rb node_entities: of a memory of the dataset
+lib/htmseek/reader/facts.rb vocabulary_terms: the vocabularies are the same for all
+lib/htmseek/graph/rows.rb robot_nodes: OF_MEMORY limits it to memories of the namespace

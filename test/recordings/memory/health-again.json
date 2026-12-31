@@ -1,0 +1,92 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/memory/health?again=1"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "findings": [
+      {
+        "id": "identifiers",
+        "level": "act",
+        "title": "24 entities could have an official identifier",
+        "meaning": "Published lists are stored: Gene Ontology (1 record), HGNC genes (8 records), MeSH (86 records). Only 59 entities are linked, although 24 of 192 names mean exactly one record. With an identifier, two names for one thing are never taken for two things.",
+        "advice": "The entities were found before the lists were stored. Extract them again, or teach each one its record (HTM::AuthorityMatch).",
+        "figure": {"part":24,"whole":192}
+      },
+      {
+        "id": "homemade",
+        "level": "act",
+        "title": "73 home-made tags repeat a MeSH term",
+        "meaning": "213 tags come from MeSH, 45% of its 477 terms. The model made up 125 more, and 73 of these end in a word that MeSH has a term for.",
+        "advice": "The tag curator does not see these pairs: it compares whole paths, and MeSH files its terms under other parents. Merge them by hand, or let HTM compare the last word too.",
+        "figure": {"part":73,"whole":125}
+      },
+      {
+        "id": "coverage",
+        "level": "know",
+        "title": "1 proposition names no entity",
+        "meaning": "That is 0.4% of them. Search finds these by words, tags and meaning. They are counted under no name, and the caretakers cannot tell what they are about.",
+        "advice": "Many are about study design and name nothing, which is fine. If one you know is missing its entity, extract that article again.",
+        "figure": {"part":1,"whole":252}
+      },
+      {
+        "id": "times",
+        "level": "know",
+        "title": "2 propositions got their own date",
+        "meaning": "250 propositions have the date of their article. In 2 HTM read another date from the words themselves, such as the day a trial was registered.",
+        "advice": "Questions about a period use these dates, so an article from 2021 can turn up under 2018.",
+        "figure": null
+      },
+      {
+        "id": "noise",
+        "level": "good",
+        "title": "No noise and no secrets",
+        "meaning": "HTM's hygiene audit read 295 memories and would have kept every one of them.",
+        "advice": null,
+        "figure": null
+      },
+      {
+        "id": "embeddings",
+        "level": "good",
+        "title": "All vectors can be compared with each other",
+        "meaning": "One model, text-embedding-nomic-embed-text-v1.5, made all 295, each with the prefix “search_document:”.",
+        "advice": null,
+        "figure": null
+      },
+      {
+        "id": "epistemics",
+        "level": "good",
+        "title": "Everything here was read, nothing was concluded",
+        "meaning": "43 memories were stated: the articles. 252 were extracted from them, and every one leads back to its article. So nothing needs a confidence.",
+        "advice": null,
+        "figure": null
+      },
+      {
+        "id": "spelled",
+        "level": "good",
+        "title": "5 entities stand for another name",
+        "meaning": "They were merged when two names turned out to be one thing. Both names still find it, and a merge can be taken apart.",
+        "advice": null,
+        "figure": null
+      }
+    ],
+    "coverage": [
+      {"id":"embedding","name":"A vector","articles":{"have":43,"of":43},"propositions":{"have":252,"of":252}},
+      {"id":"related","name":"Links to memories like it","articles":{"have":43,"of":43},"propositions":{"have":243,"of":252}},
+      {"id":"tags","name":"Tags","articles":{"have":43,"of":43},"propositions":{"have":252,"of":252}},
+      {"id":"filed","name":"MeSH terms","articles":{"have":39,"of":43},"propositions":{"have":0,"of":252}},
+      {"id":"entities","name":"Entities","articles":{"have":43,"of":43},"propositions":{"have":251,"of":252}}
+    ],
+    "storage": [
+      {"name":"Entities","bytes":"<varies>","indexes":"<varies>"},
+      {"name":"Everything else","bytes":"<varies>","indexes":"<varies>"},
+      {"name":"Links between memories","bytes":"<varies>","indexes":"<varies>"},
+      {"name":"Lists of official names","bytes":"<varies>","indexes":"<varies>"},
+      {"name":"Memories and their vectors","bytes":"<varies>","indexes":"<varies>"},
+      {"name":"Recalls","bytes":"<varies>","indexes":"<varies>"},
+      {"name":"Tags","bytes":"<varies>","indexes":"<varies>"},
+      {"name":"Terms of vocabularies","bytes":"<varies>","indexes":"<varies>"}
+    ],
+    "namespaces": [{"name":"default","memories":295,"forgotten":0},{"name":"atlas","memories":2,"forgotten":1}],
+    "read_at": "2027-01-01T12:00:00+00:00"
+  }
+}

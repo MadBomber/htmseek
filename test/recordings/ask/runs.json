@@ -1,0 +1,29 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/ask/runs"},
+  "status": 200,
+  "type": "application/json",
+  "body": [
+    {
+      "run_id": "run-20261230-120000-aaaaaa",
+      "page": "20261230-120000-aaaaaa",
+      "question": "Does it help?",
+      "state": "answered",
+      "error": null,
+      "started_at": "2026-12-30T12:00:00Z",
+      "ms": "<varies>",
+      "robots": [{"name":"writer","ms":"<varies>","tokens_in":7,"tokens_out":3,"error":null}],
+      "tools": [{"robot":"librarian","name":"search_memory","arguments":{"query":"x"},"result":"Found 2.","ms":"<varies>","error":null}]
+    },
+    {
+      "run_id": "run-without-page",
+      "page": null,
+      "question": "And this?",
+      "state": null,
+      "error": "It broke.",
+      "started_at": "2026-12-29T12:00:00Z",
+      "ms": "<varies>",
+      "robots": [],
+      "tools": []
+    }
+  ]
+}

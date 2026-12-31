@@ -1,6 +1,10 @@
 // What the kinds of things in the drawer have in common.
-import { select, focus, state, on } from '../bus.js';
+import { manifest } from '../api.js';
+import { select } from '../bus.js';
+import { filter, href, now } from '../state.js';
+import { Query } from '../query.js';
 import { h, s, mark, thing, count, plural, typeName, ENTITY_TYPES } from '../ui.js';
+import { tipped } from '../tips.js';
 
 export const typeColor = type => ENTITY_TYPES[type] || 'var(--ink-2)';
 export const upper = text => text ? text[0].toUpperCase() + text.slice(1) : '';
@@ -27,26 +31,27 @@ export function list(items, make, { first = 6, className = 'plain', what = '' } 
 }
 
 export const articleList = (articles, first = 6) => list(articles, article =>
-  [thing('article', article.id, article.name), h('small', [article.journal, article.year].filter(Boolean).join(', '))], { first, className: 'things', what: 'articles' });
+  [thing('article', article.id, article.name), h('small', [article.venue, article.year].filter(Boolean).join(', '))], { first, className: 'things', what: 'articles' });
 
 /** Text whose entity names the server found: [[text], [text, entity id], …].
  *  live makes the names buttons; inside a button they are only coloured. */
 export function marked(pieces, types, live = true) {
   return pieces.map(([text, id]) => {
     if (id == null) return text;
-    const type = types.get(id), props = { style: { '--of': typeColor(type) }, title: typeName(type) };
-    return live ? name(id, text, type) : h('span.name', props, text);
+    const type = types.get(id);
+    // inside a button the Tab key stops at the button, not at its names
+    return live ? name(id, text, type) : tipped(h('span.name', { style: { '--of': typeColor(type) } }, text), typeName(type), { reach: false });
   });
 }
 /** An entity's name in running text. A real button would not break over two lines. */
 export function name(id, text, type) {
   const open = () => select('entity', id);
-  return h('span.name.live', { role: 'button', tabIndex: 0, title: typeName(type), style: { '--of': typeColor(type) }, onclick: open,
-    onkeydown: event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); } } }, text);
+  return tipped(h('span.name.live', { role: 'button', tabIndex: 0, style: { '--of': typeColor(type) }, onclick: open,
+    onkeydown: event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); } } }, text), typeName(type));
 }
 export const typesOf = entities => new Map(entities.map(entity => [entity.id, entity.type]));
 
-/** An abstract in paragraphs. Its headings ("RESULTS:") become plain ones. */
+/** A text in paragraphs. Its headings ("RESULTS:") become plain ones. */
 export function paragraphs(pieces, types) {
   const made = [[]];
   for (const [text, id] of pieces) {
@@ -61,7 +66,7 @@ export function paragraphs(pieces, types) {
 }
 
 /** Articles over the years, one bar a year. The line below says what the pointer is on. */
-export function years(pairs, color = 'var(--article)') {
+export function years(pairs, color = 'var(--document)') {
   const total = pairs.reduce((sum, [, n]) => sum + n, 0);
   if (!total) return null;
   const most = Math.max(...pairs.map(([, n]) => n)), W = 372, H = 44, step = W / pairs.length;
@@ -80,19 +85,32 @@ export function years(pairs, color = 'var(--article)') {
 /** Term and value pairs. A value that is missing is left out. */
 export const facts = pairs => h('dl.facts', pairs.filter(([, value]) => value != null && value !== '').map(([term, value]) => h('div', h('dt', term), h('dd', value))));
 
-/** Lights these articles up in every view, and stops it when they are lit already. */
-export function lightUp(ids, label, words = ids.length === 1 ? 'Light up' : `Light up ${plural(ids.length, 'article')}`) {
-  const mine = new Set(ids);
-  const lit = () => state.focus?.ids.size === mine.size && [...mine].every(id => state.focus.ids.has(id));
-  const button = h('button.btn', { type: 'button', onclick: () => lit() ? focus(null) : focus(ids, label) });
-  const paint = () => {
-    button.setAttribute('aria-pressed', String(lit()));
-    button.replaceChildren(mark('article'), lit() ? 'Lit up' : words);
-  };
-  const stop = on('focus', () => button.isConnected ? paint() : stop());
-  paint();
-  return button;
-}
+const MOST = 100; // documents that an address can name
+
+/** The filter for some documents, of which an address can name the first hundred */
+export const only = ids => filter('only', '', ids.slice(0, MOST).join('-'));
+
+/** A search for these documents and nothing else; nothing when they are too many for an address. */
+export const onlyThese = (ids, words = ids.length === 1 ? 'Only this' : `Only these ${count(ids.length)}`) =>
+  ids.length > 0 && ids.length <= MOST && h('a.btn', { href: href({ tab: 'results', query: new Query().with(only(ids)) }) }, mark('article'), words);
+/** The present search with one more filter, or that filter alone when there is no search.
+ *  @param text  such as 'name.plant.fern'; null when no address can say it */
+export const narrowTo = (text, words = 'Narrow to it', kind = 'a.btn.primary') =>
+  text && !now().query.has(text) && h(kind, { href: href({ tab: now().tab ?? 'results', query: now().query.with(text) }) }, words);
+
+/** The documents of a name or a term: the first of them are listed, and a search finds them all */
+export const found = ({ total, articles }) => section('Articles', plural(total, 'article'), articleList(articles), total > articles.length && h('p.quiet.small', `The first ${count(articles.length)} are listed. Narrow to it to see all of them.`));
+
+/** A way to the graph of these documents.
+ *  @param text  the filter that finds them; null when no address can say it */
+export const inGraph = (text, { open = null, words = 'Show in graph' } = {}) => text ? go(href({ tab: 'graph', query: new Query().with(text), open }), words) : null;
+
+// More than this the graph does not draw, or an address cannot name
+const DRAWN = Math.min(manifest.graph_limit ?? MOST, MOST);
+
+/** The same for documents by their numbers. A single one is opened there too */
+export const documentsInGraph = ids => inGraph(only(ids.slice(0, DRAWN)), { open: ids.length === 1 ? ids[0] : null, words: ids.length > DRAWN ? `Show the first ${count(DRAWN)} in graph` : undefined });
+
 export const go = (address, text) => h('a.btn', { href: address }, text);
 
 /** How HTM knows a memory and what it did with it. */

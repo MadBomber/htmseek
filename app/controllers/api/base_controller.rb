@@ -1,4 +1,4 @@
-# What the Atlas's views ask for, as JSON. Reading is open to everybody; an
+# What HTMseek's views ask for about a collection, as JSON. Reading is open to everybody; an
 # action that is not listed in allow_unauthenticated_access needs a login.
 class Api::BaseController < ApplicationController
   LARGEST_BODY = 256.kilobytes
@@ -18,14 +18,18 @@ class Api::BaseController < ApplicationController
   rescue_from(ActionDispatch::Http::Parameters::ParseError) { render_error(400, "The request is not JSON.") }
   rescue_from(Refusal) { |refusal| render_error(refusal.status, refusal.message) }
 
+  include CollectionScoped
+
   before_action :refuse_impossible_numbers
 
   private
-    # @return [Atlas::Dataset]
-    def data = Atlas::Dataset.current
+    # @return [Htmseek::Dataset]
+    def data = @data ||= Htmseek::Dataset.for(collection)
+
+    def no_collection = refuse(404, "There is nothing here.")
 
     # Either one value or the fields of an object: json(list), json(ready: true)
-    def json(value = nil, status: 200, **fields) = render(json: JSON.generate(value || fields), status:)
+    def json(value = nil, status: 200, **fields) = render(json: JSON.generate([ value, fields ].compact.first), status:)
     def refuse(status, message)  = raise(Refusal.new(status, message))
     def render_error(status, message) = json({ error: message }, status:)
 
@@ -51,7 +55,12 @@ class Api::BaseController < ApplicationController
     def too_many               = render_error(429, "That was a lot at once. Try again in a while, or sign in.")
 
     def broken(error)
-      logger.error "#{error.class}: #{error.message}\n#{error.backtrace.to_a.first(8).join("\n")}"
-      render_error(500, authenticated? ? "#{error.class}: #{error.message}" : "Something went wrong here.") unless response.committed?
+      report = ErrorReport.new(error)
+      logger.error report.with_backtrace(8)
+      render_error(500, explain(report)) unless response.committed?
     end
+
+    # @param report [ErrorReport]
+    # @return [String] what the page says; only who is signed in reads what it was
+    def explain(report) = authenticated? ? report.summary : "Something went wrong here."
 end

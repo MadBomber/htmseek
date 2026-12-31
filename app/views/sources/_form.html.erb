@@ -1,0 +1,23 @@
+<% about = source.plugin&.about %>
+<%= form_with model: [ collection, source ], class: "panel form" do |form| %>
+  <% if source.errors.any? %>
+    <ul class="errors" role="alert"><% source.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul>
+  <% end %>
+  <%= form.hidden_field :kind if source.new? %>
+  <div><%= form.label :name %><%= form.text_field :name, required: true, maxlength: Source::LONGEST, class: "field" %></div>
+  <div>
+    <%= form.label :where, about&.where_label || "Where" %>
+    <%= form.text_field :where, required: true, class: "field", "aria-describedby": "where-help" %>
+    <p class="quiet" id="where-help"><%= about&.where_hint %></p>
+  </div>
+  <div class="pair">
+    <div><%= form.label :every_minutes, "Read it" %><%= form.select :every_minutes, source.interval_choices, {}, class: "field" %></div>
+    <% if (key = about&.limit_setting) %>
+      <% setting = Htmseek::Settings.setting(source.kind, key) %>
+      <div><%= form.label :limit, "New documents each time, at most" %><%= form.number_field :limit, min: setting.min, max: setting.max, required: true, class: "field", "aria-describedby": "limit-help" %></div>
+    <% end %>
+  </div>
+  <% if setting %><p class="quiet" id="limit-help"><%= setting.help %></p><% end %>
+  <%= render "settings/overrides", source: %>
+  <div class="row"><%= form.submit source.new? ? "Add and read it" : "Save", class: "btn primary" %><%= link_to "Cancel", source.new? ? collection_sources_path(collection) : [ collection, source ], class: "btn bare" %></div>
+<% end %>

@@ -1,0 +1,6 @@
+{
+  "request": {"method":"DELETE","path":"/c/down-syndrome-research/api/ask/pages/20261230-120000-aaaaaa"},
+  "status": 200,
+  "type": "application/json",
+  "body": {"removed":true}
+}

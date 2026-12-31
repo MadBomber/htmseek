@@ -2,7 +2,7 @@
 <% content_for :here, "session" %>
 <%= form_with url: session_path, class: "panel form narrow", data: { turbo: false } do |form| %>
   <h1>Sign in</h1>
-  <p class="quiet">The atlas is open to read. Managing the feeds and the memory needs an account.</p>
+  <p class="quiet">Public collections are open to read. Managing sources and the memory needs an account.</p>
   <div><%= form.label :email_address, "Email address" %><%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", class: "field", value: params[:email_address] %></div>
   <div><%= form.label :password %><%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, class: "field" %></div>
   <div class="row"><%= form.submit "Sign in", class: "btn primary" %></div>

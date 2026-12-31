@@ -1,0 +1,174 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/entities/75"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "kind": "entity",
+    "id": 137,
+    "name": "patellofemoral pain syndrome",
+    "type": "disease",
+    "aliases": ["PFP","patellofemoral pain (PFP)","PFPS"],
+    "filter": "name.disease.patellofemoral pain syndrome",
+    "total": 4,
+    "articles": [
+      {
+        "id": 392,
+        "name": "Effects of foot core training combined with hip and knee strengthening on patients with patellofemoral pain: a randomized controlled trial",
+        "year": 2026,
+        "venue": "BMC musculoskeletal disorders"
+      },
+      {
+        "id": 598,
+        "name": "Efficacy of adding manual therapy to hip and knee exercises in patients with patellofemoral pain syndrome: a double-blinded randomized controlled clinical trial",
+        "year": 2025,
+        "venue": "Scientific reports"
+      },
+      {
+        "id": 1535,
+        "name": "Electromyostimulation With Blood Flow Restriction for Patellofemoral Pain Syndrome in Active Duty Military Personnel: A Randomized Controlled Trial",
+        "year": 2023,
+        "venue": "Military medicine"
+      },
+      {
+        "id": 3512,
+        "name": "Is hip strengthening the best treatment option for females with patellofemoral pain? A randomized controlled trial of three different types of exercises",
+        "year": 2018,
+        "venue": "Brazilian journal of physical therapy"
+      }
+    ],
+    "years": [
+      [1998,0],
+      [1999,0],
+      [2000,0],
+      [2001,0],
+      [2002,0],
+      [2003,0],
+      [2004,0],
+      [2005,0],
+      [2006,0],
+      [2007,0],
+      [2008,0],
+      [2009,0],
+      [2010,0],
+      [2011,0],
+      [2012,0],
+      [2013,0],
+      [2014,0],
+      [2015,0],
+      [2016,0],
+      [2017,0],
+      [2018,1],
+      [2019,0],
+      [2020,0],
+      [2021,0],
+      [2022,0],
+      [2023,1],
+      [2024,0],
+      [2025,1],
+      [2026,1]
+    ],
+    "propositions": [
+      {"id":393,"text":"Patellofemoral pain (PFP) is a common musculoskeletal condition associated with strength deficits and altered lower-limb kinematics."},
+      {
+        "id": 395,
+        "text": "A randomized controlled trial examined the effects of adding foot-core training to a hip-knee strengthening program in individuals with patellofemoral pain."
+      },
+      {
+        "id": 398,
+        "text": "The experimental group in the patellofemoral pain trial received foot-core plus hip-knee strengthening and had a mean age of 23.89 ± 1.58 years."
+      },
+      {"id":399,"text":"The control group in the patellofemoral pain trial received hip-knee strengthening only and had a mean age of 22.94 ± 2.11 years."},
+      {
+        "id": 414,
+        "text": "Adding foot-core training to a hip-knee strengthening program produced small additional improvements in pain and function for patients with patellofemoral pain."
+      },
+      {"id":599,"text":"Patellofemoral pain syndrome (PFPS) is described as the most common knee problem affecting the knee in adulthood."},
+      {
+        "id": 602,
+        "text": "A double-blind randomized controlled clinical trial studied the efficacy of adding manual therapy to hip and knee exercises in patients with patellofemoral pain syndrome."
+      },
+      {"id":603,"text":"The trial on adding manual therapy to hip and knee exercises for patellofemoral pain syndrome was a double-blind study."},
+      {
+        "id": 609,
+        "text": "The manual therapy group in the patellofemoral pain syndrome trial received the same exercises as the control group plus patellar mobilization, iliotibial band release, and deep friction massage of lateral retinacula."
+      },
+      {
+        "id": 613,
+        "text": "The secondary outcomes of the patellofemoral pain syndrome trial were hip and knee muscle strength, calf and hamstring flexibility, and a step-down test."
+      },
+      {
+        "id": 628,
+        "text": "Both treatment protocols in the patellofemoral pain syndrome trial produced significant improvements in hip and knee muscle strength and flexibility with p < 0.05."
+      },
+      {
+        "id": 1536,
+        "text": "The study \"Electromyostimulation With Blood Flow Restriction for Patellofemoral Pain Syndrome in Active Duty Military Personnel: A Randomized Controlled Trial\" examined electromyostimulation combined with blood flow restriction for patellofemoral pain syndrome in active duty military personnel."
+      },
+      {
+        "id": 1537,
+        "text": "The high prevalence of patellofemoral pain in military service members results in strength loss, pain, and functional limitations during required physical performance tasks."
+      },
+      {
+        "id": 1541,
+        "text": "The researchers' previous work showed that neuromuscular electrical stimulation (NMES) improves pain, strength, and function in patellofemoral pain syndrome (PFPS)."
+      },
+      {"id":1542,"text":"The randomized controlled trial compared knee and hip muscle strength, pain, and physical performance of service members with PFPS."},
+      {
+        "id": 3513,
+        "text": "The study \"Is hip strengthening the best treatment option for females with patellofemoral pain? A randomized controlled trial of three different types of exercises\" evaluated the effect of three types of exercise intervention in patients with patellofemoral pain."
+      },
+      {
+        "id": 3514,
+        "text": "The study on hip strengthening for patellofemoral pain aimed to verify the contributions of each exercise intervention to pain control, function, and lower extremity kinematics."
+      },
+      {"id":3516,"text":"Forty women with patellofemoral pain participated in the randomized controlled trial of hip, quadriceps, and stretching exercises."},
+      {
+        "id": 3517,
+        "text": "The forty women with patellofemoral pain were randomly allocated into four groups: hip exercises, quadriceps exercises, stretching exercises, and a control group receiving no intervention."
+      },
+      {"id":3518,"text":"Pain in the trial of three exercise interventions for patellofemoral pain was measured using a visual analog scale."},
+      {"id":3519,"text":"Function in the trial of three exercise interventions for patellofemoral pain was measured using the Anterior Knee Pain Scale."}
+    ],
+    "sentences": 21,
+    "sentences_read": 21,
+    "related": [
+      {"id":104,"name":"hip","type":"anatomy","weight":12},
+      {"id":105,"name":"knee","type":"anatomy","weight":11},
+      {"id":100,"name":"hip-knee strengthening","type":"biological_process","weight":5},
+      {"id":365,"name":"pain","type":"disease","weight":5},
+      {"id":99,"name":"foot core training","type":"biological_process","weight":3},
+      {"id":107,"name":"hamstrings","type":"anatomy","weight":3},
+      {"id":366,"name":"blood flow restriction","type":"biological_process","weight":2},
+      {"id":140,"name":"calf","type":"anatomy","weight":2},
+      {"id":108,"name":"hip abductor muscles","type":"anatomy","weight":2},
+      {"id":120,"name":"iliotibial band","type":"anatomy","weight":2},
+      {"id":139,"name":"knee extensor","type":"anatomy","weight":2},
+      {"id":262,"name":"knee joint","type":"anatomy","weight":2}
+    ],
+    "goes_with": [
+      {
+        "type": "anatomy",
+        "entities": 8,
+        "sentences": 24,
+        "top": [
+          {"id":104,"name":"hip","type":"anatomy","sentences":9},
+          {"id":105,"name":"knee","type":"anatomy","sentences":9},
+          {"id":102,"name":"lower limb","type":"anatomy","sentences":1},
+          {"id":107,"name":"hamstrings","type":"anatomy","sentences":1}
+        ]
+      },
+      {
+        "type": "biological_process",
+        "entities": 4,
+        "sentences": 8,
+        "top": [
+          {"id":100,"name":"hip-knee strengthening","type":"biological_process","sentences":4},
+          {"id":99,"name":"foot core training","type":"biological_process","sentences":2},
+          {"id":366,"name":"blood flow restriction","type":"biological_process","sentences":1},
+          {"id":367,"name":"neuromuscular electrical stimulation","type":"biological_process","sentences":1}
+        ]
+      },
+      {"type":"disease","entities":1,"sentences":4,"top":[{"id":365,"name":"pain","type":"disease","sentences":4}]}
+    ]
+  }
+}

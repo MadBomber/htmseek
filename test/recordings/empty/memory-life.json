@@ -1,0 +1,14 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/memory/life"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "timeline": {"bin":300,"stretches":[],"lanes":[]},
+    "heat": {"groups":[{"name":"never","count":0},{"name":"once","count":0},{"name":"two or more times","count":0}],"most":[],"cold_after_days":90},
+    "total": 0,
+    "recalls": [],
+    "strategies": {},
+    "robots": {},
+    "returned": []
+  }
+}

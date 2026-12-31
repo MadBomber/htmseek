@@ -1,0 +1,159 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/memory/cases/consolidator?offset=0&limit=6"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "cases": [
+      {
+        "key": "2322b3129abe",
+        "why": "97% alike in meaning",
+        "alike": 0.9726522878132234,
+        "sides": [
+          {
+            "kind": "proposition",
+            "id": 4907,
+            "name": "Favorable survival maintained in children who have myeloid leukemia associated with Down syndrome using reduced-dose chemotherapy on Children's Oncology Group trial A2971: a report from the Children's Oncology Group, 2012",
+            "article_ids": [4906],
+            "text": "Myeloid leukemia associated with Down syndrome (DS) in children has a more favorable survival outcome than myeloid leukemia without DS.",
+            "facts": ["Extracted","Mar 2012"]
+          },
+          {
+            "kind": "proposition",
+            "id": 3903,
+            "name": "Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial, 2017",
+            "article_ids": [3901],
+            "text": "Children with myeloid leukemia associated with Down syndrome (ML-DS) have superior outcome compared with non-Down syndrome patients.",
+            "facts": ["Extracted","Apr 2017"]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "122b0b7b1b05",
+        "why": "97% alike in meaning",
+        "alike": 0.9704142483170877,
+        "sides": [
+          {
+            "kind": "proposition",
+            "id": 5240,
+            "name": "A study protocol of a randomised controlled trial to investigate if a community based strength training programme improves work task performance in young adults with Down syndrome, 2010",
+            "article_ids": [5237],
+            "text": "Progressive resistance training improves muscle strength and endurance in people with Down syndrome.",
+            "facts": ["Extracted","Mar 2010"]
+          },
+          {
+            "kind": "proposition",
+            "id": 5203,
+            "name": "A student-led progressive resistance training program increases lower limb muscle strength in adolescents with Down syndrome: a randomised controlled trial, 2010",
+            "article_ids": [5202],
+            "text": "A randomised controlled trial studied whether progressive resistance training improves muscle strength and physical function in adolescents with Down syndrome.",
+            "facts": ["Extracted","Aug 2010"]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "c20a8288c92a",
+        "why": "96% alike in meaning",
+        "alike": 0.961284214333566,
+        "sides": [
+          {
+            "kind": "proposition",
+            "id": 4908,
+            "name": "Favorable survival maintained in children who have myeloid leukemia associated with Down syndrome using reduced-dose chemotherapy on Children's Oncology Group trial A2971: a report from the Children's Oncology Group, 2012",
+            "article_ids": [4906],
+            "text": "Children treated for myeloid leukemia associated with Down syndrome experience superior survival compared with children who have myeloid leukemia without Down syndrome.",
+            "facts": ["Extracted","Mar 2012"]
+          },
+          {
+            "kind": "proposition",
+            "id": 3903,
+            "name": "Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial, 2017",
+            "article_ids": [3901],
+            "text": "Children with myeloid leukemia associated with Down syndrome (ML-DS) have superior outcome compared with non-Down syndrome patients.",
+            "facts": ["Extracted","Apr 2017"]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "3bafd32e80e7",
+        "why": "94% alike in meaning",
+        "alike": 0.9431208312761136,
+        "sides": [
+          {
+            "kind": "proposition",
+            "id": 4718,
+            "name": "Normal karyotype is a poor prognostic factor in myeloid leukemia of Down syndrome: a retrospective, international study, 2013",
+            "article_ids": [4716],
+            "text": "Myeloid leukemia of Down syndrome has a better prognosis than sporadic pediatric acute myeloid leukemia.",
+            "facts": ["Extracted","Aug 2013"]
+          },
+          {
+            "kind": "proposition",
+            "id": 4907,
+            "name": "Favorable survival maintained in children who have myeloid leukemia associated with Down syndrome using reduced-dose chemotherapy on Children's Oncology Group trial A2971: a report from the Children's Oncology Group, 2012",
+            "article_ids": [4906],
+            "text": "Myeloid leukemia associated with Down syndrome (DS) in children has a more favorable survival outcome than myeloid leukemia without DS.",
+            "facts": ["Extracted","Mar 2012"]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "cd486a211dca",
+        "why": "93% alike in meaning",
+        "alike": 0.9323045643396071,
+        "sides": [
+          {
+            "kind": "proposition",
+            "id": 5244,
+            "name": "A study protocol of a randomised controlled trial to investigate if a community based strength training programme improves work task performance in young adults with Down syndrome, 2010",
+            "article_ids": [5237],
+            "text": "Seventy adolescents and young adults with Down syndrome aged 14-22 years and with mild to moderate intellectual disability will be recruited for the trial.",
+            "facts": ["Extracted","Mar 2010"]
+          },
+          {
+            "kind": "proposition",
+            "id": 5205,
+            "name": "A student-led progressive resistance training program increases lower limb muscle strength in adolescents with Down syndrome: a randomised controlled trial, 2010",
+            "article_ids": [5202],
+            "text": "The trial enrolled 23 adolescents with Down syndrome, comprising 17 boys and 6 girls with a mean age of 15.6 +/- 1.6 years.",
+            "facts": ["Extracted","Aug 2010"]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "ef61195ea6c5",
+        "why": "92% alike in meaning",
+        "alike": 0.9266341376045276,
+        "sides": [
+          {
+            "kind": "proposition",
+            "id": 9594,
+            "name": "Long-term benefits of early obstructive sleep apnea treatment in infants with Down syndrome, 2026",
+            "article_ids": [9570],
+            "text": "Obstructive sleep apnea (OSA) is very frequent in infants with Down syndrome.",
+            "facts": ["Extracted","Nov 2026"]
+          },
+          {
+            "kind": "proposition",
+            "id": 9322,
+            "name": "Positional Obstructive Sleep Apnea in Children With Down Syndrome: Prevalence, Clinical Characteristics, and Polysomnographic Features, 2026",
+            "article_ids": [9319],
+            "text": "Children with Down syndrome are at increased risk of having obstructive sleep apnea in general.",
+            "facts": ["Extracted","Nov 2026"]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      }
+    ]
+  }
+}

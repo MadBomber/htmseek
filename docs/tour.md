@@ -1,36 +1,41 @@
 # A first tour
 
-Ten minutes, in the order that makes most sense the first time. The examples come from a collection about Down syndrome; yours will show other topics. Everything here is only looking: you can't break anything.
+Ten minutes, in the order that makes most sense the first time. The examples come from a collection about Down syndrome; yours will be about something else. Everything here is only looking: you can't break anything.
 
 ## 1. See what is there
 
-Open **Overview**. Each pair of chromosomes is a topic, the largest first. The bands are its articles, older ones above the waist and newer ones below.
+Open **Start**. Below the field for words are the articles by year, and the journals, headings and names that come up most, each with its number of articles.
 
-Click the pair of a topic that interests you. Two things happen:
+Click one that interests you. **Search** opens with the articles that have it.
 
-- its articles **light up**, here and in every other view. A label at the top says what is lit; press its × to stop.
-- the **drawer** opens on the right with the topic's details.
+## 2. Search, and narrow it down
 
-## 2. Open an article
+Type a word in the field above the results and press **Search**. The column on the left counts what the articles found are about; the number beside a line is how many are left when you click it. Every step is shown above the results with an × to take it away, and the browser's Back button undoes the last one.
 
-Click a band, or an article in the drawer. You see its abstract with the named things underlined, the facts that were read from it, its MeSH headings and similar articles. **PubMed**, **DOI** and **Full text** lead to the original.
+Below the results are articles that say something similar in other words, under **Close in meaning**.
 
-Click any underlined name. The drawer now shows that disease, drug or gene, and all articles that name it. The arrows at the top of the drawer go back and forward.
+## 3. Open an article
 
-## 3. Follow the connections
+Click a title. The **drawer** opens on the right with the abstract, the named things underlined, the facts that were read from it, its MeSH headings and similar articles. **PubMed number** and **DOI** lead to the original.
 
-Press **Show in graph** in the drawer. The graph moves to the thing you chose. Under **Show**, press **1 step** to hide everything it isn't directly tied to. Press **Everything** to have it all back.
+Click any underlined name. The drawer now shows that disease, drug or gene, and the articles that name it. The arrows at the top of the drawer go back and forward.
 
-## 4. Find something by meaning
+## 4. Look at them in other ways
 
-Open **Search** and type what you're after in your own words, such as *does exercise help people think more clearly*. The left column finds your words, the right one finds the same meaning in other words.
+The tabs above the results show the same articles differently, and keep everything that narrows the search.
+
+**Distributions** shows how they spread over the years, the journals, the headings and the names. Click a bar and the search is narrowed by it.
+
+**Graph** draws them with what they share, when there are 60 or fewer; above that it offers filters that lead there. Click a shared name to narrow by it, or a document to read it.
 
 ## 5. Ask a question
 
-Open **Ask**, choose one of the questions to start from, and watch the robots work. After a minute or so you have an answer. Hold the pointer over a number to see the sentence it rests on.
+Open the tab **Ask**. The crew reads only what your search found, and the line below the field says how much that is. Choose one of the questions to start from, or type your own, and watch the robots work. After a minute or two you have an answer. Hold the pointer over a number to see the sentence it rests on.
+
+**Ask** in the rail leads to the same tab: from a search with what it found, from anywhere else for a question about the whole collection.
 
 ## 6. Come back later
 
-The atlas grows while you're away. The newest articles are at the bottom of the Overview.
+HTMseek grows while you're away. The newest articles are at the bottom of **Start**.
 
-Next: [what is in the atlas](concepts.md) explains the words used above.
+Next: [what is in HTMseek](concepts.md) explains the words used above.

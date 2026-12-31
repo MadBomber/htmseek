@@ -1,11 +1,10 @@
 // The memory's life so far: when it was filled, what was asked, what comes back.
 import { get } from '../api.js';
-import { state, focus } from '../bus.js';
 import { draw } from '../charts.js';
 import { h, KINDS, loading, thing, count, plural } from '../ui.js';
 
 const LANE = 46;
-const COLOR = { article: KINDS.article.color, proposition: KINDS.proposition.color, entity: KINDS.entity.color, tag: KINDS.tag.color, mesh: KINDS.tag.color, note: '#e9eef6', recall: '#84b9f3' };
+const COLOR = { article: KINDS.article.color, proposition: KINDS.proposition.color, entity: KINDS.entity.color, tag: KINDS.tag.color, given: KINDS.tag.color, filed: KINDS.tag.color, note: 'var(--ink)', recall: 'var(--link)' };
 const STRATEGIES = { vector: 'by meaning', fulltext: 'by words', hybrid: 'by meaning and words' };
 const clock = seconds => new Date(seconds * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 const date = seconds => new Date(seconds * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -15,11 +14,6 @@ export async function life(root, ctx) {
   const answer = await loading(root, get('/api/memory/life', { signal: ctx.signal }), () => life(root, ctx));
   const chart = h('div.lanes');
   root.replaceChildren(chart, h('div.asked', recalls(answer), h('div', heat(answer.heat), returned(answer))));
-  const light = () => { // what found none of the lit articles goes dark
-    for (const asked of root.querySelectorAll('.recalls li')) asked.classList.toggle('dark', Boolean(state.focus) && !asked.dataset.articles.split(' ').some(id => state.focus.ids.has(Number(id))));
-  };
-  ctx.on('focus', light);
-  light();
   await timeline(chart, answer.timeline, ctx);
 }
 
@@ -56,11 +50,11 @@ async function timeline(el, { bin, stretches, lanes }, ctx) {
   const tail = labels.some(label => label.y > lanes.length + .5) ? .9 : .5, plot = h('div');
   el.replaceChildren(h('ul', { style: { '--lane': `${LANE}px` } }, lanes.map(lane => h('li', h('b', { style: { '--kind': COLOR[lane.kind] } }, lane.name), h('span.num', count(lane.total))))), plot);
   const x = { field: 'x', type: 'quantitative', axis: null, scale: { domain: [0, width], nice: false } }, y = { field: 'y', type: 'quantitative', axis: null, scale: { domain: [lanes.length + tail, 0], nice: false } };
-  const text = align => ({ transform: [{ filter: `datum.align === '${align}'` }], mark: { type: 'text', align, baseline: 'middle', color: '#a3b1c6' }, encoding: { x, y, text: { field: 'text' } } });
+  const text = align => ({ transform: [{ filter: `datum.align === '${align}'` }], mark: { type: 'text', align, baseline: 'middle', color: 'var(--ink-2)' }, encoding: { x, y, text: { field: 'text' } } });
   const made = await draw(plot, {
     width: 'container', height: LANE * (lanes.length + tail), autosize: { type: 'fit', contains: 'padding' },
     layer: [
-      { data: { values: spans.flatMap(span => lanes.map((_, at) => ({ x: span.start, x2: span.end, y: at + .92 }))) }, mark: { type: 'rule', color: '#24324a' }, encoding: { x, x2: { field: 'x2' }, y } },
+      { data: { values: spans.flatMap(span => lanes.map((_, at) => ({ x: span.start, x2: span.end, y: at + .92 }))) }, mark: { type: 'rule', color: 'var(--line)' }, encoding: { x, x2: { field: 'x2' }, y } },
       { data: { values }, mark: { type: 'rect', cornerRadius: 1 }, encoding: { x, x2: { field: 'x2' }, y, y2: { field: 'y2' },
         color: { field: 'kind', type: 'nominal', legend: null, scale: { domain: Object.keys(COLOR), range: Object.values(COLOR) } },
         tooltip: [{ field: 'time', title: 'From' }, { field: 'count', title: 'Stored in 5 minutes', format: ',' }, { field: 'name', title: 'Kind' }] } },
@@ -72,9 +66,8 @@ async function timeline(el, { bin, stretches, lanes }, ctx) {
 
 function recalls({ total, recalls: all }) {
   if (!total) return h('section', h('h3', 'What was asked'), h('div.empty', h('p', 'Nothing yet. Each search and each question you put to the memory is listed here.'), h('a.btn', { href: '#/search' }, 'Search the memory')));
-  const list = h('ol.recalls', all.map(recall => h('li', { 'data-articles': recall.articles.join(' ') },
-    h('div.asked-for', h('a', { href: `#/search?q=${encodeURIComponent(recall.query)}` }, recall.query),
-      recall.articles.length ? h('button.btn.bare', { type: 'button', title: 'Light these articles up in every view', onclick: () => focus(recall.articles, `found by “${recall.query}”`) }, `Light up ${plural(recall.articles.length, 'article')}`) : null),
+  const list = h('ol.recalls', all.map(recall => h('li',
+    h('div.asked-for', h('a', { href: `#/search?q=${encodeURIComponent(recall.query)}` }, recall.query)),
     h('p.quiet', `${recall.robot || 'A robot'} searched ${STRATEGIES[recall.strategy] || recall.strategy}, ${when(recall.at)}, and got ${plural(recall.count, 'memory', 'memories')}.`),
     recall.found.length ? h('p.first', thing(recall.found[0].kind, recall.found[0].id, recall.found[0].name)) : null)));
   return h('section', h('h3', 'What was asked'), list);

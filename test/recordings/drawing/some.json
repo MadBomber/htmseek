@@ -1,0 +1,189 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/drawing?f=name.disease.Down+syndrome&y=-2005"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "query": "f=name.disease.Down+syndrome&y=-2005",
+    "total": 3,
+    "exact": true,
+    "limit": 60,
+    "too_many": false,
+    "documents": [
+      {"id":5626,"title":"First-trimester or second-trimester screening, or both, for Down's syndrome","date":"2005-11-12"},
+      {
+        "id": 5876,
+        "title": "A screening program for trisomy 21 at 10-14 weeks using fetal nuchal translucency, maternal serum free beta-human chorionic gonadotropin and pregnancy-associated plasma protein-A",
+        "date": "1999-05-26"
+      },
+      {"id":5978,"title":"Screening of maternal serum for fetal Down's syndrome in the first trimester","date":"1998-04-02"}
+    ],
+    "shared": [
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Down Syndrome",
+        "filter": "term..diseases:congenital-hereditary-and-neonatal-diseases-and-abnormalities:congenital-abnormalities:abnormalities-multiple:down-syndrome",
+        "documents": [5626,5876,5978]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Pregnancy",
+        "filter": "term..phenomena-and-processes:reproductive-and-urinary-physiological-phenomena:reproductive-physiological-phenomena:reproduction:pregnancy",
+        "documents": [5626,5876,5978]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Pregnancy Trimester, First",
+        "filter": "term..phenomena-and-processes:reproductive-and-urinary-physiological-phenomena:reproductive-physiological-phenomena:pregnancy-trimesters:pregnancy-trimester-first",
+        "documents": [5626,5876,5978]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Pregnancy-Associated Plasma Protein-A",
+        "filter": "term..chemicals-and-drugs:amino-acids-peptides-and-proteins:proteins:pregnancy-proteins:pregnancy-associated-plasma-protein-a",
+        "documents": [5626,5876,5978]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Prenatal Diagnosis",
+        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-techniques-and-procedures:diagnostic-techniques-obstetrical-and-gynecological:prenatal-diagnosis",
+        "documents": [5626,5876,5978]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Ultrasonography",
+        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-techniques-and-procedures:diagnostic-imaging:ultrasonography",
+        "documents": [5876,5626,5978]
+      },
+      {
+        "kind": "name",
+        "group": "chemical",
+        "label": "Chemicals",
+        "token": "c2",
+        "text": "alpha-fetoprotein",
+        "filter": "name.chemical.alpha-fetoprotein",
+        "documents": [5626,5978]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "alpha-Fetoproteins",
+        "filter": "term..chemicals-and-drugs:biological-factors:biomarkers:biomarkers-tumor:alpha-fetoproteins",
+        "documents": [5626,5978]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Chorionic Gonadotropin",
+        "filter": "term..chemicals-and-drugs:amino-acids-peptides-and-proteins:proteins:pregnancy-proteins:chorionic-gonadotropin",
+        "documents": [5626,5978]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Chorionic Gonadotropin, beta Subunit, Human",
+        "filter": "term..chemicals-and-drugs:biological-factors:biomarkers:chorionic-gonadotropin-beta-subunit-human",
+        "documents": [5626,5876]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Estriol",
+        "filter": "term..chemicals-and-drugs:polycyclic-compounds:fused-ring-compounds:steroids:estranes:estrenes:estriol",
+        "documents": [5626,5978]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "False Positive Reactions",
+        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-errors:false-positive-reactions",
+        "documents": [5626,5876]
+      },
+      {
+        "kind": "name",
+        "group": "chemical",
+        "label": "Chemicals",
+        "token": "c2",
+        "text": "free beta-human chorionic gonadotropin",
+        "filter": "name.chemical.free beta-human chorionic gonadotropin",
+        "documents": [5876,5978]
+      },
+      {
+        "kind": "name",
+        "group": "chemical",
+        "label": "Chemicals",
+        "token": "c2",
+        "text": "human chorionic gonadotropin",
+        "filter": "name.chemical.human chorionic gonadotropin",
+        "documents": [5626,5978]
+      },
+      {"kind":"name","group":"anatomy","label":"Anatomy","token":"c5","text":"maternal serum","filter":"name.anatomy.maternal serum","documents":[5876,5978]},
+      {
+        "kind": "name",
+        "group": "chemical",
+        "label": "Chemicals",
+        "token": "c2",
+        "text": "pregnancy-associated plasma protein-A",
+        "filter": "name.chemical.pregnancy-associated plasma protein-A",
+        "documents": [5626,5876]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Prospective Studies",
+        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:investigative-techniques:epidemiologic-methods:epidemiologic-study-characteristics:epidemiologic-studies:cohort-studies:prospective-studies",
+        "documents": [5626,5978]
+      },
+      {
+        "kind": "term",
+        "group": "mesh",
+        "label": "MeSH",
+        "token": "tag",
+        "text": "Ultrasonography, Prenatal",
+        "filter": "term..analytical-diagnostic-and-therapeutic-techniques-and-equipment:diagnosis:diagnostic-techniques-and-procedures:diagnostic-imaging:ultrasonography:ultrasonography-prenatal",
+        "documents": [5978,5626]
+      },
+      {
+        "kind": "name",
+        "group": "chemical",
+        "label": "Chemicals",
+        "token": "c2",
+        "text": "unconjugated estriol",
+        "filter": "name.chemical.unconjugated estriol",
+        "documents": [5626,5978]
+      }
+    ],
+    "left_out": 0,
+    "links": [],
+    "links_left_out": 0
+  }
+}

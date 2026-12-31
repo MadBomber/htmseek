@@ -1,0 +1,35 @@
+<% content_for :title, "Preferences" %>
+<% content_for :here, "preferences" %>
+<% content_for :head do %><link rel="stylesheet" href="/css/preferences.css"><script type="module" src="/js/preferences.js"></script><% end %>
+<header><div><h1>Preferences</h1><p>What this browser keeps for you on this computer. None of it is sent to the server, and another browser or another computer has its own.</p></div></header>
+
+<section class="panel pointer-pref">
+  <h2>The pointer and the tooltips</h2>
+  <p class="quiet">A tooltip must not come up under the pointer. A page cannot ask the system how large the pointer is, so say it here: every tooltip then keeps clear of a pointer of that height.</p>
+  <form id="pointer" aria-label="The pointer and the tooltips">
+    <div class="size">
+      <label for="pointer-size">The height of your pointer</label>
+      <input type="range" id="pointer-size" name="size" min="<%= PreferencesHelper::SMALLEST %>" max="<%= PreferencesHelper::LARGEST %>" step="2" aria-describedby="pointer-help pointer-unit">
+      <output name="shown" for="pointer-size" class="num"></output>
+    </div>
+    <label class="choice"><input type="checkbox" name="standin" checked> Draw a stand-in pointer of that height on this page</label>
+    <p class="quiet" id="pointer-help">To match it: move the slider, with the mouse or with the arrow keys, until the outline that is drawn at your pointer is as tall as the pointer itself.</p>
+    <p class="quiet" id="pointer-unit">The number is the height in pixels of this page at the zoom it has now. Your pointer stays as large as it is when you zoom the page, and the page's pixels get larger: so the height is kept in pixels of the screen, and counted anew for every zoom. Zoom in, and the number gets smaller; the tooltips keep clear of the same pointer.</p>
+    <fieldset>
+      <legend>Where a tooltip goes that follows the pointer</legend>
+      <label class="choice"><input type="radio" name="place" value="above"> Above the pointer</label>
+      <label class="choice"><input type="radio" name="place" value="below"> Below the pointer's foot</label>
+      <p class="quiet">Only the picture of the Graph tab and the marks of a chart have such a tooltip, because a point of a picture is nothing a tooltip could stand beside. Everywhere else a tooltip stands above the thing it belongs to.</p>
+    </fieldset>
+    <div><button type="button" class="btn" name="usual">Back to the usual</button></div>
+  </form>
+
+  <div class="tryout">
+    <h3>Try it</h3>
+    <p><%= tipped(:button, "This tooltip belongs to the button and stands above it. Move the pointer onto it: it stays, and its text can be selected. Escape takes it away.", "A button with a tooltip", type: "button", class: "btn") %>
+       <span class="quiet">Point at it, or reach it with the Tab key.</span></p>
+    <div class="follows" id="follows">Move the pointer here: a tooltip follows it</div>
+  </div>
+  <noscript><p class="notice bad">Without JavaScript the browser keeps nothing, and the tooltips are not shown.</p></noscript>
+</section>
+<p class="quiet">The theme is kept by this browser as well: choose it at the bottom of the rail.</p>

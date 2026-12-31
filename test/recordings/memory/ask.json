@@ -1,0 +1,52 @@
+{
+  "request": {"method":"POST","path":"/c/down-syndrome-research/api/memory/ask","sent":{"team":"tag_curator","case":"3eed7f5f9a25"}},
+  "status": 200,
+  "type": "text/event-stream",
+  "body": [
+    {"event":"case","data":{"key":"3eed7f5f9a25"}},
+    {"event":"text","data":{"text":"This is what I would do."}},
+    {"event":"tool","data":{"name":"merge_tags","arguments":{"from":"health:disease:syndrome:down-syndrome","into":"health:disease:down-syndrome"}}},
+    {
+      "event": "proposal",
+      "data": {
+        "id": "<proposal>",
+        "team": "tag_curator",
+        "key": "3eed7f5f9a25",
+        "sides": [
+          {
+            "kind": "tag",
+            "id": 4,
+            "name": "health:disease:syndrome:down-syndrome",
+            "text": "health:disease:syndrome:down-syndrome",
+            "article_ids": [203,1424,2344],
+            "facts": ["On 21 memories of 3 articles"],
+            "examples": ["The impact of a 12-month randomized exercise intervention on cognitive function and brain volume in adults with down syndrome","The combination of atomoxetine and oxybutynin for the treatment of obstructive sleep apnea in children with Down syndrome"]
+          },
+          {
+            "kind": "tag",
+            "id": 42,
+            "name": "health:disease:down-syndrome",
+            "text": "health:disease:down-syndrome",
+            "article_ids": [460,552,3901],
+            "facts": ["On 21 memories of 3 articles"],
+            "examples": ["Outcomes of an Exercise Intervention in Adults With Down Syndrome and Congenital Heart Disease: A Secondary Analysis","CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial"]
+          }
+        ],
+        "said": "This is what I would do.",
+        "model": "qwen4-35b-a3b-mlx",
+        "seconds": "<varies>",
+        "state": "open",
+        "at": "2027-01-01T12:00:00+00:00",
+        "action": "merge_tags",
+        "arguments": {"from":"health:disease:syndrome:down-syndrome","into":"health:disease:down-syndrome"},
+        "verdict": "change",
+        "title": "Merge health:disease:syndrome:down-syndrome into health:disease:down-syndrome",
+        "marks": {"4":"go","42":"keep"},
+        "changes": ["21 memories get the tag health:disease:down-syndrome.","The tag health:disease:syndrome:down-syndrome is retired."],
+        "undo": "This cannot be undone here. HTM keeps the retired tag as deleted, but nothing moves the memories back.",
+        "back": false
+      }
+    },
+    {"event":"done","data":{}}
+  ]
+}

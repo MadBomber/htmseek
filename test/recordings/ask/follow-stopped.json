@@ -1,0 +1,59 @@
+{
+  "request": {"method":"POST","path":"/c/down-syndrome-research/api/ask/follow","sent":{}},
+  "status": 200,
+  "type": "text/event-stream",
+  "body": {
+    "everybody": [
+      {
+        "event": "start",
+        "data": {
+          "at": "<varies>",
+          "id": "<page>",
+          "question": "Can children with Down syndrome and leukemia do with less chemotherapy?",
+          "query": "",
+          "total": 43,
+          "exact": true,
+          "read": 43,
+          "sort": "newest",
+          "parent": null,
+          "model": "fake",
+          "members": ["planner","librarian","cataloguer","analyst","writer","skeptic"]
+        }
+      },
+      {
+        "event": "page",
+        "data": {
+          "at": "2027-01-01T12:00:00+00:00",
+          "id": "<page>",
+          "question": "Can children with Down syndrome and leukemia do with less chemotherapy?",
+          "asked": "Can children with Down syndrome and leukemia do with less chemotherapy?",
+          "query": "",
+          "total": 43,
+          "exact": true,
+          "read": 43,
+          "sort": "newest",
+          "revision": null,
+          "parent": null,
+          "seconds": "<varies>",
+          "state": "stopped",
+          "message": "You stopped the crew. This is what it had by then.",
+          "model": "fake",
+          "plan": null,
+          "charts": [],
+          "answer": null,
+          "markdown": null,
+          "evidence": [],
+          "earlier": [],
+          "crew": [{"robot":"planner","state":"stopped","seconds":"<varies>","tokens_in":0,"tokens_out":0}],
+          "steps": [],
+          "run_id": null
+        }
+      },
+      {"event":"done","data":{}}
+    ],
+    "planner": [
+      {"event":"robot","data":{"at":"<varies>","robot":"planner","state":"working"}},
+      {"event":"robot","data":{"at":"<varies>","robot":"planner","state":"stopped","seconds":"<varies>","tokens_in":0,"tokens_out":0}}
+    ]
+  }
+}

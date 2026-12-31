@@ -1,0 +1,31 @@
+<% content_for :title, "Job lists" %>
+<% content_for :here, "jobs" %>
+<% content_for :head do %><link rel="stylesheet" href="/css/jobs.css"><% end %>
+<% here = { state: @list.state, queue: @list.queue } %>
+<div class="jobs" data-controller="refresh" data-refresh-every-value="10">
+  <header>
+    <div><h1>Job lists</h1><p>The jobs of all collections, as they are in the queue. <%= link_to "Back to Jobs", jobs_path %></p></div>
+    <nav class="spans" aria-label="State"><% JobsHelper::STATES.each do |state, words| %><%= link_to words, jobs_list_path(state:), "aria-current": ("true" if @list.state == state) %><% end %></nav>
+  </header>
+  <section class="panel">
+    <h2><%= JobsHelper::STATES[@list.state] %>: <%= number_with_delimiter(@list.total) %><% if @list.queue %> <small>in the queue <%= @list.queue %>, <%= link_to "show all", jobs_list_path(state: @list.state) %></small><% end %></h2>
+    <% if @list.state == "failed" %><p class="quiet">Only jobs that are no step of a document. Steps that failed are on the page Jobs.</p><% end %>
+    <% rows = @list.rows %>
+    <% if rows.empty? %><p class="quiet">None<%= " on this page" if @list.total.positive? %>.</p><% else %>
+      <div class="wide"><table class="data"><thead><tr><th>Job</th><th>Document or source</th><th>Queue</th><th><%= { "later" => "Is done", "running" => "Began" }.fetch(@list.state, "Since") %></th><% if @list.state == "failed" %><th>What went wrong</th><th><span class="sr">Do</span></th><% end %></tr></thead><tbody>
+        <% rows.each do |row| %>
+          <tr><td><%= row.what %></td><td><%= about_job(row.about) %></td><td><%= link_to row.queue, jobs_list_path(state: @list.state, queue: row.queue) %></td><td class="quiet"><%= ago(row.at) %></td>
+            <% if row.failure %><td class="bad"><%= job_message(row.message) %></td>
+              <td><div class="row"><%= button_to "Run again", jobs_leftover_path(row.failure), method: :patch, class: "btn" %>
+                <% if Current.user.admin? %><%= button_to "Discard", jobs_leftover_path(row.failure), method: :delete, class: "btn", data: { turbo_confirm: "Discard this job? It is not run again." } %><% end %></div></td><% end %></tr>
+        <% end %>
+      </tbody></table></div>
+    <% end %>
+    <% if @list.page > 1 || @list.more? %>
+      <nav class="row pages" aria-label="Pages">
+        <% if @list.page > 1 %><%= link_to "Before", jobs_list_path(**here, page: @list.page - 1), class: "btn", rel: "prev" %><% end %>
+        <% if @list.more? %><%= link_to "Next", jobs_list_path(**here, page: @list.page + 1), class: "btn", rel: "next" %><% end %>
+      </nav>
+    <% end %>
+  </section>
+</div>

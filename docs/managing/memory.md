@@ -2,13 +2,13 @@
 
 All that was read is kept in a memory called HTM. Models make small mistakes: two tags for one idea, one disease under two names. This view helps you find and mend them. It needs an [account](accounts.md).
 
-You don't have to do anything here. The atlas works without it; tidying makes it better.
+You don't have to do anything here. HTMseek works without it; tidying makes it better.
 
 ## Caretakers
 
 ![A caretaker's proposal](../images/memory.webp)
 
-Six caretakers each look for one sort of trouble. Opening the view starts the search, which takes up to 15 seconds.
+Six caretakers each look for one sort of trouble. Opening the view starts the search. Most take seconds; the two that compare every memory with the others take about a second for every 250 memories, and stop after 20,000 of them or three minutes. The page says so then, and **Look again** goes on with the older ones, until the server is started anew.
 
 | Caretaker | Looks for | If you apply it |
 |---|---|---|
@@ -39,7 +39,7 @@ Six caretakers each look for one sort of trouble. Opening the view starts the se
 
 **Undo** is in the list *Applied since the app was started*. After a restart of the application that list is empty, so undo soon. Before a long session, make a [backup](../running/operations.md#backup).
 
-**Where to begin:** the entity curator. One name for one thing improves the Knowledge view, the charts and the answers at once. The contradiction detector finds thousands of cases, and most of them are none; leave it for last.
+**Where to begin:** the entity curator. One name for one thing improves the graph, the charts and the answers at once. The contradiction detector finds thousands of cases, and most of them are none; leave it for last.
 
 ## Health
 
@@ -47,7 +47,7 @@ What an inspection found, in three groups: worth doing something about, good to 
 
 ## Life so far
 
-What was stored when, and what was asked. **Light up** beside a question lights the articles it found.
+What was stored when, and what was asked. Click a question to search for it again.
 
 ## Robot notes
 

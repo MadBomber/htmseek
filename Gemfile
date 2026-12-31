@@ -10,6 +10,9 @@ gem "sqlite3", ">= 2.1", force_ruby_platform: true
 gem "nokogiri", force_ruby_platform: true # for the same reason
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
+
+# Limits the size of all headers of an answer; lib/htmseek/http relies on it
+gem "net-http", ">= 0.11.1"
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]
 gem "importmap-rails"
 # Hotwire's SPA-like page accelerator [https://turbo.hotwired.dev]
@@ -39,9 +42,9 @@ gem "kamal", require: false
 # Add HTTP asset caching/compression and X-Sendfile acceleration to Puma [https://github.com/basecamp/thruster/]
 gem "thruster", require: false
 
-# The memory. Gemfile.local takes it from the sibling checkout. The Atlas needs
-# what is on develop, not yet in a release.
-gem "htm", **(ENV["ATLAS_HTM_PATH"] ? { path: ENV["ATLAS_HTM_PATH"] } : { github: "MadBomber/htm", branch: "develop" })
+# The memory, as released. HTMseek's 0.x is htm's (lib/htmseek/version.rb).
+# Gemfile.local takes it from the sibling checkout.
+gem "htm", "~> 0.4.0", **(ENV["HTMSEEK_HTM_PATH"] ? { path: ENV["HTMSEEK_HTM_PATH"] } : {})
 gem "ruby_llm", "< 2.3" # its claude_code provider cannot log in on macOS
 
 # The robots
@@ -49,8 +52,6 @@ gem "robot_lab"
 gem "robot_lab-audit"   # a log of every robot run, in SQLite
 gem "robot_lab-durable" # what the robots learn, kept in HTM
 gem "robot_lab-web"     # robot events for the browser
-
-gem "vega" # Vega, Vega-Lite and Vega-Embed, served from the gem: no CDN
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
@@ -72,9 +73,23 @@ group :development do
 end
 
 group :test do
-  gem "minitest", "~> 5.0" # Minitest 6 has no stub
+  gem "minitest", "~> 6.0" # its own `minitest` command is what the quality gate runs
+  gem "minitest-mock" # stub, which left minitest in 6
   gem "webmock"
+  # Runs the test files a change can affect; before 0.0.4 a changed constant could select too little
+  gem "minitest-changed", ">= 0.0.4", require: false
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
   gem "selenium-webdriver"
+end
+
+# The plugins: each is a gem of its own, in a group that Rails does not require. Htmseek::Plugins loads
+# them (config/application.rb), so that HTMSEEK_PLUGINS can leave any of them out.
+group :plugins do
+  gem "htmseek-authors", github: "MadBomber/htmseek-authors", branch: "main"
+  gem "htmseek-biomedical", github: "MadBomber/htmseek-biomedical", branch: "main"
+  gem "htmseek-files", github: "MadBomber/htmseek-files", branch: "main"
+  gem "htmseek-obsidian", github: "MadBomber/htmseek-obsidian", branch: "main"
+  gem "htmseek-pubmed", github: "MadBomber/htmseek-pubmed", branch: "main"
+  gem "htmseek-web", github: "MadBomber/htmseek-web", branch: "main"
 end

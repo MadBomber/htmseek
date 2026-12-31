@@ -1,0 +1,28 @@
+# typos configuration: https://github.com/crate-ci/typos
+[files]
+extend-exclude = [
+  # The words of PubMed's articles, and embeddings in base64
+  "test/fixtures/memory/*.jsonl",
+  # Answers with those same words in them
+  "test/recordings/**/*.json",
+  # The JavaScript libraries as vendor/npm/build.rb built them, the licences of their packages, their lock file
+  # and the sha256 of each built file: not ours to spell
+  "vendor/javascript/*",
+  "vendor/npm/package-lock.json",
+  "vendor/npm/built.json",
+]
+
+[default.extend-words]
+# Ordinal suffix ("2nd") in the ranks of public/js/views/search.js
+nd = "nd"
+# Word stems in regular expressions, which match every ending:
+# exclud(e, es, ed, ing) in lib/htmseek/knowledge/extractor.rb
+exclud = "exclud"
+# stimulat(e, es, ion, or) in lib/htmseek/knowledge/rules.rb
+stimulat = "stimulat"
+# memor(y, ies) in lib/htmseek/crew/citations.rb
+memor = "memor"
+# regist(ry, ered, ration) in lib/htmseek/crew/evidence.rb
+regist = "regist"
+# "HSA", Homo sapiens chromosome (HSA21), in lib/htmseek/crew/numbers.rb
+hsa = "hsa"

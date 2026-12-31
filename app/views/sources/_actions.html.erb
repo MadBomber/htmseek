@@ -1,0 +1,8 @@
+<div class="row">
+  <%= button_to "Read now", collection_source_readings_path(collection, source), class: "btn", disabled: !source.installed? || going_on %>
+  <% if source.paused? %>
+    <%= button_to "Go on", collection_source_pause_path(collection, source), method: :delete, class: "btn primary" %>
+  <% else %>
+    <%= button_to "Pause", collection_source_pause_path(collection, source), class: "btn" %>
+  <% end %>
+</div>

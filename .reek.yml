@@ -1,0 +1,237 @@
+---
+# Reek configuration for HTMseek: https://github.com/troessner/reek/blob/master/docs/Basic-Smell-Options.md
+#
+# These settings match the conventions of HTM's own .reek.yml. Anything Reek
+# still reports is a real warning to fix, not to baseline. An exception names
+# one class or method and says why.
+detectors:
+  # Keyword arguments name themselves
+  LongParameterList:
+    max_params: 5
+    exclude:
+      # Slice A. A public keyword API: what to count, and who signs the chart
+      - "Htmseek::Crew::Chart#self.build"
+      # Step 2.6. The signatures of the design (section, key, source: or by:), and after them
+      # where to look, which only tests say otherwise
+      - "Htmseek::Settings#get"
+      - "Htmseek::Settings#set"
+
+  # Short methods, but not five-statement methods.
+  TooManyStatements:
+    max_statements: 10
+
+  # Calling the logger or an exception's message more than once is not
+  # duplication.
+  DuplicateMethodCall:
+    allow_calls:
+      - HTM.logger
+      - e.message
+      - e.class
+
+  # Conventional short names: e for a rescued exception, k/v for hash pairs,
+  # i for an index.
+  UncommunicativeVariableName:
+    accept:
+      - e
+      - k
+      - v
+      - i
+      - _
+
+  # Safe navigation (&.) and nil? are idiomatic Ruby.
+  NilCheck:
+    enabled: false
+
+  # A bang marks a method that raises or changes the run (check!, stop!,
+  # verdict!), without a non-bang twin.
+  MissingSafeMethod:
+    enabled: false
+
+  # A stateless private helper stays beside the code that uses it.
+  UtilityFunction:
+    public_methods_only: true
+    exclude:
+      # Slice A. RubyLLM calls a tool's execute on an instance
+      - "Htmseek::Crew::Tools::Verdict#execute"
+      # ── step 6.2, batch A: reading ──
+      # A contract is mixed into a test, which calls this as its own
+      - "Htmseek::Contracts::Reading#read_in_turn"
+
+  Attribute:
+    exclude:
+      # Slice A. The crew's model: the seam where tests put their own
+      - "Htmseek::Crew#model"
+
+  UncommunicativeParameterName:
+    exclude:
+      # n: how many of each kind, as the size of a matrix is called
+      - "Htmseek::Knowledge::Graph#matrix"
+
+  # ── slice A: the crew (see also Attribute, LongParameterList and UtilityFunction) ──
+  BooleanParameter:
+    exclude:
+      # The page's Keep button is one switch: keep: true or false comes with the request
+      - "Htmseek::Crew::Office#keep"
+      # A setting of the robot that is made, as HTM's API flags with a documented default
+      - "Htmseek::Crew::Model#robot"
+      # A tool's arguments are its JSON schema, booleans included
+      - "Htmseek::Crew::Tools::Plan#execute"
+      # ── step 6.2, batch A: reading ──
+      # The interface for plugins: raise Skip.new("it is empty now", keep: false)
+      - "Htmseek::Skip#initialize"
+
+  ControlParameter:
+    exclude:
+      # As for BooleanParameter: the switch of the request
+      - "Htmseek::Crew::Office#keep"
+      # nil is a visitor, for whom there are fewer collections
+      - "Collection#open_to"
+      # Step 2.6. A source's own values are of the section of its kind, and of no other
+      - "Htmseek::Settings::Layers#self.own_of"
+      # Step 2.5. The menu of charts: the venue's name is the domain's, so it cannot be a table
+      - "Htmseek::Crew::Charting#draw"
+      # ── step 4.1: narrowing ──
+      # Selects by what it is given
+      - "Htmseek::Query#filters_of"
+      # Some of them cannot be sorted by date
+      - "Htmseek::ResultSet::Order#of"
+
+  UnusedParameters:
+    exclude:
+      # claim: is in the tool's schema for the trace and the log, which record the arguments
+      - "Htmseek::Crew::Tools::Verdict#execute"
+
+  DataClump:
+    exclude:
+      # A setting is named by its section and its key, in get, set and reset alike: the
+      # signatures of the approved design (2.1, Settings)
+      - "Htmseek::Settings"
+      # Step 2.5. What is looked for in a text, and the domain's names that have numbers in them, go together through
+      # all of the module's functions; it has no object to keep them in
+      - "Htmseek::Crew::Text"
+      # The same: what a sentence is chosen by, and how many of them
+      - "Htmseek::Crew"
+      # A pair's roles and the predicate become a Triple only once the domain allows them
+      - "Htmseek::Knowledge::Extractor"
+      # ── step 4.1: narrowing ──
+      # What is asked, and of which documents
+      - "Htmseek::ResultSet::Asking"
+
+  # ── slice C: the rest of lib/htmseek, and app/ ──
+  ManualDispatch:
+    exclude:
+      # Each model provider streams its own chunks: thinking is an object with text, or something else
+      - "Htmseek::Caretakers#tell_chunk"
+      # RobotLab gives a tool's result as a message, a Hash or a String
+      - "Htmseek::Caretakers#tell_result"
+      # Step 2.5. A tool tells its shape itself, or has it from the class as ruby_llm declares it
+      - "Htmseek::Crew::Tools::Tool#parameters_schema"
+
+  InstanceVariableAssumption:
+    exclude:
+      # Rails hands a view its data as the controller's instance variables, set by a before_action
+      - "SourcesController"
+      - "CollectionsController"
+      # Step 2.6. The same
+      - "SettingsController"
+      # The log of robot_lab-audit keeps its database to itself and takes no setting for it; this one
+      # is that log, with a database that waits for another writer
+      - "Htmseek::Crew::RunLog::Waiting"
+
+  TooManyInstanceVariables:
+    exclude:
+      # As above: the variables of all seven actions, of which each sets four at most
+      - "SourcesController"
+      # What it was made with, what it found, and the thread that looks
+      - "Htmseek::Caretakers::Queue"
+      # Step 2.5. What the collection's domain adds: its words in an answer and in what was heard,
+      # the domain of a dataset, and the parts of a domain that the robots' words are made of
+      - "Htmseek::Crew::Answer"
+      - "Htmseek::Crew::Heard"
+      - "Htmseek::Crew::Words"
+      - "Htmseek::Dataset"
+      # ── step 4.1: narrowing ──
+      # Each thing is asked once and kept
+      - "Htmseek::ResultSet"
+      # What it is given, and what it looked up
+      - "Htmseek::ResultSet::Hits"
+
+  FeatureEnvy:
+    exclude:
+      # A job is about the record it is given: it notes on the document what went wrong
+      - "ImportNextDocumentJob#settle"
+      # A page and a row are Hashes, which have no methods of their own
+      - "Htmseek::Crew::Office#let_go"
+      - "Htmseek::Health::Notes#note"
+      # Step 2.4. An answer is made of the record it is about, and a check is about what it is given
+      - "Api::DocumentsController#changed"
+      - "Htmseek::Reader::History#brief"
+      - "Htmseek::Reader::History#state"
+      # ── step 2.3: reading and enriching ──
+      # The store does with a document what it is told to: it only sees to the lock and the order
+      - "Htmseek::Memory::Revising#revise"
+      # ── step 4.1: narrowing ──
+      # Equality is about the other one
+      - "Htmseek::Query#=="
+      # A filter is only text; the declared facets are here
+      - "Htmseek::Matching#column_of"
+      # Puts together what was counted: it is about the rows it is given
+      - "Htmseek::ResultSet::Counts::Listing#value"
+      - "Htmseek::ResultSet::Counts::Terms#group"
+      - "Htmseek::ResultSet::Counts::Terms#value"
+      - "Htmseek::ResultSet::Counts::Names#typed"
+      - "Htmseek::ResultSet::Found#names"
+      - "Htmseek::ResultSet::Order#dated"
+      # A collection says which documents, a dataset what is in them
+      - "Htmseek::Dataset::Keeping#part"
+      # ── step 4.2: results and drawer ──
+      # What the drawer shows of a document, put together
+      - "Htmseek::Reader#article"
+
+  TooManyMethods:
+    exclude:
+      # One small method for each word the instructions have a place for, each chart on the menu, each thing a robot does
+      - "Htmseek::Crew::Words"
+      - "Htmseek::Crew::Charting"
+      - "Htmseek::Crew::Member"
+      # ── step 4.1: narrowing ──
+      # The interface of the design, and its twin in the browser: one small method for each question a page asks of a query
+      - "Htmseek::Query"
+      # ── step 4.1: narrowing, again ──
+      # One small method for each line of the table of filters
+      - "Htmseek::Matching"
+      # The interface of the design: one small method for each thing a view asks of the documents that match
+      - "Htmseek::ResultSet"
+      # A tree has more questions than a list
+      - "Htmseek::ResultSet::Counts::Terms"
+      # ── step 4.5: ask ──
+      # One small method for each thing a page asks about a question, and for who may see it
+      - "Api::QuestionsController"
+
+  RepeatedConditional:
+    exclude:
+      # A domain without a corpus leaves out three phrases, each in its own place
+      - "Htmseek::Crew::Words"
+      # ── step 4.1: narrowing ──
+      # A filter that is there, or is not: with, without and toggle each start from that
+      - "Htmseek::Query"
+
+  TooManyConstants:
+    exclude:
+      # The rules of reading, each under its name
+      - "Htmseek::Biomedical::Reading"
+      # ── step 4.1: narrowing ──
+      # The grammar of an address, all in one place
+      - "Htmseek::Query::Reading"
+      # Step 6.2, batch C. The rule of a tag as a path, all in one place: its limits, and the letters and signs it keeps
+      - "Htmseek::TagPath"
+
+  NestedIterators:
+    exclude:
+      # ── step 4.1: narrowing ──
+      # A list for each document
+      - "Htmseek::ResultSet::Hits::Marks#to_h"
+      - "Htmseek::ResultSet::Hits::Passages#beginnings"
+      # ── step 4.2: results and drawer ──
+      # The documents of each piece
+      - "Htmseek::Reader::Likeness#closeness"

@@ -40,3 +40,10 @@
 
 # The manual, built
 /site/
+
+# What the quality gates write (asgard quality)
+/*_output.txt
+
+# Plugins of your own, each in a folder: HTMseek loads them, and they are not part of this repository
+/plugins/*
+!/plugins/.keep

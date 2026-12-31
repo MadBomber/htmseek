@@ -1,6 +1,5 @@
 // The six caretakers and the cases that wait for them.
 import { get, post, refresh } from '../api.js';
-import { state } from '../bus.js';
 import { h, count, plural, toast } from '../ui.js';
 import { pair, decide } from './pair.js';
 import { ask, show, titled } from './robot.js';
@@ -53,7 +52,7 @@ export function caretakers(root, ctx, { told }) {
 
   function open(slug) {
     const team = teams.find(it => it.slug === slug);
-    if (!ready(team)) return bench.replaceChildren(h('div.looking', h('span.pulse'), h('p', `${team.name} compares every memory with the others. That takes about ${slug === 'tag_curator' ? 5 : 15} seconds and no model.`)));
+    if (!ready(team)) return bench.replaceChildren(h('div.looking', h('span.pulse'), h('p', `${team.name} compares every memory with the others. That takes ${slug === 'tag_curator' ? 'a few seconds' : 'about a second for every 250 of them'} and no model.`)));
     const cases = h('ol.cases'), more = h('div.further'), made = h('div', about(team), cases, more);
     benches.set(slug, made);
     bench.replaceChildren(made);
@@ -65,7 +64,7 @@ export function caretakers(root, ctx, { told }) {
 
   function about(team) {
     const rest = team.ticked ? ` ${team.slug === 'consolidator' ? plural(team.ticked, 'other pair needs', 'other pairs need') : plural(team.ticked, 'other memory needs', 'other memories need')} nothing.` : '';
-    return h('div.about', h('p', h('b.cases-left', team.waiting ? `${plural(team.waiting, 'case')}. ` : ''), team.acts, team.waiting ? rest : ''),
+    return h('div.about', h('p', h('b.cases-left', team.waiting ? `${plural(team.waiting, 'case')}. ` : ''), team.acts, team.waiting ? rest : '', team.of ? ` This look compared ${count(team.looked_at)} of ${plural(team.of, 'memory', 'memories')} that were waiting, the newest first. Look again goes on with the rest.` : ''),
       h('button.btn.bare', { type: 'button', onclick: again }, 'Look again'));
   }
   async function again() {
@@ -83,7 +82,6 @@ export function caretakers(root, ctx, { told }) {
       const { cases: found } = await get(`/api/memory/cases/${team.slug}?offset=${offset}&limit=${limit}`, { signal: ctx.signal });
       const { open: waiting } = found.some(kase => kase.proposal) ? await get('/api/memory/proposals', { signal: ctx.signal }) : { open: [] };
       cases.append(...found.map(kase => row(team, kase, waiting.find(proposal => proposal.id === kase.proposal))));
-      light();
       const now = teams.find(it => it.slug === team.slug), left = found.length < limit ? 0 : now.waiting - offset - found.length;
       more.replaceChildren(...(left > 0 ? [h('button.btn', { type: 'button', onclick: () => load(team, cases, more, MORE) }, `Show ${Math.min(left, MORE)} more`), h('span.quiet.left', `${count(left)} left`)] : []));
     } catch (error) {
@@ -162,12 +160,6 @@ export function caretakers(root, ctx, { told }) {
     catch (error) { toast(error.message, true); button.disabled = false; }
   }
 
-  /** Cases about the lit articles stay bright */
-  function light() {
-    const lit = state.focus?.ids;
-    for (const made of root.querySelectorAll('.case')) made.classList.toggle('dark', Boolean(lit) && !made.dataset.articles.split(' ').some(id => lit.has(Number(id))));
-  }
-  ctx.on('focus', light);
   look().catch(fail);
   applied().catch(() => {});
   return { stop() { clearTimeout(timer); asking?.abort(); document.querySelector('dialog.confirm-change')?.remove(); } };

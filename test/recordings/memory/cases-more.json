@@ -1,0 +1,381 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/memory/cases/entity_curator?offset=6&limit=12"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "cases": [
+      {
+        "key": "96e0952e2541",
+        "why": "One name is part of the other",
+        "alike": 0.8974359,
+        "sides": [
+          {
+            "kind": "entity",
+            "id": 1948,
+            "name": "Positional Obstructive Sleep Apnea",
+            "type": "disease",
+            "text": "Positional Obstructive Sleep Apnea",
+            "also": ["POSA"],
+            "article_ids": [9319],
+            "facts": ["Disease","in 1 article"],
+            "examples": ["Positional obstructive sleep apnea (POSA) is defined as obstructive events that occur predominantly in the supine position.","POSA is considered a phenotype of obstructive sleep apnea (OSA) that requires a special diagnostic and therapeutic approach."]
+          },
+          {
+            "kind": "entity",
+            "id": 1949,
+            "name": "Non-positional Obstructive Sleep Apnea",
+            "type": "disease",
+            "text": "Non-positional Obstructive Sleep Apnea",
+            "also": ["non-POSA"],
+            "article_ids": [9319],
+            "facts": ["Disease","in 1 article"],
+            "examples": ["There was no significant difference between the POSA and non-POSA groups in history of snoring or witnessed apnea."]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "74f4b9b34464",
+        "why": "One name is part of the other",
+        "alike": 0.8636364,
+        "sides": [
+          {
+            "kind": "entity",
+            "id": 95,
+            "name": "trisomy 21",
+            "type": "variant",
+            "text": "trisomy 21",
+            "also": ["full trisomy 21","T21","Tri21","trisomies 21, 18 and 13","trisomy of chromosome 21","constitutional trisomy 21"],
+            "article_ids": [3390,3653,4716,5347,5603,6757,7854],
+            "facts": ["Variant","in 7 articles"],
+            "examples": ["The trial titled \"Effect of Cell-Free DNA Screening vs Direct Invasive Diagnosis on Miscarriage Rates in Women With Pregnancies at High Risk of Trisomy 21\" was a randomized clinical trial.","Cell-free DNA (cfDNA) tests are increasingly being offered to women in the first trimester of pregnancies at high risk of trisomy 21."]
+          },
+          {
+            "kind": "entity",
+            "id": 913,
+            "name": "trisomy 18",
+            "type": "variant",
+            "text": "trisomy 18",
+            "also": ["trisomies 18","T18","Tri18","trisomies 18 and 13","trisomy 13, 18 and 21"],
+            "article_ids": [5347,7854],
+            "facts": ["Variant","in 2 articles"],
+            "examples": ["The 40 analyzed specimens included 3 cases of trisomy 18."]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "6e58a2674da7",
+        "why": "One name is part of the other",
+        "alike": 0.8235294,
+        "sides": [
+          {
+            "kind": "entity",
+            "id": 849,
+            "name": "pregnancy-associated plasma protein-A",
+            "type": "chemical",
+            "text": "pregnancy-associated plasma protein-A",
+            "also": ["Pregnancy Associated Plasma Protein A","IGFBP-4 Protease","IGFBP 4 Protease","Protease, IGFBP-4","IGFBP-4-Specific Proteinase","Insulin-Like Growth Factor-Dependent IGF Binding Protein-4 Protease"],
+            "article_ids": [3653,5626,5876],
+            "facts": ["Chemical","in 3 articles"],
+            "examples": ["The ultrasound plus cfDNA screening approach obviates the need for pregnancy-associated plasma protein-A in screening for fetal aneuploidy.","First-trimester combined screening includes measurement of nuchal translucency, pregnancy-associated plasma protein A (PAPP-A), and the free beta subunit of human chorionic gonadotropin."]
+          },
+          {
+            "kind": "entity",
+            "id": 1195,
+            "name": "pregnancy-associated protein A",
+            "type": "chemical",
+            "text": "pregnancy-associated protein A",
+            "also": ["PAPP-A","PAPP-A < 0.5 multiples of the median"],
+            "article_ids": [5978],
+            "facts": ["Chemical","in 1 article"],
+            "examples": ["Researchers measured serum alpha-fetoprotein, unconjugated estriol, human chorionic gonadotropin (hCG), the free beta subunit of hCG, and pregnancy-associated protein A in 4412 women.","When combined with the serum concentration of pregnancy-associated protein A and maternal age, the detection rate was 60 percent for the free beta subunit of hCG, with a 95 percent confidence interval of 45 to 74 percent."]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "337f5ab08d78",
+        "why": "One name is part of the other",
+        "alike": 0.8,
+        "sides": [
+          {
+            "kind": "entity",
+            "id": 132,
+            "name": "trisomy 8",
+            "type": "variant",
+            "text": "trisomy 8",
+            "also": [],
+            "article_ids": [552,3901],
+            "facts": ["Variant","in 2 articles"],
+            "examples": []
+          },
+          {
+            "kind": "entity",
+            "id": 974,
+            "name": "trisomy",
+            "type": "variant",
+            "text": "trisomy",
+            "also": ["fetal trisomy","trisomy conditions"],
+            "article_ids": [5347],
+            "facts": ["Variant","in 1 article"],
+            "examples": ["The 40 analyzed specimens included 3 cases of trisomy 21.","The 40 analyzed specimens included 3 cases of trisomy 18."]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "76d7b3696828",
+        "why": "One name is part of the other",
+        "alike": 0.74358976,
+        "sides": [
+          {
+            "kind": "entity",
+            "id": 281,
+            "name": "human chorionic gonadotropin",
+            "type": "chemical",
+            "text": "human chorionic gonadotropin",
+            "also": ["hCG","Chorionic Gonadotropin","Gonadotropin, Chorionic","Choriogonadotropin","Choriogonin","Chorulon"],
+            "article_ids": [5626,5978],
+            "facts": ["Chemical","in 2 articles"],
+            "examples": ["First-trimester combined screening includes measurement of nuchal translucency, pregnancy-associated plasma protein A (PAPP-A), and the free beta subunit of human chorionic gonadotropin.","Second-trimester quadruple screening includes measurement of alpha-fetoprotein, total human chorionic gonadotropin, unconjugated estriol, and inhibin A."]
+          },
+          {
+            "kind": "entity",
+            "id": 1172,
+            "name": "free beta-human chorionic gonadotropin",
+            "type": "chemical",
+            "text": "free beta-human chorionic gonadotropin",
+            "also": ["maternal serum free beta-human chorionic gonadotropin","beta-hCG","free beta subunit of hCG"],
+            "article_ids": [5876,5978],
+            "facts": ["Chemical","in 2 articles"],
+            "examples": ["The described screening program for trisomy 21 is conducted at 10-14 weeks of gestation using fetal nuchal translucency, maternal serum free beta-human chorionic gonadotropin and pregnancy-associated plasma protein-A.","The study objective was to examine the potential impact of combining maternal age with fetal nuchal translucency thickness and maternal serum free beta-hCG and PAPP-A in screening for trisomy 21 at 10-14 weeks of gestation."]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "145da4a1e3aa",
+        "why": "One name is part of the other",
+        "alike": 0.72727275,
+        "sides": [
+          {
+            "kind": "entity",
+            "id": 95,
+            "name": "trisomy 21",
+            "type": "variant",
+            "text": "trisomy 21",
+            "also": ["full trisomy 21","T21","Tri21","trisomies 21, 18 and 13","trisomy of chromosome 21","constitutional trisomy 21"],
+            "article_ids": [3390,3653,4716,5347,5603,6757,7854],
+            "facts": ["Variant","in 7 articles"],
+            "examples": ["The trial titled \"Effect of Cell-Free DNA Screening vs Direct Invasive Diagnosis on Miscarriage Rates in Women With Pregnancies at High Risk of Trisomy 21\" was a randomized clinical trial.","Cell-free DNA (cfDNA) tests are increasingly being offered to women in the first trimester of pregnancies at high risk of trisomy 21."]
+          },
+          {
+            "kind": "entity",
+            "id": 974,
+            "name": "trisomy",
+            "type": "variant",
+            "text": "trisomy",
+            "also": ["fetal trisomy","trisomy conditions"],
+            "article_ids": [5347],
+            "facts": ["Variant","in 1 article"],
+            "examples": ["The 40 analyzed specimens included 3 cases of trisomy 21.","The 40 analyzed specimens included 3 cases of trisomy 18."]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "c4efbca87408",
+        "why": "One name is part of the other",
+        "alike": 0.72727275,
+        "sides": [
+          {
+            "kind": "entity",
+            "id": 913,
+            "name": "trisomy 18",
+            "type": "variant",
+            "text": "trisomy 18",
+            "also": ["trisomies 18","T18","Tri18","trisomies 18 and 13","trisomy 13, 18 and 21"],
+            "article_ids": [5347,7854],
+            "facts": ["Variant","in 2 articles"],
+            "examples": ["The 40 analyzed specimens included 3 cases of trisomy 18."]
+          },
+          {
+            "kind": "entity",
+            "id": 974,
+            "name": "trisomy",
+            "type": "variant",
+            "text": "trisomy",
+            "also": ["fetal trisomy","trisomy conditions"],
+            "article_ids": [5347],
+            "facts": ["Variant","in 1 article"],
+            "examples": ["The 40 analyzed specimens included 3 cases of trisomy 21.","The 40 analyzed specimens included 3 cases of trisomy 18."]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "b5853d53a08a",
+        "why": "One name is part of the other",
+        "alike": 0.72727275,
+        "sides": [
+          {
+            "kind": "entity",
+            "id": 930,
+            "name": "trisomy 13",
+            "type": "variant",
+            "text": "trisomy 13",
+            "also": ["T13","triosmy 13"],
+            "article_ids": [5347,7854],
+            "facts": ["Variant","in 2 articles"],
+            "examples": ["The 40 analyzed specimens included 2 cases of trisomy 13."]
+          },
+          {
+            "kind": "entity",
+            "id": 974,
+            "name": "trisomy",
+            "type": "variant",
+            "text": "trisomy",
+            "also": ["fetal trisomy","trisomy conditions"],
+            "article_ids": [5347],
+            "facts": ["Variant","in 1 article"],
+            "examples": ["The 40 analyzed specimens included 3 cases of trisomy 21.","The 40 analyzed specimens included 3 cases of trisomy 18."]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "0d9da19cdbb9",
+        "why": "One name is part of the other",
+        "alike": 0.71428573,
+        "sides": [
+          {
+            "kind": "entity",
+            "id": 474,
+            "name": "resistance training",
+            "type": "biological_process",
+            "text": "resistance training",
+            "also": ["RT"],
+            "article_ids": [2130,2344],
+            "facts": ["Biological process","in 2 articles"],
+            "examples": ["The study titled \"Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome\" examined circuit resistance training in people with Down syndrome.","Muscle hypotonia has traditionally been considered a major barrier to resistance training in people with Down syndrome."]
+          },
+          {
+            "kind": "entity",
+            "id": 475,
+            "name": "circuit resistance training",
+            "type": "biological_process",
+            "text": "circuit resistance training",
+            "also": ["circuit RT","Resistance Training Circuit","circuit RT program"],
+            "article_ids": [2130,2344],
+            "facts": ["Biological process","in 2 articles"],
+            "examples": ["The study titled \"Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome\" examined circuit resistance training in people with Down syndrome.","The main objective of the study was to analyze the impact of circuit resistance training on markers of muscle damage in adults with Down syndrome."]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "ec864734d0bd",
+        "why": "One name is part of the other",
+        "alike": 0.7037037,
+        "sides": [
+          {
+            "kind": "entity",
+            "id": 162,
+            "name": "lower limb dynamic exercise",
+            "type": "biological_process",
+            "text": "lower limb dynamic exercise",
+            "also": [],
+            "article_ids": [684],
+            "facts": ["Biological process","in 1 article"],
+            "examples": ["Researchers examined the effects of lower limb dynamic exercise on femoral blood flow and blood pressure to both active and inactive limbs at relative and absolute exercise intensities in individuals with and without Down syndrome.","Individuals with Down syndrome demonstrate reduced femoral artery blood flow and vascular conductance to the active limb during lower limb dynamic exercise testing."]
+          },
+          {
+            "kind": "entity",
+            "id": 163,
+            "name": "lower limb exercise",
+            "type": "biological_process",
+            "text": "lower limb exercise",
+            "also": [],
+            "article_ids": [684],
+            "facts": ["Biological process","in 1 article"],
+            "examples": ["There were no group differences in mean arterial pressure between individuals with and without Down syndrome during lower limb exercise.","The findings suggest individuals with Down syndrome are unable to direct blood flow to working muscles during lower limb exercise."]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "1789b7344afb",
+        "why": "One name is part of the other",
+        "alike": 0.6923077,
+        "sides": [
+          {
+            "kind": "entity",
+            "id": 913,
+            "name": "trisomy 18",
+            "type": "variant",
+            "text": "trisomy 18",
+            "also": ["trisomies 18","T18","Tri18","trisomies 18 and 13","trisomy 13, 18 and 21"],
+            "article_ids": [5347,7854],
+            "facts": ["Variant","in 2 articles"],
+            "examples": ["The 40 analyzed specimens included 3 cases of trisomy 18."]
+          },
+          {
+            "kind": "entity",
+            "id": 930,
+            "name": "trisomy 13",
+            "type": "variant",
+            "text": "trisomy 13",
+            "also": ["T13","triosmy 13"],
+            "article_ids": [5347,7854],
+            "facts": ["Variant","in 2 articles"],
+            "examples": ["The 40 analyzed specimens included 2 cases of trisomy 13."]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      },
+      {
+        "key": "927dad0b9046",
+        "why": "One name is part of the other",
+        "alike": 0.6857143,
+        "sides": [
+          {
+            "kind": "entity",
+            "id": 340,
+            "name": "obstructive sleep apnea",
+            "type": "disease",
+            "text": "obstructive sleep apnea",
+            "also": ["OSA","Sleep Apnea, Obstructive","Apneas, Obstructive Sleep","Obstructive Sleep Apneas","Sleep Apneas, Obstructive","Apnea, Obstructive Sleep"],
+            "article_ids": [1424,7325,9049,9319,9570],
+            "facts": ["Disease","in 5 articles"],
+            "examples": ["The combination of atomoxetine and oxybutynin was evaluated as a treatment for obstructive sleep apnea in children with Down syndrome.","Participants in the ato-oxy trial were children ages 6-7 years old with Down syndrome and obstructive sleep apnea."]
+          },
+          {
+            "kind": "entity",
+            "id": 1948,
+            "name": "Positional Obstructive Sleep Apnea",
+            "type": "disease",
+            "text": "Positional Obstructive Sleep Apnea",
+            "also": ["POSA"],
+            "article_ids": [9319],
+            "facts": ["Disease","in 1 article"],
+            "examples": ["Positional obstructive sleep apnea (POSA) is defined as obstructive events that occur predominantly in the supine position.","POSA is considered a phenotype of obstructive sleep apnea (OSA) that requires a special diagnostic and therapeutic approach."]
+          }
+        ],
+        "sure": false,
+        "proposal": null
+      }
+    ]
+  }
+}

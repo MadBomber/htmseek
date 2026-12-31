@@ -1,0 +1,98 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/propositions/3907"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "kind": "proposition",
+    "id": 3907,
+    "name": "The ML-DS 2006 trial was conducted by the Nordic Society for Pediatric Hematology and Oncology (NOPHO), Dutch Childhood Oncology Group (DCOG), and Acute Myeloid Leukemia-Berlin-Frankfurt-Münster (AML-BFM) study group.",
+    "text": [
+      ["The "],
+      ["ML-DS",127],
+      [" 2006 trial was conducted by the Nordic Society for Pediatric Hematology and Oncology (NOPHO), Dutch Childhood Oncology Group (DCOG), and Acute "],
+      ["Myeloid Leukemia",820],
+      ["-Berlin-Frankfurt-Münster (AML-BFM) study group."]
+    ],
+    "article": {"id":3901,"name":"Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial","year":2017,"venue":"Blood"},
+    "place": {"at":3,"of":6,"before":3903,"after":3909},
+    "entities": [
+      {"id":12,"name":"Down syndrome","type":"disease"},
+      {"id":127,"name":"myeloid leukemia of Down syndrome","type":"disease"},
+      {"id":820,"name":"myeloid leukemia","type":"disease"}
+    ],
+    "similar": [
+      {
+        "id": 6761,
+        "text": "The clinical duality of ML-DS, characterized by chemosensitivity combined with treatment-related toxicity, has its origins in fetal liver hematopoiesis.",
+        "weight": 0.79,
+        "article": {
+          "id": 6757,
+          "name": "Developmental origins and clinical translation in myeloid leukemia of Down syndrome: a framework for prioritizing therapeutic vulnerabilities",
+          "year": 2026,
+          "venue": "Blood research"
+        }
+      },
+      {
+        "id": 4290,
+        "text": "Three children in the AML-BFM 2004 trial died of Gram-negative bacteremia.",
+        "weight": 0.781,
+        "article": {
+          "id": 4275,
+          "name": "Infectious complications in children with acute myeloid leukemia: decreased mortality in multicenter trial AML-BFM 2004",
+          "year": 2016,
+          "venue": "Blood cancer journal"
+        }
+      },
+      {
+        "id": 4291,
+        "text": "Three children in the AML-BFM 2004 trial died of invasive aspergillosis.",
+        "weight": 0.77,
+        "article": {
+          "id": 4275,
+          "name": "Infectious complications in children with acute myeloid leukemia: decreased mortality in multicenter trial AML-BFM 2004",
+          "year": 2016,
+          "venue": "Blood cancer journal"
+        }
+      },
+      {
+        "id": 4289,
+        "text": "Invasive fungal infection was diagnosed in 3% of the patients in the AML-BFM 2004 trial.",
+        "weight": 0.762,
+        "article": {
+          "id": 4275,
+          "name": "Infectious complications in children with acute myeloid leukemia: decreased mortality in multicenter trial AML-BFM 2004",
+          "year": 2016,
+          "venue": "Blood cancer journal"
+        }
+      },
+      {
+        "id": 4287,
+        "text": "Of the Gram-positive isolates in AML-BFM 2004, 112 were viridans group streptococci.",
+        "weight": 0.743,
+        "article": {
+          "id": 4275,
+          "name": "Infectious complications in children with acute myeloid leukemia: decreased mortality in multicenter trial AML-BFM 2004",
+          "year": 2016,
+          "venue": "Blood cancer journal"
+        }
+      }
+    ],
+    "memory": {
+      "id": 3907,
+      "status": "current",
+      "epistemic_status": "extracted",
+      "confidence": null,
+      "access_count": 0,
+      "restated_count": 1,
+      "token_count": 60,
+      "created_at": "2026-12-26T10:32:37+00:00",
+      "last_accessed": "2026-12-26T10:32:37+00:00",
+      "evidence": [3901],
+      "conflicts": [],
+      "embedding_dimension": 768,
+      "known": "extracted",
+      "model": "text-embedding-nomic-embed-text-v1.5",
+      "embedded_at": "2026-12-26T10:32:37Z"
+    }
+  }
+}

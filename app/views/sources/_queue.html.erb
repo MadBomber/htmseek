@@ -1,0 +1,31 @@
+<section class="queue panel" aria-labelledby="queue-title">
+  <% ways = report.under_way %>
+  <h2 id="queue-title">
+    <% if !report.running? %>Nothing does the work
+    <% elsif report.unserved.any? %>Nobody does a part of the work
+    <% elsif report.queue.held_by %>The work of the models is held
+    <% elsif report.queue.held? && ways.positive? %>The models do not answer
+    <% elsif ways.positive? %>Working on <%= pluralize(ways, "document") %>
+    <% else %>All done<% end %>
+  </h2>
+  <% if !report.running? %>
+    <p>Start the jobs with <code>bin/jobs</code>, or everything with <code>bin/dev</code>. What waits is kept until then.</p>
+  <% elsif report.unserved.any? %>
+    <p>No worker takes the queue<%= "s" if report.unserved.many? %> <%= safe_join(report.unserved.map { tag.code(it) }, ", ") %>. Add <%= report.unserved.many? ? "them" : "it" %> to <b>config/queue.yml</b>, as in the one that HTMseek brings, and start the jobs again. What waits is kept until then.</p>
+  <% elsif report.queue.held_by %>
+    <p><%= report.queue.held_by %> holds it on the page <%= link_to "Jobs", jobs_path %>, for all collections, until somebody lets it go on there. Sources are still read.</p>
+    <p class="quiet"><%= pluralize(ways, "document") %> waiting.</p>
+  <% elsif report.queue.held? && ways.positive? %>
+    <p><%= report.queue.trouble %></p>
+    <p class="quiet">The next try is <%= ago(report.queue.retry_at) %>. <%= pluralize(ways, "document") %> waiting.</p>
+  <% elsif ways.positive? %>
+    <p class="quiet">Each is found by its words as soon as it is stored. <%= time_left(report) %></p>
+  <% else %>
+    <p class="quiet">No document waits<%= " except those of paused sources" if report.counts["waiting"].positive? %>.</p>
+  <% end %>
+  <dl class="counts">
+    <% SourcesHelper::STATES.each do |state, words| %>
+      <div class="<%= state %>"><dt><%= words %></dt><dd class="num"><%= number_with_delimiter(report.counts[state]) %></dd></div>
+    <% end %>
+  </dl>
+</section>

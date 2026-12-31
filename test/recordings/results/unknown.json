@@ -1,0 +1,51 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/results?q=leukemia&f=facet.colour.red"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "query": "q=leukemia&f=facet.colour.red",
+    "total": 0,
+    "exact": true,
+    "of": 43,
+    "page": 1,
+    "pages": 0,
+    "size": 25,
+    "listed": 0,
+    "sort": "best",
+    "unknown": ["facet.colour.red"],
+    "meaning": {"asked":false,"offered":true,"trouble":null},
+    "hits": [],
+    "counts": {
+      "years": {
+        "now": [],
+        "all": [
+          [1998,1],
+          [1999,1],
+          [2005,1],
+          [2006,1],
+          [2008,1],
+          [2009,2],
+          [2010,2],
+          [2011,1],
+          [2012,3],
+          [2013,2],
+          [2014,2],
+          [2016,1],
+          [2017,3],
+          [2018,4],
+          [2021,2],
+          [2022,1],
+          [2023,2],
+          [2025,3],
+          [2026,10]
+        ],
+        "undated": 0
+      },
+      "facets": [],
+      "terms": [],
+      "names": []
+    },
+    "suggestions": [],
+    "limits": {"graph":60,"listed":1000}
+  }
+}

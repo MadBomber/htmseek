@@ -1,0 +1,11 @@
+<% if source.failing? && !source.paused? %>
+<section class="notice" role="status" id="failing">
+  <p><strong><%= source.name %> could not be read <%= source.failures %> times in a row.</strong> <%= discreet(last&.error, source) %></p>
+  <p>The next try is <%= next_reading(source) %>. After each failure the pause is twice as long, up to a day<% if source.interval >= Source::Failing::LONGEST %>, but never shorter than <%= source.interval_name.delete_prefix("every ") %><% end %>. <b>Read now</b> tries it at once and ends that.</p>
+</section>
+<% end %>
+<% if (loss = source.last_loss) %>
+<section class="notice" role="status" id="lost">
+  <p><%= pluralize(loss.gone, "document") %> <%= loss.gone == 1 ? "was" : "were" %> <%= source.policy("when_deleted") == "forget" ? "forgotten because" : "marked as gone because" %> <%= loss.gone == 1 ? "it is" : "they are" %> gone at the source, <%= ago(loss.finished_at) %>.</p>
+</section>
+<% end %>

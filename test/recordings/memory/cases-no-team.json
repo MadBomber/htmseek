@@ -1,0 +1,6 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/memory/cases/nobody?offset=0&limit=6"},
+  "status": 404,
+  "type": "application/json",
+  "body": {"error":"There is no such team."}
+}

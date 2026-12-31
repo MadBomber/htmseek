@@ -1,0 +1,5 @@
+# Raw queries of whoever changes the rest: collections, memory, settings, themes.
+# "file table", or "file fetch", and a word of the line where there are more: why it cannot bring what is of another collection.
+lib/htmseek/adopting.rb get setval: the next number of a document, in no collection
+lib/htmseek/adopting.rb get current_database: the name of the database
+lib/htmseek/adopting/old_file.rb table: a SQLite file from before there were collections, which is only read

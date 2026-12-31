@@ -1,55 +1,37 @@
 # Graph
 
-Everything in the atlas as points and lines. Things that have much to do with each other pull each other close.
+The **Graph** tab of a search draws the documents that the search finds, and what two or more of them have: names, terms, sources, authors and the like. Documents that have much in common lie close together.
 
-![The whole graph, topics kept together](../images/graph.webp)
+The picture has three dimensions: a ball for each document, and a diamond, a box or a ring for what is shared, each in the colour of its kind, as the line below the picture says. It can be turned, so that what lies behind something comes to the front. When it has found its shape it stands still, and nothing is drawn until you are at it again.
 
-## Moving around
+Where one document leads to another, as a note that links to another note, an arrow goes from the one to the other. It is thicker than the lines to shared things and has the colour of the text, and what kind of link it is stands on it. Two documents that share nothing are joined by it. At most 1,000 links are drawn.
 
-Scroll to zoom, drag the background to move, and double-click to zoom in. **Fit** shows everything again. Drag a point to move it. All keys are in [Keys and gestures](../reference/keys.md).
+It is drawn for 60 documents or fewer (the setting `graph_limit`). Above that the tab says how many there are and offers filters. Each shows the number of documents it leaves. Usually that is few enough; in a very large collection none of them may be, and the tab then says so: take one and narrow again. A click takes one, and the browser's Back button undoes it.
 
-**Pause** stops the movement; **Shake up** lets the points find places anew.
+## In the picture
 
-## The tools
-
-**Select**
-:   Click a point to open it. A topic's outline is clickable too.
-
-**Lasso**
-:   Draw around some points to light up their articles. Holding ++shift++ while dragging from an empty place does the same.
-
-**Path**
-:   Click two points to see how they are connected. A card lists each step in words. **Most telling** avoids points that everything is connected to; **Fewest steps** takes the shortest way. It uses only the points and lines that are switched on.
-
-## Seeing less
-
-The whole graph is a lot. Three ways to thin it out:
-
-- Select a point, then **1 step** or **2 steps** beside **Show**. Only its surroundings are drawn.
-- Switch off kinds of points under **Points**. Without propositions the picture is much calmer.
-- Switch off kinds of lines, or move **Similar text, at least** to the right.
-
-| Line | Means |
+| Gesture | Does |
 |---|---|
-| Derived from | a proposition and the article it was read from |
-| Mentions | an article or proposition names an entity |
-| Tagged | it has this tag |
-| Same entities | two articles name the same things |
-| Similar text | two texts read alike |
-| Remembered by | which robot stored it; off at first |
+| Point at something | it and what it is joined to stand out, the rest steps back. Its name and what a click does appear beside the pointer, [clear of it](pointer.md) |
+| Click a name, a term or another shared thing | narrows the search by it |
+| Click a document | opens it in the drawer |
+| Drag | turns the picture around its middle |
+| Drag with the right button, or with ++shift++ held | moves the picture |
+| Pinch, or ++ctrl++ or ++cmd++ and scroll | zooms. Scrolling alone moves the page, as everywhere |
+| On a touch screen | one finger turns, two fingers move and zoom |
 
-## Colours
+The buttons in the corner of the picture do the same for the keyboard: **↺** and **↻** turn it to the left and to the right, **+** and **−** bring it closer and take it farther away, and **Fit** shows all of it again.
 
-**Colour articles by** changes only the articles:
+If the system is set to reduce motion, the picture appears in its final shape and the camera goes to a new place at once, without flying there.
 
-- **Kind**: all blue, the usual.
-- **Year**: when they were published.
-- **Evidence**: how many propositions were read from them.
+The picture needs WebGL, which every current browser has. Where it is missing, the tab says so and shows the lists below alone.
 
-## Through time
+The number beside a shared thing is what a click on it leaves. With words to search for, a name therefore counts in a long document only where one passage has both.
 
-The strip at the bottom shows when the articles were published. Press ▶ to watch the collection grow, or drag the handle. **Light up** then carries the articles up to that month to the other views. The × shows all times again.
+At most 28 shared things are drawn, the most shared first. What all the documents have is left out, as it says nothing about them, unless there are fewer than four.
+
+Below the picture the same is written out: what each sign stands for, what is shared, which document leads to which, and the documents. All of it works with the keyboard and with a screen reader, which the picture itself does not.
 
 ## Taking it with you
 
-**Save as a page of its own** at the end of the controls downloads the graph as one HTML file. It opens in any browser, without the atlas. It contains the data of the graph, so share it only with people who may see that.
+**Save this graph as a page of its own** downloads the documents of this search, with their sentences, names and tags and the links between them, as one HTML file. It is offered whenever the tab draws a picture, so for 60 documents or fewer. It opens in any browser, without HTMseek. It contains the data, so share it only with people who may see that.

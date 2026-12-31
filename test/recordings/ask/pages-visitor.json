@@ -1,0 +1,17 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/ask/pages"},
+  "status": 200,
+  "type": "application/json",
+  "body": [
+    {
+      "id": "20261230-120001-bbbbbb",
+      "question": "Does it help?",
+      "asked": "Does it help?",
+      "at": "2026-12-30T12:00:00Z",
+      "state": "answered",
+      "seconds": "<varies>",
+      "kept": 7,
+      "articles": 1
+    }
+  ]
+}

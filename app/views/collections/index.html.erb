@@ -1,0 +1,32 @@
+<% content_for :title, "Collections" %>
+<% content_for :here, "collections" %>
+<div>
+  <header>
+    <div><h1>Collections</h1><p>A collection is the documents gathered on one subject. Each is sealed off from the others: it has its own documents and its own memory. It picks one domain, and takes any mix of sources.</p></div>
+    <% if @form %><%= link_to "New collection", new_collection_path, class: "btn primary narrow-only" %><% end %>
+  </header>
+  <% if @collections.empty? %>
+    <div class="empty panel">
+      <% if @form %>
+        <h2>No collections yet</h2>
+        <p>Make the first one, then give it a source. Its documents appear as they are read.</p>
+        <%= link_to "New collection", new_collection_path, class: "btn primary" %>
+      <% elsif authenticated? %>
+        <h2>No collections yet</h2>
+        <p>An administrator can make the first one.</p>
+      <% else %>
+        <h2>Nothing is open to visitors</h2>
+        <%= link_to "Sign in", new_session_path, class: "btn primary" %>
+      <% end %>
+    </div>
+  <% end %>
+  <div class="<%= "beside" if @form %>">
+    <% if @collections.any? %><%= render "table", collections: @collections, summaries: @summaries %><% end %>
+    <% if @form %>
+      <aside class="wide-only">
+        <h2>New collection</h2>
+        <%= render "form", collection: @form %>
+      </aside>
+    <% end %>
+  </div>
+</div>

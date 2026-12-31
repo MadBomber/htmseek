@@ -1,12 +1,11 @@
 <nav id="rail" aria-label="Views" data-turbo="false">
-  <div class="mark"><img src="/icon.svg" alt="PubMed Atlas"></div>
-  <% rail_views.each do |view, (name, paths)| %>
-    <a class="view" href="/#/<%= view %>" id="rail-<%= view %>"><%= rail_icon(paths) %><%= name %></a>
+  <div class="mark"><img src="/icon.svg" alt="HTMseek"></div>
+  <% if open_collection %>
+    <% rail_views.each do |view, (name, paths)| %>
+      <a class="view" href="<%= collection_path(open_collection) %>#/<%= view %>" id="rail-<%= view %>"><%= rail_icon(paths) %><%= name %></a>
+    <% end %>
   <% end %>
   <span class="rail-gap"></span>
-  <% if authenticated? %>
-    <%= link_to feeds_path, class: "view", id: "rail-feeds", "aria-current": ("page" if local_assigns[:here] == :feeds) do %><%= rail_icon(RailHelper::FEEDS_ICON) %>Feeds<% end %>
-  <% else %>
-    <%= link_to new_session_path, class: "view", id: "rail-session", "aria-current": ("page" if local_assigns[:here] == :session) do %><%= rail_icon(RailHelper::DOOR_ICON) %>Sign in<% end %>
-  <% end %>
+  <%= render "shared/theme_switch" %>
+  <% rail_places.each do |place, address| %><%= rail_place(place, address, local_assigns[:here]) %><% end %>
 </nav>

@@ -1,0 +1,16 @@
+<% content_for :title, "Plugins" %>
+<% content_for :here, "plugins" %>
+<% content_for :head do %><link rel="stylesheet" href="/css/plugins.css"><% end %>
+<div>
+  <header><div><h1>Plugins</h1><p>What is installed. A plugin brings one of four kinds of thing; collections are not plugins, they are what you make with them.</p></div></header>
+  <% @idle.each do |idle| %><p class="notice bad" role="status"><%= idle %></p><% end %>
+  <% @missing.each do |missing| %><p class="notice bad" role="status"><%= missing.sentence %></p><% end %>
+  <% @warnings.each do |warning| %><p class="notice" role="status"><%= warning %></p><% end %>
+  <% @groups.each do |heading, cards| %>
+    <section class="group" id="<%= heading.parameterize %>">
+      <header class="inline"><h2><%= heading %></h2><p class="quiet"><%= PluginsHelper::ABOUT[heading] %></p></header>
+      <% if cards.empty? %><p class="quiet">None is installed.</p><% end %>
+      <% cards.each do |card| %><%= render "card", card: %><% end %>
+    </section>
+  <% end %>
+</div>

@@ -1,0 +1,29 @@
+# HTM profile of the domain that the fixture's memory has without the biomedical plugin
+name: ward
+description: Diseases, and what is given against them
+
+entity_types:
+  - name: disease
+    description: A disease, syndrome or symptom, e.g. leukemia
+  - name: chemical
+    description: A drug or other substance, e.g. cytarabine
+  - name: gene
+    description: A gene or its protein product, e.g. GATA1
+
+predicates:
+  - name: treats
+    subject: [chemical]
+    object: [disease]
+    description: The chemical is used against the disease or improves it
+  - name: causes
+    subject: [gene, chemical]
+    object: [disease]
+    description: The subject brings about the disease
+  - name: gene_associated_with_condition
+    subject: [gene]
+    object: [disease]
+    description: The gene is linked to the disease
+  - name: has_phenotype
+    subject: [disease]
+    object: [disease]
+    description: The disease shows the finding or symptom

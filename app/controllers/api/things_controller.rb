@@ -1,22 +1,22 @@
 # One thing, for the drawer
 class Api::ThingsController < Api::BaseController
+  include LimitedBySetting
+
   allow_unauthenticated_access
+  # A name or a term is a search, which keeps others waiting
+  limit_by_setting "visitor_steps", within: 5.minutes, unless: :authenticated?, with: :too_many, name: "things"
+
+  # What the drawer shows one of: the reader answers to these, and is asked for nothing else
+  KINDS = %w[article proposition entity tag].freeze
 
   def show
-    kind   = params[:kind] # from the route, never from the request
-    number = Integer(params[:id], 10, exception: false) or refuse(404, "There is no #{kind} #{params[:id]}.")
+    kind, id = params.values_at(:kind, :id)
+    refuse(404, "There is nothing here.") unless KINDS.include?(kind)
+    number   = Integer(id, 10, exception: false) or refuse(404, "There is no #{kind} #{id}.")
     json(find(kind, number) || refuse(404, "There is no #{kind} #{number} in this memory."))
   end
 
   private
-    def find(kind, number)
-      reader = Atlas::Reader.new(data)
-      case kind
-      when "article"     then reader.article(number)
-      when "proposition" then reader.proposition(number)
-      when "entity"      then reader.entity(number)
-      when "tag"         then reader.tag(number)
-      when "topic"       then reader.topic(number)
-      end
-    end
+    # The kind is from the route, never from the request, and one of KINDS
+    def find(kind, number) = Htmseek::Reader.new(collection).public_send(kind, number)
 end

@@ -1,0 +1,45 @@
+<% content_for :title, "Sources" %>
+<% content_for :here, "sources" %>
+<div data-controller="refresh" data-refresh-every-value="<%= @report.busy? ? 4 : 30 %>">
+  <header>
+    <div>
+      <h1>Sources</h1>
+      <p>What fills <%= collection.name %>. Any number of sources, of any kind that is installed. Each one only fetches; the collection's domain, <%= collection.reading_domain&.title || collection.domain %>, reads what they bring.</p>
+    </div>
+  </header>
+
+  <% @idle.each do |idle| %><p class="notice bad" role="status"><%= idle %></p><% end %>
+  <% @sources.each do |source| %><% if (reading = @overview.held_reading(source)) %><%= render "held", source:, reading: %><% end %><% end %>
+  <%= render "attached", sources: @sources, counts: @report.counts_by_source, twins: @report.twins, overview: @overview %>
+
+  <div class="desk">
+    <div class="sources">
+      <section class="panel" id="steps">
+        <h2>Steps</h2>
+        <p class="quiet">What each document goes through. It is found by its words from the first step on.</p>
+        <%= render "steps", steps: @report.steps %>
+        <% if @sources.many? %>
+          <% @sources.each do |source| %><% if (steps = @report.steps_by_source[source.id]) %>
+            <details><summary><%= source.name %></summary><%= render "steps", steps: %></details>
+          <% end %><% end %>
+        <% end %>
+      </section>
+      <%= render "enrichers", works: @works %>
+    </div>
+    <aside>
+      <%= render "queue", report: @report %>
+      <p class="to-jobs"><%= link_to "See the jobs", jobs_path(collection: collection.slug) %></p>
+      <%= render "forgotten", forgotten: @forgotten %>
+      <% if @latest.any? %>
+        <section class="panel">
+          <h2>Latest documents</h2>
+          <ul class="latest">
+            <% @latest.each do |document, state| %>
+              <li><%= band(document, state) %><%= link_to document.title.truncate(90), place_of(document), data: { turbo: false } %></li>
+            <% end %>
+          </ul>
+        </section>
+      <% end %>
+    </aside>
+  </div>
+</div>

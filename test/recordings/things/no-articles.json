@@ -1,0 +1,6 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/articles/999999999"},
+  "status": 404,
+  "type": "application/json",
+  "body": {"error":"There is no article 999999999 in this memory."}
+}

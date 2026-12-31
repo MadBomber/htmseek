@@ -1,0 +1,6 @@
+{
+  "request": {"method":"POST","path":"/c/down-syndrome-research/api/documents/3901/forget","sent":{}},
+  "status": 200,
+  "type": "application/json",
+  "body": {"id":3901,"title":"Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial","forgotten":true}
+}

@@ -1,0 +1,131 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/x/authors/teams"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "query": "",
+    "total": 43,
+    "first": null,
+    "rows": [
+      {
+        "name": "Reinhardt, Zwaan, von Neuhoff",
+        "authors": 60,
+        "people": [
+          {"name":"Dirk Reinhardt","count":5},
+          {"name":"C Michel Zwaan","count":3},
+          {"name":"Christine von Neuhoff","count":3},
+          {"name":"Jan-Henning Klusmann","count":3},
+          {"name":"Martin Zimmermann","count":3},
+          {"name":"Ursula Creutzig","count":3}
+        ],
+        "articles": [
+          {
+            "id": 4716,
+            "date": "2013-08-13",
+            "title": "Normal karyotype is a poor prognostic factor in myeloid leukemia of Down syndrome: a retrospective, international study"
+          },
+          {
+            "id": 4275,
+            "date": "2016-01-16",
+            "title": "Infectious complications in children with acute myeloid leukemia: decreased mortality in multicenter trial AML-BFM 2004"
+          },
+          {"id":3901,"date":"2017-04-13","title":"Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial"},
+          {"id":3488,"date":"2018-07-01","title":"Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study"},
+          {"id":552,"date":"2025-10-21","title":"CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial"}
+        ]
+      },
+      {
+        "name": "Ordonez, Rosety, Rosety-Rodriguez",
+        "authors": 21,
+        "people": [
+          {"name":"Francisco J Ordonez","count":4},
+          {"name":"Ignacio Rosety","count":4},
+          {"name":"Manuel Rosety-Rodriguez","count":4},
+          {"name":"Antonio J Diaz","count":3},
+          {"name":"Jose Ramon Alvero-Cruz","count":3},
+          {"name":"Francisco Brenes","count":2}
+        ],
+        "articles": [
+          {"id":4661,"date":"2013-11-08","title":"Resistance circuit training reduced inflammatory cytokines in a cohort of male adults with Down syndrome"},
+          {"id":4608,"date":"2014-04-10","title":"Salivary testosterone and immunoglobulin A were increased by resistance training in adults with Down syndrome"},
+          {"id":2344,"date":"2021-02-03","title":"A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome"},
+          {"id":2130,"date":"2021-09-10","title":"Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome"}
+        ]
+      },
+      {
+        "name": "Danon, Donnelly, Ptomey",
+        "authors": 19,
+        "people": [
+          {"name":"Jessica C Danon","count":3},
+          {"name":"Joseph E Donnelly","count":3},
+          {"name":"Lauren T Ptomey","count":3},
+          {"name":"Amy E Bodde","count":2},
+          {"name":"Brian C Helsel","count":2},
+          {"name":"Daniel E Forsha","count":2}
+        ],
+        "articles": [
+          {"id":3558,"date":"2018-03-05","title":"Changes in cognitive function after a 12-week exercise intervention in adults with Down syndrome"},
+          {"id":460,"date":"2026-02-03","title":"Outcomes of an Exercise Intervention in Adults With Down Syndrome and Congenital Heart Disease: A Secondary Analysis"},
+          {
+            "id": 203,
+            "date": "2026-07-30",
+            "title": "The impact of a 12-month randomized exercise intervention on cognitive function and brain volume in adults with down syndrome"
+          }
+        ]
+      },
+      {
+        "name": "Fernhall, Taylor, Shields",
+        "authors": 9,
+        "people": [
+          {"name":"Bo Fernhall","count":2},
+          {"name":"Nicholas F Taylor","count":2},
+          {"name":"Nora Shields","count":2},
+          {"name":"Brooks A Hibner","count":1},
+          {"name":"Natalia Salvatierra Lima","count":1},
+          {"name":"Ronald E Jackson","count":1}
+        ],
+        "articles": [
+          {
+            "id": 5237,
+            "date": "2010-03-26",
+            "title": "A study protocol of a randomised controlled trial to investigate if a community based strength training programme improves work task performance in young adults with Down syndrome"
+          },
+          {
+            "id": 5202,
+            "date": "2010-08-28",
+            "title": "A student-led progressive resistance training program increases lower limb muscle strength in adolescents with Down syndrome: a randomised controlled trial"
+          },
+          {"id":684,"date":"2025-06-30","title":"Blunted exercise hyperemic response to lower limb exercise in individuals with Down syndrome"}
+        ]
+      },
+      {
+        "name": "Taub, Gamis, Sorrell",
+        "authors": 33,
+        "people": [
+          {"name":"Jeffrey W Taub","count":3},
+          {"name":"Alan S Gamis","count":2},
+          {"name":"April D Sorrell","count":2},
+          {"name":"Robert B Gerbing","count":2},
+          {"name":"Todd A Alonzo","count":2},
+          {"name":"Yaddanapudi Ravindranath","count":2}
+        ],
+        "articles": [
+          {
+            "id": 5603,
+            "date": "2006-02-14",
+            "title": "A prospective study of the natural history of transient leukemia (TL) in neonates with Down syndrome (DS): Children's Oncology Group (COG) study POG-9481"
+          },
+          {
+            "id": 4906,
+            "date": "2012-03-07",
+            "title": "Favorable survival maintained in children who have myeloid leukemia associated with Down syndrome using reduced-dose chemotherapy on Children's Oncology Group trial A2971: a report from the Children's Oncology Group"
+          },
+          {"id":3924,"date":"2017-04-09","title":"Improved outcomes for myeloid leukemia of Down syndrome: a report from the Children's Oncology Group AAML0431 trial"}
+        ]
+      }
+    ],
+    "alone": 21,
+    "dated": 43,
+    "authors": 341
+  }
+}

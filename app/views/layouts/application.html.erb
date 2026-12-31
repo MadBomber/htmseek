@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" <%= theme_attributes %>>
   <head>
     <meta charset="utf-8">
-    <title><%= [ content_for(:title), "PubMed Atlas" ].compact.join(" · ") %></title>
+    <title><%= [ content_for(:title), "HTMseek" ].compact.join(" · ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -10,16 +10,20 @@
     <%= yield :head %>
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/css/tokens.css">
+    <%= theme_tags %>
     <link rel="stylesheet" href="/css/shell.css">
-    <link rel="stylesheet" href="/css/feeds.css">
+    <link rel="stylesheet" href="/css/sources.css">
     <%= javascript_importmap_tags %>
+    <%# the tooltips of every page, clear of a large pointer: see TipsHelper %>
+    <script type="module" src="/js/tips.js"></script>
   </head>
   <body>
     <a class="skip" href="#stage">Skip to the page</a>
     <%= render "shared/rail", here: content_for(:here)&.to_sym %>
     <header id="bar">
+      <%= render "shared/switch" %>
+      <nav class="crumbs" aria-label="Where you are"><% if open_collection && authenticated? && content_for(:here) == "sources" %><%= link_to "Sources", collection_sources_path(open_collection) %><%= yield :crumb %><% end %></nav>
       <% if authenticated? %>
-        <nav class="crumbs" aria-label="Where you are"><%= link_to "Feeds", feeds_path %><%= yield :crumb %></nav>
         <span class="who"><%= Current.user.email_address %></span>
         <%= button_to "Sign out", session_path, method: :delete, class: "btn bare", data: { turbo: false } %>
       <% end %>

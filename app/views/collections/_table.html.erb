@@ -1,0 +1,19 @@
+<section class="panel scroll">
+  <h2>In this installation</h2>
+  <table class="data">
+    <thead><tr><th>Name</th><th>Domain</th><th>Sources</th><th class="num">Documents</th><th>Seen by</th><% if Current.user&.admin? %><th></th><% end %></tr></thead>
+    <tbody>
+      <% collections.each do |collection| %>
+        <% summary = summaries.of(collection) %>
+        <tr id="<%= dom_id(collection) %>">
+          <td><%= link_to collection.name, collection_path(collection), data: { turbo: false } %><% if collection.slug == session[:collection] %> <span class="here-mark">you are here</span><% end %></td>
+          <td class="<%= "bad" unless collection.reading_domain %>"><%= collection.read_as %></td>
+          <td><%= summary.sources_in_words %></td>
+          <td class="num"><%= documents_link(summary.documents, collection) %></td>
+          <td><%= collection.seen_by %></td>
+          <% if Current.user&.admin? %><td><%= link_to "Change", edit_collection_path(collection), class: "btn bare", "aria-label": "Change #{collection.name}" %></td><% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>

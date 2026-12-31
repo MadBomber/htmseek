@@ -1,12 +1,14 @@
 // The crew as a picture: a spindle, as in a dividing cell. The planner is one
 // pole and the writer the other; the three that look things up are between them.
+import { manifest } from '../api.js';
 import { s } from '../ui.js';
+import { tipped } from '../tips.js';
 
 const PLACES = { planner: [34, 84], librarian: [152, 26], cataloguer: [152, 84], analyst: [152, 142], writer: [268, 84], skeptic: [336, 84] };
 const FIBRES = [['planner', 'librarian'], ['planner', 'cataloguer'], ['planner', 'analyst'], ['librarian', 'writer'], ['cataloguer', 'writer'], ['analyst', 'writer'], ['writer', 'skeptic']];
 export const ROLES = {
   planner: ['Planner', 'turns the question into searches'], librarian: ['Librarian', 'finds texts and chooses what the writer reads'],
-  cataloguer: ['Cataloguer', 'looks up diseases, drugs and genes'], analyst: ['Analyst', 'draws a chart when numbers help'],
+  cataloguer: ['Cataloguer', `looks up ${manifest.wording?.looked_up ?? manifest.wording?.mentions ?? 'names'}`], analyst: ['Analyst', 'draws a chart when numbers help'],
   writer: ['Writer', 'answers from what was found, and cites it'], skeptic: ['Skeptic', 'holds each statement against its source']
 };
 
@@ -17,10 +19,11 @@ export function diagram() {
   const fibres = FIBRES.map(([from, to]) => ({ to, el: s('path', { d: from === 'planner' ? curve(PLACES[from], PLACES[to]) : curve(PLACES[to], PLACES[from]), class: 'fibre' }) }));
   const robots = Object.entries(PLACES).map(([name, [x, y]]) => {
     const time = s('text', { x, y: y + 34, class: 'time' });
-    const el = s('g', { class: 'robot', 'data-robot': name, 'data-state': 'waiting' },
-      s('title', {}, `${ROLES[name][0]}: ${ROLES[name][1]}`),
+    // What it does is its tooltip, and not a <title>, which the browser shows under the pointer. The list beside the
+    // picture says the same, where the keyboard comes to it
+    const el = tipped(s('g', { class: 'robot', 'data-robot': name, 'data-state': 'waiting' },
       s('circle', { cx: x, cy: y, r: 17, class: 'halo' }), s('circle', { cx: x, cy: y, r: 7.5, class: 'ring' }), s('circle', { cx: x, cy: y, r: 3, class: 'core' }),
-      s('text', { x, y: y + 21, class: 'name' }, ROLES[name][0]), time);
+      s('text', { x, y: y + 21, class: 'name' }, ROLES[name][0]), time), { kind: ROLES[name][0], title: ROLES[name][1] }, { reach: false });
     return [name, { el, time }];
   });
   const byName = Object.fromEntries(robots);

@@ -5,6 +5,10 @@ on:
   push:
     branches: [ main ]
 
+# There is no .ruby-version: the Ruby is named here and in the Dockerfile
+env:
+  RUBY_VERSION: "4.1.0"
+
 jobs:
   scan_ruby:
     runs-on: ubuntu-latest
@@ -16,6 +20,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
+          ruby-version: ${{ env.RUBY_VERSION }}
           bundler-cache: true
 
       - name: Scan for common Rails security vulnerabilities using static analysis
@@ -34,6 +39,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
+          ruby-version: ${{ env.RUBY_VERSION }}
           bundler-cache: true
 
       - name: Scan for security vulnerabilities in JavaScript dependencies
@@ -50,12 +56,13 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
+          ruby-version: ${{ env.RUBY_VERSION }}
           bundler-cache: true
 
       - name: Prepare RuboCop cache
         uses: actions/cache@v4
         env:
-          DEPENDENCIES_HASH: ${{ hashFiles('.ruby-version', '**/.rubocop.yml', '**/.rubocop_todo.yml', 'Gemfile.lock') }}
+          DEPENDENCIES_HASH: ${{ hashFiles('.github/workflows/ci.yml', '**/.rubocop.yml', '**/.rubocop_todo.yml', 'Gemfile.lock') }}
         with:
           path: ${{ env.RUBOCOP_CACHE_ROOT }}
           key: rubocop-${{ runner.os }}-${{ env.DEPENDENCIES_HASH }}-${{ github.ref_name == github.event.repository.default_branch && github.run_id || 'default' }}
@@ -75,13 +82,14 @@ jobs:
           POSTGRES_PASSWORD: postgres
         ports:
           - 5432:5432
-        options: --health-cmd "pg_isready" --health-interval 10s --health-timeout 5s --health-retries 5
+        # More shared memory than Docker's 64 MB: building the index of the vectors anew asks for a segment of that size
+        options: --shm-size=256mb --health-cmd "pg_isready" --health-interval 10s --health-timeout 5s --health-retries 5
     env:
       RAILS_ENV: test
-      ATLAS_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/pubmed_atlas_test
+      HTMSEEK_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/htmseek_test
     steps:
       - name: Install packages
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libpq-dev libxml2-dev libxslt1-dev
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libpq-dev libxml2-dev libxslt1-dev poppler-utils
 
       - name: Checkout code
         uses: actions/checkout@v7
@@ -89,7 +97,60 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
+          ruby-version: ${{ env.RUBY_VERSION }}
           bundler-cache: true
 
+      # The service's database is empty: htmseek:fixture:load puts the articles in, or says why it cannot
       - name: Run tests
-        run: bin/rails db:test:prepare atlas:database test
+        run: bin/rails db:test:prepare htmseek:database htmseek:fixture:load test
+
+  # The suite with each set of plugins by itself: the made-up ones alone (and the pages without any), then
+  # each real source as the only real plugin, with the plugins that its registration declares it needs
+  # (plugin.needs; test/support/plugin_sets.rb reads them): pubmed with biomedical, obsidian with files.
+  # A source that is a gem (web) is the gem as Gemfile.lock names it, with the tests that it brings.
+  # The runner is Linux: what the files plugin only does there (the name of an open file in
+  # /proc/self/fd, a limit on pdftotext's memory with rlimit_as) runs for real in the sets files and obsidian.
+  test_sets:
+    runs-on: ubuntu-latest
+    name: test (${{ matrix.set }})
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { set: fakes,                 task: "htmseek:test:core" }
+          - { set: "biomedical + pubmed", task: "htmseek:test:source[pubmed]" }
+          - { set: web,                   task: "htmseek:test:source[web]" }
+          - { set: files,                 task: "htmseek:test:source[files]" }
+          - { set: "files + obsidian",    task: "htmseek:test:source[obsidian]" }
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        # More shared memory than Docker's 64 MB: building the index of the vectors anew asks for a segment of that size
+        options: --shm-size=256mb --health-cmd "pg_isready" --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      RAILS_ENV: test
+      HTMSEEK_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/htmseek_test
+    steps:
+      - name: Install packages
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libpq-dev libxml2-dev libxslt1-dev poppler-utils
+
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ env.RUBY_VERSION }}
+          bundler-cache: true
+
+      - name: Prepare the database
+        run: bin/rails db:test:prepare htmseek:database htmseek:fixture:load
+
+      - name: Run the tests of the set
+        run: bin/rails "${{ matrix.task }}"

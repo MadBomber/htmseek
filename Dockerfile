@@ -2,13 +2,13 @@
 # check=error=true
 
 # This Dockerfile is designed for production, not development. Use with Kamal or build'n'run by hand:
-# docker build -t pubmed_atlas .
-# docker run -d -p 80:80 -e RAILS_MASTER_KEY=<value from config/master.key> --name pubmed_atlas pubmed_atlas
+# docker build -t htmseek .
+# docker run -d -p 80:80 -e RAILS_MASTER_KEY=<value from config/master.key> --name htmseek htmseek
 
 # For a containerized dev environment, see Dev Containers: https://guides.rubyonrails.org/getting_started_with_devcontainer.html
 
-# Make sure RUBY_VERSION matches the Ruby version in .ruby-version
-ARG RUBY_VERSION=4.1.0.preview2
+# Make sure RUBY_VERSION matches the one in .github/workflows/ci.yml
+ARG RUBY_VERSION=4.1.0
 FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 
 # Rails app lives here
@@ -16,7 +16,7 @@ WORKDIR /rails
 
 # Install base packages
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y curl libjemalloc2 libpq5 sqlite3 && \
+    apt-get install --no-install-recommends -y curl libjemalloc2 libpq5 poppler-utils sqlite3 && \
     ln -s /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 /usr/local/lib/libjemalloc.so && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
@@ -62,8 +62,12 @@ FROM base
 
 # Run and own only the runtime files as a non-root user for security
 RUN groupadd --system --gid 1000 rails && \
-    useradd rails --uid 1000 --gid 1000 --create-home --shell /bin/bash
+    useradd rails --uid 1000 --gid 1000 --create-home --shell /bin/bash && \
+    mkdir -p /data/files
 USER 1000:1000
+
+# The one folder whose files may be read as sources (the plugin htmseek-files); mount folders below it
+ENV HTMSEEK_FILES_ROOTS="/data/files"
 
 # Copy built artifacts: gems, application
 COPY --chown=rails:rails --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"

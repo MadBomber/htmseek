@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_203000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_090000) do
   create_table "articles", force: :cascade do |t|
     t.string "pmid", null: false
     t.string "title", null: false
@@ -78,6 +78,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_203000) do
     t.string "mesh_note"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "held_by"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -90,6 +91,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_203000) do
   end
 
   create_table "users", force: :cascade do |t|
+    t.boolean "admin", default: true, null: false
     t.string "email_address", null: false
     t.string "password_digest", null: false
     t.datetime "created_at", null: false

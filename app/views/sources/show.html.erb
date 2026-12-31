@@ -1,0 +1,57 @@
+<% content_for :title, @source.name %>
+<% content_for :here, "sources" %>
+<% content_for :crumb do %> <span aria-hidden="true">/</span> <span><%= @source.name %></span><% end %>
+<div data-controller="refresh" data-refresh-every-value="<%= @report.busy? ? 4 : 30 %>">
+  <header>
+    <div>
+      <h1><%= @source.name %></h1>
+      <p>Read <%= @source.interval_name %><% if @source.limit %>, at most <%= pluralize(@source.limit, "new document") %> each time<% end %>. Next: <%= next_reading(@source) %>.</p>
+      <p class="quiet"><%= whereabouts(@source) %>. <% total = @report.counts_by_source.fetch(@source.id, {}).values.sum %>In the search: <%= documents_link(total, collection, source: @source) %> <%= "document".pluralize(total) %>.</p>
+      <p class="quiet">When a document changes: <%= render("policy", source: @source, key: "when_changed", overview: @overview) %>. When one is deleted: <%= render("policy", source: @source, key: "when_deleted", overview: @overview) %>.</p>
+    </div>
+    <%= render "actions", source: @source, going_on: @overview.going_on?(@source) %>
+    <% if Current.user.admin? %><%= link_to "Change", edit_collection_source_path(collection, @source), class: "btn" %><% end %>
+  </header>
+
+  <% if (reading = @overview.held_reading(@source)) %><%= render "held", source: @source, reading: %><% end %>
+
+  <%= render "trouble", source: @source, last: @overview.last_reading(@source) %>
+
+  <% totals = @report.counts_by_source.fetch(@source.id, {}) %>
+  <section class="panel">
+    <h2><%= documents_shown(@documents.size, totals.values.sum) %></h2>
+    <% if @documents.any? %>
+      <div class="strip"><% @documents.each do |document, state| %><%= band(document, state, reach: false) %><% end %></div>
+      <ul class="legend"><% SourcesHelper::STATES.each do |state, words| %><li><i class="band <%= state %>"></i><%= words %>: <span class="num"><%= number_with_delimiter(totals.fetch(state, 0)) %></span></li><% end %></ul>
+    <% else %>
+      <p class="quiet">Nothing yet. The documents appear here once the source has been read.</p>
+    <% end %>
+  </section>
+
+  <% if (steps = @report.steps_by_source[@source.id]) %>
+    <section class="panel" id="steps">
+      <h2>Steps</h2>
+      <%= render "steps", steps: %>
+    </section>
+  <% end %>
+
+  <% if @failed.any? %>
+    <section class="panel">
+      <header class="inline"><h2><%= pluralize(@failures.count, "document") %> failed</h2><%= button_to "Try them again", collection_source_retry_path(collection, @source), class: "btn" %></header>
+      <table class="data"><thead><tr><th>Document</th><th>Step</th><th>What went wrong</th></tr></thead><tbody>
+        <% @failed.each do |failure| %><tr><td><%= link_to failure.document.title, failure.document.web_address, target: "_blank", rel: "noopener" %></td><td><%= failure.step %></td><td><%= failure.message %></td></tr><% end %>
+      </tbody></table>
+    </section>
+  <% end %>
+
+  <% if @refused.any? %><%= render "refused", source: @source, refused: @refused, tally: @refusals %><% end %>
+
+  <section class="panel">
+    <h2>Readings</h2>
+    <% if @readings.empty? %><p class="quiet">This source has not been read yet.</p><% else %>
+      <table class="data"><thead><tr><th>When</th><th>Started</th><th>Result</th></tr></thead><tbody>
+        <% @readings.each do |reading| %><tr><td><%= ago(reading.created_at) %></td><td><%= reading.trigger == "manual" ? "by hand" : "on schedule" %></td><td class="<%= "bad" if reading.failed? %>"><%= reading_result(reading, @source) %><%= doubt_line(@source, @overview.doubt(@source)) if reading == @readings.first %></td></tr><% end %>
+      </tbody></table>
+    <% end %>
+  </section>
+</div>
