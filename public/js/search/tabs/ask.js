@@ -31,7 +31,7 @@ function desk(element, state) {
   const left = new AbortController(), { signal } = left;
   let query = null, answer = null, sheetNow = null, formNow = null, shown = null, streaming = null, asking = false, missing = null, turn = 0;
   style(element);
-  const pop = popover(element), place = h('div.desk');
+  const pop = popover(), place = h('div.desk');
   const before = earlier({ state, signal, fresh: another, gone: id => { if (state.now().run === id) state.go({ run: null }, { replace: true }); } });
   const layout = h('div.layout', before.el, place);
   element.append(layout);

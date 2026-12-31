@@ -58,6 +58,7 @@ nav:
       - Distributions: using/charts.md
       - Graph: using/graph.md
       - Ask: using/ask.md
+      - A large pointer: using/pointer.md
   - Managing:
       - Collections: managing/collections.md
       - Sources: managing/sources.md

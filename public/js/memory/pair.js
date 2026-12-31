@@ -1,5 +1,6 @@
 // A case of the caretakers: the things side by side, and how alike they are.
 import { h, s, thing, KINDS, ENTITY_TYPES } from '../ui.js';
+import { tipped } from '../tips.js';
 import { wordDiff } from './diff.js';
 
 export const LETTERS = 'ABCDEFGHIJKL';
@@ -69,6 +70,6 @@ export function withLetters(text, sides) {
   const parts = text.split(/((?:\b(?:[Mm]emor(?:y|ies)|[Ee]ntity|[Rr]ecord|[Nn]ode|id)\s+)?#?\b\d+\b)/);
   return parts.map(part => {
     const id = part.match(/\d+$/)?.[0], at = id ? sides.findIndex(side => String(side.id) === id) : -1;
-    return at < 0 ? part : h('b.letter', { title: sides[at].name }, LETTERS[at]);
+    return at < 0 ? part : tipped(h('b.letter', LETTERS[at]), sides[at].name);
   });
 }

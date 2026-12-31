@@ -22,17 +22,19 @@ class ChartsLibraryTest < BrowserTest
     assert_equal "undefined", page.evaluate_script("typeof vega + typeof vegaEmbed").delete_suffix("undefined"), "Vega is a module of the page, not a global"
   end
 
-  # The library's own style sheet has `#vg-tooltip-element h2` at 13px with 10px below, and since vega-tooltip 2 it comes
-  # after the page's sheets: only a rule of the page that is more specific keeps the heading at the page's size.
-  in_each_theme "the heading of a chart's tooltip has the page's size and space, whatever the order of the style sheets" do
+  # Vega's own tooltip (vega-tooltip, inside the Vega-Embed file) sits at the pointer's hot spot, where a large pointer
+  # covers it, and brings a style sheet of its own. A chart's tooltip is the page's (teller in public/js/charts.js), so
+  # that element is never made, and the heading has the page's size whatever the library's sheet says.
+  in_each_theme "a chart's tooltip is the page's and not Vega's own, and its heading has the page's size" do
     open "/search/charts?q=#{WORDS}"
     settled
     first("#{PLOT} .mark-rect path[aria-label*='Kind:']").hover
 
-    assert_selector "#vg-tooltip-element.visible.htmseek-theme h2"
-    assert_equal({ "size" => "14px", "above" => "0px", "below" => "4px", "height" => "18.9px" }, page.evaluate_script(<<~JS))
-      (() => { const style = getComputedStyle(document.querySelector('#vg-tooltip-element h2'));
-               return { size: style.fontSize, above: style.marginTop, below: style.marginBottom, height: style.lineHeight }; })()
+    assert_selector "body > .float-tooltip-kap .tt-title"
+    assert_no_selector "#vg-tooltip-element", visible: :all
+    assert_equal({ "size" => "14px", "above" => "2px", "below" => "3px", "family" => true }, page.evaluate_script(<<~JS))
+      (() => { const style = getComputedStyle(document.querySelector('body > .float-tooltip-kap .tt-title'));
+               return { size: style.fontSize, above: style.marginTop, below: style.marginBottom, family: style.fontFamily === getComputedStyle(document.body).fontFamily }; })()
     JS
   end
 

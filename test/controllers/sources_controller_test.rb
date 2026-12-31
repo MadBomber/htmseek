@@ -265,7 +265,7 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
     ids = HTM.db[:htmseek_documents].multi_insert(rows, return: :primary_key)
     HTM.db[:htmseek_listings].multi_insert(ids.map { { source_id: @source.id, document_id: it, last_seen_at: Time.current } })
     get collection_source_path(@collection, @source)
-    titles = css_select(".strip .band").map { it["title"] }
+    titles = css_select(".strip .band").map { it["data-tip"] }
     assert_equal 500, titles.size
     assert_equal (0...20).map { "Dated #{it}" }.reverse, titles.first(20).map { it[/\ADated \d+/] }
   end

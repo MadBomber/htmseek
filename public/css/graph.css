@@ -18,7 +18,6 @@
 .view-search .graph .names .ring { translate: -50% -50%; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 50%; }
 @media (prefers-reduced-motion: reduce) { .view-search .graph .scene { transition: none; } }
 .view-search .graph .ready canvas.points { opacity: 1; }
-.view-search .graph .tip { position: absolute; z-index: 1; max-width: min(260px, 80%); padding: 6px 10px; pointer-events: none; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; background: var(--raised); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--shadow); }
 .view-search .graph .zoom { position: absolute; right: var(--s2); bottom: var(--s2); display: flex; gap: 4px; }
 .view-search .graph .zoom .btn { min-width: 34px; justify-content: center; }
 .view-search .graph .hint { margin: var(--s2) 0 0; font-size: 13px; }
