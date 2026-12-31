@@ -6,8 +6,9 @@ A test holds every plugin to the list, see [testing](testing.md#the-names-a-plug
 
 | What | For |
 |---|---|
-| the classes of `lib/htmseek/plugin_api` | the values and the hooks: `Htmseek::Source`, `Htmseek::Document`, `Htmseek::Facet`, `Htmseek::View`, `Htmseek::Skip` and the others that the pages on the [hooks](index.md#the-seven-hooks) name |
+| the classes of `lib/htmseek/plugin_api` | the values and the hooks: `Htmseek::Source`, `Htmseek::Document`, `Htmseek::Facet`, `Htmseek::View`, `Htmseek::Skip` and the others that the pages on the [hooks](index.md#what-a-plugin-may-do) name |
 | `Htmseek.register` | the entry file, see [registering](index.md#registering). Of the module `Htmseek` itself a plugin calls nothing else |
+| `Htmseek::PluginError` | what a registration that is not well formed raises |
 | `Htmseek::Settings` | `Htmseek::Settings.section("shelf")`: the values of a section of your own, see [settings](facets-views-settings.md#settings) |
 | `Htmseek::Http` | requests to other servers: `require "htmseek/http"`, see [sources](sources.md) |
 | `Htmseek::PluginController` | what your controllers inherit, [below](#a-controller) |
@@ -98,7 +99,7 @@ Read what a search finds with `cards(search.ids)`, not all documents, wherever t
 
 ## Taking documents over
 
-For a plugin whose documents were stored somewhere before there were collections, and whose memories HTM has already. You say what there was, as values; the core makes the collection, the sources, the documents and their history, and leaves the memories as they are. It can be done again: what is there is left alone. The PubMed plugin does this (`plugins/pubmed/lib/htmseek/pubmed/adoption.rb`).
+For a plugin whose documents were stored somewhere before there were collections, and whose memories HTM has already. You say what there was, as values; the core makes the collection, the sources, the documents and their history, and leaves the memories as they are. It can be done again: what is there is left alone. The PubMed plugin does this (`lib/htmseek/pubmed/adoption.rb` of [`htmseek-pubmed`](https://github.com/MadBomber/htmseek-pubmed)).
 
 ```ruby
 require "htmseek/adopting"
@@ -143,7 +144,7 @@ A script of a view imports `/js/plugin.js`, its own files, and nothing else:
 import { h, href, plural } from '/js/plugin.js';
 ```
 
-A path that is written from where the script is (`./parts.js`, `../tools.js`) has to stay within your own files, which are served below `/plugins/<name>/`: `../../js/ui.js` is the core's.
+A path that is written from where the script is (`./parts.js`, `../tools.js`) has to stay within your own files, which are served below `/plugins/<name>/` from the folder `public/plugins/<name>/` of your gem: `../../js/ui.js` is the core's.
 
 | Name | What it does |
 |---|---|
