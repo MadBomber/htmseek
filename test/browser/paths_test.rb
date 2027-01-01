@@ -1,10 +1,13 @@
 require "test_helper"
 require_relative "../support/browser_test"
+require_relative "../support/pictured"
 require_relative "../support/scripted_crew"
 
 # The four ways a reader goes, search, narrow, graph and ask, with a real browser. What holds on each of
 # them: the number at a choice is what there is after it, and one step back undoes one step
 class PathsTest < BrowserTest
+  include Pictured
+
   WORDS   = "leukemia"
   FOUND   = "/search/results?q=#{WORDS}"
   MOST    = 4  # choices of a list that are tried: the first ones, and the last
@@ -155,7 +158,8 @@ class PathsTest < BrowserTest
     to   = Document.where(collection_id: place.id, kind: from.kind, scope_source_id: from.scope_source_id).live.stored.exclude(id: from.id).order(:id).first
     Link.dataset.insert(document_id: from.id, to_key: to.key, kind: "<b>embed</b>")
     open "/search/graph?f=only..#{from.id}-#{to.id}"
-    assert_selector ".graph .picture.ready[data-links='1'] canvas", count: 1
+    drawn
+    assert_equal 1, made[:heads], "the head of its arrow"
     assert_selector ".graph .legend", text: "Leads to"
     row = find(".graph details.linked li")
     assert_equal [ from.title, to.title ], row.all("button").map(&:text)

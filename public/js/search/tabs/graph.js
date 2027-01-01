@@ -191,7 +191,7 @@ export function linked(documents, links, left_out, open) {
 }
 
 // How the picture is moved with a mouse or a finger. The buttons in it do the same for the keyboard
-const HINT = 'Drag to turn it. Drag with the right button, or with Shift held, to move it. Pinch, or scroll with Ctrl or ⌘ held, to zoom.';
+const HINT = 'Drag to turn it. Drag with the right button, or with Shift held, to move it. Pinch, or scroll with Ctrl or ⌘ held, to zoom. A finger turns it sideways, and scrolls the page up and down.';
 
 function controls(picture) {
   const button = (text, label, act) => tipped(h('button.btn', { type: 'button', 'aria-label': label, onclick: act }, text), label);

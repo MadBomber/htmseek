@@ -49,7 +49,6 @@ See also [Keys](../reference/keys.md).
 
 | Fault | Issue |
 |---|---|
-| A click during which the mouse moves at all is taken for a drag and ignored | [#98](https://github.com/MadBomber/htmseek/issues/98) |
 | An author appears twice, as *Author* and as *Authors* | [#125](https://github.com/MadBomber/htmseek/issues/125) |
 
 ### The drawer
@@ -80,8 +79,6 @@ HTMseek was built for a computer with a mouse. None of this manual was tried on 
 | The column that narrows a search is only in the Results tab | [#59](https://github.com/MadBomber/htmseek/issues/59) |
 | The last entries of the rail, Preferences among them, are off the screen until you scroll the rail | [#113](https://github.com/MadBomber/htmseek/issues/113) |
 | A tooltip that follows the pointer appears where the mouse was last, or not at all | [#113](https://github.com/MadBomber/htmseek/issues/113) |
-| In the graph, a tap on a point is sometimes dropped, by reckoning from the code a quarter to a third of the taps | [#98](https://github.com/MadBomber/htmseek/issues/98) |
-| A finger on the picture of the graph turns it, and does not scroll the page | [#98](https://github.com/MadBomber/htmseek/issues/98) |
 
 ## Not checked by anybody
 
