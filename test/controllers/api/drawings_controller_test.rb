@@ -183,6 +183,7 @@ class DrawingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the number of queries does not grow with what is drawn, also with a finder" do
+    freeze_time # a collection tells of itself again after some seconds, which is a query more
     # One that answers from what it keeps, as a finder has to
     kept = SPELLINGS.keys.to_h { [ it, spelled_finder([]).call(@shelf, it, 1_000) ] }
     with_finder(->(_, value, limit) { kept.fetch(value, []).first(limit) }) do

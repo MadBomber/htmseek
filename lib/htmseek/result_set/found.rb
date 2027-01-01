@@ -21,8 +21,9 @@ module Htmseek
       # @return [Array<Integer>, nil] the documents like the one that is asked for, the nearest first
       def nearest = likes.values.first
 
-      # @return [Boolean] whether a facet may have found more documents than are used
-      def capped? = listed.values.any? { it && it.size > KEPT }
+      # @return [Boolean] whether there may be more documents than are found: a facet found more than are used, or a value
+      #   stands for more than HTM is asked about and only its own spelling is looked for
+      def capped? = listed.values.any? { it && it.size > KEPT } || unmeant.any?
 
       private
 
@@ -33,6 +34,12 @@ module Htmseek
           found = HTM::EntityLookup::ByName.new(name, type: (type unless type.empty?)).candidates
           [ filter, found.one? ? found.first.id : (name if found.any?) ]
         end
+      end
+
+      # @return [Array<Query::Filter>] those whose stored values are too many, and whose facet finds nothing itself
+      def unmeant
+        meant
+        @unmeant.reject { facet_of(it).ids }
       end
 
       def likes = @likes ||= @query.filters_of(:like).to_h { [ it, Likeness.of(it.documents.first, @place.collection) ] }
@@ -54,10 +61,12 @@ module Htmseek
       def meant
         @meant ||= begin
           room = Hash.new(MOST_MEANT)
+          @unmeant = []
           @query.filters_of(:facet).filter_map do |filter|
             key    = filter.key
             values = facet_of(filter)&.means&.call(@place.collection, filter.value).to_a
-            next if values.empty? || values.size > room[key]
+            next if values.empty?
+            next @unmeant.push(filter) && nil if values.size > room[key]
 
             room[key] /= values.size
             [ filter, Matching::Stored.new(values:) ]

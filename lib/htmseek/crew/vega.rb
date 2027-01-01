@@ -45,7 +45,7 @@ module Htmseek
       end
 
       def year_axis    = { field: "year", type: "ordinal", title: nil, axis: { labelAngle: 0, labelOverlap: true } }
-      def count_axis   = { field: "articles", type: "quantitative", title: "Articles", axis: { tickMinStep: 1, tickCount: 4 } }
+      def count_axis   = { field: "articles", type: "quantitative", title: "Articles", axis: { tickMinStep: 1, tickCount: 4, format: "d" } }
       def year_tooltip = [ { field: "year", title: "Year" }, { field: "articles", title: "Articles" }, { field: "of", title: "Of all that year" } ]
     end
   end

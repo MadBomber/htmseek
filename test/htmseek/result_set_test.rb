@@ -444,6 +444,14 @@ class ResultSetTest < ActiveSupport::TestCase
     end
   end
 
+  test "a value that stands for too many, of a facet that finds nothing itself, is not all of it" do
+    { 100 => false, 101 => true }.each do |size, more|
+      facet = Htmseek::Facet.new(key: "maker", label: "Maker", type: :list, means: ->(_, _) { Array.new(size) { "m#{it}" } })
+      place = Struct.new(:collection, :facets).new(@shelf, [ facet ])
+      assert_equal more, Htmseek::ResultSet::Found.new(Query.read("f=facet.maker.x"), place).capped?
+    end
+  end
+
   test "the passage of a text that is written in Markdown has no signs, and what was found is still marked" do
     long = shelve_long
     hit  = ->(query) { result(query).hits.sole.passage }

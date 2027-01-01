@@ -43,7 +43,7 @@ export function yearsChart(documents) {
       const rows = yearRows(data.years, data.chosen), most = Math.max(...rows.map(r => r.all));
       const x = { field: 'year', type: 'ordinal', title: null, scale: { paddingInner: .2, paddingOuter: 0 },
         axis: { labelAngle: 0, labelOverlap: true, ticks: false, ...(width < 500 ? { labelExpr: "'’' + slice('' + datum.value, 2)" } : {}) } };
-      const y = field => ({ field, type: 'quantitative', title: null, scale: { domain: [0, most] }, axis: { tickCount: 3, tickMinStep: 1, domain: false, ticks: false } });
+      const y = field => ({ field, type: 'quantitative', title: null, scale: { domain: [0, most] }, axis: { tickCount: 3, tickMinStep: 1, format: ',d', domain: false, ticks: false } });
       const opacity = { condition: { test: 'datum.on', value: 1 }, value: DIM };
       const tooltip = [{ field: 'year', title: 'Year' }, { field: 'these', title: 'These' }, { field: 'all', title: 'In the collection' }];
       return {

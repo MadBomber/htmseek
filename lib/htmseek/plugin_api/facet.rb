@@ -33,8 +33,8 @@ module Htmseek
       boolean: ->(value) { { "true" => true, "false" => false }[value] }
     }.freeze
 
-    # Written by the core on every piece of a document; lacks, the facets it has no value for, from step 6.2 on
-    OF_THE_CORE = %w[document_id piece kind source_ids dated lacks].freeze
+    # Written by the core on every piece of a document; lacks: the facets it has no value for, and "date" among them
+    OF_THE_CORE = %w[document_id piece kind source_ids dated date lacks].freeze
     # Written by HTM into the metadata of a memory
     OF_HTM = %w[enrichment write_gate robot_review cursor speaker].freeze
     RESERVED = [ *OF_THE_CORE, *OF_HTM ].freeze

@@ -21,7 +21,7 @@ module Htmseek
   # address - where a code is explained, %s being the code; nil: nowhere
   # prefix  - what its tags begin with, or nil
   # open    - whether anybody may add a term, as with free tags; it then needs a prefix, to keep its
-  #           tags apart from all others. Not used until step 6.2 is done
+  #           tags apart from all others
   class Vocabulary < Value.define(:name, :title, item: "term", address: nil, prefix: nil, open: false)
     # Of lower case letters, digits and -, in one part or several with : between them, as HTM's tags are
     PREFIX = /\A[a-z0-9-]+(?::[a-z0-9-]+)*\z/

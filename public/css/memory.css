@@ -118,7 +118,7 @@ dialog.confirm-change { width: min(560px, 92vw); padding: var(--s5); background:
 @container (max-width: 780px) {
   .view-memory {
     .caretakers { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
-    .teams { position: static; display: flex; overflow-x: auto; margin: 0 calc(-1 * var(--s4)); padding: 2px var(--s4) var(--s2); scrollbar-width: none; } .team { flex: none; display: flex; align-items: center; min-height: 44px; padding: 8px 12px; } .team .looks { display: none; }
+    .teams { position: static; display: flex; flex-wrap: wrap; padding-bottom: var(--s2); } .team { flex: none; display: flex; align-items: center; min-height: 44px; padding: 8px 12px; } .team .looks { display: none; }
     .written, .pair { grid-template-columns: minmax(0, 1fr); } .pair { gap: var(--s4); } .jump { display: none; }
     .lanes { grid-template-columns: 104px minmax(0, 1fr); gap: var(--s2); } .lanes li { flex-direction: column; align-items: start; justify-content: end; font-size: 13px; }
     .pair > .overlap { margin: 0; } .btn { min-height: 40px; }

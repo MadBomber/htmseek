@@ -45,6 +45,9 @@ class SearchTest < ActiveSupport::TestCase
     assert_equal [ 3, 0, 0 ], [ shade.total_with("room", "hall"), shade.total_with("room", "cellar"), shade.total_with("room", "x" * 501) ]
     assert_equal ids(:ferns, :mint).to_set, shade.among(ids(:ferns, :lilies, :mint))
     stub_const(Htmseek::ResultSet, :KEPT, 2) { assert_equal ids(:ferns, :mint, :ivies).to_set, shade.among(ids(:ferns, :lilies, :mint, :ivies, :roses)) }
+    full = search(Array.new(20) { "f=facet.keywords.shade" }.join("&") + "&" + Array.new(19) { "f=facet.lacks.x#{it}" }.join("&"))
+    assert_empty full.among(ids(:ferns)), "twenty filters are no reason to refuse"
+    assert_equal ids(:ferns).to_set, search("f=only..#{ids(:ferns, :mint).join("-")}").among(ids(:ferns, :lilies)), "only what the search has"
     assert_raises(Htmseek::Query::Malformed) { search(Array.new(20) { "f=facet.keywords.k#{it}" }.join("&")).total_with("room", "hall") }
   end
 

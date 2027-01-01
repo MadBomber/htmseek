@@ -81,4 +81,16 @@ class SourceLookingTest < ActiveSupport::TestCase
     change(where: "two")
     assert_predicate list("a", "b", "c"), :held?
   end
+
+  test "of such a source, a setting that decides nothing of what is listed is no change" do
+    shelf = attach_shelf(when_deleted: "forget")
+    put(ferns: "Shade.")
+    reading_of(shelf)
+    Source.where(id: shelf.id).update(read_with: nil, failures: 2)
+    shelf.refresh.update(own_settings: { when_deleted: "forget", reading_minutes: 5 })
+
+    assert_equal [ nil, 0 ], shelf.refresh.then { [ it.read_with, it.failures ] }, "what took too long may go well now"
+    shelf.update(own_settings: { when_deleted: "forget", order: "year" })
+    assert_equal "", shelf.refresh.read_with
+  end
 end

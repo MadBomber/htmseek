@@ -3,7 +3,7 @@
 # What goes back and forth between the core, the sources and the enrichers
 module Htmseek
   # What fetch returns instead of a Document that is as it was when it was last
-  # asked for. Until step 6.2 is done that fails the document.
+  # asked for.
   UNCHANGED = :unchanged
 
   # What the core has written down about one key of a source
@@ -17,8 +17,8 @@ module Htmseek
   # A source as it is attached to a collection: all that a source class is told
   #
   # settings - Hash of its settings section, String keys
-  # known    - Hash: key => KnownEntry, of all that it has listed before. Empty until step 6.2 is
-  #            done, and always at the first reading: a source must do without
+  # known    - Hash: key => KnownEntry, of all that it has listed before. Empty at
+  #            the first reading: a source must do without
   class Attached < Value.define(:id, :name, :where, settings: {}, last_read_at: nil, known: {}); end
 
   # One document in a listing
@@ -27,9 +27,8 @@ module Htmseek
   # stamp    - any String that differs when the document may differ; nil: fetch to find out
   # document - the Document, when the listing brings it already
   # gone     - the source says that it no longer exists
-  # note     - see Note; nil: none. Not kept until step 6.2 is done
-  # doubt    - why the source cannot say now whether it is there, in words; nil: it can.
-  #            Not looked at until step 6.2 is done
+  # note     - see Note; nil: none
+  # doubt    - why the source cannot say now whether it is there, in words; nil: it can
   class Entry < Value.define(:key, stamp: nil, document: nil, gone: false, note: nil, doubt: nil)
     # @return [Array<String>] what is not possible, in words
     def problems = [ *Note.problems(note), *doubt_problems ].map { "The entry #{key.inspect} #{it}" }
@@ -54,7 +53,7 @@ module Htmseek
   #
   # facets  - Hash: key of a declared Facet => value of its type
   # details - Hash of anything else worth keeping, plain JSON values
-  # note    - see Note; nil: none. Not kept until step 6.2 is done
+  # note    - see Note; nil: none
   class Document < Value.define(:title, :text, address: nil, date: nil, facets: {}, people: [], terms: [], links: [], details: {}, note: nil)
     # @return [Array<String>] what is not possible, in words
     def problems = Note.problems(note).map { "The document #{title.inspect} #{it}" }

@@ -111,7 +111,7 @@ bin/rails htmseek:database
 | `bin/rails db:prepare` | brings the files of the accounts and the jobs up to date |
 | `bin/rails htmseek:database` | brings the tables of the documents up to date. It prints a line for each collection, such as *Kitchen garden notes: 0 links to terms that a document had lost were deleted*, and ends with `htmseek_development is ready.` |
 
-Then start HTMseek with `bin/dev`, and **reload every HTMseek page that is open in your browser**. A page that was open during the update can go on with the scripts of the old version until it is reloaded ([issue #62](https://github.com/MadBomber/htmseek/issues/62)).
+Then start HTMseek with `bin/dev`, and **reload every HTMseek page that is open in your browser**. A page that was open during the update can go on with the scripts of the old version until it is reloaded.
 
 HTMseek does not start with gems that are older than the new version asks for. The message names the gem that is missing; run `bundle install`.
 
@@ -156,5 +156,5 @@ Run one web server only. The work of the crew in Ask and the proposals of the ca
 
 ## Not offered now
 
-- **Docker.** The `Dockerfile` is there, and the image does not build ([issue #114](https://github.com/MadBomber/htmseek/issues/114)).
+- **Docker.** The image builds, and starts beside a PostgreSQL with pgvector. Nothing more was tried with it.
 - **A server for others.** HTMseek was built to run on the computer of the person who uses it. Nothing in this manual was tried on a server that others reach.

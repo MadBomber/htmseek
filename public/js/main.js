@@ -116,9 +116,10 @@ document.addEventListener('click', event => {
   if (to === '#stage') { event.preventDefault(); stage.focus(); } else if (to === location.hash && to.includes('?') && address().view !== 'search') show();
 });
 
-// A document that is open in the search is in the address
+// A document that is open in the search is in the address. What else is open stays when the address names none any more
 function opened(now, before) {
-  if (now.open !== before.open) choose(now.open && 'article', now.open);
+  const beside = !now.open && state.selection && state.selection.kind !== 'article';
+  if (now.open !== before.open && !beside) choose(now.open && 'article', now.open);
 }
 watch((now, before) => {
   if (now.view !== 'search' || before.view !== 'search') show();

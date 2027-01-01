@@ -36,7 +36,7 @@ module Htmseek
       # The one file of the core that a script may import; its head says what each name is
       SCRIPT = "/js/plugin.js"
       # What that file exports
-      SCRIPT_NAMES = %w[ARTICLE FIELD INK SPAN asView capital count day fit h href list plural queryOf].freeze
+      SCRIPT_NAMES = %w[ARTICLE FIELD INK SPAN asView capital count day fit h href list plural queryOf tipped].freeze
       # The core's own tables. A text or a symbol that says one of these names it, wherever: nothing else is called so.
       # A test with a database holds the list to the tables that are there
       CORE_TABLES = %w[htmseek_collections htmseek_documents htmseek_enrichments htmseek_filings htmseek_links htmseek_listings htmseek_pieces htmseek_readings

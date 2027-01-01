@@ -1,6 +1,6 @@
 # A document and the drawer
 
-Click a title in the results or a line of a list, and the thing opens in the **drawer**, a panel on the right. A ball in the picture of the graph is built to open it too; that click was not seen working while this manual was written ([issue #125](https://github.com/MadBomber/htmseek/issues/125)). The page behind it stays as it is.
+Click a title in the results or a line of a list, and the thing opens in the **drawer**, a panel on the right. A click on a document in the picture of the graph opens it too. The page behind it stays as it is.
 
 ![A document open in the drawer beside the results: its title, date and author, three buttons, its text with the names underlined, and its propositions](../images/drawer.webp)
 
@@ -61,7 +61,7 @@ Its buttons: **Narrow to it** keeps only the documents with this name, in the se
 
 Click a statement. The drawer shows the sentence, **Where it is from**, its place among the statements of that document with **Previous** and **Next**, the names in it, and **Similar propositions** from other documents.
 
-**Show in graph** opens the graph of its document. The drawer then still shows the statement, not the document ([issue #57](https://github.com/MadBomber/htmseek/issues/57)).
+**Show in graph** opens the graph of its document, and the document in the drawer.
 
 ## A tag
 

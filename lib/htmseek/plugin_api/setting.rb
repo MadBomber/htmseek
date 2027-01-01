@@ -3,7 +3,7 @@
 module Htmseek
   # One typed value that tunes behaviour, as a settings file defines it
   #
-  # title      - what a page calls it; nil: its key. Not shown until step 6.2 is done
+  # title      - what a page calls it; nil: its key
   # type       - integer, boolean, string, time or choice
   # min, max   - of an integer
   # choices    - Array of String, of a choice

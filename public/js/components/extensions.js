@@ -10,7 +10,8 @@
 //   item         what it is about, which each slot says for itself
 //   open(kind, id)      opens a thing in the drawer
 //   query        what is searched now, see js/query.js; empty outside of the search
-//   answer       of api/results, or null while it is on its way
+//   answer       of api/results, or null while it is on its way, and after it failed
+//   failed       why the search failed, in words; null while it did not. Nothing more comes then, until the next update
 //   ask(path)    GET of an endpoint that takes the query: ask('/api/x/authors/people')
 //   narrow(filter)            adds a filter, or takes it away: one step
 //   filter(kind, key, value)  makes one: filter('facet', 'authors', 'Ann Lee')
@@ -23,8 +24,8 @@ import { h } from '../ui.js';
 export const viewsOf = slot => manifest.views?.[slot] ?? [];
 
 /** @param given { query, answer } of the search page */
-export const context = (item, { query = now().query, answer = null } = {}) => ({
-  collection: manifest.collection, api: get, item, open: select, query, answer, ask, narrow, filter,
+export const context = (item, { query = now().query, answer = null, failed = null } = {}) => ({
+  collection: manifest.collection, api: get, item, open: select, query, answer, failed, ask, narrow, filter,
   theme: () => document.documentElement.dataset.theme
 });
 

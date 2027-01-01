@@ -60,9 +60,12 @@ module Htmseek
       end
 
       # @param matching [Matching]
-      # @param documents [Array<Integer>] that pass its filters
+      # @param documents [Array<Integer>] no more than HTM lists ids
       # @return [Array<Integer>] those that match
       def among(matching, documents)
+        documents &= matching.documents if matching.documents
+        return [] if documents.empty? || matching.nothing?
+
         words, options = within(matching, documents)
         with_memory(matching) { |htm| htm.facets(words, ids: true, **options) }[:ids]
       end

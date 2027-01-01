@@ -51,6 +51,15 @@ class HealthFindingsTest < Minitest::Test
     assert_nil Htmseek::Health.dated("one that is gone")
   end
 
+  def test_a_torn_index_is_told_from_a_crowded_one
+    torn, crowded = %i[torn crowded].map { Findings.index({ index: it }) }
+
+    assert_equal [ "act", "know" ], [ torn.level, crowded.level ]
+    assert_includes torn.advice, "VACUUM nodes"
+    assert_nil crowded.advice
+    assert_nil Findings.index({ index: nil })
+  end
+
   def test_no_vectors_at_all_is_no_good_news
     assert_equal "act", Findings.embeddings({ embeddings: { with: 0, stale: 0, profiles: [] } }).level
   end
