@@ -1,4 +1,7 @@
-require "support/browser_test"
+require "test_helper"
+require "action_controller/test_case"
+require_relative "../support/browser_test"
+require_relative "../support/scripted_crew"
 
 # The button "Narrow" on a phone, where the column of counts has no room beside the documents: it is at the
 # same place in every tab, puts the column in the place of the tab and gives it back.
@@ -93,6 +96,19 @@ class NarrowerBrowserTest < BrowserTest
     narrower.click
     assert_field "Your question", with: "Which of them is"
     assert_text "reads only the #{choice.number} "
+  end
+
+  test "a question that follows up an answer is in the form of the narrowed search" do
+    Htmseek::Crew.model = ScriptedCrew.model(plan: { question: "What treats it?", searches: [ WORDS ] })
+    open "/search/ask?q=#{WORDS}"
+    fill_in "Your question", with: "What treats it?"
+    click_button "Ask the crew"
+    fill_in "Follow-up question", with: "And in", wait: SLOW
+    narrower.click
+    choose(choices(".column").first, within: ".column")
+    settled
+    narrower.click
+    assert_field "Your question", with: "And in"
   end
 
   test "a picture that was drawn behind the column is as wide as the page" do
