@@ -68,17 +68,20 @@ module HttpCase
     end
 
     # @param tls [OpenSSL::SSL::SSLContext, nil]
+    # @param heard [#<<, nil] gets every line of each request up to its body
     # @yieldparam port [Integer]
     # @yieldparam asked [Array<String>] the first line of each request
-    def server(ip, answer, tls: nil)
+    def server(ip, answer, tls: nil, heard: [])
       asked  = []
       socket = TCPServer.new(ip, 0)
       thread = Thread.new do
         loop do
           Thread.new(socket.accept) do |plain|
             connection = tls ? OpenSSL::SSL::SSLSocket.new(plain, tls).tap(&:accept) : plain
-            asked << connection.gets
-            nil until connection.gets.to_s.strip.empty?
+            lines = [ connection.gets ]
+            lines << connection.gets until lines.last.to_s.strip.empty?
+            asked << lines.first
+            lines[..-2].each { heard << it }
             answer.call(connection)
           rescue SystemCallError, IOError, OpenSSL::SSL::SSLError
             nil # the client went away

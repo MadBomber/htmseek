@@ -1,9 +1,11 @@
 require "test_helper"
 require "support/free_tags"
+require "support/statements"
 
 # Tags as somebody wrote them into the documents, from the shelf to the search
 class FreeTagsTest < ActiveSupport::TestCase
   include FreeTagging
+  include Statements
 
   test "documents with a tag and with one above it are both found below that" do
     tag_book(:deep, "a/b")
@@ -99,6 +101,42 @@ class FreeTagsTest < ActiveSupport::TestCase
     tag_book(:one).update(terms: terms["B2"])
     without_models { read }
     assert_equal [ %w[beds:south], %w[beds:south], %w[beds:north], %w[beds:north] ], [ one, stated.first, two, stated.last ].map { tags_on(it) }
+  end
+
+  # @return [Integer] how many statements, each of which may be several lines of the log
+  def asked(&) = statements_of { @collection.within(&) }.grep(/\A[A-Z], \[/).size
+
+  test "a document's tags are written again with as many statements however many they are and however long its text is" do
+    tag_book(:one, "a", text: "Short.")
+    tag_book(:two, *Array.new(12) { "tag #{it}" }, text: Array.new(40) { |at| "Part #{at} of it. #{"word#{at} " * 80}" }.join("\n\n"))
+    read
+    one, two = %w[one two].map { book(it) }
+    pieces   = HTM.db[:htmseek_pieces].where(version_id: two.versions_dataset.select(:id)).select_map(:node_id)
+    assert_operator pieces.size, :>, 5
+    counted = [ one, one, two ].map { |document| asked { Htmseek::Memory::Annotation.new(document).send(:tag, []) } }
+    assert_equal counted[1], counted[2], "the first time the collection is asked for its vocabularies as well"
+    assert_operator counted[2], :<=, 12
+    assert(pieces.all? { tags_on(it).size == 12 })
+  end
+
+  test "memories are given tags at once: those that are there, new ones, and ones that were taken away" do
+    tag_book(:one, "a")
+    tag_book(:two, "b")
+    read
+    nodes  = %w[one two].map { book(it).node_id }
+    filing = Htmseek::Memory::Filing
+    give   = ->(*names) { asked { filing.link(nodes, names) } }
+    give.call("own:labels:a", "own:labels:new", "own:labels:new:deep")
+    assert_equal [ %w[own:labels:a own:labels:new:deep], %w[own:labels:a own:labels:b own:labels:new:deep] ], nodes.map { tags_on(it) }
+
+    made = HTM.db[:node_tags].where(node_id: nodes).select_order_map(%i[id created_at])
+    HTM.db[:node_tags].where(node_id: nodes.first).update(deleted_at: Time.current)
+    @collection.within { HTM::Models::Tag.first(name: "own:labels:new:deep").update(deleted_at: Time.current) }
+    give.call("own:labels:a", "own:labels:new:deep")
+    assert_equal %w[own:labels:a own:labels:new:deep], tags_on(nodes.first)
+    assert_equal made, HTM.db[:node_tags].where(node_id: nodes).select_order_map(%i[id created_at]), "the same links, brought back"
+    assert_equal 2, give.call("own:labels:a", "own:labels:new:deep"), "one for the tags, one for the links"
+    assert_equal [ 0, 0 ], [ give.call, asked { filing.link([], %w[own:labels:a]) } ]
   end
 
   test "a tag that the document has no more goes from the memory, and from the propositions that had it of that" do

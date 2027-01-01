@@ -171,7 +171,8 @@ class CrewRunPartsTest < Minitest::Test
 
   # ── what the skeptic works with ──
 
-  Answered = Data.define(:answer, :verdicts, :pool, :chart_facts, :asked) do
+  Answered = Data.define(:answer, :verdicts, :pool, :chart_facts, :asked, :data) do
+    def initialize(data: nil, **) = super
     def words = Words.new(Htmseek::Ward::DOMAIN)
   end
 
@@ -210,6 +211,27 @@ class CrewRunPartsTest < Minitest::Test
 
     assert_equal "\nNo source has the number 77.\n\n#{one.instance_variable_get(:@run).words.put(Skeptic::ANSWERS, question: 'Does it?')}", one.hint(one.exhibit(one.waiting.last))
     assert_match(/\A\n“In that trial” would be another study/, one.hint(one.exhibit(one.waiting.first)))
+  end
+
+  # @return [Docket] of a question that asks how many, with a chart of two drugs
+  def counts(text)
+    facts = { 1 => "Drugs in articles about leukemia. In the 9 articles about leukemia, all drugs, with the number of articles: cytarabine (8), vitamin C (3)." }
+    Docket.new(Answered.new(answer: Answer.new(text, pool:, charts: [ 1 ]), verdicts: {}, pool:, chart_facts: facts, asked: "Which drugs are studied most in people with leukemia?", data:))
+  end
+
+  def asked_to_answer?(one) = one.hint(one.exhibit(one.waiting.last)).include?("opens the answer to this question")
+
+  # The model said that "in articles about leukemia" is not "in people with leukemia", and the leader was struck out
+  def test_an_opening_that_is_a_count_is_not_asked_whether_it_answers
+    refute asked_to_answer?(counts("Cytarabine leads, in 8 of the 9 articles about leukemia [chart 1]."))
+    refute asked_to_answer?(counts("There are 9 articles [chart 1]."))
+  end
+
+  def test_an_opening_with_something_that_is_not_in_the_chart_is_asked
+    assert asked_to_answer?(counts("Cytarabine leads, in 7 of the 9 articles about leukemia [chart 1].")), "a number"
+    assert asked_to_answer?(counts("GATA1 leads, in 8 of the 9 articles about leukemia [chart 1].")), "a name"
+    assert asked_to_answer?(counts("Cytarabine leads, in 8 articles [chart 1][11].")), "a memory as well"
+    assert asked_to_answer?(counts("Cytarabine leads, in 8 articles.")), "no source"
   end
 
   def claim(text) = Answer.new(text, pool:).claims.first
@@ -321,6 +343,34 @@ class CrewRunPartsTest < Minitest::Test
     end
   end
 
+  # Sentences that open with what it writes when it has nothing to say
+  def test_a_sentence_that_opens_like_nothing_is_a_correction
+    fixed = ->(text) { exhibit(check: Check.read("a | 11 | | no\nverdict | partly\nfixed | #{text}", { 11 => "So." })).correction }
+
+    [ "No change in strength was found after 12 weeks", "None of the 113 patients improved", "Nothing improved in the control group", "No changes were seen in 12 of 20 patients",
+      "Same-day discharge was safe in children", "Unchanged BMI was seen in all groups" ].each { |said| assert_equal said, fixed[said] }
+    [ "None", "none — it matches the source exactly", "No change needed here at all", "no changes: it is fine as it stands", "Nothing to add to this claim", "Nothing wrong with this claim",
+      "Unchanged from the claim as written", "N/A since the claim is right", "No problem with this claim at all", "Same as the claim above", "(none) it is all fine" ].each { |said| assert_nil fixed[said], said }
+  end
+
+  def test_a_bracket_too_many_at_the_end_is_a_slip_when_the_line_began_with_a_word
+    fixed = ->(text) { exhibit(check: check(fixed: text)).correction }
+
+    assert_equal "Drug (10 mg) lowered mortality, p < 0.05)", fixed["Drug (10 mg) lowered mortality, p < 0.05)"]
+    assert_nil fixed["— (10 mg) and all of this is well put)"]
+  end
+
+  # Other brackets in the place of the claim's: a correction when the source has these words, one after the other
+  def test_the_claim_with_words_of_the_source_in_its_brackets_is_a_correction
+    fixed = ->(text, source) { exhibit("Strength improved (in adults) [11].", check: check(fixed: text)).with(sources: { 11 => source }).correction }
+
+    assert_equal "Strength improved (in children)", fixed["Strength improved (in children)", "Strength improved in children."]
+    assert_nil fixed["Strength improved (in children)", "Strength improved in older people."]
+    assert_nil fixed["Strength improved (verbatim)", "Strength improved in adults."]
+    assert_nil fixed["Strength improved (in adults)", "Strength improved in adults."]
+    assert_nil fixed["Strength improved (in adults) (in children)", "Strength improved in children."]
+  end
+
   # Counted, and not timed: no pattern goes back over what it read, and the brackets are read once
   def test_a_remark_of_any_length_is_read_once
     long = [ "(" * 20_000, "(a" * 10_000, "#{'(a' * 6_000}#{')' * 8_000}", "(x) #{'and more) ' * 2_000}", "(the claim matches) #{'a) ' * 6_667}", "so the claim matches " * 1_000, "no change needed " * 1_200, "— (#{'(n = 3) ' * 2_600})", "[1#{',1' * 9_999}" ]
@@ -383,6 +433,44 @@ class CrewRunPartsTest < Minitest::Test
     assert_equal [ "It treats some leukemia [11].", 1, nil ], [ rival.claim.text, rival.claim.number, rival.check ]
     assert_equal({ verdict: "corrected", why: "Too much", quotes: { 11 => "cytarabine treats" }, text: "It treats some leukemia [11]." }, one.put_right(check))
     assert_nil exhibit("Cytarabine treats it.", check: check(fixed: "It treats some leukemia")).rival(answer)
+  end
+
+  def test_what_a_statement_keeps_silent_about_needs_words_of_a_source
+    read = ->(reply) { Outcome.read(reply, { 11 => "Forty took part. Balance improved (P < 0.01)." })&.full }
+
+    assert_equal "Forty were tested and balance improved", read.("**found** | \"Balance improved\"\n**full:** Forty were tested and balance improved")
+    assert_equal "Forty had better balance.", read.("claims | forty\nfound | \"Balance improved\" |\ntold | no\nfull | \"Forty had better balance.\" |")
+    [ "found | none\nfull | Forty were tested", "found | \"Balance got worse\"\nfull | It got worse", "found | \"Balance improved\"", "found | \"Balance improved\"\nfull | none",
+      "found |\nfull | Forty were tested", "found | \"Balance improved\"\ntold | Yes\nfull | Balance improved", "I see no result.", "" ].each { assert_nil read.(it), it }
+  end
+
+  def test_what_the_statements_tell
+    claims = Answer.new("It was **tested** [11]. It helps [11]. It was measured [11]. It is known [11].", pool:).claims
+
+    assert_equal "1. It was tested.\n2. It helps.\n3. It was measured.\n4. It is known.", Outcome.list(claims)
+    assert_equal({ 1 => :open, 2 => :result, 3 => :open }, Outcome.kinds("1 | open\n2 | result\n**3.** | Open\n3 | result\n4 | known\n0 | open\n9 | open", claims))
+    assert_empty Outcome.kinds("All of them are fine.", claims)
+  end
+
+  def test_a_completed_claim_goes_the_way_of_a_correction
+    one = exhibit.completed("Cytarabine treats leukemia, and all were cured", "Half")
+
+    assert_equal [ "Cytarabine treats leukemia, and all were cured", "Half" ], [ one.correction, one.put_right(check)[:why] ]
+  end
+
+  def test_a_result_has_to_stay_in_the_longer_sentence
+    skeptic = Skeptic.new(:skeptic, nil, nil)
+    full    = ->(kind) { skeptic.instance_variable_set(:@kinds, { 1 => kind }) && skeptic.send(:fuller, exhibit, "All children were cured")&.correction }
+
+    assert_equal [ "All children were cured", nil ], [ full[:open], full[:result] ]
+    assert_nil skeptic.send(:fuller, exhibit, nil)
+  end
+
+
+  def test_a_number_that_no_source_has
+    one = docket("It is 77 [11]. It is so [21].")
+
+    assert_equal [ true, false ], one.waiting.sort_by(&:number).map { one.strange?(it) }
   end
 
   def test_the_verdict_on_a_claim_that_holds

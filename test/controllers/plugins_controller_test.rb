@@ -29,9 +29,16 @@ class PluginsControllerTest < ActionDispatch::IntegrationTest
     sign_in
     Htmseek.stub(:registry, core) { get plugins_path }
     assert_response :success
-    assert_select "#sources p", "None is installed."
+    assert_equal [ "Memories of HTM" ], css_select("#sources h3").map { it.text.strip }, "the one that the core brings"
+    assert_select "#extensions p", "None is installed."
     assert_select ".notice.bad", /shelf sources is not installed: Back wall is not read/
     assert_select ".notice.bad", /the domain garden is not installed/
+  end
+
+  test "a folder that hides the gem of its name is named" do
+    sign_in
+    Htmseek::Plugins.stub(:hiding, { "web" => "plugins/web is loaded, and not the gem htmseek-web of the bundle." }) { get plugins_path }
+    assert_select ".notice", /plugins\/web is loaded, and not the gem/
   end
 
   test "a plugin that is in the bundle and was not loaded is named, with the reason" do

@@ -41,6 +41,15 @@ class WorkerMemoryTest < ActiveSupport::TestCase
     assert_equal "garden_w1_test", one.name, "asked again, it is the same"
   end
 
+  # As on a runner: what the worker starts, an application without plugins, reads the address anew (config/htm.rb)
+  test "an address that was given for the run is the worker's for what it starts, and none is made up" do
+    url = ENVIRONMENT["HTM_DATABASE__URL"]
+    one = memory(2, HTMSEEK_DATABASE_URL: url)
+
+    assert_equal one.url, MemoryNames.for(ENVIRONMENT.merge("HTMSEEK_DATABASE_URL" => url, "RAILS_ENV" => "test", **one.settings))["HTM_DATABASE__URL"]
+    assert_not_includes memory.settings, "HTMSEEK_DATABASE_URL"
+  end
+
   test "a service name that is a worker's is refused, so that the run's lock covers the workers' databases" do
     assert_nil WorkerMemory.refusal(ENVIRONMENT)
     assert_nil WorkerMemory.refusal({ "HTM_SERVICE__NAME" => "garden_west" })

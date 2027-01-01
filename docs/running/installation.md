@@ -2,7 +2,7 @@
 
 HTMseek runs on your own computer. You install it from its source, in the Terminal. This page assumes that you can use the Terminal and that [Homebrew](https://brew.sh) is installed.
 
-Only this way of running it is offered now. The Docker image builds and starts, but this manual does not cover it, and there is no hosted HTMseek.
+Only this way of running it is offered now. The Docker image runs, but [little was tried](operations.md#what-was-tried-with-docker) with it, and there is no hosted HTMseek.
 
 The commands are written for zsh, the shell of a new Mac. Several of them add a line to the file `~/.zshrc`. Such a line counts in every Terminal window that you open afterwards, so **open a new window** where the page says so.
 
@@ -120,19 +120,18 @@ bundle install
 Then make the databases, and an account for yourself:
 
 ```bash
-bin/rails db:prepare
 bin/rails htmseek:database
+bin/rails db:prepare
 bin/rails htmseek:account EMAIL=you@example.org
 ```
 
 | Command | What it does |
 |---|---|
-| `bin/rails db:prepare` | makes two small files in `storage/` for the accounts and the jobs |
 | `bin/rails htmseek:database` | makes the PostgreSQL database `htmseek_development`, empty, and its tables. It ends with `htmseek_development is ready.` |
+| `bin/rails db:prepare` | makes two small files in `storage/` for the accounts and the jobs |
 | `bin/rails htmseek:account EMAIL=…` | asks for a password of ten characters or more, and ends with `you@example.org can sign in, as an administrator.` |
 
-!!! note "Errors from the first command"
-    On a new installation `bin/rails db:prepare` prints many lines that say `database "htmseek_development" does not exist`. It still does its work. The database they miss is made by the next command, and the lines do not come again.
+Keep to this order: HTMseek opens the PostgreSQL database whenever it starts, also for `db:prepare`. If PostgreSQL does not run, the first command says so and stops.
 
 ## The first start
 

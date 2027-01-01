@@ -35,7 +35,7 @@ export function update({ query, answer }) {
 
 function sorts(query, answer) {
   const offered = Object.entries(SORTS).filter(([sort]) => sort || query.words || query.filters.some(filter => filter.startsWith('like.')));
-  return h('p.sorts', h('button.btn.narrower', { type: 'button', onclick: () => document.querySelector('.view-search .side')?.scrollIntoView() }, 'Narrow'), offered.map(([sort, text]) => h('a', { href: state.href({ query: query.sortedBy(sort) }), 'aria-current': answer.sort === (sort || 'best') && 'true' }, text)),
+  return h('p.sorts', offered.map(([sort, text]) => h('a', { href: state.href({ query: query.sortedBy(sort) }), 'aria-current': answer.sort === (sort || 'best') && 'true' }, text)),
     (!answer.sort || query.sort && answer.sort !== query.sort) && h('span.quiet', 'There are too many to sort them all by date.'));
 }
 
@@ -64,8 +64,10 @@ function pages(query, { page, pages: all }) {
 
 /** What stands beside the list. Taking it in is a search of its own: it also finds what is as close
  *  but not among the nearest that are listed, and what has a name that the words name.
- *  @param total [number] of the documents that have the words */
-export const nearSays = total => `${total ? 'These do not have the words.' : 'No document has all of the words. These are about the same.'} Taking them in can bring more than are listed here.`;
+ *  @param total [number] of the documents that have the words
+ *  @param taken { total, exact }: how many there are with these taken in; null: nobody knows */
+export const nearSays = (total, taken = null) => `${total ? 'These do not have the words.' : 'No document has all of the words. These are about the same.'} Taking them in ${
+  taken ? `gives ${taken.exact ? '' : 'at least '}${plural(taken.total, 'result')}` : 'can bring more than are listed here'}.`;
 
 /** A model is asked for these, so they come later, or not at all: then it says why */
 async function near(place, query, total) {
@@ -74,11 +76,27 @@ async function near(place, query, total) {
     const { hits, trouble } = await state.ask('/api/close', query, { signal });
     if (!place.isConnected) return;
     if (!hits.length) { trouble ? place.replaceChildren(h('p.quiet', silence(null, trouble))) : place.remove(); return; }
-    place.replaceChildren(h('header', h('h2', `Close in meaning (${count(hits.length)})`), h('p.quiet', nearSays(total)),
-      h('button.btn', { type: 'button', onclick: () => state.go({ query: query.byMeaning(true) }) }, 'Take them in')), h('ol.hits', hits.map(hit)));
+    const says = saysOf(total);
+    place.replaceChildren(h('header', h('h2', `Close in meaning (${count(hits.length)})`), says,
+      h('button.btn', { type: 'button', 'aria-describedby': says.id, onclick: () => state.go({ query: query.byMeaning(true) }) }, 'Take them in')), h('ol.hits', hits.map(hit)));
+    numbered(says, query, total);
   } catch (error) {
     if (error.name !== 'AbortError' && place.isConnected) place.replaceChildren(h('p.quiet', silence(error)));
   }
+}
+
+/** The sentence, and the room for the one with the number, which lies over it: the longer one is there first,
+ *  so nothing moves. The list is read aloud when it comes; the number does not speak up, the button is described by it */
+const saysOf = total => h('p.quiet.says', { id: 'close-says' }, h('span', nearSays(total)), h('span', { 'aria-live': 'off' }));
+
+/** Puts the number in when it comes. Without it the sentence stays as it is */
+export async function numbered(says, query, total, ask = state.ask) {
+  try {
+    const { taken_in: taken } = await ask('/api/close/total', query, { signal });
+    if (!taken || !says.isConnected) return;
+    says.children[1].textContent = nearSays(total, taken);
+    says.setAttribute('data-known', '');
+  } catch (error) { if (error.name !== 'AbortError') console.error(error); } // the list is right without it
 }
 
 /** Why what is close in meaning is not listed */

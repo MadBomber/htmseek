@@ -82,7 +82,7 @@ rules:
   - files: ["public/js/**", "public/css/**", "public/fonts/**", "public/icon.svg", "plugins/*/public/**"]
     tests:
       - "test/browser/**/*_test.rb"
-      - "test/plugins/installed/authors/browser_test.rb"
+      - "test/plugins/installed_test.rb"
       - "test/support/browser_teardown_test.rb"
       - "test/htmseek/theme_test.rb"
       - "test/htmseek/charts_scripts_test.rb"
@@ -105,7 +105,7 @@ rules:
 
   # The pages for an error are sent by the controllers' tests and seen in the browser
   - files: ["public/*.html"]
-    tests: ["test/controllers/**/*_test.rb", "test/browser/**/*_test.rb", "test/plugins/installed/authors/browser_test.rb"]
+    tests: ["test/controllers/**/*_test.rb", "test/browser/**/*_test.rb", "test/plugins/installed_test.rb"]
 
   # Templates are not Ruby files, and the routes are read as text, so the map has neither. These are
   # the tests that render a template or ask the routes (a request, a path recognized, a URL made):

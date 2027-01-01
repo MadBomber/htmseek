@@ -24,7 +24,7 @@ class ChartsControllerTest < ActionDispatch::IntegrationTest
       assert_equal column["years"], charts["years"], query
       [ *column["facets"], *column["terms"] ].each do |group|
         bars = charts["groups"].find { it["of"] == group["of"] }["values"]
-        group["values"].reject { it["count"].zero? || it["filter"].start_with?("facet.lacks.") }.each { |value| assert_includes bars, value.slice("text", "count", "filter", "on"), "#{query} #{group["of"]}" }
+        group["values"].reject { it["count"].zero? }.each { |value| assert_includes bars, value.slice("text", "count", "filter", "on"), "#{query} #{group["of"]}" }
       end
     end
   end

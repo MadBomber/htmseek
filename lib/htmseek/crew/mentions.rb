@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "text"
+require_relative "../mentions"
 
 module Htmseek
   module Crew
@@ -71,6 +72,13 @@ module Htmseek
         found = named { it == wanted }
         found = named { Text.within?(wanted, it) } if found.empty?
         found.max_by { it.article_ids.size }
+      end
+
+      # @param text [String]
+      # @return [Array<String>] the names of entities in it, as it writes them
+      def named_in(text)
+        names = @data.entities.flat_map { [ it.name, *it.aliases ] }.to_h { [ it, true ] }
+        Htmseek::Mentions.split(text, names).filter_map { |piece, name| piece if name }
       end
 
       # The entities that are named together with one, in the most memories first

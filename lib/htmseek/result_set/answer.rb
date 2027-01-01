@@ -12,10 +12,14 @@ module Htmseek
         @settings = settings
       end
 
+      # The hits come first: they may be the first to find that the model does not answer, and the set is then that of
+      # the words alone
+      #
       # @return [Hash]
       def to_h
+        hits = hits(@set.hits)
         { **about, exact: @set.exact?, of: @set.whole.total, page: @set.query.page, pages: @set.pages, size: @set.size, listed: @set.ids.size, sort: @set.sort,
-          unknown: @set.unknown.map(&:to_s), meaning:, hits: hits(@set.hits), counts:, suggestions: @set.suggestions.map(&:to_h),
+          unknown: @set.unknown.map(&:to_s), meaning:, hits:, counts:, suggestions: @set.suggestions.map(&:to_h),
           limits: { graph: @settings["graph_limit"], listed: KEPT } }
       end
 
@@ -29,6 +33,13 @@ module Htmseek
       def close
         hits = hits(@set.close)
         { query: @set.query.to_s, hits:, trouble: @set.trouble }
+      end
+
+      # @return [Hash] taken_in: how many there are with that taken in; nil when nobody can say without asking a model
+      def close_total
+        taken = @set.taken_in
+        said  = { total: taken.total, exact: taken.exact? } if taken
+        { query: @set.query.to_s, taken_in: (said unless @set.trouble) }
       end
 
       # @param of [String] see Counts#all_of

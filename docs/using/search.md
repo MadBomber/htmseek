@@ -28,7 +28,24 @@ The column on the left counts what the documents found have in common.
 Two rules decide what several choices mean:
 
 - **Two values of a list where a document can have several**, such as two tags, find the documents that have **both**. The search gets narrower.
-- **Two values of a list where a document has only one**, such as two folders, find the documents that have **either**. The search gets wider.
+- **Two values of a list where a document has only one**, such as two folders, find the documents that have **either**. The search gets wider. The numbers in such a list are those of each line alone.
+
+**none**, the last line of a list, stands for the documents without a value there. It follows the same two rules:
+
+- In a list where a document has only one value, *none* and a folder find the documents of that folder and those without one.
+- In a list where a document can have several, *none* and a tag find nothing, as no document has both.
+
+A chosen *none* stays in the list, so you can click it again to take it back. **More** and the Distributions tab have it too.
+
+### On a phone
+
+On a narrow screen the column is behind the button **Narrow**, to the right of the number of documents. The button is at the same place in every tab.
+
+1. Press **Narrow**. The column takes the place of the tab.
+2. Choose as many lines as you like. The number of documents above the column follows.
+3. Press **Close**, which stays in sight above the column, or ++esc++ on a keyboard. You are back where you were in the tab.
+
+**Narrow (2)** says that two choices narrow the search already. Your words are not counted.
 
 ## The steps above the results
 
@@ -63,7 +80,7 @@ A model on your computer also looks for documents that say something similar in 
 
 It appears below results as well as when no document has your words. When nothing else is close enough, the part is left out.
 
-**Take them in** makes them part of the search. That can bring more documents than were listed, and the page says so. It does not say how many ([issue #61](https://github.com/MadBomber/htmseek/issues/61)).
+**Take them in** makes them part of the search. That can bring more documents than were listed: all that are close enough, and those with a name that your words name. How many results there are then stands beside the button, a moment after the list. "At least" stands before the number when there are more than can be counted. When the number cannot be had, the page only says that it can be more.
 
 When no document has all of your words, the page says **Nothing matches all of that**, and what is close in meaning is all you get.
 

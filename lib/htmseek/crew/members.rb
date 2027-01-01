@@ -8,6 +8,7 @@ require "robot_lab/web/stream_hook"
 require_relative "tools"
 require_relative "citations"
 require_relative "words"
+require_relative "written_plan"
 require_relative "../material"
 
 module Htmseek
@@ -57,6 +58,9 @@ module Htmseek
       # @return [String] the instructions, in the words of the collection's domain
       def told(instructions, **) = run.words.put(instructions, **)
 
+      # @return [String] the same, with the sentence about the marks: for instructions whose own words do not have it
+      def told_of_marks(...) = Material.told(told(...))
+
       def report(state, started, **)
         tokens_in, tokens_out = @tokens
         run.emit(:robot, robot: name, state:, seconds: seconds(started), tokens_in:, tokens_out:, **)
@@ -93,7 +97,7 @@ module Htmseek
           go_on!
           begins
           robot = @model.robot(name: name.to_s, prompt:, tools:, **)
-          said  = converse(robot, message, &)
+          said  = Material.restored(converse(robot, Material.sealed(message), &))
           count(robot)
           go_on!
           said
@@ -139,11 +143,13 @@ module Htmseek
       def seconds(since) = since ? (Brief.clock - since).round(1) : 0
     end
 
-    # Turns the question into searches
+    # Turns the question into searches. The sentence about the marks stands before the one about the tool: after
+    # it, the model wrote its plan as text in one of four runs, and asked for fewer charts (issue 159).
     class Planner < Member
       PROMPT = <<~TEXT
         You plan how to answer a question from a memory of %<count>d %<source_documents>s (%<years>s).
         They are about: %<topics>s.
+        #{Material::RULE}
         Call the plan tool once. Do not answer the question. Do not write anything else.
         If the question follows up on an earlier one, write it so that it can be understood alone. Add no examples and no answers to it.
         Search for what the question asks, in the words %<text>s would use, each search from another side.
@@ -151,10 +157,28 @@ module Htmseek
 
       private
 
+      # A planner without a plan is asked once more. What comes of it is a call of the plan tool in any case, so the
+      # page and the run log say how the plan was made.
       def work
-        question = run.question
-        ask(told(PROMPT, **run.about), [ run.earlier, "Question: #{question}" ].compact.join("\n\n"), tools: [ Tools::Plan.new(run) ], rounds: 2, max_tokens: 500)
-        run.plan!(searches: [ question ], names: [], chart: false) unless run.plan
+        planned || planned("You did not call the plan tool. Call it now, with your plan, and write nothing else.") ||
+          hand_over({ searches: [ run.question ], names: [], chart: false }, "The planner made no plan, so only the question is searched")
+      end
+
+      # Asks for a plan, and takes one that was written down as well
+      #
+      # @param more [String, nil] what to say after the question
+      # @return [Hash, nil] the plan, see Brief#plan
+      def planned(more = nil)
+        said = ask(told(PROMPT, **run.about), [ run.earlier, "Question: #{run.question}", more ].compact.join("\n\n"), tools: [ Tools::Plan.new(run) ], rounds: 2, max_tokens: 500)
+        run.plan || WrittenPlan.read(said)&.then { hand_over(it, "The planner wrote its plan as text") }
+      end
+
+      # @param plan [Hash] what the plan tool takes
+      # @param how [String] the plan came about
+      # @return [Hash] the plan
+      def hand_over(plan, how)
+        use(Tools::Plan.new(run, how:), **plan)
+        run.plan
       end
     end
 
@@ -286,7 +310,7 @@ module Htmseek
 
       def answer_from_counts
         charts = run.charts
-        run.answer!(write(told(COUNTED), "#{counts}\nQuestion: #{run.asked}"), only: (charts.first.number if charts.one?))
+        run.answer!(write(told_of_marks(COUNTED), "#{counts}\nQuestion: #{run.asked}"), only: (charts.first.number if charts.one?))
       end
 
       def answer_from_memories
@@ -325,7 +349,12 @@ module Htmseek
       end
 
       def memories = "Memories:\n#{Material.mark(run.pool.best(SHELF, each: 4).map { it.line(run.asked) }.join("\n"))}"
-      def counts   = run.charts.map { "\n[chart #{it.number}] #{it.title}. #{it.facts}\n" }.join
+
+      # Ruby counted, but what it counted are names from documents
+      def counts
+        charts = run.charts
+        "\nCounts:\n#{Material.mark(charts.map { "[chart #{it.number}] #{it.title}. #{it.facts}" }.join("\n\n"))}\n" if charts.any?
+      end
     end
   end
 end

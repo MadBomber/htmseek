@@ -18,6 +18,7 @@ const IDLE = 1200;  // ms without anybody at it until it stops drawing
 const FLIGHT = 400; // ms the camera takes to a new place; none for who wants no motion
 const MARGIN = 28, SIDE = 90; // px around the points when all of them are shown; at the sides there is room for names
 const STEP = Math.PI / 8; // one turn by a button
+const SLACK = 8; // px that a press may stray and still be a click: a hand that is not steady, or a large pointer, moves that much
 const BUNDLED = 2500; // lines from which the library draws them together: fewer calls, and a first frame that takes longer
 const REACH = 260; // how far a point pushes others away: one that nothing joins stays near
 
@@ -31,7 +32,7 @@ export function shapes(three) {
 }
 
 export class Picture {
-  /** act: { open(documentId), narrow(filter) }.  make: { library, labels, still, later, tip }, a test seam */
+  /** act: { open(documentId), narrow(filter) }.  make: { library, labels, still, later, tip, frame }, a test seam */
   constructor(model, act, make = {}) {
     this.model = model;
     this.act = act;
@@ -43,22 +44,25 @@ export class Picture {
       // A point of a canvas is no element, so its tooltip follows the pointer, clear of it (tips/following.js). It says the
       // name, which is written at the point and stands in the lists below the picture, where the keyboard comes to it
       tip: { show: follow, hide: unfollow },
+      frame: act => requestAnimationFrame(act), // with the next frame
       ...make
     };
     this.graph = null;
     this.settled = false; // the layout has come to rest
     this.halted = false;  // nobody looks: stopped from outside
     this.awake = false;   // frames are drawn
-    this.moved = false;   // the view is the reader's, and is not fitted any more
+    this.moved = false;   // the reader turned, moved or zoomed it: the view is theirs, and is not fitted any more
     this.hovered = -1;
+    this.press = null;    // { id, x, y, moved } of the pointer that is down: where it went down, and whether the view was the reader's then
+    this.dragged = false; // the last press turned or moved the picture, and was no click
     this.levels = brightness(model);
     this.colours = palette(model);
     this.materials = new Map();
     this.size = { width: 0, height: 0 }; // of the picture on the page, px
     this.scene = h('div.scene', { role: 'img', 'aria-label': 'A graph of these documents, what they share and which of them leads to which, in three dimensions. The lists below say the same.' });
     this.labels = this.make.labels();
-    // for the tests, which cannot ask a canvas: how much it has, what it does, the point under the pointer, and its field
-    this.element = h('div.picture', { 'data-links': model.arrows.length, 'data-points': model.N, 'data-lines': linksOf(model).length, 'data-state': 'loading', 'data-over': -1, 'data-field': this.colours.field },
+    // for the tests, which cannot ask a canvas: what it does, and the point under the pointer
+    this.element = h('div.picture', { 'data-state': 'loading', 'data-over': -1 },
       this.scene, this.labels.element);
     this.listening = new AbortController();
   }
@@ -89,16 +93,18 @@ export class Picture {
       .nodeRelSize(1).nodeVal('val').nodeThreeObject(node => this.shape(node))
       .linkOpacity(1).linkWidth('width').linkResolution(5).linkColor(link => lineColour(this.colours, link, this.levels))
       .linkDirectionalArrowLength('arrow').linkDirectionalArrowRelPos(1).linkDirectionalArrowColor(link => arrowColour(this.colours, link, this.levels))
-      .enableNodeDrag(false).optimizeLinkRendering(links.length > BUNDLED)
+      .enableNodeDrag(false).pointerRaycasterThrottleMs(0) // which point a press is on is known in its first frame
+      .optimizeLinkRendering(links.length > BUNDLED)
       .onNodeHover(node => this.hover(node ? node.id : -1))
-      .onNodeClick(node => this.choose(node.id))
+      .onNodeClick(node => this.clicked(node.id))
       .warmupTicks(still ? TICKS : WARM).cooldownTicks(still ? 0 : TICKS - WARM).cooldownTime(Infinity)
       .onEngineTick(() => this.ticked())
       .onEngineStop(() => this.rested());
     graph.d3Force('link').distance(link => link.distance).strength(link => link.strength);
     graph.d3Force('charge').strength(node => node.charge).distanceMax(REACH);
     graph.graphData({ nodes: this.nodes, links });
-    graph.controls().addEventListener('start', () => { this.moved = true; });
+    // the library forbids it on the canvas itself: a finger that goes up or down scrolls the page, one that goes sideways turns
+    graph.renderer().domElement.style.touchAction = 'pan-y';
     graph.scene().onAfterRender = () => this.paint();
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(this.element);
@@ -229,9 +235,11 @@ export class Picture {
     this.wake(ms + IDLE);
   }
 
-  // After each frame the names are where the points are
+  // After each frame the names are where the points are. The library takes a new size a moment after it is told: a frame before
+  // that has the proportions of the old one, and is not shown as the first, nor are the names put where they would not stay
   paint() {
     const { graph, nodes } = this, camera = graph.camera(), { width, height } = this.size;
+    if (Math.abs(camera.aspect - width / height) > 0.001) return;
     this.labels.draw({ places: i => nodes[i], seen: view(camera.projectionMatrix.elements, camera.matrixWorldInverse.elements), width, height, hovered: this.hovered });
     this.element.classList.add('ready');
   }
@@ -239,7 +247,6 @@ export class Picture {
   /** In the colours of the theme as it is now */
   recolour() {
     this.colours = palette(this.model);
-    this.element.dataset.field = this.colours.field;
     if (!this.graph) return;
     for (const material of this.materials.values()) material.color.set(this.colours.points[material.token]);
     this.graph.backgroundColor(this.colours.field);
@@ -269,6 +276,38 @@ export class Picture {
   /** What a click on a point does, in words */
   says(i) { return this.model.filters[i] ? 'Click to narrow by it' : 'Click to read it'; }
 
+  /** The library says of a click one frame after the release. One that came at the end of a drag is none: the library
+   *  takes a slow finger for one that did not move */
+  clicked(i) { if (!this.dragged) this.choose(i); }
+
+  /** A pointer went down: a click until it strays. A second finger makes it none */
+  pressed({ isPrimary, pointerId, clientX, clientY }) {
+    this.dragged = !isPrimary;
+    if (isPrimary) this.press = { id: pointerId, x: clientX, y: clientY, moved: this.moved };
+  }
+
+  /** Whether the pointer that is down is still where it went down, or near enough. Once it was not, it is a drag to its end,
+   *  and the view is the reader's. A press alone does not make it theirs: after a click the picture is fitted as before */
+  steady({ pointerId, clientX, clientY }) {
+    const { press } = this;
+    if (!press) return false;
+    if (press.id === pointerId && Math.hypot(clientX - press.x, clientY - press.y) > SLACK) this.dragged = true;
+    if (this.dragged) this.moved = true;
+    return press.id === pointerId && !this.dragged;
+  }
+
+  /** The browser took the finger to scroll the page. The library does not hear of that and would wait for the release, and
+   *  take the next tap for the end of this drag: it is told of one, by a button that it has no click for */
+  taken() {
+    if (this.press) this.moved = this.press.moved; // to scroll is not to turn
+    this.press = null;
+    this.dragged = true;
+    this.tell('pointerup', { button: 1 });
+  }
+
+  /** Says something of the pointer to the library alone: what it listens to is the element around its canvas */
+  tell(type, what) { this.scene.querySelector('canvas')?.parentElement.dispatchEvent(new PointerEvent(type, what)); }
+
   choose(i) {
     if (i < 0) return;
     if (this.model.filters[i]) this.act.narrow(this.model.filters[i]);
@@ -278,8 +317,9 @@ export class Picture {
   // The pointer has gone. The library goes on believing it where it last was, and would not say when it comes
   // back to the same point: so it is told that the pointer is far away
   left() {
+    if (this.listening.signal.aborted) return;
     this.hover(-1);
-    this.scene.querySelector('canvas')?.parentElement.dispatchEvent(new PointerEvent('pointermove', { clientX: -1e5, clientY: -1e5 }));
+    this.tell('pointermove', { clientX: -1e5, clientY: -1e5 });
     this.wake();
   }
 
@@ -288,7 +328,12 @@ export class Picture {
   gestures(signal) {
     const on = (type, handler, options) => this.element.addEventListener(type, handler, { signal, capture: true, ...options });
     for (const type of ['pointermove', 'pointerdown', 'pointerup', 'touchstart', 'keydown']) on(type, () => this.wake(), { passive: true });
-    on('pointerleave', () => this.left(), { capture: false });
-    on('wheel', event => { if (event.ctrlKey || event.metaKey) this.wake(); else event.stopPropagation(); }, { passive: true });
+    on('pointerdown', event => this.pressed(event), { passive: true });
+    on('pointermove', event => { if (this.steady(event)) event.stopPropagation(); }, { passive: true }); // the library would take it for a drag
+    on('pointerup', () => { this.press = null; }, { passive: true });
+    on('pointercancel', () => this.taken(), { passive: true });
+    // A finger that is lifted leaves at once, and the library says of its click with the next frame: it is told after that
+    on('pointerleave', () => this.make.frame(() => this.left()), { capture: false });
+    on('wheel', event => { if (event.ctrlKey || event.metaKey) { this.moved = true; this.wake(); } else event.stopPropagation(); }, { passive: true });
   }
 }

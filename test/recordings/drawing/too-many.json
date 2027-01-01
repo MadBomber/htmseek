@@ -6,8 +6,11 @@
     "query": "",
     "total": 43,
     "exact": true,
+    "sort": "newest",
     "limit": 60,
-    "too_many": false,
+    "most": 500,
+    "shared_limit": 28,
+    "choices": {"documents":[30,43],"shared":[28,60,120]},
     "documents": [
       {"id":10074,"title":"Fragile X Syndrome","date":"2026-12-27"},
       {
@@ -377,6 +380,7 @@
     ],
     "left_out": 149,
     "links": [],
-    "links_left_out": 0
+    "links_left_out": 0,
+    "suggestions": []
   }
 }

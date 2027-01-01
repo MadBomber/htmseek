@@ -9,7 +9,7 @@
 // ctx.empty()  says that the collection has nothing yet, in place of the view
 //
 // The search has more in its address, and is told of each change by state.js instead of being mounted again.
-import { manifest, refresh, scoped, signedIn } from './api.js';
+import { manifest, scoped, signedIn } from './api.js';
 import { choose, state, on, select } from './bus.js';
 import { forget, href, now as address, watch } from './state.js';
 import { placeOf } from './old_addresses.js';
@@ -126,7 +126,7 @@ watch((now, before) => {
   else rail(now); // another tab of the search, or another search
   opened(now, before);
 });
-export const reread = async () => { refresh(); forget(); await show(); };
+export const reread = async () => { forget(); await show(); };
 
 show();
 opened(address(), { open: null });

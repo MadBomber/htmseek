@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "did_you_mean"
 require "pathname"
 require_relative "version"
 
@@ -199,6 +200,33 @@ module Htmseek
       "#{gem} needs the plugin #{need}, which is not installed. Install htmseek-#{need} (docs/managing/plugins.md says how), or take #{gem} out."
     end
 
+    # @param root [Pathname] the application
+    # @return [Array<String>] the parts of HTMseek that can be required as "htmseek/<part>", sorted
+    def parts(root: APP_ROOT) = root.glob("lib/htmseek/*.rb").map { it.basename(".rb").to_s }.sort
+
+    # @param name [String] what was asked for as "htmseek/<name>"
+    # @return [String, nil] the part of HTMseek that it may be a misspelling of: "http" for "htpp"
+    def meant(name, parts: self.parts) = DidYouMean::SpellChecker.new(dictionary: parts).correct(name).first
+
+    # @param gem [String] the plugin that asked: "htmseek-pages"
+    # @param name [String] what it asked for as "htmseek/<name>"
+    # @param part [String] the part of HTMseek that is spelled nearly so
+    # @return [String] what is wrong, and both things that it can be
+    def misspelt(gem, name, part)
+      "#{gem} requires \"htmseek/#{name}\", which is no part of HTMseek and of no plugin that is installed. Did it mean \"htmseek/#{part}\"? " \
+        "If it is the library of a plugin, install htmseek-#{name} (docs/managing/plugins.md says how)."
+    end
+
+    # HTMseek's own lib folder is the first where Ruby looks: "htmseek/http" is its part, whatever plugin has a file of that name.
+    #
+    # @param found [Array<Pathname>] the entry files that are to be loaded
+    # @return [Array<String>] what is wrong, a sentence for each plugin that has the name of a part of HTMseek
+    def namesakes(found, parts: self.parts)
+      (found.map { short(it) } & parts).map do |name|
+        "htmseek-#{name} has the name of a part of HTMseek: \"htmseek/#{name}\" is that part, and the plugin's library would never be found. Give the plugin another name. Nothing was started."
+      end
+    end
+
     # The lib folder of every plugin is where Ruby looks for a library, as it is of a gem: a plugin
     # that is built on another requires it by its name, "htmseek/files", in whatever order they load.
     # The lib folder of a gem that is not among them is taken away from there: a plugin that was left
@@ -210,12 +238,13 @@ module Htmseek
     # @param versions [Hash{String => String}] see versions
     # @param ours [String] the version of HTMseek
     # @return [Array<Pathname>] what was loaded
-    # @raise [PluginError] when a plugin is left out that is not there, or when one is a gem that is made for another HTMseek
+    # @raise [PluginError] when a plugin is left out that is not there, when one is a gem that is made for another HTMseek,
+    #   or when one has the name of a part of HTMseek
     def load(paths, gems: self.gems, without: [], versions: self.versions, ours: VERSION)
       nobody(without, paths)&.then { raise PluginError, it }
       found = entries(paths, without:, gems:)
-      wrong = misfits(found, gems:, versions:, ours:)
-      raise PluginError, wrong.map { |gem, version| misfit(gem, version, ours) }.join("\n") if wrong.any?
+      wrong = misfits(found, gems:, versions:, ours:).map { |gem, version| misfit(gem, version, ours) } + namesakes(found)
+      raise PluginError, wrong.join("\n") if wrong.any?
       $LOAD_PATH.replace($LOAD_PATH - left_out(found, gems))
       $LOAD_PATH.push(*found.map { it.dirname.to_s }).uniq!
       found.each { enter(it) }
@@ -239,6 +268,18 @@ module Htmseek
       (gems.keys | declared).reject { names.include?(short(it)) }.to_h { [ short(it), "#{it} #{reason(it, gems, without)} Its sources are not read." ] }
     end
 
+    # A folder of plugins/ that is loaded in the place of a gem of the bundle. git passes over that folder, so a
+    # copy that was left there would go unnoticed while the gem moves on. A folder that HTMSEEK_PLUGINS names is meant.
+    #
+    # @param found [Array<Pathname>] the entry files that were loaded
+    # @param gems [Hash{String => Pathname}] see gems
+    # @param root [Pathname] the application
+    # @return [Hash{String => String}] the short name of each => what hides what, a sentence
+    def hiding(found = loaded, gems: self.gems, root: APP_ROOT)
+      kept = found.select { real(it).to_s.start_with?("#{real(root.join(FOLDER))}/") && gems.key?("htmseek-#{short(it)}") }
+      kept.to_h { [ short(it), "#{it.dirname.dirname.relative_path_from(root)} is loaded, and not the gem htmseek-#{short(it)} of the bundle. Delete that folder if it was left over." ] }
+    end
+
     # @param gem [String] the name of a plugin that is a gem and was not loaded
     # @param gems [Hash{String => Pathname}] see gems
     # @param without [Array<String>] the short names that HTMSEEK_PLUGINS leaves out
@@ -260,13 +301,14 @@ module Htmseek
 
     # @param entry [Pathname] the entry file of a plugin
     # @return [Boolean] as require says
-    # @raise [PluginError] when it requires the library of a plugin that is not installed
+    # @raise [PluginError] when it requires the library of a plugin that is not installed, or misspells a part of HTMseek
     # @raise [LoadError] for any other library that is not there
     def enter(entry)
       require entry.to_s
     rescue LoadError => e
       need = e.path.to_s[%r{\Ahtmseek/(\w+)\z}, 1] or raise
-      raise PluginError, lacking(entry.basename(".rb").to_s, need)
+      gem, part = entry.basename(".rb").to_s, meant(need)
+      raise PluginError, part ? misspelt(gem, need, part) : lacking(gem, need)
     end
   end
 end

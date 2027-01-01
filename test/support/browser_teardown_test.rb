@@ -61,6 +61,21 @@ class BrowserTeardownTest < ActiveSupport::TestCase
     assert_equal Htmseek.registry.themes.last.name, theme
   end
 
+  # Of a browser that is not there nobody asks a picture either: Selenium would try once more, and say so in its own words
+  test "a browser that does not start is said in the project's sentence and in no other" do
+    one = Class.new(BrowserTest) do
+      define_method(:test_one) { flunk "it ran" }
+      define_method(:page) { raise Selenium::WebDriver::Error::SessionNotCreatedError, "session not created" }
+    end
+    Minitest::Runnable.runnables.delete(one)
+    first, second = stub_const(BrowserTest, :CHROME, Chrome.new({})) do
+      Capybara::Session.stub(:instance_created?, true) { Array.new(2) { one.new(:test_one).run } } # that of a class before it
+    end
+
+    assert_match(/\AThe browser tests need Chrome, and it did not start/, first.failures.sole.message)
+    assert_equal Chrome::SAID, second.failures.sole.message
+  end
+
   test "one that passes is not failed by the test before it" do
     assert_predicate run_one { open "/search/results" }, :passed?
   end

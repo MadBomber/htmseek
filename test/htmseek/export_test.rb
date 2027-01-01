@@ -25,12 +25,15 @@ class HtmseekExportTest < Minitest::Test
 
   Between = Struct.new(:from, :to)
 
+  def among(*links, left_out: 0) = Link::Among.new(links:, left_out:)
+
   def test_links_between_documents_are_a_layer_of_lines_between_their_points
     points = [ { id: 4, kind: "proposition" }, { id: 4, kind: "article" }, { id: 9, kind: "article" } ]
-    made   = Htmseek::Export.linked({ points:, layers: { tagged: [ 0, 1 ] } }, [ Between.new(4, 9), Between.new(4, 9), Between.new(9, 4), Between.new(4, 404) ])
+    made   = Htmseek::Export.linked({ points:, layers: { tagged: [ 0, 1 ] } }, among(Between.new(4, 9), Between.new(4, 9), Between.new(9, 4), Between.new(4, 404), left_out: 5))
 
     assert_equal({ tagged: [ 0, 1 ], linked: [ 1, 2, 2, 1 ] }, made[:layers])
-    assert_equal [], Htmseek::Export.linked(graph, [])[:layers][:linked]
+    assert_equal 5, made[:links_left_out]
+    assert_equal [], Htmseek::Export.linked(graph, among)[:layers][:linked]
     refute graph[:layers].key?(:linked), "the kept graph is not changed"
   end
 

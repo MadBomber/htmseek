@@ -17,7 +17,7 @@ A plugin's version follows HTMseek's: its first two numbers are those of the HTM
 | `htmseek-biomedical` | the domain **Biomedical**: diseases, chemicals, genes and other names of medical texts, and MeSH | [biomedical](https://github.com/MadBomber/htmseek-biomedical/blob/main/docs/manual.md) |
 | `htmseek-authors` | the extension **Authors**: the People panel of a search, and who wrote a document | [authors](https://github.com/MadBomber/htmseek-authors/blob/main/docs/manual.md) |
 
-The core brings the domain **General**, the themes **Light** and **Dark**, and the facet **Source**.
+The core brings the domain **General**, the themes **Light** and **Dark**, the facet **Source**, and the source kind **Memories of HTM**: [what the htm command wrote](sources.md#memories-of-the-htm-command).
 
 ## The Plugins page
 
@@ -56,7 +56,7 @@ bundle install
 
 Stop and start HTMseek after any of the three: the web server and the jobs read the plugins when they start.
 
-A switch on the Settings page for the plugin gems that are installed is planned and not built ([issue #118](https://github.com/MadBomber/htmseek/issues/118)).
+There is no switch for a plugin on the Settings page, and none is planned: a plugin that is installed is on. Most do nothing until they are used, a source when it is attached to a collection and a domain when a collection picks it.
 
 ## What `HTMSEEK_PLUGINS` says
 
@@ -90,3 +90,21 @@ HTMseek tells you, and loses nothing.
 ## A plugin of your own
 
 The folder `plugins/` of HTMseek is empty. It is for plugins that are folders, not gems: your own, or a checkout of one. [Writing a plugin](../writing-plugins/index.md) says how to make one.
+
+### In a Docker image
+
+Docker is [not offered yet](../running/operations.md#not-offered-now). This much was tried: the image holds the plugins that the `Gemfile` names, and a plugin of your own is a folder there too. Put it in a folder `my-plugins`, such as `my-plugins/htmseek-garden`, and beside that a `Dockerfile` for an image that begins with HTMseek's:
+
+```dockerfile
+FROM htmseek
+COPY my-plugins /rails/my-plugins
+ENV HTMSEEK_PLUGINS=plugins:/rails/my-plugins
+```
+
+```bash
+docker build -t my-htmseek .
+```
+
+Start `my-htmseek` in place of `htmseek`. Without an image of your own, mount the folder: add `-v "$PWD/my-plugins:/rails/my-plugins:ro" -e HTMSEEK_PLUGINS=plugins:/rails/my-plugins` to the `docker run` of HTMseek.
+
+Such a plugin can use only the gems that HTMseek has.

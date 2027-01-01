@@ -54,8 +54,11 @@ module Htmseek
 
       # @return [Array<String>] the passages it copied, see Text.plain: what is between quotation marks,
       #   in pieces where it left something out
-      def words
-        copied = cells[(place + 1)..-2].join(" ")
+      def words = self.class.copied(cells[(place + 1)..-2].join(" "))
+
+      # @param copied [String] words from a source, as a model copied them
+      # @return [Array<String>] see #words
+      def self.copied(copied)
         quoted = copied.scan(/["“]([^"“”]+)["”]/).flatten
         quoted = [ copied ] if quoted.empty?
         quoted.flat_map { it.split(/…|\.{3}|\[[^\]]*\]/) }.map { Text.plain(it) }.reject(&:empty?)
@@ -105,9 +108,15 @@ module Htmseek
 
     # See Check.read
     class Reading
-      LABEL = /\A\W*(verdict|problem|fixed|answers)\b\W*?\s*[:|]\s*(.+)/i
-      # What it writes when it has nothing to say
-      EMPTY = %r{\A\W*(?:\z|(?:none|n/?a|nil|empty|nothing|no (?:problem|fix|change)s?|not (?:applicable|needed)|same|leave out|unchanged)(?!\w))}i
+      # What starts a line. A remark is read for nothing: it has a line of its own, so that it stands on no other
+      LABEL = /\A\W*(verdict|problem|fixed|answers|remark)\b\W*?\s*[:|]\s*(.+)/i
+      # What it writes when it has nothing to say. Of the words that a sentence may open with as well, "No change in
+      # strength was found" and "None of the 113 patients", only what stands alone or goes on like a remark.
+      EMPTY = %r{\A\W*(?:\z
+        | (?:n/?a|nil|empty|no\s(?:problem|fix)(?:e?s)?|not\s(?:applicable|needed)|leave\sout)(?!\w)
+        | (?:none|nothing|no\schanges?|same|unchanged)
+          (?:\s*(?:\z|(?!-\p{L})[^\p{L}\p{N}\s]) | \s+(?:needed|required|necessary|wrong|else|here|as|from|to\s(?:add|change|correct|fix|say))\b)
+      )}ix
       BLIND = /\bno (?:source )?text\b|\b(?:not|never|no text \w+ \w+) (?:supplied|provided|given)\b/i
       # The cell that names the source
       NAMED = /\A\W*(?:source\s*)?(?:chart\s*)?\d+\W*\z/i

@@ -15,7 +15,7 @@ module Htmseek
       LANES = {
         # When the first piece of each was stored
         article: [ "Articles", "SELECT min(n.created_at) AS at FROM #{TEXTS} AND n.namespace = :home AND n.epistemic_status = 'asserted' GROUP BY #{DOCUMENT}" ],
-        proposition: [ "Propositions", "SELECT created_at AS at FROM nodes WHERE namespace = :home AND epistemic_status = 'extracted'" ],
+        proposition: [ "Propositions", "SELECT n.created_at AS at FROM #{TEXTS} AND n.namespace = :home AND n.epistemic_status = 'extracted'" ],
         entity: [ "Entities", "SELECT created_at AS at FROM entities WHERE namespace = :home" ],
         tag: [ "Tags", "SELECT created_at AS at FROM tags WHERE namespace = :home AND vocabulary_term_id IS NULL AND NOT :free" ],
         given: [ "Tags in the documents", "SELECT created_at AS at FROM tags WHERE namespace = :home AND :free" ],

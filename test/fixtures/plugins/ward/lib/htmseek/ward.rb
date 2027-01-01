@@ -3,7 +3,7 @@
 module Htmseek
   # A domain with the kinds and the few cues that the core's own tests read their
   # made-up sentences with, and that the fixture's memory has where the biomedical
-  # plugin is not. What that makes of medical English: test/plugins/installed/biomedical.
+  # plugin is not. What that makes of medical English: test/installed of htmseek-biomedical.
   module Ward
     def self.kind(type, place, **) = EntityKind.new(type:, label: type.capitalize, plural: "#{type.capitalize}s", place:, **)
     def self.cue(predicate, pattern, **) = Cue.new(predicate:, pattern:, **)
@@ -27,11 +27,6 @@ module Htmseek
       briefing: Briefing.new(topic: "disease", act: "treatment", subjects: %w[leukemia exercise], types: { "chemical" => "drugs" }, ignored: %w[patient patients],
                                       numbered: /\b(?:trisomy|type|phase)[- ]\d+\b/i, closing: /regist|copyright/i),
       questions: [ QuestionForm.new(pattern: /\Awhat treats (?<name>.+?)\??\z/i, asks: "disease", answers: "chemical", text: "What treats %s?") ],
-      offers: [
-        Offer.new(text: "Does %s help people with %s?", of: :term, beside: "disease", only: /(?:therapy|training|exercise|rehabilitation|vaccination)\z/i),
-        Offer.new(text: "What do the trials report about %s in %s?", of: "chemical", beside: "disease", except: /\Aplacebo\z/i),
-        Offer.new(text: "What do the articles say about %s and %s?", of: :topic, beside: "disease")
-      ],
       vocabularies: [ Vocabulary.new(name: "mesh", title: "MeSH", item: "heading", address: "https://meshb.nlm.nih.gov/record/ui?ui=%s") ],
       authorities: { "hgnc" => "HGNC genes" }
     )

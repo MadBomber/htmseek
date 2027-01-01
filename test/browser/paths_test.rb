@@ -1,10 +1,14 @@
 require "test_helper"
+require "action_controller/test_case"
 require_relative "../support/browser_test"
+require_relative "../support/pictured"
 require_relative "../support/scripted_crew"
 
 # The four ways a reader goes, search, narrow, graph and ask, with a real browser. What holds on each of
 # them: the number at a choice is what there is after it, and one step back undoes one step
 class PathsTest < BrowserTest
+  include Pictured
+
   WORDS   = "leukemia"
   FOUND   = "/search/results?q=#{WORDS}"
   MOST    = 4  # choices of a list that are tried: the first ones, and the last
@@ -39,6 +43,27 @@ class PathsTest < BrowserTest
     assert_step(to: all) { find(".chip", text: "2010 to 2020").click_button }
   end
 
+  # Where the button and the list below it stand, with the number there and as if it had not come yet
+  PLACES = <<~'JS'.freeze
+    [true, false].map(known => {
+      document.querySelector('.close .says').toggleAttribute('data-known', known);
+      return ['.close button', '.close .hits'].map(it => { const { x, y } = document.querySelector(it).getBoundingClientRect(); return [x, y]; }).join();
+    })
+  JS
+
+  in_each_theme "beside what is close in meaning stands how many taking it in finds, and nothing moves when that comes" do
+    [ NARROW, WIDE ].each do |size|
+      resize size
+      open "/search/results?q=sleep+apnea"
+      assert_selector ".close .says[data-known]", text: /gives [\d,]+ results?\./, wait: SLOW
+      assert_no_text "Taking them in can bring more"
+      assert_equal 1, page.evaluate_script(PLACES).uniq.size
+    end
+    page.execute_script("document.querySelector('.close .says').setAttribute('data-known', '')")
+    number = find(".close .says").text[/gives ([\d,]+)/, 1].delete(",").to_i
+    assert_step(to: number) { click_button "Take them in" }
+  end
+
   in_each_theme "a tag of a document that is open narrows" do
     open FOUND
     assert_step { first(".hit h3 a").click }
@@ -59,27 +84,6 @@ class PathsTest < BrowserTest
     assert_equal filter, focused
     assert_step { find(".trail .chip", match: :first).find("button").send_keys(:enter) }
     assert_not_equal "BODY", focused
-  end
-
-  test "the keyboard stays at the name in the People panel that it narrowed by" do
-    open FOUND
-    name = first(".others .people-found button[data-filter]")
-    filter = name["data-filter"]
-    assert_step { name.send_keys(:enter) }
-    assert_selector ".people-panel:not([aria-busy]) button[aria-pressed=true]"
-    assert_equal filter, focused
-  end
-
-  test "the People panel waits for nothing after a search that failed, and is filled by the next" do
-    open FOUND
-    assert_selector ".people-panel:not([aria-busy]) button[data-filter]"
-    page.execute_script("window.asked = window.fetch; window.fetch = (to, ...more) => String(to).includes('/api/results') ? Promise.reject(new Error('The server is away.')) : asked(to, ...more)")
-    first(".column button[data-filter]").click
-    assert_selector ".tab [role=alert]", text: "The HTMseek server does not answer"
-    assert_no_selector ".people-panel[aria-busy]"
-    page.execute_script("window.fetch = window.asked")
-    click_button "Try again"
-    assert_selector ".people-panel:not([aria-busy]) button[data-filter]"
   end
 
   test "the address names a document only while the drawer shows it" do
@@ -176,7 +180,8 @@ class PathsTest < BrowserTest
     to   = Document.where(collection_id: place.id, kind: from.kind, scope_source_id: from.scope_source_id).live.stored.exclude(id: from.id).order(:id).first
     Link.dataset.insert(document_id: from.id, to_key: to.key, kind: "<b>embed</b>")
     open "/search/graph?f=only..#{from.id}-#{to.id}"
-    assert_selector ".graph .picture.ready[data-links='1'] canvas", count: 1
+    drawn
+    assert_equal 1, made[:heads], "the head of its arrow"
     assert_selector ".graph .legend", text: "Leads to"
     row = find(".graph details.linked li")
     assert_equal [ from.title, to.title ], row.all("button").map(&:text)
@@ -214,6 +219,155 @@ class PathsTest < BrowserTest
     assert_step(to: cited.to_i) { keep.click }
     go_back
     assert_selector "article.findings[data-state=answered] h1", text: QUESTION
+  end
+
+  # Asks it in the form that is open, and waits for the answer
+  def ask(question = QUESTION)
+    fill_in "Your question", with: question
+    click_button "Ask the crew"
+    assert_answer question
+  end
+
+  def assert_answer(question = QUESTION) = assert_selector("article.findings[data-state=answered] h1", text: question, wait: SLOW)
+  def assert_form(question = QUESTION)   = assert_field("Your question", with: question, wait: SLOW)
+  def script(**)   = Htmseek::Crew.model = ScriptedCrew.model(plan: { question: QUESTION, searches: [ WORDS ] }, **)
+  def written      = Htmseek::Crew.for(place).pages.list.size
+
+  test "Back from an answer is the form with its question, and Forward the answer, without asking again" do
+    script
+    open FOUND
+    find(".tabs a", text: "Ask").click
+    settled
+    form = address
+    ask
+    answer = address
+
+    page.driver.browser.navigate.refresh
+    assert_answer
+    go_back
+    assert_form
+    assert_equal form, address
+    go_forward
+    assert_answer
+    assert_equal answer, address
+    assert_equal 1, written, "the crew was asked once"
+
+    go_back
+    assert_form
+    go_back
+    assert_selector ".results .hit", minimum: 1, wait: SLOW
+    assert_equal FOUND, address
+  end
+
+  test "Back goes from a second question to the first answer, and then to the form" do
+    script
+    open "/search/ask?q=#{WORDS}"
+    form = address
+    ask
+    first = address
+    fill_in "Follow-up question", with: "And in children?"
+    find("form.follow-up button").click
+    assert_answer "And in children?"
+    go_back
+    assert_answer
+    assert_equal first, address
+    go_back
+    assert_form
+    assert_equal form, address
+
+    go_forward
+    assert_answer
+    click_button "New question"
+    assert_form ""
+    go_back
+    assert_answer
+    assert_equal 2, written
+  end
+
+  # How a real server sends events: as they come. action_controller/test_case, which any test of a helper
+  # loads, lets every controller answer only when it is done, so nothing would be seen of a crew at work
+  def streaming(controller = Api::QuestionsController)
+    live = { new_controller_thread: :original_new_controller_thread, clean_up_thread_locals: :original_clean_up_thread_locals }
+    live.each { |name, original| controller.define_method(name) { |*given, &work| send(original, *given, &work) } }
+    yield
+  ensure
+    live.each_key { controller.remove_method(it) }
+  end
+
+  test "Back from an answer that is being written leaves the crew at work, and Forward watches it" do
+    gate = Concurrent::Event.new
+    script(skeptic: ->(message) { gate.wait(3 * SLOW) && ScriptedCrew::APPROVES.(message) })
+    streaming do
+      open "/search/ask?q=#{WORDS}"
+      fill_in "Your question", with: QUESTION
+      click_button "Ask the crew"
+      assert_selector "article.findings[aria-busy] h1", text: QUESTION, wait: SLOW
+      go_back
+      assert_form
+      assert_selector ".message.busy", text: QUESTION, wait: SLOW
+      go_forward
+      assert_selector "article.findings[aria-busy] h1", text: QUESTION, wait: SLOW
+      gate.set
+      assert_answer
+      assert_equal 1, written
+    end
+  ensure
+    gate&.set
+  end
+
+  test "Back from the copied link of an answer is the page before it, as no form was there" do
+    script
+    open "/search/ask?q=#{WORDS}"
+    ask
+    open address
+    assert_answer
+    go_back
+    until_true { page.current_url == "about:blank" }
+  end
+
+  test "an old address that asks at once does not ask again after Back" do
+    script
+    open FOUND
+    # A link, as a page that is still loading takes an address set by a script for no step
+    page.execute_script("document.body.prepend(Object.assign(document.createElement('a'), { id: 'old', textContent: 'Ask about it', href: #{"#/ask?#{{ q: QUESTION }.to_query}".to_json} }))")
+    find("#old").click
+    assert_answer
+    go_back
+    assert_form
+    assert_equal "/search/ask", address
+    go_back
+    assert_selector ".results .hit", minimum: 1, wait: SLOW
+    assert_equal 1, written
+  end
+
+  test "an answer that is removed gives way to the form before it, which is there once" do
+    user = User.create(email_address: "remover@example.org", password: "long enough to do", admin: true)
+    visit "/session/new"
+    fill_in("Email address", with: user.email_address) && fill_in("Password", with: "long enough to do")
+    find("form [type=submit]").click
+    assert_no_selector "input[type=password]"
+    script
+    open FOUND
+    find(".tabs a", text: "Ask").click
+    settled
+    ask
+    find("nav.earlier summary").click # folded above the page
+    find("nav.earlier li", text: QUESTION).hover # which shows the button
+    remove = find("nav.earlier li button")
+    2.times { remove.click }
+    assert_form
+    assert_equal "/search/ask?q=#{WORDS}", address
+    assert_empty complaints
+
+    go_forward # to the answer that is not there
+    assert_selector ".findings.new .message", text: "not there any more", wait: SLOW
+    assert_form
+    assert complaints.all? { it.include?("404") }
+    go_back
+    assert_selector ".results .hit", minimum: 1, wait: SLOW
+    assert_equal FOUND, address
+  ensure
+    user&.destroy
   end
 
   in_each_theme "nothing is wider than a phone" do

@@ -12,7 +12,7 @@ Reads documents from the sources you name, such as PubMed searches, into a memor
 | Collections | documents that are read, searched and drawn together, apart from all others | everyone; private ones and new ones with an account |
 | Sources | what fills a collection, such as PubMed searches | with an account |
 
-Read the [user's manual](https://madbomber.github.io/htmseek/). Its source is in `docs/`; `mkdocs serve` shows it locally (needs [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/)).
+Read the [user's manual](https://madbomber.github.io/htmseek/). Its source is in `docs/`; `asgard doc build` builds it and fails on a broken link, `mkdocs serve` shows it locally (needs [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/)).
 
 ## Requirements
 
@@ -26,8 +26,8 @@ In the htm_project, `asgard dev` chooses `Gemfile.local`, which takes htm from `
 
 ```bash
 bundle install
-bin/rails db:prepare                          # accounts and jobs: SQLite
-bin/rails htmseek:database                      # the memory and its collections: PostgreSQL, empty
+bin/rails htmseek:database                      # the memory and its collections: PostgreSQL, empty. First: the application opens it when it starts
+bin/rails db:prepare                            # accounts and jobs: SQLite
 bin/rails htmseek:account EMAIL=you@example.org # asks for a password
 bin/dev                                       # web server and jobs, http://localhost:3000
 ```
@@ -45,12 +45,16 @@ HTMseek was PubMed Atlas (`pubmed_atlas`) before it had this name. That applicat
 Then:
 
 ```bash
-bin/rails db:prepare         # accounts and jobs
 bin/rails htmseek:database   # brings the memory's tables up to date and adds those of the collections
+bin/rails db:prepare         # accounts and jobs
 bin/rails htmseek:adopt      # feeds and articles become the collection "Down syndrome research"
 ```
 
 If you did this with an earlier version, run both commands once more, before the jobs are started: `adopt` puts right what that version left otherwise, and says what. It takes nothing over twice.
+
+### Memories of the htm command
+
+What `htm remember` and `htm files load_dir` wrote is no document, so no search finds it. Attach a source of the kind **Memories of HTM** with its namespace, usually `default`; see `docs/managing/sources.md`. The command must use the same database, as below for MeSH.
 
 ### MeSH headings
 
@@ -104,16 +108,16 @@ bin/rails test
 
 Every run starts by filling the test database with `test/fixtures/memory`: 43 articles with all that HTM made of them, in under a second. A test database that holds anything else is left alone, and the run says so. No test asks PubMed or a model. `bundle exec minitest`, which the quality gate runs, is the same suite.
 
-The tests need Google Chrome: those in `test/browser` and `test/plugins/installed/authors/browser_test.rb` use the search page in a real browser without a window. Selenium finds Chrome and fetches the driver that fits it. Where Chrome does not start, the first of these tests fails and says so, and the others are skipped. `HTMSEEK_BROWSER_TESTS=no bin/rails test` leaves them out: they are counted as skipped in the last line of the run, and the search page is not tested then.
+The tests need Google Chrome: those in `test/browser` and one file that `htmseek-authors` brings (`test/installed/browser_test.rb`) use the search page in a real browser without a window. Selenium finds Chrome and fetches the driver that fits it. Where Chrome does not start, the first of these tests fails and says so, and the others are skipped. `HTMSEEK_BROWSER_TESTS=no bin/rails test` leaves them out: they are counted as skipped in the last line of the run, and the search page is not tested then.
 
-Where documents come from and how they are read is a matter of the plugins; the core knows nothing of PubMed or medicine. A plugin is a gem of its own that the `Gemfile` names in its group `plugins` ([htmseek-web](https://github.com/MadBomber/htmseek-web), [htmseek-biomedical](https://github.com/MadBomber/htmseek-biomedical), [htmseek-pubmed](https://github.com/MadBomber/htmseek-pubmed), [htmseek-files](https://github.com/MadBomber/htmseek-files), [htmseek-obsidian](https://github.com/MadBomber/htmseek-obsidian) and [htmseek-authors](https://github.com/MadBomber/htmseek-authors)), or a folder in `plugins/`, which is empty as HTMseek comes and is for plugins of your own. `bundle install` fetches the gems; `docs/managing/plugins.md` says how an installation adds others or leaves one out with `HTMSEEK_PLUGINS`, in which the word `plugins` stands for all of them. The core's tests pass without any of them, with only the made-up plugins in `test/fixtures/plugins`. What needs the real ones is in `test/plugins`: a plugin's own tests in `test/plugins/<name>`, or in its gem's repository when it is a gem, and those of the application with it installed in `test/plugins/installed/<name>`.
+Where documents come from and how they are read is a matter of the plugins; the core knows nothing of PubMed or medicine. A plugin is a gem of its own that the `Gemfile` names in its group `plugins` ([htmseek-web](https://github.com/MadBomber/htmseek-web), [htmseek-biomedical](https://github.com/MadBomber/htmseek-biomedical), [htmseek-pubmed](https://github.com/MadBomber/htmseek-pubmed), [htmseek-files](https://github.com/MadBomber/htmseek-files), [htmseek-obsidian](https://github.com/MadBomber/htmseek-obsidian) and [htmseek-authors](https://github.com/MadBomber/htmseek-authors)), or a folder in `plugins/`, which is empty as HTMseek comes and is for plugins of your own. `bundle install` fetches the gems; `docs/managing/plugins.md` says how an installation adds others or leaves one out with `HTMSEEK_PLUGINS`, in which the word `plugins` stands for all of them. The core's tests pass without any of them, with only the made-up plugins in `test/fixtures/plugins`. What needs the real ones is in `test/plugins`: a plugin's own tests in `test/plugins/<name>`, or in its gem's repository when it is a gem. The gem also brings the tests that need HTMseek with it installed, in `test/installed`: `test/plugins/installed_test.rb` runs those of every plugin that is loaded, and they are skipped when the gem is tested on its own.
 
 ```bash
 bin/rails htmseek:test:core      # the core's tests with the made-up plugins, then the pages without any; not beside another run
 bin/rails htmseek:test:sources   # the core's tests and a source's own with that source as the only real plugin, beside the plugins it declares it needs (pubmed with biomedical, obsidian with files), for pubmed, web, files and obsidian in turn; one line for each. `htmseek:test:source[web]` is one of them. For a source that is a gem, its own tests are those that the gem brings, in the version that `Gemfile.lock` names
 bin/rails htmseek:test:gems      # the own tests of every plugin that is a gem of the bundle, in the revision that `Gemfile.lock` names; one line, `Plugin gems: ...`
 bin/rails "htmseek:test:plugin[../htmseek-web]"   # the own tests of the plugin in that folder, such as a checkout of its gem; `htmseek:test:source[web,../htmseek-web]` is its set with the source from there
-bin/rails "htmseek:test:installed[../htmseek-biomedical]"   # the application's tests of that plugin as it is installed (`test/plugins/installed/<name>`), with the plugin from the folder beside all that comes with HTMseek; for a plugin that is no source and so has no set
+bin/rails "htmseek:test:installed[../htmseek-biomedical]"   # the tests that the plugin brings for HTMseek with it installed (its `test/installed`), with the plugin from the folder beside all that comes with HTMseek; for a plugin that is no source and so has no set
 ```
 
 `asgard quality` runs them one after the other, as "Test", "Core Alone" and "Plugin Gems"; the first two have a bar that says how far they are. `asgard plugin_gems_check` runs the three and nothing else.
@@ -128,7 +132,7 @@ RAILS_ENV=test bin/rails htmseek:test:workers    # what the workers have left: t
 ```
 
 - Each worker has a memory of its own, `<service>_w<number>_test` beside `<service>_test`, and SQLite files of its own, `storage/test.sqlite3_<number>`. They are made when they are missing, kept for the next run, and filled anew at the start of every run. A service name that ends in `_w<number>` is refused, because it is a worker's.
-- One run at a time for a service name and for a checkout, as before: the lock is the run's, and its workers have it with it. A run that is killed leaves nothing locked, and so does one whose worker is killed: the test that worker had is an error, "result not reported", and the others go on.
+- One run at a time for a service name and for a checkout, as before: the lock is the run's, and its workers have it with it. `db:prepare`, `db:test:prepare`, `htmseek:database` and `htmseek:fixture:load` end with a sentence instead of changing the tests' databases beside a run; `db:prepare` of the development changes them too, and `SKIP_TEST_DATABASE=1` leaves them out. A run that is killed leaves nothing locked, and so does one whose worker is killed: the test that worker had is an error, "result not reported", and the others go on.
 - Each worker that gets a browser test starts a Chrome and a server of its own, on a port that is free.
 - What fails is in `tmp/test_failures.log`, one entry for a run, with the number of workers and the worker of each failure.
 
@@ -191,7 +195,7 @@ Vega, 3d-force-graph and float-tooltip are built from `vendor/npm/package.json` 
 
 ## Production
 
-HTM asks for an encrypted connection to PostgreSQL in production; for a server without SSL end `HTMSEEK_DATABASE_URL` with `?sslmode=prefer`. `SOLID_QUEUE_IN_PUMA=1` runs the jobs inside the web server. Run one web process only: the crew's work and the caretakers' proposals live in its memory. The Dockerfile and `config/deploy.yml` have not been tried.
+HTM asks for an encrypted connection to PostgreSQL in production; for a server without SSL end `HTMSEEK_DATABASE_URL` with `?sslmode=prefer`. `SOLID_QUEUE_IN_PUMA=1` runs the jobs inside the web server. Run one web process only: the crew's work and the caretakers' proposals live in its memory. What was tried with the Docker image is in [docs/running/operations.md](docs/running/operations.md#what-was-tried-with-docker); `config/deploy.yml` has not been tried.
 
 What was decided along the way, and what else was possible: [DECISIONS.md](DECISIONS.md).
 

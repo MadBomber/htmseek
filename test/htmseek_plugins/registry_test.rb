@@ -18,18 +18,39 @@ class RegistryTest < Minitest::Test
     end
   end
 
-  def test_the_core_alone_has_a_domain_two_themes_and_its_settings
+  def test_the_core_alone_has_a_domain_two_themes_a_source_and_its_settings
     core = Htmseek::Core.register(Htmseek::Registry.new).check!
 
     assert_equal %w[general], core.domains.map(&:name)
     assert_equal %w[light dark], core.themes.map(&:name)
-    assert_equal %w[core], core.settings.map(&:name)
-    assert_empty core.sources
+    assert_equal %w[core memories], core.settings.map(&:name)
+    assert_equal %w[memories], core.sources.map { it.about.kind }
+  end
+
+  def test_the_form_for_a_new_source_opens_with_one_of_a_plugin
+    assert_equal %w[waves memories], full.sources.map { it.about.kind }
   end
 
   def test_the_global_registry_has_the_core_first_and_the_fakes
     assert_equal "core", Htmseek.registry.plugins.first.name
     assert_equal %w[garden shelf], Htmseek.registry.check!.plugins.map(&:name) & %w[garden shelf]
+  end
+
+  def test_a_key_of_two_plugins_is_the_facet_that_knows_the_values_as_it_was_declared
+    knows = facet("writers", :list, means: ->(_collection, name) { [ name ] })
+    list  = facet("writers", :list, narrow: true)
+    [ [ list, knows ], [ knows, list ] ].each do |one, other|
+      facets = registry("htmseek-a": ->(plugin) { plugin.facets one }, "htmseek-b": ->(plugin) { plugin.facets other }).facets_for(kinds: [])
+
+      assert_equal [ knows ], facets
+    end
+  end
+
+  def test_of_facets_that_know_nothing_the_first_is_taken
+    ground = Htmseek::Registry::Ground.new(domain: nil, kinds: [], registry: nil)
+    first  = facet("writers", :list)
+
+    assert_equal first, ground.one_of([ first, first.with(label: "Others") ])
   end
 
   def test_things_are_found_by_name_or_not_at_all
@@ -99,7 +120,7 @@ class RegistryTest < Minitest::Test
   def test_every_source_has_settings_for_what_becomes_of_documents_and_for_what_a_reading_may_take
     waves = full.settings.find { it.name == "waves" }
 
-    assert_equal %w[core waves], full.settings.map(&:name)
+    assert_equal %w[core memories waves], full.settings.map(&:name)
     assert_equal({ "when_changed" => "keep a version", "when_deleted" => "keep", "reading_minutes" => 60, "reading_megabytes" => 100, "relook_limit" => 500 }, waves.keys.to_h { [ it.key, it.default ] })
     assert waves.keys.all?(&:per_source)
     assert_empty waves.problems
@@ -307,6 +328,15 @@ class RegistryCheckTest < Minitest::Test
     end
   end
 
+  def test_a_plugin_that_serves_files_outside_its_own_name_is_refused
+    Dir.mktmpdir do |base|
+      %w[plugins/one/a.js js/ui.js plugins/two/b.js].each { |file| Pathname(base).join(file).tap { it.dirname.mkpath }.write("") }
+
+      assert_equal "It serves /js/ui.js, /plugins/two/b.js: a plugin's files belong below /plugins/one/ (htmseek-one)", refusal("htmseek-one": -> { it.assets base })
+      assert_equal %w[a b c d].map { "#{it}.js" }, Dir.mktmpdir { |many| %w[a b c d].each { |name| File.write(File.join(many, "#{name}.js"), "") } && Htmseek::Registry::Plugin.astray([ Pathname(many) ], "one") }
+    end
+  end
+
   def test_everything_wrong_is_said_at_once
     assert_equal 2, refusal(one: -> { it.domain(domain).facets(facet("kind")) }, two: -> { it.domain domain }).lines.size
   end
@@ -335,6 +365,22 @@ class RegistryCheckTest < Minitest::Test
 
     assert registry("htmseek-early": needy, "htmseek-late": proc { }).check!
     assert registry("htmseek-late": proc { }, "htmseek-early": needy).check!
+  end
+
+  def test_plugins_that_need_each_other_are_refused_once_for_each_circle
+    said = refusal("htmseek-a": -> { it.needs "b" }, "htmseek-b": -> { it.needs "c" }, "htmseek-c": -> { it.needs "a" },
+                   "htmseek-d": -> { it.needs "a" }, "htmseek-e": -> { it.needs "f" }, "htmseek-f": -> { it.needs "e" })
+
+    assert_equal [ "htmseek-a and htmseek-b and htmseek-c need each other, in a circle. Take a need out of one of them: what they share can be a plugin of its own.",
+                   "htmseek-e and htmseek-f need each other, in a circle. Take a need out of one of them: what they share can be a plugin of its own." ], said.lines(chomp: true)
+  end
+
+  def test_a_plugin_that_needs_itself_is_refused
+    assert_equal "htmseek-a says that it needs itself. Take that need out.", refusal("htmseek-a": -> { it.needs "a" })
+  end
+
+  def test_two_ways_to_the_same_plugin_are_no_circle
+    assert registry("htmseek-a": -> { it.needs "b", "c" }, "htmseek-b": -> { it.needs "d" }, "htmseek-c": -> { it.needs "d" }, "htmseek-d": proc { }).check!
   end
 
   def test_all_that_a_plugin_needs_is_what_its_needed_plugins_need_too_each_once

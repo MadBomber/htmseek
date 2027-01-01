@@ -1,5 +1,6 @@
 require "test_helper"
 require "support/shelves"
+require "htmseek/http"
 
 # What the reading and importing jobs do when things go wrong in other ways
 class CheckAndImportJobsTest < ActiveSupport::TestCase
@@ -19,6 +20,20 @@ class CheckAndImportJobsTest < ActiveSupport::TestCase
       assert_raises(ArgumentError) { ReadSourceJob.new.perform(@source.collection_id, reading.id) }
     end
     assert_equal [ "failed", "ArgumentError: odd" ], reading.refresh.then { [ it.state, it.error ] }
+  end
+
+  test "a server that wants to be left alone for two days is not asked before, also where the plugin raised an error of its own over it" do
+    reading = @source.add_reading({})
+    refused = lambda do
+      raise Htmseek::Http::Trouble.new("the server answered 503", wait: 2.days.to_i)
+    rescue Htmseek::Http::Trouble
+      raise Htmseek::Unavailable, "It could not be read"
+    end
+
+    freeze_time do
+      Htmseek::Shelf.stub(:reach!, refused) { ReadSourceJob.new.perform(@source.collection_id, reading.id) }
+      assert_equal [ "failed", "It could not be read", 2.days.from_now ], [ *reading.refresh.values.values_at(:state, :error), @source.refresh.next_read_at ]
+    end
   end
 
   test "what a reading brought before it broke off is imported" do

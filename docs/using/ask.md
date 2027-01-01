@@ -18,7 +18,7 @@ The question of the picture took 75 seconds. A question takes as long as the lar
 
 The line under the field says what the crew reads: *The crew reads the whole collection, 20 documents.*
 
-When something narrows the search, the crew reads only the documents that match. It finds, counts and cites nothing else.
+When something narrows the search, the crew reads only the documents that match. It finds, counts and cites nothing else. You can narrow the search while you write: the question you have typed stays in the field.
 
 ## The crew
 
@@ -31,7 +31,7 @@ When something narrows the search, the crew reads only the documents that match.
 | Writer | answers from what was found, and cites it |
 | Skeptic | holds each statement against its source |
 
-The small drawing beside the answer shows the six with the time each took. **How the crew worked** below it opens the whole record: every search, what was found, and what the skeptic said about each statement.
+The small drawing beside the answer shows the six with the time each took. **How the crew worked** below it opens the whole record: every search, what was found, and what the skeptic said about each statement. If the planner wrote its plan as text, or made none so that only your question was searched, it says that, too.
 
 ## Reading an answer
 
@@ -39,13 +39,17 @@ The line under the question says what the answer is: *Written by a language mode
 
 **The numbers are sources.** Point at one, or reach it with ++tab++, to see the sentence it stands for. Click it to open the document. **What the answer rests on**, beside the answer, lists them all.
 
+**A chart** has **The numbers as a table** under it. A click on a bar or a point, or on the first word of a line of the table, narrows the search to the documents it counts.
+
 A statement without a remark was checked and found to be supported. Others carry a remark:
 
 | Remark | Means |
 |---|---|
-| *corrected* | the skeptic found that it said more than its source, put it right, and checked again |
+| *corrected* | the skeptic found that it said more than its source, or left out what its source says as well. It put the statement right and checked the new sentence |
 
 In the picture the writer had dated two events to 2024 and 2025. The skeptic noted that the sources give no years, and the statement was corrected.
+
+A statement can be right and still mislead: it tells what a study tested and not what came of it, or that legs grew stronger and not that arms did not. Before it checks an answer, the skeptic asks for each of up to eight statements whether its source says more of this kind. If so, you read the completed sentence. **How the crew worked** shows the sentence of the writer as well. This makes an answer take up to about 40 seconds longer.
 
 The crew is built to mark statements as *partly supported* or *not checked* as well, and to strike out those that did not hold up. This manual's questions did not produce these.
 
@@ -71,6 +75,8 @@ The crew is built to mark statements as *partly supported* or *not checked* as w
 
 **New question** and **Earlier questions**, above the answer, lead to a fresh form and to what was asked before. The address of an answer holds it, so you can copy the link.
 
+The browser's **Back** button returns from an answer to the form, with the question still in it, so you can change it and ask again. **Forward** shows the answer again without asking the crew. Going back does not stop a crew at work: the form then says what it is working on, with **Watch it**.
+
 ## Good questions
 
 - Ask one thing.
@@ -87,6 +93,4 @@ While an administrator [holds the work of the models](../running/jobs.md#hold-th
 
 ## Known
 
-- Many statements are right and leave out a condition that the source states ([issue #65](https://github.com/MadBomber/htmseek/issues/65)). Read the source.
-- A remark of the skeptic can be shown as if it were the corrected statement, when it is worded in a way that HTMseek does not know ([issue #64](https://github.com/MadBomber/htmseek/issues/64)).
-- The browser's Back button from a first answer does not return to the form with the question ([issue #60](https://github.com/MadBomber/htmseek/issues/60)).
+- The skeptic completes about half of the statements that leave something out, not all. Read the source before you rely on one.

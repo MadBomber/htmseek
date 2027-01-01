@@ -22,21 +22,23 @@ module Htmseek
         #   documents lack, which HTM counts as any other list
         def question = { metadata: [ *(counted - open), LACKS ].to_h { [ it, { limit: @listing.asked } ] } }
 
-        # @return [Array<Group>] those that have a value
+        # @return [Array<Group>] those that have a value, or whose "none" is chosen
         def groups
           answers = @set.first[:metadata].merge(widened)
-          lacking = answers.fetch(LACKS, {})
-          columns.map { with_none(group(it, answers.fetch(it.name)), lacking.fetch(it.facet.key, 0)) }.reject { it.values.empty? }
+          columns.filter_map do |column|
+            group = group(column, answers.fetch(column.name))
+            with_none(group, lacking(column, answers)) if group.values.any? || @set.query.has?(none(column.facet.key))
+          end
         end
 
         # @param group [Group] of a facet
-        # @param count [Integer] documents of the set that have no value of it
-        # @return [Group] with the line "none" behind its values, when there are such documents. Of a facet that
-        #   no document has a value of there is no such line, unless it is chosen
+        # @param count [Integer] documents that have no value of it, see lacking
+        # @return [Group] with the line "none" behind its values, when there are such documents. When it is
+        #   chosen it is there, whatever its count
         def with_none(group, count)
-          filter = Query::Filter.new(kind: :facet, key: LACKS, value: group.about[:key])
+          filter = none(group.about[:key])
           on     = @set.query.has?(filter)
-          return group unless count.positive? && (on || group.values.any?)
+          return group unless on || count.positive?
 
           group.with(values: [ *group.values, Value.new(text: NONE, count:, filter: filter.to_s, on:) ])
         end
@@ -47,8 +49,9 @@ module Htmseek
         def all(key, _path, listing)
           column = @set.asked.column(key) or return
           name   = column.name
-          answer = @set.facets(by: { metadata: { name => { limit: KEPT } } }, except: open.include?(name) ? %i[metadata] : [])
-          self.class.new(@set, @place, listing).group(column, answer[:metadata].fetch(name))
+          answer = @set.facets(by: { metadata: [ name, LACKS ].to_h { [ it, { limit: KEPT } ] } }, except: open.include?(name) ? %i[metadata] : [])[:metadata]
+          group  = self.class.new(@set, @place, listing).group(column, answer.fetch(name))
+          NONE.include?(listing.like) ? with_none(group, lacking(column, answer)) : group
         end
 
         # @param column [Matching::Column]
@@ -61,6 +64,23 @@ module Htmseek
         end
 
         private
+
+        # @param key [String] of a facet
+        # @return [Query::Filter]
+        def none(key) = Query::Filter.new(kind: :facet, key: LACKS, value: key)
+
+        # Beside a chosen value of a facet with a single value it is counted as the other values are: as if none of them
+        # was chosen. HTM leaves out the filter of the key that it counts only, so that is a question of its own
+        #
+        # @param column [Matching::Column]
+        # @param answers [Hash] metadata: of HTM#facets
+        # @return [Integer] documents without a value of it
+        def lacking(column, answers)
+          key = column.facet.key
+          return answers.fetch(LACKS, {}).fetch(key, 0) unless open.include?(column.name)
+
+          @set.narrowed { |query| query.filters_of(:facet, key).reduce(query, :without).with(none(key)) }.facets(by: {})[:total]
+        end
 
         # The chosen values, for those that are not among the counted ones. All documents have them, if the facet narrows.
         def spare(column)

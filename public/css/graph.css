@@ -5,7 +5,7 @@
 .view-search .graph .picture { position: relative; height: clamp(320px, 62vh, 680px); overflow: hidden; background: var(--field); border: 1px solid var(--line); border-radius: var(--radius); }
 .view-search .graph .scene { position: absolute; inset: 0; opacity: 0; transition: opacity .4s var(--ease); }
 .view-search .graph .ready .scene { opacity: 1; }
-.view-search .graph .scene canvas { display: block; cursor: grab; touch-action: none; }
+.view-search .graph .scene canvas { display: block; cursor: grab; }
 .view-search .graph .scene canvas.clickable { cursor: pointer; }
 .view-search .graph .scene canvas:active { cursor: grabbing; }
 /* The names are text of the page over the canvas. Nobody points at them: the picture under them is turned and clicked */
@@ -39,5 +39,7 @@
 .view-search .graph .drawn { margin-top: var(--s4); } .view-search .graph .drawn summary { cursor: pointer; }
 .view-search .graph .drawn .btn { min-height: 28px; padding: 2px 6px; text-align: left; white-space: normal; }
 .view-search .graph .save { margin-top: var(--s4); font-size: 13px; }
-.view-search .graph .too-many { max-width: 70ch; }
-.view-search .graph .too-many .further { justify-content: center; }
+.view-search .graph .narrower-by { margin-top: var(--s4); }
+/* A list is as tall as a large pointer or a finger needs it */
+.view-search .graph .size { margin: 0 0 var(--s3); line-height: 1.5; }
+.view-search .graph .size select { width: auto; margin: 3px 0; min-height: 44px; padding: 0 var(--s2); font-size: 16px; }

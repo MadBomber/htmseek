@@ -10,9 +10,8 @@ module Htmseek
   # examples  - Array of searches and questions to try
   # subject   - what a question may be about: "medicine"; nil: anything
   # looked_up - the same as mentions, as the page says it of the cataloguer; nil: mentions. The robots are told mentions.
-  # hub       - a name that nearly every text has, as an example of one: "Down syndrome"
   # dated     - an example of a day that a text names beside its own: "the day a trial was registered"
-  class Wording < Value.define(reader: "reader", documents: "documents", mentions: "names", examples: [], subject: nil, looked_up: nil, hub: nil, dated: nil)
+  class Wording < Value.define(reader: "reader", documents: "documents", mentions: "names", examples: [], subject: nil, looked_up: nil, dated: nil)
     # @return [String] what is read in one word, in the plural: "articles"
     def noun = documents.split.last
   end
@@ -74,36 +73,5 @@ module Htmseek
     private
 
     def named? = pattern.is_a?(Regexp) && pattern.names.include?("name")
-  end
-
-  # A question that the first page makes of what is often together in a topic.
-  # The first offer that a topic has something for is taken.
-  #
-  # text   - with two %s, the names: "What do the trials report about %s in %s?"
-  # of     - what the first is: the type of a kind; :term, a term of a vocabulary; or :topic, what the topic is about
-  # beside - the type of the second
-  # only   - Regexp that the first must match, or nil
-  # except - Regexp that it must not, or nil
-  class Offer < Value.define(:text, :of, :beside, only: nil, except: nil)
-    PLACE = "%s"
-
-    # @param name [String]
-    # @return [Boolean] whether it can be the first
-    def fits?(name) = (only.nil? || only.match?(name)) && !except&.match?(name)
-
-    # Only the two places are filled: any other percent sign is one
-    #
-    # @return [String] the question
-    def fill(first, second)
-      start, middle, ending = text.split(PLACE, -1)
-      "#{start}#{first}#{middle}#{second}#{ending}"
-    end
-
-    # @return [Array<String>] what is not possible, in words
-    def problems
-      wrong = "does not have %s twice" unless text.to_s.scan(PLACE).size == 2
-      patterns = { only:, except: }.compact.reject { |_, pattern| pattern.is_a?(Regexp) }.keys.map { "has an #{it} that is no Regexp" }
-      [ *wrong, *patterns ].map { "the offer #{text.inspect} #{it}" }
-    end
   end
 end

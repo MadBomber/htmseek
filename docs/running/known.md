@@ -7,13 +7,13 @@ This page says plainly what HTMseek does not do, and which faults are known. The
 | What | State |
 |---|---|
 | On your own Mac, from the source | the only way that is offered, and the one this manual describes |
-| Docker | the image builds and starts, and was tried no further. Not offered yet |
+| Docker | not offered yet. The image runs, and [little was tried](operations.md#what-was-tried-with-docker) with it |
 | A hosted HTMseek, or a server for others | not offered |
 | Other systems than macOS | not tried for this manual |
 
 ## Not built
 
-- **Switching a plugin on and off on the Settings page.** A plugin gets in by a line of the `Gemfile`, and is left out with `HTMSEEK_PLUGINS` ([#118](https://github.com/MadBomber/htmseek/issues/118)). See [Plugins](../managing/plugins.md#installing-a-plugin).
+- **Switching a plugin on and off on the Settings page.** None is planned: a plugin that is installed is on. It gets in by a line of the `Gemfile`, and can be left out with `HTMSEEK_PLUGINS`. See [Plugins](../managing/plugins.md#installing-a-plugin).
 - **Telling NCBI who asks.** The PubMed plugin sends no name of a tool, no e-mail address and no API key with its requests, and has no setting for them ([htmseek-pubmed #1](https://github.com/MadBomber/htmseek-pubmed/issues/1)).
 - **Deleting a collection.** Make it private and remove its sources.
 - **Searching or asking across collections.** Each collection is by itself.
@@ -23,47 +23,19 @@ This page says plainly what HTMseek does not do, and which faults are known. The
 
 ## Known faults
 
-### Installing and updating
-
-| Fault | Issue |
-|---|---|
-| On a new installation `bin/rails db:prepare` prints many lines about a database that does not exist, and works | [#125](https://github.com/MadBomber/htmseek/issues/125) |
-
 ### Keyboard and screen reader
 
-| Fault | Issue |
-|---|---|
-| Some things can be reached with the mouse only: the bands of documents on the page of a source, names inside buttons, the robots in the drawing of the crew, the marks of a chart and the points of the graph | [#113](https://github.com/MadBomber/htmseek/issues/113) |
-| The chart in the Health part of the Memory page and a chart inside an answer have their numbers in the tooltips only, and no table | [#113](https://github.com/MadBomber/htmseek/issues/113) |
+The marks of a chart and the points of the graph cannot be reached with the keyboard. What they say can: every chart has its numbers as a table, and the lists below the picture of the graph hold everything that is drawn. The small bars of years, above the column and in the drawer, say their numbers to a mouse, a finger and a screen reader, and not to who sees them and uses the keyboard.
 
 See also [Keys](../reference/keys.md).
 
-### Search
-
-| Fault | Issue |
-|---|---|
-| **Take them in** says that it can bring more documents, and not how many | [#61](https://github.com/MadBomber/htmseek/issues/61) |
-| In a list where a document has one value only, *none* and a value together find nothing, where two values find the documents of either | [#87](https://github.com/MadBomber/htmseek/issues/87) |
-
-### Graph
-
-| Fault | Issue |
-|---|---|
-| A click during which the mouse moves at all is taken for a drag and ignored | [#98](https://github.com/MadBomber/htmseek/issues/98) |
-| An author appears twice, as *Author* and as *Authors* | [#125](https://github.com/MadBomber/htmseek/issues/125) |
-
-### The drawer
-
-| Fault | Issue |
-|---|---|
-
 ### Ask
 
+Some statements of an answer are right and leave out something that the source states. The skeptic completes about half of these, mostly those that tell only what a study did. Of those that tell one side of a result it misses more. Read the source before you rely on a statement.
+
 | Fault | Issue |
 |---|---|
-| Many statements of an answer are right and leave out a condition that the source states | [#65](https://github.com/MadBomber/htmseek/issues/65) |
-| A remark of the skeptic can be shown as if it were the corrected statement. The wordings that were seen are caught, others may not be | [#64](https://github.com/MadBomber/htmseek/issues/64) |
-| The browser's Back button from a first answer does not return to the form with the question | [#60](https://github.com/MadBomber/htmseek/issues/60) |
+| A question such as "How many articles are about …?" is sometimes answered with "The memory does not answer this", though the numbers are there. Ask again, or look in Distributions | [#163](https://github.com/MadBomber/htmseek/issues/163) |
 
 ### Memory
 
@@ -71,18 +43,6 @@ See also [Keys](../reference/keys.md).
 |---|---|
 | In a small collection beside a large one, the search for similar memories can find fewer than there are. Health says so, and tells it from a damaged index. *Similar articles* is then slower, or empty | [#66](https://github.com/MadBomber/htmseek/issues/66) |
 
-### On a phone or a touch screen
-
-HTMseek was built for a computer with a mouse. None of this manual was tried on a phone.
-
-| Fault | Issue |
-|---|---|
-| The column that narrows a search is only in the Results tab | [#59](https://github.com/MadBomber/htmseek/issues/59) |
-| The last entries of the rail, Preferences among them, are off the screen until you scroll the rail | [#113](https://github.com/MadBomber/htmseek/issues/113) |
-| A tooltip that follows the pointer appears where the mouse was last, or not at all | [#113](https://github.com/MadBomber/htmseek/issues/113) |
-| In the graph, a tap on a point is sometimes dropped, by reckoning from the code a quarter to a third of the taps | [#98](https://github.com/MadBomber/htmseek/issues/98) |
-| A finger on the picture of the graph turns it, and does not scroll the page | [#98](https://github.com/MadBomber/htmseek/issues/98) |
-
 ## Not checked by anybody
 
-The tooltips were not checked with a system pointer that was really enlarged, with a screen reader, in Safari, in Firefox or on a touch device ([#113](https://github.com/MadBomber/htmseek/issues/113)). The pictures of this manual were made in Chrome.
+The tooltips were not checked with a system pointer that was really enlarged, with VoiceOver or another screen reader that speaks, in Safari, or on a real phone or touch screen. Tried were Chrome, with touches that the browser makes itself and with what it hands to a screen reader, and, for the tooltips of a search, a chart and Preferences, Firefox 162. The pictures of this manual were made in Chrome.

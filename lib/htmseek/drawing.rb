@@ -4,43 +4,42 @@ require_relative "result_set"
 
 module Htmseek
   # The documents of a result set as they are drawn: each of them, and what two or
-  # more of them have, which joins them. Above the limit there is no picture, but
-  # filters that would make the set small enough for one.
+  # more of them have, which joins them. Of more than were chosen (Size) the first are drawn, in the
+  # order of the results, and there are filters that would make the set small enough to draw all of it.
   #
   # It reads the documents of the set and their memories, and nothing else. A search finds a document only when one
   # of its memories has all the words and names all that is asked for, so names and terms are those of such memories. Links
   # that one document has to another are read from htmseek_links: those that begin and
   # end in the picture.
   class Drawing
-    MOST = 28 # of shared things in one picture
-
     LINKS = 1_000 # between documents in one picture
 
     MATCHED = 1_000 # HTM lists no more memories than this at once
 
     require_relative "drawing/finders"
     require_relative "drawing/shared"
+    require_relative "drawing/size"
 
     # @param set [ResultSet]
-    # @param limit [Integer] most documents that are drawn
+    # @param size [Size] how much of it is drawn
     # @param place [ResultSet::Place] what is known about the collection
-    def initialize(set, limit: Settings.get("core", "graph_limit"), place: ResultSet::Place.new(set.collection, Htmseek.registry))
+    def initialize(set, size: Size.read, place: ResultSet::Place.new(set.collection, Htmseek.registry))
       @set   = set
-      @limit = limit
+      @size  = size
       @place = place
     end
 
     # @return [Hash]
     def to_h = @set.attempting { answer }
 
-    # @return [Array<ResultSet::Suggestion>] filters that leave few enough to be drawn; when there are none, those that narrow well
+    # @return [Array<ResultSet::Suggestion>] filters that leave few enough for all of it to be drawn; when there are none, those that narrow well
     def narrower
       shown   = @set.counts
       counted = ResultSet::Suggestions::Counted.new(facets: @set.narrowing(shown.facets), terms: shown.terms, names: every_name)
       # Suggestions takes what has at most SHARE of the total it is given
-      within = suggested(counted, @limit.fdiv(ResultSet::Suggestions::SHARE).ceil)
+      within = suggested(counted, @size.documents.fdiv(ResultSet::Suggestions::SHARE).ceil)
       total  = @set.total
-      return within if within.any? || total <= @limit
+      return within if within.any? || total <= @size.documents
 
       suggested(counted.with(names: shown.names), total)
     end
@@ -49,10 +48,10 @@ module Htmseek
 
     # @return [Hash]
     def answer
-      about = { **ResultSet::Answer.about(@set), exact: @set.exact?, limit: @limit }
-      return { **about, too_many: true, suggestions: narrower.map(&:to_h) } unless @set.at_most?(@limit)
-
-      { **about, too_many: false, **@place.within { picture } }
+      drawn = @place.within { picture }
+      { **ResultSet::Answer.about(@set), exact: @set.exact?, sort: @set.sort, limit: @size.documents, most: @size.most, shared_limit: @size.shared,
+        choices: @size.choices(total: @set.total, shared: drawn[:shared].size + drawn[:left_out]),
+        **drawn, suggestions: @set.at_most?(@size.documents) ? [] : narrower.map(&:to_h) }
     end
 
     def suggested(counted, total) = ResultSet::Suggestions.new(counted, total).to_a
@@ -70,23 +69,23 @@ module Htmseek
     # @return [Hash] documents:, shared: and left_out:, the number of shared things that are not drawn; links: and
     #   links_left_out:, see #links
     def picture
-      ids    = @set.ids
+      ids    = @set.ids.first(@size.documents)
       pieces = pieces_of(ids)
       rows   = rows_of(pieces.keys)
       found  = ids.filter_map { rows[it] }
       drawn  = shared(pieces.slice(*rows.keys))
-      shown  = drawn.reject { it[:unasked] }.first(MOST)
+      shown  = drawn.reject { it[:unasked] }.first(@size.shared)
       { documents: found.map { document(it) }, shared: shown, left_out: drawn.size - shown.size, **links(found.pluck(:id)) }
     end
 
     # What one document of the picture leads to, when that is in the picture too. A link and an embed of the same
-    # document are two. They are counted only when there may be more than are drawn
+    # document are two
     #
     # @param ids [Array<Integer>] the documents that are drawn
     # @return [Hash] links: [{ from:, to:, kind: }] by the numbers of documents; links_left_out: how many more there are
     def links(ids, most: LINKS)
-      drawn = ::Link.among(ids, limit: most)
-      { links: drawn.map(&:to_h), links_left_out: drawn.size < most ? 0 : ::Link.count_among(ids) - drawn.size }
+      among = ::Link.among(ids, limit: most)
+      { links: among.links.map(&:to_h), links_left_out: among.left_out }
     end
 
     # @param pieces [Hash{Integer => Array<Integer>}] the memories of each document

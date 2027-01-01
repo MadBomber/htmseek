@@ -48,6 +48,17 @@ class SourcePauseTest < ActiveSupport::TestCase
     assert_operator count, :<=, 12
   end
 
+  test "what the source asks for puts the next reading off, also one without a time, and never brings it nearer" do
+    freeze_time do
+      @source.leave_alone(2.hours.from_now)
+      assert_equal 120, pause
+      @source.leave_alone(1.hour.from_now)
+      assert_equal 120, pause
+      @source.add_reading({}).tap(&:start).fail_with("Too many requests", wait: 3.days.to_i)
+      assert_equal 3 * 24 * 60, pause
+    end
+  end
+
   test "what is no fault of the source makes no pause" do
     freeze_time do
       3.times { fail_once }

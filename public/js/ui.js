@@ -83,15 +83,3 @@ export async function loading(el, work, retry) {
     throw error;
   } finally { el.classList.remove('loading'); }
 }
-
-/** segmented({ all: 'All', mesh: 'MeSH' }, 'all', key => …) */
-export function segmented(choices, chosen, change, label) {
-  const group = h('div.segmented', { role: 'group', 'aria-label': label });
-  for (const [key, text] of Object.entries(choices)) {
-    group.append(h('button', { type: 'button', 'aria-pressed': String(key === chosen), onclick: event => {
-      for (const button of group.children) button.setAttribute('aria-pressed', String(button === event.currentTarget));
-      change(key);
-    } }, text));
-  }
-  return group;
-}

@@ -6,7 +6,7 @@ This page needs an [account](accounts.md). Every account can read a source now, 
 
 ## The kinds of source
 
-The core brings no kind of source. Each kind comes from a plugin, and the manual of that plugin describes its fields, what it reads and what it leaves out:
+The core brings one kind, **Memories of HTM**: what the `htm` command wrote, [described below](#memories-of-the-htm-command). Each other kind comes from a plugin, and the manual of that plugin describes its fields, what it reads and what it leaves out:
 
 | Kind | Plugin | Its manual |
 |---|---|---|
@@ -19,6 +19,36 @@ What follows is the same for every kind.
 
 !!! warning "What you attach is read by the models, and shown"
     Everything a source brings goes to the models and can be found by everybody who sees the collection. Attach only what they may read. [What a text can do](text-is-data.md) says why texts from strangers belong in a collection of their own.
+
+## Memories of the htm command
+
+The command `htm` of [htm-cli](https://github.com/MadBomber/htm-cli), and its MCP server, write memories too. HTMseek does not show them by itself: it searches documents, and those memories belong to none. A source of the kind **Memories of HTM** brings them in.
+
+It reads one **namespace**, the part of the memory that the command writes to. That is `default`, unless the command was given another with `--namespace`. `htm namespaces list` names all that there are.
+
+!!! warning "Both must use the same database"
+    HTMseek reads its own database only, `htmseek_development`. The command uses another one unless you tell it. If the kind says that a namespace *has no memories in this database*, this is the likely reason.
+
+```bash
+export HTM_ENV=development HTM_SERVICE__NAME=htmseek
+export HTM_DATABASE__URL=postgresql://localhost/htmseek_development
+
+htm db info                                              # says which database it is
+htm remember "Ann Lee mended the pump on Monday." --tags garden:pump
+htm files load_dir ~/notes
+htm namespaces list
+```
+
+Then attach the source: choose **Memories of HTM** and write `default` under **Namespace**.
+
+- A memory becomes a document, and its first line the title. The pieces of a file become one document again.
+- Propositions come with the memory they were taken from, not as documents.
+- What a robot or an agent concluded is not brought in, only what was told or read: in a collection it would look like a document, and an answer could cite a guess as its source. It comes with the next reading after somebody confirmed it with `htm confirm`.
+- The vectors, tags, names and propositions that HTM already has are taken over. The models are asked only for what is missing. Names are usually missing, because the command looks for them only when `HTM_ENTITY__ENABLED=true` is set. In a collection of another domain the tags and names are asked for anew, and those that are there stay.
+- A file that was loaded again, and a memory that was forgotten, restored or superseded, follow with the next reading. A tag or a name that is added to a memory later does not: it comes when the text changes.
+- A collection cannot read the namespace that it keeps its own documents in. Attach the source to another collection.
+
+**Each memory is then kept twice**: as the command wrote it, and as a copy in the collection. HTMseek never changes or deletes what the command wrote. What you forget in HTMseek is forgotten there only, and removing the source removes its copies and nothing else. `htm recall` in the namespace `default` finds the original alone; a recall across namespaces, `htm recall pump --across default htmseek/my-memories`, shows both.
 
 ## The Sources page
 
@@ -64,7 +94,7 @@ Click the name of a source.
 
 ![The page of a source: its twenty documents as a row of bands, the steps, and the readings with their results](../images/source.webp)
 
-- **The bands** are its documents, the newest first, coloured by their state.
+- **The bands** are its documents, the newest first, coloured by their state. **The same as a list** under them has their titles.
 - **Steps** is the same table as on the Sources page, for this source alone.
 - **Readings** lists the last readings: when, whether it was started *on schedule* or *by hand*, and the result.
 
@@ -114,5 +144,13 @@ A document that *you* forgot stays away, whatever its source lists.
 When you press **They are gone**, a job takes the missing documents for gone in small batches. This can take several minutes. The page of the source shows how many are left. A document that a reading finds again before the job reaches it is left alone. If the count stays the same, see [When something goes wrong](../running/troubleshooting.md#on-the-sources-page).
 
 ## When something fails
+
+A source that could not be read is tried again by itself. You need not do anything:
+
+- **It broke off part-way**, as the server went away in the middle. What came until then is stored and nothing is taken for gone. The next try comes after 15 minutes, then after 1 hour and after 4 hours. For a kind that wants more than an hour between two readings, such as PubMed and websites with their 6 hours, the first try comes after 1 hour.
+- **It could not be read at all.** The next try comes at its usual time, and each further failure in a row makes the pause longer, up to a day.
+- **The server said how long it wants to be left alone.** Then the schedule asks no sooner, whatever else would be sooner. HTMseek takes no more than 30 days for that.
+
+A source that you paused stays paused, and a question whether documents are gone stays open until somebody answers it or everything is found again. **Read now** tries at once in every case.
 
 See [When something goes wrong](../running/troubleshooting.md#on-the-sources-page).

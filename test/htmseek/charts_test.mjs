@@ -96,6 +96,13 @@ test('where a second value widens, no number is said to be part of the total', (
   assert.equal(said, 'hall has the most, 3. These are counted as if no room were chosen: choosing another adds it.');
 });
 
+test('what most documents have is a value, and "none" only when there is nothing else', () => {
+  const says = values => valuesChart(group, 'books').says({ values, total: 9 });
+  const none = { text: 'none', count: 5, filter: 'facet.lacks.room', on: false };
+  assert.equal(says([none, ...group.values]), 'hall has the most, 3 of 9 books.');
+  assert.equal(says([none]), 'none has the most, 5 of 9 books.');
+});
+
 test('the year with the most is one of those chosen', () => {
   const chart = yearsChart('books');
   assert.equal(chart.says({ years, chosen: [2002, 2003] })[0], '2003 has the most, 1.');
@@ -221,4 +228,39 @@ test('a chart that goes takes its tooltip with it, and one that showed none take
   tell.stop();
   tell.stop();
   assert.deepEqual(did, ['a word', 'hidden']);
+});
+
+const { numbersOf, told: toldBy } = await import('../../public/js/numbers.js');
+const { heard } = await import('../../public/js/charts.js');
+
+test('the table under a chart says what its tooltips say, wherever in the specification they are', () => {
+  const tooltip = [{ field: 'year', title: 'Year' }, { field: 'n' }], rows = [{ year: 2001, n: 2, other: 'x' }, { year: 2002 }];
+  const table = { head: ['Year', 'n'], data: rows, rows: [[2001, 2], [2002, '']] };
+  assert.deepEqual(toldBy({ data: { values: rows }, encoding: { tooltip }, layer: [{ mark: 'bar' }] }), table);
+  assert.deepEqual(toldBy({ data: { values: rows }, layer: [{ mark: 'rule' }, { mark: 'bar', encoding: { tooltip } }] }), table, 'a layer has the rows of the whole');
+  assert.deepEqual(toldBy({ layer: [{ data: { values: [{}] }, encoding: {} }, { data: { values: rows }, encoding: { tooltip } }] }), table, 'or its own');
+  assert.equal(toldBy({ data: { values: rows }, encoding: {} }), null);
+  assert.equal(numbersOf({ data: { values: rows } }, 'A chart'), null, 'nothing to open where no tooltip says anything');
+  assert.equal(numbersOf({ data: { values: [] }, encoding: { tooltip } }, 'A chart'), null);
+});
+
+test('a chart of a plugin cannot bring a tooltip handler of its own', () => {
+  const spec = { mark: 'bar', usermeta: { mine: 1, embedOptions: { tooltip: false, renderer: 'canvas' } } };
+  assert.deepEqual(heard(spec), { mark: 'bar', usermeta: { mine: 1, embedOptions: { renderer: 'canvas' } } });
+  assert.equal(spec.usermeta.embedOptions.tooltip, false, 'the plugin\'s own is as it was');
+  const plain = { mark: 'bar' };
+  assert.equal(heard(plain), plain);
+});
+
+test('what a finger brings stays when it is lifted, and comes again when the same mark is touched again', () => {
+  let finger = true;
+  const told = [], tell = teller({ show: what => told.push(what.lines[0][1]), hide: () => told.push('gone'), fingered: () => finger });
+  const touch = type => ({ type, pointerType: 'touch' });
+  tell(null, touch('pointerdown'), null, { n: 1 });
+  tell(null, { type: 'mouseout' }, null, null); // as a browser says it after a tap
+  tell(null, touch('pointerdown'), null, { n: 1 });
+  assert.deepEqual(told, ['1', '1']);
+  finger = false;
+  tell(null, { type: 'mouseout' }, null, null);
+  assert.deepEqual(told, ['1', '1', 'gone']);
 });

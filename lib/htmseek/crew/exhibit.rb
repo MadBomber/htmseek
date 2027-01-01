@@ -64,7 +64,7 @@ module Htmseek
       # @return [String, nil] what the skeptic would say instead, when that is a sentence and another one
       def correction
         words = check.fixed.to_s.gsub(Answer::CITATION, "").strip
-        words.sub(/\A\p{Ll}(?=\p{Ll}*\s)/, &:upcase) unless Remark.new(words:).instead_of?(claim.plain)
+        words.sub(/\A\p{Ll}(?=\p{Ll}*\s)/, &:upcase) unless Remark.new(words:).instead_of?(claim.plain, sources.values)
       end
 
       # @param answer [Answer]
@@ -74,6 +74,11 @@ module Htmseek
         other = answer.claim(cited(words), claim.number)
         with(claim: other, astray: answer.astray(other), check: nil)
       end
+
+      # @param full [String] the claim and what it keeps silent about, see Outcome
+      # @param why [String] what was missing, for the reader
+      # @return [Exhibit] with that as the sentence to put in its place
+      def completed(full, why) = with(check: Check.new(verdict: "partly", why:, fixed: full, quotes: {}, answers: true, loose: false))
 
       # @param again [Check] of the rival, which held
       # @return [Hash] the verdict on the claim, see Judgement

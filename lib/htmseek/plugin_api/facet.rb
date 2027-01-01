@@ -7,7 +7,7 @@ module Htmseek
   #
   # key     - its name in a document's facets and in HTM's metadata
   # type    - :text, :list (of text), :number, :date or :boolean
-  # narrow  - whether it is offered beside the results
+  # narrow  - whether it is offered beside the results, where the stored values are counted: so not with ids or means
   # address - makes the value a link, %s being the value; nil: no link
   # read    - ->(document) { value }, for one that is worked out; nil: document.facets[key]
   # ids     - ->(collection, value, limit) { [document ids] }, for one that finds the documents
@@ -72,7 +72,8 @@ module Htmseek
         *("has no label" if label.to_s.strip.empty?),
         *("has the unknown type #{type.inspect}" unless TYPES.key?(type)),
         *("has an address without %s" unless address.nil? || address.include?("%s")),
-        *("has a means that is no Proc" unless means.nil? || means.is_a?(Proc)) ].map { "The facet #{key.inspect} #{it}" }
+        *("has a means that is no Proc" unless means.nil? || means.is_a?(Proc)),
+        *("is to narrow by and has ids or means: its stored values are counted, and choosing one finds others" if narrow && (ids || means)) ].map { "The facet #{key.inspect} #{it}" }
     end
   end
 end

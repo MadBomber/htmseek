@@ -17,7 +17,7 @@ htmseek-pages/
   public/plugins/pages/sites.css                      its style sheet
 ```
 
-HTMseek mounts the engine's routes at `/c/<collection>/api/x/<plugin>/`, and serves the folder `public` of the gem from the root of the site, from wherever Bundler put the gem. So `public/plugins/pages/sites.js` is `/plugins/pages/sites.js`. Keep everything below `public/plugins/<your name>/`: nothing checks that a plugin serves files under its own name only, and of two files at one address the first plugin by name wins ([issue 122](https://github.com/MadBomber/htmseek/issues/122)).
+HTMseek mounts the engine's routes at `/c/<collection>/api/x/<plugin>/`, and serves the folder `public` of the gem from the root of the site, from wherever Bundler put the gem. So `public/plugins/pages/sites.js` is `/plugins/pages/sites.js`. Keep everything below `public/plugins/<your name>/`: a file elsewhere would have an address of the core or of another plugin, so HTMseek does not start with it, and says which file. `Contracts::Views` checks it among your own tests.
 
 Make the folders, in the gem's folder. From HTMseek's, where the walk-through ended:
 
@@ -232,14 +232,14 @@ The application reads the files of every plugin of its bundle and holds them to 
 | Only the list | the names test: nothing of the core but [what a plugin may call](api.md), and of scripts only `/js/plugin.js` |
 | The shared client | no `Net::HTTP` and no open-uri, see [asking the network](sources.md#asking-the-network) |
 
-What these rules do not read yet is in [issue 122](https://github.com/MadBomber/htmseek/issues/122): they read `lib`, `app`, `config` and `public` of a plugin, so files that `plugin.assets` serves from a folder of another name are not held to them, and neither are `.mjs` files.
+They read every folder of your plugin but `test/`, so also one that `plugin.assets` serves under another name than `public`, and `.mjs` files as well as `.js`.
 
 ## Tooltips
 
-The application has tooltips of its own, which stay clear of a large pointer, and its pages use no `title` attribute. A view has them with `tipped(element, 'The hint')` of `/js/plugin.js`, see [in the browser](api.md#in-the-browser). The authors plugin still has the browser's own `title` in four places ([issue 113](https://github.com/MadBomber/htmseek/issues/113), point 3).
+The application has tooltips of its own, which stay clear of a large pointer, and its pages use no `title` attribute. A view has them with `tipped(element, 'The hint')` of `/js/plugin.js`, see [in the browser](api.md#in-the-browser). A finger does not bring them, so say nothing in a tooltip only. The marks of a chart have the application's tooltip too; a `tooltip` in the `usermeta.embedOptions` of a specification is ignored.
 
 ## Testing more than the contract
 
 - **The script** by itself, under Node, as authors does, see [testing](testing.md#scripts).
 - **The endpoint**, with `accepts_a_query`: a test of the application with the plugin installed, see [testing](testing.md#an-endpoint).
-- **In a browser**: the same. The tests of authors in a browser are in the application, in `test/plugins/installed/authors`, and its CI does not run them.
+- **In a browser**: the same. `htmseek-authors` has such tests in `test/installed/browser_test.rb`. Its CI runs them.

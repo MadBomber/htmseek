@@ -15,10 +15,11 @@ Facet.new(key: "authors", label: "Authors", type: :list, read: ->(document) { do
 | `key` | name in `Document#facets`: lower case letters, digits, `_` |
 | `label` | what people read |
 | `type` | see below |
-| `narrow` | offered to narrow by |
+| `narrow` | offered to narrow by. Not together with `ids` or `means` |
 | `address` | makes the value a link; `%s` is the value |
 | `read` | a lambda that works the value out from the `Document`. Without it, `document.facets[key]` |
-| `ids` | `->(collection, value, limit) { [ids] }`, for a facet that finds the documents of a value itself, such as a person under any spelling. `nil` when nobody knows the value. Such a facet is not counted beside the results |
+| `ids` | `->(collection, value, limit) { [ids] }`, for a facet that finds the documents of a value itself, such as a person under any spelling. `nil` when nobody knows the value. Such a facet is not counted beside the results, and HTMseek does not start when it has `narrow: true` |
+| `means` | `->(collection, value) { [stored values] }`, for a facet whose value stands for several stored ones, such as the spellings of a name. Not with `narrow: true` either: the stored values are counted, and the number beside one would not be what choosing it finds |
 
 | `type` | Ruby value |
 |---|---|
@@ -32,7 +33,7 @@ Facet.new(key: "authors", label: "Authors", type: :list, read: ->(document) { do
 
 These keys are reserved: `document_id`, `piece`, `kind`, `source_ids`, `dated`, `date`, `lacks`, `enrichment`, `write_gate`, `robot_review`, `cursor`, `speaker`. The core has a facet `source` of type `:list`; do not use that key.
 
-A plugin with sources declares facets of its own documents. A plugin without sources declares facets that any document has, as the authors plugin does. Two plugins may use one key only with one type.
+A plugin with sources declares facets of its own documents. A plugin without sources declares facets that any document has, as the authors plugin does. Two plugins may use one key only with one type. They are then one facet: the one with `means` or `ids` is taken as it is declared, or else the first. So give what others have too the key that they have, as the sources do with `authors`: under two keys one person is two points of the Graph tab.
 
 A `read` lambda gets the stored document, with `facets["source_ids"]` added. If it raises, the facet counts as having no value there, and the log says so once.
 
@@ -71,7 +72,6 @@ With `assets`, the file `public/plugins/shelf/place.js` of the plugin is served 
 | `:drawer` | the drawer, of a document only | the document: `name` (its title), `id`, `url`, `venue`, `date`, `people` (names), `facets` |
 | `:observatory` | among the charts of the Distributions tab | `null`: see `query`, `ask` and `narrow` below |
 | `:search_panel` | below the column of the search page | `null`: see `query` and `answer` below. Export `update(element, context)` to follow the search; without it the view is mounted again for each search. When the search failed, `answer` is `null` and `context.failed` says why, in words: no answer comes then, so stop waiting for one |
-| `:overview` | **nowhere any more**; the start page took the place of the overview | |
 | `:page` | **nowhere yet** | |
 
 The script exports `mount`, and `unmount` if it leaves something behind.

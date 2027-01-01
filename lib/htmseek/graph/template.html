@@ -77,6 +77,7 @@
   <div id="kinds"></div>
   <h2>Lines</h2>
   <div id="layers"></div>
+  <p class="quiet" id="left-out" hidden></p>
   <h2><label for="threshold">Similar text, at least <span id="threshold-value"></span></label></h2>
   <input type="range" id="threshold" step="0.01">
   <h2><label for="thickness">Line thickness <span id="thickness-value"></span></label></h2>
@@ -704,6 +705,10 @@ $('source').textContent = `${data.database}: ${N.toLocaleString()} points, ` +
   `${Object.values(LAYERS).reduce((sum, layer) => sum + layer.count, 0).toLocaleString()} lines`;
 for (const kind of Object.values(KINDS)) toggle($('kinds'), kind, kind.total, kindKey(kind), changed);
 for (const layer of Object.values(LAYERS)) layer.number = toggle($('layers'), layer, layer.count, layerKey(layer), changed);
+if (data.links_left_out > 0) {
+  $('left-out').hidden = false;
+  $('left-out').textContent = `${data.links_left_out.toLocaleString()} more ${data.links_left_out === 1 ? 'link between documents is' : 'links between documents are'} not drawn.`;
+}
 
 const slider = $('threshold'), weights = data.weights;
 slider.max = 1;

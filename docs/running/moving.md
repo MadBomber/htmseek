@@ -140,8 +140,8 @@ Run these in this order:
 ```bash
 cd htmseek
 bundle install
-bin/rails db:prepare         # accounts and jobs (SQLite)
 bin/rails htmseek:database   # the memory's tables (PostgreSQL)
+bin/rails db:prepare         # accounts and jobs (SQLite)
 bin/rails htmseek:adopt      # feeds and articles become the collection
 ```
 
@@ -296,4 +296,4 @@ Then only the dump takes you back.
 - The collection is always called **Down syndrome research**, is public, and is biomedical, whatever your feeds search for.
 - What the old application adds after you copied is not carried over. Stop it for good once you start HTMseek.
 - The old tables of feeds and articles are left in the SQLite file.
-- For `production`, the names end in `_production`, the SQLite file is `storage/production.sqlite3`, and every command needs `RAILS_ENV=production`. The manual has no page on running in production. This move was not tried in production, and the Dockerfile and `config/deploy.yml` were never tried.
+- For `production`, the names end in `_production`, the SQLite file is `storage/production.sqlite3`, and every command needs `RAILS_ENV=production`. The manual has no page on running in production. This move was not tried in production or with Docker, and `config/deploy.yml` was never tried.

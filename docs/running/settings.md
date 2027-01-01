@@ -28,7 +28,8 @@ A value that you changed here is not overwritten by an update. No passwords or k
 | `default_theme` | dark | the theme of somebody who has not chosen one |
 | `results_shown` | 25 | documents on one page of the results |
 | `column_values` | 6 | lines of each list beside the results before **More** |
-| `graph_limit` | 60 | the most documents a graph is drawn for |
+| `graph_limit` | 60 | documents a graph draws until somebody chooses another number beside it |
+| `graph_most` | 500 | the most documents somebody may choose to have drawn |
 | `search_by_meaning` | on | whether a search by words also lists what is close in meaning. That asks a model |
 | `meaning_from` | 70 | how close in meaning a document has to be, in percent |
 | `offer_forget` | on | whether who is signed in is offered to forget a document |
@@ -37,7 +38,7 @@ A value that you changed here is not overwritten by an update. No passwords or k
 | `ask_model` | `qwen4-35b-a3b-mlx` | the model that answers questions and looks after the memory. Needs a restart |
 | `visitor_questions` | 5 | questions that somebody who is not signed in may ask in an hour |
 | `visitor_searches` | 20 | searches by meaning that such a visitor may make in 5 minutes |
-| `allow_intranet` | off | whether sources may read addresses in the networks of this computer |
+| `allow_intranet` | off | whether sources may read addresses in the networks of this computer. No port is closed there, but the address of a web site has to begin with `https://` and cannot name a port |
 
 The page lists the others, with what each does.
 

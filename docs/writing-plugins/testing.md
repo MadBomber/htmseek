@@ -8,17 +8,26 @@ A plugin's tests are in its gem, in `test/`. They need the application, which is
 |---|---|---|---|
 | The plugin's own tests | the gem, `test/` | [the list](api.md) and `Htmseek::Contracts` | `bin/rails "htmseek:test:plugin[../htmseek-pages]"`, without a database |
 | The core's tests with the plugin installed | the application | anything | `bin/rails test`, and for a source its set, `bin/rails "htmseek:test:source[pages]"` |
-| The application's tests of the plugin as it is installed | the application, `test/plugins/installed/<name>` | anything | `bin/rails "htmseek:test:installed[../htmseek-pages]"` |
+| The tests of HTMseek with the plugin installed | the gem, `test/installed/` | anything | `bin/rails "htmseek:test:installed[../htmseek-pages]"`, and with `bin/rails test` once the gem is in the bundle |
 
-All commands are run in HTMseek's folder. The first kind is what a gem brings. The other two need the test database.
+All commands are run in HTMseek's folder. The first and the third kind are what a gem brings. The second and the third need the test database.
 
 ## Where a test must live
 
 A test belongs to the gem when it names nothing of the core but [the list](api.md) and `Htmseek::Contracts`, and needs no database and no browser. The names test holds a gem's tests to that.
 
-A test that needs the core's own classes is a test of the application with the plugin installed: a document read through the jobs and looked at in its table, what a page says, an endpoint asked through the application's routes, anything in a browser. It needs the application's `test/support` and the database, and cannot be among the gem's own tests. For the six plugins that come with HTMseek those tests are in the application, in `test/plugins/installed/<name>`.
+A test that needs the core's own classes is a test of the application with the plugin installed: a document read through the jobs and looked at in its table, what a page says, an endpoint asked through the application's routes, anything in a browser. It needs the application's `test/support` and the database. It belongs to the gem too, in a folder of its own, `test/installed/`. Each file there begins with a guard, before it asks for anything else:
 
-**A plugin from elsewhere has no such place.** You can keep such tests in your checkout of HTMseek, in `test/plugins/installed/<name>`, and run them with `htmseek:test:installed`, but they are not part of your gem and HTMseek does not take them. To move them to the gems, with test support that the application publishes for them, is planned with [issue 118](https://github.com/MadBomber/htmseek/issues/118) and not built.
+```ruby
+require "htmseek/contracts/installed"
+return unless Htmseek::Contracts::Installed.run?(__FILE__)
+
+require "test_helper"
+```
+
+When the plugin is tested on its own, the file is one skipped test that says so. When HTMseek is tested with the plugin installed, the file is run: by `bin/rails test` for every plugin that is loaded, by a source's set, and by `htmseek:test:installed`. The application's test files are found by their names, such as `require "support/browser_test"`, and your own from where the file is, such as `require_relative "../pages_case"`. The names test does not read this folder.
+
+The application's `test/support` is not on [the list](api.md): it can change without notice, and then these tests of yours change with it. A change of HTMseek that breaks them is seen in HTMseek's own suite for the plugins of its bundle, and for any other when its CI runs.
 
 ## The contract suite
 
@@ -56,7 +65,7 @@ The suite checks that `check` and `new` use no network; that nothing uses a data
 
 It fetches the first five entries only. It does not check your limits or what you do with `robots.txt`. Test those yourself.
 
-What the refusal of a database does not cover yet is in [issue 120](https://github.com/MadBomber/htmseek/issues/120): code that loads HTM inside the test and connects by itself is not stopped in a gem's own tests. That a plugin names no database is held by the names test, below.
+A database is refused also to code that loads HTM, Sequel or a driver inside the test and connects by itself. That a plugin names no database is held by the names test, below.
 
 ### An enricher
 
@@ -131,7 +140,7 @@ class RoomsControllerTest < ActionDispatch::IntegrationTest
 end
 ```
 
-It needs the application's routes, its `test/support` and the database: it is a test of the application with the plugin installed, see [above](#where-a-test-must-live).
+It needs the application's routes, its `test/support` and the database: it is a test of HTMseek with the plugin installed, in `test/installed/`, see [above](#where-a-test-must-live).
 
 ### Scripts
 
@@ -188,7 +197,7 @@ export HTMSEEK_SERVICE_NAME=htmseekpages
 RAILS_ENV=test bin/rails db:prepare htmseek:database
 ```
 
-The database is then `htmseekpages_test`. The whole suite runs in four processes, each with a database of its own beside it (`htmseekpages_w0_test` and so on); `HTMSEEK_TEST_WORKERS=1` keeps it to one. A run of a few files is one process. Do not run two test runs at once: they share the databases.
+The database is then `htmseekpages_test`. The whole suite runs in four processes, each with a database of its own beside it (`htmseekpages_w0_test` and so on); `HTMSEEK_TEST_WORKERS=1` keeps it to one. A run of a few files is one process. One test run at a time: they share the databases, so a second one ends at once with a sentence. So do the commands above while a run is under way.
 
 ### The whole suite, with your plugin
 
@@ -213,13 +222,13 @@ A set is the core's tests and the source's own with that source as the only real
 
 The sets are a list in the application, `PluginSets::SOURCES` in `test/support/plugin_sets.rb`. A source that does not come with HTMseek is not on it: add its name in your checkout, and do not commit that. `bin/rails htmseek:test:sources` runs every set in turn.
 
-### The application's tests of an installed plugin
+### HTMseek with the plugin installed
 
 ```sh
 bin/rails "htmseek:test:installed[../htmseek-authors]"
 ```
 
-It runs the tests in `test/plugins/installed/<name>` beside all that comes with HTMseek, as the whole suite does, with the plugin from the folder in the place of the gem, and the rules for a plugin's files read from that folder. A plugin that is no source, such as a domain or one with pages, has no set: this is what its CI runs. It stops when the application has no such tests.
+It runs the tests in the plugin's `test/installed/` beside all that comes with HTMseek, as the whole suite does, with the plugin from the folder in the place of the gem, and the rules for a plugin's files read from that folder. A plugin that is no source, such as a domain or one with pages, has no set: this is what its CI runs. It stops when the plugin has no such tests.
 
 ### Without any real plugin
 

@@ -13,7 +13,7 @@ class ColourLiteralsTest < ActiveSupport::TestCase
     app/**/*.{rb,html.erb}
   ].freeze
   # The same of every plugin, in its folder: of plugins/, or of its gem (see PluginCode). Not its tests
-  PLUGIN_FILES = "{lib,app,config,public}/**/*.{rb,js,css,erb,html}"
+  PLUGIN_FILES = "**/*.{rb,js,mjs,css,erb,html}"
 
   # Where the colours are written: the themes themselves
   DEFINITIONS = %w[lib/htmseek/core/themes.rb].freeze

@@ -3,6 +3,7 @@ require "capybara/rails"
 require "selenium-webdriver"
 require_relative "fake_models"
 require_relative "chrome"
+require_relative "replaced_node"
 
 # The search page as a reader has it: a real browser (Chrome without a window), the real server and the
 # memory of the fixture. No model is asked: what is close in meaning comes from FakeModels, and the crew
@@ -58,10 +59,17 @@ class BrowserTest < ActionDispatch::SystemTestCase
     end
   end
 
+  # Selenium logs why it has no driver with a backtrace, before Chrome says it in a sentence. Its line
+  # that names what is missing (selenium_manager) stays
+  Selenium::WebDriver.logger.ignore(:driver_finder)
+
   found = CHROME.find do
     driven_by :selenium, using: :headless_chrome, screen_size: WIDE do |options|
       options.logging_prefs = { browser: "ALL" }
       options.add_argument("--hide-scrollbars")
+      # Chrome gives no WebGL where there is no graphics card, as on a runner of GitHub, unless it may draw with its
+      # own software. Where there is a card it uses that all the same. "Unsafe" is for pages of others; these are ours
+      options.add_argument("--enable-unsafe-swiftshader")
     end
   end
   driven_by :rack_test unless found # Rails looks for Chrome again otherwise, and nothing is there to say it in our words
@@ -112,6 +120,9 @@ class BrowserTest < ActionDispatch::SystemTestCase
     FileUtils.remove_entry(@folder) if @folder
     WebMock.disable_net_connect!
   end
+
+  # A browser that did not start is not asked for a picture: it would be tried once more, and fail in Selenium's own words
+  def take_failed_screenshot = (super if @ready)
 
   private
     def place = fixture_collection
@@ -170,10 +181,11 @@ class BrowserTest < ActionDispatch::SystemTestCase
     # The page has heard of its address and has nothing on its way. A link, and a step back or forward,
     # change the address at once and the page hears of it a moment later (hashchange), so what was drawn
     # before is no sign of that. The tabs are: the page writes them anew in the turn in which it hears,
-    # each with the search of the address, and is busy from then.
+    # each with the search of the address, and is busy from then. On a phone the column can be in the
+    # place of the tab.
     def settled
       until_true { page.evaluate_script(HEARD) } if address.start_with?("/search")
-      assert_selector(".tab > *", wait: SLOW) if address.start_with?("/search")
+      assert_selector(".tab > *, .narrowing .side", wait: SLOW) if address.start_with?("/search")
       assert_no_selector(BUSY, wait: SLOW)
     end
 

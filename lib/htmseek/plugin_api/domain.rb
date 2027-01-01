@@ -38,19 +38,11 @@ module Htmseek
   # profiles    - Array of the names of HTM profiles: HTM's own, the plugin's, or those of another plugin
   # profile_dir - Pathname of the folder with the profiles that the plugin brings; nil: it brings none
   # authorities - Hash: name of an authority of the profile => its title
-  # briefing    - Briefing, for the robots; offers - Array of Offer, the surest first; none: one of the kinds in their places
+  # briefing    - Briefing, for the robots
   class Domain < Value.define(:name, :title, :profiles, profile_dir: nil, kinds: [], relations: Relations.new, wording: Wording.new,
-                              questions: [], authorities: {}, vocabularies: [], briefing: Briefing.new, offers: [])
+                              questions: [], authorities: {}, vocabularies: [], briefing: Briefing.new)
     # @return [Array<String>] what is not possible, in words
-    def problems = place_problems + relations.problems + briefing.problems + (questions + offers).flat_map(&:problems)
-
-    # @return [Array<Offer>] never none, unless no kind has a place
-    def offers
-      given = super
-      return given if given.any?
-
-      placed.map { Offer.new(text: "What do the #{wording.noun} say about %s and %s?", of: :topic, beside: it.type) }
-    end
+    def problems = place_problems + relations.problems + briefing.problems + questions.flat_map(&:problems)
 
     # @return [Array<EntityKind>] those with a place, in the order of the palette: what is drawn and asked for
     def placed = kinds.select(&:place).sort_by(&:place)

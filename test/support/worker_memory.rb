@@ -53,13 +53,7 @@ class WorkerMemory
   # @param url [String] of the database of the service name
   # @param root [Pathname] the checkout
   # @raise [OneRun::Taken] when a test run is under way there
-  def self.alone(url, root)
-    held = []
-    [ OneRun::Checkout.new(Pathname(root).join("tmp/test_run.lock").to_s), OneRun::Database.new(url) ].each { held << it.tap(&:claim!) }
-    yield
-  ensure
-    held.each(&:release)
-  end
+  def self.alone(url, root, &) = OneRun.alone(OneRun::Checkout.new(Pathname(root).join("tmp/test_run.lock")), OneRun::Database.new(url), &)
 
   # Drops the workers' databases. One that is in use stays, and PostgreSQL says so.
   #
@@ -123,7 +117,10 @@ class WorkerMemory
   def url = @env.fetch("HTM_DATABASE__URL").sub(%r{/[^/?]+(?=\?|\z)}, "/#{name}")
 
   # @return [Hash{String => String}] what the environment of the worker says instead
-  def settings = { "HTMSEEK_SERVICE_NAME" => service, "HTM_SERVICE__NAME" => service, "HTM_DATABASE__URL" => url }
+  def settings
+    given = @env.key?("HTMSEEK_DATABASE_URL") ? { "HTMSEEK_DATABASE_URL" => url } : {} # a process that this one starts would go by it
+    { "HTMSEEK_SERVICE_NAME" => service, "HTM_SERVICE__NAME" => service, "HTM_DATABASE__URL" => url, **given }
+  end
 
   # Turns this process to the worker's memory: HTM, its connection, which every model keeps, and
   # the environment, for what the process starts. The connections of the run were closed before
