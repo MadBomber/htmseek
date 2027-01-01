@@ -42,6 +42,15 @@ class SettlingTest < ActiveSupport::TestCase
     assert_equal 0, settle
   end
 
+  test "the date is the core's to miss, also where the plugin is not installed" do
+    Document.where(id: named(:mint).id).update(date: nil)
+    lacks = %i[mint ferns].map { named(it).node_id }.then { |ids| -> { ids.map { |id| nodes.where(id:).get(:metadata)["lacks"].include?("date") } } }
+    Document.where(collection_id: @shelf.id).update(kind: "gone_plugin")
+    settle
+    assert_equal [ true, false ], lacks.call
+    assert_equal 0, settle
+  end
+
   test "what says a document that is gone, or not its own, is put right, and HTM's own keys stay" do
     ferns, mint, leeks = %i[ferns mint leeks].map { named(it) }
     nodes.where(id: ferns.node_id).update(metadata: Sequel.lit("metadata || ?::jsonb", { document_id: 999_999, enrichment: { done: 1 } }.to_json))

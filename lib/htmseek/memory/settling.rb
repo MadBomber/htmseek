@@ -89,7 +89,7 @@ module Htmseek
       end
 
       # The facets are on the memory already, see the note above: what is not there, the document lacks. Of a kind
-      # that is not installed nobody knows the facets, so what its memories say stays.
+      # that is not installed nobody knows the facets, so what its memories say stays, but for the date, which is the core's.
       #
       # @return [String] SQL: what Draft.lacks says, of the memory "own" and its document
       def lacks
@@ -97,7 +97,9 @@ module Htmseek
         <<~SQL
           CASE WHEN jsonb_exists(#{known}, documents.kind) THEN (SELECT coalesce(jsonb_agg(key ORDER BY key COLLATE "C"), '[]') FROM
             (SELECT jsonb_array_elements_text(#{known} -> documents.kind) AS key, false AS core UNION ALL SELECT '#{Core::NO_DATE}', true WHERE documents.date IS NULL) keys
-            WHERE core OR NOT jsonb_exists(own.metadata, key)) ELSE coalesce(own.metadata -> '#{Core::LACKS.key}', '[]') END
+            WHERE core OR NOT jsonb_exists(own.metadata, key)) ELSE
+            (SELECT coalesce(jsonb_agg(key ORDER BY key COLLATE "C"), '[]') FROM (SELECT jsonb_array_elements_text(own.metadata -> '#{Core::LACKS.key}') AS key
+              UNION SELECT '#{Core::NO_DATE}') keys WHERE key <> '#{Core::NO_DATE}' OR documents.date IS NULL) END
         SQL
       end
 
