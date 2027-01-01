@@ -61,6 +61,27 @@ class PathsTest < BrowserTest
     assert_not_equal "BODY", focused
   end
 
+  test "the keyboard stays at the name in the People panel that it narrowed by" do
+    open FOUND
+    name = first(".others .people-found button[data-filter]")
+    filter = name["data-filter"]
+    assert_step { name.send_keys(:enter) }
+    assert_selector ".people-panel:not([aria-busy]) button[aria-pressed=true]"
+    assert_equal filter, focused
+  end
+
+  test "the People panel waits for nothing after a search that failed, and is filled by the next" do
+    open FOUND
+    assert_selector ".people-panel:not([aria-busy]) button[data-filter]"
+    page.execute_script("window.asked = window.fetch; window.fetch = (to, ...more) => String(to).includes('/api/results') ? Promise.reject(new Error('The server is away.')) : asked(to, ...more)")
+    first(".column button[data-filter]").click
+    assert_selector ".tab [role=alert]", text: "The HTMseek server does not answer"
+    assert_no_selector ".people-panel[aria-busy]"
+    page.execute_script("window.fetch = window.asked")
+    click_button "Try again"
+    assert_selector ".people-panel:not([aria-busy]) button[data-filter]"
+  end
+
   test "the address names a document only while the drawer shows it" do
     open FOUND
     first(".hit h3 a").click
