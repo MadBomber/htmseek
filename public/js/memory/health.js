@@ -1,8 +1,10 @@
 // Health: findings in sentences, and the few numbers that carry them.
 import { get, manifest } from '../api.js';
 import { draw } from '../charts.js';
+import { numbersOf } from '../numbers.js';
 import { h, loading, count } from '../ui.js';
 
+const CLOSENESS = 'How close each memory is to its nearest';
 const GROUPS = { act: 'Worth doing something about', know: 'Good to know', good: 'In order' };
 const size = bytes => bytes < 1e6 ? `${Math.round(bytes / 1024)} KB` : `${Math.round(bytes / 1048576)} MB`;
 /** Percent, never rounded up to 100 nor down to 0 */
@@ -32,7 +34,7 @@ function covered(rows) {
 }
 
 async function closeness(el, ctx) {
-  const title = h('h3', 'How close each memory is to its nearest'), text = h('p.quiet', 'The consolidator is measuring this now.'), chart = h('div');
+  const title = h('h3', CLOSENESS), text = h('p.quiet', 'The consolidator is measuring this now.'), chart = h('div');
   el.replaceChildren(title, text, chart);
   let answer;
   for (;;) {
@@ -43,11 +45,11 @@ async function closeness(el, ctx) {
     if (ctx.signal.aborted) return;
   }
   const { limit, distances } = answer, step = .01, bins = new Map();
-  for (const distance of distances) { const at = Math.floor(distance / step + 1e-9); bins.set(at, (bins.get(at) || 0) + 1); }
+  for (const distance of [...distances].sort((a, b) => a - b)) { const at = Math.floor(distance / step + 1e-9); bins.set(at, (bins.get(at) || 0) + 1); }
   const values = [...bins].map(([at, memories]) => ({ from: at * step, to: (at + 1) * step, memories, close: (at + 1) * step <= limit + 1e-9, range: `${(at * step).toFixed(2)} to ${((at + 1) * step).toFixed(2)}` }));
   const close = distances.filter(distance => distance <= limit).length;
   text.replaceChildren(h('b.close', `${count(close)} memories`), ` have one within ${limit}: near enough to be the same statement. The rest have neighbours, not doubles.`);
-  const made = await draw(chart, {
+  const spec = {
     width: 'container', height: 150, data: { values },
     layer: [
       { mark: { type: 'bar', cornerRadiusEnd: 0, binSpacing: 1 }, encoding: {
@@ -57,7 +59,9 @@ async function closeness(el, ctx) {
         tooltip: [{ field: 'range', title: 'Distance' }, { field: 'memories', title: 'Memories', format: ',' }] } },
       { data: { values: [{ limit }] }, mark: { type: 'rule', color: 'var(--ink)', strokeDash: [3, 3] }, encoding: { x: { field: 'limit', type: 'quantitative' } } }
     ]
-  });
+  };
+  el.append(...[numbersOf(spec, CLOSENESS)].filter(Boolean));
+  const made = await draw(chart, spec);
   if (ctx.signal.aborted) made.stop(); else ctx.after(made.stop);
 }
 
