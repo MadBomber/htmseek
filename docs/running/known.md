@@ -33,6 +33,10 @@ See also [Keys](../reference/keys.md).
 
 Some statements of an answer are right and leave out something that the source states. The skeptic completes about half of these, mostly those that tell only what a study did. Of those that tell one side of a result it misses more. Read the source before you rely on a statement.
 
+| Fault | Issue |
+|---|---|
+| A question such as "How many articles are about …?" is sometimes answered with "The memory does not answer this", though the numbers are there. Ask again, or look in Distributions | [#163](https://github.com/MadBomber/htmseek/issues/163) |
+
 ### Memory
 
 | Fault | Issue |
