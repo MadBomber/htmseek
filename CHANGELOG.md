@@ -7,6 +7,7 @@ gem's are HTMseek's. The third number is each one's own.
 
 ### Added
 
+- The PubMed plugin tells NCBI which program asks and how to reach its developer, and takes an API key from `NCBI_API_KEY` ([htmseek-pubmed #1](https://github.com/MadBomber/htmseek-pubmed/issues/1)).
 - Above a graph you choose how many documents it draws, and how many of the things they share. Your browser keeps the choice. The setting `graph_most` says how many anybody may choose.
 - A source kind in the core, **Memories of HTM**: what the `htm` command and its MCP server wrote can be searched like any other document (#133).
 - Beside "Take them in" the page says how many results there are with what is close in meaning (#61).

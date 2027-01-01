@@ -29,7 +29,7 @@ GIT
 
 GIT
   remote: https://github.com/MadBomber/htmseek-pubmed.git
-  revision: 0c3ab1291d189ebc8cff54c51770a9784fddb81a
+  revision: 50fc3b176a890f966faf0e9b0fc762ad77b86302
   branch: main
   specs:
     htmseek-pubmed (0.4.0)
