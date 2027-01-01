@@ -31,7 +31,7 @@ When something narrows the search, the crew reads only the documents that match.
 | Writer | answers from what was found, and cites it |
 | Skeptic | holds each statement against its source |
 
-The small drawing beside the answer shows the six with the time each took. **How the crew worked** below it opens the whole record: every search, what was found, and what the skeptic said about each statement.
+The small drawing beside the answer shows the six with the time each took. **How the crew worked** below it opens the whole record: every search, what was found, and what the skeptic said about each statement. If the planner wrote its plan as text, or made none so that only your question was searched, it says that, too.
 
 ## Reading an answer
 

@@ -12,11 +12,11 @@ class CrewMaterialTest < Minitest::Test
   Material = Htmseek::Material
 
   # The instructions under which a robot is given the text of documents: memories that were found, the sources of a claim,
-  # or what the writer made of them
-  READ   = { Librarian => %i[PROMPT], Writer => %i[PROMPT], Skeptic => %i[PROMPT STRICT TOLD CAME AGAINST] }.freeze
-  # Those whose own words do not have the sentence, and that get it when they are used: names from documents stand in
-  # them or in the message, the topics of the memory and what a chart counts
-  NAMES  = { Planner => %i[PROMPT], Writer => %i[COUNTED] }.freeze
+  # or what the writer made of them. The planner has the topics of the memory in its instructions: names from documents
+  READ   = { Planner => %i[PROMPT], Librarian => %i[PROMPT], Writer => %i[PROMPT], Skeptic => %i[PROMPT STRICT TOLD CAME AGAINST] }.freeze
+  # One whose own words do not have the sentence, and that gets it when it is used: what a chart counts are names from
+  # documents, and they stand in the message
+  NAMES  = { Writer => %i[COUNTED] }.freeze
   # The others. A robot under these gets the question, or statements that the crew wrote and checked; there are no
   # marks in its message, so the sentence would speak of nothing. ANSWERS is a part of the skeptic's message, not
   # instructions of its own.
@@ -107,10 +107,18 @@ class CrewMaterialTest < Minitest::Test
     [ NAMES, OTHERS ].each { |lists| instructions(lists).each { refute_includes it, Material::RULE, it.lines.first } }
   end
 
+  # At the end of the planner's instructions it drove out what they say about the tool: no call in 10 of 41 runs
+  def test_the_last_words_to_the_planner_are_about_its_work
+    topics, rule, tool = [ "%<topics>s", Material::RULE, "Call the plan tool once" ].map { Planner::PROMPT.index(it) }
+
+    assert_operator topics, :<, rule
+    assert_operator rule, :<, tool
+  end
+
   def test_the_sentence_survives_the_words_of_a_domain
     words = Words.of(data)
 
-    instructions(READ).each { assert_includes words.put(it), Material::RULE }
+    instructions(READ).each { assert_includes words.put(it, count: 2, years: "2024", topics: "sleep"), Material::RULE }
   end
 
   # Whichever way a question takes: an instruction that is in no list, one without the sentence above a message with
