@@ -11,7 +11,7 @@ default: &default
     - queues: htm # what the models do with them, and with the robots' notes
       threads: <%= ImportQueue.htm_threads %> # the setting htm_threads
       polling_interval: 1
-    - queues: readings # what is asked of the sources; nothing is put there until step 6.2 is done
+    - queues: readings # what is asked of the sources
       threads: 2
       polling_interval: 1
     - queues: [ feeds, default, solid_queue_recurring ] # the last has what config/recurring.yml gives as a command

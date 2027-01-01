@@ -161,7 +161,6 @@ class HtmThreadsTest < ActiveSupport::TestCase
     assert_empty queues.map(&:to_s) - workers.keys.flatten
   end
 
-  # Nothing is put there until step 6.2
   test "the queue readings has two threads of its own" do
     assert_equal 2, workers["readings"]
   end
