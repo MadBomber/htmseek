@@ -9,13 +9,28 @@ module Htmseek
       WORDS   = 6   # that are looked at
       LONGEST = 100 # characters
 
+      # Whether a document that is there holds one of the memories that a name or a term has, or what it was taken from. Else the
+      # drawer has nothing to show: the htm command may have written them there. It is asked of the best ones until
+      # there are enough, and of no other, as it takes long. COALESCE keeps PostgreSQL from working it out for all first.
+      HELD = <<~SQL.gsub(/\s+/, " ").strip
+        COALESCE((SELECT TRUE FROM %s JOIN nodes node ON node.id = said.node_id AND node.deleted_at IS NULL
+          JOIN LATERAL (SELECT node.id UNION ALL SELECT link.to_node_id FROM node_links link WHERE link.from_node_id = node.id AND link.kind = 'derived_from') origin ON TRUE
+          JOIN htmseek_pieces piece ON piece.node_id = origin.id JOIN htmseek_versions version ON version.id = piece.version_id AND version.current
+          JOIN htmseek_documents document ON document.id = version.document_id AND document.forgotten_at IS NULL LIMIT 1), FALSE)
+      SQL
+
       # Those that a memory which is there names, what most of them name first
       NAMES = <<~SQL
-        SELECT 'entity' AS kind, entity.id, entity.name, replace(entity.entity_type, '_', ' ') AS note FROM entities entity
-        JOIN node_entities mention ON mention.entity_id = entity.id JOIN nodes node ON node.id = mention.node_id AND node.deleted_at IS NULL
-        WHERE entity.namespace = :home AND entity.deleted_at IS NULL AND entity.merged_into_id IS NULL
-          AND (entity.name ILIKE ALL (:patterns) OR EXISTS (SELECT 1 FROM entity_aliases other WHERE other.entity_id = entity.id AND other.alias ILIKE ALL (:patterns)))
-        GROUP BY entity.id ORDER BY lower(entity.name) = :whole DESC, starts_with(lower(entity.name), :first) DESC, count(*) DESC, entity.id LIMIT :most
+        SELECT 'entity' AS kind, best.id, best.name, replace(best.entity_type, '_', ' ') AS note FROM (
+          SELECT entity.id, entity.name, entity.entity_type, lower(entity.name) = :whole AS whole, starts_with(lower(entity.name), :first) AS first, count(*) AS memories
+          FROM entities entity
+          JOIN node_entities mention ON mention.entity_id = entity.id JOIN nodes node ON node.id = mention.node_id AND node.deleted_at IS NULL
+          WHERE entity.namespace = :home AND entity.deleted_at IS NULL AND entity.merged_into_id IS NULL
+            AND (entity.name ILIKE ALL (:patterns) OR EXISTS (SELECT 1 FROM entity_aliases other WHERE other.entity_id = entity.id AND other.alias ILIKE ALL (:patterns)))
+          GROUP BY entity.id ORDER BY whole DESC, first DESC, memories DESC, entity.id
+        ) best
+        WHERE #{format(HELD, "(SELECT node_id FROM node_entities WHERE entity_id = best.id) said")}
+        ORDER BY best.whole DESC, best.first DESC, best.memories DESC, best.id LIMIT :most
       SQL
 
       # own: the tags that came with the documents, by what is written there. found: those and the tags whose own name
@@ -34,10 +49,14 @@ module Htmseek
         ), once AS (
           SELECT id, name, max(label) AS label, max(vocabulary) AS vocabulary, bool_or(whole) AS whole FROM found GROUP BY id, name
         )
-        SELECT once.id, once.name, once.label, once.vocabulary FROM once
-        JOIN LATERAL (SELECT count(*) AS memories FROM node_tags held JOIN nodes node ON node.id = held.node_id AND node.deleted_at IS NULL
-                      WHERE held.tag_id = once.id AND held.deleted_at IS NULL) used ON used.memories > 0
-        ORDER BY coalesce(once.whole, lower(coalesce(once.label, once.name)) = :whole) DESC, used.memories DESC, once.id LIMIT :most
+        SELECT best.id, best.name, best.label, best.vocabulary FROM (
+          SELECT once.id, once.name, once.label, once.vocabulary, used.memories, coalesce(once.whole, lower(coalesce(once.label, once.name)) = :whole) AS whole FROM once
+          JOIN LATERAL (SELECT count(*) AS memories FROM node_tags held JOIN nodes node ON node.id = held.node_id AND node.deleted_at IS NULL
+                        WHERE held.tag_id = once.id AND held.deleted_at IS NULL) used ON used.memories > 0
+          ORDER BY whole DESC, used.memories DESC, once.id
+        ) best
+        WHERE #{format(HELD, "(SELECT node_id FROM node_tags WHERE tag_id = best.id AND deleted_at IS NULL) said")}
+        ORDER BY best.whole DESC, best.memories DESC, best.id LIMIT :most
       SQL
 
       # @param text [String] what somebody typed

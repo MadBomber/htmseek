@@ -71,6 +71,8 @@ The crew is built to mark statements as *partly supported* or *not checked* as w
 
 **New question** and **Earlier questions**, above the answer, lead to a fresh form and to what was asked before. The address of an answer holds it, so you can copy the link.
 
+The browser's **Back** button returns from an answer to the form, with the question still in it, so you can change it and ask again. **Forward** shows the answer again without asking the crew. Going back does not stop a crew at work: the form then says what it is working on, with **Watch it**.
+
 ## Good questions
 
 - Ask one thing.
@@ -88,5 +90,3 @@ While an administrator [holds the work of the models](../running/jobs.md#hold-th
 ## Known
 
 - Many statements are right and leave out a condition that the source states ([issue #65](https://github.com/MadBomber/htmseek/issues/65)). Read the source.
-- A remark of the skeptic can be shown as if it were the corrected statement, when it is worded in a way that HTMseek does not know ([issue #64](https://github.com/MadBomber/htmseek/issues/64)).
-- The browser's Back button from a first answer does not return to the form with the question ([issue #60](https://github.com/MadBomber/htmseek/issues/60)).

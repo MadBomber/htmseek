@@ -35,18 +35,17 @@ class Chrome
     false
   end
 
-  # Starts the browser by the block, once: what has started is not started again.
+  # Starts the browser by the block, which gives the one that is there when it has started before. It is called
+  # for every test: each class of tests has a browser of its own, and any of them may not start.
   #
   # @raise [Minitest::Assertion] when it does not start, the first time
   # @raise [Minitest::Skip] every time after, and when the tests are left out
   def start
     raise Minitest::Skip, LEFT_OUT if left_out?
     raise Minitest::Skip, SAID if @said
-    return if @started
     raise @missing if @missing
 
     yield
-    @started = true
   rescue Selenium::WebDriver::Error::WebDriverError => error
     @said = true
     raise first? ? Minitest::Assertion.new(needed(error)) : Minitest::Skip.new(SAID)

@@ -28,12 +28,14 @@ class ChromeTest < ActiveSupport::TestCase
     end
   end
 
-  test "it is not started again for the tests after the first, though it would refuse now" do
+  test "one that does not start after another did, as that of a later class, is said in the same words" do
     chrome, times = Chrome.new({}), 0
-    3.times { chrome.start { times += 1 } }
+    2.times { chrome.start { times += 1 } }
+    first, second = Array.new(2) { raised(chrome, refusing) }
 
-    assert_equal 1, times
-    assert_nil chrome.start(&refusing)
+    assert_equal 2, times
+    assert_match(/\AThe browser tests need Chrome, and it did not start \(SessionNotCreatedError/, first.message)
+    assert_equal [ Minitest::Assertion, Minitest::Skip ], [ first.class, second.class ]
   end
 
   test "what the workers of a run share for it is in the checkout's tmp, as all that a run writes" do

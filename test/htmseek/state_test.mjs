@@ -3,16 +3,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 // A browser's history, as far as it matters here
-const entries = [''], events = new EventTarget();
+const entries = [''], states = [null], events = new EventTarget();
 let at = 0;
 globalThis.location = { get hash() { return entries[at]; } };
 globalThis.history = {
-  pushState(_, __, to) { entries.splice(++at, Infinity, to); },
-  replaceState(_, __, to) { entries[at] = to; },
+  get state() { return states[at]; },
+  pushState(state, __, to) { entries.splice(++at, Infinity, to); states.splice(at, Infinity, state); },
+  replaceState(state, __, to) { entries[at] = to; states[at] = state; },
 };
 globalThis.addEventListener = (...given) => events.addEventListener(...given);
 const move = by => { at += by; events.dispatchEvent(new Event('hashchange')); };
-const typed = to => { entries.splice(++at, Infinity, to); events.dispatchEvent(new Event('hashchange')); };
+const typed = to => { entries.splice(++at, Infinity, to); states.splice(at, Infinity, null); events.dispatchEvent(new Event('hashchange')); };
 
 const requests = [];
 globalThis.fetch = (url, { signal } = {}) => new Promise((done, fail) => {
@@ -21,7 +22,7 @@ globalThis.fetch = (url, { signal } = {}) => new Promise((done, fail) => {
   setTimeout(() => done({ ok: true, json: async () => ({ url }) }), 5);
 });
 
-const { ask, filter, forget, go, href, narrow, now, results, watch } = await import('../../public/js/state.js');
+const { ask, filter, forget, go, href, narrow, note, noted, now, results, watch } = await import('../../public/js/state.js');
 const { read } = await import('../../public/js/query.js');
 const start = to => { typed(to); requests.length = 0; forget(); };
 
@@ -82,6 +83,21 @@ test('the answer that is read stays with its search, whatever the tab', () => {
   assert.equal(location.hash, '#/search/graph?q=shade&r=20260101-120000-abcdef');
   start('#/search/ask?r=../../x');
   assert.equal(now().run, null);
+});
+
+test('what is noted belongs to one step, and is there again after Back', () => {
+  start('#/search/ask?q=shade');
+  assert.deepEqual(noted(), {});
+  note({ question: 'What eats hostas?' });
+  assert.equal(location.hash, '#/search/ask?q=shade');
+  go({ run: '20260101-120000-abcdef' }, { note: { form: true } });
+  assert.deepEqual(noted(), { form: true });
+  go({ open: 4 }, { replace: true });
+  assert.deepEqual(noted(), { form: true }, 'another document beside the same answer');
+  go({ run: null, open: null }, { replace: true });
+  assert.deepEqual(noted(), {}, 'it was noted of the answer');
+  move(-1);
+  assert.deepEqual(noted(), { question: 'What eats hostas?' });
 });
 
 test('a link says where it goes without going there', () => {

@@ -28,6 +28,28 @@ class OneRun
   # @return [void]
   def self.shared! = @held&.each(&:shared!)
 
+  # Holds the locks for as long as the block takes, and lets go of them
+  #
+  # @param locks [Array<Database, Checkout>]
+  # @raise [Taken] when a test run has one of them
+  def self.alone(*locks)
+    held = []
+    locks.each { held << it.tap(&:claim!) }
+    yield
+  ensure
+    held.each(&:release)
+  end
+
+  # For a rake task that changes what a test run reads: it is done alone, or the task ends with a sentence
+  #
+  # @param lock [Database, Checkout]
+  # @param hint [String, nil] what else can be done about it
+  def self.task(lock, hint: nil, &)
+    alone(lock, &)
+  rescue Taken => e
+    abort [ "#{e.message}\nNothing was changed.", hint ].compact.join(" ")
+  end
+
   # @param what [String] that is shared
   # @param who [String, nil] the number of the other process
   def self.refuse(what, who)

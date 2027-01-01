@@ -29,7 +29,8 @@ class PluginsControllerTest < ActionDispatch::IntegrationTest
     sign_in
     Htmseek.stub(:registry, core) { get plugins_path }
     assert_response :success
-    assert_select "#sources p", "None is installed."
+    assert_equal [ "Memories of HTM" ], css_select("#sources h3").map { it.text.strip }, "the one that the core brings"
+    assert_select "#extensions p", "None is installed."
     assert_select ".notice.bad", /shelf sources is not installed: Back wall is not read/
     assert_select ".notice.bad", /the domain garden is not installed/
   end

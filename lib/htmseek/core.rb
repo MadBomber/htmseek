@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "core/themes"
+require_relative "core/memories"
 
 module Htmseek
   # What HTMseek brings itself, registered as a plugin does it: there is no
@@ -37,11 +38,13 @@ module Htmseek
     # @param registry [Registry]
     # @return [Registry] the same
     def self.register(registry)
-      registry.register("core", title: "HTMseek", role: "General documents, the light and the dark theme") do |core|
+      registry.register("core", title: "HTMseek", role: "General documents, the memories of the htm command, the light and the dark theme") do |core|
         core.domain GENERAL
         THEMES.each { core.theme it }
         core.facets SOURCE
         core.settings SETTINGS
+        core.source Memories
+        core.settings Memories::SETTINGS
         core.tables prefix: Tables::RESERVED, migrations: MIGRATIONS
       end
       registry

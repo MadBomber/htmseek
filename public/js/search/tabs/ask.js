@@ -3,6 +3,9 @@
 //
 // The page that is read is in the address (r=<id>), so it can be copied. It goes with the query it was
 // asked with: opening it brings that search back. The crew goes on when the reader leaves.
+//
+// An answer is a step after the form. The form's entry of the history notes the question, so that Back
+// shows it again without asking it, and the answer's entry notes that the form is the step before.
 import { events, get, post } from '../../api.js';
 import { read } from '../../query.js';
 import { h, toast } from '../../ui.js';
@@ -32,7 +35,7 @@ function desk(element, state) {
   let query = null, answer = null, sheetNow = null, formNow = null, shown = null, streaming = null, asking = false, missing = null, turn = 0;
   style(element);
   const pop = popover(), place = h('div.desk');
-  const before = earlier({ state, signal, fresh: another, gone: id => { if (state.now().run === id) state.go({ run: null }, { replace: true }); } });
+  const before = earlier({ state, signal, fresh: another, gone: id => { if (state.now().run === id) withdraw(); } });
   const layout = h('div.layout', before.el, place);
   element.append(layout);
   before.watch(layout);
@@ -41,7 +44,7 @@ function desk(element, state) {
   const tools = { state, pop, ask, stop: () => post('/api/ask/stop').catch(error => toast(error.message, true)), changed: () => before.refresh() };
 
   function another() {
-    if (state.now().run) state.go({ run: null }); else fresh();
+    if (state.now().run) state.go({ run: null }); else { state.note({}); fresh(); }
     formNow?.el.querySelector('textarea').focus();
   }
   function clear() { place.classList.remove('loading'); pop.hide(); sheetNow?.stop(); sheetNow = formNow = null; }
@@ -90,7 +93,7 @@ function desk(element, state) {
     let begun = false;
     try {
       await events(url, body, (name, event) => {
-        if (name === 'start') { begun = true; asking = false; show(made, event.id); address(event); }
+        if (name === 'start') { begun = true; asking = false; const typed = formNow?.text; show(made, event.id); address(event, typed); }
         made.on(name, event);
       }, { signal: mine.signal });
     } catch (error) {
@@ -100,16 +103,23 @@ function desk(element, state) {
     }
   }
 
-  // The first answer takes the place of the form in the address; the next one is a step
-  function address({ id, query: asked }) {
-    const now = state.now(), wanted = read(asked ?? '');
-    state.go({ ...(now.query.onPage(1).equals(wanted) ? {} : { query: wanted }), run: id }, { replace: now.run === null || now.run === id });
+  // Each answer is a step. One that is opened by its address is there already
+  function address({ id, query: asked }, typed = '') {
+    const now = state.now(), wanted = read(asked ?? ''), form = now.run === null;
+    if (form) state.note({ question: typed });
+    state.go({ ...(now.query.onPage(1).equals(wanted) ? {} : { query: wanted }), run: id }, { replace: now.run === id, note: form ? { form } : null });
+  }
+
+  // The answer is not there any more, so its address leads to the form: to the one before it, where there is
+  // one, as a second would be a step Back that changes nothing. look() draws it
+  function withdraw() {
+    if (state.noted().form) history.back(); else state.go({ run: null }, { replace: true });
   }
 
   async function ask(question, after) {
     if (asking) return;
     asking = true;
-    formNow?.asking();
+    formNow?.asking(question);
     try { await follow('/api/ask', { question, after, query: state.now().query.onPage(1).toString() }, question); } catch (error) { asking = false; await refused(question, after, error); }
   }
   // It may be over by now
@@ -139,7 +149,7 @@ function desk(element, state) {
     const { run } = state.now(), question = taken();
     if (run && run === shown) return;
     if (question) { fresh(question); ask(question); return; }
-    const made = run ? null : fresh();
+    const made = run ? null : fresh(state.noted().question);
     if (made && missing) { told(made); return; }
     const mine = ++turn, late = () => mine !== turn || signal.aborted;
     if (run) { quit(); place.classList.add('loading'); }
@@ -161,8 +171,7 @@ function desk(element, state) {
     } catch (error) {
       if (error.name === 'AbortError' || late()) return;
       missing = error.message;
-      state.go({ run: null }, { replace: true }); // which comes back to look()
-      if (missing) told(fresh());
+      if (state.now().run) withdraw(); else told(fresh(formNow?.text));
     }
   }
   function told(made) { made.say(h('p.message', missing)); missing = null; }

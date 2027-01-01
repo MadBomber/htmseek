@@ -53,13 +53,7 @@ class WorkerMemory
   # @param url [String] of the database of the service name
   # @param root [Pathname] the checkout
   # @raise [OneRun::Taken] when a test run is under way there
-  def self.alone(url, root)
-    held = []
-    [ OneRun::Checkout.new(Pathname(root).join("tmp/test_run.lock").to_s), OneRun::Database.new(url) ].each { held << it.tap(&:claim!) }
-    yield
-  ensure
-    held.each(&:release)
-  end
+  def self.alone(url, root, &) = OneRun.alone(OneRun::Checkout.new(Pathname(root).join("tmp/test_run.lock")), OneRun::Database.new(url), &)
 
   # Drops the workers' databases. One that is in use stays, and PostgreSQL says so.
   #
