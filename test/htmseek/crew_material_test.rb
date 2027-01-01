@@ -11,8 +11,9 @@ class CrewMaterialTest < Minitest::Test
 
   Material = Htmseek::Material
 
-  # The instructions under which a robot is given the text of documents: memories that were found, or the sources of a claim
-  READ   = { Librarian => %i[PROMPT], Writer => %i[PROMPT], Skeptic => %i[PROMPT STRICT] }.freeze
+  # The instructions under which a robot is given the text of documents: memories that were found, the sources of a claim,
+  # or what the writer made of them
+  READ   = { Librarian => %i[PROMPT], Writer => %i[PROMPT], Skeptic => %i[PROMPT STRICT TOLD CAME AGAINST] }.freeze
   # Those whose own words do not have the sentence, and that get it when they are used: names from documents stand in
   # them or in the message, the topics of the memory and what a chart counts
   NAMES  = { Planner => %i[PROMPT], Writer => %i[COUNTED] }.freeze
@@ -41,6 +42,8 @@ class CrewMaterialTest < Minitest::Test
 
   # A skeptic that finds each claim in its first source, copies from it and says yes: then a strict reader looks at the opening
   APPROVES = lambda do |message|
+    next { text: "1 | open\n2 | result" } if message.start_with?("Sentences:") # so that it is asked what they keep silent about
+
     id, text = message.match(/^Source (.+?): (.{8,40}?)(?=[ .])/).captures
     { text: "all of it | #{id} | \"#{text}\" | yes\nverdict | supported\nanswers | yes" }
   end
@@ -174,6 +177,7 @@ class CrewMaterialTest < Minitest::Test
     all    = told
     marked = all.map(&:last).select { it.include?(Material::OPEN) }
 
+    marked.reject! { it.start_with?("Sentences:") } # the answer, which here repeats no order
     assert_operator marked.size, :>=, 3
     marked.each do |message|
       inside  = Material.within(message).sole

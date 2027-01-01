@@ -77,8 +77,8 @@ Each entry says whether it was seen while this manual was written. The others ar
 **An answer says that the documents have nothing on it** (not provoked)
 :   The crew answers from your documents only. Try other words, or look with [Search](../using/search.md) whether a document says it at all.
 
-**A statement is right but leaves something out** (known, [issue #65](https://github.com/MadBomber/htmseek/issues/65))
-:   Read the source of the statement. It is one click on its number.
+**A statement is right but leaves something out** (seen)
+:   The skeptic completes about half of these. Read the source of the statement. It is one click on its number.
 
 ## On the Memory page
 

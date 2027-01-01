@@ -413,6 +413,37 @@ class CrewRunPartsTest < Minitest::Test
     assert_nil exhibit("Cytarabine treats it.", check: check(fixed: "It treats some leukemia")).rival(answer)
   end
 
+  def test_what_a_statement_keeps_silent_about_needs_words_of_a_source
+    read = ->(reply) { Outcome.read(reply, { 11 => "Forty took part. Balance improved (P < 0.01)." })&.full }
+
+    assert_equal "Forty were tested and balance improved", read.("**found** | \"Balance improved\"\n**full:** Forty were tested and balance improved")
+    assert_equal "Forty had better balance.", read.("claims | forty\nfound | \"Balance improved\" |\ntold | no\nfull | \"Forty had better balance.\" |")
+    [ "found | none\nfull | Forty were tested", "found | \"Balance got worse\"\nfull | It got worse", "found | \"Balance improved\"", "found | \"Balance improved\"\nfull | none",
+      "found |\nfull | Forty were tested", "found | \"Balance improved\"\ntold | Yes\nfull | Balance improved", "I see no result.", "" ].each { assert_nil read.(it), it }
+  end
+
+  def test_what_the_statements_tell
+    claims = Answer.new("It was **tested** [11]. It helps [11]. It was measured [11]. It is known [11].", pool:).claims
+
+    assert_equal "1. It was tested.\n2. It helps.\n3. It was measured.\n4. It is known.", Outcome.list(claims)
+    assert_equal({ 1 => :open, 2 => :result, 3 => :open }, Outcome.kinds("1 | open\n2 | result\n**3.** | Open\n3 | result\n4 | known\n0 | open\n9 | open", claims))
+    assert_empty Outcome.kinds("All of them are fine.", claims)
+  end
+
+  def test_a_completed_claim_goes_the_way_of_a_correction
+    one = exhibit.completed("Cytarabine treats leukemia, and all were cured", "Half")
+
+    assert_equal [ "Cytarabine treats leukemia, and all were cured", "Half" ], [ one.correction, one.put_right(check)[:why] ]
+    assert_nil exhibit.completed("All children were cured", "Half"), "another statement"
+  end
+
+
+  def test_a_number_that_no_source_has
+    one = docket("It is 77 [11]. It is so [21].")
+
+    assert_equal [ true, false ], one.waiting.sort_by(&:number).map { one.strange?(it) }
+  end
+
   def test_the_verdict_on_a_claim_that_holds
     assert_equal "supported", exhibit(check: check).acceptance[:verdict]
     assert_equal [ "corrected", "Cytarabine treats leukemia [11]." ], exhibit("Cytarabine treats leukemia.", check: check).acceptance.values_at(:verdict, :text)

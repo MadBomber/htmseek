@@ -61,7 +61,7 @@ See also [Keys](../reference/keys.md).
 
 | Fault | Issue |
 |---|---|
-| Many statements of an answer are right and leave out a condition that the source states | [#65](https://github.com/MadBomber/htmseek/issues/65) |
+| Some statements of an answer are right and leave out something that the source states. The skeptic completes about half of these | [#65](https://github.com/MadBomber/htmseek/issues/65) |
 
 ### Memory
 

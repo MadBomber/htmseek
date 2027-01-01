@@ -75,6 +75,13 @@ module Htmseek
         with(claim: other, astray: answer.astray(other), check: nil)
       end
 
+      # @param full [String] the claim and what it keeps silent about, see Outcome
+      # @param why [String] what was missing, for the reader
+      # @return [Exhibit, nil] with that as the sentence to put in its place; nil when it is no longer the same statement
+      def completed(full, why)
+        with(check: Check.new(verdict: "partly", why:, fixed: full, quotes: {}, answers: true, loose: false)) if Text.akin?(claim.plain, full)
+      end
+
       # @param again [Check] of the rival, which held
       # @return [Hash] the verdict on the claim, see Judgement
       def put_right(again)

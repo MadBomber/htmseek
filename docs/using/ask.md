@@ -43,9 +43,11 @@ A statement without a remark was checked and found to be supported. Others carry
 
 | Remark | Means |
 |---|---|
-| *corrected* | the skeptic found that it said more than its source, put it right, and checked again |
+| *corrected* | the skeptic found that it said more than its source, or left out what its source says as well. It put the statement right and checked the new sentence |
 
 In the picture the writer had dated two events to 2024 and 2025. The skeptic noted that the sources give no years, and the statement was corrected.
+
+A statement can be right and still mislead: it tells what a study tested and not what came of it, or that legs grew stronger and not that arms did not. Before it checks an answer, the skeptic asks for each of up to eight statements whether its source says more of this kind. If so, you read the completed sentence. **How the crew worked** shows the sentence of the writer as well.
 
 The crew is built to mark statements as *partly supported* or *not checked* as well, and to strike out those that did not hold up. This manual's questions did not produce these.
 
@@ -89,4 +91,4 @@ While an administrator [holds the work of the models](../running/jobs.md#hold-th
 
 ## Known
 
-- Many statements are right and leave out a condition that the source states ([issue #65](https://github.com/MadBomber/htmseek/issues/65)). Read the source.
+- The skeptic completes about half of the statements that leave something out, not all. Read the source before you rely on one.
