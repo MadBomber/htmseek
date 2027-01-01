@@ -10,7 +10,17 @@ module Lights
   # @param files [String] a glob
   # @param owed [Hash{String => Array<String>}] step => the files that it will clean
   def assert_only_owed_lights(files, owed)
-    named, owed = Dir.glob(files, base: Rails.root).select { NAMED.match?(Rails.root.join(it).read) }, owed.values.flatten
+    assert_only_owed(Dir.glob(files, base: Rails.root).select { lights?(Rails.root.join(it).read) }, owed)
+  end
+
+  # @param script [String] the text of one
+  # @return [Boolean] whether it lights something up
+  def lights?(script) = NAMED.match?(script)
+
+  # @param named [Array<String>] the files that light something up
+  # @param owed [Hash{String => Array<String>}] step => the files that it will clean
+  def assert_only_owed(named, owed)
+    owed = owed.values.flatten
 
     assert_empty named - owed, "These light something up and are not listed"
     assert_empty owed - named, "These are clean: take them off the list"

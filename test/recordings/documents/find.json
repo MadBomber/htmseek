@@ -1,5 +1,5 @@
 {
-  "request": {"method":"GET","path":"/api/find?q=leuk"},
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/find?q=leuk"},
   "status": 200,
   "type": "application/json",
   "body": {

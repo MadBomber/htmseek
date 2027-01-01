@@ -1,27 +1,44 @@
 # Distributions
 
-The **Distributions** tab of a search shows how the documents that match spread. All its charts are about the same documents as the list of results, and say the same numbers as the column beside it.
+The **Distributions** tab of a search shows how the documents that match spread. Its charts are about the same documents as the list of results, and say the same numbers as the column beside them.
+
+![The Distributions tab: the documents by year as bars, and a grid of the names they have, by year](../images/distributions.webp)
+
+## The charts
 
 | Chart | Shows |
 |---|---|
-| These documents over time | how many there are of each year, before those of the whole collection |
-| What they name, and when | the names that most of them have, and in which years |
-| One for each facet, such as the journal | the most frequent values |
-| One for each vocabulary, such as MeSH | the most frequent terms, and those below the one you chose |
-| Charts of plugins, such as Teams | what the plugin says it shows |
+| These documents over time | how many there are of each year. In colour: the documents of the search. Behind them: the whole collection |
+| What they name, and when | a grid. Each row is a name, each column a year, and a square says in how many documents of that year the name is |
+| One for each facet | the most frequent values, such as the folders |
+| One for the tags of a source | the most frequent tags |
+| Charts of plugins | what the plugin says it shows. *Who keeps coming back?* is a chart of `htmseek-authors` |
 
-A collection calls its documents as its domain and sources do, so the titles may say "articles".
+A sentence under each title says the main thing in words: *2024 has the most, 7.*
 
-**A mark narrows the search.** A bar narrows by its value, and a square of the grid by its name and its years. Click a year, or drag over several. A click on a chosen value lets it go. The search is in the address, so the back button undoes a step.
+## A mark narrows the search
 
-There are two exceptions. Where a thing has only one value of a kind, a second value you choose is added beside the first, so the search gets wider; the chart says so, and its numbers are counted as if none were chosen. And a team with too many documents to name them all (100 at most, fewer when their numbers are long) cannot be clicked: narrow the search first.
+- Click a **bar** to narrow the search by its value.
+- Click a **year**, or drag over several.
+- Click a **square** of the grid to narrow by its name and its years.
 
-- **Table** shows the numbers instead of the picture. What narrows is a button there, so the keyboard reaches it too.
-- **Save** downloads the chart as SVG or PNG.
+A click on a chosen value lets it go. The browser's Back button undoes a step.
 
-With more than 1,000 matching documents the counts are still of all of them. A chart of a plugin that has to read the documents looks at the first 1,000 and says so.
+## Table and Save
+
+**Table** shows the numbers of a chart as a table instead of the picture. Press it again for the picture. Use it when you cannot point at a mark, or when you want the numbers.
+
+**Save** opens a small list: **Save as SVG**, **Save as PNG**, and **Show the Vega spec**, which is the chart's description for people who work with such charts.
+
+## Pointing at a mark
+
+A mark says its value when you point at it. This tooltip follows the pointer, and stays above it or below its foot, as you chose on [Preferences](preferences.md).
 
 ## Reading them with care
 
-- **Counts are about your collection.** More articles in 2017 than in 2022 may only mean that your searches found more. It says nothing about the field.
-- **A square counts documents whose text names it** in one passage.
+- **Counts are about your collection.** More documents in 2024 than in 2026 means that your sources have more of 2024. It says nothing about the world.
+- **A name is counted where the models found it.** They miss some.
+
+## Known
+
+A chart whose numbers are all the same can label its axis `0.000000` where it should say `0` ([issue #110](https://github.com/MadBomber/htmseek/issues/110)).

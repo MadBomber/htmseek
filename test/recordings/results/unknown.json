@@ -1,5 +1,5 @@
 {
-  "request": {"method":"GET","path":"/api/results?q=leukemia&f=facet.colour.red"},
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/results?q=leukemia&f=facet.colour.red"},
   "status": 200,
   "type": "application/json",
   "body": {

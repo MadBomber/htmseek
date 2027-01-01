@@ -34,7 +34,7 @@ module Htmseek
       {
         kind: "article", name: article.title, **article.to_h.slice(:id, :url, :venue), people: article.authors,
         facets: Described.new.said(article.kind, article.facets), pieces: article.node_ids.size,
-        date: article.date&.iso8601, abstract: Mentions.split(article.abstract, names), format: Markdown.written?(article.kind) ? "markdown" : "plain",
+        date: article.date&.iso8601, text: Mentions.split(article.text, names), format: Markdown.written?(article.kind) ? "markdown" : "plain",
         **links_of(id),
         propositions: article.proposition_ids.map { data.proposition(it) }.map { { id: it.id, text: Mentions.split(it.text, names) } },
         tags: tags_of(article, data), entities: Company.new(data).named_in(article),

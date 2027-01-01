@@ -13,7 +13,7 @@ class InstalledTest < ActiveSupport::TestCase
     end
   end
 
-  def installed(sources: {}, domains: {}, of: registry) = Installed.new(registry: of, usage: Installed::Usage.new(sources:, domains:))
+  def installed(sources: {}, domains: {}, of: registry, idle: {}) = Installed.new(registry: of, usage: Installed::Usage.new(sources:, domains:), idle:)
 
   def cards(...) = installed(...).groups.values.flatten
 
@@ -62,6 +62,11 @@ class InstalledTest < ActiveSupport::TestCase
     assert_equal "The plugin of the domain sea is not installed: A and B are read as General.", missing.call(:domain, %w[A B])
   end
 
+  test "the plugins that are in the bundle and were not loaded, each with the reason" do
+    assert_empty installed.idle
+    assert_equal [ "htmseek-web is not loaded." ], installed(idle: { "web" => "htmseek-web is not loaded." }).idle
+  end
+
   test "with only the core there is no source and no extension" do
     core = Htmseek::Registry.new.tap { Htmseek::Core.register(it) }
     groups = installed(of: core).groups
@@ -79,6 +84,16 @@ class InstalledTest < ActiveSupport::TestCase
 
     assert_equal [ "Watering", "plugin" ], [ card.title, card.role ]
     assert_match Htmseek::Shelf::Watering.about.title, card.facts["Enrichers"]
+  end
+
+  test "what a plugin needs is told once, where the rest of it is told" do
+    made = Htmseek::Registry.new
+    made.register("htmseek-shelves", title: "Shelves") { it.needs("garden", "ward").source(Htmseek::Shelf::Source).source(Htmseek::Shelf::Catalogue) }
+    made.register("htmseek-bare", title: "Bare") { it.needs "shelves" }
+
+    assert_equal [ "htmseek-garden, htmseek-ward", nil, "htmseek-shelves" ], cards(of: made).map { it.facts["Needs"] }
+    assert_equal [ "Bare", "plugin" ], cards(of: made).last.then { [ it.title, it.role ] }
+    assert cards.none? { it.facts.key?("Needs") }, "no fake needs another"
   end
 
   test "the two counts are one query each, with the names" do

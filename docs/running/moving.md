@@ -15,7 +15,7 @@ The way described here works on copies. Your old folder and your old database st
 | Crew's answers in `storage/atlas` | `storage/htmseek` |
 | Feeds and articles in SQLite | Sources and documents of a **collection**, in PostgreSQL |
 | One set of pages | One set for each collection, at `/c/<collection>` |
-| PubMed built in | PubMed is a **plugin**, in `plugins/pubmed` |
+| PubMed built in | PubMed is a **plugin**, the gem `htmseek-pubmed`, which `bundle install` fetches with the biomedical domain it needs (see [Plugins](../managing/plugins.md#installing-a-plugin)) |
 | `bin/rails atlas:…` | `bin/rails htmseek:…` |
 
 **Database name.** It is `<service>_<environment>`. The service is `htmseek` unless `HTMSEEK_SERVICE_NAME` names another.
@@ -132,6 +132,8 @@ Then every HTMseek command needs that variable, `bin/dev` too. Read `htmseekcopy
     `htmseek:database` makes an empty database if there is none. `htmseek:adopt` then finds no memories, and says of every article that it "has no memory any more". If that happens, you are on the wrong database. See [Going back](#going-back) and start again at this step.
 
 ## 4. Upgrade the copy
+
+`htmseek:adopt` is a command of the plugin `htmseek-pubmed`, not of HTMseek itself. The plugin must be in the installation, with `htmseek-biomedical`, which it needs. Both are in the `Gemfile` as it comes, and `bundle install` fetches them; do not leave them out with `HTMSEEK_PLUGINS`. Without the plugin the third command answers that it does not know the task.
 
 Run these in this order:
 
@@ -252,6 +254,15 @@ Keep the old folder, the old database and the dump until you are sure.
 
 Stop HTMseek. Start your old application in its old folder. It still has its own database and files. What HTMseek has done since the copy is not in them.
 
+!!! warning "The commands of this section destroy what is there"
+    `dropdb` and `rm -rf` delete a database and a folder for good. Before you run any of them, check that the dump and the archive exist and can be read:
+
+    ```bash
+    pg_restore --list pubmed_atlas.dump > /dev/null && tar -tzf pubmed_atlas-storage.tgz > /dev/null && echo "Both can be read."
+    ```
+
+    Go on only if it answers `Both can be read.`
+
 To throw the copy away, and only the copy:
 
 ```bash
@@ -270,8 +281,6 @@ tar xzf pubmed_atlas-storage.tgz -C pubmed_atlas
 git -C pubmed_atlas checkout "$(cat pubmed_atlas.commit)"
 ```
 
-`dropdb` and `rm -rf` destroy what is there. Check the dump and the archive exist first.
-
 ## Keeping the old database name
 
 You can upgrade `pubmed_atlas_development` itself instead of a copy. Set this for every command, and leave out step 3:
@@ -287,4 +296,4 @@ Then only the dump takes you back.
 - The collection is always called **Down syndrome research**, is public, and is biomedical, whatever your feeds search for.
 - What the old application adds after you copied is not carried over. Stop it for good once you start HTMseek.
 - The old tables of feeds and articles are left in the SQLite file.
-- For `production`, the names end in `_production`, the SQLite file is `storage/production.sqlite3`, and every command needs `RAILS_ENV=production`. See [Backup and production](operations.md). This move was not tried in production, and the Dockerfile and `config/deploy.yml` were never tried.
+- For `production`, the names end in `_production`, the SQLite file is `storage/production.sqlite3`, and every command needs `RAILS_ENV=production`. The manual has no page on running in production. This move was not tried in production, and the Dockerfile and `config/deploy.yml` were never tried.

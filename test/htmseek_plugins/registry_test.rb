@@ -314,4 +314,35 @@ class RegistryCheckTest < Minitest::Test
   def test_a_need_for_something_not_installed_is_no_error
     assert registry(one: -> { it.enricher enricher_class("x", needs_domain: "nowhere", needs_extension: "nothing") }).check!
   end
+
+  def test_a_plugin_says_which_plugins_it_needs_by_the_name_they_register_under
+    registry = registry("htmseek-one": -> { it.needs("two").needs("htmseek-three", :two) }, "htmseek-two": proc { }, "htmseek-three": proc { })
+
+    assert_equal [ %w[two three], [], [] ], registry.plugins.map(&:needs)
+    assert_equal "htmseek-two", registry.plugin("two").gem
+    assert_nil registry.plugin("four")
+    assert registry.check!
+  end
+
+  def test_a_plugin_whose_needed_plugin_is_not_installed_is_refused_with_both_names_and_what_to_install
+    said = refusal("htmseek-one": -> { it.needs "two", "three" }, "htmseek-three": proc { })
+
+    assert_equal "htmseek-one needs the plugin two, which is not installed. Install htmseek-two (docs/managing/plugins.md says how), or take htmseek-one out.", said
+  end
+
+  def test_a_needed_plugin_may_be_registered_after_the_one_that_needs_it
+    needy = -> { it.needs "late" }
+
+    assert registry("htmseek-early": needy, "htmseek-late": proc { }).check!
+    assert registry("htmseek-late": proc { }, "htmseek-early": needy).check!
+  end
+
+  def test_all_that_a_plugin_needs_is_what_its_needed_plugins_need_too_each_once
+    registry = registry("htmseek-a": -> { it.needs "b", "c" }, "htmseek-b": -> { it.needs "c" }, "htmseek-c": -> { it.needs "d", "a" }, "htmseek-d": proc { })
+
+    assert_equal %w[b c d], registry.needs_of("a")
+    assert_equal %w[d a b], registry.needs_of("c")
+    assert_empty registry.needs_of("d")
+    assert_empty registry.needs_of("nobody")
+  end
 end

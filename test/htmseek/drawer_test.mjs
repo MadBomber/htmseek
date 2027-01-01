@@ -63,7 +63,7 @@ test('of very many tags beside one, the drawer says how many there are', () => {
 });
 
 test('a document, and a sentence of it, lead to a graph that has the document, open', () => {
-  const ferns = { id: 7, name: 'Ferns', facets: [], venue: null, people: [], abstract: [['Shade.']], propositions: [], tags: [], entities: [], similar: [], pieces: 1, memory: null, url: null, date: null };
+  const ferns = { id: 7, name: 'Ferns', facets: [], venue: null, people: [], text: [['Shade.']], propositions: [], tags: [], entities: [], similar: [], pieces: 1, memory: null, url: null, date: null };
   assert.equal(address(article(ferns)), '#/search/graph?f=only..7&d=7');
   const sentence = { id: 9, text: [['Ferns like shade.']], article: { id: 7, name: 'Ferns' }, entities: [], similar: [], place: { at: 1, of: 1, before: null, after: null }, memory: null };
   assert.equal(address(proposition(sentence)), '#/search/graph?f=only..7&d=7');
@@ -103,7 +103,7 @@ test('"Keep it" sends nothing, and only "Forget it" forgets', async () => {
 });
 
 test('a document lists what it leads to and what leads to it, and a text in Markdown is drawn as one', () => {
-  const ferns = { id: 7, name: 'Ferns', facets: [], venue: null, people: [], abstract: [['## Shade\n\n<script>alert(1)</script> and a '], ['slug', 1], ['.']], propositions: [], tags: [], entities: [], similar: [], pieces: 1, memory: null, url: null, date: null,
+  const ferns = { id: 7, name: 'Ferns', facets: [], venue: null, people: [], text: [['## Shade\n\n<script>alert(1)</script> and a '], ['slug', 1], ['.']], propositions: [], tags: [], entities: [], similar: [], pieces: 1, memory: null, url: null, date: null,
     links_to: [{ id: 8, title: 'Hostas', kind: '<i>embed</i>' }, { id: 9, title: 'Mosses', kind: null }], linked_from: [{ id: 9, title: 'Mosses', kind: 'link' }], link_counts: { links_to: 240, linked_from: 1 } };
   const parts = given => given.parts.flat(Infinity).filter(Boolean);
   const part = (given, title) => parts(given).find(one => one.all().some(each => each.tag === 'h3' && each.text.startsWith(title)));

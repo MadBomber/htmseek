@@ -59,7 +59,7 @@ module Htmseek
       def text(row, described)
         kind, key, title, date, url = row.to_h.values_at(:kind, :key, :title, :date, :address)
         facets = described.facets(row)
-        { kind:, key:, title:, date:, url:, abstract: row.body, facets:, venue: described.venue(kind, facets), people: row.people }
+        { kind:, key:, title:, date:, url:, text: row.body, facets:, venue: described.venue(kind, facets), people: row.people }
       end
 
       # @param pieces [Array<Hash>] in the order of the text

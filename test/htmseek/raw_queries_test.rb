@@ -2,6 +2,7 @@
 
 require_relative "test_helper"
 require "yaml"
+require "support/plugin_code"
 
 # HTM's models keep to the namespace by themselves; a query without them does
 # not. Each one in the application must name the namespace, or be listed in
@@ -35,8 +36,11 @@ class RawQueriesTest < Minitest::Test
   end
 
   def self.queries
-    @queries ||= Dir.glob("{app,lib,plugins}/**/*.{rb,rake}", base: Rails.root).sort.flat_map { |file| queries_in(file, Rails.root.join(file).read) }
+    @queries ||= Dir.glob("{app,lib}/**/*.{rb,rake}", base: Rails.root).sort.flat_map { |file| queries_in(file, Rails.root.join(file).read) } + plugin_queries
   end
+
+  # Those of the plugins, in plugins/ or in their gems: a file is named "htmseek-pubmed/lib/…" in raw_queries/
+  def self.plugin_queries = PluginCode.files("{app,lib}/**/*.{rb,rake}").flat_map { |name, file| queries_in(name, file.read) }
 
   def loose = self.class.queries.reject(&:named?)
 

@@ -65,6 +65,14 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#setting-sign_in_tries .badge", 0
   end
 
+  test "the page says which HTMseek and which htm are running" do
+    sign_in
+    get "/settings"
+    follow_redirect! if response.redirect?
+
+    assert_select "p.versions", "HTMseek #{Htmseek::VERSION}, htm #{HTM::VERSION}"
+  end
+
   test "a section of a source, from a fake plugin" do
     sign_in
     get settings_section_path("shelf")

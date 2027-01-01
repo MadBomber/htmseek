@@ -82,7 +82,8 @@ jobs:
           POSTGRES_PASSWORD: postgres
         ports:
           - 5432:5432
-        options: --health-cmd "pg_isready" --health-interval 10s --health-timeout 5s --health-retries 5
+        # More shared memory than Docker's 64 MB: building the index of the vectors anew asks for a segment of that size
+        options: --shm-size=256mb --health-cmd "pg_isready" --health-interval 10s --health-timeout 5s --health-retries 5
     env:
       RAILS_ENV: test
       HTMSEEK_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/htmseek_test
@@ -104,7 +105,9 @@ jobs:
         run: bin/rails db:test:prepare htmseek:database htmseek:fixture:load test
 
   # The suite with each set of plugins by itself: the made-up ones alone (and the pages without any), then
-  # each real source as the only real plugin, with what it needs (test/support/plugin_sets.rb).
+  # each real source as the only real plugin, with the plugins that its registration declares it needs
+  # (plugin.needs; test/support/plugin_sets.rb reads them): pubmed with biomedical, obsidian with files.
+  # A source that is a gem (web) is the gem as Gemfile.lock names it, with the tests that it brings.
   # The runner is Linux: what the files plugin only does there (the name of an open file in
   # /proc/self/fd, a limit on pdftotext's memory with rlimit_as) runs for real in the sets files and obsidian.
   test_sets:
@@ -115,11 +118,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { set: fakes,    task: "htmseek:test:core" }
-          - { set: pubmed,   task: "htmseek:test:source[pubmed]" }
-          - { set: web,      task: "htmseek:test:source[web]" }
-          - { set: files,    task: "htmseek:test:source[files]" }
-          - { set: obsidian, task: "htmseek:test:source[obsidian]" }
+          - { set: fakes,                 task: "htmseek:test:core" }
+          - { set: "biomedical + pubmed", task: "htmseek:test:source[pubmed]" }
+          - { set: web,                   task: "htmseek:test:source[web]" }
+          - { set: files,                 task: "htmseek:test:source[files]" }
+          - { set: "files + obsidian",    task: "htmseek:test:source[obsidian]" }
 
     services:
       postgres:
@@ -128,7 +131,8 @@ jobs:
           POSTGRES_PASSWORD: postgres
         ports:
           - 5432:5432
-        options: --health-cmd "pg_isready" --health-interval 10s --health-timeout 5s --health-retries 5
+        # More shared memory than Docker's 64 MB: building the index of the vectors anew asks for a segment of that size
+        options: --shm-size=256mb --health-cmd "pg_isready" --health-interval 10s --health-timeout 5s --health-retries 5
     env:
       RAILS_ENV: test
       HTMSEEK_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/htmseek_test

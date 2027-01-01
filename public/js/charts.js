@@ -7,15 +7,15 @@
 // ({ data: { values } }); width "container" fills el.
 
 import { token, translucent, THEME_CHANGE } from './tokens.js';
+import { follow, unfollow } from './tips/following.js';
 
+// Vega, Vega-Lite and Vega-Embed are one module and the interpreter of Vega's expressions another. Their names are in the
+// page's import map (config/importmap.rb), their files in vendor/javascript, made by vendor/npm/build.rb. They are
+// fetched when the first chart is drawn.
 let loaded;
 function load() {
-  const script = file => new Promise((done, fail) => {
-    const tag = Object.assign(document.createElement('script'), { src: `/vendor/${file}`, onload: done, onerror: () => fail(new Error(`${file} did not load.`)) });
-    document.head.append(tag);
-  });
-  return loaded ??= script('vega.js').then(() => script('vega-lite.js'))
-    .then(() => Promise.all([import('/vendor/vega-interpreter.js?v=1'), script('vega-embed.js')])).then(([{ expressionInterpreter }]) => expressionInterpreter);
+  return loaded ??= Promise.all([import('vega-embed'), import('vega-interpreter')])
+    .then(([{ default: embed }, { expressionInterpreter }]) => ({ embed, interpreter: expressionInterpreter }));
 }
 
 // Colours in a specification are names, never values: "var(--c1)", as ui.js
@@ -113,16 +113,44 @@ export function leaving(el) {
   return () => { seen ||= el.isConnected; return seen && !el.isConnected; };
 }
 
+const worded = one => one !== null && typeof one === 'object' ? JSON.stringify(one) : String(one);
+
+/** What Vega says of the mark under the pointer, as the card of a tooltip (tips/card.js): the field that is called
+ *  "title" heads it, and every other field is a line with its name.
+ *  @param value  a text, a list, or { name: value }; nothing when the pointer has left the mark
+ *  @returns a text, { title, lines }, or null */
+export function said(value) {
+  if (value == null || value === '') return null;
+  if (Array.isArray(value)) return { lines: value.map(worded) };
+  if (typeof value !== 'object') return String(value);
+  const { title, ...rest } = value;
+  return { title: title == null ? undefined : worded(title), lines: Object.entries(rest).map(([name, one]) => [name, worded(one)]) };
+}
+
+/** Vega's tooltip handler. A mark of a chart is no element with a place a tooltip could be tied to, so its tooltip
+ *  follows the pointer, clear of it. What it says, the chart's table says to who has no mouse.
+ *  @param tip  { show(what), hide() } */
+export function teller(tip = { show: follow, hide: unfollow }) {
+  let last = null;
+  const tell = (_handler, _event, _item, value) => {
+    const what = said(value), key = JSON.stringify(what);
+    if (key === last) return;
+    last = key;
+    if (what) tip.show(what); else tip.hide();
+  };
+  return Object.assign(tell, { stop() { if (last !== null && last !== 'null') tip.hide(); last = null; } });
+}
+
 // on: { mousedown: datum => … } for other events of a mark than a click
 export async function draw(el, spec, { click, on = {}, signals = {}, actions = false } = {}) {
-  const interpreter = await load();
+  const { embed, interpreter } = await load();
   el.classList.add('chart');
-  const vega = /\/vega\//.test(spec.$schema || ''), gone = leaving(el);
+  const vega = /\/vega\//.test(spec.$schema || ''), gone = leaving(el), tooltip = teller();
   const chart = await painted(async () => {
-    const made = await vegaEmbed(el, resolved(spec), {
+    const made = await embed(el, resolved(spec), {
       mode: vega ? 'vega' : 'vega-lite', renderer: 'svg', actions, config: resolved(THEME), theme: undefined,
       ast: true, expr: interpreter, // no eval: see POLICY in app.rb
-      tooltip: { theme: 'htmseek' }
+      tooltip
     });
     if (click) made.view.addEventListener('click', (_event, item) => { if (item?.datum) click(item.datum, made.view, item); });
     for (const [name, handler] of Object.entries(on)) made.view.addEventListener(name, (_event, item) => { if (item?.datum) handler(item.datum, made.view, item); });
@@ -133,11 +161,11 @@ export async function draw(el, spec, { click, on = {}, signals = {}, actions = f
   let width = el.clientWidth;
   // taking the element off the page changes its size too: then nobody has to call stop()
   const watcher = new ResizeObserver(() => {
-    if (gone()) { watcher.disconnect(); chart.stop(); return; }
+    if (gone()) { watcher.disconnect(); tooltip.stop(); chart.stop(); return; }
     if (el.clientWidth === width || !el.clientWidth) return;
     width = el.clientWidth;
     dispatchEvent(new Event('resize'));
   });
   watcher.observe(el);
-  return { get view() { return chart.view; }, stop() { watcher.disconnect(); chart.stop(); } };
+  return { get view() { return chart.view; }, stop() { watcher.disconnect(); tooltip.stop(); chart.stop(); } };
 }

@@ -1,12 +1,12 @@
 {
-  "request": {"method":"GET","path":"/api/tags/4"},
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/tags/4"},
   "status": 200,
   "type": "application/json",
   "body": {
     "kind": "tag",
     "id": 4,
     "name": "down syndrome",
-    "mesh": false,
+    "vocabulary": null,
     "path": [
       {"label":"health","id":null,"articles":39},
       {"label":"disease","id":null,"articles":13},
@@ -23,19 +23,19 @@
         "id": 203,
         "name": "The impact of a 12-month randomized exercise intervention on cognitive function and brain volume in adults with down syndrome",
         "year": 2026,
-        "journal": "Disability and health journal"
+        "venue": "Disability and health journal"
       },
       {
         "id": 1424,
         "name": "The combination of atomoxetine and oxybutynin for the treatment of obstructive sleep apnea in children with Down syndrome",
         "year": 2023,
-        "journal": "Journal of clinical sleep medicine : JCSM : official publication of the American Academy of Sleep Medicine"
+        "venue": "Journal of clinical sleep medicine : JCSM : official publication of the American Academy of Sleep Medicine"
       },
       {
         "id": 2344,
         "name": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
         "year": 2021,
-        "journal": "Oxidative medicine and cellular longevity"
+        "venue": "Oxidative medicine and cellular longevity"
       }
     ],
     "years": [

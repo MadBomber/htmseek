@@ -24,7 +24,7 @@ class DatasetPinTest < Minitest::Test
   def test_an_article_with_all_there_is
     article = data.article(1)
 
-    assert_equal({ id: 1, kind: "catalogue", key: "5", title: "Knee", abstract: "Abstract.", date: Date.new(2021, 6, 7), url: "u", venue: "J",
+    assert_equal({ id: 1, kind: "catalogue", key: "5", title: "Knee", text: "Abstract.", date: Date.new(2021, 6, 7), url: "u", venue: "J",
                    people: [ Htmseek::Person.new(name: "A", places: [ "Here" ]) ], node_ids: [ 1 ], entity_ids: [ 1, 3 ], tag_ids: [ 2, 1 ], proposition_ids: [ 11, 12 ] },
                  article.to_h.except(:topic, :facets))
     assert_equal({ "isbn" => "5", "year" => 1998, "keywords" => [ "c" ], "room" => "J", "authors" => [ "A" ] }, article.facets.slice("isbn", "year", "keywords", "room", "authors"))
@@ -32,7 +32,7 @@ class DatasetPinTest < Minitest::Test
   end
 
   def test_an_article_with_nothing_but_its_text
-    assert_equal({ id: 2, kind: "bare", key: "2", title: "", abstract: "Only text.", date: nil, url: nil, facets: {}, venue: nil, people: [], node_ids: [ 2 ], entity_ids: [],
+    assert_equal({ id: 2, kind: "bare", key: "2", title: "", text: "Only text.", date: nil, url: nil, facets: {}, venue: nil, people: [], node_ids: [ 2 ], entity_ids: [],
                    tag_ids: [], proposition_ids: [] }, data.article(2).to_h.except(:topic))
   end
 

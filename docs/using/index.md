@@ -1,58 +1,74 @@
-# Looking around
+# Finding your way
 
-Everything is a search. **Start** offers what the collection has, and each choice there opens **Search** with the articles that have it. A search has four tabs, which are four ways to look at the same articles:
+Every page has a rail on the left and a bar at the top. What is in the bar depends on the page.
 
-| Tab | Shows |
-|---|---|
-| [Results](search.md) | the articles, the best first |
-| [Distributions](charts.md) | how they spread over years, journals, headings and names |
-| [Graph](graph.md) | what they share, drawn |
-| [Ask](ask.md) | an answer of the crew, from these articles only |
+![The search page: the rail on the left, the bar with the collection's name at the top, the column of counts, and the results](../images/search.webp)
 
-What narrows a search stays when you change the tab. The rail on the left leads to Start, Search and Ask; who is signed in also has Memory there, and the pages for [managing](../managing/collections.md).
+## The rail
 
-![A document open in the drawer, beside the results](../images/drawer.webp)
+The rail leads to the pages. The upper group is about the collection you are in, the lower group about the installation.
+
+| In the rail | Leads to | Who sees it |
+|---|---|---|
+| Start | [the first page of the collection](start.md) | everybody |
+| Search | [the search](search.md), with what narrowed it last | everybody |
+| Ask | [the Ask tab](ask.md) of the search | everybody |
+| Memory | [the caretakers and the health of the memory](../managing/memory.md) | signed in |
+| The list with *Dark* in it | the [theme](preferences.md#the-theme) | everybody |
+| Collections | [the list of collections](../managing/collections.md) | everybody |
+| Sources | [what fills this collection](../managing/sources.md) | signed in |
+| Settings | [the settings of the installation](../running/settings.md) | administrators |
+| Plugins | [what is installed](../managing/plugins.md) | signed in |
+| Jobs | [what is done in the background](../running/jobs.md) | signed in |
+| Preferences | [the pointer and the tooltips](preferences.md) | everybody |
+| Sign in | the form to sign in | who is not signed in |
+
+Start, Search, Ask, Memory and Sources are there only while you are in a collection.
 
 ## The bar at the top
 
-Press the field **Find a document, a name or a term**, or ++cmd+k++ (++ctrl+k++) or ++slash++, and type a few letters. Choose with the arrow keys and ++enter++. The last line passes your words on to [Search](search.md).
+**The name of the collection** opens a list of the collections you may see, to go to another one. Beside it are its domain and whether it is public or private. On a page that belongs to no collection, such as Settings, the same place reads **Collections**.
 
-![Finding Alzheimer's disease by name](../images/palette.webp)
+HTMseek has two sorts of page, and their bars differ:
 
-## The drawer
+| | Start, Search, Ask, Memory | Collections, Sources, Settings, Plugins, Jobs, Preferences |
+|---|---|---|
+| **Find a document, a name or a term** | yes | no |
+| Your address and **Sign out** | no | yes |
 
-Clicking a thing anywhere opens it in the drawer on the right.
+So to sign out while you search, open **Collections** in the rail first.
 
-| Thing | What you see |
+**Find a document, a name or a term** opens a small window to jump to one thing. Press it, or ++cmd+k++ (++ctrl+k++ on other keyboards), or ++slash++ when you are not typing into a field. Type a few letters, choose with the arrow keys and press ++enter++. The last line passes your words on to the search. Field and keys are there on Start, Search, Ask and Memory only.
+
+![The window to find a thing: the letters "fern" find a place, an organization and a document](../images/palette.webp)
+
+## A search has four tabs
+
+Searching is one page with four tabs. They show the same documents in four ways, and what narrows the search stays when you change the tab.
+
+| Tab | Shows |
 |---|---|
-| Article | abstract with the names underlined, propositions, entities, headings, other tags, similar articles, versions |
-| Entity | other spellings, articles over the years, what it is named with, propositions and articles that name it |
-| Proposition | the fact and the article it comes from |
-| Tag | its place in the tree and its articles |
+| [Results](search.md) | the documents, the best first |
+| [Distributions](charts.md) | how they spread over years, facets, tags and names |
+| [Graph](graph.md) | what they share, drawn |
+| [Ask](ask.md) | an answer of the crew, from these documents only |
 
-The buttons under the title:
+Clicking a document, a name, a statement or a tag anywhere opens it in [the drawer](drawer.md) on the right.
 
-- **Narrow to it** keeps only the articles with this entity or tag, in the search you are in. Values of an article, such as its journal, have a **narrow** of their own. **More like this one** lists what resembles an article.
-- **Only these** opens a search with just the articles of this thing, up to 100. For an article it is **Only it and similar ones**.
-- **Show in graph** opens the **Graph** tab of a search for the thing: the articles with an entity or a tag, or this one article, open beside it.
-- **Ask about it**, of an entity, opens [Ask](ask.md) and asks about it at once.
+## The address holds where you are
 
-### Versions, and forgetting a document
+The address in the browser holds the collection, the tab, everything that narrows the search and the document that is open. So:
 
-At its foot, an article has its **Versions**: when each was read, and which one is current. **Read** shows the text of a former one.
+- the browser's Back button undoes one step;
+- a reload shows the same;
+- a bookmark or a copied link opens the same search. Whoever opens it has to be allowed to see the collection.
 
-Who is signed in can press **Forget this document**, and is asked once more. It then leaves every view, the search and the answers, and a source that still lists it does not bring it back. **Undo**, in the message that follows, takes that back at once. Later, **Forgotten documents** beside the button leads to a page of all that was forgotten, when and by whom, with **Restore**. The setting *offer_forget* takes the button away for everybody; the page of the forgotten stays.
+The address of HTMseek itself leads to the collection you visited last.
 
-The arrows at the top go back and forward through what you opened. ++esc++ closes the drawer.
+## Tooltips
 
-## Light and dark
+Many things say more when you point at them or reach them with ++tab++: what a button does, the exact time behind "3 minutes ago", a name that was cut off. HTMseek draws these tooltips itself, so that they stay clear of the pointer, also of a large one. [Preferences](preferences.md) says how.
 
-The list at the foot of the rail sets the theme: **Light**, **Dark**, any theme an installed plugin brings, or **System**, which follows your computer and changes with it. It is dark until you choose. The browser keeps the choice.
+## On a narrow screen
 
-## Coming back to where you were
-
-The address holds a search, with everything that narrows it and the article that is open. Reload the page, keep a bookmark, or send the link to someone: it opens the same. Whoever opens it has to be allowed to see the collection.
-
-## On a phone
-
-All views work. The rail with the views is at the bottom, and the drawer covers the view while it is open. The column that narrows a search comes after the results; **Narrow**, above the results, leads there.
+The pages were built for a computer's screen. On a phone the rail is at the bottom and the drawer covers the page. Some things do not fit there, see [Not built, or known to be broken](../running/known.md).

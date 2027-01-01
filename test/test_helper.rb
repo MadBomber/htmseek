@@ -24,6 +24,7 @@ require_relative "support/worker_memory"
 require_relative "support/lost_workers"
 require_relative "support/orphaned"
 require_relative "support/nowhere"
+require_relative "support/nested_stops"
 
 WebMock.disable_net_connect! # no test asks PubMed or a model
 RUN = Orphaned.new
@@ -87,3 +88,6 @@ module ActiveSupport
     end
   end
 end
+
+# Every page that a test of a controller renders: nothing the Tab key stops at stands in a link or a button
+ActiveSupport.on_load(:action_dispatch_integration_test) { include NestedStops }

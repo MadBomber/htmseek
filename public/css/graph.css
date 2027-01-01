@@ -3,15 +3,24 @@
 .view-search .graph .status:empty { display: none; }
 .view-search .graph .frame { position: relative; }
 .view-search .graph .picture { position: relative; height: clamp(320px, 62vh, 680px); overflow: hidden; background: var(--field); border: 1px solid var(--line); border-radius: var(--radius); }
-.view-search .graph canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.view-search .graph canvas.points { opacity: 0; transition: opacity .4s var(--ease); }
+.view-search .graph .scene { position: absolute; inset: 0; opacity: 0; transition: opacity .4s var(--ease); }
+.view-search .graph .ready .scene { opacity: 1; }
+.view-search .graph .scene canvas { display: block; cursor: grab; touch-action: none; }
+.view-search .graph .scene canvas.clickable { cursor: pointer; }
+.view-search .graph .scene canvas:active { cursor: grabbing; }
+/* The names are text of the page over the canvas. Nobody points at them: the picture under them is turned and clicked */
+.view-search .graph .names { position: absolute; inset: 0; overflow: hidden; pointer-events: none; font-size: 12px; line-height: 17px; }
+.view-search .graph .names span { position: absolute; left: 0; top: 0; white-space: nowrap; }
+.view-search .graph .names .off { visibility: hidden; }
+.view-search .graph .names .name { margin-top: -8.5px; color: var(--ink-2); text-shadow: 0 0 2px var(--field), 0 0 2px var(--field), 0 0 3px var(--field), 0 0 4px var(--field); }
+.view-search .graph .names .name.shared, .view-search .graph .names .name.over { color: var(--ink); }
+.view-search .graph .names .kind { translate: -50% -50%; font-size: 11px; font-style: italic; color: var(--ink-2); text-shadow: 0 0 2px var(--field), 0 0 3px var(--field), 0 0 4px var(--field); }
+.view-search .graph .names .ring { translate: -50% -50%; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 50%; }
+@media (prefers-reduced-motion: reduce) { .view-search .graph .scene { transition: none; } }
 .view-search .graph .ready canvas.points { opacity: 1; }
-.view-search .graph canvas.names { cursor: grab; touch-action: pan-y; }
-.view-search .graph canvas.names.over { cursor: pointer; }
-.view-search .graph canvas.names:active { cursor: grabbing; }
-.view-search .graph .tip { position: absolute; z-index: 1; max-width: min(260px, 80%); padding: 6px 10px; pointer-events: none; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; background: var(--raised); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--shadow); }
 .view-search .graph .zoom { position: absolute; right: var(--s2); bottom: var(--s2); display: flex; gap: 4px; }
 .view-search .graph .zoom .btn { min-width: 34px; justify-content: center; }
+.view-search .graph .hint { margin: var(--s2) 0 0; font-size: 13px; }
 
 .view-search .graph .legend { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin: var(--s3) 0; font-size: 13px; color: var(--ink-2); }
 .view-search .graph .legend span { display: inline-flex; align-items: center; gap: 6px; }

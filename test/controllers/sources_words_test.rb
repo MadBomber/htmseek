@@ -67,7 +67,10 @@ class SourcesWordsTest < ActionDispatch::IntegrationTest
     assert_select "#refused p", /60 nothing to keep and 2 in doubt/
     assert_select "#refused tbody tr", Htmseek::Settings.get("core", "failures_shown")
     assert_select "#refused tbody tr:nth-child(-n+2) td:last-child", /in doubt since 2 days ago/, 2
-    assert_select ".doubt", /2 entries in doubt since 2 days ago: old\/ and 1 other, .*may not be read\. What is in doubt is not taken for deleted/, 1
+    assert_select ".doubt", /2 entries in doubt since 2 days ago \([^)]+\): old\/ and 1 other, .*may not be read\. What is in doubt is not taken for deleted/, 1
+    # the exact time is the tooltip of "2 days ago", and stands in its text, unseen, for who has no mouse: no stop of the Tab key in every row
+    assert_select "time[tabindex]", 0
+    assert_select("time[data-tip]", minimum: 3) { |times| times.each { assert_equal " (#{it["data-tip"]})", it.at_css("span.sr")&.text } }
     get collection_sources_path(@collection)
     assert_select "#source_#{@source.id} .doubt", /2 entries in doubt/
   end

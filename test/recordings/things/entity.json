@@ -1,5 +1,5 @@
 {
-  "request": {"method":"GET","path":"/api/entities/128"},
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/entities/128"},
   "status": 200,
   "type": "application/json",
   "body": {
@@ -15,25 +15,25 @@
         "id": 552,
         "name": "CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial",
         "year": 2025,
-        "journal": "Blood"
+        "venue": "Blood"
       },
       {
         "id": 3488,
         "name": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
         "year": 2018,
-        "journal": "Blood advances"
+        "venue": "Blood advances"
       },
       {
         "id": 3924,
         "name": "Improved outcomes for myeloid leukemia of Down syndrome: a report from the Children's Oncology Group AAML0431 trial",
         "year": 2017,
-        "journal": "Blood"
+        "venue": "Blood"
       },
       {
         "id": 4906,
         "name": "Favorable survival maintained in children who have myeloid leukemia associated with Down syndrome using reduced-dose chemotherapy on Children's Oncology Group trial A2971: a report from the Children's Oncology Group",
         "year": 2012,
-        "journal": "Cancer"
+        "venue": "Cancer"
       }
     ],
     "years": [

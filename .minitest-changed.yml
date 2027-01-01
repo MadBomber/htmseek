@@ -47,10 +47,10 @@ full_suite_on:
 # comments. They take a second or two together.
 always_run:
   - "test/htmseek/core_words_test.rb"       # app, lib, config, public/js, public/css
-  - "test/htmseek/colour_literals_test.rb"  # the same, and the views
-  - "test/htmseek/raw_queries_test.rb"      # app, lib, plugins
-  - "test/htmseek/focus_test.rb"            # public/js, plugins/*/public
-  - "test/plugins/focus_test.rb"            # plugins/*/public
+  - "test/htmseek/colour_literals_test.rb"  # the same, the views, and the files of every plugin, in plugins/ or in its gem
+  - "test/htmseek/raw_queries_test.rb"      # app, lib, and the same of every plugin
+  - "test/htmseek/focus_test.rb"            # public/js, and the scripts of every plugin
+  - "test/plugins/focus_test.rb"            # the scripts of every plugin
   - "test/controllers/api/recordings_test.rb" # test/recordings, and the text of the *_recorded_test.rb files
 
 # A change to one of these needs no test: no test and no code of the application reads them.
@@ -77,11 +77,12 @@ unmapped_ok:
 
 rules:
   # The pages' scripts and styles run in the browser tests and, under node, in the JavaScript tests
-  # that seven Ruby tests start (and two of the authors plugin); ContractsTest reads public/js/views.
+  # that seven Ruby tests start; ContractsTest reads public/js/views. A plugin that is a gem is not
+  # among these files: its scripts change with Gemfile.lock, which selects everything.
   - files: ["public/js/**", "public/css/**", "public/fonts/**", "public/icon.svg", "plugins/*/public/**"]
     tests:
       - "test/browser/**/*_test.rb"
-      - "test/plugins/authors/browser_test.rb"
+      - "test/plugins/installed/authors/browser_test.rb"
       - "test/support/browser_teardown_test.rb"
       - "test/htmseek/theme_test.rb"
       - "test/htmseek/charts_scripts_test.rb"
@@ -90,8 +91,6 @@ rules:
       - "test/htmseek/manifest_test.rb"
       - "test/htmseek/query_test.rb"
       - "test/htmseek/memory_test.rb"
-      - "test/plugins/authors/views_test.rb"
-      - "test/plugins/authors/teams_scripts_test.rb"
       - "test/htmseek_plugins/contracts_test.rb"
 
   # The JavaScript tests themselves: each is run by a Ruby test beside it
@@ -103,12 +102,10 @@ rules:
       - "test/htmseek/extensions_test.rb"
       - "test/htmseek/manifest_test.rb"
       - "test/htmseek/query_test.rb"
-  - files: ["test/plugins/authors/*.mjs"]
-    tests: ["test/plugins/authors/views_test.rb", "test/plugins/authors/teams_scripts_test.rb"]
 
   # The pages for an error are sent by the controllers' tests and seen in the browser
   - files: ["public/*.html"]
-    tests: ["test/controllers/**/*_test.rb", "test/browser/**/*_test.rb", "test/plugins/authors/browser_test.rb"]
+    tests: ["test/controllers/**/*_test.rb", "test/browser/**/*_test.rb", "test/plugins/installed/authors/browser_test.rb"]
 
   # Templates are not Ruby files, and the routes are read as text, so the map has neither. These are
   # the tests that render a template or ask the routes (a request, a path recognized, a URL made):
@@ -134,18 +131,6 @@ rules:
   - files: ["test/htmseek/raw_queries/**"]
     tests: ["test/htmseek/raw_queries_test.rb"]
 
-  # What the robots are told, as the biomedical domain words it
-  - files: ["test/plugins/biomedical/prompts.json"]
-    tests: ["test/plugins/biomedical/prompts_test.rb"]
-
   # CrewReachTest reads the crew's files as text: nothing but Reach and Kept may ask the memory
   - files: ["lib/htmseek/crew/**"]
     tests: ["test/htmseek/crew_reach_test.rb"]
-
-  # The folder that the files plugin's tests read: Markdown, text, PDF and a picture
-  - files: ["test/plugins/files/folder/**"]
-    tests: ["test/plugins/files/**/*_test.rb"]
-
-  # The vault that the Obsidian plugin's tests read
-  - files: ["test/plugins/obsidian/vault/**"]
-    tests: ["test/plugins/obsidian/**/*_test.rb"]

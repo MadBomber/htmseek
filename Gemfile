@@ -42,9 +42,9 @@ gem "kamal", require: false
 # Add HTTP asset caching/compression and X-Sendfile acceleration to Puma [https://github.com/basecamp/thruster/]
 gem "thruster", require: false
 
-# The memory. Gemfile.local takes it from the sibling checkout. HTMseek needs
-# what is on develop, not yet in a release.
-gem "htm", **(ENV["HTMSEEK_HTM_PATH"] ? { path: ENV["HTMSEEK_HTM_PATH"] } : { github: "MadBomber/htm", branch: "develop" })
+# The memory, as released. HTMseek's 0.x is htm's (lib/htmseek/version.rb).
+# Gemfile.local takes it from the sibling checkout.
+gem "htm", "~> 0.4.0", **(ENV["HTMSEEK_HTM_PATH"] ? { path: ENV["HTMSEEK_HTM_PATH"] } : {})
 gem "ruby_llm", "< 2.3" # its claude_code provider cannot log in on macOS
 
 # The robots
@@ -52,8 +52,6 @@ gem "robot_lab"
 gem "robot_lab-audit"   # a log of every robot run, in SQLite
 gem "robot_lab-durable" # what the robots learn, kept in HTM
 gem "robot_lab-web"     # robot events for the browser
-
-gem "vega" # Vega, Vega-Lite and Vega-Embed, served from the gem: no CDN
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
@@ -83,4 +81,15 @@ group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
   gem "selenium-webdriver"
+end
+
+# The plugins: each is a gem of its own, in a group that Rails does not require. Htmseek::Plugins loads
+# them (config/application.rb), so that HTMSEEK_PLUGINS can leave any of them out.
+group :plugins do
+  gem "htmseek-authors", github: "MadBomber/htmseek-authors", branch: "main"
+  gem "htmseek-biomedical", github: "MadBomber/htmseek-biomedical", branch: "main"
+  gem "htmseek-files", github: "MadBomber/htmseek-files", branch: "main"
+  gem "htmseek-obsidian", github: "MadBomber/htmseek-obsidian", branch: "main"
+  gem "htmseek-pubmed", github: "MadBomber/htmseek-pubmed", branch: "main"
+  gem "htmseek-web", github: "MadBomber/htmseek-web", branch: "main"
 end

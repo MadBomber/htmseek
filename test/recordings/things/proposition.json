@@ -1,5 +1,5 @@
 {
-  "request": {"method":"GET","path":"/api/propositions/3907"},
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/propositions/3907"},
   "status": 200,
   "type": "application/json",
   "body": {
@@ -13,7 +13,7 @@
       ["Myeloid Leukemia",820],
       ["-Berlin-Frankfurt-Münster (AML-BFM) study group."]
     ],
-    "article": {"id":3901,"name":"Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial","year":2017,"journal":"Blood"},
+    "article": {"id":3901,"name":"Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial","year":2017,"venue":"Blood"},
     "place": {"at":3,"of":6,"before":3903,"after":3909},
     "entities": [
       {"id":12,"name":"Down syndrome","type":"disease"},
@@ -29,7 +29,7 @@
           "id": 6757,
           "name": "Developmental origins and clinical translation in myeloid leukemia of Down syndrome: a framework for prioritizing therapeutic vulnerabilities",
           "year": 2026,
-          "journal": "Blood research"
+          "venue": "Blood research"
         }
       },
       {
@@ -40,7 +40,7 @@
           "id": 4275,
           "name": "Infectious complications in children with acute myeloid leukemia: decreased mortality in multicenter trial AML-BFM 2004",
           "year": 2016,
-          "journal": "Blood cancer journal"
+          "venue": "Blood cancer journal"
         }
       },
       {
@@ -51,7 +51,7 @@
           "id": 4275,
           "name": "Infectious complications in children with acute myeloid leukemia: decreased mortality in multicenter trial AML-BFM 2004",
           "year": 2016,
-          "journal": "Blood cancer journal"
+          "venue": "Blood cancer journal"
         }
       },
       {
@@ -62,7 +62,7 @@
           "id": 4275,
           "name": "Infectious complications in children with acute myeloid leukemia: decreased mortality in multicenter trial AML-BFM 2004",
           "year": 2016,
-          "journal": "Blood cancer journal"
+          "venue": "Blood cancer journal"
         }
       },
       {
@@ -73,7 +73,7 @@
           "id": 4275,
           "name": "Infectious complications in children with acute myeloid leukemia: decreased mortality in multicenter trial AML-BFM 2004",
           "year": 2016,
-          "journal": "Blood cancer journal"
+          "venue": "Blood cancer journal"
         }
       }
     ],

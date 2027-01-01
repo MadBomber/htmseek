@@ -51,7 +51,7 @@
   #close { position: absolute; top: 10px; right: 10px; padding: 0 7px; }
   #text { white-space: pre-line; }
   a { color: var(--link); }
-  #tip { position: absolute; pointer-events: none; max-width: 340px; padding: 7px 10px; background: var(--raised);
+  #tip { position: absolute; box-sizing: border-box; overflow: hidden; pointer-events: none; max-width: 340px; padding: 7px 10px; background: var(--raised);
          border: 1px solid var(--line-strong); border-radius: 6px; }
 </style>
 </head>
@@ -788,7 +788,6 @@ function choose(c) {
 const clusterButtons = clusters.map((cluster, c) => {
   const item = element('li'), button = element('button');
   button.append(element('span', cluster.name), element('b', cluster.articles));
-  button.title = `${cluster.name}: ${cluster.articles} articles`;
   button.addEventListener('click', () => choose(c));
   item.append(button);
   $('clusters').append(item);
@@ -863,8 +862,37 @@ function hover(i, px, py) {
   const p = points[i];
   tip.replaceChildren(element('div', shorten(p.label, 220)),
     element('div', `${KINDS[p.kind].one}${p.type ? ', ' + p.type.replaceAll('_', ' ') : ''} · ${nearHover.length.toLocaleString()} lines`, 'quiet'));
-  tip.style.left = Math.min(px + 14, W - tip.offsetWidth - 8) + 'px';
-  tip.style.top = Math.min(py + 14, H - tip.offsetHeight - 8) + 'px';
+  tip.style.maxWidth = tip.style.maxHeight = '';
+  let spot = clearOf(px, py, tip.offsetWidth, tip.offsetHeight, W, H);
+  if (spot.most) {
+    // made to fit: no wider and no taller than its room, and measured again, since its lines break anew
+    tip.style.maxWidth = spot.most[0] + 'px';
+    tip.style.maxHeight = spot.most[1] + 'px';
+    spot = clearOf(px, py, tip.offsetWidth, tip.offsetHeight, W, H);
+  }
+  tip.style.left = spot.left + 'px';
+  tip.style.top = spot.top + 'px';
+}
+// Where the tip goes so that a pointer of any size does not cover it. This page stands alone and knows no setting,
+// but an arrow reaches down and to the right of its hot spot: what is above the hot spot is clear of an arrow of any
+// size, and so is what is left of it. So the tip goes above; left when there is no room above; and when it fits
+// neither way it is made to fit into the one of the two that shows more of it ({ most: [width, height] }: it is
+// measured again then). Only with the hot spot in the upper left corner, where there is room neither above nor left,
+// it goes to the corner farthest from the pointer, the lower right.
+function clearOf(px, py, width, height, across, down) {
+  const GAP = 10, LEAST = [120, 40], within = (value, most) => Math.max(GAP, Math.min(value, most - GAP));
+  const above = [across - 2 * GAP, py - 2 * GAP], left = [px - 2 * GAP, down - 2 * GAP];
+  const holds = room => room[0] >= width && room[1] >= height, worth = room => room[0] >= LEAST[0] && room[1] >= LEAST[1];
+  if (holds(above)) return { left: within(px, across - width), top: py - GAP - height };
+  if (holds(left)) return { left: px - GAP - width, top: within(py, down - height) };
+  // how much of it a room shows when the tip is as narrow as the room and its lines have broken
+  const share = room => worth(room) ? Math.min(1, room[1] / Math.ceil(width * height / Math.min(width, room[0]))) : 0;
+  const most = share(above) >= share(left) ? above : left;
+  if (share(most) > 0) {
+    const fitted = [Math.min(width, most[0]), Math.min(height, most[1])];
+    return most === above ? { left: within(px, across - fitted[0]), top: Math.max(GAP, py - GAP - fitted[1]), most } : { left: Math.max(GAP, px - GAP - fitted[0]), top: within(py, down - fitted[1]), most };
+  }
+  return { left: Math.max(GAP, across - GAP - width), top: Math.max(GAP, down - GAP - height) };
 }
 const topicAt = (px, py) => !grouped ? -1 : clusters.findIndex(({ label }) =>
   label && label.box && px >= label.box[0] && px <= label.box[2] && Math.abs(py - label.box[1]) < 10);

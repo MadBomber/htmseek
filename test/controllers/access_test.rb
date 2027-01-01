@@ -4,8 +4,8 @@ require "test_helper"
 class AccessTest < ActionDispatch::IntegrationTest
   # Every other route must ask for a login, so a new one is closed until it is listed here
   OPEN = %w[
-    collections#home collections#feeds collections#index themes#show
-    htmseek#show htmseek#vendor sessions#new sessions#create
+    collections#home collections#feeds collections#index themes#show preferences#show
+    htmseek#show sessions#new sessions#create
     api/drawings#show api/graphs#export api/things#show api/documents#history api/documents#version api/documents#unfound api/finds#show
     api/results#index api/results#close api/results#values
     api/charts#index

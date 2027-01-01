@@ -1,5 +1,5 @@
 {
-  "request": {"method":"POST","path":"/api/ask","sent":{"question":"Can children with Down syndrome and leukemia do with less chemotherapy?"}},
+  "request": {"method":"POST","path":"/c/down-syndrome-research/api/ask","sent":{"question":"Can children with Down syndrome and leukemia do with less chemotherapy?"}},
   "status": 200,
   "type": "text/event-stream",
   "body": {
@@ -76,8 +76,8 @@
               "article_id": 3901,
               "title": "Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial",
               "year": 2017,
-              "journal": "Blood",
-              "pmid": "28400376",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/28400376/",
               "sentence": "Children with myeloid leukemia associated with Down syndrome (ML-DS) have superior outcome compared with non-DS patients, but suffer from higher constitutional cytotoxic drug susceptibility."
             },
             {
@@ -87,8 +87,8 @@
               "article_id": 3924,
               "title": "Improved outcomes for myeloid leukemia of Down syndrome: a report from the Children's Oncology Group AAML0431 trial",
               "year": 2017,
-              "journal": "Blood",
-              "pmid": "28389462",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/28389462/",
               "sentence": "Patients with myeloid leukemia of Down syndrome (ML-DS) have favorable event-free survival (EFS), but experience significant treatment-related morbidity and mortality."
             },
             {
@@ -98,8 +98,8 @@
               "article_id": 3488,
               "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
               "year": 2018,
-              "journal": "Blood advances",
-              "pmid": "29959152",
+              "venue": "Blood advances",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
               "sentence": "Low-dose cytarabine treatment was insufficient to prevent progression to myeloid leukemia in patients with transient myeloproliferative disorder."
             },
             {
@@ -109,8 +109,8 @@
               "article_id": 3488,
               "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
               "year": 2018,
-              "journal": "Blood advances",
-              "pmid": "29959152",
+              "venue": "Blood advances",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
               "sentence": "Approximately 20% to 30% of children with transient myeloproliferative disorder progress to myeloid leukemia (ML-DS) within their first 4 years of life."
             },
             {
@@ -120,8 +120,8 @@
               "article_id": 5603,
               "title": "A prospective study of the natural history of transient leukemia (TL) in neonates with Down syndrome (DS): Children's Oncology Group (COG) study POG-9481",
               "year": 2006,
-              "journal": "Blood",
-              "pmid": "16469874",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/16469874/",
               "sentence": "A unique transient leukemia (TL) has been described in newborns with Down syndrome (DS; or trisomy 21 mosaics)."
             },
             {
@@ -131,8 +131,8 @@
               "article_id": 552,
               "title": "CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial",
               "year": 2025,
-              "journal": "Blood",
-              "pmid": "41118594",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/41118594/",
               "sentence": "The ML-DS 2018 trial replaced induction and reinduction therapy with cytarabine and idarubicin with or without etoposide with CPX-351."
             },
             {
@@ -142,8 +142,8 @@
               "article_id": 4906,
               "title": "Favorable survival maintained in children who have myeloid leukemia associated with Down syndrome using reduced-dose chemotherapy on Children's Oncology Group trial A2971: a report from the Children's Oncology Group",
               "year": 2012,
-              "journal": "Cancer",
-              "pmid": "22392565",
+              "venue": "Cancer",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/22392565/",
               "sentence": "The COG A2971 trial reduced the chemotherapy dose while maintaining survival to that achieved by the CCG 2891 trial in children who had myeloid leukemia associated with Down syndrome."
             },
             {
@@ -153,8 +153,8 @@
               "article_id": 4716,
               "title": "Normal karyotype is a poor prognostic factor in myeloid leukemia of Down syndrome: a retrospective, international study",
               "year": 2013,
-              "journal": "Haematologica",
-              "pmid": "23935021",
+              "venue": "Haematologica",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/23935021/",
               "sentence": "In the international study of myeloid leukemia of Down syndrome, all karyotypes were centrally reviewed before assigning patients to subgroups."
             },
             {
@@ -164,8 +164,8 @@
               "article_id": 4906,
               "title": "Favorable survival maintained in children who have myeloid leukemia associated with Down syndrome using reduced-dose chemotherapy on Children's Oncology Group trial A2971: a report from the Children's Oncology Group",
               "year": 2012,
-              "journal": "Cancer",
-              "pmid": "22392565",
+              "venue": "Cancer",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/22392565/",
               "sentence": "Myeloid leukemia associated with Down syndrome (DS) in children has a more favorable survival outcome than myeloid leukemia without DS."
             },
             {
@@ -175,8 +175,8 @@
               "article_id": 4716,
               "title": "Normal karyotype is a poor prognostic factor in myeloid leukemia of Down syndrome: a retrospective, international study",
               "year": 2013,
-              "journal": "Haematologica",
-              "pmid": "23935021",
+              "venue": "Haematologica",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/23935021/",
               "sentence": "Myeloid leukemia of Down syndrome has a better prognosis than sporadic pediatric acute myeloid leukemia."
             }
           ]
@@ -194,8 +194,8 @@
               "article_id": 3488,
               "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
               "year": 2018,
-              "journal": "Blood advances",
-              "pmid": "29959152",
+              "venue": "Blood advances",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
               "sentence": "Low-dose cytarabine treatment did not result in a significantly lower cumulative incidence of ML-DS in the TMD Prevention 2007 trial."
             },
             {
@@ -205,8 +205,8 @@
               "article_id": 3488,
               "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
               "year": 2018,
-              "journal": "Blood advances",
-              "pmid": "29959152",
+              "venue": "Blood advances",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
               "sentence": "The aim of the TMD Prevention 2007 trial was to evaluate the impact of low-dose cytarabine treatment on survival and prevention of ML-DS in patients with transient myeloproliferative disorder."
             },
             {
@@ -216,8 +216,8 @@
               "article_id": 552,
               "title": "CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial",
               "year": 2025,
-              "journal": "Blood",
-              "pmid": "41118594",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/41118594/",
               "sentence": "In the ML-DS 2018 trial, high-risk patients received high-dose cytarabine at 3 g/m2 per 12 hour in consolidation."
             },
             {
@@ -227,8 +227,8 @@
               "article_id": 3924,
               "title": "Improved outcomes for myeloid leukemia of Down syndrome: a report from the Children's Oncology Group AAML0431 trial",
               "year": 2017,
-              "journal": "Blood",
-              "pmid": "28389462",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/28389462/",
               "sentence": "The AAML0431 trial used high-dose araC (HD-araC) in the second induction cycle instead of the intensification cycle."
             },
             {
@@ -238,8 +238,8 @@
               "article_id": 552,
               "title": "CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial",
               "year": 2025,
-              "journal": "Blood",
-              "pmid": "41118594",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/41118594/",
               "sentence": "In the ML-DS 2018 trial, standard-risk patients received cytarabine at a dose of 1 g/m2 per 12 hour in consolidation."
             },
             {
@@ -249,8 +249,8 @@
               "article_id": 3488,
               "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
               "year": 2018,
-              "journal": "Blood advances",
-              "pmid": "29959152",
+              "venue": "Blood advances",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
               "sentence": "Cytarabine treatment in the TMD Prevention 2007 trial was given in case of TMD-related symptoms at diagnosis or detection of minimal residual disease 8 weeks after diagnosis."
             }
           ]
@@ -268,8 +268,8 @@
               "article_id": 4906,
               "title": "Favorable survival maintained in children who have myeloid leukemia associated with Down syndrome using reduced-dose chemotherapy on Children's Oncology Group trial A2971: a report from the Children's Oncology Group",
               "year": 2012,
-              "journal": "Cancer",
-              "pmid": "22392565",
+              "venue": "Cancer",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/22392565/",
               "sentence": "The standard-timing regimen in the CCG 2891 study consisted of dexamethasone, cytarabine, 6-thioguanine, etoposide, and rubidomycin/daunomycin (DCTER)."
             },
             {
@@ -279,8 +279,8 @@
               "article_id": 3924,
               "title": "Improved outcomes for myeloid leukemia of Down syndrome: a report from the Children's Oncology Group AAML0431 trial",
               "year": 2017,
-              "journal": "Blood",
-              "pmid": "28389462",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/28389462/",
               "sentence": "ML-DS blast cells ex vivo have increased sensitivity to cytarabine (araC) and daunorubicin."
             }
           ]
@@ -298,8 +298,8 @@
               "article_id": 552,
               "title": "CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial",
               "year": 2025,
-              "journal": "Blood",
-              "pmid": "41118594",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/41118594/",
               "sentence": "The Phase 3 Clinical Trial for CPX-351 in ML-DS 2018 aimed to maintain the excellent event-free survival achieved in the previous ML-DS 2006 trial."
             },
             {
@@ -309,8 +309,8 @@
               "article_id": 6757,
               "title": "Developmental origins and clinical translation in myeloid leukemia of Down syndrome: a framework for prioritizing therapeutic vulnerabilities",
               "year": 2026,
-              "journal": "Blood research",
-              "pmid": "43184848",
+              "venue": "Blood research",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/43184848/",
               "sentence": "Myeloid leukemia of Down syndrome (ML-DS) is a developmental malignancy in which the intrinsic chemosensitivity of leukemic blasts coexists with marked host vulnerability to treatment-related toxicity."
             }
           ]
@@ -367,8 +367,8 @@
               "tooltip": [{"field":"year","title":"Year"},{"field":"articles","title":"Articles"},{"field":"of","title":"Of all that year"}]
             },
             "layer": [
-              {"mark":{"type":"bar","color":"#338ced","width":{"band":0.6},"cursor":"pointer"}},
-              {"mark":{"type":"text","baseline":"bottom","dy":-5,"color":"#a3b1c6"},"encoding":{"text":{"field":"articles"}}}
+              {"mark":{"type":"bar","color":"token:document","width":{"band":0.6},"cursor":"pointer"}},
+              {"mark":{"type":"text","baseline":"bottom","dy":-5,"color":"token:ink-2"},"encoding":{"text":{"field":"articles"}}}
             ]
           },
           "article_ids": [5603,4978,4906,4716,4542,4275,3924,3901,3488,552,6757]
@@ -428,8 +428,8 @@
               "article_id": 3901,
               "title": "Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial",
               "year": 2017,
-              "journal": "Blood",
-              "pmid": "28400376",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/28400376/",
               "sentence": "Children with myeloid leukemia associated with Down syndrome (ML-DS) have superior outcome compared with non-DS patients, but suffer from higher constitutional cytotoxic drug susceptibility."
             },
             {
@@ -439,8 +439,8 @@
               "article_id": 3488,
               "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
               "year": 2018,
-              "journal": "Blood advances",
-              "pmid": "29959152",
+              "venue": "Blood advances",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
               "sentence": "Low-dose cytarabine treatment was insufficient to prevent progression to myeloid leukemia in patients with transient myeloproliferative disorder."
             }
           ],
@@ -503,8 +503,8 @@
               "article_id": 3901,
               "title": "Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial",
               "year": 2017,
-              "journal": "Blood",
-              "pmid": "28400376",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/28400376/",
               "sentence": "Children with myeloid leukemia associated with Down syndrome (ML-DS) have superior outcome compared with non-DS patients, but suffer from higher constitutional cytotoxic drug susceptibility."
             },
             {
@@ -514,8 +514,8 @@
               "article_id": 3488,
               "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
               "year": 2018,
-              "journal": "Blood advances",
-              "pmid": "29959152",
+              "venue": "Blood advances",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
               "sentence": "Low-dose cytarabine treatment was insufficient to prevent progression to myeloid leukemia in patients with transient myeloproliferative disorder."
             }
           ],
@@ -599,8 +599,8 @@
                   "tooltip": [{"field":"year","title":"Year"},{"field":"articles","title":"Articles"},{"field":"of","title":"Of all that year"}]
                 },
                 "layer": [
-                  {"mark":{"type":"bar","color":"#338ced","width":{"band":0.6},"cursor":"pointer"}},
-                  {"mark":{"type":"text","baseline":"bottom","dy":-5,"color":"#a3b1c6"},"encoding":{"text":{"field":"articles"}}}
+                  {"mark":{"type":"bar","color":"token:document","width":{"band":0.6},"cursor":"pointer"}},
+                  {"mark":{"type":"text","baseline":"bottom","dy":-5,"color":"token:ink-2"},"encoding":{"text":{"field":"articles"}}}
                 ]
               },
               "article_ids": [5603,4978,4906,4716,4542,4275,3924,3901,3488,552,6757]
@@ -655,8 +655,8 @@
                 "article_id": 3901,
                 "title": "Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial",
                 "year": 2017,
-                "journal": "Blood",
-                "pmid": "28400376",
+                "venue": "Blood",
+                "url": "https://pubmed.ncbi.nlm.nih.gov/28400376/",
                 "sentence": "Children with myeloid leukemia associated with Down syndrome (ML-DS) have superior outcome compared with non-DS patients, but suffer from higher constitutional cytotoxic drug susceptibility."
               },
               {
@@ -666,8 +666,8 @@
                 "article_id": 3488,
                 "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
                 "year": 2018,
-                "journal": "Blood advances",
-                "pmid": "29959152",
+                "venue": "Blood advances",
+                "url": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
                 "sentence": "Low-dose cytarabine treatment was insufficient to prevent progression to myeloid leukemia in patients with transient myeloproliferative disorder."
               }
             ],
@@ -685,8 +685,8 @@
               "article_id": 3901,
               "title": "Therapy reduction in patients with Down syndrome and myeloid leukemia: the international ML-DS 2006 trial",
               "year": 2017,
-              "journal": "Blood",
-              "pmid": "28400376",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/28400376/",
               "sentence": "Children with myeloid leukemia associated with Down syndrome (ML-DS) have superior outcome compared with non-DS patients, but suffer from higher constitutional cytotoxic drug susceptibility.",
               "cited": true
             },
@@ -697,8 +697,8 @@
               "article_id": 3488,
               "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
               "year": 2018,
-              "journal": "Blood advances",
-              "pmid": "29959152",
+              "venue": "Blood advances",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
               "sentence": "Low-dose cytarabine treatment was insufficient to prevent progression to myeloid leukemia in patients with transient myeloproliferative disorder.",
               "cited": true
             },
@@ -709,8 +709,8 @@
               "article_id": 4906,
               "title": "Favorable survival maintained in children who have myeloid leukemia associated with Down syndrome using reduced-dose chemotherapy on Children's Oncology Group trial A2971: a report from the Children's Oncology Group",
               "year": 2012,
-              "journal": "Cancer",
-              "pmid": "22392565",
+              "venue": "Cancer",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/22392565/",
               "sentence": "The standard-timing regimen in the CCG 2891 study consisted of dexamethasone, cytarabine, 6-thioguanine, etoposide, and rubidomycin/daunomycin (DCTER).",
               "cited": false
             },
@@ -721,8 +721,8 @@
               "article_id": 3924,
               "title": "Improved outcomes for myeloid leukemia of Down syndrome: a report from the Children's Oncology Group AAML0431 trial",
               "year": 2017,
-              "journal": "Blood",
-              "pmid": "28389462",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/28389462/",
               "sentence": "The AAML0431 trial used high-dose araC (HD-araC) in the second induction cycle instead of the intensification cycle.",
               "cited": false
             },
@@ -733,8 +733,8 @@
               "article_id": 3488,
               "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
               "year": 2018,
-              "journal": "Blood advances",
-              "pmid": "29959152",
+              "venue": "Blood advances",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
               "sentence": "Low-dose cytarabine treatment did not result in a significantly lower cumulative incidence of ML-DS in the TMD Prevention 2007 trial.",
               "cited": false
             },
@@ -745,8 +745,8 @@
               "article_id": 5603,
               "title": "A prospective study of the natural history of transient leukemia (TL) in neonates with Down syndrome (DS): Children's Oncology Group (COG) study POG-9481",
               "year": 2006,
-              "journal": "Blood",
-              "pmid": "16469874",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/16469874/",
               "sentence": "A unique transient leukemia (TL) has been described in newborns with Down syndrome (DS; or trisomy 21 mosaics).",
               "cited": false
             },
@@ -757,8 +757,8 @@
               "article_id": 552,
               "title": "CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial",
               "year": 2025,
-              "journal": "Blood",
-              "pmid": "41118594",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/41118594/",
               "sentence": "The ML-DS 2018 trial replaced induction and reinduction therapy with cytarabine and idarubicin with or without etoposide with CPX-351.",
               "cited": false
             },
@@ -769,8 +769,8 @@
               "article_id": 3924,
               "title": "Improved outcomes for myeloid leukemia of Down syndrome: a report from the Children's Oncology Group AAML0431 trial",
               "year": 2017,
-              "journal": "Blood",
-              "pmid": "28389462",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/28389462/",
               "sentence": "Patients with myeloid leukemia of Down syndrome (ML-DS) have favorable event-free survival (EFS), but experience significant treatment-related morbidity and mortality.",
               "cited": false
             },
@@ -781,8 +781,8 @@
               "article_id": 3488,
               "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
               "year": 2018,
-              "journal": "Blood advances",
-              "pmid": "29959152",
+              "venue": "Blood advances",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
               "sentence": "The aim of the TMD Prevention 2007 trial was to evaluate the impact of low-dose cytarabine treatment on survival and prevention of ML-DS in patients with transient myeloproliferative disorder.",
               "cited": false
             },
@@ -793,8 +793,8 @@
               "article_id": 552,
               "title": "CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial",
               "year": 2025,
-              "journal": "Blood",
-              "pmid": "41118594",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/41118594/",
               "sentence": "In the ML-DS 2018 trial, high-risk patients received high-dose cytarabine at 3 g/m2 per 12 hour in consolidation.",
               "cited": false
             },
@@ -805,8 +805,8 @@
               "article_id": 3488,
               "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
               "year": 2018,
-              "journal": "Blood advances",
-              "pmid": "29959152",
+              "venue": "Blood advances",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
               "sentence": "Approximately 20% to 30% of children with transient myeloproliferative disorder progress to myeloid leukemia (ML-DS) within their first 4 years of life.",
               "cited": false
             },
@@ -817,8 +817,8 @@
               "article_id": 552,
               "title": "CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial",
               "year": 2025,
-              "journal": "Blood",
-              "pmid": "41118594",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/41118594/",
               "sentence": "The Phase 3 Clinical Trial for CPX-351 in ML-DS 2018 aimed to maintain the excellent event-free survival achieved in the previous ML-DS 2006 trial.",
               "cited": false
             },
@@ -829,8 +829,8 @@
               "article_id": 552,
               "title": "CPX-351 in Down syndrome-associated myeloid leukemia: results and prognostic factors from the phase 3 ML-DS 2018 trial",
               "year": 2025,
-              "journal": "Blood",
-              "pmid": "41118594",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/41118594/",
               "sentence": "In the ML-DS 2018 trial, standard-risk patients received cytarabine at a dose of 1 g/m2 per 12 hour in consolidation.",
               "cited": false
             },
@@ -841,8 +841,8 @@
               "article_id": 3488,
               "title": "Low-dose cytarabine to prevent myeloid leukemia in children with Down syndrome: TMD Prevention 2007 study",
               "year": 2018,
-              "journal": "Blood advances",
-              "pmid": "29959152",
+              "venue": "Blood advances",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/29959152/",
               "sentence": "Cytarabine treatment in the TMD Prevention 2007 trial was given in case of TMD-related symptoms at diagnosis or detection of minimal residual disease 8 weeks after diagnosis.",
               "cited": false
             },
@@ -853,8 +853,8 @@
               "article_id": 4906,
               "title": "Favorable survival maintained in children who have myeloid leukemia associated with Down syndrome using reduced-dose chemotherapy on Children's Oncology Group trial A2971: a report from the Children's Oncology Group",
               "year": 2012,
-              "journal": "Cancer",
-              "pmid": "22392565",
+              "venue": "Cancer",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/22392565/",
               "sentence": "The COG A2971 trial reduced the chemotherapy dose while maintaining survival to that achieved by the CCG 2891 trial in children who had myeloid leukemia associated with Down syndrome.",
               "cited": false
             },
@@ -865,8 +865,8 @@
               "article_id": 4716,
               "title": "Normal karyotype is a poor prognostic factor in myeloid leukemia of Down syndrome: a retrospective, international study",
               "year": 2013,
-              "journal": "Haematologica",
-              "pmid": "23935021",
+              "venue": "Haematologica",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/23935021/",
               "sentence": "In the international study of myeloid leukemia of Down syndrome, all karyotypes were centrally reviewed before assigning patients to subgroups.",
               "cited": false
             },
@@ -877,8 +877,8 @@
               "article_id": 6757,
               "title": "Developmental origins and clinical translation in myeloid leukemia of Down syndrome: a framework for prioritizing therapeutic vulnerabilities",
               "year": 2026,
-              "journal": "Blood research",
-              "pmid": "43184848",
+              "venue": "Blood research",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/43184848/",
               "sentence": "Myeloid leukemia of Down syndrome (ML-DS) is a developmental malignancy in which the intrinsic chemosensitivity of leukemic blasts coexists with marked host vulnerability to treatment-related toxicity.",
               "cited": false
             },
@@ -889,8 +889,8 @@
               "article_id": 4906,
               "title": "Favorable survival maintained in children who have myeloid leukemia associated with Down syndrome using reduced-dose chemotherapy on Children's Oncology Group trial A2971: a report from the Children's Oncology Group",
               "year": 2012,
-              "journal": "Cancer",
-              "pmid": "22392565",
+              "venue": "Cancer",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/22392565/",
               "sentence": "Myeloid leukemia associated with Down syndrome (DS) in children has a more favorable survival outcome than myeloid leukemia without DS.",
               "cited": false
             },
@@ -901,8 +901,8 @@
               "article_id": 4716,
               "title": "Normal karyotype is a poor prognostic factor in myeloid leukemia of Down syndrome: a retrospective, international study",
               "year": 2013,
-              "journal": "Haematologica",
-              "pmid": "23935021",
+              "venue": "Haematologica",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/23935021/",
               "sentence": "Myeloid leukemia of Down syndrome has a better prognosis than sporadic pediatric acute myeloid leukemia.",
               "cited": false
             },
@@ -913,8 +913,8 @@
               "article_id": 3924,
               "title": "Improved outcomes for myeloid leukemia of Down syndrome: a report from the Children's Oncology Group AAML0431 trial",
               "year": 2017,
-              "journal": "Blood",
-              "pmid": "28389462",
+              "venue": "Blood",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/28389462/",
               "sentence": "ML-DS blast cells ex vivo have increased sensitivity to cytarabine (araC) and daunorubicin.",
               "cited": false
             }

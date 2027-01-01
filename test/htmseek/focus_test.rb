@@ -2,6 +2,7 @@
 
 require "test_helper"
 require "support/lights"
+require "support/plugin_code"
 
 # What is searched is in the address, and no view lights anything up. The views
 # from before that still do are listed with the step that takes them out: the
@@ -18,6 +19,7 @@ class FocusTest < ActiveSupport::TestCase
   end
 
   test "nothing about the search is kept in the browser" do
-    assert_empty Dir.glob(%w[public/js/**/*.js plugins/*/public/**/*.js], base: Rails.root).select { Rails.root.join(it).read.include?("sessionStorage") }
+    assert_empty Dir.glob("public/js/**/*.js", base: Rails.root).select { Rails.root.join(it).read.include?("sessionStorage") }
+    assert_empty PluginCode.files("public/**/*.js").select { |_, file| file.read.include?("sessionStorage") }.keys, "a plugin's script, also of one that is a gem"
   end
 end

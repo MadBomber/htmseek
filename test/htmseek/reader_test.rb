@@ -130,7 +130,7 @@ class ReaderOfShelvesTest < ActiveSupport::TestCase
 
     assert_equal "1998-04-01", article[:date]
     assert_equal [ %w[fern plant], %w[slug pest] ], article[:entities].map { it.values_at(:name, :type) }.sort
-    assert_includes article[:abstract].map(&:first), "slug"
+    assert_includes article[:text].map(&:first), "slug"
     assert_equal [ [ "North bed", 4 ] ], article[:tags].map { it.values_at(:name, :articles) }, "with those below it, as a search counts"
     assert_not_includes article[:facets].pluck(:key), "source"
   end

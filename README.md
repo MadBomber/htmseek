@@ -22,7 +22,7 @@ Read the [user's manual](https://madbomber.github.io/htmseek/). Its source is in
 
 ## Setup
 
-In the htm_project, `asgard dev` chooses `Gemfile.local`, which takes htm from `../htm`. Otherwise htm comes from GitHub (`develop`).
+In the htm_project, `asgard dev` chooses `Gemfile.local`, which takes htm from `../htm`. Otherwise htm is the released gem from rubygems.org.
 
 ```bash
 bundle install
@@ -34,9 +34,9 @@ bin/dev                                       # web server and jobs, http://loca
 
 Sign in, make a collection, and add a source to it. On PubMed: search, choose "Create RSS" under the search box, set the number of items, copy the link.
 
-### Coming from version 0.4
+### Coming from PubMed Atlas
 
-Version 0.4 was PubMed Atlas (`pubmed_atlas`). Its feeds and articles were in SQLite. [Moving from pubmed_atlas](docs/running/moving.md) is the full procedure, with backup, checks and the way back. Follow it; what differs, in short:
+HTMseek was PubMed Atlas (`pubmed_atlas`) before it had this name. That application kept its feeds and articles in SQLite. [Moving from pubmed_atlas](docs/running/moving.md) is the full procedure, with backup, checks and the way back. Follow it; what differs, in short:
 
 - The database `pubmed_atlas_<env>` is now `htmseek_<env>`. Copy it to the new name before you run anything, or `htmseek:database` makes an empty one.
 - The crew's answers moved: `mv storage/atlas storage/htmseek`.
@@ -104,16 +104,19 @@ bin/rails test
 
 Every run starts by filling the test database with `test/fixtures/memory`: 43 articles with all that HTM made of them, in under a second. A test database that holds anything else is left alone, and the run says so. No test asks PubMed or a model. `bundle exec minitest`, which the quality gate runs, is the same suite.
 
-The tests need Google Chrome: those in `test/browser` and `test/plugins/authors/browser_test.rb` use the search page in a real browser without a window. Selenium finds Chrome and fetches the driver that fits it. Where Chrome does not start, the first of these tests fails and says so, and the others are skipped. `HTMSEEK_BROWSER_TESTS=no bin/rails test` leaves them out: they are counted as skipped in the last line of the run, and the search page is not tested then.
+The tests need Google Chrome: those in `test/browser` and `test/plugins/installed/authors/browser_test.rb` use the search page in a real browser without a window. Selenium finds Chrome and fetches the driver that fits it. Where Chrome does not start, the first of these tests fails and says so, and the others are skipped. `HTMSEEK_BROWSER_TESTS=no bin/rails test` leaves them out: they are counted as skipped in the last line of the run, and the search page is not tested then.
 
-Where documents come from and how they are read is a matter of the plugins in `plugins/`; the core knows nothing of PubMed or medicine. So its tests pass without them, with only the made-up plugins in `test/fixtures/plugins`. What needs the real ones is in `test/plugins`.
+Where documents come from and how they are read is a matter of the plugins; the core knows nothing of PubMed or medicine. A plugin is a gem of its own that the `Gemfile` names in its group `plugins` ([htmseek-web](https://github.com/MadBomber/htmseek-web), [htmseek-biomedical](https://github.com/MadBomber/htmseek-biomedical), [htmseek-pubmed](https://github.com/MadBomber/htmseek-pubmed), [htmseek-files](https://github.com/MadBomber/htmseek-files), [htmseek-obsidian](https://github.com/MadBomber/htmseek-obsidian) and [htmseek-authors](https://github.com/MadBomber/htmseek-authors)), or a folder in `plugins/`, which is empty as HTMseek comes and is for plugins of your own. `bundle install` fetches the gems; `docs/managing/plugins.md` says how an installation adds others or leaves one out with `HTMSEEK_PLUGINS`, in which the word `plugins` stands for all of them. The core's tests pass without any of them, with only the made-up plugins in `test/fixtures/plugins`. What needs the real ones is in `test/plugins`: a plugin's own tests in `test/plugins/<name>`, or in its gem's repository when it is a gem, and those of the application with it installed in `test/plugins/installed/<name>`.
 
 ```bash
 bin/rails htmseek:test:core      # the core's tests with the made-up plugins, then the pages without any; not beside another run
-bin/rails htmseek:test:sources   # the core's tests and a source's own with that source as the only real plugin, for pubmed, web, files and obsidian in turn; one line for each. `htmseek:test:source[web]` is one of them
+bin/rails htmseek:test:sources   # the core's tests and a source's own with that source as the only real plugin, beside the plugins it declares it needs (pubmed with biomedical, obsidian with files), for pubmed, web, files and obsidian in turn; one line for each. `htmseek:test:source[web]` is one of them. For a source that is a gem, its own tests are those that the gem brings, in the version that `Gemfile.lock` names
+bin/rails htmseek:test:gems      # the own tests of every plugin that is a gem of the bundle, in the revision that `Gemfile.lock` names; one line, `Plugin gems: ...`
+bin/rails "htmseek:test:plugin[../htmseek-web]"   # the own tests of the plugin in that folder, such as a checkout of its gem; `htmseek:test:source[web,../htmseek-web]` is its set with the source from there
+bin/rails "htmseek:test:installed[../htmseek-biomedical]"   # the application's tests of that plugin as it is installed (`test/plugins/installed/<name>`), with the plugin from the folder beside all that comes with HTMseek; for a plugin that is no source and so has no set
 ```
 
-`asgard quality` runs both, one after the other, as "Test" and "Core Alone", each with a bar that says how far it is.
+`asgard quality` runs them one after the other, as "Test", "Core Alone" and "Plugin Gems"; the first two have a bar that says how far they are. `asgard plugin_gems_check` runs the three and nothing else.
 
 ### Several processes
 
@@ -182,6 +185,10 @@ HTMSEEK_SERVICE_NAME=htmseek3 bin/rails test
 
 `HTMSEEK_DATABASE_URL`, when set, wins, and its database name has to fit the service name.
 
+## JavaScript libraries
+
+Vega, 3d-force-graph and float-tooltip are built from `vendor/npm/package.json` and its lock file into `vendor/javascript` by `ruby vendor/npm/build.rb`, and committed: Node is needed to update one of them, never to run, test or deploy. How to update one, and what to check afterwards: [docs/running/libraries.md](docs/running/libraries.md). `bin/rails htmseek:javascript:audit` asks npm for advisories against the lock file.
+
 ## Production
 
 HTM asks for an encrypted connection to PostgreSQL in production; for a server without SSL end `HTMSEEK_DATABASE_URL` with `?sslmode=prefer`. `SOLID_QUEUE_IN_PUMA=1` runs the jobs inside the web server. Run one web process only: the crew's work and the caretakers' proposals live in its memory. The Dockerfile and `config/deploy.yml` have not been tried.
@@ -190,4 +197,4 @@ What was decided along the way, and what else was possible: [DECISIONS.md](DECIS
 
 ## License
 
-[MIT](LICENSE). The fonts in `public/fonts` are under the Open Font License, beside them.
+[MIT](LICENSE). The fonts in `public/fonts` are under the Open Font License, beside them. The JavaScript libraries in `vendor/javascript` have their own licences, in `LICENSES.txt` there.

@@ -40,7 +40,7 @@ module Htmseek
       # @return [Hash] what its memories have from it
       def self.source_of(article)
         title = article.title
-        { whole: "#{title.delete_suffix('.')}. #{article.abstract}", article_id: article.id, title:, year: article.year, venue: article.venue, url: article.url }
+        { whole: "#{title.delete_suffix('.')}. #{article.text}", article_id: article.id, title:, year: article.year, venue: article.venue, url: article.url }
       end
 
       # Memories of one article are one source

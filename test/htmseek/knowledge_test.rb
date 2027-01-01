@@ -5,7 +5,7 @@ require_relative "../support/sentences"
 
 # The triple rules are the heart of the knowledge view, so they are tested on
 # their own, with the sentences of test/support/sentences.rb and no database.
-# Those of medicine read the same ones in test/plugins/biomedical.
+# Those of medicine read the same ones in test/plugins/installed/biomedical.
 class HtmseekKnowledgeTest < Minitest::Test
   include InTheCollection
 

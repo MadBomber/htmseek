@@ -1,5 +1,5 @@
 {
-  "request": {"method":"GET","path":"/api/tags/495"},
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/tags/495"},
   "status": 200,
   "type": "application/json",
   "body": {

@@ -1,5 +1,5 @@
 {
-  "request": {"method":"POST","path":"/api/ask","sent":{"question":"Who won the cup?"}},
+  "request": {"method":"POST","path":"/c/down-syndrome-research/api/ask","sent":{"question":"Who won the cup?"}},
   "status": 200,
   "type": "text/event-stream",
   "body": {
@@ -38,8 +38,8 @@
               "article_id": 203,
               "title": "The impact of a 12-month randomized exercise intervention on cognitive function and brain volume in adults with down syndrome",
               "year": 2026,
-              "journal": "Disability and health journal",
-              "pmid": "42532804",
+              "venue": "Disability and health journal",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/42532804/",
               "sentence": "BACKGROUND: Adults with Down syndrome (DS) have a high risk for Alzheimer's disease (AD)."
             },
             {
@@ -49,8 +49,8 @@
               "article_id": 3558,
               "title": "Changes in cognitive function after a 12-week exercise intervention in adults with Down syndrome",
               "year": 2018,
-              "journal": "Disability and health journal",
-              "pmid": "29501470",
+              "venue": "Disability and health journal",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/29501470/",
               "sentence": "BACKGROUND: Between 250,000 and 400,000 individuals in the United States are diagnosed with Down syndrome (DS)."
             },
             {
@@ -60,8 +60,8 @@
               "article_id": 1568,
               "title": "The effect of a telehealth exercise intervention on balance in adults with Down syndrome",
               "year": 2022,
-              "journal": "Journal of applied research in intellectual disabilities : JARID",
-              "pmid": "36585748",
+              "venue": "Journal of applied research in intellectual disabilities : JARID",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/36585748/",
               "sentence": "BACKGROUND: People with Down syndrome often present with balance deficits, which compromise safety during daily activity."
             },
             {
@@ -71,8 +71,8 @@
               "article_id": 5237,
               "title": "A study protocol of a randomised controlled trial to investigate if a community based strength training programme improves work task performance in young adults with Down syndrome",
               "year": 2010,
-              "journal": "BMC pediatrics",
-              "pmid": "20334692",
+              "venue": "BMC pediatrics",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/20334692/",
               "sentence": "BACKGROUND: Muscle strength is important for young people with Down syndrome as they make the transition to adulthood, because their workplace activities typically emphasise physical rather than cognitive skills."
             },
             {
@@ -82,8 +82,8 @@
               "article_id": 460,
               "title": "Outcomes of an Exercise Intervention in Adults With Down Syndrome and Congenital Heart Disease: A Secondary Analysis",
               "year": 2026,
-              "journal": "Journal of intellectual disability research : JIDR",
-              "pmid": "41633577",
+              "venue": "Journal of intellectual disability research : JIDR",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/41633577/",
               "sentence": "BACKGROUND: Adults with Down syndrome (DS) are less physically active than those without DS."
             },
             {
@@ -93,8 +93,8 @@
               "article_id": 4661,
               "title": "Resistance circuit training reduced inflammatory cytokines in a cohort of male adults with Down syndrome",
               "year": 2013,
-              "journal": "Medical science monitor : international medical journal of experimental and clinical research",
-              "pmid": "24196521",
+              "venue": "Medical science monitor : international medical journal of experimental and clinical research",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/24196521/",
               "sentence": "BACKGROUND: It is widely accepted that muscle strength plays a key role on functional tasks of daily living and employability in individuals with Down syndrome (DS)."
             },
             {
@@ -104,8 +104,8 @@
               "article_id": 2344,
               "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
               "year": 2021,
-              "journal": "Oxidative medicine and cellular longevity",
-              "pmid": "33532037",
+              "venue": "Oxidative medicine and cellular longevity",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/33532037/",
               "sentence": "Previous studies have found aerobic training improved oxidative damage in people with Down syndrome (DS)."
             },
             {
@@ -115,8 +115,8 @@
               "article_id": 5202,
               "title": "A student-led progressive resistance training program increases lower limb muscle strength in adolescents with Down syndrome: a randomised controlled trial",
               "year": 2010,
-              "journal": "Journal of physiotherapy",
-              "pmid": "20795925",
+              "venue": "Journal of physiotherapy",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/20795925/",
               "sentence": "QUESTION: Does progressive resistance training improve muscle strength and physical function in adolescents with Down syndrome?"
             },
             {
@@ -126,8 +126,8 @@
               "article_id": 4888,
               "title": "A 21-week bone deposition promoting exercise programme increases bone mass in young people with Down syndrome",
               "year": 2012,
-              "journal": "Developmental medicine and child neurology",
-              "pmid": "22409634",
+              "venue": "Developmental medicine and child neurology",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/22409634/",
               "sentence": "AIM: To determine whether the bone mass of young people with Down syndrome may increase, following a 21-week conditioning training programme including plyometric jumps."
             },
             {
@@ -137,8 +137,8 @@
               "article_id": 2130,
               "title": "Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome",
               "year": 2021,
-              "journal": "International journal of environmental research and public health",
-              "pmid": "34501582",
+              "venue": "International journal of environmental research and public health",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/34501582/",
               "sentence": "Recent studies have emphasized that regular exercise should be encouraged as a key part of care and support for people with Down syndrome (DS)."
             }
           ]
@@ -268,8 +268,8 @@
               "article_id": 203,
               "title": "The impact of a 12-month randomized exercise intervention on cognitive function and brain volume in adults with down syndrome",
               "year": 2026,
-              "journal": "Disability and health journal",
-              "pmid": "42532804",
+              "venue": "Disability and health journal",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/42532804/",
               "sentence": "BACKGROUND: Adults with Down syndrome (DS) have a high risk for Alzheimer's disease (AD).",
               "cited": false
             },
@@ -280,8 +280,8 @@
               "article_id": 3558,
               "title": "Changes in cognitive function after a 12-week exercise intervention in adults with Down syndrome",
               "year": 2018,
-              "journal": "Disability and health journal",
-              "pmid": "29501470",
+              "venue": "Disability and health journal",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/29501470/",
               "sentence": "BACKGROUND: Between 250,000 and 400,000 individuals in the United States are diagnosed with Down syndrome (DS).",
               "cited": false
             },
@@ -292,8 +292,8 @@
               "article_id": 1568,
               "title": "The effect of a telehealth exercise intervention on balance in adults with Down syndrome",
               "year": 2022,
-              "journal": "Journal of applied research in intellectual disabilities : JARID",
-              "pmid": "36585748",
+              "venue": "Journal of applied research in intellectual disabilities : JARID",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/36585748/",
               "sentence": "BACKGROUND: People with Down syndrome often present with balance deficits, which compromise safety during daily activity.",
               "cited": false
             },
@@ -304,8 +304,8 @@
               "article_id": 5237,
               "title": "A study protocol of a randomised controlled trial to investigate if a community based strength training programme improves work task performance in young adults with Down syndrome",
               "year": 2010,
-              "journal": "BMC pediatrics",
-              "pmid": "20334692",
+              "venue": "BMC pediatrics",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/20334692/",
               "sentence": "BACKGROUND: Muscle strength is important for young people with Down syndrome as they make the transition to adulthood, because their workplace activities typically emphasise physical rather than cognitive skills.",
               "cited": false
             },
@@ -316,8 +316,8 @@
               "article_id": 460,
               "title": "Outcomes of an Exercise Intervention in Adults With Down Syndrome and Congenital Heart Disease: A Secondary Analysis",
               "year": 2026,
-              "journal": "Journal of intellectual disability research : JIDR",
-              "pmid": "41633577",
+              "venue": "Journal of intellectual disability research : JIDR",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/41633577/",
               "sentence": "BACKGROUND: Adults with Down syndrome (DS) are less physically active than those without DS.",
               "cited": false
             },
@@ -328,8 +328,8 @@
               "article_id": 4661,
               "title": "Resistance circuit training reduced inflammatory cytokines in a cohort of male adults with Down syndrome",
               "year": 2013,
-              "journal": "Medical science monitor : international medical journal of experimental and clinical research",
-              "pmid": "24196521",
+              "venue": "Medical science monitor : international medical journal of experimental and clinical research",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/24196521/",
               "sentence": "BACKGROUND: It is widely accepted that muscle strength plays a key role on functional tasks of daily living and employability in individuals with Down syndrome (DS).",
               "cited": false
             },
@@ -340,8 +340,8 @@
               "article_id": 2344,
               "title": "A Short-Term Resistance Training Circuit Improved Antioxidants in Sedentary Adults with Down Syndrome",
               "year": 2021,
-              "journal": "Oxidative medicine and cellular longevity",
-              "pmid": "33532037",
+              "venue": "Oxidative medicine and cellular longevity",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/33532037/",
               "sentence": "Previous studies have found aerobic training improved oxidative damage in people with Down syndrome (DS).",
               "cited": false
             },
@@ -352,8 +352,8 @@
               "article_id": 5202,
               "title": "A student-led progressive resistance training program increases lower limb muscle strength in adolescents with Down syndrome: a randomised controlled trial",
               "year": 2010,
-              "journal": "Journal of physiotherapy",
-              "pmid": "20795925",
+              "venue": "Journal of physiotherapy",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/20795925/",
               "sentence": "QUESTION: Does progressive resistance training improve muscle strength and physical function in adolescents with Down syndrome?",
               "cited": false
             },
@@ -364,8 +364,8 @@
               "article_id": 4888,
               "title": "A 21-week bone deposition promoting exercise programme increases bone mass in young people with Down syndrome",
               "year": 2012,
-              "journal": "Developmental medicine and child neurology",
-              "pmid": "22409634",
+              "venue": "Developmental medicine and child neurology",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/22409634/",
               "sentence": "AIM: To determine whether the bone mass of young people with Down syndrome may increase, following a 21-week conditioning training programme including plyometric jumps.",
               "cited": false
             },
@@ -376,8 +376,8 @@
               "article_id": 2130,
               "title": "Effects of Resistance Training in Muscle Mass and Markers of Muscle Damage in Adults with Down Syndrome",
               "year": 2021,
-              "journal": "International journal of environmental research and public health",
-              "pmid": "34501582",
+              "venue": "International journal of environmental research and public health",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/34501582/",
               "sentence": "Recent studies have emphasized that regular exercise should be encouraged as a key part of care and support for people with Down syndrome (DS).",
               "cited": false
             }

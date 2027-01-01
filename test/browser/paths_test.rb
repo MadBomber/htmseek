@@ -42,7 +42,7 @@ class PathsTest < BrowserTest
   in_each_theme "a tag of a document that is open narrows" do
     open FOUND
     assert_step { first(".hit h3 a").click }
-    assert_selector "#drawer .drawer-body .abstract"
+    assert_selector "#drawer .drawer-body .document-text"
     first("#drawer .part .tag-row button.thing").click
     narrow = find("#drawer .actions a", text: "Narrow to it")
     assert_step { narrow.click }
@@ -99,7 +99,7 @@ class PathsTest < BrowserTest
     to   = Document.where(collection_id: place.id, kind: from.kind, scope_source_id: from.scope_source_id).live.stored.exclude(id: from.id).order(:id).first
     Link.dataset.insert(document_id: from.id, to_key: to.key, kind: "<b>embed</b>")
     open "/search/graph?f=only..#{from.id}-#{to.id}"
-    assert_selector ".graph .picture.ready[data-links='1'] canvas", count: 2
+    assert_selector ".graph .picture.ready[data-links='1'] canvas", count: 1
     assert_selector ".graph .legend", text: "Leads to"
     row = find(".graph details.linked li")
     assert_equal [ from.title, to.title ], row.all("button").map(&:text)

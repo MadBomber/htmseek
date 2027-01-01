@@ -4,8 +4,9 @@
 import_up "repo_dev.loki"
 
 class Tasks
-  # The structural gates (Flog, Flay, Reek, Fasterer) read the Rails part and the plugins too
-  @@quality_dirs = %w[app lib plugins].freeze
+  # The structural gates (Flog, Flay, Reek, Fasterer) read the Rails part. No plugin is in plugins/ any more: each
+  # is a gem with gates of its own
+  @@quality_dirs = %w[app lib].freeze
 
   # Where the test runs say how far they are (test/support/progress_file.rb), for the board of `asgard quality`
   TEST_PROGRESS = "tmp/test_progress"
@@ -22,6 +23,14 @@ class Tasks
   def core_alone_check
     run_gate(:core_alone, "Core Alone", "bin/rails htmseek:test:core", **watched("core_alone", parts: 2),
              summary: ->(output, result) { output.scan(/^\d+ runs, .*/).join(" + ").then { it.empty? ? result.to_s : it } })
+  end
+
+  desc "Run the own tests of every plugin that is a gem of the bundle, at the revision that is locked"
+  # They left the suite with the plugin, and are counted here on every change. After the others and not beside them
+  depends_on :core_alone_check
+  def plugin_gems_check
+    run_gate(:plugin_gems, "Plugin Gems", "bin/rails htmseek:test:gems",
+             summary: ->(output, result) { output[/^Plugin gems: (.*)/, 1] || result.to_s })
   end
 
   # The owner's decision of 2026-12-29: the three structural gates hold nothing up in HTMseek. The tests

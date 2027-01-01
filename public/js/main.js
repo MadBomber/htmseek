@@ -16,6 +16,7 @@ import { placeOf } from './old_addresses.js';
 import { mark } from './rail.js';
 import { h } from './ui.js';
 import { openPalette } from './components/palette.js';
+import './tips.js'; // the tooltips of every view, clear of a large pointer
 
 const VIEWS = {
   start: { name: 'Start' },

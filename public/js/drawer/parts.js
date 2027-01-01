@@ -4,6 +4,7 @@ import { select } from '../bus.js';
 import { filter, href, now } from '../state.js';
 import { Query } from '../query.js';
 import { h, s, mark, thing, count, plural, typeName, ENTITY_TYPES } from '../ui.js';
+import { tipped } from '../tips.js';
 
 export const typeColor = type => ENTITY_TYPES[type] || 'var(--ink-2)';
 export const upper = text => text ? text[0].toUpperCase() + text.slice(1) : '';
@@ -37,19 +38,20 @@ export const articleList = (articles, first = 6) => list(articles, article =>
 export function marked(pieces, types, live = true) {
   return pieces.map(([text, id]) => {
     if (id == null) return text;
-    const type = types.get(id), props = { style: { '--of': typeColor(type) }, title: typeName(type) };
-    return live ? name(id, text, type) : h('span.name', props, text);
+    const type = types.get(id);
+    // inside a button the Tab key stops at the button, not at its names
+    return live ? name(id, text, type) : tipped(h('span.name', { style: { '--of': typeColor(type) } }, text), typeName(type), { reach: false });
   });
 }
 /** An entity's name in running text. A real button would not break over two lines. */
 export function name(id, text, type) {
   const open = () => select('entity', id);
-  return h('span.name.live', { role: 'button', tabIndex: 0, title: typeName(type), style: { '--of': typeColor(type) }, onclick: open,
-    onkeydown: event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); } } }, text);
+  return tipped(h('span.name.live', { role: 'button', tabIndex: 0, style: { '--of': typeColor(type) }, onclick: open,
+    onkeydown: event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); } } }, text), typeName(type));
 }
 export const typesOf = entities => new Map(entities.map(entity => [entity.id, entity.type]));
 
-/** An abstract in paragraphs. Its headings ("RESULTS:") become plain ones. */
+/** A text in paragraphs. Its headings ("RESULTS:") become plain ones. */
 export function paragraphs(pieces, types) {
   const made = [[]];
   for (const [text, id] of pieces) {

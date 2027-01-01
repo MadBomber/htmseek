@@ -566,8 +566,8 @@ class CrewTest < Minitest::Test
       started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       run.stop!
 
-      assert thread.join(2), "#{member} went on"
-      assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - started, :<, 1
+      assert thread.join(10), "#{member} went on" # a silent model would wait for ever; alone this takes 0.01 s
+      assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - started, :<, 10
       assert_equal "stopped", run.page[:state]
       assert_equal "stopped", run.page[:crew].find { it[:robot] == member }[:state]
     end

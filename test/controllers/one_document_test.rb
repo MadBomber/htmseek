@@ -53,7 +53,7 @@ class OneDocumentTest < ActionDispatch::IntegrationTest
     book   = shelve(garden)
     shown  = ask("articles/#{book.id}", garden)
 
-    assert_equal [ book.node_ids.size, LONG, "hall" ], [ shown["pieces"], shown["abstract"].map(&:first).join, shown["venue"] ]
+    assert_equal [ book.node_ids.size, LONG, "hall" ], [ shown["pieces"], shown["text"].map(&:first).join, shown["venue"] ]
     assert_equal({ "room" => %w[hall], "year" => %w[1998], "keywords" => %w[shade ferns] }, shown["facets"].to_h { |facet| [ facet["key"], facet["values"].map { it["text"] } ] }.slice("room", "year", "keywords"))
     assert_empty shown["similar"]
   end

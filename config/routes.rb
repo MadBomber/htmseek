@@ -2,7 +2,6 @@
 Rails.application.routes.draw do
   root "collections#home"
   get "feeds(/*rest)" => "collections#feeds", format: false # where the sources were before there were collections
-  get "vendor/:file" => "htmseek#vendor", constraints: { file: /[\w.-]+/ }, format: false
 
   # The same for all collections
   resource :session, only: %i[new create destroy]
@@ -11,6 +10,7 @@ Rails.application.routes.draw do
   draw :jobs
   get "themes.css" => "themes#show", format: false
   draw :settings
+  get "preferences" => "preferences#show", as: :preferences # what the browser keeps: nothing of it is the server's
 
   # The page of a collection. Its views are behind the #: /c/sleep#/graph
   get "c/:collection" => "htmseek#show", as: :collection

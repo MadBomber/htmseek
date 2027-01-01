@@ -1,5 +1,5 @@
 {
-  "request": {"method":"GET","path":"/api/close?q=sleep+apnea"},
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/close?q=sleep+apnea"},
   "status": 200,
   "type": "application/json",
   "body": {

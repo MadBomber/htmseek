@@ -42,7 +42,7 @@ A `read` lambda gets the stored document, with `facets["source_ids"]` added. If 
 - The **first** `:text` facet with `narrow: true` is the *venue*: the word beside a document's title, and what some charts and the robots count by.
 - Its values are written beside every piece in HTM, so searches and counts can use them.
 
-Filters by facet on the search page come with step 4.1 of the plan. `narrow: true` is what marks a facet for them, so declare it on what people should filter by.
+- A facet with `narrow: true` is offered in the column beside the results of a search: its values with their numbers, and a click narrows the search to one.
 
 ## Views
 
@@ -64,7 +64,7 @@ plugin.assets Pathname(__dir__).join("../public").expand_path
 | `replaces` | `nil` | `"people"`: your drawer view takes the place of the line of names |
 | `icon` | `nil` | not used yet |
 
-With `assets`, the file `public/plugins/shelf/place.js` is served as `/plugins/shelf/place.js`.
+With `assets`, the file `public/plugins/shelf/place.js` of the plugin is served as `/plugins/shelf/place.js`. The folder is named from the entry file, so it is found wherever the gem is installed.
 
 | Slot | Where | `item` |
 |---|---|---|
@@ -98,13 +98,15 @@ The second argument also has:
 | `open(kind, id)` | opens something in the drawer |
 | `theme()` | `"dark"` or `"light"`, the name of the theme shown |
 
-For a chart, `/js/observatory/extension.js` gives `asView(chart, address)`, which draws it in the frame of the core's charts, asks the address with the present query and exports `mount`, `update` and `unmount`; a click on a mark should narrow, with `narrow(filter)`. The controller behind the address includes `Narrowed` and counts what `result_set` holds.
+A script imports `/js/plugin.js` and nothing else of the core: it has `h` for elements, words such as `plural`, and `href` for links, see [in the browser](api.md#in-the-browser).
+
+For a chart, `/js/plugin.js` gives `asView(chart, address)`, which draws it in the frame of the core's charts, asks the address with the present query and gives `mount`, `update` and `unmount` to export; a click on a mark should narrow, with `narrow(filter)`. The controller behind the address counts what its `search` holds.
 
 Use the colours of the theme, never your own, see [themes](domains-themes.md#themes).
 
 ### Data for a view
 
-A view's numbers come from your own controllers. Give the plugin an engine:
+A view's numbers come from your own controllers. Give the plugin an engine; [a plugin with pages](pages.md) builds one step by step, with its script and style sheet, in a gem.
 
 ```ruby
 # lib/htmseek/shelf/engine.rb
@@ -142,6 +144,19 @@ end
 ```
 
 The route answers at `/c/<collection>/api/x/shelf/items`. Everything in it happens within that collection. Every action needs a login unless you allow it. A visitor never reaches a private collection. `json(...)` answers, `refuse(status, message)` ends with an error that the page can show.
+
+A view of the search asks about the documents that match:
+
+```ruby
+# app/controllers/htmseek/shelf/rooms_controller.rb
+class Htmseek::Shelf::RoomsController < Htmseek::PluginController
+  allow_unauthenticated_access
+
+  def index = answer { { rooms: search.count("room").values } }
+end
+```
+
+The script asks it with `context.ask('/api/x/shelf/rooms')`, which adds the present query. `search` and `answer` are all that such a controller needs; what they give is in [what a plugin may call](api.md#a-controller).
 
 ## Settings
 

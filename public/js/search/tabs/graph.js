@@ -1,10 +1,11 @@
-// Graph: the documents of the search, what two or more of them have, and what one of them leads to. A click on
-// what is shared narrows the search, one on a document opens it. Above the limit
-// there is no picture, but filters that lead to one.
+// Graph: the documents of the search, what two or more of them have, and what one of them leads to, as a picture in
+// three dimensions (graph/picture.js) and, below it, in words. A click on what is shared narrows the search, one on a
+// document opens it. Above the limit there is no picture, but filters that lead to one.
 import { manifest, scoped } from '../../api.js';
 import { buildModel } from '../../graph/model.js';
 import { Picture } from '../../graph/picture.js';
 import { capital, count, h, plural } from '../../ui.js';
+import { tipped } from '../../tips.js';
 
 const DOCUMENTS = manifest.wording?.documents || 'documents';
 
@@ -85,14 +86,22 @@ export class Tab {
     try {
       picture = this.make(buildModel(drawing), act);
     } catch (error) {
-      console.error(error);
-      this.body.replaceChildren(h('p.said', { role: 'alert' }, error.message), ...lists(drawing, act));
+      this.undrawn(error, drawing, act);
       return;
     }
     this.picture = picture;
-    this.body.replaceChildren(h('div.frame', picture.element, controls(picture)), ...lists(drawing, act),
+    this.body.replaceChildren(h('div.frame', picture.element, controls(picture)), h('p.quiet.hint', HINT), ...lists(drawing, act),
       h('p.save', h('a', { href: exportOf(this.state.now().query), download: '' }, 'Save this graph as a page of its own')));
-    picture.start();
+    // the library comes from the server, and the browser may have no WebGL: the lists are there already
+    Promise.resolve(picture.start()).catch(error => { if (picture === this.picture) this.undrawn(error, drawing, act); });
+  }
+
+  /** Without a picture the lists say it alone */
+  undrawn(error, drawing, act) {
+    console.error(error);
+    this.picture?.destroy();
+    this.picture = null;
+    this.body.replaceChildren(h('p.said', { role: 'alert' }, error.message), ...lists(drawing, act));
   }
 
   seen(visible) {
@@ -131,7 +140,7 @@ export function tooMany({ total, limit, exact, suggestions }, narrow) {
 suggestions.length ? [h('p', suggestions.some(one => one.count > limit)
     ? `None of these leaves ${count(limit)} or fewer by itself. Choose one, then narrow again; the number beside each is what stays.`
     : 'Narrow the search, for example by one of these:'),
-      h('p.further', suggestions.map(one => h('button.sug', { type: 'button', title: one.of, onclick: () => narrow(one.filter) }, `${one.of}: ${one.text}`, h('span.num', count(one.count)))))]
+      h('p.further', suggestions.map(one => h('button.sug', { type: 'button', onclick: () => narrow(one.filter) }, `${one.of}: ${one.text}`, h('span.num', count(one.count)))))]
       : h('p', 'Narrow the search with the counts beside it, or with more words.'));
 }
 
@@ -155,7 +164,7 @@ export function lists({ documents, shared, left_out, links = [], links_left_out 
     h('p.legend', h('span', swatch('document', 'document'), capital(DOCUMENTS)), groups(shared).map(one => h('span', swatch(one.kind, one.token), one.label)),
       joined && h('span', h('i.swatch.link', { 'aria-hidden': 'true' }, '→'), 'Leads to')),
     shared.length ? h('section.shared', h('h3', `Shared by these ${DOCUMENTS}`), groups(shared).map(one => h('p.further', h('b', one.label),
-      one.things.map(thing => h('button.sug', { type: 'button', title: 'Narrow by it', onclick: () => narrow(thing.filter) }, thing.text, h('span.num', count(thing.documents.length)))))),
+      one.things.map(thing => tipped(h('button.sug', { type: 'button', onclick: () => narrow(thing.filter) }, thing.text, h('span.num', count(thing.documents.length))), 'Narrow by it', { standing: true })))),
       left_out > 0 && h('p.quiet', `${plural(left_out, 'more thing')} that fewer of them share ${left_out === 1 ? 'is' : 'are'} not drawn.`))
       : h('p.quiet', documents.length > 1 ? `These ${DOCUMENTS} share nothing${joined ? '. Links join them.' : ' that could join them.'}` : 'One alone shares nothing.'),
     joined && linked(documents, links, links_left_out, open),
@@ -176,7 +185,11 @@ export function linked(documents, links, left_out, open) {
     left_out > 0 && h('p.quiet', `${plural(left_out, 'more link')} between them ${left_out === 1 ? 'is' : 'are'} not drawn.`));
 }
 
+// How the picture is moved with a mouse or a finger. The buttons in it do the same for the keyboard
+const HINT = 'Drag to turn it. Drag with the right button, or with Shift held, to move it. Pinch, or scroll with Ctrl or ⌘ held, to zoom.';
+
 function controls(picture) {
-  const button = (text, label, act) => h('button.btn', { type: 'button', 'aria-label': label, title: label, onclick: act }, text);
-  return h('div.zoom', button('+', 'Closer', () => picture.zoom(1.3)), button('−', 'Farther', () => picture.zoom(1 / 1.3)), button('Fit', 'All of it', () => picture.refit()));
+  const button = (text, label, act) => tipped(h('button.btn', { type: 'button', 'aria-label': label, onclick: act }, text), label);
+  return h('div.zoom', button('↺', 'Turn left', () => picture.turn(-1)), button('↻', 'Turn right', () => picture.turn(1)),
+    button('+', 'Closer', () => picture.zoom(1.3)), button('−', 'Farther', () => picture.zoom(1 / 1.3)), button('Fit', 'All of it', () => picture.refit()));
 }

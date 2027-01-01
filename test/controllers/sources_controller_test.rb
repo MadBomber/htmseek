@@ -16,6 +16,14 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
     post collection_sources_path(@collection), params: { source: { kind: "catalogue", name: "Naps", where: "naps", every_minutes: 1440, limit: 10, **given } }
   end
 
+  test "a plugin that is in the bundle and was not loaded is named where the sources are, with the reason" do
+    Htmseek::Plugins.stub(:idle, {}) { get collection_sources_path(@collection) }
+    assert_select ".notice.bad", 0
+    Htmseek::Plugins.stub(:idle, { "web" => "htmseek-web is installed and not loaded: HTMSEEK_PLUGINS leaves it out (-web). Its sources are not read." }) { get collection_sources_path(@collection) }
+    assert_response :success
+    assert_select ".notice.bad", "htmseek-web is installed and not loaded: HTMSEEK_PLUGINS leaves it out (-web). Its sources are not read."
+  end
+
   test "a new source is read at once" do
     assert_enqueued_with(job: ReadSourceJob) { add }
     follow_redirect!
@@ -269,7 +277,7 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
     ids = HTM.db[:htmseek_documents].multi_insert(rows, return: :primary_key)
     HTM.db[:htmseek_listings].multi_insert(ids.map { { source_id: @source.id, document_id: it, last_seen_at: Time.current } })
     get collection_source_path(@collection, @source)
-    titles = css_select(".strip .band").map { it["title"] }
+    titles = css_select(".strip .band").map { it["data-tip"] }
     assert_equal 500, titles.size
     assert_equal (0...20).map { "Dated #{it}" }.reverse, titles.first(20).map { it[/\ADated \d+/] }
   end
