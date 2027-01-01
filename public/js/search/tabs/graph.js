@@ -13,10 +13,21 @@ const DOCUMENTS = manifest.wording?.documents || 'documents';
 let tab = null;
 
 export function mount(element, { signal, state }) {
-  if (!document.getElementById('style-graph')) document.head.append(h('link', { id: 'style-graph', rel: 'stylesheet', href: '/css/graph.css' }));
   tab = new Tab(element, state, signal);
+  tab.styled = styled();
   // Nobody sees a layout of a page that is not looked at
   document.addEventListener('visibilitychange', () => tab?.seen(document.visibilityState !== 'hidden'), { signal: tab.listening.signal });
+}
+
+/** Once the style of the tab is there, or cannot be had. A picture without it has no height of its own, and grows with its canvas */
+export function styled() {
+  let link = document.getElementById('style-graph');
+  if (link?.sheet) return Promise.resolve();
+  if (!link) document.head.append(link = h('link', { id: 'style-graph', rel: 'stylesheet', href: '/css/graph.css' }));
+  return new Promise(done => {
+    link.addEventListener('load', done);
+    link.addEventListener('error', () => { link.remove(); done(); }); // the next time it is asked for again
+  });
 }
 
 export function update(given) { tab?.update(given); }
@@ -34,6 +45,7 @@ export class Tab {
     this.turn = 0;      // only the answer to the last question is drawn
     this.picture = null;
     this.drawn = null;  // what the picture is of
+    this.styled = null; // the promise of the style, see styled()
     this.asked = false; // whether a filter was asked for that the page does not show yet
     this.status = h('p.quiet.status', { role: 'status' });
     this.body = h('div.body');
@@ -51,6 +63,7 @@ export class Tab {
     if (!answer || answer.query !== query.toString()) return;
     try {
       const drawing = await this.state.ask('/api/drawing', query, { signal: this.signal });
+      await this.styled;
       if (mine === this.turn) this.show(drawing);
     } catch (error) {
       if (error.name !== 'AbortError' && mine === this.turn) this.fail(error, answer);

@@ -26,7 +26,7 @@ Where a document leads to another, such as a note that links to another note, th
 | Drag with the right button, or with ++shift++ held | moves the picture |
 | Pinch, or scroll with ++ctrl++ or ++cmd++ held | zooms. Scrolling alone moves the page |
 
-Your hand need not be still when you click a point: up to 8 pixels of movement between pressing and letting go count as a click, and the picture does not turn. What moves farther is a drag, and opens nothing. The lists below the picture do the same as a click.
+Your hand need not be still when you click a point: up to 8 pixels of movement between pressing and letting go count as a click, and the picture does not turn. What moves farther is a drag, and opens nothing. When the drawer opens or closes, the picture is fitted to its new width, unless you have turned, moved or zoomed it. The lists below the picture do the same as a click.
 
 The buttons in the corner of the picture turn and zoom without a mouse: **↺** and **↻** turn it to the left and to the right, **+** and **−** bring it closer and take it farther away, and **Fit** shows all of it again.
 
