@@ -52,6 +52,19 @@ class CrewWordsTest < Minitest::Test
     assert_nil general.stand_for
   end
 
+  def test_a_question_for_a_number_of_documents_is_known_by_its_words
+    [ "How many notes are about slugs?", "In how many garden notes is mint named?", "how many of the notes name a rose", "What is the number of notes from 2020?",
+      "How many documents are there?", "How many different notes name it?" ].each { assert garden.count_wanted?(it), it }
+    assert general.count_wanted?("How many documents are about slugs?")
+  end
+
+  # The texts answer these, or the planner has to say what is meant
+  def test_a_number_of_something_else_is_no_number_of_documents
+    [ "How many slugs were in the notes?", "How many plants named in notes are roses?", "How many notes did the gardener write?", "Which notes are about slugs?",
+      "How many notebooks are there?", "How often is mint watered?", "" ].each { refute garden.count_wanted?(it), it }
+    refute general.count_wanted?("How many notes are about slugs?"), "general documents are not called notes"
+  end
+
   def test_a_colour_is_a_place = assert_equal([ "token:c2", nil ], [ garden.color("pest"), garden.color("gene") ])
 
   def test_what_an_answer_was_written_from
