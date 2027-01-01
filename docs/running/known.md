@@ -86,7 +86,6 @@ See also [Keys](../reference/keys.md).
 
 | Fault | Issue |
 |---|---|
-| When forgetting the documents that are gone from a source fails or is never started, the page of the source does not say so | [#77](https://github.com/MadBomber/htmseek/issues/77) |
 | The exact times on the Jobs page are partly in UTC and partly in your own time zone | [#125](https://github.com/MadBomber/htmseek/issues/125) |
 
 ### On a phone or a touch screen

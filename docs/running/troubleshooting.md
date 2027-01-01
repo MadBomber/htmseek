@@ -43,6 +43,9 @@ Each entry says whether it was seen while this manual was written. The others ar
 **A source could not be read** (not provoked)
 :   The page of the source gives the reason of the last try. **Read now** tries at once. For what a kind of source needs, see the manual of its [plugin](../managing/plugins.md).
 
+**I said they are gone, and they are still there** (not provoked)
+:   The page of the source says how many are still to be taken for gone. A job does that in batches, which can take several minutes. If the job was lost, HTMseek starts another within a minute. If it failed, HTMseek waits a minute before the next try and twice as long after each further failure, up to a day. The [Jobs page](jobs.md#do-something-again) has the reason and the button to run it again at once. Where the source's setting says *keep*, the documents stay in the collection and are only marked as gone.
+
 **A plugin's sources are "not read"** (seen)
 :   The plugin is installed and was left out with `HTMSEEK_PLUGINS`. The Plugins page says so. Start HTMseek without that word.
 

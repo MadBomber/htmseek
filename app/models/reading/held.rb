@@ -11,7 +11,12 @@ module Reading::Held
   def missing
     began  = created_at
     unseen = source.listings_dataset.where(gone_at: nil).where { last_seen_at < began }
-    complete ? unseen : unseen.where(document_id: source.candidates.where(key: source.refusals_dataset.lost.select(:key)).select(:id))
+    return unseen if complete
+
+    # A later reading may report other keys gone. An old decision does not cover those.
+    ended = finished_at
+    lost  = source.refusals_dataset.lost.where { updated_at <= ended }
+    unseen.where(document_id: source.candidates.where(key: lost.select(:key)).select(:id))
   end
 
   # They are gone: what becomes of them is the source's setting
@@ -28,8 +33,15 @@ module Reading::Held
     count = missing.count
     return unless accept_losses(by)
 
-    ForgetLossesJob.perform_later(source.collection_id, id)
+    queue_losses
     count
+  end
+
+  # The decision is stored already. If the queue refuses, the tick tries again.
+  def queue_losses
+    ForgetLossesJob.perform_later(source.collection_id, id) or raise ActiveJob::EnqueueError, "the queue did not take the job"
+  rescue ActiveJob::EnqueueError, SolidQueue::Job::EnqueueError => e
+    Rails.logger.error("Could not queue the losses of reading #{id}: #{ErrorReport.new(e).summary}")
   end
 
   # Takes for gone what is still missing, once somebody has said so. It can be done again, and readings may
