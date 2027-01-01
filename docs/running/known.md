@@ -7,7 +7,7 @@ This page says plainly what HTMseek does not do, and which faults are known. The
 | What | State |
 |---|---|
 | On your own Mac, from the source | the only way that is offered, and the one this manual describes |
-| Docker | the image builds and starts, and was tried no further. Not offered yet |
+| Docker | not offered yet. The image runs, and [little was tried](operations.md#what-was-tried-with-docker) with it |
 | A hosted HTMseek, or a server for others | not offered |
 | Other systems than macOS | not tried for this manual |
 
