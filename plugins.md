@@ -29,7 +29,7 @@ Much of the confusion so far comes from using one word for several steps. Propos
 |---|---|
 | 2026-12-31 | **All six official plugins stay in the `Gemfile` and are always on.** Installed means on; removing the gem means off |
 | 2026-12-31 | **There are no switches for plugins,** in the settings or elsewhere. Flipper is not used |
-| 2026-12-31 | A plugin is a line in the `Gemfile` and `bundle install` (issue #118, still so) |
+| 2026-12-31 | **No dynamic plugin processing.** HTMseek is a local-only application at this time: the user changes the `Gemfile` and runs Bundler to add or remove a plugin. Issue #118 is closed with this |
 
 Replaced by these, all of 2026-12-31:
 
@@ -110,7 +110,7 @@ With 2, only installing and removing a gem needs a restart.
 
 ## Open questions
 
-The decisions answer 1, 3, 4, 6, 7, 8 and 9. Still open: how a person who does not know Ruby gets a plugin that is not one of the six (2), and whether plugins by other people are offered at all (5). Neither is pressing. A choice for each collection whether it has Authors could come later, if somebody misses it.
+None. The decisions answer them, for as long as HTMseek is a local-only application. The questions as they stood:
 
 1. When a user turns a plugin off, must its code be gone from the process, or is it enough that HTMseek does nothing with it?
 2. Who are the users: people who are at ease with `gem install` in a terminal, or people who should be able to do all of it from the page?
@@ -148,3 +148,5 @@ From before the decisions; not to be built.
 - Dewayne asked how the core would load anything into its database with no plugin gems in the `Gemfile`. It could not. The core has no source: it starts, a collection can be made, and "Add a source" says "No source plugins are installed." Documents are stored only by reading a source, or by a plugin's task that adopts an older database. The one way without a gem is a plugin that is a folder in `plugins/`, which is empty as HTMseek comes. So **HTMseek needs at least one source plugin to be of use**, which bears on question 4. Proposed: `htmseek-files` always comes with HTMseek, as it needs no network and no account, and the others are chosen.
 - Dewayne asked whether `htm-cli` can add information. Into HTM's database, yes: a text, a file or a folder, in any namespace. Into HTMseek, no: HTMseek finds documents through its own tables (`htmseek_documents`, `htmseek_versions`, `htmseek_pieces`), which `htm-cli` does not write, so what it stores does not appear as a document, even in a collection's namespace. What `htm-cli` does do for HTMseek is load MeSH. So a source plugin is still needed. Read in the code, not tried.
 - **Dewayne decided: all six stay, always on, and the switches go.** The manual's four places that promised a switch say so now.
+- Dewayne closed #118: no dynamic plugin processing will be done.
+- Claude pointed out that closing #118 left one thing without a place: the tests that need HTMseek with a plugin installed are in HTMseek (`test/plugins/installed/<name>`), beside the plugins' own tests, which are in their repositories. Claude would have left them there. **Dewayne decided: they belong in the plugin's repository**, skipped when the gem is tested on its own and run when HTMseek is tested with its plugins. Tried with `htmseek-web`: they are in its `test/installed/`, each file begins with a guard (`Htmseek::Contracts::Installed`), and HTMseek's suite finds them in every plugin that is loaded.

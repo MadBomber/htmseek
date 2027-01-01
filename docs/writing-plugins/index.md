@@ -180,7 +180,7 @@ Bundler puts the library of every gem where Ruby looks, and requires none of the
 
 **The folder `plugins/` of HTMseek** is empty, and git ignores what is put into it. HTMseek still loads a folder with a `lib/htmseek-<name>.rb` that lies there, or anywhere that `HTMSEEK_PLUGINS` names. That is a way to try something, without a gemspec. It is not how a plugin is given to others: such a folder can use only the gems that HTMseek has, it has no version, and its tests have no place.
 
-**A plugin that is installed is on.** There is no switch for it in the settings, and none is planned. Installing a plugin of your own changes two tracked files of HTMseek, `Gemfile` and `Gemfile.lock`, and so does every `git pull` that touches them. Whether HTMseek should find plugin gems that are not in its `Gemfile` is open: [issue 118](https://github.com/MadBomber/htmseek/issues/118) has what an experiment showed.
+**A plugin that is installed is on.** There is no switch for it in the settings, and none is planned. Installing a plugin of your own changes two tracked files of HTMseek, `Gemfile` and `Gemfile.lock`, and so does every `git pull` that touches them. HTMseek does not look for plugin gems outside its `Gemfile`, and will not ([issue 118](https://github.com/MadBomber/htmseek/issues/118)).
 
 ## When a plugin is removed
 
