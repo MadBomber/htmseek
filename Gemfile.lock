@@ -1,27 +1,27 @@
 GIT
   remote: https://github.com/MadBomber/htmseek-authors.git
-  revision: 220b2c4c4b4132b12392066c3334c6ccf4f675d9
+  revision: 59373701840e4ce315051d7e5c69c14d40bc1c9c
   branch: main
   specs:
     htmseek-authors (0.4.0)
 
 GIT
   remote: https://github.com/MadBomber/htmseek-biomedical.git
-  revision: 4686bcc8d7ffcc10d77c1d8cbb166dad5f83598e
+  revision: 1ed9efc916b3addc0e4969231d6e07baac606059
   branch: main
   specs:
     htmseek-biomedical (0.4.0)
 
 GIT
   remote: https://github.com/MadBomber/htmseek-files.git
-  revision: 1546c4118804833b08c9075d9272229d33fbd3fd
+  revision: 875b02ce2d160f1dd3c06171786f158f9cf78516
   branch: main
   specs:
     htmseek-files (0.4.0)
 
 GIT
   remote: https://github.com/MadBomber/htmseek-obsidian.git
-  revision: ca4aad50090f3b4b84f7300f7bc30f68b11469dc
+  revision: 113b16ed86af90267edc00107022c24c1d0a26db
   branch: main
   specs:
     htmseek-obsidian (0.4.0)
@@ -29,7 +29,7 @@ GIT
 
 GIT
   remote: https://github.com/MadBomber/htmseek-pubmed.git
-  revision: 8b9509a327f24c7d2bd103788ac546a8ba97cf0e
+  revision: 0c3ab1291d189ebc8cff54c51770a9784fddb81a
   branch: main
   specs:
     htmseek-pubmed (0.4.0)
@@ -38,7 +38,7 @@ GIT
 
 GIT
   remote: https://github.com/MadBomber/htmseek-web.git
-  revision: 81acbcecb1df29b5bcff231abece3ca30e6d360d
+  revision: 00692ccbb3c30f33b48b87ac8d087d471775f65c
   branch: main
   specs:
     htmseek-web (0.4.0)
@@ -232,7 +232,7 @@ GEM
     globalid (1.5.0)
       activesupport (>= 6.1)
     hashdiff (2.0.1)
-    htm (0.4.0)
+    htm (0.4.1)
       async (~> 2.0)
       chronic
       logger
@@ -630,7 +630,7 @@ DEPENDENCIES
   bundler-audit
   capybara
   debug
-  htm (~> 0.4.0)
+  htm (~> 0.4.1)
   htmseek-authors!
   htmseek-biomedical!
   htmseek-files!
@@ -726,7 +726,7 @@ CHECKSUMS
   fugit (1.14.0) sha256=e311a9cc85a54bb67649df45060e721282a1e2c8ebad40e41874a3a7d576f37e
   globalid (1.5.0) sha256=2b38ddb12f0765feba4a38b71032d8917ee341aaec0931f5d362eb5b192de4a3
   hashdiff (2.0.1) sha256=3c87c4ab7991b7481de66616081821f4785246c49bc3e40e7aed014e041cf55d
-  htm (0.4.0) sha256=5afd92436df977fa22d3af4edcdeb84e9aa9013049150ec6748d67bff9c30ebe
+  htm (0.4.1) sha256=70bed790705440b111b1152aff9aae2fda2aa2dfba214eecb6fbe1f150b05739
   htmseek-authors (0.4.0)
   htmseek-biomedical (0.4.0)
   htmseek-files (0.4.0)

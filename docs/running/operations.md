@@ -85,7 +85,7 @@ If the restored data is not right, go the other way: stop HTMseek, rename the tw
 
 ## Versions
 
-The Settings page shows the version under the list of sections: *HTMseek 0.4.0, htm 0.4.0*. The file `CHANGELOG.md` in the folder `htmseek` says what each version brought.
+The Settings page shows the version under the list of sections: *HTMseek 0.4.0, htm 0.4.1*. The file `CHANGELOG.md` in the folder `htmseek` says what each version brought.
 
 A version has three numbers. The first two are shared:
 

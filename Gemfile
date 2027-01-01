@@ -44,7 +44,7 @@ gem "thruster", require: false
 
 # The memory, as released. HTMseek's 0.x is htm's (lib/htmseek/version.rb).
 # Gemfile.local takes it from the sibling checkout.
-gem "htm", "~> 0.4.0", **(ENV["HTMSEEK_HTM_PATH"] ? { path: ENV["HTMSEEK_HTM_PATH"] } : {})
+gem "htm", "~> 0.4.1", **(ENV["HTMSEEK_HTM_PATH"] ? { path: ENV["HTMSEEK_HTM_PATH"] } : {})
 gem "ruby_llm", "< 2.3" # its claude_code provider cannot log in on macOS
 
 # The robots

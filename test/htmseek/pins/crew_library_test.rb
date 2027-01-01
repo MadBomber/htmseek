@@ -39,7 +39,7 @@ class CrewLibraryPinTest < Minitest::Test
     found = with_htm(htm(rows, asked:)) { Library.new(Htmseek::Crew::Reach.whole(data), kept: nil).search("balance") }
 
     assert_equal [ 11, 1 ], found.map(&:id)
-    assert_equal [ [ "balance", { raw: true, strategy: :hybrid, limit: 10 } ] ], asked
+    assert_equal [ [ "balance", { raw: true, node_ids: nil, strategy: :hybrid, limit: 10 } ] ], asked
   end
 
   def test_a_word_search_keeps_all_and_the_status_htm_gives
