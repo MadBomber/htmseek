@@ -64,20 +64,14 @@ class PluginSetsTest < ActiveSupport::TestCase
     assert_empty PluginSets.brought(nil)
   end
 
-  test "what a gem brings for HTMseek with it installed takes the place of the application's own, and is not run twice" do
-    checkout do |root|
-      home = File.join(root, "gem")
-      %W[#{root}/test/plugins/installed/web/old_test.rb #{home}/test/a_test.rb].each { FileUtils.mkdir_p(File.dirname(it)) && FileUtils.touch(it) }
+  test "what a plugin brings for HTMseek with it installed is among its tests, and can be asked for alone" do
+    Dir.mktmpdir do |home|
+      %w[test/a_test.rb test/installed/b_test.rb test/installed/deep/c_test.rb test/installed/support.rb].each { FileUtils.mkdir_p(File.join(home, File.dirname(it))) && FileUtils.touch(File.join(home, it)) }
 
-      assert_equal [ "test/plugins/installed/web/old_test.rb", "#{home}/test/a_test.rb" ], PluginSets.own("web", root:, home:)
-      assert_equal [ "test/plugins/installed/web/old_test.rb" ], PluginSets.as_installed("web", root:, home:)
-
-      FileUtils.mkdir_p(File.join(home, "test/installed")) && FileUtils.touch(File.join(home, "test/installed/new_test.rb"))
-
-      assert_equal [ "#{home}/test/a_test.rb", "#{home}/test/installed/new_test.rb" ], PluginSets.own("web", root:, home:)
-      assert_equal [ "#{home}/test/installed/new_test.rb" ], PluginSets.as_installed("web", root:, home:)
+      assert_equal [ "#{home}/test/installed/b_test.rb", "#{home}/test/installed/deep/c_test.rb" ], PluginSets.installed(home)
+      assert_equal [ "#{home}/test/a_test.rb", *PluginSets.installed(home) ], PluginSets.own("web", root: home, home:)
     end
-    assert_empty PluginSets.with_htmseek(nil)
+    assert_empty PluginSets.installed(nil)
   end
 
   test "a folder is a plugin by its entry file, and is known by its short name" do
@@ -137,20 +131,21 @@ class PluginSetsTest < ActiveSupport::TestCase
       own  = PluginSets.own(source, root: Rails.root, home:)
 
       assert_path_exists (home || Rails.root.join("plugins", source)).join("lib", "htmseek-#{source}.rb")
-      assert_not_empty own.grep_v(%r{\Atest/plugins/installed/}), source
-      assert own.all? { it.start_with?("test/plugins/#{source}/", "test/plugins/installed/#{source}/", "#{home}/test/") }
+      assert_not_empty own - PluginSets.installed(home), source
+      assert_not_empty PluginSets.installed(home), source
+      assert own.all? { it.start_with?("test/plugins/#{source}/", "#{home}/test/") }
     end
   end
 
-  test "a set of a gem that brought no tests of its own is not run, though the application has tests with it installed" do
+  test "a set of a gem that brought no tests of its own is not run, though it has tests for HTMseek with it installed" do
     Dir.mktmpdir do |gem|
-      installed = [ "test/plugins/installed/web/reading_test.rb" ]
+      FileUtils.mkdir_p(File.join(gem, "test/installed"))
+      FileUtils.touch(File.join(gem, "test/installed/reading_test.rb"))
 
       assert_equal "The set web has no tests of its own: its gem in #{gem} brought none in test/ (its gemspec may leave them out). Nothing was run.",
-                   PluginSets.empty("web", own: installed, home: gem)
-      FileUtils.mkdir_p(File.join(gem, "test"))
-      File.write(File.join(gem, "test/address_test.rb"), "")
-      assert_nil PluginSets.empty("web", own: installed + PluginSets.brought(gem), home: gem)
+                   PluginSets.empty("web", own: PluginSets.brought(gem), home: gem)
+      FileUtils.touch(File.join(gem, "test/address_test.rb"))
+      assert_nil PluginSets.empty("web", own: PluginSets.brought(gem), home: gem)
     end
     assert_nil PluginSets.empty("files", own: [ "test/plugins/files/reader_test.rb" ], home: nil), "a folder of plugins/ has its own in the application"
     assert_equal "The set files has no tests of its own, neither in test/plugins nor in its gem: nothing was run.", PluginSets.empty("files", own: [], home: nil)
@@ -165,15 +160,13 @@ class PluginSetsTest < ActiveSupport::TestCase
 
   test "the tests of the core are all but those of the real plugins" do
     Dir.mktmpdir do |root|
-      %w[test/models/a_test.rb test/plugins/web/b_test.rb test/plugins/c_test.rb test/support/d_test.rb test/support/d.rb
-         test/plugins/installed/web/e_test.rb test/plugins/installed/files/f_test.rb].each do
+      %w[test/models/a_test.rb test/plugins/web/b_test.rb test/plugins/c_test.rb test/support/d_test.rb test/support/d.rb].each do
         FileUtils.mkdir_p(File.join(root, File.dirname(it)))
         FileUtils.touch(File.join(root, it))
       end
 
       assert_equal %w[test/models/a_test.rb test/support/d_test.rb], PluginSets.core(root:)
-      assert_equal %w[test/plugins/installed/web/e_test.rb test/plugins/web/b_test.rb], PluginSets.own("web", root:)
-      assert_equal %w[test/plugins/installed/files/f_test.rb], PluginSets.own("files", root:)
+      assert_equal %w[test/plugins/web/b_test.rb], PluginSets.own("web", root:)
       assert_empty PluginSets.own("obsidian", root:)
     end
   end
@@ -199,17 +192,6 @@ class PluginSetsTest < ActiveSupport::TestCase
 
     assert_equal "Set obsidian (files + obsidian): passed, 12 runs, 40 assertions, 0 failures, 0 errors, 1 skips", PluginSets.line("obsidian", twice, true, registry:)
     assert_match(/\ASet pubmed \(terms \+ biomedical \+ pubmed\): FAILED, 12 runs/, PluginSets.line("pubmed", GOOD, false, registry:))
-  end
-
-  test "the application's tests of a plugin as it is installed are those of its folder there, and of no other plugin" do
-    Dir.mktmpdir do |root|
-      %w[installed/biomedical/pages_test.rb installed/biomedical/deep/more_test.rb installed/biomedical/support.rb installed/pubmed/reading_test.rb biomedical/old_test.rb]
-        .each { FileUtils.mkdir_p(File.join(root, "test/plugins", File.dirname(it))) && FileUtils.touch(File.join(root, "test/plugins", it)) }
-
-      assert_equal %w[test/plugins/installed/biomedical/deep/more_test.rb test/plugins/installed/biomedical/pages_test.rb], PluginSets.installed("biomedical", root:)
-      assert_empty PluginSets.installed("authors", root:)
-    end
-    assert_not_empty PluginSets.installed("biomedical", root: Rails.root)
   end
 
   test "the rules for a plugin's files are every test that reads the plugins wherever they are" do

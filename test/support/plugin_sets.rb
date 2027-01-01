@@ -9,14 +9,14 @@
 #   bin/rails htmseek:test:source[web,../htmseek-web]    # one, with the source from that folder and not as it is installed
 #   bin/rails htmseek:test:plugin[../htmseek-web]        # the own tests of the plugin in that folder, and no others
 #   bin/rails htmseek:test:gems                          # the own tests of every plugin that is a gem of the bundle, as it is locked
-#   bin/rails htmseek:test:installed[../htmseek-biomedical]  # the application's tests of the plugin in that folder as it is installed, and its rules for a plugin's files
+#   bin/rails htmseek:test:installed[../htmseek-biomedical]  # the tests that the plugin in that folder brings for HTMseek with it installed, and HTMseek's rules for a plugin's files
 #
 # A plugin is a gem, which brings its tests in its folder test/, or a folder of plugins/, with its own
-# tests in test/plugins/<name>; all that come with HTMseek are gems. The tests of the application with it installed are in
-# test/plugins/installed/<name> for both.
+# tests in test/plugins/<name>; all that come with HTMseek are gems. Those that need HTMseek with the plugin installed are
+# in the plugin's own folder too, in test/installed (Htmseek::Contracts::Installed).
 #
 # A plugin that is no source (authors, biomedical) has no set: it is tested with all of them. From a folder of its
-# own, htmseek:test:installed does that for the tests in test/plugins/installed/<name>.
+# own, htmseek:test:installed does that for the tests in its test/installed.
 module PluginSets
   FAKES = "test/fixtures/plugins".freeze
 
@@ -80,17 +80,12 @@ module PluginSets
 
   # @param root [String, Pathname] the checkout
   # @param home [String, Pathname, nil] see home
-  # @return [Array<String>] the tests of the source itself: those of the application with it installed
-  #   (test/plugins/installed/<source>), from the root of the checkout, and its own, which name nothing of the core that
-  #   is not public: test/plugins/<source> for a folder of plugins/, and what a gem brings
-  def own(source, root: Dir.pwd, home: nil)
-    here = Dir.glob("test/plugins/#{known(source)}/**/*_test.rb", base: root.to_s).sort
-    ours = with_htmseek(home).empty? ? installed(source, root:) : []
-    ours + here + brought(home)
-  end
+  # @return [Array<String>] the tests of the source itself: test/plugins/<source> for a folder of plugins/, from the root
+  #   of the checkout, and what a gem brings, with those for HTMseek with it installed
+  def own(source, root: Dir.pwd, home: nil) = Dir.glob("test/plugins/#{known(source)}/**/*_test.rb", base: root.to_s).sort + brought(home)
 
-  # The tests of the application with a source installed (test/plugins/installed/<source>) are always there, so
-  # that there are some says nothing about the gem: a gemspec that leaves test/ out would pass unnoticed.
+  # Tests for HTMseek with the source installed are not enough: a gem has tests of its own beside them, and a gemspec
+  # that leaves some of test/ out would pass unnoticed.
   #
   # @param own [Array<String>] see own
   # @param home [String, Pathname, nil] see home
@@ -98,7 +93,7 @@ module PluginSets
   def empty(source, own:, home:)
     return "The set #{source} has no tests of its own, neither in test/plugins nor in its gem: nothing was run." if own.empty?
 
-    "The set #{source} has no tests of its own: its gem in #{home} brought none in test/ (its gemspec may leave them out). Nothing was run." if home && brought(home).empty?
+    "The set #{source} has no tests of its own: its gem in #{home} brought none in test/ (its gemspec may leave them out). Nothing was run." if home && (brought(home) - installed(home)).empty?
   end
 
   # @param ended [Array<Array(String, String)>] the short name of each plugin that is a gem, and how its own tests ended
@@ -128,20 +123,9 @@ module PluginSets
     [ FAKES, *needed(spec, **), folder.to_s ].join(File::PATH_SEPARATOR)
   end
 
-  # @param home [String, Pathname, nil] the folder of a plugin that is a gem
-  # @return [Array<String>] those it brings for HTMseek with it installed (Htmseek::Contracts::Installed), from the root of the disk
-  def with_htmseek(home) = home ? Dir.glob(File.join(home.to_s, "test/installed/**/*_test.rb")).sort : []
-
-  # @param name [String] the short name of a plugin
-  # @param home [String, Pathname] its folder
-  # @param root [String, Pathname] the checkout
-  # @return [Array<String>] the tests of HTMseek with it installed: those it brings, and else those of the application
-  def as_installed(name, home:, root: Dir.pwd) = with_htmseek(home).then { it.empty? ? installed(name, root:) : it }
-
-  # @param name [String] the short name of a plugin
-  # @param root [String, Pathname] the checkout
-  # @return [Array<String>] the application's tests of it as it is installed, from the root of the checkout
-  def installed(name, root: Dir.pwd) = Dir.glob("test/plugins/installed/#{name}/**/*_test.rb", base: root.to_s).sort
+  # @param home [String, Pathname, nil] the folder of a plugin
+  # @return [Array<String>] the tests that it brings for HTMseek with it installed (Htmseek::Contracts::Installed), from the root of the disk
+  def installed(home) = home ? Dir.glob(File.join(home.to_s, "test/installed/**/*_test.rb")).sort : []
 
   # @param root [String, Pathname] the checkout
   # @return [Array<String>] the rules that are there, see RULES
