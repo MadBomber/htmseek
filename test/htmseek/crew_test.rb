@@ -445,7 +445,6 @@ class CrewTest < Minitest::Test
     bad  = { "no result" => "found | none", "words in no source" => "found | \"Exercise heals all\"\nfull | Exercise was tested and heals all",
              "no sentence" => "found | \"Exercise improves strength\"", "a remark" => "found | \"Exercise improves strength\"\nfull | The claim matches the source as written",
              "told already" => "found | \"Exercise improves strength\"\ntold | yes\nfull | Exercise was tested and improves strength",
-             "another statement" => "found | \"Exercise improves strength\"\nfull | People became stronger",
              "a number of its own" => "found | \"Exercise improves strength\"\nfull | Exercise was tested and improves strength by 77 percent" }
     kept = [ "supported", "Exercise was tested [21]." ]
 

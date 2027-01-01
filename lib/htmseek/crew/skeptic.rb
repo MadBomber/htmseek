@@ -136,12 +136,12 @@ module Htmseek
       # @param exhibit [Exhibit]
       # @return [Hash, nil] the verdict with the fuller sentence; nil when there is none
       def complete(exhibit)
-        fuller  = completed(exhibit) or return
-        checked = (rival = sound_rival(fuller)) && first_look(rival) or return
-        return fuller.put_right(checked.check) if checked.check.holds?
+        first   = completed(exhibit) or return
+        checked = (rival = sound_rival(first)) && first_look(rival) or return
+        return first.put_right(checked.check) if checked.check.holds?
 
         # As it was put right, if that is still the whole statement
-        other = exhibit.completed(checked.correction.to_s, fuller.check.why) or return
+        other = fuller(exhibit, checked.correction) or return
         again = (rival = sound_rival(other)) && examine(rival, thinks: rival.opening)
         other.put_right(again) if again&.holds?
       end
@@ -149,15 +149,25 @@ module Htmseek
       # @return [Exhibit, nil] what would stand in place of a statement; nil when it has a number that no source has
       def sound_rival(exhibit) = exhibit.rival(run.answer)&.then { it unless docket.strange?(it.claim) }
 
-
       # @return [Exhibit, nil] with the fuller sentence; nil when there is nothing to add
       def completed(exhibit)
-        prompt, why = SILENT[@kinds.to_h[exhibit.claim.number]]
+        prompt, = SILENT[kind_of(exhibit)]
         return if prompt.nil?
 
         said = ask(told(prompt), "#{exhibit.texts}\n\nClaim: #{exhibit.claim.plain}", temperature: 0, max_tokens: 400)
-        Outcome.read(said, exhibit.sources)&.then { exhibit.completed(it.full, why) }
+        fuller(exhibit, Outcome.read(said, exhibit.sources)&.full)
       end
+
+      # @param words [String, nil] in place of the statement. One that tells a result has to keep what it told. One that
+      #   tells only what was done does not: the result takes the place of "were compared".
+      # @return [Exhibit, nil]
+      def fuller(exhibit, words)
+        kind = kind_of(exhibit)
+        exhibit.completed(words, SILENT[kind].last) if words && (kind == :open || Text.akin?(exhibit.claim.plain, words))
+      end
+
+      # @return [Symbol, nil] see Outcome.kinds
+      def kind_of(exhibit) = @kinds.to_h[exhibit.claim.number]
 
       # @param exhibit [Exhibit]
       # @return [Exhibit, nil] with its check; nil when no verdict came

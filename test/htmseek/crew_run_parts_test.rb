@@ -434,7 +434,14 @@ class CrewRunPartsTest < Minitest::Test
     one = exhibit.completed("Cytarabine treats leukemia, and all were cured", "Half")
 
     assert_equal [ "Cytarabine treats leukemia, and all were cured", "Half" ], [ one.correction, one.put_right(check)[:why] ]
-    assert_nil exhibit.completed("All children were cured", "Half"), "another statement"
+  end
+
+  def test_a_result_has_to_stay_in_the_longer_sentence
+    skeptic = Skeptic.new(:skeptic, nil, nil)
+    full    = ->(kind) { skeptic.instance_variable_set(:@kinds, { 1 => kind }) && skeptic.send(:fuller, exhibit, "All children were cured")&.correction }
+
+    assert_equal [ "All children were cured", nil ], [ full[:open], full[:result] ]
+    assert_nil skeptic.send(:fuller, exhibit, nil)
   end
 
 
