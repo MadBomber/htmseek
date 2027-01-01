@@ -236,7 +236,7 @@ What these rules do not read yet is in [issue 122](https://github.com/MadBomber/
 
 ## Tooltips
 
-The application has tooltips of its own, which stay clear of a large pointer, and its pages use no `title` attribute. A view has them with `tipped(element, 'The hint')` of `/js/plugin.js`, see [in the browser](api.md#in-the-browser). The authors plugin still has the browser's own `title` in four places ([issue 113](https://github.com/MadBomber/htmseek/issues/113), point 3).
+The application has tooltips of its own, which stay clear of a large pointer, and its pages use no `title` attribute. A view has them with `tipped(element, 'The hint')` of `/js/plugin.js`, see [in the browser](api.md#in-the-browser). A finger does not bring them, so say nothing in a tooltip only. The marks of a chart have the application's tooltip too; a `tooltip` in the `usermeta.embedOptions` of a specification is ignored.
 
 ## Testing more than the contract
 

@@ -51,7 +51,9 @@ There are two sorts of tooltip.
 - ++tab++ to a thing shows its tooltip.
 - ++esc++ takes the tooltip away.
 - A screen reader reads the text of a tooltip from the thing itself.
-- Each chart of the Distributions tab has a **Table** with its numbers. The chart in the Health part of the Memory page and a chart inside an answer have none: their numbers are in the tooltips only, which the keyboard does not reach ([issue #113](https://github.com/MadBomber/htmseek/issues/113)).
+- Every chart has its numbers as a table: a chart of the Distributions tab with the button **Table**, any other chart with **The numbers as a table** under it.
+
+On a touch screen, touch a mark of a chart: its tooltip stands above your finger and stays until you touch elsewhere. Where a touch on the mark does something, as in an answer, it does that; use the table to read the numbers.
 
 ## The theme
 

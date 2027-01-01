@@ -49,7 +49,7 @@ The contradiction detector finds very many cases in a small collection, and most
 
 Health shows what an inspection of the memory found, in groups: what is worth doing something about, **Good to know**, and **In order**. Each finding says what it means and what you could do.
 
-Below the findings, **What a memory has** says which share of the documents and of the propositions has a vector, links, tags and entities. A chart shows how close each memory is to its nearest. It has no table: its numbers are in the tooltips of its bars only ([issue #113](https://github.com/MadBomber/htmseek/issues/113)).
+Below the findings, **What a memory has** says which share of the documents and of the propositions has a vector, links, tags and entities. A chart shows how close each memory is to its nearest. **The numbers as a table** under it has a line for each bar.
 
 Three things to know when you read it:
 
@@ -59,7 +59,7 @@ Three things to know when you read it:
 
 ## Life so far
 
-Life so far shows what was stored when: documents, propositions, entities, tags and recalls, each as a row over time.
+Life so far shows what was stored when: documents, propositions, entities, tags and recalls, each as a row over time. **The numbers as a table** under the chart says how many, for every five minutes in which something was stored.
 
 **What was asked** lists the searches that the crew's librarian made for your questions, and what each got. Below it, the page counts how many memories were ever recalled, and names those recalled most.
 
