@@ -8,7 +8,7 @@ Do not work around these inside a plugin. Say that you need them.
 | Watching for changes | only polling, at the intervals above |
 | Trying again soon after `Unavailable` | the next try is at the source's next time |
 | Plain tags | a `Term` becomes a tag in a vocabulary that HTM has, or in an [open vocabulary](sources.md#vocabularies) of your own. A plugin cannot import a vocabulary, and cannot add a tag outside its prefix |
-| Counting a facet with `ids:` beside the results | the core counts stored values only. The plugin counts such a facet itself, as the authors plugin does |
+| Counting a facet with `ids:` beside the results | the core counts stored values only. The plugin counts such a facet itself, as the authors plugin does. Where a source offers the same key to narrow by, each stored value has a line: two spellings of a person are two, and a click on either finds the person |
 | A facet with `ids:` for a value of more than 1,000 documents | only the first 1,000 are used, and the total is then a minimum. Say `means:` where stored values can say it: HTM then counts all. The authors plugin does so for names, and does not offer an institution of that size |
 | A view on a page of its own | the slot `:page` is accepted, but nothing draws it |
 | A view in the drawer of an entity or tag | only documents have plugin views |

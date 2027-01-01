@@ -22,7 +22,7 @@ Everything below the field starts a search.
 
 Which lists there are depends on the collection:
 
-- one for each facet that a source brings, such as *Folder* and *Author* of a folder;
+- one for each facet that a source brings, such as *Folder* and *Authors* of a folder;
 - one for the tags that a source brings;
 - one for each kind of name of the domain, such as *Organizations*, *Places*, *Products* and *Events* in the General domain.
 

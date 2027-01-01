@@ -32,6 +32,23 @@ class RegistryTest < Minitest::Test
     assert_equal %w[garden shelf], Htmseek.registry.check!.plugins.map(&:name) & %w[garden shelf]
   end
 
+  def test_a_key_of_two_plugins_is_one_facet_that_knows_the_values_and_is_offered_when_either_is
+    knows = facet("writers", :list, means: ->(_collection, name) { [ name ] })
+    list  = facet("writers", :list, narrow: true)
+    [ [ list, knows ], [ knows, list ] ].each do |one, other|
+      facets = registry("htmseek-a": ->(plugin) { plugin.facets one }, "htmseek-b": ->(plugin) { plugin.facets other }).facets_for(kinds: [])
+
+      assert_equal [ knows.with(narrow: true) ], facets
+    end
+  end
+
+  def test_of_facets_that_know_nothing_the_first_is_taken
+    ground = Htmseek::Registry::Ground.new(domain: nil, kinds: [], registry: nil)
+    first  = facet("writers", :list)
+
+    assert_equal first, ground.one_of([ first, first.with(label: "Others") ])
+  end
+
   def test_things_are_found_by_name_or_not_at_all
     assert_equal "Waves", full.source("waves").about.title
     assert_equal "Sea", full.domain("sea").title

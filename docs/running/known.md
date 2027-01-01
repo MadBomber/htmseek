@@ -17,17 +17,12 @@ This page says plainly what HTMseek does not do, and which faults are known. The
 - **Telling NCBI who asks.** The PubMed plugin sends no name of a tool, no e-mail address and no API key with its requests, and has no setting for them ([htmseek-pubmed #1](https://github.com/MadBomber/htmseek-pubmed/issues/1)).
 - **Deleting a collection.** Make it private and remove its sources.
 - **Searching or asking across collections.** Each collection is by itself.
+- **Counting persons in the list *Authors* beside the results.** It has a line for each spelling of a name, with the documents of that spelling. A click finds all documents of the person. The People panel counts persons.
 - **Changing the domain of a collection.** It is chosen when the collection is made.
 - **Embedding everything again after another embedding model was chosen.** There is no procedure for it.
 - **Making accounts in the browser.** They are made in the Terminal, see [Accounts](../managing/accounts.md).
 
 ## Known faults
-
-### Installing and updating
-
-| Fault | Issue |
-|---|---|
-| On a new installation `bin/rails db:prepare` prints many lines about a database that does not exist, and works | [#125](https://github.com/MadBomber/htmseek/issues/125) |
 
 ### Keyboard and screen reader
 
@@ -50,7 +45,6 @@ See also [Keys](../reference/keys.md).
 | Fault | Issue |
 |---|---|
 | A click during which the mouse moves at all is taken for a drag and ignored | [#98](https://github.com/MadBomber/htmseek/issues/98) |
-| An author appears twice, as *Author* and as *Authors* | [#125](https://github.com/MadBomber/htmseek/issues/125) |
 
 ### The drawer
 
