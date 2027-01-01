@@ -111,7 +111,7 @@ A document that *you* forgot stays away, whatever its source lists.
 
 **A reading that misses too much.** When very many of a source's documents are missing at once, the source itself may be at fault, such as a disk that is not connected. HTMseek is built to change nothing then and to ask on the Sources page whether they are gone. The walk for this manual did not come to that question.
 
-If documents that are gone from a source stay although its setting says *forget*, the forgetting may have failed. The page of the source does not say so ([issue #77](https://github.com/MadBomber/htmseek/issues/77)).
+When you press **They are gone**, a job takes the missing documents for gone in small batches. This can take several minutes. The page of the source shows how many are left. A document that a reading finds again before the job reaches it is left alone. If the count stays the same, see [When something goes wrong](../running/troubleshooting.md#on-the-sources-page).
 
 ## When something fails
 

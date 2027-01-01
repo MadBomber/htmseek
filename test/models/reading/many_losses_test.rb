@@ -1,10 +1,12 @@
 require "test_helper"
 require "support/scripted_source"
+require "support/queue_rows"
 
 # Thousands of documents that are lost at once: the memory is not kept from everybody else meanwhile, and
 # a person who says that they are gone does not wait for it
 class ReadingManyLossesTest < ActiveSupport::TestCase
   include ScriptedSource
+  include QueueRows
   include ActiveJob::TestHelper
 
   setup do
@@ -63,6 +65,92 @@ class ReadingManyLossesTest < ActiveSupport::TestCase
     2.times { ForgetLossesJob.perform_now(@source.collection_id, reading.id) }
 
     assert_equal [ 8, keys(1..12) ], [ reading.refresh.gone, forgotten ]
+  end
+
+  test "the tick sends for a job the queue did not take, until the work is done" do
+    reading = held
+    refused = ->(*) { raise SolidQueue::Job::EnqueueError, "queue unavailable" }
+    ForgetLossesJob.stub(:perform_later, refused) { assert_equal 12, reading.confirm_later(by: "ann@example.org") }
+    in_queue(ReadSourceJob.new(@source.collection_id, reading.id))
+    TickJob.perform_now
+    assert_enqueued_with job: ForgetLossesJob, args: [ @source.collection_id, reading.id ], queue: "readings"
+    perform_enqueued_jobs(only: ForgetLossesJob)
+    assert_equal keys(1..12), forgotten
+    assert_no_enqueued_jobs(only: ForgetLossesJob) { TickJob.perform_now }
+  end
+
+  test "an earlier decision about an incomplete listing does not take what goes missing later" do
+    scripted(keys(1..24))
+    first = scripted(keys(1..12).index_with(GONE), stamp: "2", complete: false)
+    assert_equal 12, first.confirm(by: "ann@example.org")
+    later = scripted(keys(13..24).index_with(GONE), stamp: "2", complete: false)
+    assert_predicate later, :undecided?
+
+    assert_empty first.missing
+    assert_no_enqueued_jobs(only: ForgetLossesJob) { TickJob.perform_now }
+    assert_equal keys(1..12), forgotten
+  end
+
+  test "the tick leaves a waiting job alone, but sends again for a failed one" do
+    reading = held
+    reading.confirm_later(by: "ann@example.org")
+    clear_enqueued_jobs
+    job = in_queue(ForgetLossesJob.new(@source.collection_id, reading.id))
+    assert_no_enqueued_jobs(only: ForgetLossesJob) { TickJob.perform_now }
+    job.failed_with(RuntimeError.new("interrupted"))
+    Reading::Losses.new(@source).call(@source.listings_dataset.limit(4).select_map(:document_id))
+    assert_equal 8, @source.losses_left
+    assert_no_enqueued_jobs(only: ForgetLossesJob) { TickJob.perform_now }
+    travel 61.seconds
+    assert_enqueued_jobs(1, only: ForgetLossesJob) { TickJob.perform_now }
+    perform_enqueued_jobs(only: ForgetLossesJob)
+    assert_equal [ 8, keys(1..12) ], [ reading.refresh.gone, forgotten ]
+  end
+
+  test "a job that fails every time is tried ever more rarely" do
+    reading = held
+    reading.confirm_later(by: "ann@example.org")
+    clear_enqueued_jobs
+    3.times { failed_job(ForgetLossesJob.new(@source.collection_id, reading.id)) }
+    now = Time.current
+    assert_no_enqueued_jobs(only: ForgetLossesJob) { Reading.resume_losses(now + 3.minutes) }
+    assert_enqueued_jobs(1, only: ForgetLossesJob) { Reading.resume_losses(now + 5.minutes) }
+  end
+
+  test "the next try comes after a minute, then twice as long after each failure, up to a day" do
+    at     = Time.utc(2026, 12, 31, 12)
+    pauses = [ 1, 2, 3, 11, 12, 40 ].map { |count| (Reading.next_try([ at ] * count) - at) / 60 }
+    assert_equal [ 1, 2, 4, 1024, 1440, 1440 ], pauses
+    assert_operator Reading.next_try([]), :<, at
+    assert_equal at + 2.minutes, Reading.next_try([ at, at - 1.hour ]), "counted from the last one"
+  end
+
+  test "successive ticks give an interrupted reading only one new job" do
+    reading = held
+    ForgetLossesJob.stub(:perform_later, false) { reading.confirm_later(by: "ann@example.org") }
+    args = [ @source.collection_id, reading.id ]
+    in_queue(ForgetLossesJob.new(*args)).update!(finished_at: Time.current)
+    queued = ->(*given) { in_queue(ForgetLossesJob.new(*given)) }
+    ForgetLossesJob.stub(:perform_later, queued) { 2.times { TickJob.perform_now } }
+    jobs = SolidQueue::Job.where(class_name: ForgetLossesJob.name, finished_at: nil)
+    assert_equal [ args ], jobs.map { it.arguments["arguments"] }
+  end
+
+  test "a job at work needs no second one, and what came back no longer counts" do
+    reading = held
+    reading.confirm_later(by: "ann@example.org")
+    clear_enqueued_jobs
+    running(ForgetLossesJob.new(@source.collection_id, reading.id))
+    scripted(keys(1..3), complete: false)
+    assert_equal 9, @source.losses_left
+    assert_no_enqueued_jobs(only: ForgetLossesJob) { TickJob.perform_now }
+  end
+
+  test "what a complete and a partial listing both missed counts once" do
+    held.confirm_later(by: "ann@example.org")
+    second = scripted(keys(1..10).index_with(GONE), stamp: "2", complete: false)
+    assert_equal 10, second.confirm_later(by: "ann@example.org")
+    assert_equal 12, @source.losses_left
   end
 
   test "nothing is forgotten for a reading that nobody decided about, or that was decided otherwise" do
@@ -126,6 +214,8 @@ class ReadingManyLossesTest < ActiveSupport::TestCase
     end
 
     assert_equal [ 10, 10 ], [ reading.gone, forgotten.size ]
+    assert_equal 0, @source.losses_left
+    assert_no_enqueued_jobs(only: ForgetLossesJob) { TickJob.perform_now }
   end
 
   test "a source that is removed between two parts ends the job, and that is no failure" do
