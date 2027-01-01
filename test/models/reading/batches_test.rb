@@ -29,12 +29,14 @@ class ReadingBatchesTest < ActiveSupport::TestCase
     rescue Killed
       nil
     rescue Htmseek::Unavailable => e
-      reading.fail_with(e.message)
+      reading.fail_with(e.message, wait: e.wait)
     end
     [ reading.refresh, asked ]
   end
 
   def stored = @source.candidates.count
+
+  def minutes_to_next = ((@source.refresh.next_read_at - Time.current) / 60).round
 
   def keys(count) = (1..count).map { format("k%03d", it) }
 
@@ -66,15 +68,36 @@ class ReadingBatchesTest < ActiveSupport::TestCase
     end
   end
 
-  test "it is never tried sooner than its plugin lets it be read" do
+  test "one whose plugin wants hours between readings is tried sooner than that, but not within an hour" do
     freeze_time do
       waits = Array.new(3) do
         @source.update(next_read_at: 2.days.from_now)
-        read(keys(45), at: 1, error: Htmseek::Unavailable.new("Too many requests"))
-        ((@source.refresh.next_read_at - Time.current) / 60).round
+        read(keys(45), at: 1, error: Htmseek::Unavailable.new("It is down"))
+        minutes_to_next
       end
-      assert_equal [ 6 * 60 ] * 3, waits, "the made-up plugin says 6 hours, as every plugin that says nothing"
+      assert_equal [ 60, 60, 240 ], waits, "the made-up plugin says 6 hours, as every plugin that says nothing"
     end
+  end
+
+  test "a source that says how long it wants to be left alone is not asked before, whatever would be sooner" do
+    freeze_time do
+      read(keys(45), at: 1, error: Htmseek::Unavailable.new("Too many requests", wait: 5.hours.to_i))
+      assert_equal 5 * 60, minutes_to_next
+      @source.update(next_read_at: 1.minute.from_now, failures: 0)
+      often { read(keys(45), at: 1, error: Htmseek::Unavailable.new("Too many requests", wait: 60)) }
+      assert_equal 1, minutes_to_next, "a shorter wait puts nothing off"
+    end
+  end
+
+  test "a source that is paused, or asks whether documents are gone, stays so when a try comes early" do
+    read(keys(12), stamp: nil)
+    held, = read(keys(12), stamp: nil, gone: keys(8))
+    @source.refresh.pause
+    read(keys(20), at: 1, error: Htmseek::Unavailable.new("It is down"))
+
+    travel(90.minutes) { assert_empty Source.due.where(id: @source.id) }
+    assert_equal [ held.id, :paused ], [ @source.refresh.held_reading.id, @source.next_reading ]
+    assert_equal 0, @source.listings_dataset.exclude(gone_at: nil).count
   end
 
   test "what was gone is asked for whatever the limit, and is not there again for being listed" do

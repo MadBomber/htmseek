@@ -67,8 +67,8 @@ class PluginValuesTest < Minitest::Test
   end
 end
 
-# What step 6.2 declares before anything acts on it
-class DeclaredForLaterTest < Minitest::Test
+# What a source may say beside the texts of its documents
+class SourceSaysTest < Minitest::Test
   include PluginFixtures
 
   def entry(**)      = Htmseek::Entry.new(key: "a", **)
@@ -80,6 +80,18 @@ class DeclaredForLaterTest < Minitest::Test
 
     assert_equal [ "no text in it", "there is nothing here to keep" ], [ skipped, Htmseek::Skip.new ].map(&:message)
     assert_equal StandardError, Htmseek::Skip.superclass
+  end
+
+  def test_who_cannot_be_reached_may_say_for_how_long_and_an_error_raised_over_it_says_the_same
+    assert_nil assert_raises(Htmseek::Unavailable) { raise Htmseek::Unavailable, "away" }.wait
+    over = assert_raises(Htmseek::Unavailable) do
+      raise Htmseek::Unavailable.new("closed", wait: 60)
+    rescue Htmseek::Unavailable
+      raise Htmseek::Unavailable, "could not be read"
+    end
+
+    assert_equal [ "could not be read", 60 ], [ over.message, over.wait ]
+    assert_equal "Htmseek::Unavailable", Htmseek::Unavailable.new.message
   end
 
   def test_unchanged_is_no_document = refute_kind_of(Htmseek::Document, Htmseek::UNCHANGED)
@@ -121,7 +133,7 @@ class DeclaredForLaterTest < Minitest::Test
     assert_empty about(shortest: 1/12r, format: :markdown).problems
   end
 
-  # Nothing has read every until now, so one below the shortest starts as before
+  # A new source begins with the longer of the two, see Source::Intervals
   def test_a_first_interval_below_the_shortest_is_not_refused = assert_empty(about(every: 1).problems)
 
   def test_an_interval_or_a_format_that_is_not_possible

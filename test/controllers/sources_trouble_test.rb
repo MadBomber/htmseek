@@ -31,6 +31,15 @@ class SourcesTroubleTest < ActionDispatch::IntegrationTest
     assert_select "#failing", 0
   end
 
+  test "how long the pause becomes is said with the interval of the source" do
+    2.times { @source.add_reading({}).fail_with("The shelf is locked") }
+    { 24 * 60 => "a day", 3 * 24 * 60 => "3 days", 7 * 24 * 60 => "a week", 6 * 60 => "a day" }.each do |minutes, words|
+      @source.update(every_minutes: minutes)
+      show
+      assert_select "#failing", /up to #{words}, or longer/
+    end
+  end
+
   test "documents that were forgotten without a question are told" do
     put(ferns: "Shade.", hostas: "Slugs.", moss: "Damp.", compost: "Warm.")
     read

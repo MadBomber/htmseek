@@ -21,7 +21,7 @@ module Htmseek
       end
 
       # @return [Array<String>] a sentence for each, naming the plugins
-      def problems = twice + unmet + torn_facets + @plugins.flat_map { PluginCheck.new(it).problems } + overlapping_tables + Prefixes.new(claims(&:known_vocabularies)).problems
+      def problems = twice + unmet + circles + torn_facets + @plugins.flat_map { PluginCheck.new(it).problems } + overlapping_tables + Prefixes.new(claims(&:known_vocabularies)).problems
 
       # @return [Array<String>] a sentence for each difference that does no harm
       def warnings = torn_vocabularies
@@ -35,6 +35,15 @@ module Htmseek
       def unmet
         installed = @plugins.map(&:name)
         @plugins.flat_map { |plugin| (plugin.needs - installed).map { Plugins.lacking(plugin.gem, it) } }
+      end
+
+      # Plugins that need each other can only be installed together, so they are one plugin; and as gems they
+      # cannot be at all, as Bundler refuses such gems.
+      #
+      # @return [Array<String>] a sentence for each circle of needs
+      def circles
+        reach = @plugins.to_h { [ it.name, reached(it.needs) ] }
+        reach.select { |name, all| all.include?(name) }.keys.group_by { |name| reach[name].select { reach[it].to_a.include?(name) }.sort }.keys.map { circle(it) }
       end
 
       # @return [Array<String>] the facets that two plugins give different types
@@ -56,6 +65,20 @@ module Htmseek
       def overlapping_tables = claims(&:tables).combination(2).filter_map { |one, other| one.clash(other) }
 
       private
+
+      # @param needs [Array<String>]
+      # @return [Array<String>] those, and what the plugins of those names need, each once
+      def reached(needs)
+        found = needs.dup
+        found.each { |name| found.concat(@plugins.find { it.name == name }&.needs.to_a - found) }
+      end
+
+      def circle(names)
+        gems = names.map { "htmseek-#{it}" }
+        return "#{gems.first} says that it needs itself. Take that need out." if gems.one?
+
+        "#{gems.join(" and ")} need each other, in a circle. Take a need out of one of them: what they share can be a plugin of its own."
+      end
 
       # @yield [Plugin] the things it registers
       # @return [Array<Claim>]

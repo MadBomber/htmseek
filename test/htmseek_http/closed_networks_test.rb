@@ -97,18 +97,32 @@ class HttpClosedNetworksTest < Minitest::Test
     end
   end
 
+  # @yield as if the system's own look-up gave these numbers for every name
+  def with_records(*ips, &)
+    Htmseek::Http.stub(:names, -> { Address.method(:look_up) }) { Addrinfo.stub(:getaddrinfo, ->(*) { ips.map { Addrinfo.tcp(it, 0) } }, &) }
+  end
+
+  def test_of_several_records_the_first_of_the_old_internet_is_asked
+    with_records("2606:2800:220:1::1", PUBLIC, "2a00:1450::1", "11.0.0.1", "172.32.0.1") { assert_equal PUBLIC, Network.new(1).number("example.org") }
+    with_records("2606:2800:220:1::1", "2a00:1450::1") { assert_equal "2606:2800:220:1::1", Network.new(1).number("example.org") }
+  end
+
+  def test_one_closed_record_among_several_is_enough
+    [ "10.0.0.1", "fd12:3456::1", "::1", "::ffff:127.0.0.1" ].each do |closed|
+      with_records(PUBLIC, "2606:2800:220:1::1", closed) { assert_raises(Closed, closed) { Network.new(1).number("example.org") } }
+    end
+  end
+
   # A name that is public when it is looked at, and another computer when it is asked
   def test_the_connection_goes_to_the_number_that_was_looked_at
-    given   = []
     answers = [ [ PUBLIC ], [ "127.0.0.1" ] ]
     network = Network.new(20)
-    Htmseek::Http.stub(:names, -> { ->(_host) { answers.shift } }) do
-      Net::HTTP.stub(:start, ->(*where, **how) { given << [ where, how ] }) { 2.times { network.connect(URI("https://example.org/")) } }
-    end
+    made    = Htmseek::Http.stub(:names, -> { ->(_host) { answers.shift } }) { Array.new(2) { network.prepare(URI("https://example.org/")) } }
 
-    given.each do |where, how|
-      assert_equal [ "example.org", 443, nil ], where.first(3) # the last one: no proxy
-      assert_equal [ PUBLIC, true ], how.values_at(:ipaddr, :use_ssl)
+    made.each do |http|
+      assert_equal [ "example.org", 443, PUBLIC ], [ http.address, http.port, http.ipaddr ]
+      assert_predicate http, :use_ssl?
+      refute_predicate http, :proxy?
     end
     assert_equal 1, answers.size, "the name was looked up again"
   end
@@ -171,6 +185,33 @@ class HttpRealServersTest < Minitest::Test
         assert_empty asked
       end
     end
+  end
+
+  # Any port may be asked, so what speaks another protocol there must not get a line of our making
+  def test_no_address_note_or_form_puts_a_line_of_its_own_into_a_request
+    odd   = "x\r\nFLUSHALL\r\n\r\nFLUSHALL\r\n"
+    heard = Queue.new
+    away  = ->(connection) { connection.write("HTTP/1.1 302 Found\r\nLocation: /x%0D%0AFLUSHALL\r\nContent-Length: 0\r\n\r\n") }
+    with_names("wiki.example" => [ "127.0.0.1" ]) do
+      with_this_computer do
+        [ PAGE, away ].each do |answer|
+          server("127.0.0.1", answer, heard:) do |port, _|
+            root = "http://wiki.example:#{port}"
+            [ -> { client.get("#{root}/#{odd}", want) }, -> { client.get("#{root}/a?#{odd}", want) }, -> { client.get("#{root}/", want, note: { "address" => "#{root}/", "etag" => odd }) },
+              -> { client.get("http://wiki.example#{odd}:#{port}/", want) }, -> { client.post("#{root}/", { odd => odd }, want) } ].each do |ask|
+              ask.call
+            rescue *Htmseek::Http::PROBLEMS
+              nil # refused is as good
+            end
+          end
+        end
+      end
+    end
+    lines = Array.new(heard.size) { heard.pop }
+
+    assert_operator lines.grep(%r{\A(?:GET|POST) /\S* HTTP/1\.1\r\n\z}).size, :>=, 6
+    assert_empty lines.grep_v(/\A(?:(?:GET|POST) \/\S* HTTP\/1\.1|[A-Z][A-Za-z-]*: [^\r\n]*)\r\n\z/)
+    assert_includes lines.grep(/\AGET/).join, "GET /x%0D%0AFLUSHALL%0D%0A%0D%0AFLUSHALL HTTP/1.1"
   end
 
   def test_a_server_that_may_be_asked_is_and_its_redirects_are_checked

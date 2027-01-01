@@ -49,24 +49,23 @@ class HtmseekReaderTest < Minitest::Test
     def terms(paths, _vocabulary = nil) = known.slice(*paths)
   end
 
-  def data = @data ||= HtmseekTestRows.dataset
-  def tree(world, **) = Htmseek::Reader::Tree.new(world.tags, Facts.new(**))
+  def tree(**around) = Htmseek::Reader::Tree.new({ path: [], children: [], siblings: [], **around }, Facts.new(known: { "diseases:down-syndrome" => { label: "Down Syndrome", code: "D004314", synonyms: [], elsewhere: [] } }))
+  def tag(name) = Htmseek::Dataset::Tag.new(id: 3, name:, vocabulary: "mesh", article_ids: [])
 
   def test_a_tags_place_in_the_tree
-    place = tree(data, known: { "diseases:down-syndrome" => { label: "Down Syndrome", code: "D004314", synonyms: [], elsewhere: [] } }).place(data.tag(3))
+    place = tree(path: [ { id: nil, name: "diseases", articles: 2, total: nil }, { id: 3, name: "diseases:down-syndrome", articles: 2, total: nil } ],
+                 siblings: [ { id: 1, name: "diseases:neoplasms:blood-cancer", articles: 1, total: 1 } ]).place(tag("diseases:down-syndrome"))
 
-    assert_equal [ [ "diseases", nil, 2 ], [ "Down Syndrome", 3, 2 ] ], place[:path].map { it.values_at(:label, :id, :articles) }
-    assert_equal [ [ 1, [ "neoplasms" ] ] ], place[:siblings].map { it.values_at(:id, :via) }
-    assert_equal "D004314", place[:term][:code]
+    assert_equal [ { label: "diseases", id: nil, articles: 2 }, { label: "Down Syndrome", id: 3, articles: 2 } ], place[:path]
+    assert_equal [ { id: 1, name: "blood cancer", via: [ "neoplasms" ], articles: 1 } ], place[:siblings]
+    assert_equal({ code: "D004314", synonyms: [], elsewhere: [] }, place[:term])
+    refute place.key?(:siblings_total)
   end
 
-  def test_only_the_nearest_used_tags_are_below
-    tags  = %w[a:b a:b:c a:d:e].each_with_index.map { |name, i| { id: i + 1, name:, vocabulary: "mesh" } }
-    world = HtmseekTestRows.dataset(tags:, taggings: [])
+  def test_of_a_list_that_was_cut_it_is_said_how_long_it_is
+    place = tree(children: [ { id: 1, name: "diseases:flu", articles: 1, total: 7 } ]).place(tag("diseases"))
 
-    assert_equal %w[a:b a:d:e], tree(world).used_below("a").map(&:name).sort
-    assert_equal %w[a:b:c], tree(world).used_below("a:b").map(&:name)
-    assert_equal %w[a:b a:d:e], tree(world).used_below("").map(&:name).sort
+    assert_equal [ 7, [], nil ], place.values_at(:children_total, :siblings, :siblings_total)
   end
 end
 
@@ -272,6 +271,35 @@ class ReaderOfShelvesTest < ActiveSupport::TestCase
     Htmseek::Memory::Store.new(@shelf).forget(named(:mint), by: "me@example.org")
     assert_equal [ %w[east], %w[south] ], shown.call
     %w[beds:north:shed beds:cellar].each { assert_nil read_one(:tag, tag_of(it)), it }
+  end
+
+  def around(path, most: 10) = @shelf.within { Htmseek::Reader::Lookup.around(path, most:) }
+  # A memory has the lowest of the tags it is given at once, so one above another is given by itself
+  def file(**names) = @shelf.within { names.each { |key, own| HTM::Models::NodeTag.link_names(node_id: named(key).node_id, names: own) } }
+
+  test "near a tag are the nearest that are there, each with the documents that have it or one below it" do
+    file(mint: %w[sheds:a:b])
+    file(mint: %w[sheds:a:b:c sheds:a-b], ferns: %w[sheds:a:b:c:d sheds:z:y:x], roses: %w[sheds:a:b:c sheds:z:y:x], lilies: %w[sheds:z:y:x])
+    found = around("sheds:a:b")
+    told  = ->(list) { found[list].map { it.values_at(:name, :articles, :total) } }
+    assert_equal [ [ "sheds", 4, nil ], [ "sheds:a", 3, nil ], [ "sheds:a:b", 3, nil ] ], told[:path]
+    assert_equal [ nil, nil, tag_of("sheds:a:b") ], found[:path].pluck(:id), "no tag is there for the first two"
+    assert_equal [ [ "sheds:a:b:c", 3, 1 ] ], told[:children], "what is below another of them is not listed, but counted"
+    assert_empty told[:siblings], "sheds:a-b is not below sheds:a"
+    assert_equal [ [ "sheds:z:y:x", 3, 3 ], [ "sheds:a-b", 1, 3 ], [ "sheds:a:b", 3, 3 ] ], around("sheds")[:children].map { it.values_at(:name, :articles, :total) }, "those that most documents have themselves come first"
+    assert_empty around("sheds")[:siblings], "nothing is beside the first level"
+  end
+
+  test "of the tags near one as many are read as are listed, and it is said how many there are" do
+    file(mint: %w[sheds:c sheds:b sheds:a], ferns: %w[sheds:c])
+    assert_equal [ [ "sheds:c", 2 ], [ "sheds:a", 2 ] ], around("sheds:b", most: 2)[:siblings].map { it.values_at(:name, :total) }
+  end
+
+  test "a tag without documents is listed when one below it has some, and not without" do
+    file(mint: %w[sheds:a])
+    file(mint: %w[sheds:a:b sheds:c])
+    HTM.db[:node_tags].where(tag_id: %w[sheds:a sheds:c].map { tag_of(it) }).delete
+    assert_equal [ [ "sheds:a", 1 ] ], around("sheds")[:children].map { it.values_at(:name, :articles) }
   end
 
   # ── the palette ──

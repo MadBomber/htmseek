@@ -14,6 +14,9 @@ class Link < HtmseekRecord
   # A link with both ends, from: and to: being numbers of documents
   Between = Data.define(:from, :to, :kind)
 
+  # Links among some documents. left_out: how many more there are than links has
+  Among = Data.define(:links, :left_out)
+
   many_to_one :document
 
   class << self
@@ -47,17 +50,19 @@ class Link < HtmseekRecord
     def count_to(document)   = whole.where(Sequel[:to][:id] => document.id).count
 
     # @param ids [Array<Integer>] documents
-    # @return [Integer] all that .among would give without a limit
-    def count_among(ids) = inside(ids).count
-
-    # @param ids [Array<Integer>] documents
-    # @param limit [Integer] the links written down first; .count_among says whether there are more
-    # @return [Array<Between>] the links that begin and end among them
+    # @param limit [Integer] of the links, those written down first. They are counted only when there may be more
+    # @return [Among] the links that begin and end among them, each a Between
     def among(ids, limit: MOST)
       from, to = %i[from to].map { Sequel[it][:id] }
       link     = Sequel[:link]
-      inside(ids).order(link[:id]).limit(limit).select_map([ from.as(:from), to.as(:to), link[:kind] ]).map { Between.new(*it) }
+      links    = inside(ids).order(link[:id]).limit(limit).select_map([ from.as(:from), to.as(:to), link[:kind] ]).map { Between.new(*it) }
+      found    = links.size
+      Among.new(links:, left_out: found < limit ? 0 : count_among(ids) - found)
     end
+
+    # @param ids [Array<Integer>] documents
+    # @return [Integer] all that .among would give without a limit
+    def count_among(ids) = inside(ids).count
 
     private
       # @return [Sequel::Dataset]

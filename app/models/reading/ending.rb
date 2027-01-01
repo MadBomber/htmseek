@@ -2,8 +2,9 @@
 module Reading::Ending
   # The source could not be read
   #
+  # @param wait [Numeric, nil] seconds for which the source asked to be left alone
   # @return [self]
-  def fail_with(message) = end_with(message) { |now| source.note_failure(now, soon: @broke_off) }
+  def fail_with(message, wait: nil) = end_with(message) { |now| source.note_failure(now, soon: @broke_off, wait:) }
 
   # The same, when that is no fault of the source
   #

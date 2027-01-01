@@ -20,25 +20,19 @@ class HttpRealAnswersTest < Minitest::Test
 
   def page(*headers, body: "ferns") = [ "HTTP/1.1 200 OK", "Content-Type: text/html", *headers, "", body ].join("\r\n")
 
-  # The limit asked for below is 0.3 s and is kept to a few thousandths alone. Ten times that is room for a busy computer,
-  # and less than the 5 s the dripping server takes when each byte gets a time of its own
-  def assert_quick(seconds = 3)
-    before = Pace.now
-    yield
-
-    assert_operator Pace.now - before, :<, seconds
-  end
+  # No test here measures a time, which a busy computer stretches. What is asked would end in another way without the limit:
+  # the dripping server's page would be read, and the redirects would be "without end"
 
   def test_a_server_that_sends_a_byte_now_and_then_has_one_time_for_all
     drip = ->(connection) { connection.write(page(body: "")) && 100.times { connection.write("a") && sleep(0.05) } }
 
-    assert_quick { assert_raises(Trouble) { ask(drip, longest: 0.3) } }
+    assert_match(/took too long|expired/, assert_raises(Trouble) { ask(drip, longest: 0.3) }.message)
   end
 
   def test_a_chain_of_redirects_has_one_time_for_all
     slow = ->(connection) { sleep(0.2) && connection.write("HTTP/1.1 302 Found\r\nLocation: /\r\nContent-Length: 0\r\n\r\n") }
 
-    assert_quick { assert_match(/took too long|expired/, assert_raises(Trouble) { ask(slow, longest: 0.3) }.message) }
+    assert_match(/took too long|expired/, assert_raises(Trouble) { ask(slow, longest: 0.3) }.message)
   end
 
   def test_a_body_that_ends_too_early_is_not_the_whole_page
@@ -65,7 +59,7 @@ class HttpRealAnswersTest < Minitest::Test
     lines = ->(connection) { connection.write("HTTP/1.1 200 OK\r\n") && loop { connection.write("X-A: #{"a" * 1_000}\r\n") } }
     line  = ->(connection) { connection.write("HTTP/1.1 200 OK\r\nX-A: ") && loop { connection.write("a" * 65_536) } }
 
-    [ lines, line ].each { |answer| assert_quick(5) { assert_match(/too large|too long/, assert_raises(Trouble) { ask(answer) }.message) } }
+    [ lines, line ].each { |answer| assert_match(/too large|too long/, assert_raises(Trouble) { ask(answer) }.message) }
   end
 
   # The core gives a reading only so long, and ends list and fetch from outside (Reading::Budget)
@@ -77,6 +71,27 @@ class HttpRealAnswersTest < Minitest::Test
     assert_equal "the reading's own", error.message, "it is not taken for the client's own trouble"
     assert_nil Timeout.timeout(5) { closed.pop }, "the server saw the connection closed"
     assert_equal "ferns", ask(page("Content-Length: 5")).body
+  end
+
+  # A server that takes the connection and never greets
+  # @yieldparam address [String] of it
+  # @return [Boolean] whether the server saw its one connection closed, without the help of the garbage collector
+  def closed_after_silence
+    silent = TCPServer.new("127.0.0.1", 0)
+    GC.disable
+    with_names("wiki.example" => [ "127.0.0.1" ]) { with_this_computer { yield "https://wiki.example:#{silent.addr[1]}/" } }
+    connection = silent.accept
+    nil while (got = connection.wait_readable(10)) && connection.read_nonblock(4_096, exception: false)
+    !got.nil?
+  ensure
+    GC.enable
+    [ connection, silent ].compact.each(&:close)
+  end
+
+  def test_a_time_limit_during_the_greeting_leaves_no_socket_open
+    assert closed_after_silence { |address| assert_raises(Trouble) { client(longest: 0.3).get(address, want) } }, "the client's own limit"
+    assert closed_after_silence { |address| assert_raises(Trouble) { client(quiet: 0.3).get(address, want) } }, "the limit for connecting"
+    assert closed_after_silence { |address| assert_raises(Timeout::Error) { Timeout.timeout(0.3, nil, "") { client.get(address, want) } } }, "the reading's own"
   end
 
   # Certificates
@@ -105,7 +120,11 @@ class HttpRealAnswersTest < Minitest::Test
     signed = ->(name) { tls(certificate(name, key, issuer: authority, issuer_key: own), key) }
     answer = page("Content-Length: 5")
 
-    assert_equal "ferns", ask(answer, tls: signed.call("wiki.example")).body
+    named  = []
+    mine   = signed.call("wiki.example").tap { |context| context.servername_cb = ->((_, name)) { (named << name) && nil } }
+
+    assert_equal "ferns", ask(answer, tls: mine).body
+    assert_equal [ "wiki.example" ], named, "a server of many names is told which one, though its number is connected to"
     assert_match(/certificate|hostname/i, assert_raises(Trouble) { ask(answer, tls: signed.call("other.example")) }.message)
     assert_match(/certificate/i, assert_raises(Trouble) { ask(answer, tls: tls(certificate("wiki.example", key), key)) }.message)
   end

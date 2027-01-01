@@ -970,3 +970,13 @@ HTMseek has a version, 0.4.0, whose first two numbers are those of the htm gem i
 - **A plugin that is left out is not judged** (`HTMSEEK_PLUGINS=plugins:-web`), which is the way to start without one that has no fitting version yet.
 - **What the new number does once:** `Source#asks_with` has the version of the source's plugin, so each source of the four kinds asks once more, at its next reading, for what it could not take. Each gem's changelog and the manuals of the sources say so.
 - **The lock and the rule arrive together.** With the rule and the gems of the old lock (0.1.0) nothing starts, so the pull request that brings the rule moves `Gemfile.lock` to the six heads that are 0.4.0.
+
+## The tests of HTMseek with a plugin installed are in the plugin's gem (the owner's decision of 2026-12-31)
+
+Issue 118 is closed: no dynamic plugin processing will be done. It also held the move of these tests, and the owner decided that one by itself: "the HTMseek specific tests for each plugin needs to be in that gem's repo", skipped when the gem is tested on its own and run when HTMseek is tested with its plugins installed. This takes the place of what steps 6 and 7.1 say about `test/plugins/installed/<name>`; the 21 files moved to the `test/installed/` of the six gems.
+
+- **A guard at the head of each file decides, and no list** (`Htmseek::Contracts::Installed`). Without HTMseek the file is one skipped test with its name, so a run of the gem alone counts what it left out.
+- **HTMseek's suite reads them from where each plugin is loaded** (`test/plugins/installed_test.rb`), at the revision that `Gemfile.lock` names. A set and `htmseek:test:installed` read them from the folder that they are given.
+- **These tests may name what is not public**, so the names test passes the folder over. The price: a change of HTMseek's test support can break a test that is in another repository. HTMseek's suite shows it at once for the locked revision, and the repair is a change in the gem and a new lock.
+- **Two tests of the People panel left `test/browser/paths_test.rb`** for `htmseek-authors`: they failed in Core Alone and in every set, where that plugin is not.
+- **The order of a change that needs both sides** is as before: HTMseek's `develop` first, since a gem's CI runs against it, then the gem, then the lock.
