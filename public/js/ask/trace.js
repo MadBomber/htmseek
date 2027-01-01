@@ -8,7 +8,7 @@ export function trace() {
 
   function group(robot) {
     if (!groups.has(robot)) {
-      const steps = h('ol'), note = h('span.spent'), item = h('li', { 'data-robot': robot }, h('p.who', ROLES[robot][0], note), steps);
+      const steps = h('ol'), note = h('span.spent'), item = h('li', { 'data-robot': robot }, h('p.who', ROLES[robot][0], note), h('p.does', ROLES[robot][1]), steps);
       groups.set(robot, { item, steps, note });
       // In the order of the crew, whoever is first
       const order = Object.keys(ROLES);
