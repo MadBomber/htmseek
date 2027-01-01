@@ -66,6 +66,9 @@ class BrowserTest < ActionDispatch::SystemTestCase
     driven_by :selenium, using: :headless_chrome, screen_size: WIDE do |options|
       options.logging_prefs = { browser: "ALL" }
       options.add_argument("--hide-scrollbars")
+      # Chrome gives no WebGL where there is no graphics card, as on a runner of GitHub, unless it may draw with its
+      # own software. Where there is a card it uses that all the same. "Unsafe" is for pages of others; these are ours
+      options.add_argument("--enable-unsafe-swiftshader")
     end
   end
   driven_by :rack_test unless found # Rails looks for Chrome again otherwise, and nothing is there to say it in our words

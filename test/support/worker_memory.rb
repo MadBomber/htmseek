@@ -117,7 +117,10 @@ class WorkerMemory
   def url = @env.fetch("HTM_DATABASE__URL").sub(%r{/[^/?]+(?=\?|\z)}, "/#{name}")
 
   # @return [Hash{String => String}] what the environment of the worker says instead
-  def settings = { "HTMSEEK_SERVICE_NAME" => service, "HTM_SERVICE__NAME" => service, "HTM_DATABASE__URL" => url }
+  def settings
+    given = @env.key?("HTMSEEK_DATABASE_URL") ? { "HTMSEEK_DATABASE_URL" => url } : {} # a process that this one starts would go by it
+    { "HTMSEEK_SERVICE_NAME" => service, "HTM_SERVICE__NAME" => service, "HTM_DATABASE__URL" => url, **given }
+  end
 
   # Turns this process to the worker's memory: HTM, its connection, which every model keeps, and
   # the environment, for what the process starts. The connections of the run were closed before
