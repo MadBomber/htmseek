@@ -19,6 +19,7 @@ class SourcePlaceTest < ActiveSupport::TestCase
     assert_equal "site.example/list: It answered 500", place.hide_in("https://me:secret@site.example/list?page=2&sid=abc: It answered 500")
     assert_equal "x.md: it may not be read", Source::Place.new("/srv/notes").hide_in("private/hr/x.md: it may not be read")
     assert_equal "Errno::ENOENT: No such file or directory @ rb_sysopen - a.md.", Source::Place.new(nil).hide_in("Errno::ENOENT: No such file or directory @ rb_sysopen - /mnt/other disk/a.md.".sub("other disk", "other"))
+    assert_equal "neither and/or both of b.txt could be read (n/a).", Source::Place.new(nil).hide_in("neither and/or both of /var/b.txt could be read (n/a).")
     assert_equal "C: notes is gone, see (b.txt)", Source::Place.new("x").hide_in("C: C:\\vault\\notes is gone, see (/var/b.txt)")
   end
 end

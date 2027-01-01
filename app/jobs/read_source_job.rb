@@ -30,9 +30,14 @@ class ReadSourceJob < CollectionJob
     def read(reading)
       return unless reading.start
 
-      source = reading.source
+      take(reading, reading.source)
+    end
+
+    # What it brought before it broke off is there to be imported too
+    def take(reading, source)
       reader = source.reader
       reading.take(source.budget.listing { source.check_place || reader.list }, reader:)
+    ensure
       ImportNextDocumentJob.perform_later if reading.brought_work?
     end
 end
