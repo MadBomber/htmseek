@@ -81,10 +81,10 @@ namespace :htmseek do
     # @return [Array(String, String, Boolean)] its short name, how the application's tests of it ended, and whether they passed
     def installed_tests(folder)
       name  = PluginSets.named(folder) or abort "There is no plugin in #{folder}: it has no lib/htmseek-<name>.rb."
-      files = PluginSets.installed(name)
-      abort "The application has no tests of #{name} as it is installed (test/plugins/installed/#{name}): nothing was run." if files.empty?
+      files = PluginSets.as_installed(name, home: folder)
+      abort "There are no tests of #{name} as it is installed, neither in #{folder}/test/installed nor in test/plugins/installed/#{name}: nothing was run." if files.empty?
 
-      output, success = run_tests(PluginSets.among(folder), [ *files, *PluginSets.rules ], part: "#{name}-installed")
+      output, success = run_tests(PluginSets.among(folder), [ *files, *PluginSets.rules ], part: "#{name}-installed", installed: true)
       [ name, PluginSets.ended(output, success), PluginSets.passed?(output, success) ]
     end
 
@@ -99,7 +99,7 @@ namespace :htmseek do
       own  = PluginSets.own(source, home:)
       PluginSets.empty(source, own:, home:)&.then { abort it }
 
-      output, success = run_tests(PluginSets.folders(source, from:), [ *PluginSets.core, *own, *PluginSets.rules ].uniq, part: source)
+      output, success = run_tests(PluginSets.folders(source, from:), [ *PluginSets.core, *own, *PluginSets.rules ].uniq, part: source, installed: true)
       [ PluginSets.line(source, output, success), PluginSets.passed?(output, success) ]
     rescue PluginSets::Unknown => e
       abort e.message
@@ -112,9 +112,10 @@ namespace :htmseek do
     # @param plugins [String] its HTMSEEK_PLUGINS
     # @param files [Array<String>]
     # @param part [String] see progress_of
+    # @param installed [Boolean] whether the plugins' tests for HTMseek with them installed are run; else they are skipped
     # @return [Array(String, Boolean)] what it said, and whether the process ended well
-    def run_tests(plugins, files, part:)
-      env    = { "HTMSEEK_PLUGINS" => plugins, "RAILS_ENV" => "test", "TEST_PROGRESS_DIR" => progress_of(part), "RUBYLIB" => PluginSets.library }
+    def run_tests(plugins, files, part:, installed: false)
+      env    = { "HTMSEEK_PLUGINS" => plugins, "RAILS_ENV" => "test", "TEST_PROGRESS_DIR" => progress_of(part), "RUBYLIB" => PluginSets.library, "HTMSEEK_TEST_INSTALLED" => ("yes" if installed) }
       output = +""
       status = Open3.popen2e(env, "bin/rails", "test", *files) do |_, said, thread|
         said.each_line { output << it && $stdout.print(it) }

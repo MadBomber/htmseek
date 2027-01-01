@@ -64,6 +64,22 @@ class PluginSetsTest < ActiveSupport::TestCase
     assert_empty PluginSets.brought(nil)
   end
 
+  test "what a gem brings for HTMseek with it installed takes the place of the application's own, and is not run twice" do
+    checkout do |root|
+      home = File.join(root, "gem")
+      %W[#{root}/test/plugins/installed/web/old_test.rb #{home}/test/a_test.rb].each { FileUtils.mkdir_p(File.dirname(it)) && FileUtils.touch(it) }
+
+      assert_equal [ "test/plugins/installed/web/old_test.rb", "#{home}/test/a_test.rb" ], PluginSets.own("web", root:, home:)
+      assert_equal [ "test/plugins/installed/web/old_test.rb" ], PluginSets.as_installed("web", root:, home:)
+
+      FileUtils.mkdir_p(File.join(home, "test/installed")) && FileUtils.touch(File.join(home, "test/installed/new_test.rb"))
+
+      assert_equal [ "#{home}/test/a_test.rb", "#{home}/test/installed/new_test.rb" ], PluginSets.own("web", root:, home:)
+      assert_equal [ "#{home}/test/installed/new_test.rb" ], PluginSets.as_installed("web", root:, home:)
+    end
+    assert_empty PluginSets.with_htmseek(nil)
+  end
+
   test "a folder is a plugin by its entry file, and is known by its short name" do
     Dir.mktmpdir do |folder|
       assert_nil PluginSets.named(folder)

@@ -65,6 +65,8 @@ module Htmseek
       ].freeze
       # What is selected, when it is words and nothing else: "Select a tag from tags"
       WORDS = /\A\s*(?!(?:distinct|all)\b)[a-z']+(?:[\s.:;!?-]+[a-z']+)+\s*\z/i
+      # Where the tests for HTMseek with the plugin installed are (Contracts::Installed), from the plugin's folder or from that of its tests
+      INSTALLED = %r{\A(?:test/)?installed/}
       # What a script of the tests may import beside the files: what Node brings
       BUILT_IN = /\Anode:/
       # A comment, which is passed over, or one of the ways to import: from a file, a file alone, later, or later from what is not written out
@@ -176,11 +178,13 @@ module Htmseek
       end
 
       class << self
+        # Without the tests for HTMseek with the plugin installed: they may name what is not public (Contracts::Installed)
+        #
         # @param folder [Pathname]
         # @param files [String] a pattern below it
         # @return [Read] of all its Ruby files
         def read(folder, files = "**/*.{rb,rake}")
-          folder.glob(files).sort.sum(Read.none) { Reader.new(it.relative_path_from(folder).to_s).read(it.read) }
+          folder.glob(files).reject { it.relative_path_from(folder).to_s.match?(INSTALLED) }.sort.sum(Read.none) { Reader.new(it.relative_path_from(folder).to_s).read(it.read) }
         end
 
         # @param folder [Pathname] of a plugin
