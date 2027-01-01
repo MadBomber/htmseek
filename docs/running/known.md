@@ -50,7 +50,6 @@ HTMseek was built for a computer with a mouse. None of this manual was tried on 
 
 | Fault | Issue |
 |---|---|
-| The column that narrows a search is only in the Results tab | [#59](https://github.com/MadBomber/htmseek/issues/59) |
 | The last entries of the rail, Preferences among them, are off the screen until you scroll the rail | [#113](https://github.com/MadBomber/htmseek/issues/113) |
 | A tooltip that follows the pointer appears where the mouse was last, or not at all | [#113](https://github.com/MadBomber/htmseek/issues/113) |
 

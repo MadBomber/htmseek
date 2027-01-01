@@ -18,7 +18,7 @@ The question of the picture took 75 seconds. A question takes as long as the lar
 
 The line under the field says what the crew reads: *The crew reads the whole collection, 20 documents.*
 
-When something narrows the search, the crew reads only the documents that match. It finds, counts and cites nothing else.
+When something narrows the search, the crew reads only the documents that match. It finds, counts and cites nothing else. You can narrow the search while you write: the question you have typed stays in the field.
 
 ## The crew
 

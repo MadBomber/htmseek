@@ -180,10 +180,11 @@ class BrowserTest < ActionDispatch::SystemTestCase
     # The page has heard of its address and has nothing on its way. A link, and a step back or forward,
     # change the address at once and the page hears of it a moment later (hashchange), so what was drawn
     # before is no sign of that. The tabs are: the page writes them anew in the turn in which it hears,
-    # each with the search of the address, and is busy from then.
+    # each with the search of the address, and is busy from then. On a phone the column can be in the
+    # place of the tab.
     def settled
       until_true { page.evaluate_script(HEARD) } if address.start_with?("/search")
-      assert_selector(".tab > *", wait: SLOW) if address.start_with?("/search")
+      assert_selector(".tab > *, .narrowing .side", wait: SLOW) if address.start_with?("/search")
       assert_no_selector(BUSY, wait: SLOW)
     end
 
