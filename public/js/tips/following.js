@@ -15,6 +15,7 @@ const UNSEEN = { width: 240, height: 96 }; // what one is taken to measure befor
 let made = null;       // the promise of { tooltip, box }
 let now = null;        // { tooltip, box } once the library is here
 let at = null;         // where the pointer was last seen
+let finger = false;     // whether that was a finger and no mouse
 let wanted = false;    // what the last call asked for: the library may come after it
 
 /** The library, once for the page. Its name is in the page's import map (config/importmap.rb) */
@@ -38,9 +39,9 @@ function build({ default: Tooltip }) {
 const measured = box => box.offsetWidth ? { width: box.offsetWidth, height: box.offsetHeight } : UNSEEN;
 
 // Before the library's own listener, which places the tooltip by what it is told here
-function place({ clientX: x, clientY: y }) {
+function put({ clientX: x, clientY: y }) {
   if (!now?.box.isConnected) return;
-  const { tooltip, box } = now, { size, place: side } = pointer();
+  const { tooltip, box } = now, { size, place } = pointer(), side = finger ? 'above' : place; // a hand comes from below
   box.style.maxWidth = box.style.maxHeight = '';
   let spot = clear(side, size, { x, y, ...measured(box) }, { across: document.documentElement.clientWidth, down: innerHeight });
   if (spot.most) {
@@ -56,6 +57,20 @@ function place({ clientX: x, clientY: y }) {
 function again({ tooltip }) {
   if (at && tooltip.content()) document.body.dispatchEvent(new MouseEvent('mousemove', { clientX: at.x, clientY: at.y }));
 }
+
+/** Where a finger is, which no mousemove says in time. Each touch takes away what the last one brought; what it brings
+ *  itself comes after, since this listens first */
+export function touched(event) {
+  const was = finger;
+  finger = event.pointerType === 'touch';
+  if (!finger) { if (was) unfollow(); return; } // the mouse is back
+  if (event.type === 'pointerdown') unfollow();
+  at = { x: event.clientX, y: event.clientY };
+  put(event);
+}
+
+/** Whether it was a finger that pointed last, and no mouse */
+export const fingered = () => finger;
 
 // Turbo puts another body in the place of the one the library's element was in: then it is made anew
 function ready(make) {
@@ -93,6 +108,8 @@ function leave() {
 kind('following', unfollow);
 if (typeof globalThis.document?.addEventListener === 'function') {
   // where the pointer is, from the first: the library is told of it when it comes
-  document.addEventListener('mousemove', event => { at = { x: event.clientX, y: event.clientY }; place(event); }, true);
+  document.addEventListener('mousemove', event => { at = { x: event.clientX, y: event.clientY }; put(event); }, true);
+  for (const name of ['pointerdown', 'pointermove']) document.addEventListener(name, touched, { capture: true, passive: true });
+  document.addEventListener('pointercancel', event => { if (event.pointerType === 'touch') unfollow(); }); // it scrolls the page
   document.addEventListener('turbo:before-cache', leave);
 }

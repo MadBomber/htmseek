@@ -7,7 +7,7 @@
 // ({ data: { values } }); width "container" fills el.
 
 import { token, translucent, THEME_CHANGE } from './tokens.js';
-import { follow, unfollow } from './tips/following.js';
+import { fingered, follow, unfollow } from './tips/following.js';
 
 // Vega, Vega-Lite and Vega-Embed are one module and the interpreter of Vega's expressions another. Their names are in the
 // page's import map (config/importmap.rb), their files in vendor/javascript, made by vendor/npm/build.rb. They are
@@ -36,6 +36,13 @@ export function resolved(value, read = token) {
   if (Array.isArray(value)) return value.map(one => resolved(one, read));
   if (value?.constructor !== Object) return value;
   return Object.fromEntries(Object.entries(value).map(([key, one]) => [key, resolved(one, read)]));
+}
+
+/** A specification without a tooltip handler of its own (usermeta.embedOptions), which would be heard before ours and
+ *  come up under the pointer. */
+export function heard(spec) {
+  const { tooltip: _theirs, ...options } = spec.usermeta?.embedOptions ?? {};
+  return spec.usermeta?.embedOptions ? { ...spec, usermeta: { ...spec.usermeta, embedOptions: options } } : spec;
 }
 
 export const COLORS = [1, 2, 3, 4, 5, 6, 7, 8].map(place => `var(--c${place})`);
@@ -128,12 +135,15 @@ export function said(value) {
 }
 
 /** Vega's tooltip handler. A mark of a chart is no element with a place a tooltip could be tied to, so its tooltip
- *  follows the pointer, clear of it. What it says, the chart's table says to who has no mouse.
- *  @param tip  { show(what), hide() } */
-export function teller(tip = { show: follow, hide: unfollow }) {
+ *  follows the pointer, clear of it. What it says, the chart's table says to who has no mouse. Vega takes it away
+ *  when a finger is lifted, so that nobody could read it: it stays then, until the next touch (tips/following.js).
+ *  @param tip  { show(what), hide(), fingered(): whether it was a finger that pointed last } */
+export function teller(tip = { show: follow, hide: unfollow, fingered }) {
   let last = null;
-  const tell = (_handler, _event, _item, value) => {
+  const tell = (_handler, event, _item, value) => {
     const what = said(value), key = JSON.stringify(what);
+    if (!what && tip.fingered?.()) return;
+    if (event?.type === 'pointerdown') last = null; // the touch itself has taken away what was shown
     if (key === last) return;
     last = key;
     if (what) tip.show(what); else tip.hide();
@@ -147,11 +157,13 @@ export async function draw(el, spec, { click, on = {}, signals = {}, actions = f
   el.classList.add('chart');
   const vega = /\/vega\//.test(spec.$schema || ''), gone = leaving(el), tooltip = teller();
   const chart = await painted(async () => {
-    const made = await embed(el, resolved(spec), {
+    const made = await embed(el, heard(resolved(spec)), {
       mode: vega ? 'vega' : 'vega-lite', renderer: 'svg', actions, config: resolved(THEME), theme: undefined,
       ast: true, expr: interpreter, // no eval: see POLICY in app.rb
       tooltip
     });
+    // a tap moves nothing, and Vega shows a tooltip only for what moves
+    made.view.addEventListener('pointerdown', (event, item) => { if (event.pointerType === 'touch' && item?.tooltip != null) tooltip(null, event, item, item.tooltip); });
     if (click) made.view.addEventListener('click', (_event, item) => { if (item?.datum) click(item.datum, made.view, item); });
     for (const [name, handler] of Object.entries(on)) made.view.addEventListener(name, (_event, item) => { if (item?.datum) handler(item.datum, made.view, item); });
     return made;
