@@ -28,7 +28,14 @@ The column on the left counts what the documents found have in common.
 Two rules decide what several choices mean:
 
 - **Two values of a list where a document can have several**, such as two tags, find the documents that have **both**. The search gets narrower.
-- **Two values of a list where a document has only one**, such as two folders, find the documents that have **either**. The search gets wider.
+- **Two values of a list where a document has only one**, such as two folders, find the documents that have **either**. The search gets wider. The numbers in such a list are those of each line alone.
+
+**none**, the last line of a list, stands for the documents without a value there. It follows the same two rules:
+
+- In a list where a document has only one value, *none* and a folder find the documents of that folder and those without one.
+- In a list where a document can have several, *none* and a tag find nothing, as no document has both.
+
+A chosen *none* stays in the list, so you can click it again to take it back. **More** and the Distributions tab have it too.
 
 ## The steps above the results
 

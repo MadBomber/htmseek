@@ -6,6 +6,7 @@ require_relative "test_helper"
 class HtmseekMatchingTest < Minitest::Test
   FACETS = [
     Htmseek::Core::SOURCE,
+    Htmseek::Core::LACKS,
     Htmseek::Facet.new(key: "room", label: "Room", type: :text, narrow: true),
     Htmseek::Facet.new(key: "year", label: "Year", type: :number),
     Htmseek::Facet.new(key: "bound", label: "Bound", type: :date),
@@ -61,6 +62,27 @@ class HtmseekMatchingTest < Minitest::Test
     assert_equal({ "room" => %w[hall attic], "keywords" => [ %w[shade damp] ], "source_ids" => [ [ 3, 4 ] ] },
                  metadata("f=facet.room.hall&f=facet.keywords.shade&f=facet.room.attic&f=facet.keywords.damp&f=facet.source.3&f=facet.source.4"))
     assert_equal({ "keywords" => "shade" }, metadata("f=facet.keywords.shade"))
+  end
+
+  NO_ROOM = { "lacks" => [ "room" ] }.freeze
+
+  def test_none_is_one_more_value_of_a_facet_with_a_single_one
+    assert_equal({ "room" => [ NO_ROOM ] }, metadata("f=facet.lacks.room"))
+    assert_equal({ "room" => [ "hall", NO_ROOM, "attic" ] }, metadata("f=facet.room.hall&f=facet.lacks.room&f=facet.room.attic"))
+    assert_equal({ "shelf" => [ "a", "b", { "lacks" => [ "shelf" ] } ] }, metadata("f=facet.shelf.low&f=facet.lacks.shelf", "facet.shelf.low": stored("a", "b")))
+    assert_equal %w[room], matching("f=facet.lacks.room&f=facet.lacks.keywords").open_columns.map(&:name)
+  end
+
+  def test_none_and_a_value_of_a_list_are_both_as_two_values_are
+    assert_equal({ "keywords" => "shade", "lacks" => "keywords" }, metadata("f=facet.keywords.shade&f=facet.lacks.keywords"))
+    assert_equal({ "lacks" => [ %w[date keywords] ] }, metadata("f=facet.lacks.date&f=facet.lacks.keywords"))
+    assert_equal({ "lacks" => "maker" }, metadata("f=facet.lacks.maker"), "a facet that finds its documents itself")
+  end
+
+  def test_none_is_known_only_where_what_is_lacking_is
+    bare = Htmseek::Matching.new(Htmseek::Query.read("f=facet.lacks.room"), facets: FACETS - [ Htmseek::Core::LACKS ])
+
+    assert_equal %w[facet.lacks.room], bare.unknown.map(&:to_s)
   end
 
   def test_every_term_and_every_name_has_to_hold

@@ -75,7 +75,7 @@ class ValuesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "all of a facet, and those with a text" do
-    assert_equal 7, values("of=facet.keywords").size
+    assert_equal [ 8, 1 ], values("of=facet.keywords").then { [ it.size, it["none"] ] }
     assert_equal({ "sun" => 3 }, values("of=facet.keywords&like=SU"))
     assert_equal({ "shade" => 1 }, values("f=facet.room.attic&of=facet.keywords&like=sha"))
   end
