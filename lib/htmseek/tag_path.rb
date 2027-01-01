@@ -51,9 +51,6 @@ module Htmseek
     # @return [Boolean] whether +path+ is +branch+ or below it
     def within?(path, branch) = path == branch || path.start_with?("#{branch}:")
 
-    # @return [Array<String>] the levels between +above+ and +path+, without these two
-    def between(path, above) = levels(path)[depth(above)...-1]
-
     # What somebody wrote as a tag, as a path. There is no other rule for it, so plugins may ask here too:
     # a source that gives a tag as it is written gets the same. What comes out stays as it is when it is folded again.
     #

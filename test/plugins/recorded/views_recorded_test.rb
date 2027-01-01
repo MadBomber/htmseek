@@ -16,7 +16,7 @@ class ViewsRecordedTest < RecordedTest
     assert_equal [ 200, "text/html" ], [ response.status, response.media_type ]
     inside = response.body[%r{<script[^>]*type="application/json"[^>]*>(.*?)</script>}m, 1]
     graph  = JSON.parse(inside)
-    assert_equal JSON.parse(JSON.generate({ **Htmseek::Export.linked(data.graph, []), title: collection.name, database: HTM.config.actual_database_name })), graph
+    assert_equal JSON.parse(JSON.generate({ **Htmseek::Export.linked(data.graph, Link::Among.new(links: [], left_out: 0)), title: collection.name, database: HTM.config.actual_database_name })), graph
   end
 
   # The drawer

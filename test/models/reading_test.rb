@@ -75,7 +75,7 @@ class ReadingTest < ActiveSupport::TestCase
     assert_equal [ 1, 1, 0, nil ], [ reading.found, reading.added, reading.failed, reading.error ]
   end
 
-  test "a document to skip has not failed, one said to be unchanged has until step 6.2 is done" do
+  test "a document to skip has not failed, one that is not known and said to be unchanged has" do
     reading = fetch_all(make_source, a: Htmseek::Skip.new("no text in it"), b: Htmseek::UNCHANGED, c: Htmseek::Document.new(title: "Good", text: "Text."))
 
     assert_equal [ "finished", 3, 1, 1, 1, 0 ], [ reading.state, reading.found, reading.added, reading.failed, reading.skipped, reading.present ]

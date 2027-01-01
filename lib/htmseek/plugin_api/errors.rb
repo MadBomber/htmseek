@@ -4,8 +4,25 @@ module Htmseek
   # Two plugins that do not go together, or one that is not made as it must be
   class PluginError < StandardError; end
 
-  # A source, or what an enricher asks, cannot be reached now: try the whole reading again later
-  class Unavailable < StandardError; end
+  # An error that may say how long the place wants to be left alone. One that was raised while
+  # another was rescued says what that one said, so that nobody has to hand it on
+  module Later
+    # @param message [String, nil]
+    # @param wait [Numeric, nil] seconds; nil: nothing was said
+    def initialize(message = nil, wait: nil)
+      super(message)
+      @wait = wait
+    end
+
+    # @return [Numeric, nil] seconds from when it was raised
+    def wait = @wait || (cause.wait if cause.is_a?(Later))
+  end
+
+  # A source, or what an enricher asks, cannot be reached now: try the whole reading again later.
+  # raise Unavailable.new("It is closed for an hour", wait: 3600) when the place says for how long
+  class Unavailable < StandardError
+    include Later
+  end
 
   # This one document no longer exists where it was
   class Gone < StandardError; end

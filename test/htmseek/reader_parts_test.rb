@@ -22,12 +22,6 @@ class TagPathTest < Minitest::Test
     assert Path.within?("a:b", "a")
     refute Path.within?("ab", "a")
   end
-
-  def test_between_leaves_out_both_ends
-    assert_equal %w[a:b a:b:c], Path.between("a:b:c:d", "a")
-    assert_equal %w[a], Path.between("a:b", "")
-    assert_empty Path.between("a:b", "a")
-  end
 end
 
 class ReaderPartsTest < Minitest::Test
