@@ -105,7 +105,8 @@ module Htmseek
 
     # See Check.read
     class Reading
-      LABEL = /\A\W*(verdict|problem|fixed|answers)\b\W*?\s*[:|]\s*(.+)/i
+      # What starts a line. A remark is read for nothing: it has a line of its own, so that it stands on no other
+      LABEL = /\A\W*(verdict|problem|fixed|answers|remark)\b\W*?\s*[:|]\s*(.+)/i
       # What it writes when it has nothing to say
       EMPTY = %r{\A\W*(?:\z|(?:none|n/?a|nil|empty|nothing|no (?:problem|fix|change)s?|not (?:applicable|needed)|same|leave out|unchanged)(?!\w))}i
       BLIND = /\bno (?:source )?text\b|\b(?:not|never|no text \w+ \w+) (?:supplied|provided|given)\b/i

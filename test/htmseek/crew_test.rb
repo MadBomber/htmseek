@@ -193,6 +193,33 @@ class CrewTest < Minitest::Test
     refute_predicate Check.read(%(more on exercise | chart 1, chart 2 | "36 articles about exercise" "19 articles about leukemia" | yes\nverdict | supported), charts), :supported?
   end
 
+  def test_a_remark_on_its_own_line_is_no_correction_and_no_part
+    said  = "balance | 5 | \"Balance improved\" | yes\nin adults | 5 | | no\nverdict | partly\nfixed | Balance improved in children\n"
+    check = Check.read(said, SOURCES)
+
+    assert_equal "Balance improved in children", check.fixed
+    [ "remark | the rest matches | 5 | yes", "**remark:** fixed | as it is", "- Remark | the number | 5 | \"9\" | no" ].each do |remark|
+      assert_equal check, Check.read("#{remark}\n#{said}", SOURCES), remark
+      assert_equal check, Check.read("#{said}#{remark}", SOURCES), remark
+    end
+    assert_nil Check.read("in adults | 5 | | no\nverdict | partly\nremark | It is all there in other words", SOURCES).fixed
+    assert_equal({ why: "Off", fixed: nil }, Check.fault("verdict | wrong\nproblem | Off\nremark | The sentence reads well in all other ways"))
+  end
+
+  # A wording that no list has: what keeps it from the page is the line it is on
+  def test_the_remark_of_the_skeptic_is_never_shown
+    remark  = "One could say it in this way too, and it would be just as good"
+    skeptic = ->(message) { { text: APPROVES[message][:text].sub("verdict | supported", "under study | 21 | | no\nverdict | partly\nproblem | Only in part\nremark | #{remark}") } }
+    page    = page_of("Cytarabine treats leukemia [11].\n\n- Exercise under study improves strength [21].", skeptic)
+
+    refute_includes page[:answer].to_s, remark
+    assert_includes shown(page).map { it.values_at(:verdict, :text) }, [ "partly", "Exercise under study improves strength [21]." ]
+  end
+
+  def test_who_is_asked_for_a_correction_has_a_line_for_remarks
+    [ Skeptic::PROMPT, Skeptic::STRICT ].each { assert_equal [ 1, 1 ], [ it.scan(/\bfixed \| /).size, it.scan(/\bremark \| /).size ] }
+  end
+
   def test_what_a_strict_reader_finds
     assert_nil Check.fault("- Given: fine\nverdict | fine")
     assert_equal({ why: "It was a combination.", fixed: "A plus B helped." }, Check.fault("**verdict** | wrong\nproblem | It was a combination.\nfixed | A plus B helped."))
