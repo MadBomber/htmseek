@@ -1,49 +1,3 @@
-GIT
-  remote: https://github.com/MadBomber/htmseek-authors.git
-  revision: 59373701840e4ce315051d7e5c69c14d40bc1c9c
-  branch: main
-  specs:
-    htmseek-authors (0.4.0)
-
-GIT
-  remote: https://github.com/MadBomber/htmseek-biomedical.git
-  revision: 1ed9efc916b3addc0e4969231d6e07baac606059
-  branch: main
-  specs:
-    htmseek-biomedical (0.4.0)
-
-GIT
-  remote: https://github.com/MadBomber/htmseek-files.git
-  revision: 875b02ce2d160f1dd3c06171786f158f9cf78516
-  branch: main
-  specs:
-    htmseek-files (0.4.0)
-
-GIT
-  remote: https://github.com/MadBomber/htmseek-obsidian.git
-  revision: 113b16ed86af90267edc00107022c24c1d0a26db
-  branch: main
-  specs:
-    htmseek-obsidian (0.4.0)
-      htmseek-files (~> 0.4.0)
-
-GIT
-  remote: https://github.com/MadBomber/htmseek-pubmed.git
-  revision: 50fc3b176a890f966faf0e9b0fc762ad77b86302
-  branch: main
-  specs:
-    htmseek-pubmed (0.4.0)
-      htmseek-biomedical (~> 0.4.0)
-      rexml (>= 3.2)
-
-GIT
-  remote: https://github.com/MadBomber/htmseek-web.git
-  revision: 00692ccbb3c30f33b48b87ac8d087d471775f65c
-  branch: main
-  specs:
-    htmseek-web (0.4.0)
-      nokogiri (>= 1.18)
-
 GEM
   remote: https://rubygems.org/
   specs:
@@ -250,6 +204,16 @@ GEM
       sequel_pg
       simple_flow
       tiktoken_ruby
+    htmseek-authors (0.4.0)
+    htmseek-biomedical (0.4.0)
+    htmseek-files (0.4.0)
+    htmseek-obsidian (0.4.0)
+      htmseek-files (~> 0.4.0)
+    htmseek-pubmed (0.4.0)
+      htmseek-biomedical (~> 0.4.0)
+      rexml (>= 3.2)
+    htmseek-web (0.4.0)
+      nokogiri (>= 1.18)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
     importmap-rails (2.2.3)
@@ -631,12 +595,12 @@ DEPENDENCIES
   capybara
   debug
   htm (~> 0.4.1)
-  htmseek-authors!
-  htmseek-biomedical!
-  htmseek-files!
-  htmseek-obsidian!
-  htmseek-pubmed!
-  htmseek-web!
+  htmseek-authors (~> 0.4.0)
+  htmseek-biomedical (~> 0.4.0)
+  htmseek-files (~> 0.4.0)
+  htmseek-obsidian (~> 0.4.0)
+  htmseek-pubmed (~> 0.4.0)
+  htmseek-web (~> 0.4.0)
   importmap-rails
   jbuilder
   kamal
@@ -727,12 +691,12 @@ CHECKSUMS
   globalid (1.5.0) sha256=2b38ddb12f0765feba4a38b71032d8917ee341aaec0931f5d362eb5b192de4a3
   hashdiff (2.0.1) sha256=3c87c4ab7991b7481de66616081821f4785246c49bc3e40e7aed014e041cf55d
   htm (0.4.1) sha256=70bed790705440b111b1152aff9aae2fda2aa2dfba214eecb6fbe1f150b05739
-  htmseek-authors (0.4.0)
-  htmseek-biomedical (0.4.0)
-  htmseek-files (0.4.0)
-  htmseek-obsidian (0.4.0)
-  htmseek-pubmed (0.4.0)
-  htmseek-web (0.4.0)
+  htmseek-authors (0.4.0) sha256=12eba7fad7081b9197340ed9deec601240b89fc18b74d91841643940c7055bd3
+  htmseek-biomedical (0.4.0) sha256=dda3f485c0c427ddba060310bacdf48241cffedac8e6d618c4c878772fb5f681
+  htmseek-files (0.4.0) sha256=9683e9ec31ec8653d5a5a2ebcc9fbb2fdaae05c82ff5c59daf41e646c6e561e8
+  htmseek-obsidian (0.4.0) sha256=6001bf9d530cadf7cc7c977cd1fd8849f60621180adacd4dd31b3f334e2e0ee3
+  htmseek-pubmed (0.4.0) sha256=20fc381529b3af22202b98da2a44a9c103de6dc7fc6da7b748b013b1c82c7455
+  htmseek-web (0.4.0) sha256=8e49fa80f685ca66ee794b904ce79bf5f7d72a7c5bfc97861df4202979fe387b
   i18n (1.15.2) sha256=00f9eb62412fe593b2a65a97daa75300d37abb8f7202ec748e94b6d46a9dd1b5
   importmap-rails (2.2.3) sha256=7101be2a4dc97cf1558fb8f573a718404c5f6bcfe94f304bf1f39e444feeb16a
   io-console (0.9.6) sha256=1df4aee1622ab6666cd0a5ae5ad9ccc77bddd32d6c3a325fa452011ef1e4b9c1

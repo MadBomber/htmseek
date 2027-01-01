@@ -43,8 +43,10 @@ A plugin is a gem. Three things decide whether it runs.
 **1. A line in the `Gemfile`.** The six plugins have theirs already, in the group `plugins`. Another plugin gets a line of the same form there:
 
 ```ruby
-gem "htmseek-web", github: "MadBomber/htmseek-web", branch: "main"
+gem "htmseek-web", "~> 0.4.0"
 ```
+
+The first two numbers are HTMseek's. A plugin that is not on rubygems.org is named by its repository, see [how somebody gets your plugin](../writing-plugins/index.md#how-somebody-gets-your-plugin).
 
 **2. `bundle install`.** It fetches the gems that the `Gemfile` names.
 

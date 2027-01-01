@@ -148,20 +148,21 @@ What the application says when a needed plugin is missing is a test of the appli
 
 This part is about the six gems that HTMseek's own `Gemfile` names. A plugin from elsewhere is not locked by HTMseek and can skip it.
 
-### The revision that HTMseek names, and the gem's `main`
+### The version that HTMseek names, and the gem's `main`
 
-HTMseek's `Gemfile.lock` names one revision of each plugin gem. That is what an installation runs and what the application's gate tests. The gem's own CI tests the head of its `main` against the application's `develop`. So each side notices when the other has left it behind, and neither is changed by the other's merge.
+HTMseek's `Gemfile.lock` names one released version of each plugin gem. That is what an installation runs and what the application's gate tests. The gem's own CI tests the head of its `main` against the application's `develop`. So each side notices when the other has left it behind, and neither is changed by the other's merge.
 
-The rule: **`develop` of the application is never red**, so its lock always names a revision that passes with it. The revision moves with a pull request of the application that runs `bundle update htmseek-<name>`. The gem's `main` may be ahead of the lock for as long as nothing in the application needs what is new.
+The rule: **`develop` of the application is never red**, so its lock always names a version that passes with it. The version moves with a pull request of the application that runs `bundle update htmseek-<name>`. The gem's `main` may be ahead of the lock for as long as nothing in the application needs what is new.
 
 A change that needs both sides:
 
 1. A branch in each. In the application's branch, test with the gem's branch from its folder: `bin/rails "htmseek:test:plugin[../htmseek-web]"` and `bin/rails "htmseek:test:source[web,../htmseek-web]"`, or for a plugin without a set `bin/rails "htmseek:test:installed[../htmseek-authors]"`. In the gem's pull request, start its CI by hand with `htmseek_ref` set to the application's branch: that run is the proof, the one against `develop` may be red.
 2. **The gem is merged first.** Its `main` is then red against `develop` when the change needs the new core; that is expected, and it is the only thing that is red.
-3. The application's pull request carries its change and the new lock together. Its gate is green at once, since the lock names the merged revision.
-4. After that merge, start the gem's CI on `main` once: it is green again.
+3. **The gem is released,** with the next third number. HTMseek takes its plugins from rubygems.org, so what is only merged does not reach it.
+4. The application's pull request carries its change and the new lock together. Its gate is green at once, since the lock names the released version.
+5. After that merge, start the gem's CI on `main` once: it is green again.
 
-When the old revision of the gem passes with the new core, the application may be merged first and the lock moved later; when the new gem passes with the old core, there is no red at all. Make changes so, where you can: add to the core before a gem uses it, and take away from it only after no locked revision does.
+When the old version of the gem passes with the new core, the application may be merged first and the lock moved later; when the new gem passes with the old core, there is no red at all. Make changes so, where you can: add to the core before a gem uses it, and take away from it only after no locked version does.
 
 ### The task file of the plugins that come with HTMseek
 
@@ -177,7 +178,7 @@ Each of the six has a file `.loki` and no `Rakefile`. It is read by `asgard`, th
 
 ## Releasing
 
-None of the six gems is released yet: HTMseek takes each from its repository, at the revision that its `Gemfile.lock` names. For those six, nobody releases without the owner's word.
+The six gems are on rubygems.org since 0.4.0, and HTMseek takes them from there. Nobody releases one of them without the owner's word.
 
 A release, in plain commands, of a gem that is on its `main` with nothing uncommitted:
 
@@ -190,4 +191,4 @@ A release, in plain commands, of a gem that is on its `main` with nothing uncomm
 
 `asgard release` in a gem of the six does 3 to 5: it refuses every branch but `main`, runs every gate and builds, asks, refuses a tree with changes and a tag that is there already, and then tags, pushes and runs `gem push`. The tag is pushed before the gem: when `gem push` fails, push the package by hand, as a second `asgard release` stops at the tag.
 
-A package that is installed among the gems of a machine (`gem install`, `asgard install`) is not what HTMseek runs: its bundle says where each gem comes from. A process that is started without Bundler finds it by its name, though, so uninstall it when you have looked: `gem uninstall htmseek-pages`.
+**A package that you built and installed yourself** (`gem install`, `asgard install`) is what HTMseek runs on that machine, when its number is the one in `Gemfile.lock`: Bundler finds it there and fetches nothing. So uninstall it when you have looked, `gem uninstall htmseek-pages`, and run `bundle install`.

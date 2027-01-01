@@ -127,10 +127,10 @@ htmseek-web is version 0.3.2, older than this HTMseek, 0.4.0: a plugin is made f
 
 Run the command it names, `bundle update htmseek-web`, then start again.
 
-**The plugin is newer.** The `Gemfile` takes each plugin from the newest state of its repository. So a `bundle update` on an HTMseek that was not updated itself can fetch plugins for the next HTMseek:
+**The plugin is newer.** With the six plugins that come with HTMseek this does not happen: the `Gemfile` holds them to its first two numbers. A plugin that you added by its repository comes in its newest state, so a `bundle update` on an HTMseek that was not updated itself can fetch one for the next HTMseek:
 
 ```
-htmseek-web is version 0.5.0, newer than this HTMseek, 0.4.0: a plugin is made for one HTMseek and has its first two numbers, 0.4. Update HTMseek, or go back to the plugins that came with it: `git checkout Gemfile.lock && bundle install`. Nothing was started.
+htmseek-pages is version 0.5.0, newer than this HTMseek, 0.4.0: a plugin is made for one HTMseek and has its first two numbers, 0.4. Update HTMseek, or go back to the plugins that came with it: `git checkout Gemfile.lock && bundle install`. Nothing was started.
 ```
 
 Either update HTMseek, as described above, or go back to the plugins that came with your HTMseek: `git checkout Gemfile.lock`, then `bundle install`. Running `bundle update` again fetches the same plugins again.
