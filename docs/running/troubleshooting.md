@@ -23,7 +23,7 @@ Each entry says whether it was seen while this manual was written. The others ar
 :   The memory's database must be named `<service>_development`. The service is `htmseek` unless `HTMSEEK_SERVICE_NAME` names another.
 
 **After an update a page behaves oddly** (not provoked)
-:   Reload the page. A page that was open during the update can still run the scripts of the old version ([issue #62](https://github.com/MadBomber/htmseek/issues/62)).
+:   Reload the page. A page that was open during the update can still run the scripts of the old version.
 
 ## On the Sources page
 

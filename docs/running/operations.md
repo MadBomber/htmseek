@@ -111,7 +111,7 @@ bin/rails htmseek:database
 | `bin/rails db:prepare` | brings the files of the accounts and the jobs up to date |
 | `bin/rails htmseek:database` | brings the tables of the documents up to date. It prints a line for each collection, such as *Kitchen garden notes: 0 links to terms that a document had lost were deleted*, and ends with `htmseek_development is ready.` |
 
-Then start HTMseek with `bin/dev`, and **reload every HTMseek page that is open in your browser**. A page that was open during the update can go on with the scripts of the old version until it is reloaded ([issue #62](https://github.com/MadBomber/htmseek/issues/62)).
+Then start HTMseek with `bin/dev`, and **reload every HTMseek page that is open in your browser**. A page that was open during the update can go on with the scripts of the old version until it is reloaded.
 
 HTMseek does not start with gems that are older than the new version asks for. The message names the gem that is missing; run `bundle install`.
 

@@ -28,7 +28,6 @@ This page says plainly what HTMseek does not do, and which faults are known. The
 | Fault | Issue |
 |---|---|
 | On a new installation `bin/rails db:prepare` prints many lines about a database that does not exist, and works | [#125](https://github.com/MadBomber/htmseek/issues/125) |
-| After an update, a page that was open can run the scripts of the old version until you reload it | [#62](https://github.com/MadBomber/htmseek/issues/62) |
 
 ### Keyboard and screen reader
 
@@ -45,7 +44,6 @@ See also [Keys](../reference/keys.md).
 | Fault | Issue |
 |---|---|
 | **Take them in** says that it can bring more documents, and not how many | [#61](https://github.com/MadBomber/htmseek/issues/61) |
-| What is close in meaning showed only for searches whose words no document had. Whether that is meant is not settled | [#125](https://github.com/MadBomber/htmseek/issues/125) |
 | In a list where a document has one value only, *none* and a value together find nothing, where two values find the documents of either | [#87](https://github.com/MadBomber/htmseek/issues/87) |
 | After a search that failed, the People panel stays dimmed | [#56](https://github.com/MadBomber/htmseek/issues/56) |
 | The People panel can build a search that HTMseek refuses, and a 21st step of narrowing is answered with an error | [#63](https://github.com/MadBomber/htmseek/issues/63) |
@@ -55,7 +53,6 @@ See also [Keys](../reference/keys.md).
 
 | Fault | Issue |
 |---|---|
-| A click on a point of the picture did not narrow the search when a program drove the browser. It was not tried by hand. The lists below the picture work | [#125](https://github.com/MadBomber/htmseek/issues/125) |
 | A click during which the mouse moves at all is taken for a drag and ignored | [#98](https://github.com/MadBomber/htmseek/issues/98) |
 | An author appears twice, as *Author* and as *Authors* | [#125](https://github.com/MadBomber/htmseek/issues/125) |
 

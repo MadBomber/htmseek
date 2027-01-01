@@ -19,13 +19,13 @@ Where a document leads to another, such as a note that links to another note, th
 | You do | It does |
 |---|---|
 | Point at something | its name appears beside the pointer, with what a click does: *Click to narrow by it* |
-| Click a shared thing | narrows the search by it. *Not seen working, see below* |
-| Click a document | opens it in [the drawer](drawer.md). *Not seen working, see below* |
+| Click a shared thing | narrows the search by it |
+| Click a document | opens it in [the drawer](drawer.md) |
 | Drag | turns the picture |
 | Drag with the right button, or with ++shift++ held | moves the picture |
 | Pinch, or scroll with ++ctrl++ or ++cmd++ held | zooms. Scrolling alone moves the page |
 
-**A click on a point was not seen working while this manual was written.** The tooltip of a point says *Click to narrow by it*, and a click made by the program that drove the browser did nothing. It was not tried by hand ([issue #125](https://github.com/MadBomber/htmseek/issues/125)). A click that moves the mouse between pressing and letting go is taken for a drag and ignored ([issue #98](https://github.com/MadBomber/htmseek/issues/98)). The lists below the picture do the same, and were seen working.
+Hold the mouse still when you click a point. A click that moves the mouse between pressing and letting go is taken for a drag and ignored ([issue #98](https://github.com/MadBomber/htmseek/issues/98)). The lists below the picture do the same.
 
 The buttons in the corner of the picture turn and zoom without a mouse: **↺** and **↻** turn it to the left and to the right, **+** and **−** bring it closer and take it farther away, and **Fit** shows all of it again.
 
