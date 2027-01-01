@@ -45,10 +45,12 @@ module Htmseek
       def cut = whole.size <= Settings.get("core", "whole_up_to") ? [ whole ] : HTM::Loaders::MarkdownChunker.new.chunk(whole)
 
       # @return [String] title and text
-      def whole
-        title, text = @document.title, @version.text
-        text == title || text.start_with?("#{title}\n") ? text : "#{title}\n\n#{text}"
-      end
+      def whole = self.class.titled(@document.title, @version.text)
+
+      # @param title [String]
+      # @param text [String]
+      # @return [String] both; the text alone when it begins with the title, which ends there where a word does
+      def self.titled(title, text) = text.match?(/\A#{Regexp.escape(title)}(?![[:word:]])/) ? text : "#{title}\n\n#{text}"
 
       # @param piece [Integer] its position
       # @return [Hash] what HTM keeps beside the text: every facet that has a value, and what the core
