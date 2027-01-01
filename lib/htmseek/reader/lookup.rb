@@ -38,13 +38,36 @@ module Htmseek
           WHERE node.deleted_at IS NULL AND node.namespace = :home AND node.id IN (SELECT node_id FROM node_entities WHERE entity_id IN (SELECT id FROM family))
             AND NOT EXISTS (SELECT 1 FROM htmseek_pieces piece WHERE piece.node_id = node.id)
         SQL
-        # The tags in one place of the tree, and which documents have each. HTM counts by the document that a memory says
-        within: <<~SQL,
-          SELECT tag.id, tag.name, term.vocabulary, array_agg(DISTINCT (node.metadata ->> 'document_id')::bigint) FILTER (WHERE node.metadata ? 'document_id') AS documents
-          FROM tags tag LEFT JOIN vocabulary_terms term ON term.id = tag.vocabulary_term_id
-          LEFT JOIN node_tags held ON held.tag_id = tag.id AND held.deleted_at IS NULL LEFT JOIN nodes node ON node.id = held.node_id AND node.deleted_at IS NULL
-          WHERE tag.namespace = :home AND tag.deleted_at IS NULL AND (tag.name = :root OR starts_with(tag.name, :root || ':'))
-          GROUP BY tag.id, tag.name, term.vocabulary ORDER BY tag.id
+        # A tag's place in the tree: each level down to it, and the first of the tags that are there below it and beside it. Counted here and not
+        # in Ruby, as one level may have tens of thousands. HTM counts by the document that a memory says.
+        #   reached: how many of the levels down to the tag another one is at or below; so those below the tag reach all, those beside it all but one
+        #   branch:  the nearest tag that is there, on the way from there to each of them. Any between it and that place are passed through
+        around: <<~SQL,
+          WITH tag AS MATERIALIZED (
+            SELECT id, name, string_to_array(name, ':') AS levels, (SELECT count(*) FROM unnest(:paths) path WHERE name = path OR starts_with(name, path || ':')) AS reached
+            FROM tags WHERE namespace = :home AND deleted_at IS NULL AND (name = :root OR starts_with(name, :root || ':'))
+          ), filed AS MATERIALIZED (
+            SELECT DISTINCT held.tag_id, (node.metadata ->> 'document_id')::bigint AS document FROM tag JOIN node_tags held ON held.tag_id = tag.id AND held.deleted_at IS NULL
+            JOIN nodes node ON node.id = held.node_id AND node.deleted_at IS NULL WHERE node.metadata ? 'document_id'
+          ), branch AS (
+            SELECT DISTINCT ON (tag.id) tag.id, tag.reached, nearest.id AS top, nearest.name
+            FROM tag CROSS JOIN LATERAL generate_series(tag.reached + 1, cardinality(tag.levels)) AS level
+            JOIN tag nearest ON nearest.name = array_to_string(trim_array(tag.levels, cardinality(tag.levels) - level::int), ':')
+            WHERE tag.reached >= cardinality(:paths) - 1 ORDER BY tag.id, level
+          ), beside AS (
+            SELECT reached, top, name, count(DISTINCT document) AS articles, count(*) FILTER (WHERE branch.id = top) AS own
+            FROM branch JOIN filed ON filed.tag_id = branch.id GROUP BY reached, top, name
+          ), listed AS (
+            SELECT *, count(*) OVER (PARTITION BY reached) AS total, row_number() OVER (PARTITION BY reached ORDER BY own DESC, name COLLATE "C") AS place FROM beside
+          ), furthest AS (
+            SELECT max(reached) AS reached FROM tag JOIN filed ON filed.tag_id = tag.id GROUP BY document
+          )
+          SELECT 'path' AS list, (SELECT id FROM tag WHERE name = level.path) AS id, level.path AS name, NULL AS total, level.place,
+                 (SELECT count(*) FROM furthest WHERE reached >= level.place) AS articles
+          FROM unnest(:paths) WITH ORDINALITY AS level (path, place)
+          UNION ALL
+          SELECT CASE reached WHEN cardinality(:paths) THEN 'children' ELSE 'siblings' END, top, name, total, place, articles FROM listed WHERE place <= :most
+          ORDER BY list, place
         SQL
         # How many documents are filed under each of some tags, or below it
         filed: <<~SQL
@@ -126,10 +149,18 @@ module Htmseek
         Dataset::Tag.new(id:, **FreeTags.named([ row ]).first, article_ids: []) if row
       end
 
-      # @param root [String] the first level of a path
-      # @return [Array<Dataset::Tag>] it and all below it, each with its documents. What is written in the documents is not
-      #   looked up for them: see #written
-      def tags_within(root) = ask(SQL[:within], root:).map { |row| Dataset::Tag.new(**row.slice(:id, :name, :vocabulary), article_ids: row[:documents].to_a) }
+      # Where a tag is, and what is near it. A tag that no document has is not listed, unless one has a tag below it
+      #
+      # @param path [String] of a tag
+      # @param most [Integer] tags of each list
+      # @return [Hash{Symbol => Array<Hash>}] path: each level, the top first, children: and siblings: those with the most documents
+      #   of their own first. Each with id: (nil where no tag is), name:, articles: that have it or one below it, and total: of its list
+      def around(path, most:)
+        paths = TagPath.levels(path)
+        rows  = ask(SQL[:around], paths: Sequel.pg_array(paths, :text), root: paths.first, most:).to_hash_groups(:list)
+        %i[path children siblings].to_h { |list| [ list, rows.fetch(list.to_s, []).map { it.slice(:id, :name, :articles, :total) } ] }
+      end
+
 
       # @param paths [Array<String>] of tags
       # @return [Hash{String => Array<String>}] each that came with the documents => what is written at its levels
