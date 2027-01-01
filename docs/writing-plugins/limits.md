@@ -74,4 +74,3 @@ What a writer of a plugin gem meets today, each with its issue. None of them is 
 |---|---|
 | **Installing.** A plugin is a line in HTMseek's own `Gemfile` and `bundle install`. There is no switch in the settings. Plugin gems outside the `Gemfile` are not looked for, and none of this is planned | [118](https://github.com/MadBomber/htmseek/issues/118) |
 | **The set of a source from elsewhere.** A source has no set unless its name is added to a list in the application (`PluginSets::SOURCES`). Its `test/installed` runs without one. The application's test support, which such tests use, is not on [the list](api.md) and can change without notice | none |
-| **Tests in a browser in a gem's CI.** The runner's Chrome cannot draw the application's pages, so they are skipped there | [115](https://github.com/MadBomber/htmseek/issues/115) |
