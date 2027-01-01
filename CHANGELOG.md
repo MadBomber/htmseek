@@ -24,6 +24,7 @@ gem's are HTMseek's. The third number is each one's own.
 - A title is no longer put before a text that begins with it as whole words. Health tells memories that belong to no document apart, with what to do about them (#133).
 - `db:prepare`, `db:test:prepare`, `htmseek:database` and `htmseek:fixture:load` no longer change the tests' databases while a test run is under way; they say who is there and end (#68).
 - `asgard doc build` fails on a broken link or anchor (#125).
+- The Docker image no longer holds the tests, the test gems or local files of the checkout. The manual says how it was started, and how it gets a plugin of one's own (#114).
 
 ### For plugins
 
