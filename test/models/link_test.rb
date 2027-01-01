@@ -80,7 +80,7 @@ class LinkTest < ActiveSupport::TestCase
     shelve(:roses, where: "other")
     [ @source, other ].each { |source| read(source) }
     both = @collection.documents_dataset
-    assert_equal [ [], [], [] ], [ to(:ferns), from(:roses, other), Link.among(both.select_map(:id)) ]
+    assert_equal [ [], [], [] ], [ to(:ferns), from(:roses, other), Link.among(both.select_map(:id)).links ]
 
     both.update(scope_source_id: nil)
     assert_equal [ [ %w[Roses link] ], [ %w[Ferns link] ] ], [ to(:ferns), from(:roses, other) ], "where keys are the collection's, it is that one"
@@ -137,10 +137,11 @@ class LinkTest < ActiveSupport::TestCase
     shelve(:mosses)
     read
     ferns, roses, mosses = %w[ferns roses mosses].map { book(it).id }
-    assert_equal [ [ ferns, roses, "link" ], [ roses, ferns, "link" ] ], Link.among([ ferns, roses ]).map(&:deconstruct)
-    assert_equal 3, Link.among([ ferns, roses, mosses ]).size
-    assert_empty Link.among([])
-    assert_equal [ [ [ ferns, roses, "link" ] ], 3 ], [ Link.among([ ferns, roses, mosses ], limit: 1).map(&:deconstruct), Link.count_among([ ferns, roses, mosses ]) ]
+    assert_equal [ [ ferns, roses, "link" ], [ roses, ferns, "link" ] ], Link.among([ ferns, roses ]).links.map(&:deconstruct)
+    assert_equal [ 3, 0 ], Link.among([ ferns, roses, mosses ]).then { [ it.links.size, it.left_out ] }
+    assert_equal [ [], 0 ], Link.among([]).deconstruct
+    assert_equal [ [ [ ferns, roses, "link" ] ], 2 ], Link.among([ ferns, roses, mosses ], limit: 1).then { [ it.links.map(&:deconstruct), it.left_out ] }
+    assert_equal [ 3, 0 ], Link.among([ ferns, roses, mosses ], limit: 3).then { [ it.links.size, it.left_out ] }
   end
 
   test "of many links some are read, and it is said how many there are" do

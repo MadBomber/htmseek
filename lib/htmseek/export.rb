@@ -10,13 +10,14 @@ module Htmseek
     def file_name(slug) = "#{slug}-graph.html"
 
     # @param graph [Hash] see Graph.build
-    # @param links [Array<#from, #to>] what one document leads to, by the numbers of the documents
+    # @param among [#links, #left_out] what one document leads to, by the numbers of the documents (Link.among)
     # @return [Hash] the graph with the layer linked: the positions of the points, two a line, from first. A link
-    #   to a document that is not drawn is left out, and two of one kind and another are one line
-    def linked(graph, links)
+    #   to a document that is not drawn is left out, and two of one kind and another are one line. links_left_out:
+    #   how many there are beyond those that were read, which the page says
+    def linked(graph, among)
       at    = graph[:points].each_with_index.filter_map { |point, position| [ point[:id], position ] if point[:kind] == "article" }.to_h
-      lines = links.map { at.values_at(it.from, it.to) }.select(&:all?).uniq
-      { **graph, layers: { **graph[:layers], linked: lines.flatten } }
+      lines = among.links.map { at.values_at(it.from, it.to) }.select(&:all?).uniq
+      { **graph, layers: { **graph[:layers], linked: lines.flatten }, links_left_out: among.left_out }
     end
 
     # Where the template wants the colours of the theme
