@@ -18,7 +18,13 @@ module Htmseek
     # documents: in any other the models may write there, as before the plugin was installed.
     #
     # @return [Array<Vocabulary>] the open ones of the collection whose memory is asked now; none outside of any
-    def vocabularies = Here.vocabularies
+    def vocabularies(home = HTM::Namespace.home) = Here.vocabularies(home)
+
+    # What HTM keeps from its models and robots (its setting reserved_tag_prefixes)
+    #
+    # @param home [String] a namespace
+    # @return [Array<String>] what the documents' tags begin with there
+    def reserved(home) = vocabularies(home).map(&:prefix)
 
     # @param ground [Hash] domain: and kinds: of a collection
     # @return [Array<Vocabulary>] the open ones there
@@ -48,8 +54,7 @@ module Htmseek
       end
 
       # @return [Array<Vocabulary>]
-      def vocabularies
-        home = HTM::Namespace.home
+      def vocabularies(home = HTM::Namespace.home)
         held = Fiber[KEY]
         (held&.home == home ? held : Held.new(home, ::Collection.first(namespace: home))).vocabularies
       end

@@ -4,3 +4,4 @@ lib/htmseek/free_tags.rb vocabulary_terms: the lists are the same for all collec
 lib/htmseek/memory/filing.rb htmseek_filings given: of these documents, by their numbers
 lib/htmseek/memory/filing.rb htmseek_filings noted: of one document, by its number, and the rows that take their place
 lib/htmseek/memory/refiling.rb htmseek_filings: of one collection, by its number
+lib/htmseek/memory/inherited.rb htmseek_pieces: numbers of memories that HTM leaves alone, within a query of its own that keeps to the namespace

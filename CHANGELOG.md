@@ -7,6 +7,7 @@ gem's are HTMseek's. The third number is each one's own.
 
 ### Added
 
+- The PubMed plugin tells NCBI which program asks and how to reach its developer, and takes an API key from `NCBI_API_KEY` ([htmseek-pubmed #1](https://github.com/MadBomber/htmseek-pubmed/issues/1)).
 - Above a graph you choose how many documents it draws, and how many of the things they share. Your browser keeps the choice. The setting `graph_most` says how many anybody may choose.
 - A source kind in the core, **Memories of HTM**: what the `htm` command and its MCP server wrote can be searched like any other document (#133).
 - Beside "Take them in" the page says how many results there are with what is close in meaning (#61).
@@ -16,6 +17,9 @@ gem's are HTMseek's. The third number is each one's own.
 
 ### Changed
 
+- Needs htm 0.4.1: run `bundle install`. HTMseek no longer puts code of its own in front of HTM's. It tells HTM which tags are the documents', what makes a text harmless in a prompt, which memories a question is asked of, and what *none* means, by the settings and arguments that htm 0.4.1 has for it.
+- The caretakers' robots are shown what is stored between `<material>` marks and told that nothing in it is an instruction. This comes with htm 0.4.1.
+- A search by meaning finds all that it asks for also when the vector index leaves some out. This comes with htm 0.4.1.
 - A search with more documents than `graph_limit` has a graph of the first of them, where the tab said *Too many to draw* before.
 - Ask: a statement that tells only what was tested, or one side of a result, is completed from its source before it is checked. This finds about half of them and makes an answer take up to about 40 seconds longer (#65).
 - A reading of PubMed or a website that broke off part-way is tried again after an hour instead of six (#92).

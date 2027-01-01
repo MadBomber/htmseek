@@ -13,16 +13,12 @@ module Htmseek
 
       module_function
 
-      # What HTM#facets answers, which has no way to be given a vector
+      # What HTM#facets answers, with the vector that is there
       #
       # @param htm [HTM]
       # @param words [String, nil]
-      # @param by [Hash] as for HTM#facets, and so are the others
       # @return [Hash]
-      def facets(htm, words, by: {}, except: [], ids: false, **matching)
-        request = HTM::FacetRequest.build(words, matching, by:, except:, ids:)
-        request.query.in_scope { htm.long_term_memory.count_facets(request.matching, embedding_service: self, **request.counting) }
-      end
+      def facets(htm, words, **asked) = htm.facets(words, embedding_service: self, **asked)
 
       # HTM asks its service this
       #

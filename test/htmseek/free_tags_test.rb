@@ -168,6 +168,20 @@ class FreeTagsTest < ActiveSupport::TestCase
     assert_equal [ [], %w[own:labels:a], %w[own:labels:a] ], [ *nodes, stated ].map { tags_on(it) }
   end
 
+  test "a proposition that is the text of a document keeps the tags of that document" do
+    tag_book(:one, "a", "b")
+    tag_book(:two, "b")
+    read
+    one, two = %w[one two].map { book(it).node_id }
+    HTM.db[:nodes].where(id: two).update(epistemic_status: "extracted")
+    HTM.db[:node_links].insert(from_node_id: two, to_node_id: one, kind: "derived_from", process: "proposition_job")
+
+    tag_book(:one, "a")
+    read
+    assert_equal %w[own:labels:a], tags_on(one)
+    assert_includes tags_on(two), "own:labels:b"
+  end
+
   test "two documents with one memory, one with the tag and one without" do
     other = attach_shelf(where: "other")
     tag_book(:tagged, "a/b", text: "The same.").update(title: "Same")
@@ -302,7 +316,7 @@ class FreeTagsTest < ActiveSupport::TestCase
     @labels = ->(kinds:, **) { kinds.any? ? [ FreeTagging::LABELS ] : [] }
     @collection.refresh
     assert_equal [ [ "labels" ], [] ], [ @collection, other ].map { |one| one.within { Htmseek::FreeTags.vocabularies.map(&:name) } }
-    assert_equal [ "Only documents have tags there", nil ], [ @collection, other ].map { |one| one.within { HTM::TagService.tag_problem("own:labels:pdf") } }
+    assert_equal [ [], %w[own:labels:pdf] ], [ @collection, other ].map { |one| one.within { HTM::TagService.validate_and_filter_tags(%w[own:labels:pdf]) } }
     assert_nil other.within { Htmseek::FreeTags.owner("own:labels:pdf") }
     assert_empty Htmseek::FreeTags.vocabularies, "outside any collection"
     assert_equal [ "labels" ], HTM.with_namespace(@collection.namespace) { Htmseek::FreeTags.vocabularies.map(&:name) }, "as in a job of HTM, which knows the namespace only"

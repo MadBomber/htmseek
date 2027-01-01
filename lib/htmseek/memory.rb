@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "memory/apart"
+require_relative "free_tags"
 require_relative "memory/lacking"
 require_relative "memory/prompts"
 require_relative "memory/question_vectors"

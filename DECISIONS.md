@@ -1070,3 +1070,22 @@ The owner had every open issue given to an agent, which checked it, asked whethe
 - **`graph_limit` is the start, `graph_most` the end** (500). Whoever asks for more gets `graph_most`, without an error, since a browser may have kept a number from before the setting was lowered.
 - **The number beside a shared thing counts the documents that are drawn.** When that is not the whole search the page says so: a click narrows the whole search and can leave more.
 - **Measured** with 483 documents on an M2 Max with its graphics card, in Chrome: the picture turns at 60 frames a second in every size up to 483 documents and 120 shared things, and is at rest after 0.9 s at most. The server needs 0.05 s for 60 documents, 0.15 s for 120, 0.29 s for 250 and 0.65 s for 483. About 30 to 50 names find room in any size, so 60 stays the start. Not measured: a weaker computer, one without a graphics card, more than 483 documents.
+
+## On htm 0.4.1: no code in front of HTM's any more (2027-01-01)
+
+What HTMseek had asked of HTM is there, so the modules that went before HTM's own, and the queries that were copied from it, are gone. This replaces what is said of them under step 6.2, batch C, and under H12.
+
+| Was | Is now | htm |
+|---|---|---|
+| the six modules of `memory/apart.rb`, two with a copied query | `HTM.config.reserved_tag_prefixes = FreeTags.method(:reserved)`, asked with the namespace | #202 |
+| a statement of its own that takes tags off the sentences of a document | `HTM::TagPropagation.withdraw`, `except:` the memories that are documents themselves | #202 |
+| `Prompts::Harmless` before five methods of `HTM::Config` | `HTM.config.prompt_text_filter = Material.method(:harmless)` | #205 |
+| `QuestionVectors.facets` with HTM's inner classes | `htm.facets(words, embedding_service:)` | #206 |
+| `Lacking::Asked` before `HTM::SqlBuilder` | `HTM::MetadataMatch` | #207 |
+| `Crew::Confined` before the searches of `LongTermMemory` | `htm.recall(query, node_ids:)` | #208 |
+
+- **The Gemfile asks for `~> 0.4.1`.** With 0.4.0 the application would stop at its start for want of the settings; Bundler says it sooner and better.
+- **The refusals at the start went with the modules.** They were there because a module before a method that has been renamed does nothing and says nothing. A setting or an argument that is gone raises an error by itself.
+- **The walk over HTM's prompts stays** (`prompts_test.rb`): it now fails when HTM fills a template with a text that did not pass the filter.
+- **The caretakers' robots get marks around what is stored from HTM itself.** What H12 listed for the owner is done there.
+- **Not replaced:** `Memory::Filing.link`, which writes the tags of a document with one statement.
