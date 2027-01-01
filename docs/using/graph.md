@@ -10,7 +10,22 @@ The picture has three dimensions. A blue ball is a document. A diamond, a box or
 
 The picture moves until it has found its shape, and then stands still.
 
-It is drawn for 60 documents or fewer; the setting *graph_limit* changes that number. For a larger search the tab is built to offer filters that lead to fewer documents. The collection of this manual was too small to show that.
+## How much is drawn
+
+Of a large search the first 60 documents are drawn, in the order of the results. The line above the picture says so, and you can change it there:
+
+> Draw **the first 60** of 483 documents, newest first, and **28** of the 42 things they share.
+
+Both numbers are lists. Choose 30, 60, 120, 250 or **all** documents, and 28, 60 or 120 of the things they share; only numbers that make a difference are offered. What most of the drawn documents have comes first. When a search is small enough to be drawn whole, the line is not there.
+
+More is not always better. Up to about 120 documents you can follow single lines. With several hundred you see which documents lie together, but only some of the names find room.
+
+Your browser keeps the choice for every search, signed in or not. A link that you send to somebody does not carry it: they see the search in the size that they chose.
+
+- The setting *graph_limit* says how many documents are drawn for somebody who has not chosen. It is 60.
+- The setting *graph_most* says how many anybody may choose. It is 500, and **all** ends there.
+
+Below the picture of a search that is not drawn whole, **To draw all of a search, narrow it** offers filters that lead to fewer documents.
 
 Where a document leads to another, such as a note that links to another note, the picture is built to draw an arrow between the two. Links come from the plugin `htmseek-obsidian`; see its [manual](https://github.com/MadBomber/htmseek-obsidian/blob/main/docs/manual.md).
 
@@ -36,10 +51,10 @@ The name that appears beside the pointer is a tooltip that follows the pointer. 
 
 The same is written out below the picture, and all of it works with the keyboard and with a screen reader, which the picture does not.
 
-**Shared by these documents** lists what is shared, kind by kind, each with the number of documents that a click on it leaves. A click narrows the search, and the browser's Back button undoes it.
+**Shared by these documents** lists what is shared, kind by kind, each with the number of drawn documents that have it. When all documents of the search are drawn, that is how many a click on it leaves; otherwise there can be more, because a click narrows the whole search. A click narrows the search, and the browser's Back button undoes it.
 
 **The … drawn** lists the documents.
 
 ## Taking it with you
 
-**Save this graph as a page of its own** downloads the documents of this search, with what was read in them, as one HTML file. It opens in any browser, without HTMseek. It contains your data, so share it only with people who may see that.
+**Save this graph as a page of its own** downloads the documents that are drawn, with what was read in them, as one HTML file. When they are not all of the search, its title says so. It opens in any browser, without HTMseek. It contains your data, so share it only with people who may see that.

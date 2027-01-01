@@ -8,7 +8,8 @@ class DrawingsControllerTest < ActionDispatch::IntegrationTest
   test "the documents, and what two or more of them have" do
     answer = ask_with("f=facet.room.hall")
 
-    assert_equal [ 5, false, 60, 0 ], answer.values_at("total", "too_many", "limit", "left_out")
+    assert_equal [ 5, 60, 500, 28, 0, [] ], answer.values_at("total", "limit", "most", "shared_limit", "left_out", "suggestions")
+    assert_equal({ "documents" => [], "shared" => [] }, answer["choices"], "all of it is drawn")
     assert_equal ids(:ferns, :hostas, :mosses, :lilies, :roses).sort, answer["documents"].pluck("id").sort
     assert_equal [ "Ferns", "1998-04-01" ], answer["documents"].find { it["id"] == ids(:ferns).first }.values_at("title", "date")
     slug = thing(answer, "name.pest.slug")
@@ -53,7 +54,7 @@ class DrawingsControllerTest < ActionDispatch::IntegrationTest
     first = ids(*BOOKS.keys).first(most)
     answer = ask_with("f=only..#{first.join("-")}")
 
-    assert_equal [ 10, false, first.sort ], [ most, answer["too_many"], answer["documents"].pluck("id").sort ]
+    assert_equal [ 10, first.sort, [] ], [ most, answer["documents"].pluck("id").sort, answer["suggestions"] ]
   end
 
   test "the sources are named" do
@@ -159,11 +160,47 @@ class DrawingsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ [ "name.plant.fern", 10 ] ], ask_with("")["suggestions"].map { it.values_at("filter", "count") }
   end
 
-  test "one above the limit there is no picture" do
+  test "of more than are drawn the first are, in the order of the results" do
     Htmseek::Settings.set("core", "graph_limit", 11, by: "me@example.org")
-    answer = ask_with("")
+    answer = ask_with("s=oldest")
+    listed = Htmseek::ResultSet.new(Htmseek::Query.read("s=oldest"), @shelf).ids
 
-    assert_equal [ 12, true, 11, nil ], answer.values_at("total", "too_many", "limit", "documents")
+    assert_equal [ 12, 11, "oldest", [ 11, 12 ] ], [ *answer.values_at("total", "limit", "sort"), answer["choices"]["documents"] ]
+    assert_equal listed.first(11), answer["documents"].pluck("id")
+    assert_empty answer["shared"].flat_map { it["documents"] } - listed.first(11), "what is shared is counted in what is drawn"
+  end
+
+  test "the reader chooses how many are drawn, up to the most that the setting allows" do
+    assert_equal [ 3, 3 ], sized("documents=3").then { [ it["limit"], it["documents"].size ] }
+    assert_equal [ 500, 12 ], sized("documents=all").then { [ it["limit"], it["documents"].size ] }
+    Htmseek::Settings.set("core", "graph_most", 10, by: "me@example.org")
+
+    %w[documents=all documents=11 shared=60].each { |asked| assert_equal [ 10, 10 ], sized(asked).then { [ it["limit"], it["documents"].size ] }, asked }
+  end
+
+  test "the reader chooses how many shared things are drawn" do
+    all = sized("")
+    few = sized("shared=2")
+
+    assert_equal all["shared"].first(2), few["shared"]
+    assert_equal all["shared"].size + all["left_out"], 2 + few["left_out"]
+    assert_equal 120, sized("shared=9999")["shared_limit"]
+  end
+
+  test "a size that is none is refused" do
+    [ "documents=0", "documents=many", "documents=", "shared=-1", "shared=all" ].each do |asked|
+      get "/c/#{@shelf.slug}/api/drawing?#{asked}"
+      assert_response :bad_request, asked
+    end
+  end
+
+  test "another size is another answer, the same is known" do
+    get "/c/#{@shelf.slug}/api/drawing?documents=3"
+    etag = response.etag
+    { "documents=3" => :not_modified, "documents=4" => :success, "documents=3&shared=60" => :success }.each do |asked, status|
+      get "/c/#{@shelf.slug}/api/drawing?#{asked}", headers: { "HTTP_IF_NONE_MATCH" => etag }
+      assert_response status, asked
+    end
   end
 
   test "names beyond those that are listed lead under the limit" do
@@ -218,6 +255,8 @@ class DrawingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+    def sized(asked) = ask_with(asked)
+
     def thing(answer, filter) = answer["shared"]&.find { it["filter"] == filter }
 
     # With the models answering when the query asks one

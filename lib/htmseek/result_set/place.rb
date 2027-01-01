@@ -5,7 +5,7 @@ module Htmseek
     # What has to be known about a collection to count in it. Looked up once for a
     # request, so that all of an answer is about the same revision.
     class Place
-      READ = %w[results_shown column_values graph_limit search_by_meaning meaning_from].freeze # settings that change an answer
+      READ = %w[results_shown column_values graph_limit graph_most search_by_meaning meaning_from].freeze # settings that change an answer
 
       attr_reader :collection, :revision
 

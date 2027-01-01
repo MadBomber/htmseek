@@ -6,8 +6,11 @@
     "query": "f=name.disease.Down+syndrome&y=-2005",
     "total": 3,
     "exact": true,
+    "sort": "newest",
     "limit": 60,
-    "too_many": false,
+    "most": 500,
+    "shared_limit": 28,
+    "choices": {"documents":[],"shared":[]},
     "documents": [
       {"id":5626,"title":"First-trimester or second-trimester screening, or both, for Down's syndrome","date":"2005-11-12"},
       {
@@ -184,6 +187,7 @@
     ],
     "left_out": 0,
     "links": [],
-    "links_left_out": 0
+    "links_left_out": 0,
+    "suggestions": []
   }
 }

@@ -31,8 +31,9 @@ const { nodesOf, linksOf, palette, lineColour, arrowColour, end } = await import
 const { closer, turned, times, view, onScreen, middle, fitted, lens, sides, spread, away, level } = await import('../../public/js/graph/camera.js');
 const { fits, byRank, beside, written, inMiddle } = await import('../../public/js/graph/labels.js');
 const { Picture, shapes } = await import('../../public/js/graph/picture.js');
+const { ALL, KEY, asked: askedSize, chooser, keep, read, size } = await import('../../public/js/graph/size.js');
 const { searchFor } = await import('../../public/js/graph/old_address.js');
-const { styled, Tab, tooMany, groups, lists, linked, exportOf } = await import('../../public/js/search/tabs/graph.js');
+const { styled, Tab, narrower, groups, lists, linked, exportOf } = await import('../../public/js/search/tabs/graph.js');
 const { THEME_CHANGE } = await import('../../public/js/tokens.js');
 
 /** Every element in the tree with this tag */
@@ -42,7 +43,7 @@ const text = element => typeof element === 'string' ? element : [element.textCon
 const thing = (kind, group, label, token, value, documents) => ({ kind, group, label, token, text: value, filter: `${kind}.${group}.${value}`, documents });
 // Two documents about slugs, one of them and a third in the north bed
 const DRAWING = {
-  query: 'q=shade', total: 3, too_many: false, limit: 60, left_out: 0,
+  query: 'q=shade', total: 3, exact: true, limit: 60, shared_limit: 28, choices: { documents: [], shared: [] }, suggestions: [], left_out: 0,
   documents: [{ id: 7, title: 'Ferns', date: null }, { id: 8, title: 'Hostas', date: null }, { id: 9, title: 'Mosses', date: null }],
   shared: [thing('name', 'pest', 'Pests', 'c2', 'slug', [7, 8, 8]), thing('term', 'beds', 'Beds', 'tag', 'north', [7, 9, 404]), thing('facet', 'source', 'Source', 'proposition', 'main', [7, 8])]
 };
@@ -548,12 +549,74 @@ test('the wheel scrolls the page, and zooms only with Ctrl or ⌘ held', async (
   assert.ok(!wheel({ metaKey: true }));
 });
 
-test('above the limit the filters are offered, each a click', () => {
-  const chosen = [], made = tooMany({ total: 312, limit: 60, exact: true, suggestions: [{ of: 'Pests', text: 'slug', count: 19, filter: 'name.pest.slug' }] }, filter => chosen.push(filter));
-  assert.match(text(made), /There are 312 documents\. A graph is drawn for 60 or fewer/);
+test('of a search that is not drawn whole the filters are offered, each a click', () => {
+  const chosen = [], made = narrower({ limit: 60, suggestions: [{ of: 'Pests', text: 'slug', count: 19, filter: 'name.pest.slug' }] }, filter => chosen.push(filter));
+  assert.match(text(made), /To draw all of a search, narrow it.*Pests: slug 19/);
   all(made, 'button')[0].dispatchEvent(new Event('click'));
   assert.deepEqual(chosen, ['name.pest.slug']);
-  assert.match(text(tooMany({ total: 40, limit: 60, exact: false, suggestions: [] })), /Not all documents of this search can be listed/);
+  assert.equal(narrower({ limit: 60, suggestions: [] }), null);
+});
+
+// ── how much is drawn: size.js ──
+const LARGE = { ...DRAWING, total: 483, limit: 60, sort: 'newest', left_out: 39, choices: { documents: [30, 60, 120, 250, 483], shared: [28, 60] } };
+const options = list => list.children.map(one => [one.attributes.value, text(one), one.hasAttribute('selected')]);
+
+test('what the browser keeps is used only when it is a size', () => {
+  assert.deepEqual(read('{"documents":120,"shared":60}'), { documents: 120, shared: 60 });
+  assert.deepEqual(read('{"documents":"all"}'), { documents: ALL, shared: null });
+  for (const none of [null, '', 'no', 'null', '[]', '{"documents":-3,"shared":"all"}', '{"documents":1.5}', '{"documents":"<b>"}']) assert.deepEqual(read(none), { documents: null, shared: null }, none);
+  assert.equal(askedSize({ documents: null, shared: null }), '');
+  assert.equal(askedSize({ documents: ALL, shared: 60 }), 'documents=all&shared=60');
+});
+
+test('a choice is kept, and another window of the browser is heard', () => {
+  const kept = {};
+  globalThis.localStorage = { getItem: key => kept[key] ?? null, setItem: (key, value) => { kept[key] = value; } };
+  try {
+    keep({ documents: 120 });
+    keep({ shared: 60 });
+    assert.deepEqual(JSON.parse(kept[KEY]), { documents: 120, shared: 60 });
+    assert.equal(exportOf('q=shade'), '/export/graph.html?documents=120&shared=60&q=shade');
+    kept[KEY] = '{"documents":30}';
+    page.dispatchEvent(Object.assign(new Event('storage'), { key: KEY }));
+    assert.deepEqual(size(), { documents: 30, shared: null });
+    globalThis.localStorage = { getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); } };
+    keep({ documents: 250 });
+    assert.equal(size().documents, 250, 'a browser that keeps nothing has it as long as the page lasts');
+  } finally { keep({ documents: null, shared: null }); delete globalThis.localStorage; }
+});
+
+test('the sentence says how much of what is drawn, and both numbers can be chosen', () => {
+  const chosen = [], made = chooser(LARGE, 'documents', change => chosen.push(change)), [documents, shared] = all(made, 'select');
+  assert.match(text(made), /^Draw .* of 483 documents, newest first , and .* of the 42 things they share \.$/);
+  assert.deepEqual(options(documents), [['30', 'the first 30', false], ['60', 'the first 60', true], ['120', 'the first 120', false], ['250', 'the first 250', false], ['all', 'all', false]]);
+  assert.deepEqual(options(shared), [['28', '28', true], ['60', 'all', false]]);
+  for (const [list, value] of [[documents, '120'], [documents, 'all'], [shared, '60']]) { list.value = value; list.dispatchEvent(new Event('change')); }
+  assert.deepEqual(chosen, [{ documents: 120 }, { documents: ALL }, { shared: 60 }]);
+});
+
+test('as many as may be chosen are not called all when there are more', () => {
+  const made = chooser({ ...LARGE, total: 1000, exact: false, limit: 500, sort: null, choices: { documents: [250, 500], shared: [] } }, 'documents', () => {});
+  assert.deepEqual(options(all(made, 'select')[0]), [['250', 'the first 250', false], ['all', 'the first 500', true]]);
+  assert.match(text(made), /of more than 1,?000 documents/);
+  assert.match(text(chooser({ ...LARGE, total: 3, choices: { documents: [], shared: [28, 60] } }, 'documents', () => {})), /^Draw all 3 documents and/);
+  assert.equal(chooser(DRAWING, 'documents', () => {}), null, 'nothing to choose');
+});
+
+test('a choice draws the same search again, in that size', async () => {
+  const { shown, asked, made } = tab();
+  const first = shown.update({ answer: { query: 'q=shade' } });
+  asked[0].done(LARGE);
+  await first;
+  assert.equal(asked[0].path, '/api/drawing');
+  try {
+    const again = shown.resize({ documents: 120 });
+    assert.deepEqual([asked[1].path, asked[1].query], ['/api/drawing?documents=120', 'q=shade']);
+    asked[1].done({ ...LARGE, limit: 120 });
+    await again;
+  } finally { keep({ documents: null }); }
+  assert.equal(made.length, 2);
+  assert.match(text(shown.body), /The numbers count the 3 that are drawn/);
 });
 
 test('what is shared is listed by what it is, and every document can be opened', () => {
@@ -630,19 +693,19 @@ test('a click while the answer to the last one is on its way does nothing', asyn
   assert.deepEqual(steps, ['name.pest.slug', 'term..beds:north']);
 });
 
-test('above the limit a filter is offered once per click', async () => {
+test('a filter that is offered is taken once per click', async () => {
   const { shown, asked, steps } = tab();
   const first = shown.update({ answer: { query: 'q=shade' } });
-  asked[0].done({ query: 'q=shade', total: 90, limit: 60, exact: true, too_many: true, suggestions: [{ of: 'Pests', text: 'slug', count: 19, filter: 'name.pest.slug' }] });
+  asked[0].done({ query: 'q=shade', total: 90, limit: 60, exact: true, documents: DRAWING.documents, shared: [], left_out: 0, suggestions: [{ of: 'Pests', text: 'slug', count: 19, filter: 'name.pest.slug' }] });
   await first;
-  const button = all(shown.body, 'button')[0];
+  const button = all(shown.body, 'button').find(one => text(one).startsWith('Pests'));
   button.dispatchEvent(new Event('click'));
   button.dispatchEvent(new Event('click'));
   assert.deepEqual(steps, ['name.pest.slug']);
 });
 
 test('a suggestion that leaves more than are drawn is said to', () => {
-  const said = count => text(tooMany({ total: 312, limit: 60, exact: true, suggestions: [{ of: 'Pests', text: 'slug', count, filter: 'name.pest.slug' }] }, () => {}));
+  const said = count => text(narrower({ limit: 60, suggestions: [{ of: 'Pests', text: 'slug', count, filter: 'name.pest.slug' }] }, () => {}));
   assert.match(said(80), /None of these leaves 60 or fewer by itself/);
   assert.match(said(80), /slug 80/);
   assert.doesNotMatch(said(19), /None of these/);
@@ -658,15 +721,6 @@ test('a page that is not looked at is not laid out, and leaving ends it', async 
   assert.deepEqual(made[0].calls.slice(-2), ['halt', 'run']);
   shown.leave();
   assert.equal(made[0].calls.at(-1), 'destroy');
-});
-
-test('above the limit there is no picture', async () => {
-  const { shown, asked, made } = tab();
-  const first = shown.update({ answer: { query: 'q=shade' } });
-  asked[0].done({ query: 'q=shade', total: 90, limit: 60, exact: true, too_many: true, suggestions: [] });
-  await first;
-  assert.equal(made.length, 0);
-  assert.match(text(shown.body), /Too many to draw/);
 });
 
 test('a picture that cannot start, as without WebGL, leaves the lists', async () => {

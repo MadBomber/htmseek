@@ -92,14 +92,16 @@ class GraphsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ 2, 1 ], [ page_data["layers"]["linked"].size, page_data["links_left_out"] ]
   end
 
-  test "more documents than the tab draws are not put into a page" do
+  test "the page has as many documents as the tab draws, and says when that is not all" do
     Htmseek::Settings.set("core", "graph_limit", 10, by: "me@example.org")
-    take(@shelf)
+    { "" => 10, "documents=3" => 3, "documents=all" => BOOKS.size }.each do |asked, drawn_then|
+      take(@shelf, {}, asked)
 
-    assert_response :unprocessable_content
-    assert_match(/too many to draw/, response.parsed_body["error"])
-    take(@shelf, {}, "f=facet.room.hall")
-    assert_response :success
+      assert_response :success
+      assert_equal drawn_then, drawn.count { it["kind"] == "article" }, asked
+      said = "(the first #{drawn_then} of #{BOOKS.size} documents)"
+      drawn_then < BOOKS.size ? assert_includes(response.body, said) : assert_not_includes(response.body, "(the first ")
+    end
   end
 
   test "of a private collection a visitor learns nothing" do

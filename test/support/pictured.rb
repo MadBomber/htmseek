@@ -127,9 +127,14 @@ module Pictured
     # @return [Integer] which point it is
     def point_at(names)
       picture = find(PICTURE)
-      width, height = picture.native.size.then { [ it.width, it.height ] }
+      # Places in the window: from an element Selenium counts from the middle of what is seen of it, and on a phone the picture
+      # goes on below the window
+      frame = picture.native.rect
+      left, top, bottom = frame.x - page.evaluate_script("scrollX"), frame.y - page.evaluate_script("scrollY"), page.evaluate_script("innerHeight")
       found = all("#{PICTURE} .names #{names}:not(.off)", minimum: 1).map { [ it["data-point"], it["data-x"].to_i, it["data-y"].to_i ] }.find do |point, x, y|
-        page.driver.browser.action.move_to(picture.native, x - width / 2, y - height / 2).perform
+        next if top + y >= bottom
+
+        page.driver.browser.action.move_to_location((left + x).round, (top + y).round).perform
         has_selector?("#{PICTURE}[data-over='#{point}']", wait: 2)
       end
       assert found, "no point of #{names} can be pointed at"

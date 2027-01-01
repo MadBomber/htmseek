@@ -1061,3 +1061,12 @@ The owner had every open issue given to an agent, which checked it, asked whethe
 ### For HTM
 
 - Asked of HTM: tags of a memory by fewer statements (MadBomber/htm#202), marks around what its robots are shown (#205), facets with a vector that is given (#206), and "or" over metadata keys (#207).
+
+## The reader chooses how much a graph draws (the owner's decision of 2027-01-01)
+
+- **There is always a picture.** Of a search with more documents than are drawn the first are, in the order of the results, in place of *Too many to draw*. The filters that lead to fewer are offered below it.
+- **Two lists in the sentence above the picture:** 30, 60, 120, 250 or all documents, and 28, 60 or 120 of the things they share. A list and not a slider: it is easy to hit with a large pointer, and works with the keyboard. Only what makes a difference is offered.
+- **The browser keeps the choice** (`localStorage`), for visitors too, and a copied link does not carry it: it says what this reader and this computer can do with a picture, and nothing about the search.
+- **`graph_limit` is the start, `graph_most` the end** (500). Whoever asks for more gets `graph_most`, without an error, since a browser may have kept a number from before the setting was lowered.
+- **The number beside a shared thing counts the documents that are drawn.** When that is not the whole search the page says so: a click narrows the whole search and can leave more.
+- **Measured** with 483 documents on an M2 Max with its graphics card, in Chrome: the picture turns at 60 frames a second in every size up to 483 documents and 120 shared things, and is at rest after 0.9 s at most. The server needs 0.05 s for 60 documents, 0.15 s for 120, 0.29 s for 250 and 0.65 s for 483. About 30 to 50 names find room in any size, so 60 stays the start. Not measured: a weaker computer, one without a graphics card, more than 483 documents.

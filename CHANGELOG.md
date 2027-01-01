@@ -7,6 +7,7 @@ gem's are HTMseek's. The third number is each one's own.
 
 ### Added
 
+- Above a graph you choose how many documents it draws, and how many of the things they share. Your browser keeps the choice. The setting `graph_most` says how many anybody may choose.
 - A source kind in the core, **Memories of HTM**: what the `htm` command and its MCP server wrote can be searched like any other document (#133).
 - Beside "Take them in" the page says how many results there are with what is close in meaning (#61).
 - Every chart has its numbers as a table: on the Memory page and in an answer, *The numbers as a table* under the chart. In an answer a line of it narrows the search. The bands of a source are a list too, and the record of the crew says what each robot does (#113).
@@ -15,6 +16,7 @@ gem's are HTMseek's. The third number is each one's own.
 
 ### Changed
 
+- A search with more documents than `graph_limit` has a graph of the first of them, where the tab said *Too many to draw* before.
 - Ask: a statement that tells only what was tested, or one side of a result, is completed from its source before it is checked. This finds about half of them and makes an answer take up to about 40 seconds longer (#65).
 - A reading of PubMed or a website that broke off part-way is tried again after an hour instead of six (#92).
 - On a touch screen a finger on the graph scrolls the page up and down, and turns the picture sideways (#98).

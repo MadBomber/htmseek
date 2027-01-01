@@ -4,6 +4,8 @@
 
 Your browser keeps both, and neither is sent to the server. Another browser, or another computer, has its own.
 
+How much a graph draws is kept by the browser too. You choose it above the picture: see [Graph](graph.md#how-much-is-drawn).
+
 The theme is chosen in the rail, not on this page, and it is kept differently: see [The theme](#the-theme).
 
 ![The Preferences page: a slider for the height of the pointer, set to 96 pixels, and a stand-in pointer of that height drawn on the page; below it the choice of where a following tooltip goes](../images/preferences.webp)
