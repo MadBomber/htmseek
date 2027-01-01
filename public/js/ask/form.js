@@ -23,7 +23,7 @@ export function offered(query, starters) {
   return [...starters, ...own.filter(({ text }) => !starters.some(one => one.text === text))];
 }
 
-/** @param ask(question)  @returns { el, side, given(query, answer), offer(starters), asking(), say(...nodes), focus() } */
+/** @param ask(question)  @returns { el, side, given(query, answer), offer(starters), asking(question), say(...nodes), focus(), text } */
 export function form({ text = '', ask }) {
   const input = h('textarea', { id: 'question', rows: 2, maxLength: manifest.longest_question, placeholder: 'What do you want to know?', value: text, 'aria-label': 'Your question', 'aria-describedby': 'question-reads' });
   const button = h('button.btn.primary', 'Ask the crew'), scope = h('p.reads', { id: 'question-reads' }), said = h('div', { role: 'alert' }), starters = h('section.starters', { hidden: true });
@@ -45,7 +45,8 @@ export function form({ text = '', ask }) {
       starters.replaceChildren(h('h2', 'Questions to start from'),
         h('ul', all.map(one => h('li', h('button', { type: 'button', onclick: () => ask(one.text) }, h('span', one.text), one.articles && h('small', `${count(one.articles)} of them name${one.articles === 1 ? 's' : ''} it`))))));
     },
-    asking() { sent = button.disabled = true; button.textContent = 'Asking…'; },
+    get text() { return input.value; },
+    asking(question) { input.value = question; sent = button.disabled = true; button.textContent = 'Asking…'; },
     say(...nodes) { said.replaceChildren(...nodes); },
     focus() { if (matchMedia('(hover: hover)').matches && document.activeElement === document.body) input.focus({ preventScroll: true }); }
   };

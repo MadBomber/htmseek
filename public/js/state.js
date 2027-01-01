@@ -4,7 +4,8 @@
 //   #/search/<tab>?<query>[&d=<id>][&r=<id>]     the query is that of query.js, d the document that is open,
 //                                               r the answer that is read in the tab Ask
 //
-// One call of go() is one step for Back. A request for a query that is not the present one
+// One call of go() is one step for Back. What an entry of the history has to know beside its address is
+// noted in the entry itself: note() and noted(). A request for a query that is not the present one
 // any more is stopped.
 import { get } from './api.js';
 import { Query, filter, read } from './query.js';
@@ -49,13 +50,20 @@ function tell() {
 }
 
 /** @param change { tab?, query?, open?, run? }. The same address again: nothing happens
- *  replace: for what is no step, such as the next document while one is open */
-export function go(change, { replace = false } = {}) {
+ *  replace: for what is no step, such as the next document while one is open. What was noted stays, unless another answer is read
+ *  note: what noted() says of the new step */
+export function go(change, { replace = false, note: told = null } = {}) {
   const to = href(change);
   if (to === location.hash) return;
-  history[replace ? 'replaceState' : 'pushState'](null, '', to);
+  const kept = replace && parsed(to).run === now().run ? history.state?.noted : told;
+  history[replace ? 'replaceState' : 'pushState'](kept ? { noted: kept } : null, '', to);
   tell();
 }
+
+/** Notes something in the present entry of the history, in place of what was noted there. It is there again
+ *  after Back, Forward and a reload, and a copied link does not have it. Nobody is told */
+export const note = what => history.replaceState({ ...history.state, noted: what }, '', location.hash);
+export const noted = () => history.state?.noted ?? {};
 
 /** Adds a filter, or takes it away when it is there: one step */
 export const narrow = text => go({ query: now().query.toggle(text) });
