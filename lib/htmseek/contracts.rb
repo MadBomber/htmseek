@@ -111,9 +111,24 @@ module Htmseek
       Htmseek::Settings.store = kept
     end
 
-    # @return [Array<Array(Object, Symbol)>] every way to a database, of what is loaded: new
-    #   connections, and those that somebody has already
-    def memory = htm_ways + sequel_ways + record_ways + driver_ways
+    # The libraries that every connection is made with, HTM's too
+    DRIVERS = %w[sequel pg sqlite3].freeze
+
+    # @return [Array<Array(Object, Symbol)>] every way to a database: new connections, and those that somebody has
+    #   already. The drivers are loaded for that: what loads one inside the block, or loads HTM there, would else
+    #   have a way that was not there to be refused when the block opened
+    def memory = load_drivers && (htm_ways + sequel_ways + record_ways + driver_ways)
+
+    # @param names [Array<String>]
+    # @return [Array<String>] those that are there; one that is in no gem of the bundle cannot be used in the block either
+    def load_drivers(names = DRIVERS)
+      names.select do |name|
+        require name
+        true
+      rescue LoadError
+        false
+      end
+    end
 
     # The constant may be there without the library: with htm as a gem from a folder, Bundler reads its gemspec,
     # which requires its version and so leaves HTM with nothing in it. Its ways are named all the same, as the
@@ -194,8 +209,10 @@ module Htmseek
           @open[key(object, name)].pop
         end
 
-        # @return [Array(Others, #call), nil] the refusal of the innermost open block for this way
-        def open(object, name) = @open[key(object, name)].last
+        # Blocks may be open inside one another, and a thread that one of them lets go on may be refused by another
+        #
+        # @return [#call, nil] why the current thread is refused this way, by the innermost open block that refuses it
+        def refused(object, name) = @open[key(object, name)].reverse_each.find { |others, _| !others.go_on? }&.last
 
         def key(object, name) = [ object.object_id, name ]
 
@@ -203,8 +220,8 @@ module Htmseek
         def hold(object, name)
           @held[key(object, name)] ||= Module.new do
             define_method(name) do |*given, **more, &block|
-              others, why = Later.open(self, name)
-              raise(Forbidden, why.call) if others && !others.go_on?
+              why = Later.refused(self, name)
+              raise(Forbidden, why.call) if why
 
               super(*given, **more, &block)
             end
