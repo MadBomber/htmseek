@@ -57,6 +57,9 @@ module Htmseek
       # @return [String] the instructions, in the words of the collection's domain
       def told(instructions, **) = run.words.put(instructions, **)
 
+      # @return [String] the same, with the sentence about the marks: for instructions whose own words do not have it
+      def told_of_marks(...) = Material.told(told(...))
+
       def report(state, started, **)
         tokens_in, tokens_out = @tokens
         run.emit(:robot, robot: name, state:, seconds: seconds(started), tokens_in:, tokens_out:, **)
@@ -93,7 +96,7 @@ module Htmseek
           go_on!
           begins
           robot = @model.robot(name: name.to_s, prompt:, tools:, **)
-          said  = converse(robot, message, &)
+          said  = Material.restored(converse(robot, Material.sealed(message), &))
           count(robot)
           go_on!
           said
@@ -153,7 +156,7 @@ module Htmseek
 
       def work
         question = run.question
-        ask(told(PROMPT, **run.about), [ run.earlier, "Question: #{question}" ].compact.join("\n\n"), tools: [ Tools::Plan.new(run) ], rounds: 2, max_tokens: 500)
+        ask(told_of_marks(PROMPT, **run.about), [ run.earlier, "Question: #{question}" ].compact.join("\n\n"), tools: [ Tools::Plan.new(run) ], rounds: 2, max_tokens: 500)
         run.plan!(searches: [ question ], names: [], chart: false) unless run.plan
       end
     end
@@ -286,7 +289,7 @@ module Htmseek
 
       def answer_from_counts
         charts = run.charts
-        run.answer!(write(told(COUNTED), "#{counts}\nQuestion: #{run.asked}"), only: (charts.first.number if charts.one?))
+        run.answer!(write(told_of_marks(COUNTED), "#{counts}\nQuestion: #{run.asked}"), only: (charts.first.number if charts.one?))
       end
 
       def answer_from_memories
@@ -325,7 +328,12 @@ module Htmseek
       end
 
       def memories = "Memories:\n#{Material.mark(run.pool.best(SHELF, each: 4).map { it.line(run.asked) }.join("\n"))}"
-      def counts   = run.charts.map { "\n[chart #{it.number}] #{it.title}. #{it.facts}\n" }.join
+
+      # Ruby counted, but what it counted are names from documents
+      def counts
+        charts = run.charts
+        "\nCounts:\n#{Material.mark(charts.map { "[chart #{it.number}] #{it.title}. #{it.facts}" }.join("\n\n"))}\n" if charts.any?
+      end
     end
   end
 end

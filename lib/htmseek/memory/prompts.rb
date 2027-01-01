@@ -47,6 +47,9 @@ module Htmseek
 
       # Goes before HTM::Config: a text that writes one of the marks cannot end them (Material.harmless).
       # Only what a model is given is changed; what is stored is the text as it came.
+      #
+      # The names and facts that HTM shows beside the text were taken from documents, too. They cannot write a mark
+      # either, but they have no marks of their own: HTM's prompts use them as lists to choose from or to spell by.
       module Harmless
         def build_tag_extraction_prompt(text, existing_ontology) = super(Material.harmless(text), existing_ontology)
 
@@ -54,15 +57,29 @@ module Htmseek
 
         def build_proposition_extraction_prompt(text, context = {})
           given = context.to_h.transform_keys(&:to_sym)
-          super(Material.harmless(text), given.merge(given.slice(:preceding_context).transform_values { Material.harmless(it) }))
+          beside = given.slice(:preceding_context, :speaker, :existing).transform_values { Prompts.harmless(it) }
+          super(Material.harmless(text), given.merge(beside))
         end
 
-        def build_entity_extraction_prompt(text, existing_entities = {}) = super(Material.harmless(text), existing_entities)
+        def build_entity_extraction_prompt(text, existing_entities = {}) = super(Material.harmless(text), Prompts.harmless(existing_entities))
 
-        def build_entity_disambiguation_prompt(mention, context, candidates) = super(mention, Material.harmless(context), candidates)
+        def build_entity_disambiguation_prompt(mention, context, candidates)
+          super(Prompts.harmless(mention), Material.harmless(context), Prompts.harmless(candidates))
+        end
       end
 
       module_function
+
+      # @param value [Object] what HTM puts into a prompt beside a text: a String, or a list or Hash of them
+      # @return [Object] the same, with each text in it made harmless; what is no text stays as it is
+      def harmless(value)
+        case value
+        when String then Material.harmless(value)
+        when Array  then value.map { harmless(it) }
+        when Hash   then value.transform_values { harmless(it) }
+        else value
+        end
+      end
 
       # Sets HTM's prompts for HTMseek. Asked once, when the application starts; asking again changes nothing.
       #
