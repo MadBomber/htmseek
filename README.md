@@ -52,6 +52,10 @@ bin/rails htmseek:adopt      # feeds and articles become the collection "Down sy
 
 If you did this with an earlier version, run both commands once more, before the jobs are started: `adopt` puts right what that version left otherwise, and says what. It takes nothing over twice.
 
+### Memories of the htm command
+
+What `htm remember` and `htm files load_dir` wrote is no document, so no search finds it. Attach a source of the kind **Memories of HTM** with its namespace, usually `default`; see `docs/managing/sources.md`. The command must use the same database, as below for MeSH.
+
 ### MeSH headings
 
 PubMed's subject headings are added as tags once MeSH is in the database. With `htm-cli`, and [desc2026.gz](https://nlmpubs.nlm.nih.gov/projects/mesh/MESH_FILES/xmlmesh/desc2026.gz) downloaded:
