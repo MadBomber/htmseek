@@ -1,5 +1,5 @@
 // Asking a team's robot about one case, its proposal, and what becomes of it.
-import { events, post, refresh } from '../api.js';
+import { events, post } from '../api.js';
 import { h, toast } from '../ui.js';
 import { decide, withLetters } from './pair.js';
 
@@ -43,7 +43,6 @@ export function show(el, row, kase, proposal, done) {
     apply.disabled = dismiss.disabled = true;
     try {
       const after = await post(`/api/memory/proposals/${proposal.id}/${what}`);
-      refresh();
       done(what, after);
     } catch (error) { toast(error.message, true); apply.disabled = dismiss.disabled = false; }
   }

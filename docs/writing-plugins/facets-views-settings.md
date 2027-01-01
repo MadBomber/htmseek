@@ -72,7 +72,6 @@ With `assets`, the file `public/plugins/shelf/place.js` of the plugin is served 
 | `:drawer` | the drawer, of a document only | the document: `name` (its title), `id`, `url`, `venue`, `date`, `people` (names), `facets` |
 | `:observatory` | among the charts of the Distributions tab | `null`: see `query`, `ask` and `narrow` below |
 | `:search_panel` | below the column of the search page | `null`: see `query` and `answer` below. Export `update(element, context)` to follow the search; without it the view is mounted again for each search. When the search failed, `answer` is `null` and `context.failed` says why, in words: no answer comes then, so stop waiting for one |
-| `:overview` | **nowhere any more**; the start page took the place of the overview | |
 | `:page` | **nowhere yet** | |
 
 The script exports `mount`, and `unmount` if it leaves something behind.

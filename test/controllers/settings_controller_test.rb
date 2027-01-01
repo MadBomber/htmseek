@@ -108,17 +108,30 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     was = shown("core")
     assert_equal "60", was[:graph_limit]
     Htmseek::Settings.set("core", "graph_limit", 80, by: "other@example.org")
-    save("core", was:, **was, search_results: "12")
-    assert_equal [ [ "core", "graph_limit", 80, "other@example.org" ], [ "core", "search_results", 12, "me@example.org" ] ], saved
+    save("core", was:, **was, column_values: "12")
+    assert_equal [ [ "core", "column_values", 12, "me@example.org" ], [ "core", "graph_limit", 80, "other@example.org" ] ], saved
   end
 
   test "after a refusal what was typed is still there and still counts as changed" do
     sign_in
     was = shown("core")
-    save("core", was:, **was, graph_limit: "5000", search_results: "12")
-    assert_select "#setting-search_results input[type=number][value='12']"
-    assert_select "#setting-search_results input[name='was[search_results]'][value='10']"
+    save("core", was:, **was, graph_limit: "5000", column_values: "12")
+    assert_select "#setting-column_values input[type=number][value='12']"
+    assert_select "#setting-column_values input[name='was[column_values]'][value='6']"
     assert_select "#setting-graph_limit input[name='was[graph_limit]'][value='60']"
+  end
+
+  test "what was saved for a setting that is gone is passed over, and stays where it is" do
+    sign_in
+    gone = [ "core", "gone_since", 12, "other@example.org" ]
+    Htmseek::Settings.store.write(*gone.first(3), by: gone.last)
+    was = shown("core")
+    assert_response :success
+    assert_select "#setting-gone_since", 0
+    assert_not_includes Htmseek::Settings.section("core"), "gone_since"
+    save("core", was: { **was, gone_since: "12" }, **was, gone_since: "15", graph_limit: "80")
+    assert_equal "Saved: graph_limit.", flash[:notice]
+    assert_equal [ gone, [ "core", "graph_limit", 80, "me@example.org" ] ], saved
   end
 
   test "a box or a list with an impossible environment value chooses nothing" do
@@ -154,7 +167,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
 
   test "what cannot be is said in words and nothing is saved" do
     sign_in
-    save("core", graph_limit: "5000", search_results: "12")
+    save("core", graph_limit: "5000", column_values: "12")
     assert_response :unprocessable_content
     assert_select "#setting-graph_limit .problem", "graph_limit must be 500 or less"
     assert_select "#setting-graph_limit input[value='5000']"

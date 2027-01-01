@@ -10,7 +10,7 @@ module Htmseek
   # replaces - what the page would show by itself and this shows instead, one of REPLACEABLE; nil: nothing
   # domain - the domain it is for, and kinds the kinds of source; nil: everywhere
   class View < Value.define(:id, :slot, :title, :script, icon: nil, order: 100, domain: nil, kinds: nil, replaces: nil)
-    SLOTS = %i[page observatory drawer search_panel overview].freeze
+    SLOTS = %i[page observatory drawer search_panel].freeze
     # people - in the drawer: the names of who made a document
     REPLACEABLE = %w[people].freeze
 
