@@ -46,20 +46,21 @@ module Htmseek
         headers = Letters.headers(response)
         return Reply.new(address:, headers:, body: "", way: [ code ]) if %w[301 302 303 307 308].include?(code) && headers.key?("location")
 
-        check_code(address, code)
+        check_code(address, code, headers["retry-after"])
         check_type(address, headers["content-type"].to_s)
         check_packing(address, headers["content-encoding"].to_s)
         Reply.new(address:, headers: headers.except("location"), body: body(address, response))
       end
 
       # @param code [String] such as "404"
-      def check_code(address, code)
+      # @param later [String, nil] the header Retry-After
+      def check_code(address, code, later = nil)
         shown = Address.shown(address)
         case code
         when "200" then nil
         when "404", "410" then raise Gone, "#{shown} is not there"
-        when "429" then raise Unavailable, "#{shown} answered that it is asked too often"
-        when /\A5/ then raise Trouble, "the server answered #{code}"
+        when "429" then raise Unavailable.new("#{shown} answered that it is asked too often", wait: RetryAfter.seconds(later))
+        when /\A5/ then raise Trouble.new("the server answered #{code}", wait: RetryAfter.seconds(later))
         else raise Refused.new("#{shown} answered #{code}", status: code)
         end
       end

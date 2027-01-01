@@ -39,7 +39,9 @@ module Htmseek
 
     # The server did not answer, or not well. Once, it is this address's matter;
     # several times in a row, the server is down, which is Unavailable
-    class Trouble < StandardError; end
+    class Trouble < StandardError
+      include Later
+    end
 
     # All that get and post raise
     PROBLEMS = [ Refused, Trouble, Skip, Gone, Unavailable ].freeze
@@ -62,4 +64,4 @@ module Htmseek
   end
 end
 
-%w[address numbers letters network pattern pace allowance want marks robots question exchange redirects server client].each { require_relative "http/#{it}" }
+%w[address numbers letters network pattern pace allowance retry_after want marks robots question exchange redirects server client].each { require_relative "http/#{it}" }

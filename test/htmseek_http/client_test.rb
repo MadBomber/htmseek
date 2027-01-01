@@ -39,6 +39,24 @@ class HttpClientTest < Minitest::Test
     end
   end
 
+  def test_how_long_a_server_wants_to_be_left_alone_goes_along
+    serve("/a", status: 429, headers: { "Retry-After" => "7200" })
+    assert_equal 7200, assert_raises(Htmseek::Unavailable) { get }.wait
+
+    serve("/a", status: 503, headers: { "Retry-After" => "60" })
+    one = client
+    2.times { assert_equal 60, assert_raises(Trouble) { get(one) }.wait }
+    assert_equal 60, assert_raises(Htmseek::Unavailable) { get(one) }.wait
+  end
+
+  def test_the_header_is_seconds_or_a_date_and_anything_else_says_nothing
+    now = Time.utc(2026, 12, 31, 12)
+    { "120" => 120, " 5 " => 5, "Thu, 31 Dec 2026 13:00:00 GMT" => 3600, "9" * 30 => 30 * 24 * 60 * 60,
+      "0" => nil, "-5" => nil, "Thu, 31 Dec 2026 11:00:00 GMT" => nil, "soon" => nil, "" => nil, nil => nil }.each do |value, seconds|
+      assert_equal [ seconds ], [ RetryAfter.seconds(value, now:) ], value.inspect
+    end
+  end
+
   def test_another_type_is_nothing_to_keep
     serve("/a", "%PDF", type: "application/pdf")
 
