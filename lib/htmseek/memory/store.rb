@@ -14,6 +14,7 @@ require_relative "revival"
 require_relative "revising"
 require_relative "restoring"
 require_relative "refiling"
+require_relative "handing_on"
 
 module Htmseek
   module Memory

@@ -51,8 +51,9 @@ Health shows what an inspection of the memory found, in groups: what is worth do
 
 Below the findings, **What a memory has** says which share of the documents and of the propositions has a vector, links, tags and entities. A chart shows how close each memory is to its nearest. It has no table: its numbers are in the tooltips of its bars only ([issue #113](https://github.com/MadBomber/htmseek/issues/113)).
 
-Two things to know when you read it:
+Three things to know when you read it:
 
+- *Memories belong to no document* counts what something else than HTMseek wrote into the namespace of this collection, as the `htm` command can. No search finds them. [Memories of the htm command](sources.md#memories-of-the-htm-command) says how to bring them in.
 - *Propositions name no entity* is a large number in a General collection, because only five kinds of names are looked for.
 - *The index of the vectors is damaged* concerns every collection and says what to run. *Another collection stands before this one in the index of the vectors* is no damage: a small collection beside a large one is compared in a slower way.
 

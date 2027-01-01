@@ -1,0 +1,13 @@
+# The settings of the source "memories", lib/htmseek/core/memories.rb. What a key may say: lib/htmseek/plugin_api/setting.rb
+section: memories
+title: Memories of HTM
+group: Sources
+keys:
+  limit:
+    title: New memories each time
+    type: integer
+    default: 500
+    min: 1
+    max: 100000
+    per_source: true
+    help: New memories and files taken in one reading. The others come with the next ones.

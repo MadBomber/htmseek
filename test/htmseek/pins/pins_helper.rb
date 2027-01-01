@@ -41,6 +41,14 @@ module PinDatabase
 
   def insert(table, **row) = HTM.db[table].insert(**row)
 
+  # A memory that is the piece of a document
+  def insert_article(content, **row)
+    @collection_id ||= insert(:htmseek_collections, slug: @namespace, name: @namespace, domain: "general", namespace: @namespace, answers_namespace: "#{@namespace}/answers")
+    document = insert(:htmseek_documents, collection_id: @collection_id, kind: "pins", key: content, title: content)
+    version  = insert(:htmseek_versions, document_id: document, number: 1, text: content, digest: content, current: true, fetched_at: Time.now)
+    insert_node(content, epistemic_status: "asserted", **row).tap { insert(:htmseek_pieces, version_id: version, node_id: it, position: 1) }
+  end
+
   def insert_node(content, **row)
     insert(:nodes, content:, content_hash: Digest::SHA256.hexdigest("#{@namespace} #{content}"), occurred_at: Time.new(2024, 1, 1), namespace: @namespace, **row)
   end
