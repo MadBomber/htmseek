@@ -113,14 +113,14 @@ class AuthorsPeopleEndpointTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a search that has as many filters as it can hold is told so when another is needed" do
+  test "a search that has as many filters as it can hold is answered as any other" do
     documents = document_ids(@place).join("-")
     filters = URI.encode_www_form(f: (1..20).map { "only..#{documents}-#{it}" })
     with_kept(2) do
       get "/c/#{@place.slug}/api/x/authors/people?find=ptomey&q=shade&#{filters}"
 
-      assert_response :bad_request
-      assert_match "at most 20 filters", response.body
+      assert_response :success
+      assert_equal [ "Lauren T Ptomey" ], response.parsed_body["authors"]["values"].map { it["name"] }
     end
   end
 

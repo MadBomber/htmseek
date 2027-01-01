@@ -125,6 +125,12 @@ module Htmseek
     # @return [Hash] as HTM#facets gives it, of documents
     def facets(by:, except: []) = attempt { @place.within { @asking.facets(asked, by:, except:) } }
 
+    # Which of some documents are in the set. They are no filter of the query, which could take no more of them
+    #
+    # @param ids [Array<Integer>] no more than KEPT
+    # @return [Array<Integer>]
+    def among(ids) = attempt { @place.within { @asking.among(asked, ids) } }
+
     # The set of another query of this collection, such as the same one in other years
     #
     # @yieldparam query [Query]

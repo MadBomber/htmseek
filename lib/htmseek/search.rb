@@ -87,8 +87,7 @@ module Htmseek
 
     # @param ids [Array<Integer>] documents, any number
     # @return [Set<Integer>] those of them that match
-    # @raise [Query::Malformed] see #total_with
-    def among(ids) = ids.each_slice(Search.limit).flat_map { listed(it) }.to_set
+    def among(ids) = ids.each_slice(Search.limit).flat_map { @set.among(it) }.to_set
 
     # @return [Library] the documents of the collection, to read what they say
     def documents = @documents ||= Library.new(@set.collection, revision: @set.revision, plugin: @plugin)
@@ -114,13 +113,6 @@ module Htmseek
     def facet_filter(facet, value)
       filter = Query::Filter.new(kind: :facet, key: facet, value:)
       filter if filter.readable?
-    end
-
-    # One question for as many as HTM lists ids
-    def listed(ids)
-      only   = Query::Filter.new(kind: :only, key: "", value: ids.join("-"))
-      answer = @set.narrowed { it.with(only) }.facets(by: { metadata: { Matching::DOCUMENT => { limit: Search.limit } } })
-      answer[:metadata].fetch(Matching::DOCUMENT).keys.map { Integer(it.to_s, 10) }
     end
   end
 end
