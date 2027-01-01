@@ -174,7 +174,7 @@ group :plugins do
 end
 ```
 
-A folder on the same computer is `gem "htmseek-pages", path: "../htmseek-pages"`, and a released gem is `gem "htmseek-pages", "~> 0.4.0"`. After `bundle install` and a restart, **Plugins** lists it. The six plugins that come with HTMseek are such lines.
+A folder on the same computer is `gem "htmseek-pages", path: "../htmseek-pages"`, and a released gem is `gem "htmseek-pages", "~> 0.4.0"`. After `bundle install` and a restart, **Plugins** lists it. The six plugins that come with HTMseek are lines of this last kind.
 
 Which of the installed plugins are loaded is said by `HTMSEEK_PLUGINS`. Without it all of them are. `HTMSEEK_PLUGINS=plugins:-pages` leaves yours out; the word `plugins` stands for all that comes with the bundle. [Plugins](../managing/plugins.md#what-htmseek_plugins-says) in the manual has the whole table.
 

@@ -1089,3 +1089,11 @@ What HTMseek had asked of HTM is there, so the modules that went before HTM's ow
 - **The walk over HTM's prompts stays** (`prompts_test.rb`): it now fails when HTM fills a template with a text that did not pass the filter.
 - **The caretakers' robots get marks around what is stored from HTM itself.** What H12 listed for the owner is done there.
 - **Not replaced:** `Memory::Filing.link`, which writes the tags of a document with one statement.
+
+## The plugins come from rubygems.org (2027-01-01)
+
+The six gems are released as 0.4.0, and the group `plugins` of the `Gemfile` names versions and no repositories.
+
+- **`~> 0.4.0` and not `~> 0.4`.** The second lets 0.5 in, which stops the start. A test holds the six lines to HTMseek's first two numbers.
+- **The lock names released versions.** What is said above of the locked revision is now of the locked version. A change that needs both sides has one step more: the gem is released before HTMseek can take it.
+- **`obsidian` and `pubmed` have no `Gemfile` any more.** It was there for the one line that said where to fetch the gem that each needs.
