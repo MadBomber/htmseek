@@ -49,7 +49,7 @@ A statement without a remark was checked and found to be supported. Others carry
 
 In the picture the writer had dated two events to 2024 and 2025. The skeptic noted that the sources give no years, and the statement was corrected.
 
-A statement can be right and still mislead: it tells what a study tested and not what came of it, or that legs grew stronger and not that arms did not. Before it checks an answer, the skeptic asks for each of up to eight statements whether its source says more of this kind. If so, you read the completed sentence. **How the crew worked** shows the sentence of the writer as well. This adds some 20 to 40 seconds to an answer.
+A statement can be right and still mislead: it tells what a study tested and not what came of it, or that legs grew stronger and not that arms did not. Before it checks an answer, the skeptic asks for each of up to eight statements whether its source says more of this kind. If so, you read the completed sentence. **How the crew worked** shows the sentence of the writer as well. This makes an answer take up to about 40 seconds longer.
 
 The crew is built to mark statements as *partly supported* or *not checked* as well, and to strike out those that did not hold up. This manual's questions did not produce these.
 

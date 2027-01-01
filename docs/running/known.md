@@ -31,9 +31,7 @@ See also [Keys](../reference/keys.md).
 
 ### Ask
 
-| Fault | Issue |
-|---|---|
-| Some statements of an answer are right and leave out something that the source states. The skeptic completes about half of these | [#65](https://github.com/MadBomber/htmseek/issues/65) |
+Some statements of an answer are right and leave out something that the source states. The skeptic completes about half of these, mostly those that tell only what a study did. Of those that tell one side of a result it misses more. Read the source before you rely on a statement.
 
 ### Memory
 
