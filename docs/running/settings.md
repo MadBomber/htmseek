@@ -28,7 +28,8 @@ A value that you changed here is not overwritten by an update. No passwords or k
 | `default_theme` | dark | the theme of somebody who has not chosen one |
 | `results_shown` | 25 | documents on one page of the results |
 | `column_values` | 6 | lines of each list beside the results before **More** |
-| `graph_limit` | 60 | the most documents a graph is drawn for |
+| `graph_limit` | 60 | documents a graph draws until somebody chooses another number beside it |
+| `graph_most` | 500 | the most documents somebody may choose to have drawn |
 | `search_by_meaning` | on | whether a search by words also lists what is close in meaning. That asks a model |
 | `meaning_from` | 70 | how close in meaning a document has to be, in percent |
 | `offer_forget` | on | whether who is signed in is offered to forget a document |

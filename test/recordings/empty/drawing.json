@@ -2,5 +2,20 @@
   "request": {"method":"GET","path":"/c/down-syndrome-research/api/drawing"},
   "status": 200,
   "type": "application/json",
-  "body": {"query":"","total":0,"exact":true,"limit":60,"too_many":false,"documents":[],"shared":[],"left_out":0,"links":[],"links_left_out":0}
+  "body": {
+    "query": "",
+    "total": 0,
+    "exact": true,
+    "sort": "newest",
+    "limit": 60,
+    "most": 500,
+    "shared_limit": 28,
+    "choices": {"documents":[],"shared":[]},
+    "documents": [],
+    "shared": [],
+    "left_out": 0,
+    "links": [],
+    "links_left_out": 0,
+    "suggestions": []
+  }
 }

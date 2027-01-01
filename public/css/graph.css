@@ -39,5 +39,7 @@
 .view-search .graph .drawn { margin-top: var(--s4); } .view-search .graph .drawn summary { cursor: pointer; }
 .view-search .graph .drawn .btn { min-height: 28px; padding: 2px 6px; text-align: left; white-space: normal; }
 .view-search .graph .save { margin-top: var(--s4); font-size: 13px; }
-.view-search .graph .too-many { max-width: 70ch; }
-.view-search .graph .too-many .further { justify-content: center; }
+.view-search .graph .narrower-by { margin-top: var(--s4); }
+/* A list is as tall as a large pointer or a finger needs it */
+.view-search .graph .size { margin: 0 0 var(--s3); line-height: 1.5; }
+.view-search .graph .size select { width: auto; margin: 3px 0; min-height: 44px; padding: 0 var(--s2); font-size: 16px; }

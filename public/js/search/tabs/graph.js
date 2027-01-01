@@ -1,10 +1,12 @@
 // Graph: the documents of the search, what two or more of them have, and what one of them leads to, as a picture in
 // three dimensions (graph/picture.js) and, below it, in words. A click on what is shared narrows the search, one on a
-// document opens it. Above the limit there is no picture, but filters that lead to one.
+// document opens it. How many documents are drawn the reader chooses (graph/size.js); of a larger search they are the first,
+// and filters are offered that leave few enough to draw them all.
 import { manifest, scoped } from '../../api.js';
 import { buildModel } from '../../graph/model.js';
 import { keepingFocus } from '../../focus.js';
 import { Picture } from '../../graph/picture.js';
+import { asked, chooser, keep } from '../../graph/size.js';
 import { capital, count, h, plural } from '../../ui.js';
 import { tipped } from '../../tips.js';
 
@@ -46,6 +48,7 @@ export class Tab {
     this.picture = null;
     this.drawn = null;  // what the picture is of
     this.styled = null; // the promise of the style, see styled()
+    this.answer = null; // of api/results, that the picture is of
     this.asked = false; // whether a filter was asked for that the page does not show yet
     this.status = h('p.quiet.status', { role: 'status' });
     this.body = h('div.body');
@@ -57,12 +60,13 @@ export class Tab {
   async update({ answer }) {
     const mine = ++this.turn, { query } = this.state.now();
     this.asked = false;
+    this.answer = answer;
     this.picture?.halt();
     this.element.setAttribute('aria-busy', 'true');
     this.status.textContent = 'Drawing…';
     if (!answer || answer.query !== query.toString()) return;
     try {
-      const drawing = await this.state.ask('/api/drawing', query, { signal: this.signal });
+      const drawing = await this.state.ask(sized('/api/drawing'), query, { signal: this.signal });
       await this.styled;
       if (mine === this.turn) this.show(drawing);
     } catch (error) {
@@ -81,8 +85,7 @@ export class Tab {
     if (key === this.drawn) { this.picture?.run(); return; }
     this.clear();
     this.drawn = key;
-    if (drawing.too_many) this.body.replaceChildren(tooMany(drawing, filter => this.narrow(filter)));
-    else if (!drawing.total) this.body.replaceChildren(h('div.empty', h('h2', 'Nothing to draw'), h('p', 'Nothing matches all of that. Take something away above.')));
+    if (!drawing.total) this.body.replaceChildren(h('div.empty', h('h2', 'Nothing to draw'), h('p', 'Nothing matches all of that. Take something away above.')));
     else this.draw(drawing);
   }
 
@@ -92,6 +95,12 @@ export class Tab {
     if (this.asked || this.element.hasAttribute('aria-busy')) return;
     this.asked = true;
     this.state.narrow(filter);
+  }
+
+  /** Draws the same search in another size, which this browser keeps */
+  resize(change) {
+    keep(change);
+    return this.update({ answer: this.answer });
   }
 
   draw(drawing) {
@@ -108,18 +117,21 @@ export class Tab {
       return;
     }
     this.picture = picture;
-    this.body.replaceChildren(h('div.frame', picture.element, controls(picture)), h('p.quiet.hint', HINT), ...lists(drawing, act),
+    this.body.replaceChildren(...this.about(drawing), h('div.frame', picture.element, controls(picture)), h('p.quiet.hint', HINT), ...lists(drawing, act),
       h('p.save', h('a', { href: exportOf(this.state.now().query), download: '' }, 'Save this graph as a page of its own')));
     // the library comes from the server, and the browser may have no WebGL: the lists are there already
     Promise.resolve(picture.start()).catch(error => { if (picture === this.picture) this.undrawn(error, drawing, act); });
   }
+
+  /** What stands above the picture: how much of the search it is */
+  about(drawing) { return [chooser(drawing, DOCUMENTS, change => this.resize(change))].filter(Boolean); }
 
   /** Without a picture the lists say it alone */
   undrawn(error, drawing, act) {
     console.error(error);
     this.picture?.destroy();
     this.picture = null;
-    this.body.replaceChildren(h('p.said', { role: 'alert' }, error.message), ...lists(drawing, act));
+    this.body.replaceChildren(...this.about(drawing), h('p.said', { role: 'alert' }, error.message), ...lists(drawing, act));
   }
 
   seen(visible) {
@@ -147,19 +159,17 @@ export class Tab {
 }
 
 /** Where the page to take away is: of this search, as the picture is */
-export const exportOf = query => { const asked = query.toString(); return scoped(`/export/graph.html${asked && `?${asked}`}`); };
+export const exportOf = query => { const search = query.toString(), path = sized('/export/graph.html'); return scoped(search ? `${path}${path.includes('?') ? '&' : '?'}${search}` : path); };
 
-/** Why there is no picture, and what leads to one */
-export function tooMany({ total, limit, exact, suggestions }, narrow) {
-  const said = total > limit
-    ? `There are ${exact ? '' : 'more than '}${count(total)} ${DOCUMENTS}. A graph is drawn for ${count(limit)} or fewer.`
-    : `Not all ${DOCUMENTS} of this search can be listed, so they are not drawn. Narrow it further.`;
-  return h('div.empty.too-many', h('h2', 'Too many to draw'), h('p', said),
-suggestions.length ? [h('p', suggestions.some(one => one.count > limit)
-    ? `None of these leaves ${count(limit)} or fewer by itself. Choose one, then narrow again; the number beside each is what stays.`
-    : 'Narrow the search, for example by one of these:'),
-      h('p.further', suggestions.map(one => h('button.sug', { type: 'button', onclick: () => narrow(one.filter) }, `${one.of}: ${one.text}`, h('span.num', count(one.count)))))]
-      : h('p', 'Narrow the search with the counts beside it, or with more words.'));
+/** An address with the size that the reader chose, if any */
+const sized = path => asked() ? `${path}?${asked()}` : path;
+
+/** What leads to a picture of all that is found, when this one is of the first of them only; null when nothing does */
+export function narrower({ limit, suggestions = [] }, narrow) {
+  if (!suggestions.length) return null;
+  return h('section.narrower-by', h('h3', 'To draw all of a search, narrow it'), suggestions.some(one => one.count > limit) &&
+    h('p.quiet', `None of these leaves ${count(limit)} or fewer by itself. Choose one, then narrow again; the number beside each is what stays.`),
+  h('p.further', suggestions.map(one => h('button.sug', { type: 'button', onclick: () => narrow(one.filter) }, `${one.of}: ${one.text}`, h('span.num', count(one.count))))));
 }
 
 const swatch = (kind, token) => h(`i.swatch.${kind}`, { style: { '--of': `var(--${token})` }, 'aria-hidden': 'true' });
@@ -176,16 +186,18 @@ export function groups(shared) {
 }
 
 /** The picture in words: what each sign stands for, what is shared and the documents. All can be reached by keyboard */
-export function lists({ documents, shared, left_out, links = [], links_left_out = 0 }, { narrow, open }) {
-  const joined = links.length > 0;
+export function lists({ documents, shared, left_out, links = [], links_left_out = 0, total = documents.length, limit, suggestions }, { narrow, open }) {
+  const joined = links.length > 0, some = total > documents.length;
   return [
     h('p.legend', h('span', swatch('document', 'document'), capital(DOCUMENTS)), groups(shared).map(one => h('span', swatch(one.kind, one.token), one.label)),
       joined && h('span', h('i.swatch.link', { 'aria-hidden': 'true' }, '→'), 'Leads to')),
-    shared.length ? h('section.shared', h('h3', `Shared by these ${DOCUMENTS}`), groups(shared).map(one => h('p.further', h('b', one.label),
+    shared.length ? h('section.shared', h('h3', `Shared by these ${DOCUMENTS}`),
+      some && h('p.quiet', `The numbers count the ${count(documents.length)} that are drawn. To narrow by one finds it in the others too.`), groups(shared).map(one => h('p.further', h('b', one.label),
       one.things.map(thing => tipped(h('button.sug', { type: 'button', onclick: () => narrow(thing.filter) }, thing.text, h('span.num', count(thing.documents.length))), 'Narrow by it', { standing: true })))),
       left_out > 0 && h('p.quiet', `${plural(left_out, 'more thing')} that fewer of them share ${left_out === 1 ? 'is' : 'are'} not drawn.`))
       : h('p.quiet', documents.length > 1 ? `These ${DOCUMENTS} share nothing${joined ? '. Links join them.' : ' that could join them.'}` : 'One alone shares nothing.'),
     joined && linked(documents, links, links_left_out, open),
+    narrower({ limit, suggestions }, narrow),
     h('details.drawn', h('summary', `The ${count(documents.length)} drawn`),
       h('ol', documents.map(one => h('li', h('button.btn.bare', { type: 'button', onclick: () => open(one.id) }, one.title)))))
   ].filter(Boolean);
