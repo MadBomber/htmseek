@@ -52,7 +52,7 @@ async function closeness(el, ctx) {
     layer: [
       { mark: { type: 'bar', cornerRadiusEnd: 0, binSpacing: 1 }, encoding: {
         x: { field: 'from', type: 'quantitative', bin: { binned: true, step }, title: 'Distance in meaning (0 is the same)', axis: { grid: false, tickCount: 6, format: '.2~f' } }, x2: { field: 'to' },
-        y: { field: 'memories', type: 'quantitative', title: 'Memories', axis: { tickCount: 3, domain: false, ticks: false } },
+        y: { field: 'memories', type: 'quantitative', title: 'Memories', axis: { tickCount: 3, tickMinStep: 1, format: ',d', domain: false, ticks: false } },
         color: { condition: { test: 'datum.close', value: 'var(--warn)' }, value: 'var(--proposition)' },
         tooltip: [{ field: 'range', title: 'Distance' }, { field: 'memories', title: 'Memories', format: ',' }] } },
       { data: { values: [{ limit }] }, mark: { type: 'rule', color: 'var(--ink)', strokeDash: [3, 3] }, encoding: { x: { field: 'limit', type: 'quantitative' } } }

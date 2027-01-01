@@ -160,7 +160,7 @@ class Times
     { "nothing" => "", "a word most have" => "q=#{word(5)}", "a common word" => "q=#{common}", "a usual word" => "q=#{usual}", "a rare word" => "q=#{rare}", "two words" => "q=#{common}+#{usual}",
       "a room" => "f=facet.room.room+3", "a keyword" => "f=facet.keywords.key+2", "a term" => "f=term..beds%3Abed-1", "a name" => "f=name..#{ERB::Util.url_encode(name(3))}",
       "years" => "y=2001-2010", "a word, a room, years" => "q=#{common}&f=facet.room.room+3&y=2001-2010", "a word, a term, years" => "q=#{common}&f=term..beds%3Abed-1&y=2001-2010",
-      "like one" => "f=like..#{one}", "100 of them" => "f=only..#{hundred}", "a common word, oldest" => "q=#{usual}&s=oldest" }
+      "like one" => "f=like..#{one}", "some of them" => "f=only..#{some}", "a common word, oldest" => "q=#{usual}&s=oldest" }
   end
 
   def print
@@ -202,7 +202,13 @@ class Times
   def name(nth)   = HTM.db[:entities].where(namespace: @collection.namespace).order(:id).offset(nth - 1).get(:name)
   def documents   = HTM.db[:htmseek_documents].where(collection_id: @collection.id).order(:id)
   def one         = documents.get(:id)
-  def hundred     = documents.select_map(:id).each_slice(DOCUMENTS_APART).map(&:first).first(100).join("-")
+
+  # As many as an address takes
+  def some
+    ids = documents.select_map(:id).each_slice(DOCUMENTS_APART).map(&:first).first(Htmseek::Query::Filter::MOST_DOCUMENTS)
+    ids.pop while ids.join("-").size > Htmseek::Query::Filter::LONGEST
+    ids.join("-")
+  end
 end
 
 collection = MadeUp.collection

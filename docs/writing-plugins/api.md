@@ -68,7 +68,7 @@ An endpoint that passes `accepts_a_query` does all that a view of a search owes,
 | `search.documents` | the `Htmseek::Library` of the collection, which keeps for your plugin |
 | `search.keep(name) { ... }` | what the block works out of this search, whatever its page. It is made once and kept for the last few searches, until the collection changes. It is kept for your plugin: another plugin's `keep` of the same name is another thing. Nothing is kept when a model was down, before the block or while the block asked the search again |
 
-`total_with` and `among` narrow the search by one more filter. A search that has twenty already cannot take it; the visitor then gets a 400 with a sentence, and you write nothing for it.
+`total_with` narrows the search by one more filter. A search that has twenty already cannot take it; the visitor then gets a 400 with a sentence, and you write nothing for it.
 
 ```ruby
 def index = answer { search.keep(:teams) { teams_of(search.documents.cards(search.ids)) } }
@@ -158,6 +158,7 @@ A path that is written from where the script is (`./parts.js`, `../tools.js`) ha
 | `queryOf(text)` | the query that an address says after the `?`, as `context.query` is one: `queryOf('q=shade&f=facet.room.hall')`. For a link to another search, and for the tests of a script, which no page gives a query. It never throws: what cannot be read is left out |
 | `asView(chart, address)` | a chart in the frame of the core's own, for the slot `observatory`. It asks the address with the present query, draws, and gives `mount`, `update` and `unmount` to export. `chart` has `name`, `title`, `about`, `empty(data)`, `none(data)`, `says(data)`, `spec({ data, width })` in Vega-Lite, `click(datum, context)` and `table(data, context)` |
 | `INK`, `FIELD`, `ARTICLE`, `SPAN` | colours of the theme for the marks of a chart, by name, so that they follow dark and light: text, the ground behind the marks, a document, a line that joins marks |
+| `tipped(element, text)` | gives an element its tooltip, clear of a large mouse pointer, and returns it: `tipped(h('span', short), whole)`. It makes the element a stop of the Tab key when it is none; `{ reach: false }` as a third argument does not. Use it in place of `title` |
 | `fit(text, width)` | the text cut to so many pixels in the charts' font, at a word when it can: `"A long…"` |
 
 ```js

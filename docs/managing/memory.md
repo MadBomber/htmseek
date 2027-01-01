@@ -53,8 +53,8 @@ Below the findings, **What a memory has** says which share of the documents and 
 
 Two things to know when you read it:
 
-- The texts of the findings were written for a medical collection. In a General collection one of them speaks of "study design", which does not fit.
 - *Propositions name no entity* is a large number in a General collection, because only five kinds of names are looked for.
+- *The index of the vectors is damaged* concerns every collection and says what to run. *Another collection stands before this one in the index of the vectors* is no damage: a small collection beside a large one is compared in a slower way.
 
 ## Life so far
 

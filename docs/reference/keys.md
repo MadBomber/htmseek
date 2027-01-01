@@ -66,6 +66,6 @@ These three keys do nothing on Collections, Sources, Settings, Plugins, Jobs and
 
 **Tooltips.** ++tab++ to a thing shows its tooltip, and ++esc++ takes it away. The tooltip of a point in a picture cannot be reached with the keyboard. For the graph, what it says is in the lists below the picture; for a chart of the Distributions tab, in its Table.
 
-## Where the keyboard fails
+## After narrowing
 
-After you narrow a search with the keyboard, the focus is lost. The next ++tab++ starts at the top of the page, and you have to go to the column again ([issue #55](https://github.com/MadBomber/htmseek/issues/55)). **Skip to the view** shortens the way.
+After you narrow a search with the keyboard, the focus stays at what you pressed. When that is gone, as a filter that you took away, it goes to the next one in its place.

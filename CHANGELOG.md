@@ -14,4 +14,4 @@ The first version with a number. It is what `htmseek_plan.md` set out to build.
 - Sources and domains are plugins, each a gem in its own repository and a line in the `Gemfile`: `htmseek-web`, `htmseek-files`, `htmseek-obsidian`, `htmseek-pubmed`, `htmseek-biomedical`, `htmseek-authors`.
 - A plugin gem of another 0.x stops the start, with a sentence that names it, both versions and what to do. The six are 0.4.0.
 - Tooltips that stay clear of a large mouse pointer; the pointer's height is a preference.
-- A local installation. The Docker image does not build (#114).
+- A local installation. The Docker image builds and starts (#114), and is not offered yet.

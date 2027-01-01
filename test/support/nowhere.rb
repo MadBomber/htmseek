@@ -16,7 +16,9 @@ class Nowhere < Minitest::AbstractReporter
   # @return [Integer] memories that are nowhere; none in a database that is not there, as no worker used it
   def self.count(url)
     Sequel.connect(url) { it[:nodes].where(namespace: Htmseek::NOWHERE).count }
-  rescue Sequel::DatabaseError
+  rescue Sequel::DatabaseConnectionError => e
+    raise unless e.message.include?("does not exist")
+
     0
   end
 

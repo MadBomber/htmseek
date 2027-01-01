@@ -27,12 +27,15 @@ module Htmseek
           return left_over if by.empty?
 
           facet = by.fetch(:metadata).keys.first
-          return among if facet == Matching::DOCUMENT
-
           { metadata: { facet => values.fetch(facet, {}) }, total_is: (capped ? :capped : :exact), capped: [] }
         end
 
         def narrowed = with(query: yield(query))
+
+        def among(ids)
+          asked << :documents
+          ids & inside
+        end
 
         %i[collection revision fingerprint].each do |name|
           define_method(name) { raise MadeUp, "A made-up search has no documents and keeps nothing: test what needs them with a collection." }
@@ -43,11 +46,6 @@ module Htmseek
         def left_over
           asked << :total
           { total: left.fetch(query.filters.last.value) }
-        end
-
-        def among
-          asked << :documents
-          { metadata: { Matching::DOCUMENT => (query.filters_of(:only).last.documents & inside).to_h { [ it.to_s, 1 ] } } }
         end
       end
 

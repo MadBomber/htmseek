@@ -16,7 +16,11 @@ module Htmseek
       AGREES = /(?:matches|agrees|stands|holds|is\s+(?:already\s+|fully\s+)?(?:supported|correct|accurate|fine|unchanged|verbatim))/i
       # Words that open by saying that the claim is right, or that there is nothing to put right
       OPENS = /\A[^\p{L}\p{N}]*(?:
-        (?:(?:the|this|that)\s+)?(?:claim|statement|sentence)\s+#{AGREES}\b
+        (?:(?:the|this|that)\s+)?(?:claim|statement|sentence|wording)\s+#{AGREES}\b
+        | (?:yes|correct|right|true|agreed|confirmed|verified)\s*[,:;.!—–]
+        | (?:verified|checked|confirmed)\s+(?:against|with|in)\s+(?:the\s+|its\s+)?sources?\b
+        | (?:this|that|it)\s+is\s+(?:(?:already|fully)\s+(?:correct|accurate|right|supported|verbatim)|correct|accurate|right|verbatim)\b
+        | (?:the\s+|its\s+)?sources?\s+(?:\d+\s+)?(?:says?|states?|supports?|confirms?)\s+(?:exactly\s+|precisely\s+|just\s+)?(?:this|so)\b
         | no\s+(?:change|correction|fix|edit|revision|rewrite)s?\s*(?:(?:is|are|was|were)\s+)?(?:needed|required|necessary|made|warranted|[^\p{L}\p{N}\s]|\z)
         | nothing\s+to\s+(?:fix|correct|change)\b
         | (?:already|fully)\s+(?:correct|accurate|supported)\b
@@ -26,6 +30,8 @@ module Htmseek
       )/ix
       # The same anywhere in it: "…, so the claim matches the source"
       SPOKEN = /\bclaim\s+(?:(?:already|fully|accurately|correctly|exactly)\s+)?#{AGREES}\b|\bmatches\s+(?:the\s+|its\s+)?(?:source|claim)\b/ix
+      # What is added to the claim's own words to say where they are from: ", as the source says"
+      SOURCED = /(?:\bas\s+(?:the\s+|its\s+)?sources?\s+(?:says?|states?|reports?|shows?)|\b(?:per|according\s+to)\s+(?:the\s+|its\s+)?sources?)[^\p{L}\p{N}]*\z/i
       NUMBER = /\d+(?:[.,]\d+)*/
 
       # @return [String] as it was written, without citations
@@ -59,7 +65,8 @@ module Htmseek
       # @param claim [String] without citations
       # @return [Boolean] whether they differ only in what is in brackets, and in no number there
       def echo?(claim)
-        Text.plain(outside) == Text.plain(Brackets.new(claim).outside) && (groups.join(" ").scan(NUMBER) - claim.scan(NUMBER)).empty?
+        own = Text.plain(Brackets.new(claim).outside)
+        [ outside, outside.sub(SOURCED, "") ].any? { Text.plain(it) == own } && (groups.join(" ").scan(NUMBER) - claim.scan(NUMBER)).empty?
       end
 
       # @param claim [String] what the skeptic was to put right, without citations
@@ -67,14 +74,14 @@ module Htmseek
       def instead_of?(claim) = short? || hollow? || about? || echo?(claim)
     end
 
-    # The brackets in a line, read once from left to right: round, square or curly, and of any depth.
+    # The brackets in a line, read once from left to right: round, square, curly or those of other scripts, and of any depth.
     # One that is not closed goes on to the end. One that closes without having opened, after
     # another bracket, began before the first word: "(it says p < 0.05) and no more)" is from a
     # model that lost count. Without a bracket before it, or after one letter or a number as in
     # "a) strength and 2) balance", it is no bracket.
     class Brackets
-      OPENING = "([{（［"
-      CLOSING = ")]}）］"
+      OPENING = "([{（［【〔⟨"
+      CLOSING = ")]}）］】〕⟩"
       # What stands before the bracket of a list: seen in the last letters only, so that a long line is not read again for each
       MARKER  = /\s(?:\p{L}|\d{1,3})\z/
 

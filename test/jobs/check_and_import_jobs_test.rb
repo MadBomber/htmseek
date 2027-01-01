@@ -21,6 +21,16 @@ class CheckAndImportJobsTest < ActiveSupport::TestCase
     assert_equal [ "failed", "ArgumentError: odd" ], reading.refresh.then { [ it.state, it.error ] }
   end
 
+  test "what a reading brought before it broke off is imported" do
+    reading = @source.add_reading({})
+    broken  = ->(*, **) { reading.this.update(added: 1) && reading.refresh && raise(ArgumentError, "odd") }
+
+    Reading.stub(:[], reading) do
+      reading.stub(:take, broken) { assert_raises(ArgumentError) { ReadSourceJob.new.perform(@source.collection_id, reading.id) } }
+    end
+    assert_enqueued_jobs 1, only: ImportNextDocumentJob
+  end
+
   test "a reading with nothing new asks for no import" do
     reading = @source.add_reading({})
 

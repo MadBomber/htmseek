@@ -13,6 +13,7 @@
 //
 // context is what a view of a plugin is given: see components/extensions.js.
 import { draw, resolved } from '../charts.js';
+import { unfocused } from '../focus.js';
 import { token } from '../tokens.js';
 import { h, toast } from '../ui.js';
 
@@ -52,7 +53,6 @@ export function tableOf({ head, rows, note }, title) {
 const TOGGLE = Symbol('the Table button');
 // what a button in a table stands for, whatever its number is now
 const keyOf = one => (one.getAttribute('aria-label') ?? one.textContent).replace(/: [\d.,]+$/, '');
-const unfocused = () => !document.activeElement || document.activeElement === document.body;
 
 /** What the reader has made of the charts, to be given to those of new numbers: the tables, and where the focus was */
 export function carried(figures) {

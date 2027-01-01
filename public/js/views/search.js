@@ -9,6 +9,7 @@
 // Only the module of the open tab is loaded.
 import { manifest } from '../api.js';
 import { add, viewsOf } from '../components/extensions.js';
+import { keepingFocus } from '../focus.js';
 import { chips } from '../search/trail.js';
 import * as state from '../state.js';
 import { capital, count, h } from '../ui.js';
@@ -39,7 +40,8 @@ export async function mount(root, ctx) {
   ctx.after(() => { tab.leave(); extensions.leave(); parts.forEach(([part]) => part.unmount?.()); });
 
   // answer: null while it is on its way. note: what to say meanwhile
-  function draw(answer, note = '') {
+  const draw = (answer, note) => keepingFocus([column, trail, tabs, start, stage], () => drawn(answer, note), input);
+  function drawn(answer, note = '') {
     const { query, tab: open } = state.now(), given = { query, answer, tab: open };
     if (answer?.of === 0) return ctx.empty();
     trail.replaceChildren(...chips(query, answer, state));
@@ -61,6 +63,7 @@ export async function mount(root, ctx) {
       root.removeAttribute('aria-busy');
       total.replaceChildren();
       said.textContent = '';
+      extensions.update({ query: state.now().query, answer: null, failed: error.message });
       tab.fail(error.message, () => refresh());
     }
   });

@@ -38,7 +38,3 @@ A mark says its value when you point at it. This tooltip follows the pointer, an
 
 - **Counts are about your collection.** More documents in 2024 than in 2026 means that your sources have more of 2024. It says nothing about the world.
 - **A name is counted where the models found it.** They miss some.
-
-## Known
-
-A chart whose numbers are all the same can label its axis `0.000000` where it should say `0` ([issue #110](https://github.com/MadBomber/htmseek/issues/110)).

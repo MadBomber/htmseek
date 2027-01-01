@@ -77,7 +77,7 @@ class HealthPinTest < Minitest::Test
     alone do
       found = numbers.read
 
-      assert_equal %i[hygiene identifiers authorities vocabulary coverage embeddings epistemics rooted times merged storage namespaces], found.keys
+      assert_equal %i[hygiene identifiers authorities vocabulary coverage embeddings index epistemics rooted times merged storage namespaces], found.keys
       assert_equal({ with: 0, stale: found[:embeddings][:stale], profiles: [] }, found[:embeddings])
       assert_equal 0, found[:identifiers][:entities]
     end

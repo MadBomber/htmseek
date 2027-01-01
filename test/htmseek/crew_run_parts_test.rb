@@ -309,11 +309,23 @@ class CrewRunPartsTest < Minitest::Test
     assert_equal [ "", "full width" ], parts["（full width）"]
   end
 
+  def test_a_remark_that_repeats_the_claim_or_agrees_with_it
+    claim = "Exercise helps older adults"
+    [ "Yes, exercise helps older adults", "The source says exactly this, so nothing to fix", "This is already correct per the source text",
+      "Verified against source 21: wording is accurate and complete", "Exercise helps older adults, as the source says", "【the claim matches the source】 as it is written" ].each do |said|
+      assert Remark.new(words: said).instead_of?(claim), said
+    end
+    [ "Exercise helps most older adults", "The source says that exercise helps some older adults", "Right-handed adults are helped by exercise",
+      "Exercise helps 31 of 40 older adults, as the source says", "Source code of older programs helps nobody" ].each do |said|
+      refute Remark.new(words: said).instead_of?(claim), said
+    end
+  end
+
   # Counted, and not timed: no pattern goes back over what it read, and the brackets are read once
   def test_a_remark_of_any_length_is_read_once
     long = [ "(" * 20_000, "(a" * 10_000, "#{'(a' * 6_000}#{')' * 8_000}", "(x) #{'and more) ' * 2_000}", "(the claim matches) #{'a) ' * 6_667}", "so the claim matches " * 1_000, "no change needed " * 1_200, "— (#{'(n = 3) ' * 2_600})", "[1#{',1' * 9_999}" ]
 
-    assert_equal [ true ] * 3, [ Remark::OPENS, Remark::SPOKEN, Reading::EMPTY ].map { Regexp.linear_time?(it) }
+    assert_equal [ true ] * 4, [ Remark::OPENS, Remark::SPOKEN, Remark::SOURCED, Reading::EMPTY ].map { Regexp.linear_time?(it) }
     long.each { |said| assert_operator said.size, :>=, 20_000 }
     long.each { |said| assert_nil exhibit(check: check(fixed: said)).correction, said[0, 20] }
     assert_equal 20_000, Remark.new(words: "(a" * 10_000).groups.sum(&:size)

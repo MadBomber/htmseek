@@ -11,7 +11,7 @@ module Source::Checked
   def before_save
     self.overrides = Htmseek::Settings::Overrides.kept(Htmseek::Settings.find(kind), overrides.to_h) if installed? && (new? || column_changed?(:overrides))
     self[:every_hours] = (every_minutes / 60r).ceil # only an earlier version reads it
-    look_again if last_read_at && looks_changed?
+    look_again if last_read_at && !new? && %i[where overrides].any? { column_changed?(it) }
     super
   end
 
@@ -37,14 +37,18 @@ module Source::Checked
     # for its next reading to say, and nothing that is only paused has to be refused for it
     def place_changed? = new? || %i[kind where].any? { column_changed?(it) }
 
-    # It is not known what an earlier version read it with, but it is another now. And what went wrong there may go well here
+    # It is not known what an earlier version read it with, but it is another now. And what went wrong with the settings of
+    # before may go well with these, whatever they are
     def look_again
-      self.read_with  ||= ""
+      self.read_with  ||= "" if looks_changed?
       self.next_read_at = Time.current if failures.positive?
       self.failures     = 0
     end
 
-    def looks_changed? = !new? && %i[where overrides].any? { column_changed?(it) }
+    # @return [Boolean] whether another place or other settings decide what it lists, see Source::Looking
+    def looks_changed? = column_changed?(:where) || (column_changed?(:overrides) && listing(overrides) != listing(initial_value(:overrides)))
+
+    def listing(own) = own.to_h.except(*Source::Looking::BESIDE, plugin&.about&.limit_setting)
 
     def validate_place
       return errors.add(:kind, "is not installed") unless plugin

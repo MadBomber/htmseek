@@ -156,5 +156,5 @@ Run one web server only. The work of the crew in Ask and the proposals of the ca
 
 ## Not offered now
 
-- **Docker.** The `Dockerfile` is there, and the image does not build ([issue #114](https://github.com/MadBomber/htmseek/issues/114)).
+- **Docker.** The image builds, and starts beside a PostgreSQL with pgvector. Nothing more was tried with it.
 - **A server for others.** HTMseek was built to run on the computer of the person who uses it. Nothing in this manual was tried on a server that others reach.

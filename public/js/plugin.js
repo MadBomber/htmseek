@@ -37,4 +37,5 @@ export { asView } from './observatory/extension.js';
 //   INK      text            FIELD   the ground behind the marks
 //   ARTICLE  a document      SPAN    a line that joins marks
 //   fit('A long name', 120)  "A long…": cut to so many pixels in the charts' font, at a word when it can
+export { tipped } from './tips.js';
 export { INK, FIELD, ARTICLE, SPAN, fit } from './observatory/parts.js';

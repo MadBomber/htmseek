@@ -69,7 +69,7 @@
           },
           "encoding": {
             "x": {"field":"year","type":"ordinal","title":null,"axis":{"labelAngle":0,"labelOverlap":true}},
-            "y": {"field":"articles","type":"quantitative","title":"Articles","axis":{"tickMinStep":1,"tickCount":4}},
+            "y": {"field":"articles","type":"quantitative","title":"Articles","axis":{"tickMinStep":1,"tickCount":4,"format":"d"}},
             "tooltip": [{"field":"year","title":"Year"},{"field":"articles","title":"Articles"},{"field":"of","title":"Of all that year"}]
           },
           "layer": [

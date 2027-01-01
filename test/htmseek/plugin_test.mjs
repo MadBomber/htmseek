@@ -12,7 +12,7 @@ globalThis.document = {
 
 const plugin = await import('../../public/js/plugin.js');
 
-const NAMES = ['ARTICLE', 'FIELD', 'INK', 'SPAN', 'asView', 'capital', 'count', 'day', 'fit', 'h', 'href', 'list', 'plural', 'queryOf'];
+const NAMES = ['ARTICLE', 'FIELD', 'INK', 'SPAN', 'asView', 'capital', 'count', 'day', 'fit', 'h', 'href', 'list', 'plural', 'queryOf', 'tipped'];
 
 test('it has the names that the guide lists, and no other', () => {
   assert.deepEqual(Object.keys(plugin).sort(), NAMES);
