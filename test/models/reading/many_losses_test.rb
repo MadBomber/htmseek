@@ -100,9 +100,29 @@ class ReadingManyLossesTest < ActiveSupport::TestCase
     job.failed_with(RuntimeError.new("interrupted"))
     Reading::Losses.new(@source).call(@source.listings_dataset.limit(4).select_map(:document_id))
     assert_equal 8, @source.losses_left
+    assert_no_enqueued_jobs(only: ForgetLossesJob) { TickJob.perform_now }
+    travel 61.seconds
     assert_enqueued_jobs(1, only: ForgetLossesJob) { TickJob.perform_now }
     perform_enqueued_jobs(only: ForgetLossesJob)
     assert_equal [ 8, keys(1..12) ], [ reading.refresh.gone, forgotten ]
+  end
+
+  test "a job that fails every time is tried ever more rarely" do
+    reading = held
+    reading.confirm_later(by: "ann@example.org")
+    clear_enqueued_jobs
+    3.times { failed_job(ForgetLossesJob.new(@source.collection_id, reading.id)) }
+    now = Time.current
+    assert_no_enqueued_jobs(only: ForgetLossesJob) { Reading.resume_losses(now + 3.minutes) }
+    assert_enqueued_jobs(1, only: ForgetLossesJob) { Reading.resume_losses(now + 5.minutes) }
+  end
+
+  test "the next try comes after a minute, then twice as long after each failure, up to a day" do
+    at     = Time.utc(2026, 12, 31, 12)
+    pauses = [ 1, 2, 3, 11, 12, 40 ].map { |count| (Reading.next_try([ at ] * count) - at) / 60 }
+    assert_equal [ 1, 2, 4, 1024, 1440, 1440 ], pauses
+    assert_operator Reading.next_try([]), :<, at
+    assert_equal at + 2.minutes, Reading.next_try([ at, at - 1.hour ]), "counted from the last one"
   end
 
   test "successive ticks give an interrupted reading only one new job" do
