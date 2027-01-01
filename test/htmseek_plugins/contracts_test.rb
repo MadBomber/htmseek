@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "open3"
+require "rbconfig"
 require_relative "plugin_helper"
 require "sequel"
 require "fileutils"
@@ -454,6 +456,13 @@ class RefusingTest < Minitest::Test
 
   def open_door = Class.new { def self.db = :open }
 
+  # @return [Object] what the block returns, or why it was refused
+  def said_by
+    yield
+  rescue Contracts::Forbidden => e
+    e.message
+  end
+
   def test_what_is_refused_raises_and_works_again_afterwards
     door = open_door
 
@@ -517,6 +526,37 @@ class RefusingTest < Minitest::Test
     assert_raises(Contracts::Forbidden) { Contracts.refusing(Contracts.htm_ways(bare), "a database") { bare.db } } # in a second block as well
     assert_equal :open, bare.db
   end
+
+  # A thread of the outer block is there before the inner one opens: that one lets it go on, and the outer one does not
+  def test_a_way_that_came_later_is_refused_by_every_open_block_and_not_only_by_the_innermost
+    [ bare = Class.new, open_door ].each do |door|
+      asked, told = Queue.new, Queue.new
+      ways = [ [ door, :db ] ]
+      assert_raises(Contracts::Forbidden) do
+        Contracts.refusing(ways, "the outer door") do
+          door.define_singleton_method(:db) { :open } if door.equal?(bare)
+          thread = Thread.new { asked.pop && told.push(said_by { door.db }) }
+          Contracts.refusing(ways, "the inner door") { (asked << true) && assert_equal("it used the outer door", told.pop(timeout: 10)) }
+          thread.join
+        end
+      end
+    end
+  end
+
+  # As in a plugin's own tests, which load no application: a process of its own
+  def test_a_library_that_is_loaded_inside_the_block_opens_no_database_either
+    env = ENV.keys.grep(/\AHTM_/).to_h { [ it, nil ] } # those of this run name another database
+             .merge("HTM_DATABASE__URL" => "postgresql://localhost:1/htm_development", "HTM_ENV" => "development", "RAILS_ENV" => nil)
+    { "htm" => "HTM::SequelConfig.establish_connection!", "sequel" => %(Sequel.connect("postgres://localhost:1/x")), "pg" => %(PG.connect("postgres://localhost:1/x")),
+      "sqlite3" => %(SQLite3::Database.new(":memory:")) }.each do |library, use|
+      code = %(require "htmseek/contracts"; begin; Htmseek::Contracts.without_memory { require "#{library}"; #{use} }; rescue Htmseek::Contracts::Forbidden => e; print e.message; end)
+      said, = Open3.capture2e(env, RbConfig.ruby, "-rbundler/setup", "-I", Htmseek::Plugins::APP_ROOT.join("lib").to_s, "-e", code)
+
+      assert_equal "it used a database", said, library
+    end
+  end
+
+  def test_a_driver_that_is_not_there_is_passed_over = assert_equal(%w[pg], Contracts.load_drivers(%w[no_driver_of_this_name pg]))
 
   def test_a_way_that_came_later_is_open_to_the_threads_that_were_there_before
     bare  = Class.new
