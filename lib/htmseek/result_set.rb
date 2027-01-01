@@ -109,6 +109,8 @@ module Htmseek
       @close = []
     end
 
+    # @return [ResultSet, nil] this one with what is close taken in, see Meaning#taken_in
+    def taken_in = Meaning.new(self, @place, @asking).taken_in
 
     # @return [Array<Integer>] the documents of the page
     def page_ids = ids.drop((query.page - 1) * size).first(size)

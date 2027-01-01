@@ -23,12 +23,6 @@ This page says plainly what HTMseek does not do, and which faults are known. The
 
 ## Known faults
 
-### Installing and updating
-
-| Fault | Issue |
-|---|---|
-| On a new installation `bin/rails db:prepare` prints many lines about a database that does not exist, and works | [#125](https://github.com/MadBomber/htmseek/issues/125) |
-
 ### Keyboard and screen reader
 
 | Fault | Issue |
@@ -42,14 +36,7 @@ See also [Keys](../reference/keys.md).
 
 | Fault | Issue |
 |---|---|
-| **Take them in** says that it can bring more documents, and not how many | [#61](https://github.com/MadBomber/htmseek/issues/61) |
 | In a list where a document has one value only, *none* and a value together find nothing, where two values find the documents of either | [#87](https://github.com/MadBomber/htmseek/issues/87) |
-
-### Graph
-
-| Fault | Issue |
-|---|---|
-| An author appears twice, as *Author* and as *Authors* | [#125](https://github.com/MadBomber/htmseek/issues/125) |
 
 ### The drawer
 

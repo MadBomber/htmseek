@@ -33,6 +33,7 @@
 .view-search .dot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--of); }
 .view-search .looking { color: var(--ink-2); } .view-search .close > p { max-width: 80ch; }
 .view-search .empty + .close { margin-top: 0; }
+.view-search .says { display: grid; } .view-search .says > span { grid-area: 1 / 1; } .view-search .says[data-known] > :first-child { visibility: hidden; }
 
 /* an answer is on its way: what is chosen stays, what was counted is not shown, and what was found fades */
 .view-search .num, .view-search .tab { transition: opacity .15s; }
