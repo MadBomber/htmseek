@@ -115,7 +115,7 @@ Where documents come from and how they are read is a matter of the plugins; the 
 ```bash
 bin/rails htmseek:test:core      # the core's tests with the made-up plugins, then the pages without any; not beside another run
 bin/rails htmseek:test:sources   # the core's tests and a source's own with that source as the only real plugin, beside the plugins it declares it needs (pubmed with biomedical, obsidian with files), for pubmed, web, files and obsidian in turn; one line for each. `htmseek:test:source[web]` is one of them. For a source that is a gem, its own tests are those that the gem brings, in the version that `Gemfile.lock` names
-bin/rails htmseek:test:gems      # the own tests of every plugin that is a gem of the bundle, in the revision that `Gemfile.lock` names; one line, `Plugin gems: ...`
+bin/rails htmseek:test:gems      # the own tests of every plugin that is a gem of the bundle, in the version that `Gemfile.lock` names; one line, `Plugin gems: ...`
 bin/rails "htmseek:test:plugin[../htmseek-web]"   # the own tests of the plugin in that folder, such as a checkout of its gem; `htmseek:test:source[web,../htmseek-web]` is its set with the source from there
 bin/rails "htmseek:test:installed[../htmseek-biomedical]"   # the tests that the plugin brings for HTMseek with it installed (its `test/installed`), with the plugin from the folder beside all that comes with HTMseek; for a plugin that is no source and so has no set
 ```

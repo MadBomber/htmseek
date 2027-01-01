@@ -84,12 +84,12 @@ group :test do
 end
 
 # The plugins: each is a gem of its own, in a group that Rails does not require. Htmseek::Plugins loads
-# them (config/application.rb), so that HTMSEEK_PLUGINS can leave any of them out.
+# them (config/application.rb), so that HTMSEEK_PLUGINS can leave any of them out. Their first two numbers are HTMseek's.
 group :plugins do
-  gem "htmseek-authors", github: "MadBomber/htmseek-authors", branch: "main"
-  gem "htmseek-biomedical", github: "MadBomber/htmseek-biomedical", branch: "main"
-  gem "htmseek-files", github: "MadBomber/htmseek-files", branch: "main"
-  gem "htmseek-obsidian", github: "MadBomber/htmseek-obsidian", branch: "main"
-  gem "htmseek-pubmed", github: "MadBomber/htmseek-pubmed", branch: "main"
-  gem "htmseek-web", github: "MadBomber/htmseek-web", branch: "main"
+  gem "htmseek-authors", "~> 0.4.0"
+  gem "htmseek-biomedical", "~> 0.4.0"
+  gem "htmseek-files", "~> 0.4.0"
+  gem "htmseek-obsidian", "~> 0.4.0"
+  gem "htmseek-pubmed", "~> 0.4.0"
+  gem "htmseek-web", "~> 0.4.0"
 end

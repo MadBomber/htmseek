@@ -122,7 +122,7 @@ It reads the Ruby files and the scripts of the folder, without running them, and
 
 Every gem has this test among its own. The application runs it as well, for every plugin gem of its bundle and for every folder in `plugins/`, with no exceptions (`test/htmseek_plugins/names_test.rb`). In your tests you may name `Htmseek::Contracts` as well, and a script of a test may import your own scripts, `/js/plugin.js` and what Node brings (`node:test`).
 
-The plugin is known by its entry file, `lib/htmseek-<name>.rb`, not by the name of its folder: Bundler calls the folder of a gem that it fetched from a repository `htmseek-<name>-<revision>`.
+The plugin is known by its entry file, `lib/htmseek-<name>.rb`, not by the name of its folder: the folder of a released gem is called `htmseek-<name>-<version>`, and that of one fetched from a repository `htmseek-<name>-<revision>`.
 
 ### A search that is made up
 
@@ -240,4 +240,4 @@ The core with the made-up plugins only, and its pages with none. It is the appli
 
 ### What the application's gate runs
 
-The application's whole suite does not run a gem's own tests. Its gate does, for the revision that `Gemfile.lock` names: `bin/rails htmseek:test:gems` runs the own tests of every plugin gem of the bundle, one after the other as `htmseek:test:plugin` runs them, and ends with one line, `Plugin gems: pages passed, 33 runs, ...`. In the owner's workspace `asgard quality` runs the suite, the core alone and the plugin gems as three of its checks.
+The application's whole suite does not run a gem's own tests. Its gate does, for the version that `Gemfile.lock` names: `bin/rails htmseek:test:gems` runs the own tests of every plugin gem of the bundle, one after the other as `htmseek:test:plugin` runs them, and ends with one line, `Plugin gems: pages passed, 33 runs, ...`. In the owner's workspace `asgard quality` runs the suite, the core alone and the plugin gems as three of its checks.

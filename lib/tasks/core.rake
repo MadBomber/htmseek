@@ -56,7 +56,7 @@ namespace :htmseek do
       abort "The tests of HTMseek with #{name} installed did not pass." unless passed
     end
 
-    # The own tests of a plugin left the suite when it became a gem. This counts them again, at the revision that
+    # The own tests of a plugin left the suite when it became a gem. This counts them again, in the version that
     # Gemfile.lock names: a change of the core that breaks a plugin is seen here and not first in the gem's CI.
     desc "Run the own tests of every plugin that is a gem of the bundle, each as htmseek:test:plugin runs them (not beside another test run)"
     task :gems do

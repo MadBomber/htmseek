@@ -22,6 +22,13 @@ class VersionTest < ActiveSupport::TestCase
     assert_match(/^gem "htm", "~> #{Regexp.escape(Htmseek.line(Htmseek::VERSION))}\.\d+"/, gemfile)
   end
 
+  test "the Gemfile holds the plugins that come with HTMseek to that line, as they are released" do
+    lines = File.read(Rails.root.join("Gemfile"))[/^group :plugins do\n(.*?)^end/m, 1].lines(chomp: true)
+
+    assert_equal %w[authors biomedical files obsidian pubmed web], lines.filter_map { it[/gem "htmseek-(\w+)"/, 1] }
+    lines.each { assert_match(/"~> #{Regexp.escape(Htmseek.line(Htmseek::VERSION))}\.\d+"\z/, it) }
+  end
+
   test "the changelog has an entry for the version" do
     assert_match(/^## \[#{Regexp.escape(Htmseek::VERSION)}\]/, File.read(Rails.root.join("CHANGELOG.md")))
   end
