@@ -43,6 +43,7 @@ Then attach the source: choose **Memories of HTM** and write `default` under **N
 
 - A memory becomes a document, and its first line the title. The pieces of a file become one document again.
 - Propositions come with the memory they were taken from, not as documents.
+- What a robot or an agent concluded is not brought in, only what was told or read: in a collection it would look like a document, and an answer could cite a guess as its source. It comes with the next reading after somebody confirmed it with `htm confirm`.
 - The vectors, tags, names and propositions that HTM already has are taken over. The models are asked only for what is missing. Names are usually missing, because the command looks for them only when `HTM_ENTITY__ENABLED=true` is set. In a collection of another domain the tags and names are asked for anew, and those that are there stay.
 - A file that was loaded again, and a memory that was forgotten, restored or superseded, follow with the next reading. A tag or a name that is added to a memory later does not: it comes when the text changes.
 - A collection cannot read the namespace that it keeps its own documents in. Attach the source to another collection.
