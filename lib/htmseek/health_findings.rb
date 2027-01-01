@@ -5,7 +5,7 @@ module Htmseek
     # One method for each finding. All take the numbers (see Numbers#read) and
     # give a Finding, or nil when there is nothing to say.
     module Findings
-      KINDS = %i[noise identifiers homemade coverage embeddings epistemics times spelled].freeze
+      KINDS = %i[noise identifiers homemade coverage embeddings index epistemics times spelled].freeze
 
       module_function
 
@@ -93,7 +93,7 @@ module Htmseek
         Finding.new(id: "coverage", level: "know", title: "#{plural(without, "proposition names", "propositions name")} no entity",
                     meaning: "That is #{share(without, all)} of them. Search finds these by words, tags and meaning. They are counted under no name, and " \
                              "the caretakers cannot tell what they are about.",
-                    advice: "Many are about study design and name nothing, which is fine. If one you know is missing its entity, extract that article again.",
+                    advice: "Many say how something was done and name nothing, which is fine. If one you know is missing its entity, extract that article again.",
                     figure: { part: without, whole: all })
       end
 
@@ -115,6 +115,26 @@ module Htmseek
         Finding.new(id: "embeddings", level: "act", title: "#{plural(stale, "vector was", "vectors were")} made another way",
                     meaning: "#{plural(ways, "model or prefix is", "models or prefixes are")} in use. Distances between vectors of different models mean nothing.",
                     advice: "Run: htm db rebuild_embeddings")
+      end
+
+      # @param numbers [Hash] index: see Memory::VectorIndex.fault
+      def index(numbers)
+        case numbers[:index]
+        when :torn    then torn
+        when :crowded then crowded
+        end
+      end
+
+      def torn
+        Finding.new(id: "index", level: "act", title: "The index of the vectors is damaged",
+                    meaning: "It finds fewer memories than there are, in every collection. What is alike is then compared without it, which takes longer, and some lists of similar documents may stay empty.",
+                    advice: "In the memory's database, run: VACUUM nodes. If this stays, run: REINDEX INDEX CONCURRENTLY idx_nodes_embedding.")
+      end
+
+      def crowded
+        Finding.new(id: "index", level: "know", title: "Another collection stands before this one in the index of the vectors",
+                    meaning: "All collections share one index, and memories of another one are nearer to these than their own neighbours. Nothing is damaged. " \
+                             "What is alike here is compared without the index, which is right and takes longer.")
       end
 
       # ── how HTM came to know it ──

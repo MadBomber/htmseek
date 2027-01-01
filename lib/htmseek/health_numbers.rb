@@ -19,7 +19,7 @@ module Htmseek
 
       # @return [Hash{Symbol => Object}]
       def read
-        { hygiene:, identifiers:, authorities:, vocabulary:, coverage:, embeddings:, epistemics: count_by(:epistemic_status),
+        { hygiene:, identifiers:, authorities:, vocabulary:, coverage:, embeddings:, index: Memory::VectorIndex.fault(HTM::Namespace.home), epistemics: count_by(:epistemic_status),
           rooted:, times: count_by(:time_source), merged: HTM::Models::Entity.merged.count, storage:, namespaces: }
       end
 

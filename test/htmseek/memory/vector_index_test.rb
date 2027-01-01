@@ -62,6 +62,16 @@ class VectorIndexTest < Minitest::Test
     end
   end
 
+  def test_what_is_wrong_with_it_for_a_collection
+    memories(8) do
+      assert_nil VectorIndex.fault(@namespace)
+      assert_equal :torn, with_blind_index { VectorIndex.fault(@namespace) }
+      one = ->(_ids, sql: VectorIndex::SQL, **) { sql == VectorIndex::ALL }
+      assert_equal :crowded, VectorIndex.stub(:sees?, one) { VectorIndex.fault(@namespace) }
+      assert_nil VectorIndex.stub(:sees?, ->(*, **) { raise Sequel::DatabaseError, "canceling statement" }) { VectorIndex.fault(@namespace) }
+    end
+  end
+
   # Alone, or with one other, a memory has nothing more to be found
   def test_few_memories_are_no_sign_of_it
     memories(1) { |ids| assert VectorIndex.sees?(ids) }

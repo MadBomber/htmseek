@@ -32,7 +32,42 @@ module Htmseek
         WHERE node.id IN :ids AND node.embedding IS NOT NULL AND seen.found < all_of_them.there
       SQL
 
+      # The same of all memories, whosever they are: what is missed here no collection beside it explains
+      ALL = <<~SQL
+        SELECT count(*) FROM nodes node
+        CROSS JOIN LATERAL (SELECT count(*) AS found FROM (
+          SELECT 1 FROM nodes other WHERE other.embedding IS NOT NULL ORDER BY node.embedding <=> other.embedding LIMIT :near) nearest) seen
+        CROSS JOIN LATERAL (SELECT count(*) AS there FROM (SELECT 1 FROM nodes other WHERE other.embedding IS NOT NULL LIMIT :near) any_of_them) all_of_them
+        WHERE node.id IN :ids AND node.embedding IS NOT NULL AND seen.found < all_of_them.there
+      SQL
+      ENDS     = 5    # memories at each end of the collection that are tried for its health
+      PATIENCE = "2s" # for each question about that: a page waits for it
+
       module_function
+
+      # What is wrong with it for a collection, tried with a few of its memories. Nobody has to wait for that, and
+      # nothing breaks by it: when the database does not answer in time, nothing is known
+      #
+      # @param namespace [String]
+      # @return [Symbol, nil] :torn, for every collection; :crowded, as others have memories that are nearer; nil: nothing that is known
+      def fault(namespace)
+        with(statement_timeout: PATIENCE) do
+          ids = ends(namespace)
+          next if sees?(ids)
+
+          sees?(ids, sql: ALL) ? :crowded : :torn
+        end
+      rescue Sequel::DatabaseError => e
+        HTM.logger.warn "HTMseek: the index of the vectors was not tried: #{e.message.lines.first&.strip}"
+        nil
+      end
+
+      # @param namespace [String]
+      # @return [Array<Integer>] the first and the last memories with a vector
+      def ends(namespace)
+        all = HTM.db[:nodes].where(namespace:, deleted_at: nil).exclude(embedding: nil)
+        [ :id, Sequel.desc(:id) ].flat_map { all.order(it).limit(ENDS).select_map(:id) }.uniq
+      end
 
       # Asks with the index when it can be believed, and else without it, which takes longer
       #
@@ -48,9 +83,10 @@ module Htmseek
 
       # @param ids [Array<Integer>]
       # @param wanted [Integer]
+      # @param sql [String] SQL, or ALL
       # @return [Boolean] whether the index finds as many as there are near each of them
-      def sees?(ids, wanted: NEAR)
-        ids.empty? || with(enable_sort: "off", enable_indexscan: "on") { HTM.db.fetch(SQL, ids:, near: wanted).single_value.zero? }
+      def sees?(ids, wanted: NEAR, sql: SQL)
+        ids.empty? || with(enable_sort: "off", enable_indexscan: "on") { HTM.db.fetch(sql, ids:, near: wanted).single_value.zero? }
       end
 
       # Warns in the log, but not for each of the many questions of one look
@@ -81,7 +117,7 @@ module Htmseek
       def current(names) = names.to_h { [ it, HTM.db.fetch("SHOW #{it}").single_value ] }
 
       # @param values [Hash{Symbol => String}] until the transaction ends
-      def set(values) = values.each { |name, value| HTM.db.run("SET LOCAL #{name} = #{value}") }
+      def set(values) = values.each { |name, value| HTM.db.run("SET LOCAL #{name} = #{HTM.db.literal(value)}") }
     end
   end
 end
