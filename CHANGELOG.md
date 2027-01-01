@@ -43,6 +43,8 @@ gem's are HTMseek's. The third number is each one's own.
 
 - Ask: the browser's Back button returns from an answer to the form, with the question still in it, and Forward shows the answer again without asking the crew (#60).
 - Ask: the skeptic's remarks no longer stand where a corrected statement goes, and corrections such as "No change in strength was found" are no longer dropped (#64).
+- Ask: an answer from a count begins with the leader of the list. The skeptic used to strike that sentence out as not answering the question (#160).
+- Ask: a plan that the planner wrote as text is used. A planner without a plan is asked once more, and if only your question was searched, the record of the run says so (#159).
 - Names of topics and names counted in a chart are given to the models as material, like the texts of documents. An answer that quotes a `<material ...>` tag shows it as the document writes it (#102).
 - In a list where a document has one value only, *none* and a value find the documents of either, and a chosen *none* stays in the list. **More** and every chart of the Distributions tab have the line *none* (#87).
 - When the embedding model stops answering in the middle of a search by meaning, the number of results is that of the documents listed, and the page says why (#61).
