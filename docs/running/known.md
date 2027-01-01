@@ -63,7 +63,6 @@ See also [Keys](../reference/keys.md).
 |---|---|
 | Many statements of an answer are right and leave out a condition that the source states | [#65](https://github.com/MadBomber/htmseek/issues/65) |
 | A remark of the skeptic can be shown as if it were the corrected statement. The wordings that were seen are caught, others may not be | [#64](https://github.com/MadBomber/htmseek/issues/64) |
-| The browser's Back button from a first answer does not return to the form with the question | [#60](https://github.com/MadBomber/htmseek/issues/60) |
 
 ### Memory
 
