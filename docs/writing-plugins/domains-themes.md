@@ -19,7 +19,6 @@ plugin.domain Htmseek::Garden::DOMAIN
 | `relations` | | `Relations`: cues that read a relation from the words between two names |
 | `wording` | | `Wording`, the words of the pages and the robots, see below |
 | `questions` | | `QuestionForm`s that the relations can answer |
-| `offers` | | `Offer`s, **not used any more**: the questions of a page that is gone. The examples to start from are `examples` of the wording and `questions` |
 | `briefing` | | `Briefing`: what only the robots are told |
 | `vocabularies` | | as for [sources](sources.md#vocabularies) |
 | `authorities` | | names of the profile's authorities with their titles |
@@ -34,7 +33,6 @@ The words of a field come from its domain. The word for one text comes from the 
 | `looked_up` | `nil` | the same as the page says it of the *Cataloguer* robot's job; `nil`: `mentions` |
 | `examples` | `[]` | searches and questions to try |
 | `subject` | `nil` | what a question may be about; `nil`: anything |
-| `hub` | `nil` | a name that nearly every text has. Nothing in the core shows it at present |
 | `dated` | `nil` | an example of a day that a text names beside its own, used by the Memory view |
 
 The members of the small classes are explained in `lib/htmseek/plugin_api/`: `domain.rb`, `relations.rb` and `wording.rb`.

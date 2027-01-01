@@ -24,6 +24,10 @@ button { cursor: pointer; }
 /* ── rail ── */
 #rail { grid-area: rail; background: var(--panel); border-right: 1px solid var(--line);
         display: flex; flex-direction: column; align-items: stretch; padding: var(--s2) 0; gap: 2px; overflow-y: auto; }
+/* Where more follows, the edge is lit, of the rail and of a long table or list: what is beyond it can be scrolled to. Each cover moves with the entries and hides its light at the end */
+#rail, .numbers .table, .figure .table, .listed ol { --ground: var(--panel); --light: color-mix(in oklab, var(--link) 60%, transparent); --to: bottom; --back: top; --size: 100% 20px; --light-size: 100% 10px; --first: top; --last: bottom;
+        background: linear-gradient(to var(--to), var(--ground) 50%, transparent) var(--first) / var(--size) no-repeat local, linear-gradient(to var(--back), var(--ground) 50%, transparent) var(--last) / var(--size) no-repeat local,
+                    linear-gradient(to var(--to), var(--light), transparent) var(--first) / var(--light-size) no-repeat scroll, linear-gradient(to var(--back), var(--light), transparent) var(--last) / var(--light-size) no-repeat scroll, var(--ground); }
 #rail .mark { display: grid; place-items: center; height: 44px; margin-bottom: var(--s2); }
 #rail .mark img { width: 28px; }
 #rail a.view { position: relative; display: grid; justify-items: center; gap: 4px; padding: 9px 2px 7px; color: var(--ink-2);
@@ -71,11 +75,6 @@ kbd { font: 11px var(--mono); font-stretch: 80%; color: var(--ink-3); }
 .field { min-height: 34px; padding: 6px 10px; background: var(--field); border: 1px solid var(--line-strong); border-radius: var(--radius); }
 .field::placeholder { color: var(--ink-3); }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--s4); min-width: 0; }
-.segmented { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; }
-.segmented button { min-height: 30px; padding: 0 12px; background: var(--panel); border: 0; border-right: 1px solid var(--line-strong); color: var(--ink-2); }
-.segmented button:last-child { border-right: 0; }
-.segmented button:hover { color: var(--ink); background: var(--raised); }
-.segmented button[aria-pressed=true] { background: var(--hover); color: var(--ink); }
 /* a link to a thing, with the mark of its kind */
 .thing { display: inline-flex; align-items: baseline; gap: 6px; max-width: 100%; padding: 2px 6px; margin: 0 -6px; background: none; border: 0; border-radius: 4px;
          text-align: left; color: var(--ink); overflow-wrap: anywhere; }
@@ -98,13 +97,18 @@ body > .float-tooltip-kap { overflow: hidden; }
 #tip { position: fixed; inset: auto; left: 0; top: 0; width: max-content; max-height: calc(100dvh - 20px); margin: 0; overflow: auto; user-select: text; cursor: auto; animation: tip-in .12s var(--ease); }
 #tip.wide { width: min(400px, calc(100vw - 20px)); max-width: none; padding: var(--s3) var(--s4); border-radius: 8px; box-shadow: 0 12px 40px var(--shadow-deep); }
 @keyframes tip-in { from { opacity: 0; } }
-.tt-kind { display: block; font-size: 10.5px; font-weight: 620; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+.tt-kind { display: block; font-size: 12px; font-weight: 620; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); }
 .tt-title { display: block; margin: 2px 0 3px; font-size: 14px; font-weight: 620; text-wrap: pretty; }
 .tt-line { color: var(--ink-2); }
-.tt-pair { display: flex; justify-content: space-between; gap: var(--s4); color: var(--ink-2); } .tt-pair b { color: var(--ink); font-weight: 560; font-variant-numeric: tabular-nums; text-align: right; }
-.tt-act { margin-top: 7px; padding-top: 6px; border-top: 1px solid var(--line); color: var(--link); font-size: 12px; }
+.tt-pair { display: flex; justify-content: space-between; gap: var(--s4); color: var(--ink-2); } .tt-pair b { color: var(--ink); font-weight: 680; font-variant-numeric: tabular-nums; text-align: right; }
+.tt-act { margin-top: 7px; padding-top: 6px; border-top: 1px solid var(--line); color: var(--link); font-size: 13px; }
 [data-tip]:not(a, button, [role=button], summary, input, select) { cursor: help; }
 table.data { border-collapse: collapse; width: 100%; } table.data th { text-align: left; font-weight: 560; color: var(--ink-2); }
+/* the numbers of a chart, under it (js/numbers.js): the line that opens them is as tall as a finger */
+.numbers { margin-top: var(--s2); } .numbers > summary { width: fit-content; padding: 11px var(--s3) 11px 0; color: var(--link); line-height: 22px; cursor: pointer; }
+.numbers .table { --ground: var(--field); max-height: 420px; overflow: auto; border-top: 1px solid var(--line); } .numbers thead th { position: sticky; top: 0; background: var(--field); }
+.numbers table.data td { vertical-align: middle; } .numbers .num { text-align: right; padding-right: var(--s4); white-space: nowrap; }
+.numbers .link { min-height: 32px; margin: -6px 0; padding: 0 var(--s2) 0 0; background: none; border: 0; color: var(--link); text-align: left; text-decoration: underline; text-underline-offset: 2px; }
 table.data th, table.data td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 
 #toasts { position: fixed; right: var(--s4); bottom: var(--s4); z-index: 60; display: grid; gap: var(--s2); }
@@ -123,11 +127,15 @@ dialog::backdrop { background: var(--veil); }
 
 @media (max-width: 1100px) { #drawer { position: fixed; right: 0; top: var(--bar); bottom: 0; z-index: 20; width: min(var(--drawer), 100vw); box-shadow: -20px 0 60px var(--shadow-deep); } }
 @media (max-width: 700px) {
-  body { grid-template: var(--bar) minmax(0, 1fr) 58px / minmax(0, 1fr); grid-template-areas: "bar" "stage" "rail"; }
-  #rail { flex-direction: row; padding: 0; border: 0; border-top: 1px solid var(--line); overflow-x: auto; } #rail .mark, #rail .rail-gap { display: none; } .theme-switch { flex: none; align-self: center; width: 64px; margin: 0 var(--s1); }
-  /* as wide as its word, and never narrower than a finger: a visitor has all six entries and the theme before him at 390 px */
-  #rail a.view { flex: 1 0 auto; min-width: 44px; padding-inline: 4px; } #rail a.view[aria-current]::before { left: 8px; right: 8px; top: 0; bottom: auto; width: auto; height: 3px; }
+  body { grid-template: var(--bar) minmax(0, 1fr) auto / minmax(0, 1fr); grid-template-areas: "bar" "stage" "rail"; }
+  #rail { flex-direction: row; padding: 0; border: 0; border-top: 1px solid var(--line); flex-wrap: wrap; overflow: visible; } #rail .mark, #rail .rail-gap { display: none; } .theme-switch { flex: none; align-self: center; width: 64px; margin: 0 var(--s1); } .theme-switch select { min-height: 44px; }
+  /* as wide as its word, and never smaller than a finger. What has no room in the first line is in a second: none is off the screen */
+  #rail a.view { flex: 1 0 auto; min-width: 44px; min-height: 56px; padding-inline: 4px; } #rail a.view[aria-current]::before { left: 8px; right: 8px; top: 0; bottom: auto; width: auto; height: 3px; }
   .search-open { width: auto; flex: 1; } .search-open kbd { display: none; } .page { padding: var(--s4) var(--s4) var(--s7); }
-  #drawer { bottom: 58px; }
+  #drawer { position: absolute; grid-area: stage; inset: 0 0 0 auto; }
+}
+/* a low window, as one that is zoomed far into: a second line would take the page's room, so one line is scrolled, with its edge lit */
+@media (max-width: 700px) and (max-height: 520px) {
+  #rail { flex-wrap: nowrap; overflow-x: auto; --to: right; --back: left; --size: 24px 100%; --light-size: 12px 100%; --first: left; --last: right; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }

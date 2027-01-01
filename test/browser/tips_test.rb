@@ -360,6 +360,20 @@ class TipsTest < BrowserTest
     assert_no_selector FOLLOWS
   end
 
+  test "the page Preferences works when the reader comes back to it, and listens no longer once it is left" do
+    visit preferences_path
+    page.execute_script("window.same = true; Turbo.visit(#{new_session_path.to_json})")
+    assert_selector "h1", text: "Sign in"
+    assert_equal true, page.evaluate_script("window.same"), "Turbo drew it into the same window"
+    move_to 300, 300
+    go_back
+    assert_selector "#pointer output", text: "32 px"
+    slide 96
+    assert_selector "#pointer output", text: "96 px"
+    move_to 400, 300
+    assert_equal [ 400, 300 ], box("#standin").values_at(:left, :top).map(&:round)
+  end
+
   test "a page that the server draws has its tooltips too, and one stays when Turbo draws the page again" do
     ann = User.create!(email_address: "ann@example.org", password: "long enough")
     visit new_session_path

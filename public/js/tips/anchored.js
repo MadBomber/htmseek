@@ -41,8 +41,9 @@ export function describing(value, id, add) {
 }
 
 // One box for the page. Turbo may have put another body in the place of the one it was in, and a page it kept may
-// have brought a copy of the box with it (its snapshot is a copy of the body): none but ours has the id
-function frame() {
+// have brought a copy of the box with it (its snapshot is a copy of the body): none but ours has the id. It is in the
+// dialog that its thing is in: all else is inert while a modal one is open, so nobody could move onto it
+function frame(element) {
   if (!box) {
     box = Object.assign(document.createElement('div'), { id: ID, hidden: true });
     box.setAttribute('role', 'tooltip');
@@ -50,13 +51,17 @@ function frame() {
     box.setAttribute('data-turbo-permanent', '');
   }
   for (const copy of document.querySelectorAll(`[id="${ID}"]`)) if (copy !== box) copy.remove();
-  if (!box.isConnected) document.body.append(box);
+  const home = element.closest('dialog') ?? document.body;
+  if (box.parentNode !== home) home.append(box);
   return box;
 }
 
+// A text that is cut off in the picture is whole for a screen reader
+const repeats = element => element.getAttribute('aria-label') === element.dataset.tip || Boolean(element.dataset.tip) && element.textContent.includes(element.dataset.tip);
+
 function tie(element, on) {
-  // what only repeats the name of the thing, or stands in the page for it anyway (said.js), is not read out twice
-  if (on && (element.getAttribute('aria-label') === element.dataset.tip || given.get(element)?.standing)) return;
+  // what only repeats the name of the thing or the words in it, or stands in the page for it anyway (said.js), is not read out twice
+  if (on && (repeats(element) || given.get(element)?.standing)) return;
   const value = describing(element.getAttribute('aria-describedby'), ID, on);
   if (value) element.setAttribute('aria-describedby', value); else element.removeAttribute('aria-describedby');
 }
@@ -105,8 +110,9 @@ export function showAnchored(element, clear = 0, how = null) {
   const content = card(saidBy(element));
   if (!content.length) { if (owner) hideAnchored(); return; }
   only('anchored');
-  const made = frame();
-  if (owner !== element) { hideAnchored(); owner = element; tie(element, true); }
+  if (owner !== element) hideAnchored();
+  const made = frame(element);
+  if (owner !== element) { owner = element; tie(element, true); }
   by = how;
   clearance = clear;
   made.replaceChildren(...content);

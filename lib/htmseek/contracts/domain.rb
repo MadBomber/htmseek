@@ -41,10 +41,9 @@ module Htmseek
       end
 
       def test_domain_asks_only_for_kinds_of_its_profile
-        asked   = domain.questions.flat_map { [ it.asks, it.answers ] }
-        offered = domain.offers.flat_map { [ it.of, it.beside ] } - %i[term topic]
+        asked = domain.questions.flat_map { [ it.asks, it.answers ] }
 
-        assert_empty asked + offered + [ *domain.relations.cohort&.kind ] - profile.type_names
+        assert_empty asked + [ *domain.relations.cohort&.kind ] - profile.type_names
       end
 
       def test_domain_briefs_its_robots_in_words

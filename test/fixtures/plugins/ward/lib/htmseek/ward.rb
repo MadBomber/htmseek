@@ -27,11 +27,6 @@ module Htmseek
       briefing: Briefing.new(topic: "disease", act: "treatment", subjects: %w[leukemia exercise], types: { "chemical" => "drugs" }, ignored: %w[patient patients],
                                       numbered: /\b(?:trisomy|type|phase)[- ]\d+\b/i, closing: /regist|copyright/i),
       questions: [ QuestionForm.new(pattern: /\Awhat treats (?<name>.+?)\??\z/i, asks: "disease", answers: "chemical", text: "What treats %s?") ],
-      offers: [
-        Offer.new(text: "Does %s help people with %s?", of: :term, beside: "disease", only: /(?:therapy|training|exercise|rehabilitation|vaccination)\z/i),
-        Offer.new(text: "What do the trials report about %s in %s?", of: "chemical", beside: "disease", except: /\Aplacebo\z/i),
-        Offer.new(text: "What do the articles say about %s and %s?", of: :topic, beside: "disease")
-      ],
       vocabularies: [ Vocabulary.new(name: "mesh", title: "MeSH", item: "heading", address: "https://meshb.nlm.nih.gov/record/ui?ui=%s") ],
       authorities: { "hgnc" => "HGNC genes" }
     )

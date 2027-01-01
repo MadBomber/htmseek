@@ -51,9 +51,9 @@ export class Picture {
     this.settled = false; // the layout has come to rest
     this.halted = false;  // nobody looks: stopped from outside
     this.awake = false;   // frames are drawn
-    this.moved = false;   // the view is the reader's, and is not fitted any more
+    this.moved = false;   // the reader turned, moved or zoomed it: the view is theirs, and is not fitted any more
     this.hovered = -1;
-    this.press = null;    // { id, x, y } of the pointer that is down, from where it went down
+    this.press = null;    // { id, x, y, moved } of the pointer that is down: where it went down, and whether the view was the reader's then
     this.dragged = false; // the last press turned or moved the picture, and was no click
     this.levels = brightness(model);
     this.colours = palette(model);
@@ -103,7 +103,6 @@ export class Picture {
     graph.d3Force('link').distance(link => link.distance).strength(link => link.strength);
     graph.d3Force('charge').strength(node => node.charge).distanceMax(REACH);
     graph.graphData({ nodes: this.nodes, links });
-    graph.controls().addEventListener('start', () => { this.moved = true; });
     // the library forbids it on the canvas itself: a finger that goes up or down scrolls the page, one that goes sideways turns
     graph.renderer().domElement.style.touchAction = 'pan-y';
     graph.scene().onAfterRender = () => this.paint();
@@ -236,9 +235,11 @@ export class Picture {
     this.wake(ms + IDLE);
   }
 
-  // After each frame the names are where the points are
+  // After each frame the names are where the points are. The library takes a new size a moment after it is told: a frame before
+  // that has the proportions of the old one, and is not shown as the first, nor are the names put where they would not stay
   paint() {
     const { graph, nodes } = this, camera = graph.camera(), { width, height } = this.size;
+    if (Math.abs(camera.aspect - width / height) > 0.001) return;
     this.labels.draw({ places: i => nodes[i], seen: view(camera.projectionMatrix.elements, camera.matrixWorldInverse.elements), width, height, hovered: this.hovered });
     this.element.classList.add('ready');
   }
@@ -282,20 +283,23 @@ export class Picture {
   /** A pointer went down: a click until it strays. A second finger makes it none */
   pressed({ isPrimary, pointerId, clientX, clientY }) {
     this.dragged = !isPrimary;
-    if (isPrimary) this.press = { id: pointerId, x: clientX, y: clientY };
+    if (isPrimary) this.press = { id: pointerId, x: clientX, y: clientY, moved: this.moved };
   }
 
-  /** Whether the pointer that is down is still where it went down, or near enough. Once it was not, it is a drag to its end */
+  /** Whether the pointer that is down is still where it went down, or near enough. Once it was not, it is a drag to its end,
+   *  and the view is the reader's. A press alone does not make it theirs: after a click the picture is fitted as before */
   steady({ pointerId, clientX, clientY }) {
     const { press } = this;
-    if (!press || press.id !== pointerId || this.dragged) return false;
-    this.dragged = Math.hypot(clientX - press.x, clientY - press.y) > SLACK;
-    return !this.dragged;
+    if (!press) return false;
+    if (press.id === pointerId && Math.hypot(clientX - press.x, clientY - press.y) > SLACK) this.dragged = true;
+    if (this.dragged) this.moved = true;
+    return press.id === pointerId && !this.dragged;
   }
 
   /** The browser took the finger to scroll the page. The library does not hear of that and would wait for the release, and
    *  take the next tap for the end of this drag: it is told of one, by a button that it has no click for */
   taken() {
+    if (this.press) this.moved = this.press.moved; // to scroll is not to turn
     this.press = null;
     this.dragged = true;
     this.tell('pointerup', { button: 1 });
@@ -330,6 +334,6 @@ export class Picture {
     on('pointercancel', () => this.taken(), { passive: true });
     // A finger that is lifted leaves at once, and the library says of its click with the next frame: it is told after that
     on('pointerleave', () => this.make.frame(() => this.left()), { capture: false });
-    on('wheel', event => { if (event.ctrlKey || event.metaKey) this.wake(); else event.stopPropagation(); }, { passive: true });
+    on('wheel', event => { if (event.ctrlKey || event.metaKey) { this.moved = true; this.wake(); } else event.stopPropagation(); }, { passive: true });
   }
 }

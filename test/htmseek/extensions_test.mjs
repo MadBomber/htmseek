@@ -10,7 +10,7 @@ registerHooks({ resolve: (name, context, next) => next(name.startsWith('/js/') ?
 const told = {
   collection: { slug: 'garden', path: '/c/garden' },
   views: { search_panel: [{ id: 'authors.people', title: 'Author or institution', script: '/x.js' }], drawer: [] },
-  wording: { mentions: 'plants and pests', looked_up: 'pests and plants', text: 'item', hub: 'soil' },
+  wording: { mentions: 'plants and pests', looked_up: 'pests and plants', text: 'item' },
   vocabularies: [{ name: 'plants', title: 'Plants', item: 'plant', address: 'https://plants.example/%s' }],
 };
 globalThis.location = { hash: '' };
@@ -58,7 +58,6 @@ test('a vocabulary is named as it is declared, also one that is gone', () => {
   assert.deepEqual([words.termsOf({ title: 'Tags', item: 'tag' }), words.termOf({ title: 'Tags', item: 'tag' })], ['Tags', null]);
   assert.equal(words.termAddress(words.vocabulary('plants'), 'A 1'), 'https://plants.example/A%201');
   assert.equal(words.termAddress(words.vocabulary('gone'), 'A1'), null);
-  assert.equal(words.sole.name, 'plants');
 });
 
 test('the facets that the drawer says are those that are not said above', async () => {

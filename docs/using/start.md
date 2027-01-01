@@ -2,7 +2,7 @@
 
 Start is the first page of a collection. Type what you are looking for, or choose from what is there.
 
-![The Start page: a field for words, the documents by year as bars, and lists of folders, authors, tags and organizations with their counts](../images/start.webp)
+![The Start page: a field for words, the documents by year as bars, and lists of folders, tags and organizations with their counts](../images/start.webp)
 
 ## Search
 

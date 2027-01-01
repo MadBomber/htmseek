@@ -21,6 +21,26 @@ module Pictured
     })()
   JS
 
+  # Keeps the camera of each frame at window.camera. The library calls what stands at the scene after it has drawn
+  KEEP_CAMERA = <<~'JS'.freeze
+    const after = window.scene.onAfterRender;
+    window.scene.onAfterRender = function (renderer, scene, camera) { window.camera = camera; return after.apply(this, arguments); };
+  JS
+
+  # Where the rims of a point are in the picture: [left, right, bottom, top], from -1 to 1 when all of it is inside
+  RIMS = <<~'JS'.freeze
+    (number => {
+      let ball = null;
+      window.scene.traverse(one => { if (one.__graphObjType === 'node' && one.__data.id === number) ball = one; });
+      const { elements } = window.camera.matrixWorld, rim = (from, by) => {
+        const at = ball.position.clone();
+        at.x += elements[from] * ball.scale.x * by; at.y += elements[from + 1] * ball.scale.x * by; at.z += elements[from + 2] * ball.scale.x * by;
+        return at.project(window.camera);
+      };
+      return [rim(0, -1).x, rim(0, 1).x, rim(4, -1).y, rim(4, 1).y];
+    })
+  JS
+
   # The colour that most of a screenshot has, as [red, green, blue]
   MOST_OF = <<~'JS'.freeze
     const [png, done] = arguments;
@@ -36,6 +56,15 @@ module Pictured
   private
     # @return [Hash] points:, lines:, heads: and colours: of the scene that is there
     def made = page.evaluate_script(MADE).transform_keys(&:to_sym)
+
+    # From now on the camera can be asked for, see #rims and #view_from
+    def keep_camera = page.execute_script(KEEP_CAMERA)
+
+    # @return [Array<Float>] see RIMS
+    def rims(point) = page.evaluate_script("#{RIMS}(#{point})")
+
+    # @return [Array<Float>] where the camera stands
+    def view_from = page.evaluate_script("window.camera.position.toArray()")
 
     # @return [String] the colour that the field of the picture has on the screen: "#0e1522"
     def field_seen

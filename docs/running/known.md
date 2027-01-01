@@ -25,10 +25,7 @@ This page says plainly what HTMseek does not do, and which faults are known. The
 
 ### Keyboard and screen reader
 
-| Fault | Issue |
-|---|---|
-| Some things can be reached with the mouse only: the bands of documents on the page of a source, names inside buttons, the robots in the drawing of the crew, the marks of a chart and the points of the graph | [#113](https://github.com/MadBomber/htmseek/issues/113) |
-| The chart in the Health part of the Memory page and a chart inside an answer have their numbers in the tooltips only, and no table | [#113](https://github.com/MadBomber/htmseek/issues/113) |
+The marks of a chart and the points of the graph cannot be reached with the keyboard. What they say can: every chart has its numbers as a table, and the lists below the picture of the graph hold everything that is drawn. The small bars of years, above the column and in the drawer, say their numbers to a mouse, a finger and a screen reader, and not to who sees them and uses the keyboard.
 
 See also [Keys](../reference/keys.md).
 
@@ -44,16 +41,6 @@ See also [Keys](../reference/keys.md).
 |---|---|
 | In a small collection beside a large one, the search for similar memories can find fewer than there are. Health says so, and tells it from a damaged index. *Similar articles* is then slower, or empty | [#66](https://github.com/MadBomber/htmseek/issues/66) |
 
-### On a phone or a touch screen
-
-HTMseek was built for a computer with a mouse. None of this manual was tried on a phone.
-
-| Fault | Issue |
-|---|---|
-| The column that narrows a search is only in the Results tab | [#59](https://github.com/MadBomber/htmseek/issues/59) |
-| The last entries of the rail, Preferences among them, are off the screen until you scroll the rail | [#113](https://github.com/MadBomber/htmseek/issues/113) |
-| A tooltip that follows the pointer appears where the mouse was last, or not at all | [#113](https://github.com/MadBomber/htmseek/issues/113) |
-
 ## Not checked by anybody
 
-The tooltips were not checked with a system pointer that was really enlarged, with a screen reader, in Safari, in Firefox or on a touch device ([#113](https://github.com/MadBomber/htmseek/issues/113)). The pictures of this manual were made in Chrome.
+The tooltips were not checked with a system pointer that was really enlarged, with VoiceOver or another screen reader that speaks, in Safari, or on a real phone or touch screen. Tried were Chrome, with touches that the browser makes itself and with what it hands to a screen reader, and, for the tooltips of a search, a chart and Preferences, Firefox 162. The pictures of this manual were made in Chrome.

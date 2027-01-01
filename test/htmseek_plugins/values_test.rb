@@ -177,7 +177,7 @@ class FrozenValuesTest < Minitest::Test
       Htmseek::EnricherInfo.new(name: +"a", title: "b", description: "c", kinds: [ +"d" ]),
       Htmseek::EntityKind.new(type: +"a", label: +"b", plural: +"c"), Htmseek::Cue.new(predicate: +"a", pattern: /b/),
       Htmseek::Relations.new(cues: [], labels: { "x" => +"y" }, tried: +"z"), Htmseek::Cohort.new(kind: +"a", predicate: +"b", before: /c/),
-      Htmseek::Briefing.new(topic: +"a", named: { +"b" => +"c" }, sought: [ +"d" ]), Htmseek::Offer.new(text: +"%s %s", of: +"a", beside: +"b"), Htmseek::Wording.new(examples: [ +"a" ]), Htmseek::Vocabulary.new(name: +"a", title: +"b"),
+      Htmseek::Briefing.new(topic: +"a", named: { +"b" => +"c" }, sought: [ +"d" ]), Htmseek::Wording.new(examples: [ +"a" ]), Htmseek::Vocabulary.new(name: +"a", title: +"b"),
       Htmseek::QuestionForm.new(pattern: /(?<name>a)/, asks: +"b", answers: +"c", text: +"d"),
       Htmseek::Domain.new(name: +"a", title: +"b", profiles: [ +"c" ], authorities: { "x" => +"y" }),
       Htmseek::Facet.new(key: +"a", label: +"b", type: :text), Htmseek::View.new(id: +"a", slot: :page, title: +"b", script: +"c", kinds: [ +"d" ]),
@@ -269,7 +269,6 @@ class RelationsTest < Minitest::Test
 end
 
 class WordingTest < Minitest::Test
-  def offer(**)  = Htmseek::Offer.new(text: "What do %s do to %s?", of: "pest", beside: "plant", **)
   def domain(**) = Htmseek::Domain.new(name: "a", title: "A", profiles: [ "a" ], **)
   def kind(type, place, **) = Htmseek::EntityKind.new(type:, label: type, plural: "#{type.capitalize}s", place:, **)
 
@@ -277,17 +276,6 @@ class WordingTest < Minitest::Test
 
   def test_a_kind_is_asked_for_by_its_plural_or_by_other_words
     assert_equal [ "pests", "animals" ], [ kind("pest", 1), kind("pest", 1, asked: "animals") ].map(&:asked)
-  end
-
-  def test_an_offer_fits_some_names
-    assert offer.fits?("slug")
-    assert_equal [ true, false ], %w[slug ant].map { offer(only: /slug/).fits?(it) }
-    assert_equal [ false, true ], %w[slug ant].map { offer(except: /slug/).fits?(it) }
-  end
-
-  def test_an_offer_that_cannot_be_made
-    assert_empty offer.problems
-    assert_equal [ 'the offer "What of %s?" does not have %s twice', 'the offer "What of %s?" has an only that is no Regexp' ], offer(text: "What of %s?", only: "x").problems
   end
 
   def test_a_briefing_that_cannot_be_used
@@ -301,22 +289,10 @@ class WordingTest < Minitest::Test
     assert_equal [ "named must be words, and not empty", "listing must be words, and not empty" ], Htmseek::Briefing.new(named: { "a" => 1 }, listing: "").problems
   end
 
-  # A percent sign is no place, and a name may have one
-  def test_an_offer_is_filled_by_position
-    half = offer(text: "Does %s help 50% of people with %s? 100%d")
-
-    assert_empty half.problems
-    assert_equal "Does 5%s help 50% of people with %d? 100%d", half.fill("5%s", "%d")
-    assert_equal "What do slugs do to hostas?", offer.fill("slugs", "hostas")
-  end
-
-  def test_a_domain_without_offers_asks_about_its_kinds_in_their_places
-    made = domain(kinds: [ kind("soil", 2), kind("rock", nil), kind("plant", 1) ], wording: Htmseek::Wording.new(documents: "garden notes"))
+  def test_a_domain_has_its_kinds_in_the_order_of_their_places
+    made = domain(kinds: [ kind("soil", 2), kind("rock", nil), kind("plant", 1) ])
 
     assert_equal %w[plant soil], made.placed.map(&:type)
-    assert_equal [ [ "What do the notes say about %s and %s?", :topic, "plant" ], [ "What do the notes say about %s and %s?", :topic, "soil" ] ],
-                 made.offers.map { it.to_h.values_at(:text, :of, :beside) }
-    assert_equal [ offer ], made.with(offers: [ offer ]).offers
     assert_equal "soil", made.kind("soil").type
   end
 end
