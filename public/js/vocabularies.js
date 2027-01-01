@@ -5,8 +5,12 @@ const all = manifest.vocabularies ?? [];
 
 /** @param name of a tag's vocabulary  @returns { name, title, item, address } also of one that is not installed any more */
 export const vocabulary = name => all.find(one => one.name === name) ?? { name, title: name, item: 'term', address: null };
-/** "MeSH headings" */
-export const termsOf = ({ title, item }) => `${title} ${item}s`;
+// "Tags" of the item "tag" says already what its terms are
+const sameWord = ({ title, item }) => title.toLowerCase() === `${item}s`.toLowerCase();
+/** "MeSH headings", "Tags" */
+export const termsOf = one => sameWord(one) ? one.title : `${one.title} ${one.item}s`;
+/** What one of them is: "MeSH heading"; null where the title says no more than "tag" */
+export const termOf = one => sameWord(one) ? null : `${one.title} ${one.item}`;
 /** Where a term is explained, or null */
 export const termAddress = ({ address }, code) => address && code ? address.replace('%s', encodeURIComponent(code)) : null;
 

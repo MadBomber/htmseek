@@ -1,6 +1,6 @@
 import { count, h, thing } from '../ui.js';
 import { facts, found, inGraph, list, narrowTo, section, upper, years } from './parts.js';
-import { termAddress, vocabulary } from '../vocabularies.js';
+import { termAddress, termOf, vocabulary } from '../vocabularies.js';
 
 // A tag below or beside this one, with the levels between them
 const branch = tag => h('div.tag-row', h('span', tag.via.length > 0 && h('small.via', `${tag.via.map(upper).join(' › ')} › `), thing('tag', tag.id, upper(tag.name))), h('small.num', count(tag.articles)));
@@ -12,7 +12,7 @@ export function tag(it) {
   const term = it.term, filed = it.vocabulary && vocabulary(it.vocabulary);
   const address = term && termAddress(filed, term.code);
   return {
-    kindNote: filed ? `${filed.title} ${filed.item}` : 'made by HTM',
+    kindNote: filed ? termOf(filed) ?? 'from its source' : 'made by HTM',
     actions: [narrowTo(it.filter), inGraph(it.filter)],
     parts: [
       section(filed ? `Place in the ${filed.title} tree` : 'Place in the tag tree', 'articles here and below', h('ol.tree', it.path.map((level, i) => {

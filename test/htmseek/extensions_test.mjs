@@ -37,6 +37,8 @@ test('a view is given the collection, its item and the theme as it is then', () 
   assert.equal(given.collection.slug, 'garden');
   assert.deepEqual(given.item, { id: 1 });
   assert.equal(given.theme(), 'light');
+  assert.equal(given.failed, null);
+  assert.equal(context(null, { failed: 'The server did not answer.' }).failed, 'The server did not answer.');
   assert.deepEqual(['api', 'open', 'ask', 'narrow', 'filter'].map(key => typeof given[key]), Array(5).fill('function'));
 });
 
@@ -50,8 +52,10 @@ test('a view is mounted, and taken away with what it exports', async () => {
 });
 
 test('a vocabulary is named as it is declared, also one that is gone', () => {
-  assert.equal(words.termsOf(words.vocabulary('plants')), 'Plants plants');
+  assert.equal(words.termsOf(words.vocabulary('plants')), 'Plants');
   assert.equal(words.termsOf(words.vocabulary('gone')), 'gone terms');
+  assert.equal(words.termOf({ title: 'MeSH', item: 'heading' }), 'MeSH heading');
+  assert.deepEqual([words.termsOf({ title: 'Tags', item: 'tag' }), words.termOf({ title: 'Tags', item: 'tag' })], ['Tags', null]);
   assert.equal(words.termAddress(words.vocabulary('plants'), 'A 1'), 'https://plants.example/A%201');
   assert.equal(words.termAddress(words.vocabulary('gone'), 'A1'), null);
   assert.equal(words.sole.name, 'plants');
