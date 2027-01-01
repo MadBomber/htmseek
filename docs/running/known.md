@@ -42,7 +42,6 @@ See also [Keys](../reference/keys.md).
 
 | Fault | Issue |
 |---|---|
-| **Take them in** says that it can bring more documents, and not how many | [#61](https://github.com/MadBomber/htmseek/issues/61) |
 | In a list where a document has one value only, *none* and a value together find nothing, where two values find the documents of either | [#87](https://github.com/MadBomber/htmseek/issues/87) |
 
 ### Graph
