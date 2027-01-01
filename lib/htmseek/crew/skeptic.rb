@@ -2,6 +2,7 @@
 
 require_relative "members"
 require_relative "docket"
+require_relative "outcome"
 
 module Htmseek
   module Crew
@@ -57,6 +58,42 @@ module Htmseek
         If the statements do not answer the question, write only: NONE
       TEXT
 
+      # All statements at once, and without their sources: what a sentence tells can be seen in the sentence. With
+      # the sources before it, the model called every one of them a result.
+      TOLD = <<~TEXT
+        You see the sentences of an answer, each with its number. For each, say whether it tells a result.
+        #{Material::RULE}
+        Write one line for each sentence, its number | one word, and nothing else:
+        open | it tells only who took part, or what was or will be given, tested, measured, compared or looked for, and a reader asks: and what came of it?
+        result | it tells at least one thing that came out or was found, also that there was no difference
+        known | it tells what is known, thought, suggested or concluded, or names things
+      TEXT
+      # For a statement that is open
+      CAME = <<~TEXT
+        You see a claim and its sources. The claim is right, but it tells only what was done. Say what came of it. Use only the sources, never what you know.
+        #{Material::RULE}
+        Write two lines:
+        found | "the main result of the same study on what the claim names, words copied exactly from the source"
+        full | the claim and that result in one sentence of at most 40 words, about the same people and the same %<act>s, and nothing else
+        Say in how many people only if the claim does; with a share, name no group that it is a share of. If there was no difference between the groups, that is the result. If the source has no result, only a plan, write: found | none
+      TEXT
+      # For a statement that tells a result. What the source says against it is copied before it is weighed: asked only
+      # whether there is such a thing, the model said no.
+      AGAINST = <<~TEXT
+        You see a claim and its sources. The claim is right. Look for what a reader would be misled about without it. Use only the sources, never what you know.
+        #{Material::RULE}
+        Write these lines:
+        claims | what the claim says was better, worse, found or safe, in under 10 words
+        found | "the one sentence of the source that reports the opposite for the same treatment or people: no difference, no effect, worse, or harm; words copied exactly" or none
+        told | yes if the claim itself already says this, else no
+        full | only when found has words and told is no: the claim with that result added, as one sentence of at most 40 words
+        People read the line full in place of the claim: write it about the people and the treatment, with the claim's own words and numbers, never about "the claim" or "the source". Leave it out when found is none or told is yes.
+      TEXT
+      # What a statement can keep silent about: how the skeptic is asked for it, and what the reader is told
+      SILENT = { open: [ CAME, "It told only what was done. Its source says what came of it." ], result: [ AGAINST, "It told one side. Its source has another." ] }.freeze
+      # Statements of one answer that are asked about at most: each takes some 3 seconds
+      ASKED  = 8
+
       private
 
       def docket = @docket ||= Docket.new(run)
@@ -65,6 +102,7 @@ module Htmseek
         waiting = docket.waiting
         return :skipped if waiting.empty?
 
+        @kinds = kinds(waiting)
         waiting.each { look_at(it) }
         open_again if docket.opening_fell?
       ensure
@@ -76,9 +114,60 @@ module Htmseek
         exhibit = docket.exhibit(claim)
         return verdict!(claim, **Exhibit::BASELESS) if exhibit.sources.empty?
 
+        fuller = complete(exhibit)
+        return verdict!(claim, **fuller) if fuller
+
         checked = first_look(exhibit) or return # no verdict came: it stays unchecked
         verdict!(claim, **(checked.check.holds? ? checked.acceptance : put_right(checked) || checked.refusal))
       end
+
+      # @param claims [Array<Claim>]
+      # @return [Hash{Integer => Symbol}] see Outcome.kinds
+      def kinds(claims)
+        cited = claims.select { it.cites.any? }.last(ASKED) # the opening is the last
+        return {} if cited.empty?
+
+        Outcome.kinds(ask(told(TOLD), "Sentences:\n#{Material.mark(Outcome.list(cited))}", temperature: 0, max_tokens: 20 * cited.size), cited)
+      end
+
+      # The statement with what it keeps silent about, when its source says so. This sentence is checked in place of the
+      # statement and as strictly, and put right like any other. When it does not hold, the statement is checked as it is.
+      #
+      # @param exhibit [Exhibit]
+      # @return [Hash, nil] the verdict with the fuller sentence; nil when there is none
+      def complete(exhibit)
+        first   = completed(exhibit) or return
+        checked = (rival = sound_rival(first)) && first_look(rival) or return
+        return first.put_right(checked.check) if checked.check.holds?
+
+        # As it was put right, if that is still the whole statement
+        other = fuller(exhibit, checked.correction) or return
+        again = (rival = sound_rival(other)) && examine(rival, thinks: rival.opening)
+        other.put_right(again) if again&.holds?
+      end
+
+      # @return [Exhibit, nil] what would stand in place of a statement; nil when it has a number that no source has
+      def sound_rival(exhibit) = exhibit.rival(run.answer)&.then { it unless docket.strange?(it.claim) }
+
+      # @return [Exhibit, nil] with the fuller sentence; nil when there is nothing to add
+      def completed(exhibit)
+        prompt, = SILENT[kind_of(exhibit)]
+        return if prompt.nil?
+
+        said = ask(told(prompt), "#{exhibit.texts}\n\nClaim: #{exhibit.claim.plain}", temperature: 0, max_tokens: 400)
+        fuller(exhibit, Outcome.read(said, exhibit.sources)&.full)
+      end
+
+      # @param words [String, nil] in place of the statement. One that tells a result has to keep what it told. One that
+      #   tells only what was done does not: the result takes the place of "were compared".
+      # @return [Exhibit, nil]
+      def fuller(exhibit, words)
+        kind = kind_of(exhibit)
+        exhibit.completed(words, SILENT[kind].last) if words && (kind == :open || Text.akin?(exhibit.claim.plain, words))
+      end
+
+      # @return [Symbol, nil] see Outcome.kinds
+      def kind_of(exhibit) = @kinds.to_h[exhibit.claim.number]
 
       # @param exhibit [Exhibit]
       # @return [Exhibit, nil] with its check; nil when no verdict came

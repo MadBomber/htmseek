@@ -21,6 +21,9 @@ module Htmseek
 
       def opening?(claim) = claim == answer.opening
 
+      # @return [Boolean] whether a claim has a number that none of its sources has
+      def strange?(claim) = answer.strange_numbers(claim, @run.chart_facts).any?
+
       # Whether the opening was struck out, or says that there is no answer
       def opening_fell?
         opening = answer.opening or return false

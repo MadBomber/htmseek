@@ -6,6 +6,8 @@ require_relative "../htmseek/crew_fakes"
 class ScriptedCrew
   # Finds each claim in its first source, copies from it and says yes
   APPROVES = lambda do |message|
+    next { text: "1 | known" } unless message.include?("Source ") # what the statements tell: see Skeptic::TOLD
+
     id, text = message.match(/^Source (.+?): (.{8,40}?)(?=[ .])/).captures
     { text: "all of it | #{id} | \"#{text}\" | yes\nverdict | supported\nanswers | yes" }
   end
