@@ -37,7 +37,7 @@ A value that you changed here is not overwritten by an update. No passwords or k
 | `ask_model` | `qwen4-35b-a3b-mlx` | the model that answers questions and looks after the memory. Needs a restart |
 | `visitor_questions` | 5 | questions that somebody who is not signed in may ask in an hour |
 | `visitor_searches` | 20 | searches by meaning that such a visitor may make in 5 minutes |
-| `allow_intranet` | off | whether sources may read addresses in the networks of this computer |
+| `allow_intranet` | off | whether sources may read addresses in the networks of this computer. No port is closed there, but the address of a web site has to begin with `https://` and cannot name a port |
 
 The page lists the others, with what each does.
 
