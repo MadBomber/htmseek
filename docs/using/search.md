@@ -37,6 +37,16 @@ Two rules decide what several choices mean:
 
 A chosen *none* stays in the list, so you can click it again to take it back. **More** and the Distributions tab have it too.
 
+### On a phone
+
+On a narrow screen the column is behind the button **Narrow**, to the right of the number of documents. The button is at the same place in every tab.
+
+1. Press **Narrow**. The column takes the place of the tab.
+2. Choose as many lines as you like. The number of documents above the column follows.
+3. Press **Close**, which stays in sight above the column, or ++esc++ on a keyboard. You are back where you were in the tab.
+
+**Narrow (2)** says that two choices narrow the search already. Your words are not counted.
+
 ## The steps above the results
 
 Everything that narrows the search stands above the results, in the order you added it: your words in quotation marks, then each choice.

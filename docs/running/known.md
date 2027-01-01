@@ -41,14 +41,6 @@ See also [Keys](../reference/keys.md).
 |---|---|
 | In a small collection beside a large one, the search for similar memories can find fewer than there are. Health says so, and tells it from a damaged index. *Similar articles* is then slower, or empty | [#66](https://github.com/MadBomber/htmseek/issues/66) |
 
-### On a phone or a touch screen
-
-HTMseek was built for a computer with a mouse. None of this manual was tried on a phone.
-
-| Fault | Issue |
-|---|---|
-| The column that narrows a search is only in the Results tab | [#59](https://github.com/MadBomber/htmseek/issues/59) |
-
 ## Not checked by anybody
 
 The tooltips were not checked with a system pointer that was really enlarged, with VoiceOver or another screen reader that speaks, in Safari, or on a real phone or touch screen. Tried were Chrome, with touches that the browser makes itself and with what it hands to a screen reader, and, for the tooltips of a search, a chart and Preferences, Firefox 162. The pictures of this manual were made in Chrome.

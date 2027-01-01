@@ -37,6 +37,7 @@ These three keys do nothing on Collections, Sources, Settings, Plugins, Jobs and
 | ++enter++ in the field | searches |
 | ++enter++ on a line of the column | narrows by it |
 | ++enter++ on a step above the results | takes the step away |
+| ++esc++ in the column, on a narrow screen | closes the column |
 
 ## Ask
 

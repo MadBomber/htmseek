@@ -205,6 +205,8 @@ export function sheet(question, desk) {
     /** The connection broke, not the run */
     fail(message) { stop.remove(); middle.removeAttribute('aria-busy'); after.replaceChildren(h('p.message', { role: 'alert' }, message)); byline.textContent = 'The connection to the crew is gone.'; },
     get page() { return page; },
+    /** A question that follows up, as far as it is typed */
+    get typed() { return after.querySelector('.follow-up input')?.value; },
     stop() { gone = true; cancelAnimationFrame(frame); charts.forEach(one => one.stop()); }
   };
 }

@@ -23,6 +23,7 @@ globalThis.document = {
 globalThis.addEventListener ??= () => {};
 const { read } = await import('../../public/js/query.js');
 const { between, bins, named, typed, within, yearsChart } = await import('../../public/js/search/years.js');
+const { label, narrower } = await import('../../public/js/search/narrower.js');
 const { colourOf, row } = await import('../../public/js/search/values.js');
 const { groupsOf, newestOf } = await import('../../public/js/views/start.js');
 const { missingOf, nearSays, numbered, offersNear, silence, soleSource } = await import('../../public/js/search/tabs/results.js');
@@ -192,4 +193,27 @@ test('a link of the drawer adds to the search, once', () => {
   assert.equal(narrowTo('facet.room.hall').href, '#/search/charts?f=name.plant.fern&f=facet.room.hall');
   location.hash = '#/graph';
   assert.equal(narrowTo('facet.room.hall').href, '#/search/results?f=facet.room.hall');
+});
+
+test('the button of a narrow screen says how many choices narrow the search, without the words', () => {
+  assert.deepEqual(['q=shade', 'q=shade&f=facet.room.hall', 'f=facet.room.hall&f=name.plant.fern&y=2001-2005'].map(text => label(read(text))), ['Narrow', 'Narrow (1)', 'Narrow (3)']);
+});
+
+test('the column opens, and closing it leads back to where the reader was', () => {
+  const classes = new Set(), stage = { scrollTop: 120 }, page = new Element(), side = new Element();
+  page.classList = { toggle: (name, on) => on ? classes.add(name) : classes.delete(name) };
+  const focused = [], button = narrower({ page, side, scrolled: () => stage });
+  side.focus = () => { focused.push('side'); document.activeElement = side; };
+  side.contains = one => one === side;
+  button.button.focus = () => focused.push('button');
+  const press = () => button.button.dispatchEvent(new Event('click'));
+  button.close();
+  assert.equal(stage.scrollTop, 120);
+  press();
+  assert.deepEqual([[...classes], button.button.textContent, button.button['aria-expanded']], [['narrowing'], 'Close', 'true']);
+  button.update(read('f=facet.room.hall'));
+  assert.equal(button.button.textContent, 'Close');
+  stage.scrollTop = 900;
+  press();
+  assert.deepEqual([[...classes], button.button.textContent, stage.scrollTop, focused], [[], 'Narrow (1)', 120, ['side', 'button']]);
 });
