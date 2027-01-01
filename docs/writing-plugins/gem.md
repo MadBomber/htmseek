@@ -136,7 +136,7 @@ This file was not run for the made-up gem of this guide, which has no repository
 
 - **It runs on a push, once a week, and by hand.** The weekly run is how you notice that HTMseek's `develop` left your plugin behind. By hand, `htmseek_ref` names another branch of HTMseek: that is how a change that needs both sides is proved before either is merged.
 - **A database** is needed for more than the plugin's own tests: a domain's contract and a made-up search load the application, which asks for one under CI, and the set and the installed tests write to it. Then the job needs a PostgreSQL service with `pgvector`, `HTMSEEK_DATABASE_URL`, and `bin/rails db:test:prepare htmseek:database htmseek:fixture:load` before the tests. The workflows of [`htmseek-biomedical`](https://github.com/MadBomber/htmseek-biomedical/blob/main/.github/workflows/ci.yml) and [`htmseek-authors`](https://github.com/MadBomber/htmseek-authors/blob/main/.github/workflows/ci.yml) have all of it.
-- **No browser.** The runner's Chrome cannot draw what HTMseek's pages need (WebGL), so the workflows of the six plugins set `HTMSEEK_BROWSER_TESTS=no`, and tests in a browser are counted as skipped there. Run them on your own machine.
+- **A browser.** A runner has no graphics card, and its Chrome draws HTMseek's pages (WebGL) with its own software, so tests in a browser run there. A plugin that has none of its own can leave out those of HTMseek with `HTMSEEK_BROWSER_TESTS=no`; they are counted as skipped then.
 
 ## A plugin gem that needs another
 
