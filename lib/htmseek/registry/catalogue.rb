@@ -17,7 +17,7 @@ module Htmseek
       end
 
       # @return [Array<Class>]
-      def sources = plugins.flat_map(&:sources)
+      def sources = plugins.partition { it.gem != "core" }.flatten.flat_map(&:sources) # the form for a new one opens with the first
 
       # @param kind [String]
       # @return [Class, nil] nil when it is not installed
