@@ -83,6 +83,15 @@ class GraphsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ %w[Lilies Mosses] ], page_data["layers"]["linked"].each_slice(2).map { |ends| labels.values_at(*ends) }
   end
 
+  test "a page with more links than are drawn says how many are not" do
+    lead(:lilies, mosses: "embed", roses: "link")
+    take(@shelf, {}, "f=facet.room.hall")
+    assert_equal 0, page_data["links_left_out"]
+
+    stub_const(Htmseek::Drawing, :LINKS, 1) { take(@shelf, {}, "f=facet.room.hall") }
+    assert_equal [ 2, 1 ], [ page_data["layers"]["linked"].size, page_data["links_left_out"] ]
+  end
+
   test "more documents than the tab draws are not put into a page" do
     Htmseek::Settings.set("core", "graph_limit", 10, by: "me@example.org")
     take(@shelf)

@@ -63,11 +63,10 @@ module Htmseek
         names = Filing.due(@document)
         free  = FreeTags.filed(terms).map(&:path)
         Filing.note(@document)
-        HTM::Models::Node.where(id: pieces.keys).select_map(:id).each do |node_id|
-          HTM::Models::NodeTag.link_names(node_id:, names:) if names.any?
-          Inherited.tag(node_id, free)
-          Holding.new([ node_id ]).untag(node_id, before - names)
-        end
+        nodes = HTM::Models::Node.where(id: pieces.keys).select_map(:id)
+        Filing.link(nodes, names)
+        Inherited.tag(nodes, free)
+        nodes.each { Holding.new([ it ]).untag(it, before - names) }
         Filing.headings(terms).each(&:claim_tag)
       end
     end
