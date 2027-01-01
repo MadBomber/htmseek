@@ -20,6 +20,8 @@ class SourcesHelperTest < ActionView::TestCase
       assert_includes ago(2.hours.from_now), ">in about 2 hours<span"
     end
     assert_equal "never", ago(nil)
+    utc = Time.utc(2026, 7, 1, 12)
+    assert_includes ago(utc.in_time_zone("UTC")), l(utc.getlocal, format: :long), "in the zone of the server, whoever wrote it down"
     assert_equal "-", ago(nil, none: "-")
   end
 
