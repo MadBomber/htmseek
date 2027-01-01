@@ -95,7 +95,7 @@
 
   .work summary { cursor: pointer; color: var(--ink-2); }
   .trace { display: grid; gap: var(--s3); margin-top: var(--s2); padding-left: var(--s3); border-left: 1px solid var(--line); }
-  .trace .who { display: flex; justify-content: space-between; gap: var(--s2); font-weight: 600; } .trace .spent { font-weight: 400; color: var(--ink-3); font-size: 13px; }
+  .trace .who { display: flex; justify-content: space-between; gap: var(--s2); font-weight: 600; } .trace .spent { font-weight: 400; color: var(--ink-3); font-size: 13px; } .trace .does { color: var(--ink-2); font-size: 13px; }
   .trace ol { display: grid; gap: 5px; } .trace ol li { line-height: 1.4; animation: arrive .3s var(--ease) both; }
   .call { color: var(--ink-2); } .result { display: block; color: var(--ink); } .open .call { color: var(--ink); } .trace .bad .result, .trace .bad:not(:has(.result)) .call { color: var(--bad); }
 

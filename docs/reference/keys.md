@@ -60,11 +60,11 @@ These three keys do nothing on Collections, Sources, Settings, Plugins, Jobs and
 
 ## What the mouse does in a picture, without the mouse
 
-**Charts.** Each chart of the Distributions tab has a **Table**: press it to read the numbers as a table. The chart in the Health part of the Memory page and a chart inside an answer have none, and their marks cannot be reached with the keyboard: their numbers are only in the tooltips ([issue #113](https://github.com/MadBomber/htmseek/issues/113)).
+**Charts.** Every chart has its numbers as a table. In the Distributions tab, press **Table**. Under any other chart, in an answer and on the Memory page, open **The numbers as a table**. In an answer a line of the table does what a click on its mark does: it narrows the search.
 
 **The graph.** The buttons in the corner of the picture turn it, zoom it and fit it. The lists below the picture hold everything that is drawn, and each line narrows the search or opens a document.
 
-**Tooltips.** ++tab++ to a thing shows its tooltip, and ++esc++ takes it away. The tooltip of a point in a picture cannot be reached with the keyboard. For the graph, what it says is in the lists below the picture; for a chart of the Distributions tab, in its Table.
+**Tooltips.** ++tab++ to a thing shows its tooltip, and ++esc++ takes it away. The tooltip of a point in a picture cannot be reached with the keyboard. For the graph, what it says is in the lists below the picture; for a chart, in its table.
 
 ## After narrowing
 
