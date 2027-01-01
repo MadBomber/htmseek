@@ -54,8 +54,11 @@ module Htmseek
 
       # @return [Array<String>] the passages it copied, see Text.plain: what is between quotation marks,
       #   in pieces where it left something out
-      def words
-        copied = cells[(place + 1)..-2].join(" ")
+      def words = self.class.copied(cells[(place + 1)..-2].join(" "))
+
+      # @param copied [String] words from a source, as a model copied them
+      # @return [Array<String>] see #words
+      def self.copied(copied)
         quoted = copied.scan(/["“]([^"“”]+)["”]/).flatten
         quoted = [ copied ] if quoted.empty?
         quoted.flat_map { it.split(/…|\.{3}|\[[^\]]*\]/) }.map { Text.plain(it) }.reject(&:empty?)

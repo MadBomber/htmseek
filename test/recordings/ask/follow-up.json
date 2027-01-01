@@ -739,7 +739,7 @@
             {"robot":"librarian","state":"done","seconds":"<varies>","tokens_in":100,"tokens_out":10},
             {"robot":"cataloguer","state":"done","seconds":"<varies>","tokens_in":100,"tokens_out":10},
             {"robot":"writer","state":"done","seconds":"<varies>","tokens_in":100,"tokens_out":10},
-            {"robot":"skeptic","state":"done","seconds":"<varies>","tokens_in":200,"tokens_out":20}
+            {"robot":"skeptic","state":"done","seconds":"<varies>","tokens_in":300,"tokens_out":30}
           ],
           "steps": [
             ["tool",{"robot":"planner","tool":"plan","says":"Makes a plan"}],
@@ -803,6 +803,7 @@
     "skeptic": [
       {"event":"robot","data":{"at":"<varies>","robot":"skeptic","state":"working"}},
       {"event":"robot","data":{"at":"<varies>","robot":"skeptic","state":"working"}},
+      {"event":"robot","data":{"at":"<varies>","robot":"skeptic","state":"working"}},
       {
         "event": "tool",
         "data": {
@@ -813,7 +814,7 @@
         }
       },
       {"event":"tool_result","data":{"at":"<varies>","robot":"skeptic","tool":"verdict","ok":true,"says":"Its sources say this"}},
-      {"event":"robot","data":{"at":"<varies>","robot":"skeptic","state":"done","seconds":"<varies>","tokens_in":200,"tokens_out":20}}
+      {"event":"robot","data":{"at":"<varies>","robot":"skeptic","state":"done","seconds":"<varies>","tokens_in":300,"tokens_out":30}}
     ],
     "writer": [
       {"event":"robot","data":{"at":"<varies>","robot":"writer","state":"working"}},

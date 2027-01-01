@@ -20,6 +20,8 @@ class CrewTest < Minitest::Test
 
   # A skeptic that finds each claim in its first source, copies from it and says yes
   APPROVES = lambda do |message|
+    next { text: "1 | known" } unless message.include?("Source ") # what the statements tell: see Skeptic::TOLD
+
     id, text = message.match(/^Source (.+?): (.{8,40}?)(?=[ .])/).captures
     { text: "all of it | #{id} | \"#{text}\" | yes\nverdict | supported" }
   end
@@ -339,8 +341,8 @@ class CrewTest < Minitest::Test
     model = CrewFakes::Model.new(**scripts(writer: ->(_) { { text: "Cytarabine treats leukemia [11].\n- GATA1 variants cause it [12]." } }))
     run_of(model:).go
 
-    # the opening is read twice, the second time by the strict reader
-    assert_equal [ 0, 1, 0 ], (model.asked[:skeptic].map { it.scan("opens the answer to this question").size })
+    # first what all statements tell; then the opening is read twice, the second time by the strict reader
+    assert_equal [ 0, 0, 1, 0 ], (model.asked[:skeptic].map { it.scan("opens the answer to this question").size })
   end
 
   def test_a_skeptic_who_says_nothing_leaves_the_claims_marked_as_not_checked
@@ -375,6 +377,8 @@ class CrewTest < Minitest::Test
 
   def test_an_opening_without_a_source_is_held_against_all_and_gets_the_one_it_has
     page = page_of("Cytarabine treats leukemia.\n\n- GATA1 variants cause leukemia [12].\n- It treats it [11].", lambda do |message|
+      next { text: "1 | known" } if message.start_with?("Sentences:")
+
       claim = message[/^(?:Claim|Sentence): (.*)/, 1]
       source = claim.start_with?("GATA1") ? "GATA1 variants cause leukemia" : "Cytarabine treats leukemia"
       { text: %(all | #{source.start_with?('GATA1') ? 12 : 11} | "#{source}" | yes\nverdict | supported\nanswers | yes) }
@@ -401,8 +405,67 @@ class CrewTest < Minitest::Test
     assert_match "The writer saw no answer", shown(page).first[:why]
   end
 
+  # A skeptic who finds each claim supported, calls the last one +kind+, and says with +came+ what it keeps silent about.
+  # It is asked that before it checks the claim. What it is asked goes to +asked+.
+  def completing(came, kind: "open", again: nil, asked: [])
+    lambda do |message|
+      asked << message[/^(?:Claim|Sentence): (.*)/, 1].to_s
+      next { text: "1 | #{kind}\n2 | known" } if message.start_with?("Sentences:")
+      next { text: came } if asked.last == "Exercise was tested." && asked.count("Exercise was tested.") == 1
+
+      again && asked.last.match?(/improves/) ? { text: again } : APPROVES[message]
+    end
+  end
+  TESTED = "Cytarabine treats leukemia [11].\n\n- Exercise was tested [21]."
+  CAME   = "found | \"Exercise improves strength\"\nfull | Exercise was tested and improves strength"
+
+  def test_a_statement_gets_what_it_keeps_silent_about
+    { "open" => "It told only what was done", "result" => "It told one side" }.each do |kind, why|
+      asked = []
+      last  = shown(page_of(TESTED, completing(CAME, kind:, asked:))).last
+
+      assert_equal [ "corrected", "Exercise was tested and improves strength [21].", "Exercise was tested [21]." ], last.values_at(:verdict, :text, :was)
+      assert_match why, last[:why]
+      assert_equal 1, asked.count("Exercise was tested."), "the longer sentence is checked in its place"
+    end
+  end
+
+  def test_the_longer_sentence_is_put_right_like_any_other
+    wrong = "strength | 21 | | no\nverdict | partly\nproblem | Not cured\nfixed | Exercise was tested and improves strength"
+    came  = CAME.sub("full | Exercise was tested and improves", "full | Exercise was tested and cures")
+    asks  = completing(came)
+    last  = shown(page_of(TESTED, ->(message) { message.include?("and cures") ? { text: wrong } : asks[message] })).last
+
+    assert_equal [ "corrected", "Exercise was tested and improves strength [21]." ], last.values_at(:verdict, :text)
+    assert_match "It told only what was done", last[:why]
+  end
+
+  # It is right as it is: whatever goes wrong with the longer sentence, the statement stays, and as supported
+  def test_a_statement_that_cannot_be_completed_is_checked_as_it_is
+    bad  = { "no result" => "found | none", "words in no source" => "found | \"Exercise heals all\"\nfull | Exercise was tested and heals all",
+             "no sentence" => "found | \"Exercise improves strength\"", "a remark" => "found | \"Exercise improves strength\"\nfull | The claim matches the source as written",
+             "told already" => "found | \"Exercise improves strength\"\ntold | yes\nfull | Exercise was tested and improves strength",
+             "a number of its own" => "found | \"Exercise improves strength\"\nfull | Exercise was tested and improves strength by 77 percent" }
+    kept = [ "supported", "Exercise was tested [21]." ]
+
+    bad.each { |what, came| assert_equal kept, shown(page_of(TESTED, completing(came))).last.values_at(:verdict, :text), what }
+    assert_equal kept, shown(page_of(TESTED, completing(CAME, again: "cure | 21 | | no\nverdict | unsupported"))).last.values_at(:verdict, :text)
+  end
+
+  def test_only_so_many_statements_are_asked_about
+    lines   = (1..10).map { "- Exercise number #{it} was tested [21]." }
+    skeptic = ->(message) { message.start_with?("Sentences:") ? { text: (1..11).map { "#{it} | open" }.join("\n") } : APPROVES[message] }
+    model   = CrewFakes::Model.new(**scripts(writer: ->(_) { { text: "Cytarabine treats leukemia [11].\n\n#{lines.join("\n")}" } }, skeptic:))
+    run_of(model:).go
+
+    assert_equal(Skeptic::ASKED, model.told.count { |prompt, _| prompt.to_s.include?("tells only what was done. Say what came of it") })
+  end
+
+
   def test_a_correction_is_checked_as_strictly_as_the_claim
     skeptic = lambda do |message|
+      next { text: "1 | known" } if message.start_with?("Sentences:")
+
       claim = message[/^(?:Claim|Sentence): (.*)/, 1]
       next { text: "strength | 21 | \"improves strength\" | yes\ncure | 21 | | no\nverdict | partly\nproblem | Too strong\nfixed | Exercise makes everyone young" } if claim.match?(/cures/)
       next { text: "young | 21 | | no\nverdict | unsupported" } if claim.match?(/young/)
@@ -503,7 +566,7 @@ class CrewTest < Minitest::Test
     model = CrewFakes::Model.new(**scripts(writer: ->(_) { { text: "Cytarabine treats leukemia [11].\n\n- GATA1 variants cause leukemia [12]." } }))
     page  = run_of(model:).go.page
 
-    assert_equal 2, model.asked[:skeptic].size # both for the opening
+    assert_equal 3, model.asked[:skeptic].size # one for all statements, two for the opening
     assert_equal %w[supported supported], shown(page).map { it[:verdict] }
   end
 
