@@ -3,6 +3,7 @@ require "capybara/rails"
 require "selenium-webdriver"
 require_relative "fake_models"
 require_relative "chrome"
+require_relative "replaced_node"
 
 # The search page as a reader has it: a real browser (Chrome without a window), the real server and the
 # memory of the fixture. No model is asked: what is close in meaning comes from FakeModels, and the crew
