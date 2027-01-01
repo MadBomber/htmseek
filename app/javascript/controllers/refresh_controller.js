@@ -1,11 +1,22 @@
 import { Controller } from "@hotwired/stimulus"
 
+// What the reader has opened stays open: the page as the server draws it has it closed
+const keepOpen = event => { if (event.target.localName === "details" && event.detail.attributeName === "open") event.preventDefault() }
+
 // Shows the page again every so many seconds, in place. A page nobody looks at waits.
 export default class extends Controller {
   static values = { every: Number }
 
-  connect() { this.wait() }
-  disconnect() { clearTimeout(this.timer) }
+  connect() {
+    this.element.addEventListener("turbo:before-morph-attribute", keepOpen)
+    this.wait()
+  }
+
+  disconnect() {
+    this.element.removeEventListener("turbo:before-morph-attribute", keepOpen)
+    clearTimeout(this.timer)
+  }
+
   everyValueChanged() { this.wait() }
 
   wait() {

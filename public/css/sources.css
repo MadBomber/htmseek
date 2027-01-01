@@ -20,6 +20,7 @@ code { font: 12px var(--mono); font-stretch: 80%; color: var(--ink); }
 .last { margin-top: var(--s3); color: var(--ink-2); } .last.bad { color: var(--bad); }
 
 .share { display: flex; gap: 2px; height: 10px; } .share i { min-width: 3px; border-radius: 2px; }
+.listed > summary { width: fit-content; padding: 11px var(--s3) 11px 0; color: var(--link); line-height: 22px; cursor: pointer; } .listed ol { max-height: 420px; padding-left: 3em; overflow: auto; list-style: decimal; } .listed li { padding: 3px 0; overflow-wrap: anywhere; }
 .strip { display: flex; flex-wrap: wrap; gap: 2px; }
 .band { display: inline-block; flex: none; width: 6px; height: 26px; border-radius: 2px; }
 .done.band, .share .done { background: var(--document); }

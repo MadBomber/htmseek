@@ -34,18 +34,29 @@ export function shown(form, standin, { size, place } = pointer()) {
   standin.toggleAttribute('hidden', !form.elements.standin.checked);
 }
 
+let ready = null; // { form, page }: the form that is listened to, and what ends the listening
+
+/** Listens no longer to what outlives the page, once its form is gone */
+function leave() {
+  if (!ready || ready.form.isConnected) return;
+  ready.page.abort();
+  ready = null;
+}
+
 function start() {
+  leave();
   const form = document.getElementById('pointer'), field = document.getElementById('follows');
-  if (!form || form.dataset.ready) return;
-  form.dataset.ready = 'true';
+  if (!form || ready) return;
+  const page = new AbortController(), { signal } = page;
+  ready = { form, page };
   const standin = outline(), show = () => shown(form, standin);
   form.addEventListener('input', () => { keep({ size: Number(form.elements.size.value), place: form.elements.place.value }); show(); });
   form.elements.usual.addEventListener('click', () => { keep({ size: null, place: USUAL.place }); show(); });
-  addEventListener(CHANGED, show);
+  addEventListener(CHANGED, show, { signal });
   // until the pointer has moved, the outline lies in the field where a tooltip is tried
   const at = field.getBoundingClientRect();
   moved(standin, at.left + 24, at.top + 24);
-  document.addEventListener('mousemove', event => moved(standin, event.clientX, event.clientY), { passive: true });
+  document.addEventListener('mousemove', event => moved(standin, event.clientX, event.clientY), { passive: true, signal });
   field.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') follow(EXAMPLE); });
   field.addEventListener('pointerleave', unfollow);
   show();
@@ -53,3 +64,4 @@ function start() {
 
 start();
 document.addEventListener('turbo:load', start);
+document.addEventListener('turbo:render', leave);

@@ -39,6 +39,8 @@ The line under the question says what the answer is: *Written by a language mode
 
 **The numbers are sources.** Point at one, or reach it with ++tab++, to see the sentence it stands for. Click it to open the document. **What the answer rests on**, beside the answer, lists them all.
 
+**A chart** has **The numbers as a table** under it. A click on a bar or a point, or on the first word of a line of the table, narrows the search to the documents it counts.
+
 A statement without a remark was checked and found to be supported. Others carry a remark:
 
 | Remark | Means |

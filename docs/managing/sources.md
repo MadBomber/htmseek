@@ -94,7 +94,7 @@ Click the name of a source.
 
 ![The page of a source: its twenty documents as a row of bands, the steps, and the readings with their results](../images/source.webp)
 
-- **The bands** are its documents, the newest first, coloured by their state.
+- **The bands** are its documents, the newest first, coloured by their state. **The same as a list** under them has their titles.
 - **Steps** is the same table as on the Sources page, for this source alone.
 - **Readings** lists the last readings: when, whether it was started *on schedule* or *by hand*, and the result.
 

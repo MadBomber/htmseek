@@ -71,6 +71,7 @@ test('a document, and a sentence of it, lead to a graph that has the document, o
 
 test('a name says how many sentences there are, and how many of them were looked at', () => {
   const said = entity(slug).parts.filter(Boolean).map(part => part.text).join('\n');
+  assert.match(said, /together in 1,000 sentences/, 'the number in the tooltip of the bar stands in the page');
   assert.match(said, /in the first 1,000 sentences/);
   assert.match(said, /3,120/);
   assert.match(said, /The first 1 are listed|The first one is listed/);
