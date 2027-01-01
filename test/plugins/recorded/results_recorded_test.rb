@@ -21,6 +21,11 @@ class ResultsRecordedTest < RecordedTest
     assert_recorded("results/close")
   end
 
+  test "the answer is as recorded: results/close-total" do
+    FakeModels.new(fixture).during { %w[close close/total].each { get "/api/#{it}?q=sleep+apnea" } }
+    assert_recorded("results/close-total")
+  end
+
   test "the answer is as recorded: results/by-meaning" do
     FakeModels.new(fixture).during { get "/api/results?q=sleep+apnea&m=1" }
     assert_recorded("results/by-meaning")

@@ -2,6 +2,7 @@
 
 require_relative "memory/apart"
 require_relative "memory/prompts"
+require_relative "memory/question_vectors"
 require_relative "memory/store"
 require_relative "memory/vector_index"
 
@@ -55,7 +56,10 @@ module Htmseek
 
     # Forgets every instance: each has a robot in the database, and that is gone
     # when a test takes back what it wrote
-    def reset! = @guard.synchronize { [ @instances, @stale, @revisions ].each(&:clear) }
+    def reset!
+      @guard.synchronize { [ @instances, @stale, @revisions ].each(&:clear) }
+      QuestionVectors.clear
+    end
 
     # Makes every instance search again. Each keeps the results of its recalls
     # for some minutes and does not notice what another one changed. It is done when

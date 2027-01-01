@@ -17,6 +17,12 @@ class Api::ResultsController < Api::BaseController
     no_store
   end
 
+  # How many there are with that taken in. It asks no model, so it is a step and no search by meaning
+  def close_total
+    json(answer.close_total)
+    no_store
+  end
+
   # All values of one facet, vocabulary or type of name
   def values
     of, like = %i[of like].map { params[it].to_s }

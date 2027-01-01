@@ -44,8 +44,7 @@ module Htmseek
       def facets(matching, by:, **asked)
         return nothing(by) if matching.nothing?
 
-        words, options = matching.to_a
-        ask = -> { with_memory(matching) { |htm| htm.facets(words, by:, **asked, **options) } }
+        ask = -> { with_memory(matching) { |htm| count(htm, matching, by:, **asked) } }
         # Only the first question, the one with ids: a visitor could ask for any number of others
         matching.query.empty? && asked[:ids] ? keep([ by, asked ], &ask) : ask.call
       end
@@ -86,6 +85,15 @@ module Htmseek
         return @memory.call(&) if @memory
 
         Memory.with(matching.model? ? SLOW : ROBOT, namespace: @place.collection.namespace, revision: @place.revision, &)
+      end
+
+      # @param htm [HTM]
+      # @return [Hash] of HTM#facets. By meaning with the vector that is there, when the words were asked for before
+      def count(htm, matching, **asked)
+        words, options = matching.to_a
+        return Memory::QuestionVectors.facets(htm, words, **asked, **options) if matching.model?
+
+        htm.facets(words, **asked, **options)
       end
 
       # @return [Hash] what HTM would say when nothing matches
