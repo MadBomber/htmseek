@@ -13,9 +13,10 @@ module NamedPlugins
 
   # @param folder [Pathname] plugins/
   # @param gems [Hash{String => Pathname}] see Htmseek::Plugins.gems
-  # @return [Hash{String => Array(Pathname, Pathname)}] short name => the folder of the plugin, and that of its own tests
+  # @return [Hash{String => Array(Pathname, Pathname)}] short name => the folder of the plugin, and that of its own tests. A
+  #   folder without an entry file is no plugin: what was left over of one does not hide the gem of its name
   def self.all(folder: HERE.join("../../plugins").expand_path, gems: Htmseek::Plugins.gems)
-    inside = folder.children.select(&:directory?).to_h { [ it.basename.to_s, [ it, HERE.join("../plugins", it.basename).expand_path ] ] }
+    inside = folder.children.select { it.glob("lib/htmseek-*.rb").any? }.to_h { [ it.basename.to_s, [ it, HERE.join("../plugins", it.basename).expand_path ] ] }
     gems.to_h { |name, home| [ name.delete_prefix("htmseek-"), [ home, home.join("test") ] ] }.merge(inside).sort.to_h
   end
 end
@@ -33,7 +34,8 @@ end
 class NamedPluginsTest < Minitest::Test
   def test_a_plugin_is_a_folder_of_plugins_with_its_tests_in_the_application_or_a_gem_that_brings_them
     Dir.mktmpdir do |base|
-      folder = Pathname(base).join("plugins").tap { it.join("files").mkpath }
+      folder = Pathname(base).join("plugins").tap { it.join("files/lib").mkpath && it.join("web").mkpath }
+      folder.join("files/lib/htmseek-files.rb").write("")
       all    = NamedPlugins.all(folder:, gems: { "htmseek-web" => Pathname("/gems/htmseek-web-abc") })
 
       assert_equal %w[files web], all.keys

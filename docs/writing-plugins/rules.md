@@ -36,6 +36,7 @@ HTMseek has rules for its own files, and holds the files of every plugin of its 
 | No view lights anything up in the others | `test/plugins/focus_test.rb` |
 | Nothing of a search is kept in the browser: no `sessionStorage` | `test/htmseek/focus_test.rb` |
 | A query names its namespace | `test/htmseek/raw_queries_test.rb` |
+| Every file that is served is below `plugins/<your name>/` | HTMseek's start, and `Contracts::Views` among your own tests |
 | The network is asked through `Htmseek::Http` | `test/plugins/network_test.rb` |
 | Only what is on [the list](api.md) is named | `test/htmseek_plugins/names_test.rb`, and `Contracts::Names` among your own tests |
 

@@ -141,6 +141,17 @@ class PluginsTest < Minitest::Test
     assert_empty Plugins.idle([ Pathname("/src/htmseek-web/lib/htmseek-web.rb"), *files ], gems:, without: [], declared: []), "a checkout of it is loaded in its place"
   end
 
+  def test_a_folder_of_plugins_that_is_loaded_in_the_place_of_a_gem_is_named
+    with_application do |root, mine|
+      left, meant = root.join("plugins/web/lib/htmseek-web.rb"), mine.join("htmseek-files/lib/htmseek-files.rb")
+      [ left, meant ].each { it.dirname.mkpath && it.write("") }
+      own = root.join("plugins/shed/lib/htmseek-shed.rb")
+
+      assert_equal({ "web" => "plugins/web is loaded, and not the gem htmseek-web of the bundle. Delete that folder if it was left over." }, Plugins.hiding([ left, meant, own ], gems: BUNDLE, root:))
+      assert_empty Plugins.hiding([ left ], gems: {}, root:)
+    end
+  end
+
   Dependency = Struct.new(:name)
 
   def test_the_plugins_that_the_gemfile_names_are_known_also_when_bundler_left_their_group_out

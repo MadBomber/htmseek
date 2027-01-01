@@ -403,7 +403,7 @@ class OtherContractsTest < Minitest::Test
   def test_a_view_without_mount_and_with_another_plugin_s_name
     views = [ view("other.x") ]
     file_with("// export function mount() {}", name: "x.js") do |file|
-      assert_equal %i[test_views_are_named_after_the_plugin test_views_have_a_script_that_exports_mount],
+      assert_equal %i[test_assets_are_all_below_the_plugin_s_own_name test_views_are_named_after_the_plugin test_views_have_a_script_that_exports_mount],
                    failing(Contracts::Views) { { views: -> { views }, assets: -> { Pathname(file).dirname }, plugin_name: -> { "sea" } } }.sort
     end
   end
