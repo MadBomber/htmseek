@@ -3,6 +3,7 @@
 // document opens it. Above the limit there is no picture, but filters that lead to one.
 import { manifest, scoped } from '../../api.js';
 import { buildModel } from '../../graph/model.js';
+import { keepingFocus } from '../../focus.js';
 import { Picture } from '../../graph/picture.js';
 import { capital, count, h, plural } from '../../ui.js';
 import { tipped } from '../../tips.js';
@@ -57,6 +58,10 @@ export class Tab {
   }
 
   show(drawing) {
+    keepingFocus([this.body], () => this.put(drawing));
+  }
+
+  put(drawing) {
     this.element.removeAttribute('aria-busy');
     this.status.textContent = '';
     const key = JSON.stringify(drawing);
