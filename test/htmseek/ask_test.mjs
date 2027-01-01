@@ -95,7 +95,8 @@ test('a question cannot be asked of nothing, nor twice', () => {
   assert.ok(button().disabled);
   made.given(read(SHADE), { total: 3, listed: 3 });
   assert.ok(!button().disabled);
-  made.asking();
+  made.asking('What eats hostas?');
+  assert.equal(made.text, 'What eats hostas?');
   made.given(read(SHADE), { total: 3, listed: 3 });
   assert.ok(button().disabled);
 });

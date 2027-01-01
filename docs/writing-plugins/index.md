@@ -156,7 +156,9 @@ To use the other's library, require it by its name. Bundler puts the `lib` folde
 require "htmseek/files"
 ```
 
-A plugin that requires `htmseek/<name>` of a plugin that is not installed is refused with the same message. Two things to know, both [known gaps](limits.md#known-gaps): a deeper path, `require "htmseek/files/reader"`, gives a plain `LoadError`; and the core's own `lib` comes first where Ruby looks, so do not give a plugin the name of a part of the core (`http`, `graph`, `health`, `reader`, `settings`, `query`, `memory`).
+A plugin that requires `htmseek/<name>` of a plugin that is not installed is refused with the same message. When `<name>` is spelled nearly like a part of the core, the message names that part too. A deeper path, `require "htmseek/files/reader"`, gives a plain `LoadError`.
+
+The core's own `lib` comes first where Ruby looks. So a plugin may not have the name of a part of the core, such as `http`, `graph`, `reader`, `settings`, `query` or `memory` (any file of `lib/htmseek`): HTMseek does not start with it, and says so. Nor does it start with plugins that need each other in a circle.
 
 In the gemspec the need is also a dependency: `spec.add_dependency "htmseek-files"`. Keep the declaration all the same: it is what the Plugins page shows as *Needs*, and what HTMseek builds its test sets from. The gemspec is what `bin/rails "htmseek:test:plugin[folder]"` reads, which knows no registration.
 
