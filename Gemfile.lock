@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/MadBomber/htmseek-authors.git
-  revision: fe9b81bbbfbac8dafb3884adb39ec0443535a86f
+  revision: 220b2c4c4b4132b12392066c3334c6ccf4f675d9
   branch: main
   specs:
     htmseek-authors (0.4.0)
