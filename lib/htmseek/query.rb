@@ -73,6 +73,10 @@ module Htmseek
     # @return [Query]
     def in_years(range) = changed(years: range)
 
+    # @param on [Boolean]
+    # @return [Query]
+    def by_meaning(on) = changed(meaning: on)
+
     # @param number [Integer]
     # @return [Query]
     def on_page(number) = changed(page: number)

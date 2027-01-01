@@ -1,0 +1,6 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/close/total?q=sleep+apnea"},
+  "status": 200,
+  "type": "application/json",
+  "body": {"query":"q=sleep+apnea","taken_in":{"total":24,"exact":true}}
+}

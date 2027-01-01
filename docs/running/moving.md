@@ -140,8 +140,8 @@ Run these in this order:
 ```bash
 cd htmseek
 bundle install
-bin/rails db:prepare         # accounts and jobs (SQLite)
 bin/rails htmseek:database   # the memory's tables (PostgreSQL)
+bin/rails db:prepare         # accounts and jobs (SQLite)
 bin/rails htmseek:adopt      # feeds and articles become the collection
 ```
 
