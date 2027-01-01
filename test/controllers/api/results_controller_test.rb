@@ -148,6 +148,62 @@ class CloseControllerTest < ActionDispatch::IntegrationTest
     assert_equal 2, both["counts"]["facets"].find { it["key"] == "room" }["values"].find { it["text"] == "attic" }["count"]
   end
 
+  test "how many there are with them taken in is what taking them in finds, and asks no model" do
+    { "q=deep+shade" => 3, "q=shade&f=facet.keywords.sun" => nil, "q=deep+shade&f=facet.room.attic&s=newest&p=2" => nil }.each do |query, number|
+      ask(query)
+      @asked.clear
+      said = ask(query, "close/total")
+      assert_equal [ query, "no-store", [] ], [ said["query"], response.headers["Cache-Control"], @asked ]
+      assert_equal number, said.dig("taken_in", "total") if number
+      assert_equal ask("#{query}&m=1", "results").values_at("total", "exact"), said["taken_in"].values_at("total", "exact"), query
+    end
+  end
+
+  test "taken in after that, no model is asked for the number again" do
+    ask("q=deep+shade")
+    ask("q=deep+shade", "close/total")
+    assert_equal 3, ask("q=deep+shade&m=1", "results")["total"]
+    assert_equal [ "deep shade" ], @asked
+  end
+
+  test "no number where a model would have to be asked, or nothing is offered" do
+    assert_nil ask("q=deep+shade", "close/total").fetch("taken_in")
+    ask("q=deep+shade", broken: true)
+    assert_nil ask("q=deep+shade", "close/total").fetch("taken_in")
+    @asked.clear
+    ask("q=deep+shade")
+    [ "f=facet.room.hall", "q=deep+shade&m=1" ].each { assert_nil ask(it, "close/total").fetch("taken_in"), it }
+    Htmseek::Settings.set("core", "search_by_meaning", false, by: "me@example.org")
+    assert_nil ask("q=deep+shade", "close/total").fetch("taken_in")
+    assert_equal [ "deep shade" ], @asked
+  end
+
+  test "that there are more than are counted is said" do
+    ask("q=deep+shade")
+    Htmseek::Memory::QuestionVectors.stub(:facets, { total: 1000, total_is: :capped, capped: [], ids: [] }) do
+      assert_equal({ "total" => 1000, "exact" => false }, ask("q=deep+shade", "close/total")["taken_in"])
+    end
+  end
+
+  test "the number is a step of a visitor and no search by meaning" do
+    Htmseek::Settings.set("core", "visitor_searches", 1, by: "me@example.org")
+    Htmseek::Settings.set("core", "visitor_steps", 2, by: "me@example.org")
+    ask("q=deep+shade")
+    2.times { ask("q=deep+shade", "close/total") && assert_response(:success) }
+    ask("q=deep+shade", "close/total")
+    assert_response :too_many_requests
+  end
+
+  test "when the model stops answering after the number came, all of the answer is of the words alone" do
+    shelve_long
+    mean(:almanac, 1 => 1.0)
+    ask("q=deep+shade")
+    assert_equal 4, ask("q=deep+shade", "close/total").dig("taken_in", "total")
+    answer = ask("q=deep+shade&m=1", "results", broken: true)
+    assert_equal [ 1, 1, %w[Ferns] ], [ *answer.values_at("total", "listed"), titles(answer) ]
+    assert_match(/does not answer/, answer["meaning"]["trouble"])
+  end
+
   test "a model that does not answer costs only what is close" do
     answer = ask("q=deep+shade", broken: true)
     assert_equal [ 200, [], true ], [ response.status, answer["hits"], answer["trouble"].include?("does not answer") ]

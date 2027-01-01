@@ -100,16 +100,16 @@ Make a backup first. Then, with HTMseek stopped, in the folder `htmseek`:
 ```bash
 git pull
 bundle install
-bin/rails db:prepare
 bin/rails htmseek:database
+bin/rails db:prepare
 ```
 
 | Command | What it does |
 |---|---|
 | `git pull` | fetches the new version of HTMseek |
 | `bundle install` | fetches what the new version needs. The plugins are among it, so this is also what updates a plugin |
-| `bin/rails db:prepare` | brings the files of the accounts and the jobs up to date |
 | `bin/rails htmseek:database` | brings the tables of the documents up to date. It prints a line for each collection, such as *Kitchen garden notes: 0 links to terms that a document had lost were deleted*, and ends with `htmseek_development is ready.` |
+| `bin/rails db:prepare` | brings the files of the accounts and the jobs up to date |
 
 Then start HTMseek with `bin/dev`, and **reload every HTMseek page that is open in your browser**. A page that was open during the update can go on with the scripts of the old version until it is reloaded.
 

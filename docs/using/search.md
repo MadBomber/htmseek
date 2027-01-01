@@ -70,7 +70,7 @@ A model on your computer also looks for documents that say something similar in 
 
 It appears below results as well as when no document has your words. When nothing else is close enough, the part is left out.
 
-**Take them in** makes them part of the search. That can bring more documents than were listed, and the page says so. It does not say how many ([issue #61](https://github.com/MadBomber/htmseek/issues/61)).
+**Take them in** makes them part of the search. That can bring more documents than were listed: all that are close enough, and those with a name that your words name. How many results there are then stands beside the button, a moment after the list. "At least" stands before the number when there are more than can be counted. When the number cannot be had, the page only says that it can be more.
 
 When no document has all of your words, the page says **Nothing matches all of that**, and what is close in meaning is all you get.
 

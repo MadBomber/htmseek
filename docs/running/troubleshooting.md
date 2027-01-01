@@ -5,7 +5,7 @@ Each entry says whether it was seen while this manual was written. The others ar
 ## When installing and starting
 
 **`bin/rails db:prepare` prints many lines with `database "htmseek_development" does not exist`** (seen)
-:   On a new installation this is expected. The command still does its work. Run `bin/rails htmseek:database` next; it makes that database.
+:   It was run before `bin/rails htmseek:database`, which makes that database. The command still does its work. Run `bin/rails htmseek:database` next, and the lines do not come again.
 
 **HTMseek does not start, and names a plugin** (seen)
 :   `HTMSEEK_PLUGINS` leaves out a plugin that another one needs, or has a word that fits nothing. The message names the word. See [Plugins](../managing/plugins.md#what-htmseek_plugins-says).

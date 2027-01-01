@@ -33,7 +33,7 @@ Facet.new(key: "authors", label: "Authors", type: :list, read: ->(document) { do
 
 These keys are reserved: `document_id`, `piece`, `kind`, `source_ids`, `dated`, `date`, `lacks`, `enrichment`, `write_gate`, `robot_review`, `cursor`, `speaker`. The core has a facet `source` of type `:list`; do not use that key.
 
-A plugin with sources declares facets of its own documents. A plugin without sources declares facets that any document has, as the authors plugin does. Two plugins may use one key only with one type.
+A plugin with sources declares facets of its own documents. A plugin without sources declares facets that any document has, as the authors plugin does. Two plugins may use one key only with one type. They are then one facet: the one with `means` or `ids` is taken as it is declared, or else the first. So give what others have too the key that they have, as the sources do with `authors`: under two keys one person is two points of the Graph tab.
 
 A `read` lambda gets the stored document, with `facets["source_ids"]` added. If it raises, the facet counts as having no value there, and the log says so once.
 

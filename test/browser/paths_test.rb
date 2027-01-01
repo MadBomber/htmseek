@@ -1,11 +1,14 @@
 require "test_helper"
 require "action_controller/test_case"
 require_relative "../support/browser_test"
+require_relative "../support/pictured"
 require_relative "../support/scripted_crew"
 
 # The four ways a reader goes, search, narrow, graph and ask, with a real browser. What holds on each of
 # them: the number at a choice is what there is after it, and one step back undoes one step
 class PathsTest < BrowserTest
+  include Pictured
+
   WORDS   = "leukemia"
   FOUND   = "/search/results?q=#{WORDS}"
   MOST    = 4  # choices of a list that are tried: the first ones, and the last
@@ -38,6 +41,27 @@ class PathsTest < BrowserTest
     assert_step { fill_in("From", with: 2010) && fill_in("To", with: 2020) && click_button("Set") }
     assert_operator total, :<, all
     assert_step(to: all) { find(".chip", text: "2010 to 2020").click_button }
+  end
+
+  # Where the button and the list below it stand, with the number there and as if it had not come yet
+  PLACES = <<~'JS'.freeze
+    [true, false].map(known => {
+      document.querySelector('.close .says').toggleAttribute('data-known', known);
+      return ['.close button', '.close .hits'].map(it => { const { x, y } = document.querySelector(it).getBoundingClientRect(); return [x, y]; }).join();
+    })
+  JS
+
+  in_each_theme "beside what is close in meaning stands how many taking it in finds, and nothing moves when that comes" do
+    [ NARROW, WIDE ].each do |size|
+      resize size
+      open "/search/results?q=sleep+apnea"
+      assert_selector ".close .says[data-known]", text: /gives [\d,]+ results?\./, wait: SLOW
+      assert_no_text "Taking them in can bring more"
+      assert_equal 1, page.evaluate_script(PLACES).uniq.size
+    end
+    page.execute_script("document.querySelector('.close .says').setAttribute('data-known', '')")
+    number = find(".close .says").text[/gives ([\d,]+)/, 1].delete(",").to_i
+    assert_step(to: number) { click_button "Take them in" }
   end
 
   in_each_theme "a tag of a document that is open narrows" do
@@ -156,7 +180,8 @@ class PathsTest < BrowserTest
     to   = Document.where(collection_id: place.id, kind: from.kind, scope_source_id: from.scope_source_id).live.stored.exclude(id: from.id).order(:id).first
     Link.dataset.insert(document_id: from.id, to_key: to.key, kind: "<b>embed</b>")
     open "/search/graph?f=only..#{from.id}-#{to.id}"
-    assert_selector ".graph .picture.ready[data-links='1'] canvas", count: 1
+    drawn
+    assert_equal 1, made[:heads], "the head of its arrow"
     assert_selector ".graph .legend", text: "Leads to"
     row = find(".graph details.linked li")
     assert_equal [ from.title, to.title ], row.all("button").map(&:text)

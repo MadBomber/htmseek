@@ -23,12 +23,6 @@ This page says plainly what HTMseek does not do, and which faults are known. The
 
 ## Known faults
 
-### Installing and updating
-
-| Fault | Issue |
-|---|---|
-| On a new installation `bin/rails db:prepare` prints many lines about a database that does not exist, and works | [#125](https://github.com/MadBomber/htmseek/issues/125) |
-
 ### Keyboard and screen reader
 
 | Fault | Issue |
@@ -37,24 +31,6 @@ This page says plainly what HTMseek does not do, and which faults are known. The
 | The chart in the Health part of the Memory page and a chart inside an answer have their numbers in the tooltips only, and no table | [#113](https://github.com/MadBomber/htmseek/issues/113) |
 
 See also [Keys](../reference/keys.md).
-
-### Search
-
-| Fault | Issue |
-|---|---|
-| **Take them in** says that it can bring more documents, and not how many | [#61](https://github.com/MadBomber/htmseek/issues/61) |
-
-### Graph
-
-| Fault | Issue |
-|---|---|
-| A click during which the mouse moves at all is taken for a drag and ignored | [#98](https://github.com/MadBomber/htmseek/issues/98) |
-| An author appears twice, as *Author* and as *Authors* | [#125](https://github.com/MadBomber/htmseek/issues/125) |
-
-### The drawer
-
-| Fault | Issue |
-|---|---|
 
 ### Ask
 
@@ -77,8 +53,6 @@ HTMseek was built for a computer with a mouse. None of this manual was tried on 
 | The column that narrows a search is only in the Results tab | [#59](https://github.com/MadBomber/htmseek/issues/59) |
 | The last entries of the rail, Preferences among them, are off the screen until you scroll the rail | [#113](https://github.com/MadBomber/htmseek/issues/113) |
 | A tooltip that follows the pointer appears where the mouse was last, or not at all | [#113](https://github.com/MadBomber/htmseek/issues/113) |
-| In the graph, a tap on a point is sometimes dropped, by reckoning from the code a quarter to a third of the taps | [#98](https://github.com/MadBomber/htmseek/issues/98) |
-| A finger on the picture of the graph turns it, and does not scroll the page | [#98](https://github.com/MadBomber/htmseek/issues/98) |
 
 ## Not checked by anybody
 

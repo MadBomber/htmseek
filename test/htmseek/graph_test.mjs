@@ -221,7 +221,8 @@ function library({ fails = false } = {}) {
     controls() { return { target: this.target, addEventListener: (type, heard) => { this.heard[type] = heard; } }; }
     scene() { return this.shown; }
     camera() { return { projectionMatrix: { elements: PROJECTION }, matrixWorldInverse: { elements: AWAY } }; }
-    renderer() { return { forceContextLoss: () => this.did.push('lost') }; }
+    canvas = { style: { touchAction: 'none' } }; // as the library leaves it
+    renderer() { return { domElement: this.canvas, forceContextLoss: () => this.did.push('lost') }; }
     cameraPosition(position, target, ms) { if (!position) return { ...this.position }; this.flights.push(ms); this.position = position; this.target = target; return this.self; }
     pauseAnimation() { this.running = false; return this.self; }
     resumeAnimation() { this.running = true; return this.self; }
@@ -233,14 +234,15 @@ function library({ fails = false } = {}) {
 
 /** A picture with such a library. still: whether the reader wants no motion */
 async function picture({ act = {}, still = false, fails = false, drawing = DRAWING } = {}) {
-  const { graphs, made } = library({ fails }), timers = [], painted = [], tips = [];
+  const { graphs, made } = library({ fails }), timers = [], painted = [], tips = [], frames = [];
   const shown = new Picture(buildModel(drawing), act, {
     library: async () => made, still: () => still, later: (run, ms) => { timers.push({ run, ms }); return timers.length; },
+    frame: act => frames.push(act),
     labels: () => ({ element: new Element(), draw: scene => painted.push(scene), measure() {} }),
     tip: { show: what => tips.push(what), hide: () => tips.push(null) } // the tooltip that follows the pointer
   });
   await shown.start();
-  return { shown, graph: graphs[0], graphs, timers, painted, made, tips };
+  return { shown, graph: graphs[0], graphs, timers, painted, made, tips, frames };
 }
 
 test('the library is told the points, the lines and the colours of the theme, and nothing is written in', async () => {
@@ -257,7 +259,6 @@ test('the library is told the points, the lines and the colours of the theme, an
   assert.equal(graph.forces.link.told.distance(graph.data.links[0]), LAYERS.name.rest);
   assert.equal(graph.forces.charge.told.strength(graph.data.nodes[0]), graph.data.nodes[0].charge);
   assert.deepEqual([graph.told.showNavInfo, graph.told.enableNodeDrag, graph.told.width, graph.told.height], [false, false, 800, 600]);
-  assert.deepEqual([shown.element.attributes['data-points'], shown.element.attributes['data-lines'], shown.element.attributes['data-links']], [6, 7, 1]);
   assert.equal(shapes(Object.fromEntries(['SphereGeometry', 'BoxGeometry', 'OctahedronGeometry', 'TorusGeometry'].map(name => [name, class { constructor() { this.name = name; } }]))).map(one => one.name).join(' '),
     'SphereGeometry BoxGeometry OctahedronGeometry TorusGeometry', 'in the order of LOOKS: ball, box, diamond, ring');
 });
@@ -405,6 +406,78 @@ test('a click on what is shared narrows, one on a document opens it', async () =
   graph.told.onNodeClick(graph.data.nodes[1]);
   shown.choose(-1);
   assert.deepEqual(done, [['narrow', 'name.pest.slug'], ['open', 8]]);
+});
+
+/** A picture with a document under the pointer. send: a pointer event of it, and whether the library hears of it; told: what
+ *  the library alone is told; done: what was opened */
+async function pressable() {
+  const done = [], told = [], made = await picture({ act: { open: id => done.push(id) } });
+  globalThis.PointerEvent = class extends Event { constructor(type, given) { super(type); this.given = given; } };
+  made.shown.scene.querySelector = () => ({ parentElement: { dispatchEvent: event => told.push([event.type, event.given]) } });
+  const send = (type, x = 0, y = 0, more = {}) => {
+    let heard = true;
+    made.shown.element.dispatchEvent(Object.assign(new Event(type), { clientX: x, clientY: y, pointerId: 1, isPrimary: true, stopPropagation: () => { heard = false; } }, more));
+    return heard;
+  };
+  return { ...made, done, told, send, click: () => made.graph.told.onNodeClick(made.graph.data.nodes[1]) };
+}
+
+test('a press that strays a little is a click, and the library does not hear that it moved', async () => {
+  const { send, click, done } = await pressable();
+  assert.ok(send('pointermove', 90, 90), 'without a button it hears everything');
+  assert.ok(send('pointerdown', 100, 100));
+  assert.deepEqual([send('pointermove', 104, 105), send('pointermove', 92, 100)], [false, false]);
+  assert.ok(send('pointerup', 92, 100));
+  assert.ok(send('pointermove', 93, 100), 'and everything again after the release');
+  click();
+  assert.deepEqual(done, [8]);
+});
+
+test('a press that strays farther is a drag to its end, and opens nothing even where it began', async () => {
+  const { send, click, done } = await pressable();
+  send('pointerdown', 100, 100);
+  assert.deepEqual([send('pointermove', 108, 100), send('pointermove', 109, 100), send('pointermove', 100, 100)], [false, true, true]);
+  send('pointerup', 100, 100);
+  click();
+  assert.deepEqual(done, []);
+  send('pointerdown', 100, 100);
+  send('pointerup', 100, 100);
+  click();
+  assert.deepEqual(done, [8], 'the next press is a click again');
+});
+
+test('two fingers zoom and open nothing, however little they move', async () => {
+  const { send, click, done } = await pressable();
+  send('pointerdown', 100, 100);
+  send('pointerdown', 200, 100, { pointerId: 2, isPrimary: false });
+  assert.ok(send('pointermove', 101, 100) && send('pointermove', 201, 100, { pointerId: 2, isPrimary: false }));
+  send('pointerup', 101, 100);
+  click();
+  assert.deepEqual(done, []);
+});
+
+test('a finger that the browser takes to scroll the page leaves no press behind, and opens nothing', async () => {
+  const { graph, send, click, done, told } = await pressable();
+  assert.equal(graph.canvas.style.touchAction, 'pan-y');
+  send('pointerdown', 100, 100);
+  send('pointercancel');
+  assert.deepEqual(told, [['pointerup', { button: 1 }]], 'by a button that the library has no click for');
+  click();
+  assert.deepEqual(done, []);
+  assert.ok(send('pointermove', 101, 100), 'nothing is down');
+});
+
+test('the library is told that the pointer has gone only after it could say of a click', async () => {
+  const { shown, graph, send, told, frames } = await pressable();
+  graph.told.onNodeHover(graph.data.nodes[1]);
+  send('pointerleave');
+  assert.deepEqual([told, shown.hovered], [[], 1]);
+  frames.at(-1)();
+  assert.deepEqual([told, shown.hovered], [[['pointermove', { clientX: -1e5, clientY: -1e5 }]], -1]);
+  send('pointerleave');
+  shown.destroy();
+  frames.at(-1)();
+  assert.equal(told.length, 1, 'a picture that is gone says nothing');
 });
 
 test('the wheel scrolls the page, and zooms only with Ctrl or ⌘ held', async () => {
