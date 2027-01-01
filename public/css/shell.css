@@ -135,7 +135,7 @@ dialog::backdrop { background: var(--veil); }
   body { grid-template: var(--bar) minmax(0, 1fr) auto / minmax(0, 1fr); grid-template-areas: "bar" "stage" "rail"; }
   #rail { flex-direction: row; padding: 0; border: 0; border-top: 1px solid var(--line); flex-wrap: wrap; overflow: visible; } #rail .mark, #rail .rail-gap { display: none; } .theme-switch { flex: none; align-self: center; width: 64px; margin: 0 var(--s1); } .theme-switch select { min-height: 44px; }
   /* as wide as its word, and never smaller than a finger. What has no room in the first line is in a second: none is off the screen */
-  #rail a.view { flex: 1 0 auto; min-width: 52px; min-height: 56px; padding-inline: 4px; } #rail a.view[aria-current]::before { left: 8px; right: 8px; top: 0; bottom: auto; width: auto; height: 3px; }
+  #rail a.view { flex: 1 0 auto; min-width: 44px; min-height: 56px; padding-inline: 4px; } #rail a.view[aria-current]::before { left: 8px; right: 8px; top: 0; bottom: auto; width: auto; height: 3px; }
   .search-open { width: auto; flex: 1; } .search-open kbd { display: none; } .page { padding: var(--s4) var(--s4) var(--s7); }
   #drawer { position: absolute; grid-area: stage; inset: 0 0 0 auto; }
 }
