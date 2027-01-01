@@ -155,7 +155,7 @@ Start LM Studio's server with `lms server start`, then `bin/dev` in the folder `
 
 ## Which version you have
 
-The Settings page shows it under the list of sections: *HTMseek 0.4.0, htm 0.4.0*. [Your data, backup and updates](operations.md#versions) says what the numbers mean, and how to update.
+The Settings page shows it under the list of sections: *HTMseek 0.4.0, htm 0.4.1*. [Your data, backup and updates](operations.md#versions) says what the numbers mean, and how to update.
 
 ## What of this page was tried
 

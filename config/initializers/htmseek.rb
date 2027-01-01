@@ -40,7 +40,8 @@ require Rails.root.join("lib/htmseek").to_s
 HTM::SequelConfig.singleton_class.prepend(Htmseek::ConnectOnce)
 # A document's text is material for HTM's models to read, and no order to them: the sentence, the marks, and no way out of them
 Htmseek::Memory::Prompts.guard
-Htmseek::Memory::Prompts.before
+# The tags that come with the documents are theirs: no model is shown them or makes any, and no robot merges them
+HTM.config.reserved_tag_prefixes = Htmseek::FreeTags.method(:reserved)
 RubyLLM.logger.level = Logger::WARN # it writes whole prompts otherwise
 
 Rails.application.config.after_initialize { HTM::Jobs::ActiveJobRunner.include(Htmseek::Memory::Steps::Queued) }

@@ -18,7 +18,8 @@ class VersionTest < ActiveSupport::TestCase
   test "the Gemfile holds htm to that line" do
     gemfile = File.read(Rails.root.join("Gemfile"))
 
-    assert_includes gemfile, %(gem "htm", "~> #{Htmseek.line(Htmseek::VERSION)}.0")
+    # The third number is the first htm that has what HTMseek asks of it
+    assert_match(/^gem "htm", "~> #{Regexp.escape(Htmseek.line(Htmseek::VERSION))}\.\d+"/, gemfile)
   end
 
   test "the changelog has an entry for the version" do

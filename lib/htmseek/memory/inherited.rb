@@ -30,14 +30,7 @@ module Htmseek
       # @param names [Array<String>] of tags
       # @return [Integer] how many links there were
       def untag(node_id, names)
-        HTM.db[<<~SQL, HTM::Namespace.home, names, node_id, node_id].delete
-          DELETE FROM node_tags held USING tags, node_links taken, nodes stated
-          WHERE tags.id = held.tag_id AND tags.namespace = ? AND tags.name IN ? AND stated.id = held.node_id AND stated.epistemic_status = 'extracted'
-            AND taken.from_node_id = held.node_id AND taken.kind = 'derived_from' AND taken.to_node_id = ?
-            AND NOT EXISTS (SELECT 1 FROM htmseek_pieces piece WHERE piece.node_id = held.node_id) -- it is a document itself
-            AND NOT EXISTS (SELECT 1 FROM node_links other JOIN node_tags own ON own.node_id = other.to_node_id AND own.deleted_at IS NULL
-                            WHERE other.from_node_id = held.node_id AND other.kind = 'derived_from' AND other.to_node_id <> ? AND own.tag_id = held.tag_id)
-        SQL
+        HTM::TagPropagation.withdraw(node_id, names, except: HTM.db[:htmseek_pieces].select(:node_id))
       end
     end
   end

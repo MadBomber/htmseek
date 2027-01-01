@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "digest"
 require_relative "evidence"
 require_relative "footing"
 
@@ -56,8 +55,7 @@ module Htmseek
       def recall(query, **)
         Memory.with(Library::ROBOT, namespace:, revision:) do |htm|
           Library.name_tags(htm, data)
-          Confined.to(memories, htm.long_term_memory)
-          htm.recall(query, raw: true, **)
+          htm.recall(query, raw: true, node_ids: memories, **)
         end
       end
 
@@ -99,39 +97,6 @@ module Htmseek
 
       # @return [Array<Integer>, nil] the memories of these documents; nil: all there are
       def memories = (data.keep(:memories) { [ *data.articles.flat_map(&:node_ids), *data.propositions.map(&:id) ].uniq.sort } unless whole?)
-    end
-
-    # Keeps the searches of one HTM instance to some memories. HTM has no option for that, and a
-    # proposition does not say of which document it is; but every way it searches takes the same
-    # filters, and this adds one, so it counts in SQL and in the key that an answer is kept by.
-    module Confined
-      # Stands where HTM has the scope of the tags
-      #
-      # inner - HTM::TagScope of the search itself
-      Scope = Data.define(:ids, :inner) do
-        def none? = false
-        def conditions(node_id) = [ *inner.conditions(node_id), "#{node_id} = ANY('{#{ids.join(",")}}'::bigint[])" ]
-        def cache_key = [ inner.cache_key, Digest::SHA256.hexdigest(ids.join(",")) ]
-      end
-
-      # @param ids [Array<Integer>, nil] nil: all
-      # @param store [HTM::LongTermMemory]
-      def self.to(ids, store)
-        store.extend(self) unless store.is_a?(self)
-        store.confine(ids)
-      end
-
-      def confine(ids) = @confined_to = ids
-
-      def search(filters: HTM::SearchFilters.none, **) = super(filters: confined(filters), **)
-      def search_fulltext(filters: HTM::SearchFilters.none, **) = super(filters: confined(filters), **)
-      def search_hybrid(filters: HTM::SearchFilters.none, **) = super(filters: confined(filters), **)
-
-      private
-
-      # @param filters [HTM::SearchFilters]
-      # @return [HTM::SearchFilters]
-      def confined(filters) = @confined_to ? filters.with(tag_scope: Scope.new(ids: @confined_to, inner: filters.tag_scope)) : filters
     end
   end
 end

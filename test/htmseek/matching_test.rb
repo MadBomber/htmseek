@@ -64,12 +64,12 @@ class HtmseekMatchingTest < Minitest::Test
     assert_equal({ "keywords" => "shade" }, metadata("f=facet.keywords.shade"))
   end
 
-  NO_ROOM = { "lacks" => [ "room" ] }.freeze
+  NO_ROOM = Htmseek::Memory::Lacking.of("room")
 
   def test_none_is_one_more_value_of_a_facet_with_a_single_one
     assert_equal({ "room" => [ NO_ROOM ] }, metadata("f=facet.lacks.room"))
     assert_equal({ "room" => [ "hall", NO_ROOM, "attic" ] }, metadata("f=facet.room.hall&f=facet.lacks.room&f=facet.room.attic"))
-    assert_equal({ "shelf" => [ "a", "b", { "lacks" => [ "shelf" ] } ] }, metadata("f=facet.shelf.low&f=facet.lacks.shelf", "facet.shelf.low": stored("a", "b")))
+    assert_equal({ "shelf" => [ "a", "b", Htmseek::Memory::Lacking.of("shelf") ] }, metadata("f=facet.shelf.low&f=facet.lacks.shelf", "facet.shelf.low": stored("a", "b")))
     assert_equal %w[room], matching("f=facet.lacks.room&f=facet.lacks.keywords").open_columns.map(&:name)
   end
 
