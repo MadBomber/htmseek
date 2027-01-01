@@ -197,7 +197,7 @@ export HTMSEEK_SERVICE_NAME=htmseekpages
 RAILS_ENV=test bin/rails db:prepare htmseek:database
 ```
 
-The database is then `htmseekpages_test`. The whole suite runs in four processes, each with a database of its own beside it (`htmseekpages_w0_test` and so on); `HTMSEEK_TEST_WORKERS=1` keeps it to one. A run of a few files is one process. Do not run two test runs at once: they share the databases.
+The database is then `htmseekpages_test`. The whole suite runs in four processes, each with a database of its own beside it (`htmseekpages_w0_test` and so on); `HTMSEEK_TEST_WORKERS=1` keeps it to one. A run of a few files is one process. One test run at a time: they share the databases, so a second one ends at once with a sentence. So do the commands above while a run is under way.
 
 ### The whole suite, with your plugin
 
