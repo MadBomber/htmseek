@@ -4,10 +4,10 @@ require_relative "check"
 
 module Htmseek
   module Crew
-    # What stands where the skeptic's corrected sentence goes, read for whether it is one. A model
-    # sometimes writes a remark about the claim there, "— (claim matches source: …)", and approves
-    # of it when it is asked again. So a program tells them apart, and in doubt it is a remark:
-    # the claim then keeps its own words and its verdict.
+    # What stands where the skeptic's corrected sentence goes, read for whether it is one. Remarks have
+    # a line of their own (Skeptic::PROMPT), and this is the second guard: a model sometimes writes one there all the same,
+    # "— (claim matches source: …)", and approves of it when it is asked again. So a program tells them
+    # apart, and in doubt it is a remark: the claim then keeps its own words and its verdict.
     #
     # words: without citations
     class Remark
@@ -58,27 +58,40 @@ module Htmseek
       # Whether it speaks about the claim, in brackets or in none
       def about? = words.match?(SPOKEN) || [ outside, *groups ].any? { it.match?(OPENS) }
 
-      # The claim's own words with other brackets: "(as the source says)" is a remark. A number in
-      # them that the claim has not is a correction, "(31 articles)" for "(34 articles)", and whether
-      # a source has that number is checked later, see Judgement#on.
+      # The claim's own words with other brackets: "(as the source says)" is a remark. Two things make it a
+      # correction. A number in them that the claim has not, "(31 articles)" for "(34 articles)"; whether a source
+      # has that number is checked later, see Judgement#on. Or words of the source in place of the claim's,
+      # "(in children)" for "(in adults)".
       #
       # @param claim [String] without citations
-      # @return [Boolean] whether they differ only in what is in brackets, and in no number there
-      def echo?(claim)
-        own = Text.plain(Brackets.new(claim).outside)
-        [ outside, outside.sub(SOURCED, "") ].any? { Text.plain(it) == own } && (groups.join(" ").scan(NUMBER) - claim.scan(NUMBER)).empty?
+      # @param texts [Array<String>] the sources
+      # @return [Boolean] whether they differ only in what is in brackets, and in nothing that puts it right
+      def echo?(claim, texts = [])
+        other = Brackets.new(claim)
+        own   = Text.plain(other.outside)
+        [ outside, outside.sub(SOURCED, "") ].any? { Text.plain(it) == own } && (groups.join(" ").scan(NUMBER) - claim.scan(NUMBER)).empty? && !swapped?(other.groups, texts)
+      end
+
+      # @param before [Array<String>] what stands in the claim's brackets
+      # @param texts [Array<String>] the sources
+      # @return [Boolean] whether as many brackets hold something else, each new one what a source says word for word
+      def swapped?(before, texts)
+        fresh, old = [ groups, before ].map { |list| list.map { Text.plain(it) } }
+        added = fresh - old
+        fresh.size == old.size && added.any? && added.all? { |words| !words.empty? && texts.any? { " #{Text.plain(it)} ".include?(" #{words} ") } }
       end
 
       # @param claim [String] what the skeptic was to put right, without citations
+      # @param texts [Array<String>] the sources it was held against
       # @return [Boolean] whether this is no other sentence to show in its place
-      def instead_of?(claim) = short? || hollow? || about? || echo?(claim)
+      def instead_of?(claim, texts = []) = short? || hollow? || about? || echo?(claim, texts)
     end
 
     # The brackets in a line, read once from left to right: round, square, curly or those of other scripts, and of any depth.
     # One that is not closed goes on to the end. One that closes without having opened, after
     # another bracket, began before the first word: "(it says p < 0.05) and no more)" is from a
-    # model that lost count. Without a bracket before it, or after one letter or a number as in
-    # "a) strength and 2) balance", it is no bracket.
+    # model that lost count. It is no bracket without one before it, after one letter or a number as in
+    # "a) strength and 2) balance", or in a line that began with a word: "Drug (10 mg) helped, p < 0.05)".
     class Brackets
       OPENING = "([{（［【〔⟨"
       CLOSING = ")]}）］】〕⟩"
@@ -95,6 +108,7 @@ module Htmseek
         @outside = +""
         @groups  = []
         @depth   = 0
+        @worded  = false # whether a word stood before the first bracket
         words.to_s.each_char { read(it) }
       end
 
@@ -112,13 +126,14 @@ module Htmseek
       def here = @depth.zero? ? @outside : @groups.last
 
       def open
+        @worded = @outside.match?(/\p{L}/) if @groups.empty?
         @groups << +"" if @depth.zero?
         @depth += 1
       end
 
       def close
         return @depth -= 1 if @depth.positive?
-        return if @groups.empty? || " #{@outside[-4..] || @outside}".match?(MARKER)
+        return if @groups.empty? || @worded || " #{@outside[-4..] || @outside}".match?(MARKER)
 
         @groups << @outside
         @outside = +""
