@@ -43,6 +43,27 @@ class PathsTest < BrowserTest
     assert_step(to: all) { find(".chip", text: "2010 to 2020").click_button }
   end
 
+  # Where the button and the list below it stand, with the number there and as if it had not come yet
+  PLACES = <<~'JS'.freeze
+    [true, false].map(known => {
+      document.querySelector('.close .says').toggleAttribute('data-known', known);
+      return ['.close button', '.close .hits'].map(it => { const { x, y } = document.querySelector(it).getBoundingClientRect(); return [x, y]; }).join();
+    })
+  JS
+
+  in_each_theme "beside what is close in meaning stands how many taking it in finds, and nothing moves when that comes" do
+    [ NARROW, WIDE ].each do |size|
+      resize size
+      open "/search/results?q=sleep+apnea"
+      assert_selector ".close .says[data-known]", text: /gives [\d,]+ results?\./, wait: SLOW
+      assert_no_text "Taking them in can bring more"
+      assert_equal 1, page.evaluate_script(PLACES).uniq.size
+    end
+    page.execute_script("document.querySelector('.close .says').setAttribute('data-known', '')")
+    number = find(".close .says").text[/gives ([\d,]+)/, 1].delete(",").to_i
+    assert_step(to: number) { click_button "Take them in" }
+  end
+
   in_each_theme "a tag of a document that is open narrows" do
     open FOUND
     assert_step { first(".hit h3 a").click }

@@ -65,7 +65,7 @@ The suite checks that `check` and `new` use no network; that nothing uses a data
 
 It fetches the first five entries only. It does not check your limits or what you do with `robots.txt`. Test those yourself.
 
-What the refusal of a database does not cover yet is in [issue 120](https://github.com/MadBomber/htmseek/issues/120): code that loads HTM inside the test and connects by itself is not stopped in a gem's own tests. That a plugin names no database is held by the names test, below.
+A database is refused also to code that loads HTM, Sequel or a driver inside the test and connects by itself. That a plugin names no database is held by the names test, below.
 
 ### An enricher
 

@@ -38,6 +38,26 @@ class PluginCodeTest < Minitest::Test
     end
   end
 
+  def test_every_folder_is_read_but_the_tests
+    with_places do |root, gem, _|
+      { "assets/more.mjs" => "", "db/seed.rb" => "", "test/made_up.rb" => "", "lib/htmseek/test/part.rb" => "" }.each { |file, text| gem.join(file).tap { it.dirname.mkpath }.write(text) }
+      root.join("plugins/shed/test").mkpath
+      root.join("plugins/shed/test/made_up.rb").write("")
+
+      assert_equal %w[htmseek-web/assets/more.mjs htmseek-web/db/seed.rb htmseek-web/lib/htmseek/test/part.rb htmseek-web/lib/htmseek/web.rb],
+                   PluginCode.files("**/*.{rb,mjs}", gems: { "htmseek-web" => gem }, homes: {}, root:).keys
+    end
+  end
+
+  def test_a_plugin_that_is_loaded_from_a_folder_and_is_no_gem_of_the_bundle_is_read_too
+    with_places do |root, gem, checkout|
+      homes = { "web" => checkout, "shelf" => root.join("test/fixtures/plugins/shelf") }
+
+      assert_equal({ "plugins/shed" => root.join("plugins/shed"), "htmseek-web" => checkout }, PluginCode.folders(gems: {}, homes:, root:))
+      assert_equal gem, PluginCode.folders(gems: { "htmseek-web" => gem }, homes: homes.except("web"), root:)["htmseek-web"]
+    end
+  end
+
   def test_with_nothing_in_plugins_and_no_gem_there_is_nothing_to_read
     with_places do |root, _, _|
       root.join("plugins/shed").rmtree

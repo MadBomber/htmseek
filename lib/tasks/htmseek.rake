@@ -1,11 +1,20 @@
 namespace :htmseek do
-  desc "Create the memory's PostgreSQL database, empty, if it is not there, and bring its tables up to date"
-  task database: :environment do
-    config = HTM::Database.default_config
-    server = PG.connect(**config, dbname: "postgres")
-    if server.exec_params("SELECT 1 FROM pg_database WHERE datname = $1", [ config[:dbname] ]).none?
-      server.exec("CREATE DATABASE #{server.quote_ident(config[:dbname])}")
+  namespace :database do
+    # Before the environment, which opens the memory in development (HTM's railtie) and prints a trace for each
+    # connection that finds no database. A server that cannot be reached is an error here, and ends it
+    task :create do
+      config = HTM::Database.default_config
+      server = PG.connect(**config, dbname: "postgres")
+      if server.exec_params("SELECT 1 FROM pg_database WHERE datname = $1", [ config[:dbname] ]).none?
+        server.exec("CREATE DATABASE #{server.quote_ident(config[:dbname])}")
+      end
+    ensure
+      server&.close
     end
+  end
+
+  desc "Create the memory's PostgreSQL database, empty, if it is not there, and bring its tables up to date"
+  task database: %w[database:create environment] do
     ready = lambda do
       HTM::Database.setup
       puts Htmseek::Memory::Leftovers.told
@@ -17,9 +26,7 @@ namespace :htmseek do
     else
       ready.call
     end
-    puts "#{config[:dbname]} is ready."
-  ensure
-    server&.close
+    puts "#{HTM::Database.default_config[:dbname]} is ready."
   end
 
   desc "Give the documents the tags that their terms say now, at once: after a plugin with tags of its own was installed, removed or given another prefix. The daily sweep does the same"

@@ -7,7 +7,7 @@ class AccessTest < ActionDispatch::IntegrationTest
     collections#home collections#feeds collections#index themes#show preferences#show
     htmseek#show sessions#new sessions#create
     api/drawings#show api/graphs#export api/things#show api/documents#history api/documents#version api/documents#unfound api/finds#show
-    api/results#index api/results#close api/results#values
+    api/results#index api/results#close api/results#close_total api/results#values
     api/charts#index
     api/questions#create api/questions#follow api/questions#stop api/questions#current api/questions#index api/questions#show api/starters#index
     api/missing#show

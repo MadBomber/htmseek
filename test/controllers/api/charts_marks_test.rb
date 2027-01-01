@@ -33,11 +33,14 @@ class ChartsMarksTest < ActionDispatch::IntegrationTest
       assert_not_empty marks, "#{@string}: no bar"
       marks.each do |group, value|
         chosen = filter(value["filter"])
-        alone = group["widens"] ? asked.filters_of(chosen.kind, chosen.key).reduce(asked) { |query, other| query.without(other) } : asked
+        alone = group["widens"] ? others(group["of"]).reduce(asked) { |query, other| query.without(other) } : asked
         assert_equal total_of(alone.with(chosen)), value["count"], "#{@string}: #{value["filter"]}"
         assert_operator total_of(asked.with(chosen)), :>=, charts["total"], value["filter"] if group["widens"]
       end
     end
+
+    # @return [Array<Htmseek::Query::Filter>] those of a facet that are chosen, and "none" as one of them
+    def others(of) = of.delete_prefix("facet.").then { |key| [ *asked.filters_of(:facet, key), filter("facet.lacks.#{key}") ] }
 
     def squares(charts)
       grid = charts["grid"]

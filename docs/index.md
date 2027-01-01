@@ -8,7 +8,7 @@ It runs on your own computer. Your documents leave it only when a source has to 
 
 This manual is for the person who uses HTMseek. Its pictures show a made-up collection of twenty notes about a kitchen garden.
 
-![The Start page of a collection: a field for words, the documents by year, and lists of folders, authors, tags and organizations](images/start.webp)
+![The Start page of a collection: a field for words, the documents by year, and lists of folders, tags and organizations](images/start.webp)
 
 ## Where to begin
 

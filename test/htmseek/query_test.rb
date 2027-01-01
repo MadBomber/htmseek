@@ -91,6 +91,7 @@ class HtmseekQueryTest < Minitest::Test
     assert_equal [ 1, 7 ], [ query.in_years(2001..2004).page, query.on_page(7).page ]
     assert_equal "q=shade&y=2001-2004", query.in_years(2001..2004).to_s
     assert_equal "q=shade", query.in_years(nil).to_s
+    assert_equal "q=shade&m=1", query.by_meaning(true).to_s
   end
 
   def test_what_is_the_same_search

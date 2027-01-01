@@ -26,7 +26,7 @@ Where a document leads to another, such as a note that links to another note, th
 | Drag with the right button, or with ++shift++ held | moves the picture |
 | Pinch, or scroll with ++ctrl++ or ++cmd++ held | zooms. Scrolling alone moves the page |
 
-Your hand need not be still when you click a point: up to 8 pixels of movement between pressing and letting go count as a click, and the picture does not turn. What moves farther is a drag, and opens nothing. The lists below the picture do the same as a click.
+Your hand need not be still when you click a point: up to 8 pixels of movement between pressing and letting go count as a click, and the picture does not turn. What moves farther is a drag, and opens nothing. When the drawer opens or closes, the picture is fitted to its new width, unless you have turned, moved or zoomed it. The lists below the picture do the same as a click.
 
 The buttons in the corner of the picture turn and zoom without a mouse: **↺** and **↻** turn it to the left and to the right, **+** and **−** bring it closer and take it farther away, and **Fit** shows all of it again.
 
@@ -43,7 +43,3 @@ The same is written out below the picture, and all of it works with the keyboard
 ## Taking it with you
 
 **Save this graph as a page of its own** downloads the documents of this search, with what was read in them, as one HTML file. It opens in any browser, without HTMseek. It contains your data, so share it only with people who may see that.
-
-## Known
-
-- A name can appear twice, once under *Author* and once under *Authors*: the first is what the source says, the second is what the plugin `htmseek-authors` made of it ([issue #125](https://github.com/MadBomber/htmseek/issues/125)).

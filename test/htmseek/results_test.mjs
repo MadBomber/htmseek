@@ -25,7 +25,7 @@ const { read } = await import('../../public/js/query.js');
 const { between, bins, named, typed, within, yearsChart } = await import('../../public/js/search/years.js');
 const { colourOf, row } = await import('../../public/js/search/values.js');
 const { groupsOf, newestOf } = await import('../../public/js/views/start.js');
-const { missingOf, nearSays, offersNear, silence, soleSource } = await import('../../public/js/search/tabs/results.js');
+const { missingOf, nearSays, numbered, offersNear, silence, soleSource } = await import('../../public/js/search/tabs/results.js');
 const { finder, searches } = await import('../../public/js/components/palette.js');
 const { filterOf } = await import('../../public/js/drawer/facets.js');
 const { narrowTo } = await import('../../public/js/drawer/parts.js');
@@ -127,6 +127,29 @@ test('what is close in meaning is asked for only while it is not taken in', () =
 test('beside what is close in meaning it says that taking it in can bring more', () => {
   assert.equal(nearSays(3), 'These do not have the words. Taking them in can bring more than are listed here.');
   assert.equal(nearSays(0), 'No document has all of the words. These are about the same. Taking them in can bring more than are listed here.');
+});
+
+test('with the number it says how many there are, and that needs no more room', () => {
+  assert.equal(nearSays(3, { total: 16, exact: true }), 'These do not have the words. Taking them in gives 16 results.');
+  assert.equal(nearSays(0, { total: 1, exact: true }), 'No document has all of the words. These are about the same. Taking them in gives 1 result.');
+  assert.equal(nearSays(3, { total: 1000, exact: false }), 'These do not have the words. Taking them in gives at least 1,000 results.');
+  assert.ok(nearSays(3, { total: 1e9, exact: false }).length <= nearSays(3).length + 1);
+});
+
+test('the number takes the place of the sentence when it comes, and only then', async () => {
+  const query = read('q=shade'), asked = [];
+  const after = async answer => {
+    const says = new Element('p');
+    says.append(new Element('span'), new Element('span'));
+    await numbered(says, query, 3, async path => { asked.push(path); return answer(says); });
+    return [says['data-known'], says.children[1].textContent];
+  };
+  const number = { taken_in: { total: 16, exact: true } };
+  assert.deepEqual(await after(() => number), ['', nearSays(3, number.taken_in)]);
+  assert.deepEqual(await after(() => ({ taken_in: null })), [undefined, undefined]);
+  assert.deepEqual(await after(() => { throw Object.assign(new Error(), { name: 'AbortError' }); }), [undefined, undefined]);
+  assert.deepEqual(await after(says => { says.isConnected = false; return number; }), [undefined, undefined]);
+  assert.deepEqual([...new Set(asked)], ['/api/close/total']);
 });
 
 test('what is close in meaning is not left out without a word', () => {

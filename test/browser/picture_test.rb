@@ -80,12 +80,54 @@ class PictureTest < BrowserTest
     assert_no_selector "#drawer .drawer-body"
   end
 
+  # The drawer takes some of the picture's room
+  test "after a click the picture is fitted to the room beside the drawer, and to all of it when the drawer is closed" do
+    open GRAPH
+    drawn
+    keep_camera
+    point = point_at(".name:not(.shared)")
+    wide = find("#{PICTURE} canvas").native.size.width
+    before = rims(point)
+    press
+    assert_selector "#drawer .drawer-body h2"
+    until_true { find("#{PICTURE} canvas").native.size.width < wide }
+    rested
+    assert rims(point).all? { it.abs < 1 }, "the point that was clicked is cut off: #{rims(point)}"
+    go_back
+    assert_no_selector "#drawer .drawer-body"
+    until_true { find("#{PICTURE} canvas").native.size.width == wide }
+    rested
+    before.zip(rims(point)) { |was, is| assert_in_delta was, is, 0.02 }
+  end
+
+  test "who turned the picture keeps the view when the drawer opens and closes" do
+    open GRAPH
+    drawn
+    keep_camera
+    point_at ".name:not(.shared)"
+    wide = find("#{PICTURE} canvas").native.size.width
+    fitted = view_from
+    page.driver.browser.action.click_and_hold.move_by(60, 0).release.perform
+    until_true { view_from != fitted }
+    rested
+    turned = view_from
+    find(".graph details.drawn summary").click
+    first(".graph details.drawn li button").click
+    until_true { find("#{PICTURE} canvas").native.size.width < wide }
+    rested
+    assert_equal turned, view_from
+    go_back
+    until_true { find("#{PICTURE} canvas").native.size.width == wide }
+    rested
+    assert_equal turned, view_from
+  end
+
   # The browser takes the pointer of a finger away as soon as it is lifted, before the library says of the click
   test "a tap on a point opens it, however short it is, and whether the picture rests or is drawn" do
     open GRAPH
     drawn
     title = documents[point = point_at(".name:not(.shared)")]
-    place = place_of(point) # where it stays: a picture that was pressed is not fitted again
+    place = place_of(point) # where it is again when the drawer is closed: the picture is fitted to its room
     size = find("#{PICTURE} canvas").native.size
     pointer_away
     [ 0, 0.02, 0.05, 0.1 ].product([ true, false ]).each do |held, resting|
@@ -190,6 +232,25 @@ class PictureTest < BrowserTest
     motion(nil)
   end
 
+  # The sheet is held back in the page, and the processor is slow: the library then draws before it has taken the size
+  test "a picture whose style comes late, on a slow machine, is at its place from the first" do
+    motion("reduce")
+    open "/search/results?q=#{WORDS}"
+    watch_places
+    page.execute_script(<<~JS)
+      const append = document.head.append.bind(document.head);
+      document.head.append = (...all) => all[0].id === 'style-graph' ? setTimeout(() => append(...all), 500) : append(...all);
+    JS
+    slowed(8)
+    find(".tabs a", text: "Graph").click
+    drawn
+    rested
+    assert_equal 1, seen_places
+  ensure
+    slowed(1)
+    motion(nil)
+  end
+
   test "the buttons of the picture turn it and bring it closer, for who has no mouse" do
     open GRAPH
     drawn
@@ -264,6 +325,9 @@ class PictureTest < BrowserTest
     def motion(wish)
       page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: wish ? [ { name: "prefers-reduced-motion", value: wish } ] : [])
     end
+
+    # @param times [Integer] how much slower than it is the processor seems to the page
+    def slowed(times) = page.driver.browser.execute_cdp("Emulation.setCPUThrottlingRate", rate: times)
 
     # Presses the button of the mouse where the pointer is
     #

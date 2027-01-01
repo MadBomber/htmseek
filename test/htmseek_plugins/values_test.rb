@@ -158,6 +158,7 @@ class SourceSaysTest < Minitest::Test
     assert_equal %w[a A], facet("x", means: ->(_collection, value) { [ value, value.upcase ] }).means.call(nil, "a")
     assert_empty facet("x", means: ->(_collection, value) { [ value ] }).problems
     assert_equal [ 'The facet "x" has a means that is no Proc' ], facet("x", means: %w[a]).problems
+    [ :means, :ids ].each { |way| assert_match(/is to narrow by and has ids or means/, facet("x", narrow: true, way => ->(*) { [] }).problems.sole) }
   end
 
   def test_lacks_is_a_facet_of_the_core = assert_equal([ 'The facet "lacks" is reserved for the core' ], facet("lacks", :list).problems)

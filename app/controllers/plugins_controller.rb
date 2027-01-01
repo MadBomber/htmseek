@@ -6,6 +6,6 @@ class PluginsController < ApplicationController
     @groups   = installed.groups
     @missing  = installed.missing
     @idle     = installed.idle
-    @warnings = installed.warnings
+    @warnings = installed.warnings + Htmseek::Plugins.hiding.values
   end
 end

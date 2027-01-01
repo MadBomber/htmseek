@@ -18,7 +18,7 @@ module Htmseek
       end
 
       # @return [Array<String>] a sentence for each, with the plugin
-      def problems = (named + things + limits + reserved).map { "#{it} (#{@plugin.gem})" }
+      def problems = (named + things + limits + reserved + astray).map { "#{it} (#{@plugin.gem})" }
 
       # @return [Array<String>] of sources, enrichers, domains, themes and vocabularies
       def named
@@ -32,6 +32,14 @@ module Htmseek
 
       # @return [Array<String>] the limits that are not among the settings
       def limits = @abouts.flat_map { it.limit_problems(@plugin.source_settings(it)) }
+
+      # @return [Array<String>] one sentence when it serves files at addresses that are the core's or another plugin's
+      def astray
+        files = Plugin.astray(@plugin.assets, @plugin.name)
+        return [] if files.empty?
+
+        [ "It serves #{files.first(3).map { "/#{it}" }.join(", ")}#{" and #{files.size - 3} more" if files.size > 3}: a plugin's files belong below /plugins/#{@plugin.name}/" ]
+      end
 
       # @return [Array<String>] the table prefixes that only the core may have
       def reserved
