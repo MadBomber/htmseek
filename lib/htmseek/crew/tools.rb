@@ -68,6 +68,12 @@ module Htmseek
       class Plan < Tool
         description "Hands your plan to the crew. Call it once."
 
+        # @param how [String, nil] the plan came about, when the planner did not call this itself
+        def initialize(run, how: nil)
+          super(run)
+          @how = how
+        end
+
         def shape
           { type: "object", required: %w[question searches names chart],
             properties: {
@@ -80,7 +86,7 @@ module Htmseek
 
         def execute(question: nil, searches: [], names: [], chart: false)
           plan = run.plan!(question:, searches: Array(searches), names: Array(names), chart: chart == true || chart.to_s == "true")
-          halt "#{Text.plural(plan[:searches].size, 'search', 'searches')}, #{plan[:chart] ? 'and a chart' : 'no chart needed'}."
+          halt [ @how, "#{Text.plural(plan[:searches].size, 'search', 'searches')}, #{plan[:chart] ? 'and a chart' : 'no chart needed'}." ].compact.join(": ")
         end
       end
 

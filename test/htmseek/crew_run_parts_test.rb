@@ -171,7 +171,8 @@ class CrewRunPartsTest < Minitest::Test
 
   # ── what the skeptic works with ──
 
-  Answered = Data.define(:answer, :verdicts, :pool, :chart_facts, :asked) do
+  Answered = Data.define(:answer, :verdicts, :pool, :chart_facts, :asked, :data) do
+    def initialize(data: nil, **) = super
     def words = Words.new(Htmseek::Ward::DOMAIN)
   end
 
@@ -210,6 +211,27 @@ class CrewRunPartsTest < Minitest::Test
 
     assert_equal "\nNo source has the number 77.\n\n#{one.instance_variable_get(:@run).words.put(Skeptic::ANSWERS, question: 'Does it?')}", one.hint(one.exhibit(one.waiting.last))
     assert_match(/\A\n“In that trial” would be another study/, one.hint(one.exhibit(one.waiting.first)))
+  end
+
+  # @return [Docket] of a question that asks how many, with a chart of two drugs
+  def counts(text)
+    facts = { 1 => "Drugs in articles about leukemia. In the 9 articles about leukemia, all drugs, with the number of articles: cytarabine (8), vitamin C (3)." }
+    Docket.new(Answered.new(answer: Answer.new(text, pool:, charts: [ 1 ]), verdicts: {}, pool:, chart_facts: facts, asked: "Which drugs are studied most in people with leukemia?", data:))
+  end
+
+  def asked_to_answer?(one) = one.hint(one.exhibit(one.waiting.last)).include?("opens the answer to this question")
+
+  # The model said that "in articles about leukemia" is not "in people with leukemia", and the leader was struck out
+  def test_an_opening_that_is_a_count_is_not_asked_whether_it_answers
+    refute asked_to_answer?(counts("Cytarabine leads, in 8 of the 9 articles about leukemia [chart 1]."))
+    refute asked_to_answer?(counts("There are 9 articles [chart 1]."))
+  end
+
+  def test_an_opening_with_something_that_is_not_in_the_chart_is_asked
+    assert asked_to_answer?(counts("Cytarabine leads, in 7 of the 9 articles about leukemia [chart 1].")), "a number"
+    assert asked_to_answer?(counts("GATA1 leads, in 8 of the 9 articles about leukemia [chart 1].")), "a name"
+    assert asked_to_answer?(counts("Cytarabine leads, in 8 articles [chart 1][11].")), "a memory as well"
+    assert asked_to_answer?(counts("Cytarabine leads, in 8 articles.")), "no source"
   end
 
   def claim(text) = Answer.new(text, pool:).claims.first

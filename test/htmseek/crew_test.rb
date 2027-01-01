@@ -397,6 +397,34 @@ class CrewTest < Minitest::Test
     assert_match "does not answer the question", page[:answer][:removed].first[:why]
   end
 
+  # What the page shows of an answer from a chart of drugs, with a skeptic that says of each opening that it is asked
+  # about that it does not answer, and no to what is not in the chart
+  def page_of_counts(text)
+    plan    = { plan: [ PLAN[:plan].first.merge(chart: true) ] }
+    analyst = ->(_) { { tools: { draw_chart: [ { shows: "entities", about: "leukemia", type: "chemical" } ] } } }
+    skeptic = lambda do |message|
+      next { text: "NONE" } if message.start_with?("Question:")
+      next { text: "verdict | fine" } if message.include?("\n\nSentence: ")
+
+      right = message.match?(/Claim: Cytarabine .*in 1 article/)
+      { text: "all of it | chart 1 | \"cytarabine (1)\" | #{right ? 'yes' : 'no'}\nverdict | #{right ? 'supported' : 'unsupported'}#{"\nanswers | no" if message.include?('opens the answer')}" }
+    end
+    run_of(model: CrewFakes::Model.new(**scripts(planner: ->(_) { { tools: plan } }, analyst:, writer: ->(_) { { text: } }, skeptic:))).go.page
+  end
+
+  def test_the_leader_of_a_count_is_not_struck_out_as_no_answer
+    page = page_of_counts("Cytarabine leads, in 1 article about leukemia [chart 1].")
+
+    assert_equal [ [ "supported", "Cytarabine leads, in 1 article about leukemia [chart 1]." ] ], shown(page).map { it.values_at(:verdict, :text) }
+    assert_empty page[:answer][:removed]
+  end
+
+  def test_a_wrong_number_or_name_in_a_count_is_still_struck_out
+    [ "Cytarabine leads, in 4 articles about leukemia [chart 1].", "GATA1 leads, in 1 article about leukemia [chart 1]." ].each do |wrong|
+      assert_equal [ wrong ], page_of_counts(wrong)[:answer][:removed].map { it[:text] }
+    end
+  end
+
   def test_no_answer_does_not_stand_above_one
     skeptic = ->(message) { message.start_with?("Question:") ? { text: "Cytarabine treats leukemia [11]." } : APPROVES[message] }
     page    = page_of("The memory does not answer this.\n\n- Low-dose cytarabine treats leukemia [11].", skeptic)
@@ -604,6 +632,45 @@ class CrewTest < Minitest::Test
 
     assert_equal [ "What treats leukemia?" ], page[:plan][:searches]
     assert_equal "answered", page[:state]
+  end
+
+  WRITTEN = "Plan:\n\n- **Question:** What treats leukemia?\n- **Searches:**\n  - \"leukemia drugs\"\n  - \"treats leukemia\"\n- **Names:** leukemia\n- **Chart:** true"
+
+  # @param replies [Array<Hash>] what the planner does, one after the other
+  # @return [Array] the page, how often the planner was asked, and what the plan tool said of each plan
+  def planned_by(*replies)
+    model  = CrewFakes::Model.new(**scripts(planner: ->(_) { replies.shift || {} }))
+    events = events_of(run_of(model:).go)
+    says   = events.select { |name, given| name == :tool_result && given[:tool] == "plan" }.map { it.last[:says] }
+    [ events.last.last, model.asked[:planner].size, says ]
+  end
+
+  def test_a_plan_that_was_written_as_text_is_used
+    page, asked, says = planned_by({ text: WRITTEN })
+
+    assert_equal [ [ "leukemia drugs", "treats leukemia" ], [ "leukemia" ], true ], page[:plan].values_at(:searches, :names, :chart)
+    assert_equal [ 1, [ "The planner wrote its plan as text: 2 searches, and a chart." ] ], [ asked, says ]
+  end
+
+  def test_a_planner_without_a_plan_is_asked_once_more
+    page, asked, says = planned_by({ text: "I will look for drugs." }, { tools: PLAN })
+
+    assert_equal PLAN[:plan].first[:searches], page[:plan][:searches]
+    assert_equal [ 2, [ "2 searches, no chart needed." ] ], [ asked, says ]
+  end
+
+  def test_only_then_is_the_question_itself_searched_and_it_is_said
+    page, asked, says = planned_by({}, { text: "Done." })
+
+    assert_equal [ "What treats leukemia?" ], page[:plan][:searches]
+    assert_equal [ 2, [ "The planner made no plan, so only the question is searched: 1 search, no chart needed." ] ], [ asked, says ]
+  end
+
+  def test_the_second_asking_says_what_is_missing
+    model = CrewFakes::Model.new(**scripts(planner: ->(_) { {} }))
+    run_of(model:).go
+
+    assert_equal [ "Question: What treats leukemia?", "Question: What treats leukemia?\n\nYou did not call the plan tool. Call it now, with your plan, and write nothing else." ], model.asked[:planner]
   end
 
   def test_the_analyst_draws_when_the_plan_wants_a_chart
