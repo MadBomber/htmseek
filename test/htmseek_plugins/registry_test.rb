@@ -32,13 +32,13 @@ class RegistryTest < Minitest::Test
     assert_equal %w[garden shelf], Htmseek.registry.check!.plugins.map(&:name) & %w[garden shelf]
   end
 
-  def test_a_key_of_two_plugins_is_one_facet_that_knows_the_values_and_is_offered_when_either_is
+  def test_a_key_of_two_plugins_is_the_facet_that_knows_the_values_as_it_was_declared
     knows = facet("writers", :list, means: ->(_collection, name) { [ name ] })
     list  = facet("writers", :list, narrow: true)
     [ [ list, knows ], [ knows, list ] ].each do |one, other|
       facets = registry("htmseek-a": ->(plugin) { plugin.facets one }, "htmseek-b": ->(plugin) { plugin.facets other }).facets_for(kinds: [])
 
-      assert_equal [ knows.with(narrow: true) ], facets
+      assert_equal [ knows ], facets
     end
   end
 
