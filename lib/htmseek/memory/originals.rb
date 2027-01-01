@@ -4,8 +4,9 @@ require "digest"
 
 module Htmseek
   module Memory
-    # The memories of a namespace that no document holds, for Core::Memories. Propositions are left out, as
-    # they belong to what they were taken from. Nothing here writes.
+    # The memories of a namespace that no document holds, for Core::Memories and for what Health tells of them.
+    # Propositions are left out, as they belong to what they were taken from, and so is what a robot concluded:
+    # as a document it would be cited like something that was told or read. Nothing here writes.
     class Originals
       FILE   = "file"   # a key is "file:3", of HTM's list of files,
       SINGLE = "memory" # or "memory:41"
@@ -28,6 +29,8 @@ module Htmseek
         # @return [Array<Integer>]
         def ids = nodes.map(&:id)
       end
+
+      TOLD   = HTM::Epistemics::DIRECT # how HTM came to know what is taken: it was told or read, and not concluded
 
       class << self
         LONGEST = 80 # characters of a title
@@ -59,19 +62,25 @@ module Htmseek
         end
 
         # @param namespace [String]
-        # @return [Boolean] whether anything was ever written there, as all may be forgotten now
-        def any?(namespace) = HTM.db[:nodes].where(namespace:).any?
+        # @return [Boolean] whether anything to take was ever written there, as all may be forgotten now
+        def any?(namespace)
+          HTM.with_namespace(namespace) { told(HTM::Models::Node.with_deleted).where(namespace:).any? }
+        end
 
-        # @return [Array<String>] where there are memories, without what is HTMseek's alone
+        # @return [Array<String>] where there are some, without what is HTMseek's alone
         def namespaces
-          HTM.db[:nodes].where(deleted_at: nil).exclude(namespace: ::Collection.select(:answers_namespace))
-                        .exclude(Sequel.like(:namespace, "htmseek/%")).distinct.order(:namespace).select_map(:namespace)
+          own = ::Collection.select_map(:answers_namespace)
+          HTM::Namespace.reading(HTM::Namespace::ALL) { loose.distinct.select_map(:namespace) }.reject { own.include?(it) || it.start_with?("htmseek/") }.sort
         end
 
         # Asked within a namespace
         #
         # @return [Sequel::Dataset] of HTM::Models::Node
-        def loose = HTM::Models::Node.not_extracted_propositions.exclude(NODE => ::Piece.select(:node_id))
+        def loose = told(HTM::Models::Node.dataset).exclude(NODE => ::Piece.select(:node_id))
+
+        # @param nodes [Sequel::Dataset] of HTM::Models::Node
+        # @return [Sequel::Dataset] without conclusions, and without propositions
+        def told(nodes) = nodes.with_status(*TOLD).not_extracted_propositions
       end
 
       # @param namespace [String]

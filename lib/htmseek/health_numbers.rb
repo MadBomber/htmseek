@@ -62,10 +62,10 @@ module Htmseek
       end
 
       # Memories that no document holds, and that were not taken from one: what the htm command wrote into the
-      # collection's namespace. What HTM's robots conclude is none of them
+      # collection's namespace. What HTM's robots conclude is none of them, see Memory::Originals
       #
       # @return [Sequel::Dataset] of HTM::Models::Node
-      def loose = Memory::Originals.loose.with_status(:asserted, :extracted)
+      def loose = Memory::Originals.loose
 
       # @return [Sequel::Dataset] the propositions that were taken from nothing but those
       def taken_from_loose

@@ -96,6 +96,37 @@ class CoreMemoriesTest < ActiveSupport::TestCase
     assert_equal [ "The pump was mended on Monday." ], found("pump")
   end
 
+  test "what a robot concluded is not brought in, before it was confirmed" do
+    pump  = remember("The pump was mended on Monday.")
+    guess = remember("The pump will last until spring.", status: "inferred", confidence: 0.6, evidence: [ pump ])
+    remember("Somebody borrowed the spade.", status: "hypothesis", confidence: 0.3)
+
+    assert_equal [ "memory:#{pump}" ], source.reader.list.entries.map(&:key)
+    read
+    assert_equal [ "The pump was mended on Monday." ], titles
+
+    seen = remember("In April the pump still ran.")
+    htm(@place) { it.confirm(guess, evidence: [ seen ]) }
+    read
+    assert_equal [ "In April the pump still ran.", "The pump was mended on Monday.", "The pump will last until spring." ], titles.sort
+    assert_empty found("spade")
+  end
+
+  test "a place where there are only conclusions has nothing to bring in" do
+    remember("Somebody borrowed the spade.", status: "hypothesis", confidence: 0.3)
+
+    assert_match(/has no memories in this database/, Htmseek::Core::Memories.check(@place).sole)
+    assert_not_includes Htmseek::Memory::Originals.namespaces, @place
+  end
+
+  test "of two that contradict each other both stay, as in HTM" do
+    sun, shade = [ "Ferns want sun.", "Ferns want shade." ].map { remember(it) }
+    htm(@place) { HTM::Models::NodeLink.link(from: sun, to: shade, kind: :contradicts, process: "contradiction_detector") }
+    read
+
+    assert_equal [ "Ferns want shade.", "Ferns want sun." ], titles.sort
+  end
+
   test "what the htm command wrote stays as it is, whatever happens here" do
     place = folder("tools.md" => "The spade of Ann Lee is in the shed.\n")
     remember("Ferns like shade, says Ann Lee.", tags: [ "garden:shade" ])
