@@ -1,6 +1,7 @@
 // The memory's life so far: when it was filled, what was asked, what comes back.
 import { get } from '../api.js';
 import { draw } from '../charts.js';
+import { numbersOf } from '../numbers.js';
 import { h, KINDS, loading, thing, count, plural } from '../ui.js';
 
 const LANE = 46;
@@ -51,7 +52,7 @@ async function timeline(el, { bin, stretches, lanes }, ctx) {
   el.replaceChildren(h('ul', { style: { '--lane': `${LANE}px` } }, lanes.map(lane => h('li', h('b', { style: { '--kind': COLOR[lane.kind] } }, lane.name), h('span.num', count(lane.total))))), plot);
   const x = { field: 'x', type: 'quantitative', axis: null, scale: { domain: [0, width], nice: false } }, y = { field: 'y', type: 'quantitative', axis: null, scale: { domain: [lanes.length + tail, 0], nice: false } };
   const text = align => ({ transform: [{ filter: `datum.align === '${align}'` }], mark: { type: 'text', align, baseline: 'middle', color: 'var(--ink-2)' }, encoding: { x, y, text: { field: 'text' } } });
-  const made = await draw(plot, {
+  const spec = {
     width: 'container', height: LANE * (lanes.length + tail), autosize: { type: 'fit', contains: 'padding' },
     layer: [
       { data: { values: spans.flatMap(span => lanes.map((_, at) => ({ x: span.start, x2: span.end, y: at + .92 }))) }, mark: { type: 'rule', color: 'var(--line)' }, encoding: { x, x2: { field: 'x2' }, y } },
@@ -60,7 +61,9 @@ async function timeline(el, { bin, stretches, lanes }, ctx) {
         tooltip: [{ field: 'time', title: 'From' }, { field: 'count', title: 'Stored in 5 minutes', format: ',' }, { field: 'name', title: 'Kind' }] } },
       ...['left', 'right'].map(align => ({ data: { values: labels }, ...text(align) }))
     ]
-  });
+  };
+  el.after(...[numbersOf(spec, 'What was stored, and when')].filter(Boolean));
+  const made = await draw(plot, spec);
   if (ctx.signal.aborted) made.stop(); else ctx.after(made.stop);
 }
 
