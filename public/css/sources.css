@@ -45,6 +45,13 @@ code { font: 12px var(--mono); font-stretch: 80%; color: var(--ink); }
 .collection h2 { margin-bottom: var(--s2); }
 .choices label { display: flex; gap: var(--s2); align-items: baseline; font-weight: 400; }
 .scroll { overflow-x: auto; }
+/* a table whose rows are stacked lines on a phone, each cell after what its column is called */
+@media (max-width: 560px) {
+  .data.stacks, .data.stacks tbody, .data.stacks tr, .data.stacks td { display: block; } .data.stacks thead { display: none; }
+  .data.stacks tr { padding: var(--s2) 0; border-bottom: 1px solid var(--line); } .data.stacks tr:last-child { border: 0; }
+  .data.stacks td { padding: 2px 0; border: 0; text-align: left; overflow-wrap: anywhere; } .data.stacks td > * { max-width: 100%; }
+  .data.stacks td[data-label]::before { content: attr(data-label) ": "; color: var(--ink-3); }
+}
 .to-jobs { text-align: right; }
 .forgotten li { padding: 6px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; } .forgotten li:last-child { border: 0; }
 /* the collections: the table, and beside it the form that makes one */

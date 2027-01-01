@@ -49,6 +49,62 @@ class PathsTest < BrowserTest
     assert_selector ".trail .chip", count: 2
   end
 
+  def focused = page.evaluate_script("document.activeElement.dataset.filter ?? document.activeElement.tagName")
+
+  test "the keyboard stays at the value that it narrowed by" do
+    open FOUND
+    value = first(".column button[data-filter]")
+    filter = value["data-filter"]
+    assert_step { value.send_keys(:enter) }
+    assert_equal filter, focused
+    assert_step { find(".trail .chip", match: :first).find("button").send_keys(:enter) }
+    assert_not_equal "BODY", focused
+  end
+
+  test "the address names a document only while the drawer shows it" do
+    open FOUND
+    first(".hit h3 a").click
+    assert_selector "#drawer .drawer-body .document-text"
+    assert_match(/[?&]d=\d+/, address)
+    first("#drawer .part .tag-row button.thing").click
+    assert_selector "#drawer .kind-name", text: /tag/i
+    assert_no_match(/[?&]d=/, address)
+    assert_selector "#drawer .drawer-body h2"
+    go_back
+    assert_selector "#drawer .drawer-body .document-text"
+  end
+
+  test "the graph of a statement has its document in the drawer, also when that was open before" do
+    open FOUND
+    first(".hit h3 a").click
+    title = find("#drawer .drawer-body h2").text
+    first("#drawer .sentence").click
+    assert_selector "#drawer .kind-name", text: /proposition/i
+    find("#drawer .actions a", text: "Show in graph").click
+    assert_selector "#drawer .drawer-body h2", text: title
+    assert_selector "#drawer .kind-name", text: /article/i
+  end
+
+  def wider(box) = page.evaluate_script("(box => box.scrollWidth - box.clientWidth)(document.querySelector(#{box.to_json}))")
+
+  test "on a phone no table and no list of the caretakers is wider than its frame" do
+    user = User.create(email_address: "phone@example.org", password: "long enough to do", admin: true)
+    make_source("ashelfwithanamethatisquitealotlongerthanascreenis", collection: place)
+    resize NARROW
+    visit "/session/new"
+    fill_in("Email address", with: user.email_address) && fill_in("Password", with: "long enough to do")
+    find("form [type=submit]").click
+    assert_no_selector "input[type=password]"
+    visit "/collections"
+    assert_equal 0, wider(".panel.scroll"), "collections"
+    visit collection_sources_path(place)
+    assert_selector ".stacks tbody tr"
+    assert_equal 0, wider(".panel.scroll"), "sources"
+    open "/memory"
+    assert_selector ".team"
+    assert_equal 0, wider(".teams"), "caretakers"
+  end
+
   in_each_theme "a copied link opens the same search for somebody else" do
     open FOUND
     choose(choices(".column").first)
