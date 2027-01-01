@@ -12,7 +12,7 @@ Reads documents from the sources you name, such as PubMed searches, into a memor
 | Collections | documents that are read, searched and drawn together, apart from all others | everyone; private ones and new ones with an account |
 | Sources | what fills a collection, such as PubMed searches | with an account |
 
-Read the [user's manual](https://madbomber.github.io/htmseek/). Its source is in `docs/`; `mkdocs serve` shows it locally (needs [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/)).
+Read the [user's manual](https://madbomber.github.io/htmseek/). Its source is in `docs/`; `asgard doc build` builds it and fails on a broken link, `mkdocs serve` shows it locally (needs [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/)).
 
 ## Requirements
 
@@ -26,8 +26,8 @@ In the htm_project, `asgard dev` chooses `Gemfile.local`, which takes htm from `
 
 ```bash
 bundle install
-bin/rails db:prepare                          # accounts and jobs: SQLite
-bin/rails htmseek:database                      # the memory and its collections: PostgreSQL, empty
+bin/rails htmseek:database                      # the memory and its collections: PostgreSQL, empty. First: the application opens it when it starts
+bin/rails db:prepare                            # accounts and jobs: SQLite
 bin/rails htmseek:account EMAIL=you@example.org # asks for a password
 bin/dev                                       # web server and jobs, http://localhost:3000
 ```
@@ -45,8 +45,8 @@ HTMseek was PubMed Atlas (`pubmed_atlas`) before it had this name. That applicat
 Then:
 
 ```bash
-bin/rails db:prepare         # accounts and jobs
 bin/rails htmseek:database   # brings the memory's tables up to date and adds those of the collections
+bin/rails db:prepare         # accounts and jobs
 bin/rails htmseek:adopt      # feeds and articles become the collection "Down syndrome research"
 ```
 

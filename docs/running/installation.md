@@ -120,19 +120,18 @@ bundle install
 Then make the databases, and an account for yourself:
 
 ```bash
-bin/rails db:prepare
 bin/rails htmseek:database
+bin/rails db:prepare
 bin/rails htmseek:account EMAIL=you@example.org
 ```
 
 | Command | What it does |
 |---|---|
-| `bin/rails db:prepare` | makes two small files in `storage/` for the accounts and the jobs |
 | `bin/rails htmseek:database` | makes the PostgreSQL database `htmseek_development`, empty, and its tables. It ends with `htmseek_development is ready.` |
+| `bin/rails db:prepare` | makes two small files in `storage/` for the accounts and the jobs |
 | `bin/rails htmseek:account EMAIL=…` | asks for a password of ten characters or more, and ends with `you@example.org can sign in, as an administrator.` |
 
-!!! note "Errors from the first command"
-    On a new installation `bin/rails db:prepare` prints many lines that say `database "htmseek_development" does not exist`. It still does its work. The database they miss is made by the next command, and the lines do not come again.
+Keep to this order: HTMseek opens the PostgreSQL database whenever it starts, also for `db:prepare`. If PostgreSQL does not run, the first command says so and stops.
 
 ## The first start
 
