@@ -56,7 +56,7 @@ bundle install
 
 Stop and start HTMseek after any of the three: the web server and the jobs read the plugins when they start.
 
-A switch on the Settings page for the plugin gems that are installed is planned and not built ([issue #118](https://github.com/MadBomber/htmseek/issues/118)).
+There is no switch for a plugin on the Settings page, and none is planned: a plugin that is installed is on. Most do nothing until they are used, a source when it is attached to a collection and a domain when a collection picks it.
 
 ## What `HTMSEEK_PLUGINS` says
 
