@@ -25,6 +25,8 @@ class WithoutMouseTest < BrowserTest
     memories = all(".near .numbers tbody td.num").sum { it.text.to_i }
     assert_operator memories, :>, 0
     assert_equal all(".near .chart .mark-rect.layer_0_marks path").size, all(".near .numbers tbody tr").size, "one line for each bar"
+    assert_equal "The numbers as a table, #{all(".near .numbers tbody tr").size} rows", summary.text, "the box shows some of them only"
+    assert_lit ".near .numbers .table"
     from = all(".near .numbers tbody td:first-child").map { it.text.to_f }
     assert_equal from.sort, from
     assert_operator summary.native.size.height, :>=, 44, "as tall as a finger"
@@ -35,6 +37,7 @@ class WithoutMouseTest < BrowserTest
     find(".figures details.numbers summary").send_keys(:enter)
     assert_selector ".figures .numbers thead th", text: "Year"
     year = first(".figures .numbers tbody button")
+    assert_equal 1, all(".figures .numbers tbody tr").map { it.native.size.height }.uniq.size, "a row with a button is as tall as one without"
     assert_step(to: year.find(:xpath, "../../td[2]").text.to_i) { year.send_keys(:enter) }
   end
 
@@ -89,7 +92,9 @@ class WithoutMouseTest < BrowserTest
     with_documents("A book about hostas", "A book about slugs") do |source|
       visit collection_source_path(place, source)
       find("details.listed summary").send_keys(:enter)
+      assert_selector ".listed summary", text: "The same as a list, 2 documents"
       assert_selector ".listed li", text: "A book about slugs"
+      assert_lit ".listed ol"
       page.execute_script("document.addEventListener('turbo:render', () => { window.drawnAgain = true; }, { once: true }); Turbo.visit(location.href, { action: 'replace' })")
       until_true { page.evaluate_script("window.drawnAgain === true") }
       assert_selector ".listed li", text: "A book about slugs", wait: 0
@@ -126,7 +131,7 @@ class WithoutMouseTest < BrowserTest
     open "/search/results?q=leukemia"
     assert_operator box("#rail")["height"], :<, 70
     assert_operator page.evaluate_script("(it => it.scrollWidth - it.clientWidth)(document.getElementById('rail'))"), :>, 0
-    assert_includes page.evaluate_script("getComputedStyle(document.getElementById('rail')).backgroundAttachment"), "local"
+    assert_lit "#rail"
   end
 
   private
@@ -168,6 +173,9 @@ class WithoutMouseTest < BrowserTest
 
     # @return [Hash{String => Float}] where the first such element is in the window
     def box(selector) = page.evaluate_script("(it => ({ left: it.left, top: it.top, right: it.right, bottom: it.bottom, height: it.height }))(document.querySelector(#{selector.to_json}).getBoundingClientRect())")
+
+    # Its edge says that more follows
+    def assert_lit(selector) = assert_includes(page.evaluate_script("getComputedStyle(document.querySelector(#{selector.to_json})).backgroundAttachment"), "local")
 
     # @return [Array<String>] the entries of the rail that are not wholly in the window
     def off_screen

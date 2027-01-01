@@ -24,7 +24,7 @@
       <div class="strip"><% @documents.each do |document, state| %><%= band(document, state, reach: false) %><% end %></div>
       <ul class="legend"><% SourcesHelper::STATES.each do |state, words| %><li><i class="band <%= state %>"></i><%= words %>: <span class="num"><%= number_with_delimiter(totals.fetch(state, 0)) %></span></li><% end %></ul>
       <%# what the tooltips of the bands say, for who has no mouse %>
-      <details class="listed"><summary>The same as a list</summary><ol><% @documents.each do |document, state| %><li><%= document.title %> <span class="quiet">(<%= SourcesHelper::STATES[state] %>)</span></li><% end %></ol></details>
+      <details class="listed"><summary>The same as a list, <%= pluralize(number_with_delimiter(@documents.size), "document") %></summary><ol><% @documents.each do |document, state| %><li><%= document.title %> <span class="quiet">(<%= SourcesHelper::STATES[state] %>)</span></li><% end %></ol></details>
     <% else %>
       <p class="quiet">Nothing yet. The documents appear here once the source has been read.</p>
     <% end %>

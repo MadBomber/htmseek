@@ -3,7 +3,7 @@
 // it, the button Table (observatory/figure.js); every other chart has it under the picture, to be opened:
 //
 //   numbersOf(spec, 'Articles by year', { choose: row => () => … })   nothing when no mark of the spec has a tooltip
-import { h } from './ui.js';
+import { h, plural } from './ui.js';
 
 /** @param table  { head, rows, note }: a cell is text, a number or an element; a column of numbers stands at the right */
 export function tableOf({ head, rows, note }, title) {
@@ -39,6 +39,6 @@ export function numbersOf(spec, title, { choose = () => null } = {}) {
     return act ? [h('button.link', { type: 'button', onclick: act }, String(first)), ...rest] : row;
   };
   const el = h('details.numbers', { ontoggle: () => { if (el.open && el.children.length === 1) el.append(tableOf({ head: found.head, rows: found.rows.map(pressed) }, title)); } },
-    h('summary', 'The numbers as a table'));
+    h('summary', `The numbers as a table, ${plural(found.rows.length, 'row')}`));
   return el;
 }
