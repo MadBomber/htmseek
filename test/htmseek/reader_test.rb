@@ -306,6 +306,19 @@ class ReaderOfShelvesTest < ActiveSupport::TestCase
 
   def called(text) = @shelf.within { Htmseek::Reader::Finder.new(text, titles: { "beds" => "Beds" }).to_a.map { it.values_at(:kind, :name, :note) } }
 
+  test "a name or a term that no document holds is not offered, as its page would not be there" do
+    @shelf.within do
+      htm  = HTM.new(robot_name: "HTM CLI")
+      note = without_models { HTM::Models::Node[htm.remember("Zinnia grows by the zinc pail.", tags: [ "zinc:pail" ])] }
+      HTM::EntityResolver.link_mentions(note, [ { canonical_name: "Zinnia", type: "plant", text: "Zinnia", role: nil, confidence: nil } ])
+    end
+    zinnia = HTM.db[:entities].where(name: "Zinnia", namespace: @shelf.namespace).get(:id)
+
+    assert_kind_of Integer, zinnia
+    assert_nil read_one(:entity, zinnia)
+    assert_empty called("zin")
+  end
+
   test "documents, names and terms are found by a part of what they are called" do
     assert_equal [ %w[entity fern plant], %w[article Ferns 1998] ], called("FER")
     assert_equal [ [ "tag", "North bed", "Beds, in beds" ] ], called("bed nor")

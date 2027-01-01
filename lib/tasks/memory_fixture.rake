@@ -4,7 +4,8 @@ namespace :htmseek do
     desc "Load the tests' memory into the database (RAILS_ENV=test; REPLACE=1 deletes other memories that are in it)"
     task load: :environment do
       require Rails.root.join("test/support/memory_fixture").to_s
-      puts MemoryFixture.task(replace: ENV["REPLACE"] == "1")
+      require Rails.root.join("test/support/one_run").to_s
+      OneRun.task(OneRun::Database.new(ENV.fetch("HTM_DATABASE__URL"))) { puts MemoryFixture.task(replace: ENV["REPLACE"] == "1") }
     end
 
     desc "Cut the tests' memory anew out of a filled one, which is only read: FROM=postgresql://localhost/htmseek_development"

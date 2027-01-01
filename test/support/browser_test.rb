@@ -58,6 +58,10 @@ class BrowserTest < ActionDispatch::SystemTestCase
     end
   end
 
+  # Selenium logs why it has no driver with a backtrace, before Chrome says it in a sentence. Its line
+  # that names what is missing (selenium_manager) stays
+  Selenium::WebDriver.logger.ignore(:driver_finder)
+
   found = CHROME.find do
     driven_by :selenium, using: :headless_chrome, screen_size: WIDE do |options|
       options.logging_prefs = { browser: "ALL" }
@@ -112,6 +116,9 @@ class BrowserTest < ActionDispatch::SystemTestCase
     FileUtils.remove_entry(@folder) if @folder
     WebMock.disable_net_connect!
   end
+
+  # A browser that did not start is not asked for a picture: it would be tried once more, and fail in Selenium's own words
+  def take_failed_screenshot = (super if @ready)
 
   private
     def place = fixture_collection

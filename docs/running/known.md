@@ -39,12 +39,6 @@ See also [Keys](../reference/keys.md).
 | **Take them in** says that it can bring more documents, and not how many | [#61](https://github.com/MadBomber/htmseek/issues/61) |
 | In a list where a document has one value only, *none* and a value together find nothing, where two values find the documents of either | [#87](https://github.com/MadBomber/htmseek/issues/87) |
 
-### Graph
-
-| Fault | Issue |
-|---|---|
-| A click during which the mouse moves at all is taken for a drag and ignored | [#98](https://github.com/MadBomber/htmseek/issues/98) |
-
 ### The drawer
 
 | Fault | Issue |
@@ -55,7 +49,6 @@ See also [Keys](../reference/keys.md).
 | Fault | Issue |
 |---|---|
 | Many statements of an answer are right and leave out a condition that the source states | [#65](https://github.com/MadBomber/htmseek/issues/65) |
-| A remark of the skeptic can be shown as if it were the corrected statement. The wordings that were seen are caught, others may not be | [#64](https://github.com/MadBomber/htmseek/issues/64) |
 
 ### Memory
 
@@ -72,8 +65,6 @@ HTMseek was built for a computer with a mouse. None of this manual was tried on 
 | The column that narrows a search is only in the Results tab | [#59](https://github.com/MadBomber/htmseek/issues/59) |
 | The last entries of the rail, Preferences among them, are off the screen until you scroll the rail | [#113](https://github.com/MadBomber/htmseek/issues/113) |
 | A tooltip that follows the pointer appears where the mouse was last, or not at all | [#113](https://github.com/MadBomber/htmseek/issues/113) |
-| In the graph, a tap on a point is sometimes dropped, by reckoning from the code a quarter to a third of the taps | [#98](https://github.com/MadBomber/htmseek/issues/98) |
-| A finger on the picture of the graph turns it, and does not scroll the page | [#98](https://github.com/MadBomber/htmseek/issues/98) |
 
 ## Not checked by anybody
 

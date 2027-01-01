@@ -7,7 +7,7 @@ GIT
 
 GIT
   remote: https://github.com/MadBomber/htmseek-biomedical.git
-  revision: 8692c658e0dc811f9d1d3c7c387b996c63ea0978
+  revision: f8664e28da9f70041998adb9be8d67248e52587c
   branch: main
   specs:
     htmseek-biomedical (0.4.0)

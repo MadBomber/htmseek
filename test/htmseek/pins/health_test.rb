@@ -20,8 +20,8 @@ class HealthPinTest < Minitest::Test
 
   def test_coverage_counts_articles_and_propositions_that_have_each_thing
     alone do
-      article = insert_node("a", epistemic_status: "asserted")
-      insert_node("p", epistemic_status: "extracted")
+      article = insert_article("a")
+      insert(:node_links, from_node_id: insert_node("p", epistemic_status: "extracted"), to_node_id: article, kind: "derived_from", process: "proposition_job")
       tag = insert(:tags, name: "t-#{@namespace}", namespace: @namespace)
       insert(:node_tags, node_id: article, tag_id: tag)
 
@@ -48,10 +48,27 @@ class HealthPinTest < Minitest::Test
     end
   end
 
+  def test_memories_that_no_document_holds_are_told_apart
+    alone do
+      link    = ->(from, to) { insert(:node_links, from_node_id: from, to_node_id: to, kind: "derived_from", process: "proposition_job") }
+      article = insert_article("a")
+      note    = insert_node("a note", epistemic_status: "asserted")
+      insert_node("a part of a file", epistemic_status: "extracted")
+      insert_node("a conclusion", epistemic_status: "inferred")
+      link.(insert_node("said by the article", epistemic_status: "extracted"), article)
+      link.(insert_node("said by the note", epistemic_status: "extracted"), note)
+      found = numbers.read
+
+      assert_equal [ 2, 1, { "asserted" => 1, "extracted" => 1, "inferred" => 1 } ], found.values_at(:loose, :rooted, :epistemics)
+      assert_equal [ 1, 1 ], found[:coverage].first.values_at(:articles, :propositions).map { it[:of] }
+      assert_equal [ 1, 1 ], Life.timeline(@namespace, HTM.db)[:lanes].select { %w[article proposition].include?(it[:kind]) }.map { it[:total] }
+    end
+  end
+
   def test_rooted_counts_propositions_whose_article_is_still_there
     alone do
-      article = insert_node("a", epistemic_status: "asserted")
-      gone    = insert_node("g", epistemic_status: "asserted", deleted_at: Time.now)
+      article = insert_article("a")
+      gone    = insert_article("g", deleted_at: Time.now)
       [ article, article, gone ].each_with_index do |to, i|
         from = insert_node("p#{i}", epistemic_status: "extracted")
         insert(:node_links, from_node_id: from, to_node_id: to, kind: "derived_from")
@@ -77,7 +94,7 @@ class HealthPinTest < Minitest::Test
     alone do
       found = numbers.read
 
-      assert_equal %i[hygiene identifiers authorities vocabulary coverage embeddings index epistemics rooted times merged storage namespaces], found.keys
+      assert_equal %i[hygiene identifiers authorities vocabulary coverage embeddings index epistemics loose rooted times merged storage namespaces], found.keys
       assert_equal({ with: 0, stale: found[:embeddings][:stale], profiles: [] }, found[:embeddings])
       assert_equal 0, found[:identifiers][:entities]
     end
@@ -91,7 +108,7 @@ class HealthPinTest < Minitest::Test
 
   def test_the_timeline_has_only_lanes_with_something_in_them
     alone do
-      insert_node("a", epistemic_status: "asserted", created_at: Time.at(1_000_000_000))
+      insert_article("a", created_at: Time.at(1_000_000_000))
       insert(:tags, name: "t-#{@namespace}", namespace: @namespace, created_at: Time.at(1_000_000_000))
       found = Life.timeline(@namespace, HTM.db)
       mine  = found[:lanes].to_h { [ it[:kind], it ] }

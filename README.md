@@ -52,6 +52,10 @@ bin/rails htmseek:adopt      # feeds and articles become the collection "Down sy
 
 If you did this with an earlier version, run both commands once more, before the jobs are started: `adopt` puts right what that version left otherwise, and says what. It takes nothing over twice.
 
+### Memories of the htm command
+
+What `htm remember` and `htm files load_dir` wrote is no document, so no search finds it. Attach a source of the kind **Memories of HTM** with its namespace, usually `default`; see `docs/managing/sources.md`. The command must use the same database, as below for MeSH.
+
 ### MeSH headings
 
 PubMed's subject headings are added as tags once MeSH is in the database. With `htm-cli`, and [desc2026.gz](https://nlmpubs.nlm.nih.gov/projects/mesh/MESH_FILES/xmlmesh/desc2026.gz) downloaded:
@@ -128,7 +132,7 @@ RAILS_ENV=test bin/rails htmseek:test:workers    # what the workers have left: t
 ```
 
 - Each worker has a memory of its own, `<service>_w<number>_test` beside `<service>_test`, and SQLite files of its own, `storage/test.sqlite3_<number>`. They are made when they are missing, kept for the next run, and filled anew at the start of every run. A service name that ends in `_w<number>` is refused, because it is a worker's.
-- One run at a time for a service name and for a checkout, as before: the lock is the run's, and its workers have it with it. A run that is killed leaves nothing locked, and so does one whose worker is killed: the test that worker had is an error, "result not reported", and the others go on.
+- One run at a time for a service name and for a checkout, as before: the lock is the run's, and its workers have it with it. `db:prepare`, `db:test:prepare`, `htmseek:database` and `htmseek:fixture:load` end with a sentence instead of changing the tests' databases beside a run; `db:prepare` of the development changes them too, and `SKIP_TEST_DATABASE=1` leaves them out. A run that is killed leaves nothing locked, and so does one whose worker is killed: the test that worker had is an error, "result not reported", and the others go on.
 - Each worker that gets a browser test starts a Chrome and a server of its own, on a port that is free.
 - What fails is in `tmp/test_failures.log`, one entry for a run, with the number of workers and the worker of each failure.
 

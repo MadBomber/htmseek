@@ -15,8 +15,17 @@ namespace :htmseek do
 
   desc "Create the memory's PostgreSQL database, empty, if it is not there, and bring its tables up to date"
   task database: %w[database:create environment] do
-    HTM::Database.setup
-    puts Htmseek::Memory::Leftovers.told
+    ready = lambda do
+      HTM::Database.setup
+      puts Htmseek::Memory::Leftovers.told
+    end
+    # The tests' memory is not changed beside a test run. No other needs the lock, or anything of test/
+    if Rails.env.test?
+      require Rails.root.join("test/support/one_run").to_s
+      OneRun.task(OneRun::Database.new(ENV.fetch("HTM_DATABASE__URL")), &ready)
+    else
+      ready.call
+    end
     puts "#{HTM::Database.default_config[:dbname]} is ready."
   end
 

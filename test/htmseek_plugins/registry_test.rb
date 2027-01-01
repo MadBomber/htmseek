@@ -18,13 +18,17 @@ class RegistryTest < Minitest::Test
     end
   end
 
-  def test_the_core_alone_has_a_domain_two_themes_and_its_settings
+  def test_the_core_alone_has_a_domain_two_themes_a_source_and_its_settings
     core = Htmseek::Core.register(Htmseek::Registry.new).check!
 
     assert_equal %w[general], core.domains.map(&:name)
     assert_equal %w[light dark], core.themes.map(&:name)
-    assert_equal %w[core], core.settings.map(&:name)
-    assert_empty core.sources
+    assert_equal %w[core memories], core.settings.map(&:name)
+    assert_equal %w[memories], core.sources.map { it.about.kind }
+  end
+
+  def test_the_form_for_a_new_source_opens_with_one_of_a_plugin
+    assert_equal %w[waves memories], full.sources.map { it.about.kind }
   end
 
   def test_the_global_registry_has_the_core_first_and_the_fakes
@@ -116,7 +120,7 @@ class RegistryTest < Minitest::Test
   def test_every_source_has_settings_for_what_becomes_of_documents_and_for_what_a_reading_may_take
     waves = full.settings.find { it.name == "waves" }
 
-    assert_equal %w[core waves], full.settings.map(&:name)
+    assert_equal %w[core memories waves], full.settings.map(&:name)
     assert_equal({ "when_changed" => "keep a version", "when_deleted" => "keep", "reading_minutes" => 60, "reading_megabytes" => 100, "relook_limit" => 500 }, waves.keys.to_h { [ it.key, it.default ] })
     assert waves.keys.all?(&:per_source)
     assert_empty waves.problems

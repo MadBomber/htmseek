@@ -4,6 +4,7 @@ require "securerandom"
 require_relative "kept"
 require_relative "text"
 require_relative "words"
+require_relative "../material"
 
 module Htmseek
   module Crew
@@ -35,10 +36,13 @@ module Htmseek
       # @return [Hash, nil] what a page says of the one before it
       def parent_link = parent&.slice(:id, :question)
 
+      # A topic is called after names and tags, or after the title of a document when its documents share none:
+      # that is a document's text, so it stands between the marks.
+      #
       # @return [Hash] what the planner has to know about the memory
       def about
         articles = data.articles
-        { count: articles.size, years: articles.filter_map(&:year).minmax.uniq.join(" to "), topics: data.topics.map { it.name.split(", ").first }.join(", ") }
+        { count: articles.size, years: articles.filter_map(&:year).minmax.uniq.join(" to "), topics: Material.mark(data.topics.map { it.name.split(", ").first }.join(", ")) }
       end
 
       # @return [String] the question before this one, as it was understood
