@@ -286,7 +286,7 @@ test('while it is laid out all of it stays in the picture, until the reader look
   graph.told.onEngineTick();
   assert.deepEqual(graph.flights, [0]);
   assert.ok(graph.position.z < 1000 && Math.abs(graph.target.x - 25) < 5, 'the camera looks at the middle of the points, which lie from 0 to 50');
-  graph.heard.start();
+  shown.moved = true;
   graph.told.onEngineTick();
   graph.told.onEngineStop();
   assert.equal(graph.flights.length, 1, 'the view is the reader\'s');
@@ -478,6 +478,30 @@ test('the library is told that the pointer has gone only after it could say of a
   shown.destroy();
   frames.at(-1)();
   assert.equal(told.length, 1, 'a picture that is gone says nothing');
+});
+
+test('a press does not make the view the reader\'s; a drag, two fingers and a zoom do, and a finger that scrolls does not', async () => {
+  const press = async (...events) => { const { shown, send } = await pressable(); events.forEach(event => send(...event)); return shown.moved; };
+  const second = { pointerId: 2, isPrimary: false };
+  assert.equal(await press(['pointerdown', 100, 100], ['pointermove', 104, 105], ['pointerup', 104, 105]), false);
+  assert.equal(await press(['pointerdown', 100, 100], ['pointermove', 120, 100], ['pointerup', 120, 100]), true);
+  assert.equal(await press(['pointerdown', 100, 100], ['pointerdown', 200, 100, second], ['pointermove', 203, 100, second]), true);
+  assert.equal(await press(['pointerdown', 100, 100], ['pointermove', 100, 120], ['pointercancel']), false);
+  assert.equal(await press(['pointerdown', 1, 1], ['pointermove', 50, 1], ['pointerup', 50, 1], ['pointerdown', 1, 1], ['pointermove', 1, 50], ['pointercancel']), true, 'what was theirs stays theirs');
+  assert.deepEqual([await press(['wheel', 0, 0, { ctrlKey: true }]), await press(['wheel'])], [true, false]);
+});
+
+test('a picture of another size is fitted again after a click, and not after a drag', async () => {
+  const { shown, graph, send } = await pressable();
+  graph.told.onEngineStop();
+  const flown = width => { const before = graph.flights.length; shown.element.getBoundingClientRect = () => ({ width, height: 600 }); shown.resize(); return graph.flights.length - before; };
+  send('pointerdown', 100, 100);
+  send('pointerup', 100, 100);
+  assert.equal(flown(500), 1);
+  send('pointerdown', 100, 100);
+  send('pointermove', 150, 100);
+  send('pointerup', 150, 100);
+  assert.equal(flown(800), 0);
 });
 
 test('the wheel scrolls the page, and zooms only with Ctrl or ⌘ held', async () => {
