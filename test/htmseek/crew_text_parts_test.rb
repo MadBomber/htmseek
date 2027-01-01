@@ -165,6 +165,13 @@ class CrewTextPartsTest < Minitest::Test
     assert_includes mentions.send(:all_said_of, data.articles.first), "leukemia GATA1 balance"
   end
 
+  def test_the_names_of_entities_in_a_sentence
+    mentions = Crew::Mentions.new(data)
+
+    assert_equal [ "Leukemia", "GATA1" ], mentions.named_in("Leukemia and GATA1 are in 8 articles.")
+    assert_empty mentions.named_in("There are 9 articles.")
+  end
+
   def test_the_memory_that_says_most_about_an_entity
     library = Crew::Library.new(Htmseek::Crew::Reach.whole(data), kept: nil)
     gata    = data.entities.find { it.name == "GATA1" }
