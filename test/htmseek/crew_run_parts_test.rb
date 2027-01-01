@@ -321,6 +321,34 @@ class CrewRunPartsTest < Minitest::Test
     end
   end
 
+  # Sentences that open with what it writes when it has nothing to say
+  def test_a_sentence_that_opens_like_nothing_is_a_correction
+    fixed = ->(text) { exhibit(check: Check.read("a | 11 | | no\nverdict | partly\nfixed | #{text}", { 11 => "So." })).correction }
+
+    [ "No change in strength was found after 12 weeks", "None of the 113 patients improved", "Nothing improved in the control group", "No changes were seen in 12 of 20 patients",
+      "Same-day discharge was safe in children", "Unchanged BMI was seen in all groups" ].each { |said| assert_equal said, fixed[said] }
+    [ "None", "none — it matches the source exactly", "No change needed here at all", "no changes: it is fine as it stands", "Nothing to add to this claim", "Nothing wrong with this claim",
+      "Unchanged from the claim as written", "N/A since the claim is right", "No problem with this claim at all", "Same as the claim above", "(none) it is all fine" ].each { |said| assert_nil fixed[said], said }
+  end
+
+  def test_a_bracket_too_many_at_the_end_is_a_slip_when_the_line_began_with_a_word
+    fixed = ->(text) { exhibit(check: check(fixed: text)).correction }
+
+    assert_equal "Drug (10 mg) lowered mortality, p < 0.05)", fixed["Drug (10 mg) lowered mortality, p < 0.05)"]
+    assert_nil fixed["— (10 mg) and all of this is well put)"]
+  end
+
+  # Other brackets in the place of the claim's: a correction when the source has these words, one after the other
+  def test_the_claim_with_words_of_the_source_in_its_brackets_is_a_correction
+    fixed = ->(text, source) { exhibit("Strength improved (in adults) [11].", check: check(fixed: text)).with(sources: { 11 => source }).correction }
+
+    assert_equal "Strength improved (in children)", fixed["Strength improved (in children)", "Strength improved in children."]
+    assert_nil fixed["Strength improved (in children)", "Strength improved in older people."]
+    assert_nil fixed["Strength improved (verbatim)", "Strength improved in adults."]
+    assert_nil fixed["Strength improved (in adults)", "Strength improved in adults."]
+    assert_nil fixed["Strength improved (in adults) (in children)", "Strength improved in children."]
+  end
+
   # Counted, and not timed: no pattern goes back over what it read, and the brackets are read once
   def test_a_remark_of_any_length_is_read_once
     long = [ "(" * 20_000, "(a" * 10_000, "#{'(a' * 6_000}#{')' * 8_000}", "(x) #{'and more) ' * 2_000}", "(the claim matches) #{'a) ' * 6_667}", "so the claim matches " * 1_000, "no change needed " * 1_200, "— (#{'(n = 3) ' * 2_600})", "[1#{',1' * 9_999}" ]

@@ -24,7 +24,8 @@ module Htmseek
         verdict | supported (every part is yes), partly (some are) or unsupported (the main point is no)
         problem | what is wrong, in under 15 words
         fixed | the claim in words that the sources do support in full, as short as before
-        Leave out problem and fixed when the claim is supported.
+        remark | anything else you have to say about the claim or your check
+        Leave out problem and fixed when the claim is supported. People read the line fixed in place of the claim, so it holds that sentence and nothing else; whatever is no such sentence goes on the line remark.
       TEXT
       # Only for the opening
       ANSWERS = <<~TEXT
@@ -45,7 +46,8 @@ module Htmseek
         A shorter wording, a synonym, or a comparison of numbers that are there is not wrong.
         Then write one line: verdict | fine, or verdict | wrong
         If it is wrong, also: problem | what is wrong, in under 15 words
-        and: fixed | the sentence put right, as short as before
+        and: fixed | the sentence put right, as short as before, and nothing else
+        Anything else you have to say goes on a line of its own: remark | what you have to say
       TEXT
       OPENING = <<~TEXT
         You write the one sentence that answers a question, from statements that were checked and nothing else.

@@ -341,6 +341,22 @@ class RegistryCheckTest < Minitest::Test
     assert registry("htmseek-late": proc { }, "htmseek-early": needy).check!
   end
 
+  def test_plugins_that_need_each_other_are_refused_once_for_each_circle
+    said = refusal("htmseek-a": -> { it.needs "b" }, "htmseek-b": -> { it.needs "c" }, "htmseek-c": -> { it.needs "a" },
+                   "htmseek-d": -> { it.needs "a" }, "htmseek-e": -> { it.needs "f" }, "htmseek-f": -> { it.needs "e" })
+
+    assert_equal [ "htmseek-a and htmseek-b and htmseek-c need each other, in a circle. Take a need out of one of them: what they share can be a plugin of its own.",
+                   "htmseek-e and htmseek-f need each other, in a circle. Take a need out of one of them: what they share can be a plugin of its own." ], said.lines(chomp: true)
+  end
+
+  def test_a_plugin_that_needs_itself_is_refused
+    assert_equal "htmseek-a says that it needs itself. Take that need out.", refusal("htmseek-a": -> { it.needs "a" })
+  end
+
+  def test_two_ways_to_the_same_plugin_are_no_circle
+    assert registry("htmseek-a": -> { it.needs "b", "c" }, "htmseek-b": -> { it.needs "d" }, "htmseek-c": -> { it.needs "d" }, "htmseek-d": proc { }).check!
+  end
+
   def test_all_that_a_plugin_needs_is_what_its_needed_plugins_need_too_each_once
     registry = registry("htmseek-a": -> { it.needs "b", "c" }, "htmseek-b": -> { it.needs "c" }, "htmseek-c": -> { it.needs "d", "a" }, "htmseek-d": proc { })
 

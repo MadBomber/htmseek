@@ -244,9 +244,44 @@ class PluginsTest < Minitest::Test
     assert_includes $LOAD_PATH, Plugins::APP_ROOT.join("lib").to_s
   end
 
-  def test_a_plugin_can_require_the_library_of_another_by_name_as_it_will_when_both_are_gems
-    assert_includes $LOAD_PATH, PluginFixtures::FOLDER.join("shelf/lib").to_s
+  def test_the_library_of_every_plugin_is_where_ruby_looks_once
     assert_equal 1, $LOAD_PATH.count(PluginFixtures::FOLDER.join("shelf/lib").to_s)
+  end
+
+  # The one that borrows is loaded first, by its name: the library is found before its own plugin was entered
+  def test_a_plugin_can_require_the_library_of_another_by_name_in_whatever_order_they_load
+    with_entry("borrower", %(require "htmseek/lender_of_a_test")) do |folder|
+      with_entry("lender", %(require "htmseek/lender_of_a_test")) do |other|
+        other.join("lender/lib/htmseek").mkpath
+        other.join("lender/lib/htmseek/lender_of_a_test.rb").write("module LenderOfATest; end")
+
+        assert_equal %w[borrower lender], Plugins.load([ folder, other ]).map { Plugins.short(it) }
+        assert defined?(::LenderOfATest)
+      end
+    end
+  end
+
+  def test_a_misspelt_part_of_htmseek_is_said_to_be_that_and_no_plugin_that_lacks
+    with_entry("sloppy", %(require "htmseek/htpp")) do |folder|
+      error = assert_raises(Htmseek::PluginError) { Plugins.load([ folder ]) }
+
+      assert_equal %(htmseek-sloppy requires "htmseek/htpp", which is no part of HTMseek and of no plugin that is installed. Did it mean "htmseek/http"? ) +
+                   "If it is the library of a plugin, install htmseek-htpp (docs/managing/plugins.md says how).", error.message
+    end
+  end
+
+  def test_the_plugins_that_come_with_htmseek_are_not_taken_for_a_misspelt_part_of_it
+    assert_empty %w[authors biomedical files obsidian pubmed web garden shelf ward].select { Plugins.meant(it) }
+    assert_equal "settings", Plugins.meant("setting")
+  end
+
+  def test_a_plugin_with_the_name_of_a_part_of_htmseek_is_refused_before_any_is_entered
+    with_entry("http", %(raise "the plugin was entered")) do |folder|
+      error = assert_raises(Htmseek::PluginError) { Plugins.load([ folder ]) }
+
+      assert_equal %(htmseek-http has the name of a part of HTMseek: "htmseek/http" is that part, and the plugin's library would never be found. Give the plugin another name. Nothing was started.), error.message
+    end
+    assert_empty Plugins.namesakes(Plugins.entries(Plugins.paths)), "none of those that are installed"
   end
 
   def test_a_plugin_that_requires_the_library_of_one_that_is_not_installed_is_refused_with_both_names
