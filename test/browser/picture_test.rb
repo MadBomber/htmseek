@@ -232,6 +232,25 @@ class PictureTest < BrowserTest
     motion(nil)
   end
 
+  # The sheet is held back in the page, and the processor is slow: the library then draws before it has taken the size
+  test "a picture whose style comes late, on a slow machine, is at its place from the first" do
+    motion("reduce")
+    open "/search/results?q=#{WORDS}"
+    watch_places
+    page.execute_script(<<~JS)
+      const append = document.head.append.bind(document.head);
+      document.head.append = (...all) => all[0].id === 'style-graph' ? setTimeout(() => append(...all), 500) : append(...all);
+    JS
+    slowed(8)
+    find(".tabs a", text: "Graph").click
+    drawn
+    rested
+    assert_equal 1, seen_places
+  ensure
+    slowed(1)
+    motion(nil)
+  end
+
   test "the buttons of the picture turn it and bring it closer, for who has no mouse" do
     open GRAPH
     drawn
@@ -306,6 +325,9 @@ class PictureTest < BrowserTest
     def motion(wish)
       page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: wish ? [ { name: "prefers-reduced-motion", value: wish } ] : [])
     end
+
+    # @param times [Integer] how much slower than it is the processor seems to the page
+    def slowed(times) = page.driver.browser.execute_cdp("Emulation.setCPUThrottlingRate", rate: times)
 
     # Presses the button of the mouse where the pointer is
     #

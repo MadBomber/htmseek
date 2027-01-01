@@ -235,9 +235,11 @@ export class Picture {
     this.wake(ms + IDLE);
   }
 
-  // After each frame the names are where the points are
+  // After each frame the names are where the points are. The library takes a new size a moment after it is told: a frame before
+  // that has the proportions of the old one, and is not shown as the first, nor are the names put where they would not stay
   paint() {
     const { graph, nodes } = this, camera = graph.camera(), { width, height } = this.size;
+    if (Math.abs(camera.aspect - width / height) > 0.001) return;
     this.labels.draw({ places: i => nodes[i], seen: view(camera.projectionMatrix.elements, camera.matrixWorldInverse.elements), width, height, hovered: this.hovered });
     this.element.classList.add('ready');
   }

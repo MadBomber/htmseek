@@ -32,7 +32,7 @@ const { closer, turned, times, view, onScreen, middle, fitted, lens, sides, spre
 const { fits, byRank, beside, written, inMiddle } = await import('../../public/js/graph/labels.js');
 const { Picture, shapes } = await import('../../public/js/graph/picture.js');
 const { searchFor } = await import('../../public/js/graph/old_address.js');
-const { Tab, tooMany, groups, lists, linked, exportOf } = await import('../../public/js/search/tabs/graph.js');
+const { styled, Tab, tooMany, groups, lists, linked, exportOf } = await import('../../public/js/search/tabs/graph.js');
 const { THEME_CHANGE } = await import('../../public/js/tokens.js');
 
 /** Every element in the tree with this tag */
@@ -220,7 +220,8 @@ function library({ fails = false } = {}) {
     graphData(data) { if (!data) return this.data; this.data = data; data.nodes.forEach(node => { node.__threeObj = this.told.nodeThreeObject(node); Object.assign(node, { x: node.id * 10, y: 0, z: 0 }); }); return this.self; }
     controls() { return { target: this.target, addEventListener: (type, heard) => { this.heard[type] = heard; } }; }
     scene() { return this.shown; }
-    camera() { return { projectionMatrix: { elements: PROJECTION }, matrixWorldInverse: { elements: AWAY } }; }
+    aspect = 800 / 600;
+    camera() { return { aspect: this.aspect, projectionMatrix: { elements: PROJECTION }, matrixWorldInverse: { elements: AWAY } }; }
     canvas = { style: { touchAction: 'none' } }; // as the library leaves it
     renderer() { return { domElement: this.canvas, forceContextLoss: () => this.did.push('lost') }; }
     cameraPosition(position, target, ms) { if (!position) return { ...this.position }; this.flights.push(ms); this.position = position; this.target = target; return this.self; }
@@ -383,6 +384,38 @@ test('the names are written anew after each frame, where the camera sees the poi
   assert.deepEqual(painted[0].places(2), graph.data.nodes[2]);
   assert.equal(painted[0].seen.focal, 1);
   assert.match(shown.element.className, /ready/);
+});
+
+test('a frame in the proportions of another size is not shown, and no name is put by it', async () => {
+  const { shown, graph, painted } = await picture();
+  graph.aspect = 1440 / 1000; // the window's, as the library begins
+  graph.scene().onAfterRender();
+  assert.deepEqual([painted.length, /ready/.test(shown.element.className)], [0, false]);
+  graph.aspect = 800 / 600;
+  graph.scene().onAfterRender();
+  assert.deepEqual([painted.length, /ready/.test(shown.element.className)], [1, true]);
+});
+
+test('the style of the tab is waited for once; one that did not come is asked for again', async () => {
+  const before = { find: document.getElementById, append: document.head.append }, links = [];
+  document.getElementById = () => links.at(-1) ?? null;
+  document.head.append = link => { link.remove = () => links.pop(); links.push(link); };
+  try {
+    let there = false;
+    const first = styled().then(() => { there = true; }), second = styled();
+    assert.equal(links.length, 1);
+    await null;
+    assert.ok(!there);
+    links[0].dispatchEvent(new Event('error'));
+    await Promise.all([first, second]);
+    assert.equal(links.length, 0);
+    const again = styled();
+    links[0].dispatchEvent(new Event('load'));
+    await again;
+    links[0].sheet = {};
+    await styled();
+    assert.equal(links.length, 1);
+  } finally { document.getElementById = before.find; document.head.append = before.append; }
 });
 
 test('when the theme changes the picture has its colours, without being made anew', async () => {
