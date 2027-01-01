@@ -17,7 +17,7 @@ class ReadSourceJob < CollectionJob
     read(reading)
   rescue Htmseek::Unavailable => e
     self.trouble = e
-    reading.fail_with(e.message)
+    reading.fail_with(e.message, wait: e.wait)
   rescue StandardError => e
     reading&.fail_with(ErrorReport.new(e).summary)
     raise

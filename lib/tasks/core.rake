@@ -1,7 +1,7 @@
 # The core knows nothing of PubMed: its tests pass with the plugins of the tests
 # only. What the real plugins do is tested in test/plugins, with all of them: a plugin's own tests in
-# test/plugins/<name>, or in its gem when it is one, and those of the application with it installed in
-# test/plugins/installed/<name>.
+# test/plugins/<name>, or in its gem when it is one. Those that need HTMseek with it installed are in the gem's
+# test/installed.
 require "open3"
 
 namespace :htmseek do
@@ -43,17 +43,17 @@ namespace :htmseek do
       abort "The tests of #{name} did not pass." unless passed
     end
 
-    # The application's tests of a plugin (test/plugins/installed/<name>) name what is not public and need the database,
-    # so they are no part of the plugin's gem. This runs them with the plugin from a folder: what a change of a gem that
-    # is no source, and so has no set, is proved with before the lock names it. With them run the application's rules
+    # The tests in a plugin's test/installed name what is not public and need the database, so they are skipped among
+    # its own. This runs them, with the plugin from a folder: what a change of a gem that is no source, and so has no
+    # set, is proved with before the lock names it. With them run the application's rules
     # for the files of every plugin (PluginSets::RULES), which read the plugin from that folder.
-    desc "Run the application's tests of the plugin in a folder as it is installed (test/plugins/installed/<name>), beside all that comes with HTMseek (needs the test database): htmseek:test:installed[../htmseek-pages]"
+    desc "Run the tests that the plugin in a folder brings for HTMseek with it installed (its test/installed), beside all that comes with HTMseek (needs the test database): htmseek:test:installed[../htmseek-pages]"
     task :installed, [ :folder ] do |_, given|
       require_relative "../../test/support/plugin_sets"
       folder = File.expand_path(given[:folder].to_s)
       name, said, passed = installed_tests(folder)
       puts "", "Plugin #{name} installed (#{folder}): #{said}"
-      abort "The application's tests of #{name} installed did not pass." unless passed
+      abort "The tests of HTMseek with #{name} installed did not pass." unless passed
     end
 
     # The own tests of a plugin left the suite when it became a gem. This counts them again, at the revision that
@@ -78,13 +78,13 @@ namespace :htmseek do
     end
 
     # @param folder [String] of a plugin, from the root of the disk
-    # @return [Array(String, String, Boolean)] its short name, how the application's tests of it ended, and whether they passed
+    # @return [Array(String, String, Boolean)] its short name, how the tests of HTMseek with it installed ended, and whether they passed
     def installed_tests(folder)
       name  = PluginSets.named(folder) or abort "There is no plugin in #{folder}: it has no lib/htmseek-<name>.rb."
-      files = PluginSets.installed(name)
-      abort "The application has no tests of #{name} as it is installed (test/plugins/installed/#{name}): nothing was run." if files.empty?
+      files = PluginSets.installed(folder)
+      abort "The plugin #{name} has no tests in #{folder}/test/installed: nothing was run." if files.empty?
 
-      output, success = run_tests(PluginSets.among(folder), [ *files, *PluginSets.rules ], part: "#{name}-installed")
+      output, success = run_tests(PluginSets.among(folder), [ *files, *PluginSets.rules ], part: "#{name}-installed", installed: true)
       [ name, PluginSets.ended(output, success), PluginSets.passed?(output, success) ]
     end
 
@@ -99,7 +99,7 @@ namespace :htmseek do
       own  = PluginSets.own(source, home:)
       PluginSets.empty(source, own:, home:)&.then { abort it }
 
-      output, success = run_tests(PluginSets.folders(source, from:), [ *PluginSets.core, *own, *PluginSets.rules ].uniq, part: source)
+      output, success = run_tests(PluginSets.folders(source, from:), [ *PluginSets.core, *own, *PluginSets.rules ].uniq, part: source, installed: true)
       [ PluginSets.line(source, output, success), PluginSets.passed?(output, success) ]
     rescue PluginSets::Unknown => e
       abort e.message
@@ -112,9 +112,10 @@ namespace :htmseek do
     # @param plugins [String] its HTMSEEK_PLUGINS
     # @param files [Array<String>]
     # @param part [String] see progress_of
+    # @param installed [Boolean] whether the plugins' tests for HTMseek with them installed are run; else they are skipped
     # @return [Array(String, Boolean)] what it said, and whether the process ended well
-    def run_tests(plugins, files, part:)
-      env    = { "HTMSEEK_PLUGINS" => plugins, "RAILS_ENV" => "test", "TEST_PROGRESS_DIR" => progress_of(part), "RUBYLIB" => PluginSets.library }
+    def run_tests(plugins, files, part:, installed: false)
+      env    = { "HTMSEEK_PLUGINS" => plugins, "RAILS_ENV" => "test", "TEST_PROGRESS_DIR" => progress_of(part), "RUBYLIB" => PluginSets.library, "HTMSEEK_TEST_INSTALLED" => ("yes" if installed) }
       output = +""
       status = Open3.popen2e(env, "bin/rails", "test", *files) do |_, said, thread|
         said.each_line { output << it && $stdout.print(it) }

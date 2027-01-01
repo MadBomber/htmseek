@@ -193,7 +193,7 @@ Htmseek::Document.new(title:, text: words(reply.text), address: reply.address)
 - `Want`: `largest` in bytes, unpacked (required); `types`, or any; `cut: true` for the first part of what is larger; `robots: true` to obey the server's `robots.txt` and the wait it asks for. Use that whenever you follow links.
 - `Client.new`: `pause` seconds between two requests to one server, `longest` seconds for a whole answer with its redirects (60), `quiet` seconds to connect and to wait for more (20), `elsewhere: true` if a redirect may lead to another server. `client.post(address, form, want)` sends a form and follows no redirect.
 - **Where it asks.** Only `http` and `https`, and only the public internet: private networks, this server's own addresses, and where clouds keep their keys are closed, whatever name or spelling leads there, also by a redirect. The administrator's setting `allow_intranet` opens the private networks and 100.64.0.0/10 for the whole installation; the server's own addresses stay closed. Every port of an open address may be asked, so that a plugin can read a wiki on port 3000 or a NAS on 8080; a plugin that wants less says so itself, as the web plugin does, which takes no address with a port. An address with a name or a password in it is refused.
-- **Errors.** Let `Gone`, `Skip` and `Unavailable` pass: they are the core's. `Http::Refused` (with `status`) and `Http::Trouble` fail one document; in `list`, raise `Unavailable` for them. `Http::PROBLEMS` has all of them. Their messages show scheme, server and path of an address, never its query: put a key into the query, not into the path.
+- **Errors.** Let `Gone`, `Skip` and `Unavailable` pass: they are the core's. `Http::Refused` (with `status`) and `Http::Trouble` fail one document; in `list`, raise `Unavailable` for them. `Http::PROBLEMS` has all of them. Their messages show scheme, server and path of an address, never its query: put a key into the query, not into the path. How long a server wants to be left alone (`Retry-After` of a 429 or 5xx answer) is `wait` of `Unavailable` and `Trouble`. An `Unavailable` that you raise while you rescue one of them has it too.
 - **Who is asking** is the setting `user_agent`, sent to every server.
 - **Tests.** WebMock stops the request, but not the question for a server's number: `require "htmseek/http/made_up"` gives every name a made-up one, and `Htmseek::Http::Pace.forget` ends the waits between two tests.
 
@@ -201,7 +201,7 @@ Htmseek::Document.new(title:, text: words(reply.text), address: reply.address)
 
 | Raise | When | What the core does |
 |---|---|---|
-| `Htmseek::Unavailable` | the place cannot be reached now | stops the whole reading; **nothing of it is stored**. The next reading is at the source's next time |
+| `Htmseek::Unavailable` | the place cannot be reached now | stops the whole reading. From `list`, nothing of it is stored. From `fetch`, what was stored until then stays, nothing is taken for gone, and the rest is tried [early](#how-often). With `wait:` (`raise Htmseek::Unavailable.new("closed for an hour", wait: 3600)`) the schedule does not ask before those seconds are over |
 | `Htmseek::Gone` | from `fetch`: this document no longer exists | treats it as not listed. It is lost only if the listing is complete |
 | `Htmseek::Skip` | from `fetch`: there is nothing to take of this document, such as a scan without text. The message is the reason, for people | does not count it as failed, keeps the reason, and does not ask for it again until its stamp differs. What was read of it before stays |
 | `Htmseek::Skip.new(reason, keep: false)` | from `fetch`: a document that was read before has nothing any more, such as a note that was emptied | the same, and what was read of it before counts as deleted there |
@@ -209,12 +209,12 @@ Htmseek::Document.new(title:, text: words(reply.text), address: reply.address)
 
 From `list`, any error fails the reading. Raise `Unavailable` with a sentence that helps: it is shown to people.
 
-Do not raise `Unavailable` for one bad page. It throws away everything else the reading fetched, every time, for as long as that page is bad.
+Do not raise `Unavailable` for one bad page. It ends the reading there, every time, for as long as that page is bad.
 
 ## What the core does with the answer
 
 1. It compares keys and stamps with what it has. A new key is fetched, up to the limit. A known key with another stamp, or `nil`, is fetched and compared. **The limit does not apply to changed documents.**
-2. It asks for all of them before it writes anything. Keep that in mind for memory and time.
+2. It asks for twenty of them at a time, and stores those before it asks for the next.
 3. A new document is stored, and HTM reads it afterwards, one at a time.
 4. A fetched document with another text becomes a new version. Texts that differ only in white space are the same. Another title is another text. Another address, date, facet or detail is updated without a new version.
 5. A document that is gone is marked so, and forgotten if the setting says `forget` and no other source lists it. It comes back if it is listed again.
@@ -226,6 +226,8 @@ A source is read by one reading at a time.
 ## How often
 
 An attached source is read as often as who attached it chose, and when somebody presses **Read now**. The form offers every 5, 15 and 30 minutes, every hour, every 3, 6 and 12 hours, every day, every 3 days and every week, but nothing shorter than your `shortest`: with the default of 6 hours, the choices begin at every 6 hours. Nothing is shorter than 5 minutes. A new source starts at your `every`.
+
+A reading that broke off part-way, as `fetch` raised `Unavailable`, is tried again early: after 15 minutes, then after 1 and 4 hours, and never later than the source's next time. Such a try only goes on with what was begun, so it **may come sooner than your `shortest`, but not sooner than after one hour** when your `shortest` is longer than that. When the place said how long it wants to be left alone (`wait`), the schedule keeps to that, whatever else would be sooner. A source that is paused stays paused.
 
 Readings and enrichers share two job threads. A source that takes long holds one of them. With a pause of 1 second and a limit of 200, one reading is more than 3 minutes.
 

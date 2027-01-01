@@ -70,6 +70,18 @@ class JobsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".behind b, .behind i, #errors .stackrow i", 0
   end
 
+  test "only an administrator is told a folder of the server, and and/or stays whole" do
+    failed_document("a", error: HTM::TagError.new("neither and/or both of /srv/private/notes/b.txt could be read"))
+    pages = -> { [ "#errors .stackrow small", ".behind" ].map { |at| css_select(at).text } }
+    board(mark: "step:tags")
+    pages.call.each { assert_includes it, "neither and/or both of /srv/private/notes/b.txt could be read" }
+
+    sign_in_as(admin: false)
+    board(mark: "step:tags")
+    pages.call.each { assert_includes it, "neither and/or both of b.txt could be read" }
+    assert_not_includes response.body, "/srv/private"
+  end
+
   test "to run one again leaves the others" do
     one, other = failed_document("a"), failed_document("b")
     board(mark: "step:tags")

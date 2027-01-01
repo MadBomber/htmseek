@@ -242,4 +242,4 @@ The application has tooltips of its own, which stay clear of a large pointer, an
 
 - **The script** by itself, under Node, as authors does, see [testing](testing.md#scripts).
 - **The endpoint**, with `accepts_a_query`: a test of the application with the plugin installed, see [testing](testing.md#an-endpoint).
-- **In a browser**: the same. The tests of authors in a browser are in the application, in `test/plugins/installed/authors`, and its CI does not run them.
+- **In a browser**: the same. `htmseek-authors` has such tests in `test/installed/browser_test.rb`. Its CI does not run them.

@@ -13,7 +13,7 @@ This page says plainly what HTMseek does not do, and which faults are known. The
 
 ## Not built
 
-- **Switching a plugin on and off on the Settings page.** A plugin gets in by a line of the `Gemfile`, and is left out with `HTMSEEK_PLUGINS` ([#118](https://github.com/MadBomber/htmseek/issues/118)). See [Plugins](../managing/plugins.md#installing-a-plugin).
+- **Switching a plugin on and off on the Settings page.** None is planned: a plugin that is installed is on. It gets in by a line of the `Gemfile`, and can be left out with `HTMSEEK_PLUGINS`. See [Plugins](../managing/plugins.md#installing-a-plugin).
 - **Telling NCBI who asks.** The PubMed plugin sends no name of a tool, no e-mail address and no API key with its requests, and has no setting for them ([htmseek-pubmed #1](https://github.com/MadBomber/htmseek-pubmed/issues/1)).
 - **Deleting a collection.** Make it private and remove its sources.
 - **Searching or asking across collections.** Each collection is by itself.
