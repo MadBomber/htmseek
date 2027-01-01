@@ -3,13 +3,16 @@
 module Htmseek
   module Health
     # Memories of the namespace that are texts, each with the document it is a
-    # piece of now. A text that no document has is one by itself; one that only an
-    # earlier version had is none.
+    # piece of now, and the propositions that were taken from those. One that only an
+    # earlier version had is none, and so is what something else than HTMseek wrote
+    # there, as the htm command does: no search finds it, see Numbers#loose.
     TEXTS = <<~SQL
       nodes n
       LEFT JOIN (SELECT p.node_id, v.document_id, v.current FROM htmseek_pieces p JOIN htmseek_versions v ON v.id = p.version_id) held
         ON held.node_id = n.id AND n.epistemic_status = 'asserted'
-      WHERE (held.node_id IS NULL OR held.current) AND n.deleted_at IS NULL
+      WHERE (held.current OR (held.node_id IS NULL AND n.epistemic_status = 'extracted' AND EXISTS (
+        SELECT 1 FROM node_links taken JOIN htmseek_pieces p ON p.node_id = taken.to_node_id WHERE taken.from_node_id = n.id AND taken.kind = 'derived_from')))
+        AND n.deleted_at IS NULL
     SQL
     # What is counted once however many pieces it is in
     DOCUMENT = "COALESCE(held.document_id, -n.id)"

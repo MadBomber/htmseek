@@ -19,7 +19,7 @@ module Htmseek
 
       # @return [Hash{Symbol => Object}]
       def read
-        { hygiene:, identifiers:, authorities:, vocabulary:, coverage:, embeddings:, index: Memory::VectorIndex.fault(HTM::Namespace.home), epistemics: count_by(:epistemic_status),
+        { hygiene:, identifiers:, authorities:, vocabulary:, coverage:, embeddings:, index: Memory::VectorIndex.fault(HTM::Namespace.home), epistemics:, loose: loose.count,
           rooted:, times: count_by(:time_source), merged: HTM::Models::Entity.merged.count, storage:, namespaces: }
       end
 
@@ -61,6 +61,24 @@ module Htmseek
         @db.fetch("SELECT DISTINCT lower(name) AS name FROM vocabulary_terms, unnest(names || label) AS name WHERE vocabulary IN ?", lists).select_map(:name).to_set
       end
 
+      # Memories that no document holds, and that were not taken from one: what the htm command wrote into the
+      # collection's namespace. What HTM's robots conclude is none of them
+      #
+      # @return [Sequel::Dataset] of HTM::Models::Node
+      def loose = Memory::Originals.loose.with_status(:asserted, :extracted)
+
+      # @return [Sequel::Dataset] the propositions that were taken from nothing but those
+      def taken_from_loose
+        taken = ->(from) { HTM::Models::NodeLink.proposition_ids.where(to_node_id: from) }
+        HTM::Models::Node.where(HTM::Models::Node::ID => taken.(loose.select(HTM::Models::Node::ID))).exclude(HTM::Models::Node::ID => taken.(::Piece.select(:node_id)))
+      end
+
+      # @return [Hash{String => Integer}] how HTM came to know the memories, without those two kinds => how many
+      def epistemics
+        apart = [ loose, taken_from_loose ].map { it.group_and_count(:epistemic_status).naked.to_hash(:epistemic_status, :count) }
+        count_by(:epistemic_status).to_h { |status, all| [ status, all - apart.sum { it[status].to_i } ] }.reject { |_, count| count.zero? }
+      end
+
       def coverage = Coverage.read(@db, @lists.title)
 
       def embeddings
@@ -73,6 +91,11 @@ module Htmseek
 
       # Propositions whose article is still there
       def rooted
+        led_back - taken_from_loose.count
+      end
+
+      # @return [Integer] propositions that lead to a memory which is there
+      def led_back
         @db.get(Sequel.lit(<<~SQL, HTM::Namespace.home))
           (SELECT count(DISTINCT p.id) FROM nodes p JOIN node_links l ON l.from_node_id = p.id AND l.kind = 'derived_from'
            JOIN nodes a ON a.id = l.to_node_id AND a.deleted_at IS NULL
