@@ -32,17 +32,6 @@ This page says plainly what HTMseek does not do, and which faults are known. The
 
 See also [Keys](../reference/keys.md).
 
-### Search
-
-| Fault | Issue |
-|---|---|
-| In a list where a document has one value only, *none* and a value together find nothing, where two values find the documents of either | [#87](https://github.com/MadBomber/htmseek/issues/87) |
-
-### The drawer
-
-| Fault | Issue |
-|---|---|
-
 ### Ask
 
 | Fault | Issue |

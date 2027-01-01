@@ -79,7 +79,7 @@ class ChartsTest < ActiveSupport::TestCase
 
     keywords = Charts::Bars.new(counts).to_a.find { it[:of] == "facet.keywords" }
     assert_equal 4, counts.facets.find { it.of == "facet.keywords" }.values.size, "three and none"
-    assert_equal [ 7, false ], [ keywords[:values].size, keywords[:more] ]
+    assert_equal [ 8, false, 1 ], [ keywords[:values].size, keywords[:more], keywords[:values].find { it[:text] == "none" }[:count] ]
     assert_equal [ 2, true ], Charts::Bars.new(counts, rows: 2).to_a.find { it[:of] == "facet.keywords" }.then { [ it[:values].size, it[:more] ] }
   end
 

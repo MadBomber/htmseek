@@ -96,6 +96,13 @@ test('where a second value widens, no number is said to be part of the total', (
   assert.equal(said, 'hall has the most, 3. These are counted as if no room were chosen: choosing another adds it.');
 });
 
+test('what most documents have is a value, and "none" only when there is nothing else', () => {
+  const says = values => valuesChart(group, 'books').says({ values, total: 9 });
+  const none = { text: 'none', count: 5, filter: 'facet.lacks.room', on: false };
+  assert.equal(says([none, ...group.values]), 'hall has the most, 3 of 9 books.');
+  assert.equal(says([none]), 'none has the most, 5 of 9 books.');
+});
+
 test('the year with the most is one of those chosen', () => {
   const chart = yearsChart('books');
   assert.equal(chart.says({ years, chosen: [2002, 2003] })[0], '2003 has the most, 1.');
