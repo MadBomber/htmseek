@@ -1,6 +1,6 @@
 # A document and the drawer
 
-Click a title in the results or a line of a list, and the thing opens in the **drawer**, a panel on the right. A ball in the picture of the graph is built to open it too; that click was not seen working while this manual was written ([issue #125](https://github.com/MadBomber/htmseek/issues/125)). The page behind it stays as it is.
+Click a title in the results or a line of a list, and the thing opens in the **drawer**, a panel on the right. A click on a document in the picture of the graph opens it too. The page behind it stays as it is.
 
 ![A document open in the drawer beside the results: its title, date and author, three buttons, its text with the names underlined, and its propositions](../images/drawer.webp)
 

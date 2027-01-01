@@ -61,7 +61,7 @@ A model on your computer also looks for documents that say something similar in 
 
 ![A search whose words no document has: "Nothing matches all of that", and below it two documents that are close in meaning, with the button "Take them in"](../images/close.webp)
 
-In the walk for this manual, this part showed for searches whose words no document had. Searches that found documents by their words showed nothing close beside them.
+It appears below results as well as when no document has your words. When nothing else is close enough, the part is left out.
 
 **Take them in** makes them part of the search. That can bring more documents than were listed, and the page says so. It does not say how many ([issue #61](https://github.com/MadBomber/htmseek/issues/61)).
 
