@@ -55,6 +55,7 @@ module Source::Checked
 
       label = plugin.about.where_label
       plugin.check(where).each { errors.add(:base, place_problem(label, it)) }
+      errors.add(:base, "#{label} is where this collection keeps its own documents. Attach it to another collection") if Htmseek::Core::Memories.circular?(self)
       errors.add(:base, "#{label} belongs to a source that is already here") if place_taken?
     end
 

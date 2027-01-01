@@ -5,7 +5,7 @@ module Htmseek
     # One method for each finding. All take the numbers (see Numbers#read) and
     # give a Finding, or nil when there is nothing to say.
     module Findings
-      KINDS = %i[noise identifiers homemade coverage embeddings index epistemics times spelled].freeze
+      KINDS = %i[noise loose identifiers homemade coverage embeddings index epistemics times spelled].freeze
 
       module_function
 
@@ -24,6 +24,17 @@ module Htmseek
       def no_noise(scanned)
         Finding.new(id: "noise", level: "good", title: "No noise and no secrets",
                     meaning: "HTM's hygiene audit read #{plural(scanned, "memory", "memories")} and would have kept every one of them.")
+      end
+
+      # ── what no document holds ──
+
+      def loose(numbers)
+        count = numbers[:loose].to_i
+        return if count.zero?
+
+        Finding.new(id: "loose", level: "know", title: "#{plural(count, "memory belongs", "memories belong")} to no document",
+                    meaning: "Something else than HTMseek wrote them into this collection's namespace, as the htm command does. No search here finds them, and the numbers of articles and propositions leave them out.",
+                    advice: "To find them, attach a source of the kind Memories of HTM to another collection, and give it the namespace of this one.")
       end
 
       # ── identifiers ──

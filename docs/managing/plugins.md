@@ -17,7 +17,7 @@ A plugin's version follows HTMseek's: its first two numbers are those of the HTM
 | `htmseek-biomedical` | the domain **Biomedical**: diseases, chemicals, genes and other names of medical texts, and MeSH | [biomedical](https://github.com/MadBomber/htmseek-biomedical/blob/main/docs/manual.md) |
 | `htmseek-authors` | the extension **Authors**: the People panel of a search, and who wrote a document | [authors](https://github.com/MadBomber/htmseek-authors/blob/main/docs/manual.md) |
 
-The core brings the domain **General**, the themes **Light** and **Dark**, and the facet **Source**.
+The core brings the domain **General**, the themes **Light** and **Dark**, the facet **Source**, and the source kind **Memories of HTM**: [what the htm command wrote](sources.md#memories-of-the-htm-command).
 
 ## The Plugins page
 
