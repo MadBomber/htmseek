@@ -17,7 +17,15 @@ module Htmseek
       end
 
       # @return [Array<Facet>] each key once
-      def facets = serving.flat_map(&:facets).uniq(&:key)
+      def facets = serving.flat_map(&:facets).group_by(&:key).values.map { one_of(it) }
+
+      # Of plugins that declare the same key: a source's list of names, and a plugin that knows who is who. The chosen
+      # one keeps its own narrow: beside the results stored values are counted, and where a value stands for several,
+      # choosing it would find more than its line says
+      #
+      # @param same [Array<Facet>]
+      # @return [Facet] the one that knows what a value stands for, or the first
+      def one_of(same) = same.find { it.means || it.ids } || same.first
 
       # @return [Array<Vocabulary>] the domain's first, each name once
       def vocabularies

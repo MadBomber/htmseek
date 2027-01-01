@@ -43,7 +43,3 @@ The same is written out below the picture, and all of it works with the keyboard
 ## Taking it with you
 
 **Save this graph as a page of its own** downloads the documents of this search, with what was read in them, as one HTML file. It opens in any browser, without HTMseek. It contains your data, so share it only with people who may see that.
-
-## Known
-
-- A name can appear twice, once under *Author* and once under *Authors*: the first is what the source says, the second is what the plugin `htmseek-authors` made of it ([issue #125](https://github.com/MadBomber/htmseek/issues/125)).

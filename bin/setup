@@ -21,6 +21,8 @@ FileUtils.chdir APP_ROOT do
   # end
 
   puts "\n== Preparing database =="
+  # The memory's first: the application opens it when it starts
+  system! "bin/rails htmseek:database"
   system! "bin/rails db:prepare"
   system! "bin/rails db:reset" if ARGV.include?("--reset")
 
