@@ -6,7 +6,11 @@ class ThingsControllerTest < ActionDispatch::IntegrationTest
   teardown { Htmseek::Dataset.shelves.clear }
 
   # A route as a mistake would write it: a kind that the reader happens to answer to
+  #
+  # Rails gives a controller the helpers of the routes that are there when the first one is loaded. That must not
+  # be in here, as no page after it would know an address of the application: so it is loaded before
   def with_route(kind)
+    ApplicationController.name
     with_routing do |set|
       set.draw { get "c/:collection/api/things/:id" => "api/things#show", kind:, format: false }
       yield
