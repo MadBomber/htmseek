@@ -61,7 +61,7 @@ Its buttons: **Narrow to it** keeps only the documents with this name, in the se
 
 Click a statement. The drawer shows the sentence, **Where it is from**, its place among the statements of that document with **Previous** and **Next**, the names in it, and **Similar propositions** from other documents.
 
-**Show in graph** opens the graph of its document. The drawer then still shows the statement, not the document ([issue #57](https://github.com/MadBomber/htmseek/issues/57)).
+**Show in graph** opens the graph of its document, and the document in the drawer.
 
 ## A tag
 

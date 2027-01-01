@@ -46,4 +46,3 @@ The same is written out below the picture, and all of it works with the keyboard
 ## Known
 
 - A name can appear twice, once under *Author* and once under *Authors*: the first is what the source says, the second is what the plugin `htmseek-authors` made of it ([issue #125](https://github.com/MadBomber/htmseek/issues/125)).
-- After you narrow with the keyboard, the focus is lost and ++tab++ starts at the top of the page again ([issue #55](https://github.com/MadBomber/htmseek/issues/55)).

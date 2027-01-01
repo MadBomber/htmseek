@@ -2,7 +2,7 @@
 
 HTMseek runs on your own computer. You install it from its source, in the Terminal. This page assumes that you can use the Terminal and that [Homebrew](https://brew.sh) is installed.
 
-Only this way of running it is offered now. The Docker image does not build ([issue #114](https://github.com/MadBomber/htmseek/issues/114)), and there is no hosted HTMseek.
+Only this way of running it is offered now. The Docker image builds and starts, but this manual does not cover it, and there is no hosted HTMseek.
 
 The commands are written for zsh, the shell of a new Mac. Several of them add a line to the file `~/.zshrc`. Such a line counts in every Terminal window that you open afterwards, so **open a new window** where the page says so.
 

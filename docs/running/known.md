@@ -7,7 +7,7 @@ This page says plainly what HTMseek does not do, and which faults are known. The
 | What | State |
 |---|---|
 | On your own Mac, from the source | the only way that is offered, and the one this manual describes |
-| Docker | the image does not build ([#114](https://github.com/MadBomber/htmseek/issues/114)) |
+| Docker | the image builds and starts, and was tried no further. Not offered yet |
 | A hosted HTMseek, or a server for others | not offered |
 | Other systems than macOS | not tried for this manual |
 
@@ -33,7 +33,6 @@ This page says plainly what HTMseek does not do, and which faults are known. The
 
 | Fault | Issue |
 |---|---|
-| After you narrow the search with the keyboard, the focus is lost, and ++tab++ starts at the top of the page again. Seen again while this manual was written | [#55](https://github.com/MadBomber/htmseek/issues/55) |
 | Some things can be reached with the mouse only: the bands of documents on the page of a source, names inside buttons, the robots in the drawing of the crew, the marks of a chart and the points of the graph | [#113](https://github.com/MadBomber/htmseek/issues/113) |
 | The chart in the Health part of the Memory page and a chart inside an answer have their numbers in the tooltips only, and no table | [#113](https://github.com/MadBomber/htmseek/issues/113) |
 
@@ -45,9 +44,7 @@ See also [Keys](../reference/keys.md).
 |---|---|
 | **Take them in** says that it can bring more documents, and not how many | [#61](https://github.com/MadBomber/htmseek/issues/61) |
 | In a list where a document has one value only, *none* and a value together find nothing, where two values find the documents of either | [#87](https://github.com/MadBomber/htmseek/issues/87) |
-| After a search that failed, the People panel stays dimmed | [#56](https://github.com/MadBomber/htmseek/issues/56) |
-| The People panel can build a search that HTMseek refuses, and a 21st step of narrowing is answered with an error | [#63](https://github.com/MadBomber/htmseek/issues/63) |
-| A chart whose numbers are all the same can label its axis `0.000000` | [#110](https://github.com/MadBomber/htmseek/issues/110) |
+| After a search that failed, the People panel stays dimmed, until `htmseek-authors` has its part of the cure | [#56](https://github.com/MadBomber/htmseek/issues/56) |
 
 ### Graph
 
@@ -60,30 +57,20 @@ See also [Keys](../reference/keys.md).
 
 | Fault | Issue |
 |---|---|
-| **Show in graph** on a proposition leaves the proposition in the drawer, not its document | [#57](https://github.com/MadBomber/htmseek/issues/57) |
-| The drawer of a tag of a source is headed *Tags tag* | [#125](https://github.com/MadBomber/htmseek/issues/125) |
-| The address keeps the number of a document while the drawer shows a name, so a copied link or a reload opens the document, not the name | [#125](https://github.com/MadBomber/htmseek/issues/125) |
 
 ### Ask
 
 | Fault | Issue |
 |---|---|
 | Many statements of an answer are right and leave out a condition that the source states | [#65](https://github.com/MadBomber/htmseek/issues/65) |
-| A remark of the skeptic can be shown as if it were the corrected statement | [#64](https://github.com/MadBomber/htmseek/issues/64) |
+| A remark of the skeptic can be shown as if it were the corrected statement. The wordings that were seen are caught, others may not be | [#64](https://github.com/MadBomber/htmseek/issues/64) |
 | The browser's Back button from a first answer does not return to the form with the question | [#60](https://github.com/MadBomber/htmseek/issues/60) |
 
 ### Memory
 
 | Fault | Issue |
 |---|---|
-| The Health part speaks of "study design" in a collection that is not medical | [#125](https://github.com/MadBomber/htmseek/issues/125) |
-| In a small collection beside a large one, the search for similar memories can find fewer than there are. Health does not tell this from a damaged index, and says nothing of either. *Similar articles* is then slower, or empty | [#66](https://github.com/MadBomber/htmseek/issues/66) |
-
-### Sources and Jobs
-
-| Fault | Issue |
-|---|---|
-| The exact times on the Jobs page are partly in UTC and partly in your own time zone | [#125](https://github.com/MadBomber/htmseek/issues/125) |
+| In a small collection beside a large one, the search for similar memories can find fewer than there are. Health says so, and tells it from a damaged index. *Similar articles* is then slower, or empty | [#66](https://github.com/MadBomber/htmseek/issues/66) |
 
 ### On a phone or a touch screen
 
@@ -91,7 +78,6 @@ HTMseek was built for a computer with a mouse. None of this manual was tried on 
 
 | Fault | Issue |
 |---|---|
-| The tables of Sources and Collections and the list of the caretakers are wider than the screen | [#58](https://github.com/MadBomber/htmseek/issues/58) |
 | The column that narrows a search is only in the Results tab | [#59](https://github.com/MadBomber/htmseek/issues/59) |
 | The last entries of the rail, Preferences among them, are off the screen until you scroll the rail | [#113](https://github.com/MadBomber/htmseek/issues/113) |
 | A tooltip that follows the pointer appears where the mouse was last, or not at all | [#113](https://github.com/MadBomber/htmseek/issues/113) |

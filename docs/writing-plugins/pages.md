@@ -236,7 +236,7 @@ What these rules do not read yet is in [issue 122](https://github.com/MadBomber/
 
 ## Tooltips
 
-The application has tooltips of its own, which stay clear of a large pointer, and its pages use no `title` attribute. A plugin cannot use them yet: `/js/plugin.js` does not export them. So a view that needs a hint has the browser's own `title` for now, as authors has in four places. That is a known gap, [issue 113](https://github.com/MadBomber/htmseek/issues/113), point 3.
+The application has tooltips of its own, which stay clear of a large pointer, and its pages use no `title` attribute. A view has them with `tipped(element, 'The hint')` of `/js/plugin.js`, see [in the browser](api.md#in-the-browser). The authors plugin still has the browser's own `title` in four places ([issue 113](https://github.com/MadBomber/htmseek/issues/113), point 3).
 
 ## Testing more than the contract
 

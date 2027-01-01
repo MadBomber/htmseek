@@ -30,7 +30,7 @@ Facet.new(key: "authors", label: "Authors", type: :list, read: ->(document) { do
 
 `nil` means no value. Some values are converted: a number to a `:text`, `"2024"` to a `:number`, an ISO date String to a `:date`.
 
-These keys are reserved: `document_id`, `piece`, `kind`, `source_ids`, `enrichment`, `write_gate`, `robot_review`, `cursor`, `speaker`. The core has a facet `source` of type `:list`; do not use that key.
+These keys are reserved: `document_id`, `piece`, `kind`, `source_ids`, `dated`, `date`, `lacks`, `enrichment`, `write_gate`, `robot_review`, `cursor`, `speaker`. The core has a facet `source` of type `:list`; do not use that key.
 
 A plugin with sources declares facets of its own documents. A plugin without sources declares facets that any document has, as the authors plugin does. Two plugins may use one key only with one type.
 
@@ -70,7 +70,7 @@ With `assets`, the file `public/plugins/shelf/place.js` of the plugin is served 
 |---|---|---|
 | `:drawer` | the drawer, of a document only | the document: `name` (its title), `id`, `url`, `venue`, `date`, `people` (names), `facets` |
 | `:observatory` | among the charts of the Distributions tab | `null`: see `query`, `ask` and `narrow` below |
-| `:search_panel` | below the column of the search page | `null`: see `query` and `answer` below. Export `update(element, context)` to follow the search; without it the view is mounted again for each search |
+| `:search_panel` | below the column of the search page | `null`: see `query` and `answer` below. Export `update(element, context)` to follow the search; without it the view is mounted again for each search. When the search failed, `answer` is `null` and `context.failed` says why, in words: no answer comes then, so stop waiting for one |
 | `:overview` | **nowhere any more**; the start page took the place of the overview | |
 | `:page` | **nowhere yet** | |
 
