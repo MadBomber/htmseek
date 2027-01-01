@@ -1,5 +1,5 @@
 // The six caretakers and the cases that wait for them.
-import { get, post, refresh } from '../api.js';
+import { get, post } from '../api.js';
 import { h, count, plural, toast } from '../ui.js';
 import { pair, decide } from './pair.js';
 import { ask, show, titled } from './robot.js';
@@ -156,7 +156,7 @@ export function caretakers(root, ctx, { told }) {
   }
   async function back(it, button) {
     button.disabled = true;
-    try { await post(`/api/memory/proposals/${it.id}/undo`); refresh(); toast('Undone.'); await applied(); }
+    try { await post(`/api/memory/proposals/${it.id}/undo`); toast('Undone.'); await applied(); }
     catch (error) { toast(error.message, true); button.disabled = false; }
   }
 
