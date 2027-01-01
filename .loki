@@ -3,6 +3,17 @@
 
 import_up "repo_dev.loki"
 
+class DocCommands < Tasks
+  # The shared task without --strict lets a broken link pass. It is built every time: mkdocs writes the
+  # site also when it fails, so "up to date" would hide the links that the last build complained of
+  desc "Build the documentation site; a broken link or anchor is an error"
+  depends_on :install
+  def build
+    doc_engine
+    Dir.chdir(@doc_root) { sh "#{@build_command} --strict" }
+  end
+end
+
 class Tasks
   # The structural gates (Flog, Flay, Reek, Fasterer) read the Rails part. No plugin is in plugins/ any more: each
   # is a gem with gates of its own
