@@ -195,7 +195,7 @@ Vega, 3d-force-graph and float-tooltip are built from `vendor/npm/package.json` 
 
 ## Production
 
-HTM asks for an encrypted connection to PostgreSQL in production; for a server without SSL end `HTMSEEK_DATABASE_URL` with `?sslmode=prefer`. `SOLID_QUEUE_IN_PUMA=1` runs the jobs inside the web server. Run one web process only: the crew's work and the caretakers' proposals live in its memory. The Dockerfile and `config/deploy.yml` have not been tried.
+HTM asks for an encrypted connection to PostgreSQL in production; for a server without SSL end `HTMSEEK_DATABASE_URL` with `?sslmode=prefer`. `SOLID_QUEUE_IN_PUMA=1` runs the jobs inside the web server. Run one web process only: the crew's work and the caretakers' proposals live in its memory. What was tried with the Docker image is in [docs/running/operations.md](docs/running/operations.md#what-was-tried-with-docker); `config/deploy.yml` has not been tried.
 
 What was decided along the way, and what else was possible: [DECISIONS.md](DECISIONS.md).
 

@@ -11,7 +11,7 @@
 /.env*
 
 # Ignore all default key files.
-/config/master.key
+/config/*.key
 /config/credentials/*.key
 
 # Ignore all logfiles and tempfiles.
@@ -44,8 +44,14 @@
 /config/deploy*.yml
 /.kamal
 
-# Ignore development files
+# Ignore development files. Nothing of the tests and the manual is read by a running HTMseek
 /.devcontainer
+/.claude
+/test
+/docs
+/site
+/script
+/*_output.txt
 
 # Ignore Docker-related files
 /.dockerignore
