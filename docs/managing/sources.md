@@ -115,4 +115,12 @@ When you press **They are gone**, a job takes the missing documents for gone in 
 
 ## When something fails
 
+A source that could not be read is tried again by itself. You need not do anything:
+
+- **It broke off part-way**, as the server went away in the middle. What came until then is stored and nothing is taken for gone. The next try comes after 15 minutes, then after 1 hour and after 4 hours. For a kind that wants more than an hour between two readings, such as PubMed and websites with their 6 hours, the first try comes after 1 hour.
+- **It could not be read at all.** The next try comes at its usual time, and each further failure in a row makes the pause longer, up to a day.
+- **The server said how long it wants to be left alone.** Then the schedule asks no sooner, whatever else would be sooner. HTMseek takes no more than 30 days for that.
+
+A source that you paused stays paused, and a question whether documents are gone stays open until somebody answers it or everything is found again. **Read now** tries at once in every case.
+
 See [When something goes wrong](../running/troubleshooting.md#on-the-sources-page).

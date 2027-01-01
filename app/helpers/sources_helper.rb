@@ -66,6 +66,10 @@ module SourcesHelper
     end
   end
 
+  # @param source [Source]
+  # @return [String] the longest pause that failures make, such as "a day" or "3 days"
+  def longest_pause(source) = Source::Intervals.name_of([ source.interval, Source::Failing::LONGEST ].max).delete_prefix("every ").sub(/\A(?=\D)/, "a ")
+
   # When a document that was not taken is asked for again, if its source does not say before that it has
   # changed. One in doubt is looked at with every reading: of that, since when it is
   #

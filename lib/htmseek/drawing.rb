@@ -80,13 +80,13 @@ module Htmseek
     end
 
     # What one document of the picture leads to, when that is in the picture too. A link and an embed of the same
-    # document are two. They are counted only when there may be more than are drawn
+    # document are two
     #
     # @param ids [Array<Integer>] the documents that are drawn
     # @return [Hash] links: [{ from:, to:, kind: }] by the numbers of documents; links_left_out: how many more there are
     def links(ids, most: LINKS)
-      drawn = ::Link.among(ids, limit: most)
-      { links: drawn.map(&:to_h), links_left_out: drawn.size < most ? 0 : ::Link.count_among(ids) - drawn.size }
+      among = ::Link.among(ids, limit: most)
+      { links: among.links.map(&:to_h), links_left_out: among.left_out }
     end
 
     # @param pieces [Hash{Integer => Array<Integer>}] the memories of each document
