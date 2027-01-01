@@ -15,6 +15,7 @@ gem's are HTMseek's. The third number is each one's own.
 
 ### Changed
 
+- Ask: a statement that tells only what was tested, or one side of a result, is completed from its source before it is checked. This finds about half of them and makes an answer take up to about 40 seconds longer (#65).
 - A reading of PubMed or a website that broke off part-way is tried again after an hour instead of six (#92).
 - On a touch screen a finger on the graph scrolls the page up and down, and turns the picture sideways (#98).
 - On a phone every entry of the rail is on the screen (#113).
