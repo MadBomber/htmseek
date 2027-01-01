@@ -20,7 +20,7 @@ The core brings one domain, **General**. It looks for people, organizations, pla
 
 ## Source
 
-A source is a place that a collection is filled from: one folder, one website, one saved search. A collection can have several sources, of any kind.
+A source is a place that a collection is filled from: one folder, one website, one saved search. A collection can have several sources, of any kind. What the `htm` command wrote can be one as well, see [Memories of the htm command](managing/sources.md#memories-of-the-htm-command).
 
 Which kinds there are depends on the plugins. The core has none of its own. See [Plugins](managing/plugins.md).
 

@@ -7,6 +7,15 @@ require "minitest/mock"
 class HealthFindingsTest < Minitest::Test
   Findings = Htmseek::Health::Findings
 
+  def test_memories_without_a_document_are_told_with_what_to_do
+    assert_nil Findings.loose({ loose: 0 })
+    found = Findings.loose({ loose: 3 })
+
+    assert_equal [ "know", "3 memories belong to no document" ], [ found.level, found.title ]
+    assert_includes found.advice, "attach a source of the kind Memories of HTM to another collection"
+    assert_equal "1 memory belongs to no document", Findings.loose({ loose: 1 }).title
+  end
+
   def test_authorities_are_named_with_their_records
     assert_equal "MeSH (12 records), own (1 record)", Findings.authorities({ "MeSH" => 12, "own" => 1 })
   end

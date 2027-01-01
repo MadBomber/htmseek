@@ -6,8 +6,17 @@ namespace :htmseek do
     if server.exec_params("SELECT 1 FROM pg_database WHERE datname = $1", [ config[:dbname] ]).none?
       server.exec("CREATE DATABASE #{server.quote_ident(config[:dbname])}")
     end
-    HTM::Database.setup
-    puts Htmseek::Memory::Leftovers.told
+    ready = lambda do
+      HTM::Database.setup
+      puts Htmseek::Memory::Leftovers.told
+    end
+    # The tests' memory is not changed beside a test run. No other needs the lock, or anything of test/
+    if Rails.env.test?
+      require Rails.root.join("test/support/one_run").to_s
+      OneRun.task(OneRun::Database.new(ENV.fetch("HTM_DATABASE__URL")), &ready)
+    else
+      ready.call
+    end
     puts "#{config[:dbname]} is ready."
   ensure
     server&.close

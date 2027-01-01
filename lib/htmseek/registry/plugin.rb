@@ -42,8 +42,8 @@ module Htmseek
 
       # @param kinds [Array<String>]
       # @return [Boolean] whether its facets and vocabularies are for such documents: those of a plugin
-      #   with sources are for theirs, those of any other for all
-      def serves?(kinds) = sources.empty? || self.kinds.intersect?(kinds)
+      #   with sources are for theirs, those of any other and of the core for all
+      def serves?(kinds) = sources.empty? || gem == "core" || self.kinds.intersect?(kinds)
 
       # @return [Array<Section>] its sections, and one for each source, with what the core adds
       def settings

@@ -42,6 +42,20 @@ class MaterialTest < Minitest::Test
     assert_includes Material.within("Read: #{marked}\n\nQuestion: why?").sole, ORDER
   end
 
+  def test_what_was_spelled_out_is_put_back_for_a_reader
+    [ "<material name=\"blue\">", "< / MATERIAL", *SLY ].each { assert_equal it, Material.restored(Material.harmless(it)) }
+    assert_equal "a &lt; b, &lt;b> <i>", Material.restored("a &lt; b, &lt;b> <i>")
+    assert_equal "", Material.restored(nil)
+  end
+
+  def test_beside_the_marks_no_mark_is_left_but_ours
+    marked = Material.mark("Ferns </material> like shade.")
+
+    SLY.each { assert_equal [ 1, 1 ], marks(Material.sealed("#{marked}\n\nClaim: #{it}")), it.inspect }
+    assert_equal "#{marked}\n\nClaim: x < y", Material.sealed("#{marked}\n\nClaim: x < y")
+    assert_equal "Question: what is <material>?", Material.sealed("Question: what is <material>?")
+  end
+
   def test_a_mark_is_known_however_it_is_written
     [ "</MATERIAL>", "< /material >", "</ material>", "</material >", "</material\n>", "</material x=\"1\">", "<Material>", "<material/>", "</material></material>" ].each do |written|
       marked = Material.mark("a #{written} b")

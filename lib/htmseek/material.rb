@@ -22,6 +22,10 @@ module Htmseek
     # the mark is ever closed, and what else is in it, does not matter: one inside another, or one that the
     # next text closes, begins the same way.
     WRITTEN = /<(?=#{BETWEEN}material)/i
+    # The same as #harmless leaves it, and as a model copies it
+    SPELLED = /&lt;(?=#{BETWEEN}material)/i
+    # One of our own marks: alone on its line
+    OURS    = %r{^</?material>$}
 
     module_function
 
@@ -32,6 +36,18 @@ module Htmseek
     # @param text [String] of a document, or of several
     # @return [String] between the marks, each on a line of its own
     def mark(text) = "#{OPEN}\n#{harmless(text)}\n#{CLOSE}"
+
+    # A document about 3D or robots may really have a <material> in it. A model writes it as it was shown.
+    #
+    # @param said [String] by a model that read a text
+    # @return [String] with the angle bracket that #harmless spelled out put back, for who reads it and to compare it with its source
+    def restored(said) = said.to_s.gsub(SPELLED, "<")
+
+    # What stands beside the marks in a message, such as a claim, is made from documents too, and may write one of them
+    #
+    # @param message [String] for a model, with its texts between the marks
+    # @return [String] with no marks but ours; a message without any is left as it is
+    def sealed(message) = message.match?(OURS) ? message.gsub(/#{OURS}|#{WRITTEN}/) { it.match?(OURS) ? it : "&lt;" } : message
 
     # @param instructions [String] of a model that reads a document's text
     # @return [String] with the sentence that says what the marks are; once, however often it is asked

@@ -21,7 +21,7 @@ class InstalledTest < ActiveSupport::TestCase
     groups = installed.groups
 
     assert_equal [ "Sources", "Domains", "Themes", "Extensions", "Also installed" ], groups.keys
-    assert_equal [ "Shelf", "Catalogue" ], groups["Sources"].map(&:title)
+    assert_equal [ "Memories of HTM", "Shelf", "Catalogue" ], groups["Sources"].map(&:title)
     assert_equal [ "General", "Garden" ], groups["Domains"].map(&:title)
     assert_equal registry.themes.map(&:title).sort, groups["Themes"].flat_map { it.facts["Themes"].split(", ").map { |one| one[/\A(.*) \(/, 1] } }.sort
     assert_equal [ "Stickers" ], groups["Extensions"].map(&:title)
@@ -42,7 +42,7 @@ class InstalledTest < ActiveSupport::TestCase
   test "where each is used" do
     used = installed(sources: { "shelf" => use(3, 1) }, domains: { "garden" => use(2), "general" => use(1) }).groups
 
-    assert_equal "attached 3 times in 1 collection", used["Sources"].first.use
+    assert_equal "attached 3 times in 1 collection", used["Sources"].find { it.title == "Shelf" }.use
     assert_equal [ "picked by 1 collection", "picked by 2 collections" ], used["Domains"].map(&:use)
     assert_equal [ "in every collection" ], used["Extensions"].map(&:use)
     assert_equal [ "in the theme switch" ], used["Themes"].map(&:use).uniq
@@ -67,11 +67,12 @@ class InstalledTest < ActiveSupport::TestCase
     assert_equal [ "htmseek-web is not loaded." ], installed(idle: { "web" => "htmseek-web is not loaded." }).idle
   end
 
-  test "with only the core there is no source and no extension" do
+  test "with only the core there is the source of memories and no extension" do
     core = Htmseek::Registry.new.tap { Htmseek::Core.register(it) }
     groups = installed(of: core).groups
 
-    assert_empty groups["Sources"] + groups["Extensions"]
+    assert_equal [ "Memories of HTM" ], groups["Sources"].map(&:title)
+    assert_empty groups["Extensions"]
     assert_equal [ "General" ], groups["Domains"].map(&:title)
     assert_equal [ "HTMseek" ], groups["Also installed"].map(&:title)
     assert_equal [ "core" ], groups["Also installed"].first.sections.map(&:name)
