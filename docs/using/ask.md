@@ -18,7 +18,7 @@ The question of the picture took 75 seconds. A question takes as long as the lar
 
 The line under the field says what the crew reads: *The crew reads the whole collection, 20 documents.*
 
-When something narrows the search, the crew reads only the documents that match. It finds, counts and cites nothing else.
+When something narrows the search, the crew reads only the documents that match. It finds, counts and cites nothing else. You can narrow the search while you write: the question you have typed stays in the field.
 
 ## The crew
 
@@ -38,6 +38,8 @@ The small drawing beside the answer shows the six with the time each took. **How
 The line under the question says what the answer is: *Written by a language model from 3 articles. 4 of 4 statements checked against their sources and supported (2 after a correction).*
 
 **The numbers are sources.** Point at one, or reach it with ++tab++, to see the sentence it stands for. Click it to open the document. **What the answer rests on**, beside the answer, lists them all.
+
+**A chart** has **The numbers as a table** under it. A click on a bar or a point, or on the first word of a line of the table, narrows the search to the documents it counts.
 
 A statement without a remark was checked and found to be supported. Others carry a remark:
 

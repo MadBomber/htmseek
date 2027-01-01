@@ -22,6 +22,10 @@ module Htmseek
         assert_equal ids.uniq, ids
       end
 
+      def test_assets_are_all_below_the_plugin_s_own_name
+        assert_empty Registry::Plugin.astray([ Pathname(assets) ], plugin_name), "these must be in plugins/#{plugin_name}/"
+      end
+
       def test_views_have_a_script_that_exports_mount
         views.map(&:script).each do |address|
           script = assets.join(address.delete_prefix("/"))

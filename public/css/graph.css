@@ -5,7 +5,7 @@
 .view-search .graph .picture { position: relative; height: clamp(320px, 62vh, 680px); overflow: hidden; background: var(--field); border: 1px solid var(--line); border-radius: var(--radius); }
 .view-search .graph .scene { position: absolute; inset: 0; opacity: 0; transition: opacity .4s var(--ease); }
 .view-search .graph .ready .scene { opacity: 1; }
-.view-search .graph .scene canvas { display: block; cursor: grab; touch-action: none; }
+.view-search .graph .scene canvas { display: block; cursor: grab; }
 .view-search .graph .scene canvas.clickable { cursor: pointer; }
 .view-search .graph .scene canvas:active { cursor: grabbing; }
 /* The names are text of the page over the canvas. Nobody points at them: the picture under them is turned and clicked */

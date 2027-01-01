@@ -1,6 +1,7 @@
 // One question and what was found about it: the middle and the right column.
 // It is filled by the events of a run, or at once from a page made earlier.
 import { draw } from '../charts.js';
+import { numbersOf } from '../numbers.js';
 import { h, count, plural, toast, day } from '../ui.js';
 import { signedIn, manifest, post } from '../api.js';
 import { diagram, ROLES } from './diagram.js';
@@ -66,7 +67,8 @@ export function sheet(question, desk) {
   async function chart(card) {
     // The cataloguer draws for the writer; the page shows such a chart only when the answer uses it
     if (figure(card.number) || (card.by !== 'analyst' && !page)) return;
-    const el = h('div.plot'), box = h('figure', { 'data-chart': card.number }, h('figcaption', h('strong', card.title), h('span', card.caption)), el);
+    const el = h('div.plot'), box = h('figure', { 'data-chart': card.number }, h('figcaption', h('strong', card.title), h('span', card.caption)), el,
+      numbersOf(card.spec, card.title, { choose: row => row.ids?.length && (() => keep(row.ids)) }));
     figures.append(box);
     try {
       const drawn = await draw(el, card.spec, { click: datum => datum.ids?.length && keep(datum.ids) });
@@ -203,6 +205,8 @@ export function sheet(question, desk) {
     /** The connection broke, not the run */
     fail(message) { stop.remove(); middle.removeAttribute('aria-busy'); after.replaceChildren(h('p.message', { role: 'alert' }, message)); byline.textContent = 'The connection to the crew is gone.'; },
     get page() { return page; },
+    /** A question that follows up, as far as it is typed */
+    get typed() { return after.querySelector('.follow-up input')?.value; },
     stop() { gone = true; cancelAnimationFrame(frame); charts.forEach(one => one.stop()); }
   };
 }

@@ -11,7 +11,7 @@ class PluginsFocusTest < ActiveSupport::TestCase
   OWED = {}.freeze
 
   test "only the views that are still to go light anything up" do
-    scripts = PluginCode.files("public/**/*.js")
+    scripts = PluginCode.files("**/*.{js,mjs}")
 
     assert_operator scripts.size, :>=, 3, "the scripts of the plugins that are gems are read too"
     assert_only_owed(scripts.select { |_, file| lights?(file.read) }.keys, OWED)

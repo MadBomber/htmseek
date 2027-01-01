@@ -40,7 +40,7 @@ class RawQueriesTest < Minitest::Test
   end
 
   # Those of the plugins, in plugins/ or in their gems: a file is named "htmseek-pubmed/lib/…" in raw_queries/
-  def self.plugin_queries = PluginCode.files("{app,lib}/**/*.{rb,rake}").flat_map { |name, file| queries_in(name, file.read) }
+  def self.plugin_queries = PluginCode.files("**/*.{rb,rake}").flat_map { |name, file| queries_in(name, file.read) }
 
   def loose = self.class.queries.reject(&:named?)
 

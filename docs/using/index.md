@@ -71,4 +71,8 @@ Many things say more when you point at them or reach them with ++tab++: what a b
 
 ## On a narrow screen
 
-The pages were built for a computer's screen. On a phone the rail is at the bottom and the drawer covers the page. Some things do not fit there, see [Not built, or known to be broken](../running/known.md).
+The pages were built for a computer's screen. On a phone the rail is at the bottom, in two lines when its entries need them, and the drawer covers the page. In a low window, as when you zoom far in, the rail is one line that scrolls: an edge that is lit says that more entries follow. A long table or list has the same lit edge where it goes on.
+
+The column of counts has no room beside the documents there. The button **Narrow**, at the same place in all four tabs, shows it in the place of the tab. See [Search](search.md#on-a-phone).
+
+Some things do not fit there, see [Not built, or known to be broken](../running/known.md).

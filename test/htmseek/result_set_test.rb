@@ -9,7 +9,9 @@ class ResultSetTest < ActiveSupport::TestCase
 
   Query   = Htmseek::Query
   QUERIES = [ "", "q=shade", "q=shade&f=facet.room.hall", "f=facet.keywords.shade&f=facet.room.attic", "f=term..beds%3Anorth", "f=name.plant.fern",
-              "f=name.pest.slug&y=1998-2001", "y=2005", "f=facet.source.OTHER", "q=shade&f=facet.room.hall&f=facet.room.attic&y=2001-", "f=facet.year.2001" ].freeze
+              "f=name.pest.slug&y=1998-2001", "y=2005", "f=facet.source.OTHER", "q=shade&f=facet.room.hall&f=facet.room.attic&y=2001-", "f=facet.year.2001",
+              "f=facet.lacks.room", "f=facet.room.hall&f=facet.lacks.room", "q=shade&f=facet.room.attic&f=facet.lacks.room&f=facet.lacks.keywords", "f=facet.year.2001&f=facet.lacks.room",
+              "f=facet.lacks.keywords", "f=facet.keywords.shade&f=facet.lacks.keywords" ].freeze
 
   setup { fill_shelves }
 
@@ -66,15 +68,17 @@ class ResultSetTest < ActiveSupport::TestCase
 
   # A facet with a single value counts the others as if none was chosen: they are what one can switch to
   def only_this(query, filter)
-    return query unless filter.kind == :facet && filter.key.in?(%w[room year])
+    of = filter.key == "lacks" ? filter.value : filter.key
+    return query unless filter.kind == :facet && of.in?(%w[room year])
 
-    query.filters_of(:facet, filter.key).reduce(query) { |all, one| all.without(one) }
+    [ *query.filters_of(:facet, of), Query::Filter.read("facet.lacks.#{of}") ].reduce(query) { |all, one| all.without(one) }
   end
 
   test "beside a chosen value of a single one the others keep their count, beside one of a list they do not" do
     counts = result("f=facet.room.hall&f=facet.keywords.shade").counts
 
     assert_equal({ "hall" => 2, "attic" => 1 }, counted(counts.facets, "facet.room"))
+    assert_equal 1, counted(result("f=facet.room.hall").counts.facets, "facet.room")["none"]
     assert_equal({ "shade" => 2, "damp" => 1 }, counted(counts.facets, "facet.keywords"))
     assert_equal %w[hall], counts.facets.find { it.of == "facet.room" }.values.select(&:on).map(&:text)
   end
@@ -128,7 +132,25 @@ class ResultSetTest < ActiveSupport::TestCase
   test "none is chosen as any other value" do
     chosen = result("f=facet.lacks.room").counts.facets.find { it.of == "facet.room" }
 
-    assert_equal [ [ "none", 1, "facet.lacks.room", true ] ], chosen.values.map { it.to_h.values_at(:text, :count, :filter, :on) }
+    assert_equal({ "hall" => 5, "attic" => 4, "cellar" => 2, "none" => 1 }, chosen.values.to_h { [ it.text, it.count ] })
+    assert_equal [ "facet.lacks.room" ], chosen.values.select(&:on).map(&:filter)
+  end
+
+  test "none and a value of a facet with a single one find the documents of either, and both can be taken back" do
+    both = result("f=facet.room.cellar&f=facet.lacks.room")
+
+    assert_equal [ %i[beets leeks notes], 3 ], [ keys(both.ids).sort, both.total ]
+    assert_equal %w[cellar none], both.counts.facets.find { it.of == "facet.room" }.values.select(&:on).map(&:text)
+    assert_equal %i[ferns hostas mosses notes], found("q=shade&f=facet.lacks.room&f=facet.room.hall")
+    assert_equal %i[ivies mint], found("q=shade&f=facet.room.attic&f=facet.lacks.room&f=term..beds%3Anorth")
+    assert_equal %w[facet.room], both.narrowing(result.counts.facets).then { |left| result.counts.facets.map(&:of) - left.map(&:of) }
+  end
+
+  test "none and a value of a list find nothing, as two values that no document has both do, and both stay" do
+    both = result("f=facet.keywords.shade&f=facet.lacks.keywords")
+
+    assert_equal [ 0, 0 ], [ both.total, result("f=facet.keywords.sun&f=facet.keywords.lawn").total ]
+    assert_equal({ "shade" => 0, "none" => 0 }, counted(both.counts.facets, "facet.keywords"))
   end
 
   test "none is gone when the document has a value" do
@@ -153,12 +175,12 @@ class ResultSetTest < ActiveSupport::TestCase
     HTM.db.run(<<~SQL)
       INSERT INTO nodes (content, content_hash, namespace, occurred_at, metadata)
       SELECT 'Paper ' || n, md5('paper ' || n), #{HTM.db.literal(@shelf.namespace)}, now(),
-             jsonb_build_object('document_id', 900000 + n, 'authors', jsonb_build_array((ARRAY['Dee Fox', 'D Fox', 'Fox D'])[n % 3 + 1])) FROM generate_series(1, 1500) n
+             jsonb_build_object('document_id', 900000 + n, 'authors', (ARRAY['Dee Fox', 'D Fox', 'Fox D', 'Dee Fox'])[n % 3 + 1:n % 3 + CASE WHEN n <= 300 THEN 2 ELSE 1 END]) FROM generate_series(1, 1500) n
     SQL
     set = spelled("f=facet.authors.Dee+Fox")
 
-    assert_equal [ 1_500, true, [] ], [ set.total, set.exact?, set.unknown ]
-    assert_equal({ "Dee Fox" => 500, "D Fox" => 500, "Fox D" => 500 }, set.facets(by: { metadata: { "authors" => { limit: 10 } } })[:metadata]["authors"])
+    assert_equal [ 1_500, true, [] ], [ set.total, set.exact?, set.unknown ], "300 of them have two of the spellings, and count once"
+    assert_equal({ "Dee Fox" => 600, "D Fox" => 600, "Fox D" => 600 }, set.facets(by: { metadata: { "authors" => { limit: 10 } } })[:metadata]["authors"])
   end
 
   test "two such values are one spelling of each, and who is unknown finds nothing" do
@@ -244,7 +266,8 @@ class ResultSetTest < ActiveSupport::TestCase
   test "all values of one of them, and those with a text in them" do
     counts = result("f=facet.room.hall").counts
 
-    assert_equal %w[hall attic cellar], counts.all_of("facet.room").values.map(&:text)
+    assert_equal({ "hall" => 5, "attic" => 4, "cellar" => 2, "none" => 1 }, counted([ counts.all_of("facet.room") ], "facet.room"))
+    assert_equal [ 1, nil ], [ result.counts.all_of("facet.keywords", like: "NO"), counts.all_of("facet.keywords") ].map { counted([ it ], "facet.keywords")["none"] }
     assert_equal %w[attic], counts.all_of("facet.room", like: "TT").values.map(&:text)
     assert_equal({ "isbn-ferns" => 1 }, counted([ counts.all_of("facet.isbn", like: "fern") ], "facet.isbn"))
     assert_equal({ "East corner" => 2 }, counted([ result.counts.all_of("term..beds:north") ], "term..beds:north"))
@@ -528,8 +551,9 @@ class ResultSetTest < ActiveSupport::TestCase
     result.counts.years.all
     seen = statements { result("q=shade&f=facet.room.hall&f=facet.keywords.shade&y=1998-2005").then { |set| [ set.counts.facets, set.counts.terms, set.counts.names, set.counts.years.all, set.hits ] } }
 
-    # One of them asks which kinds of sources the collection has, for the tags that come with documents (Htmseek::FreeTags)
-    assert_operator seen.size, :<=, 13, seen.join("\n\n")
+    # One of them asks which kinds of sources the collection has, for the tags that come with documents (Htmseek::FreeTags);
+    # one counts "none" beside the chosen room, as if no room was chosen
+    assert_operator seen.size, :<=, 14, seen.join("\n\n")
     own = seen.reject { it.include?("matches_0") }
     assert own.all? { it.match?(/LIMIT|\bIN \(|= 'core'|collection_id" = \d|unnest/) }, own.join("\n\n")
   end

@@ -264,6 +264,8 @@ class SourcesControllerTest < ActionDispatch::IntegrationTest
     HTM.db[:htmseek_listings].multi_insert(ids.map { { source_id: @source.id, document_id: it, last_seen_at: Time.current } })
     get collection_source_path(@collection, @source)
     assert_select ".strip .band", 500
+    assert_select "details.listed li", 500 # what their tooltips say, for who has no mouse
+    assert_equal css_select(".strip .band").first["data-tip"], css_select("details.listed li").first.text
     assert_select "h2", "The newest 500 of 600 documents"
     assert_select ".legend li", text: "in HTMseek: 600"
   end

@@ -36,6 +36,23 @@ class RegistryTest < Minitest::Test
     assert_equal %w[garden shelf], Htmseek.registry.check!.plugins.map(&:name) & %w[garden shelf]
   end
 
+  def test_a_key_of_two_plugins_is_the_facet_that_knows_the_values_as_it_was_declared
+    knows = facet("writers", :list, means: ->(_collection, name) { [ name ] })
+    list  = facet("writers", :list, narrow: true)
+    [ [ list, knows ], [ knows, list ] ].each do |one, other|
+      facets = registry("htmseek-a": ->(plugin) { plugin.facets one }, "htmseek-b": ->(plugin) { plugin.facets other }).facets_for(kinds: [])
+
+      assert_equal [ knows ], facets
+    end
+  end
+
+  def test_of_facets_that_know_nothing_the_first_is_taken
+    ground = Htmseek::Registry::Ground.new(domain: nil, kinds: [], registry: nil)
+    first  = facet("writers", :list)
+
+    assert_equal first, ground.one_of([ first, first.with(label: "Others") ])
+  end
+
   def test_things_are_found_by_name_or_not_at_all
     assert_equal "Waves", full.source("waves").about.title
     assert_equal "Sea", full.domain("sea").title
@@ -308,6 +325,15 @@ class RegistryCheckTest < Minitest::Test
   def test_a_setting_the_core_adds
     file_with("section: waves\ntitle: W\ngroup: Sources\nkeys: { when_changed: { type: boolean, default: true } }\n") do |file|
       assert_match(/"when_changed" of waves is added by the core \(one\)/, refusal(one: -> { it.source(source_class("waves")).settings(file) }))
+    end
+  end
+
+  def test_a_plugin_that_serves_files_outside_its_own_name_is_refused
+    Dir.mktmpdir do |base|
+      %w[plugins/one/a.js js/ui.js plugins/two/b.js].each { |file| Pathname(base).join(file).tap { it.dirname.mkpath }.write("") }
+
+      assert_equal "It serves /js/ui.js, /plugins/two/b.js: a plugin's files belong below /plugins/one/ (htmseek-one)", refusal("htmseek-one": -> { it.assets base })
+      assert_equal %w[a b c d].map { "#{it}.js" }, Dir.mktmpdir { |many| %w[a b c d].each { |name| File.write(File.join(many, "#{name}.js"), "") } && Htmseek::Registry::Plugin.astray([ Pathname(many) ], "one") }
     end
   end
 

@@ -2,7 +2,7 @@
 
 Start is the first page of a collection. Type what you are looking for, or choose from what is there.
 
-![The Start page: a field for words, the documents by year as bars, and lists of folders, authors, tags and organizations with their counts](../images/start.webp)
+![The Start page: a field for words, the documents by year as bars, and lists of folders, tags and organizations with their counts](../images/start.webp)
 
 ## Search
 
@@ -22,7 +22,7 @@ Everything below the field starts a search.
 
 Which lists there are depends on the collection:
 
-- one for each facet that a source brings, such as *Folder* and *Author* of a folder;
+- one for each facet that a source brings, such as *Folder* of a folder. Its *Authors* are a list only where the plugin `htmseek-authors` is not installed; with it, the **People** panel of a [search](search.md) has them;
 - one for the tags that a source brings;
 - one for each kind of name of the domain, such as *Organizations*, *Places*, *Products* and *Events* in the General domain.
 

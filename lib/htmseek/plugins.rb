@@ -268,6 +268,18 @@ module Htmseek
       (gems.keys | declared).reject { names.include?(short(it)) }.to_h { [ short(it), "#{it} #{reason(it, gems, without)} Its sources are not read." ] }
     end
 
+    # A folder of plugins/ that is loaded in the place of a gem of the bundle. git passes over that folder, so a
+    # copy that was left there would go unnoticed while the gem moves on. A folder that HTMSEEK_PLUGINS names is meant.
+    #
+    # @param found [Array<Pathname>] the entry files that were loaded
+    # @param gems [Hash{String => Pathname}] see gems
+    # @param root [Pathname] the application
+    # @return [Hash{String => String}] the short name of each => what hides what, a sentence
+    def hiding(found = loaded, gems: self.gems, root: APP_ROOT)
+      kept = found.select { real(it).to_s.start_with?("#{real(root.join(FOLDER))}/") && gems.key?("htmseek-#{short(it)}") }
+      kept.to_h { [ short(it), "#{it.dirname.dirname.relative_path_from(root)} is loaded, and not the gem htmseek-#{short(it)} of the bundle. Delete that folder if it was left over." ] }
+    end
+
     # @param gem [String] the name of a plugin that is a gem and was not loaded
     # @param gems [Hash{String => Pathname}] see gems
     # @param without [Array<String>] the short names that HTMSEEK_PLUGINS leaves out

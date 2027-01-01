@@ -1,0 +1,28 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "03d9e18458c08953a8778eb83528bf8ece5dcd5a2ac5523da4788939e6946ab1",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/controllers/jobs/retries_controller.rb",
+      "line": 12,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Pipeline::Failures.new(set_collection, set_collection.documents_dataset).where(**params.permit(:step, :error, :document).to_h.compact_blank.symbolize_keys)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Jobs::RetriesController",
+        "method": "create"
+      },
+      "user_input": "params.permit(:step, :error, :document).to_h.compact_blank.symbolize_keys",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "where is Pipeline::Failures#where, a method of this application with three named arguments, and not that of a query. The document becomes an Integer, and the step and the error are compared as values: none is ever text of a statement."
+    }
+  ],
+  "brakeman_version": "8.1.1"
+}

@@ -14,6 +14,7 @@
 // context is what a view of a plugin is given: see components/extensions.js.
 import { draw, resolved } from '../charts.js';
 import { unfocused } from '../focus.js';
+import { tableOf } from '../numbers.js';
 import { token } from '../tokens.js';
 import { h, toast } from '../ui.js';
 
@@ -41,13 +42,6 @@ function showSpec(name, spec) {
       h('button.btn', { type: 'button', onclick: () => dialog.close() }, 'Close')), h('pre.mono', { tabIndex: 0 }, text));
   document.body.append(dialog);
   dialog.showModal();
-}
-
-export function tableOf({ head, rows, note }, title) {
-  const numeric = head.map((_name, i) => rows.length > 0 && rows.every(row => typeof row[i] === 'number' || row[i] === ''));
-  const cell = (tag, value, i) => h(numeric[i] ? `${tag}.num` : tag, tag === 'th' ? { scope: 'col' } : {}, value instanceof Node ? value : String(value));
-  return h('div.table', { tabIndex: 0, role: 'region', 'aria-label': `${title} as a table` }, h('table.data', h('thead', h('tr', head.map((name, i) => cell('th', name, i)))),
-    h('tbody', rows.map(row => h('tr', row.map((value, i) => cell('td', value, i)))))), note && h('p.quiet', note));
 }
 
 const TOGGLE = Symbol('the Table button');

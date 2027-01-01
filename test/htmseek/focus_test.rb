@@ -20,6 +20,6 @@ class FocusTest < ActiveSupport::TestCase
 
   test "nothing about the search is kept in the browser" do
     assert_empty Dir.glob("public/js/**/*.js", base: Rails.root).select { Rails.root.join(it).read.include?("sessionStorage") }
-    assert_empty PluginCode.files("public/**/*.js").select { |_, file| file.read.include?("sessionStorage") }.keys, "a plugin's script, also of one that is a gem"
+    assert_empty PluginCode.files("**/*.{js,mjs}").select { |_, file| file.read.include?("sessionStorage") }.keys, "a plugin's script, also of one that is a gem"
   end
 end

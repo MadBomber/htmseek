@@ -145,11 +145,12 @@ function desk(element, state) {
 
   // ── what the address says ──
 
-  async function look() {
+  // typed: what is in a field now. Another search keeps it, unless this entry of the history has a question of its own
+  async function look(typed = '') {
     const { run } = state.now(), question = taken();
     if (run && run === shown) return;
     if (question) { fresh(question); ask(question); return; }
-    const made = run ? null : fresh(state.noted().question);
+    const made = run ? null : fresh(state.noted().question ?? typed);
     if (made && missing) { told(made); return; }
     const mine = ++turn, late = () => mine !== turn || signal.aborted;
     if (run) { quit(); place.classList.add('loading'); }
@@ -183,7 +184,7 @@ function desk(element, state) {
     update(given) {
       const changed = !query || !given.query.onPage(1).equals(query.onPage(1));
       ({ query, answer } = given);
-      if (changed) look();
+      if (changed) look(formNow?.text ?? sheetNow?.typed);
       formNow?.given(query, answer);
     },
     leave() { left.abort(); quit(); clear(); before.stop(); }

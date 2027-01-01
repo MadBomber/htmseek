@@ -10,6 +10,7 @@
 import { manifest } from '../api.js';
 import { add, viewsOf } from '../components/extensions.js';
 import { keepingFocus } from '../focus.js';
+import { narrower } from '../search/narrower.js';
 import { chips } from '../search/trail.js';
 import * as state from '../state.js';
 import { capital, count, h } from '../ui.js';
@@ -30,8 +31,11 @@ export async function mount(root, ctx) {
   const form = h('form.words', { role: 'search', onsubmit: event => { event.preventDefault(); state.go({ query: state.now().query.search(input.value) }); } }, input, h('button.btn.primary', { type: 'submit' }, 'Search'));
   const column = h('aside.column', { 'aria-label': 'Narrow the search' }), others = h('div.others');
   const trail = h('div.trail'), total = h('p.total', { 'aria-live': 'polite' }), said = h('p.said', { role: 'status' }), tabs = h('nav.tabs', { 'aria-label': 'Ways to look at them' });
-  const start = h('div'), stage = h('div.tab');
-  root.append(h('div.search', h('div.side', column, others), h('section.main', form, trail, total, said, start, tabs, stage)));
+  const start = h('div.starts'), stage = h('div.tab');
+  const side = h('div.side', { role: 'group', 'aria-label': 'What narrows the search' }, column, others), page = h('div.search');
+  const narrowing = narrower({ page, side, scrolled: () => root.parentElement });
+  page.append(side, h('section.main', form, trail, h('div.counted', total, narrowing.button), said, start, tabs, stage));
+  root.append(page);
 
   const parts = [[await import('../search/column.js'), column], [await import('../search/start.js'), start]];
   if (signal.aborted) return;
@@ -45,6 +49,7 @@ export async function mount(root, ctx) {
     const { query, tab: open } = state.now(), given = { query, answer, tab: open };
     if (answer?.of === 0) return ctx.empty();
     trail.replaceChildren(...chips(query, answer, state));
+    narrowing.update(query);
     total.replaceChildren(...(answer ? howMany(answer) : ['Searching…']));
     said.textContent = [note || remarks(answer).join(' '), address.said()].filter(Boolean).join(' ');
     const waiting = answer ? note && 'more' : 'all'; // all: nothing of what is shown is of this search
@@ -59,6 +64,7 @@ export async function mount(root, ctx) {
   const refresh = rounds(state, {
     signal, draw,
     failed(error) {
+      narrowing.close(); // what went wrong is said in the tab
       root.removeAttribute('data-waiting');
       root.removeAttribute('aria-busy');
       total.replaceChildren();
@@ -71,6 +77,7 @@ export async function mount(root, ctx) {
   state.watch((now, before) => {
     if (now.view !== 'search') return;
     const unreadable = address.read();
+    if (now.tab !== before.tab) narrowing.close();
     if (!now.query.equals(before.query)) input.value = now.query.words ?? '';
     else if (now.tab === before.tab && !unreadable) return;
     refresh();

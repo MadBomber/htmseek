@@ -35,6 +35,12 @@ class PluginsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".notice.bad", /the domain garden is not installed/
   end
 
+  test "a folder that hides the gem of its name is named" do
+    sign_in
+    Htmseek::Plugins.stub(:hiding, { "web" => "plugins/web is loaded, and not the gem htmseek-web of the bundle." }) { get plugins_path }
+    assert_select ".notice", /plugins\/web is loaded, and not the gem/
+  end
+
   test "a plugin that is in the bundle and was not loaded is named, with the reason" do
     sign_in
     Htmseek::Plugins.stub(:idle, { "web" => "htmseek-web is installed and not loaded: HTMSEEK_PLUGINS leaves it out (-web). Its sources are not read." }) { get plugins_path }

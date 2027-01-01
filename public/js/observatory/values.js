@@ -11,7 +11,8 @@ export function valuesChart(group, documents) {
     name: group.of, title: titled(group),
     empty: ({ values }) => !values.length,
     says: ({ values, total, more, widens }) => {
-      const top = values.reduce((a, b) => b.count > a.count ? b : a);
+      const named = values.filter(v => !v.filter?.startsWith('facet.lacks.')); // "none has the most" says something else
+      const top = (named.length ? named : values).reduce((a, b) => b.count > a.count ? b : a);
       const part = widens ? `. These are counted as if no ${group.label} were chosen: choosing another adds it.` : ` of ${count(total)} ${documents}.`;
       return `${top.text} has the most, ${count(top.count)}${part}${more ? ` These are the ${count(values.length)} most frequent.` : ''}`;
     },

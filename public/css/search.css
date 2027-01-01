@@ -33,6 +33,7 @@
 .view-search .dot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--of); }
 .view-search .looking { color: var(--ink-2); } .view-search .close > p { max-width: 80ch; }
 .view-search .empty + .close { margin-top: 0; }
+.view-search .says { display: grid; } .view-search .says > span { grid-area: 1 / 1; } .view-search .says[data-known] > :first-child { visibility: hidden; }
 
 /* an answer is on its way: what is chosen stays, what was counted is not shown, and what was found fades */
 .view-search .num, .view-search .tab { transition: opacity .15s; }
@@ -41,10 +42,16 @@
 @keyframes search-busy { from { background-position: -70% 0; } to { background-position: 170% 0; } }
 @media (prefers-reduced-motion: reduce) { .view-search[data-waiting] .main::before { animation: none; background-size: 100% 100%; } }
 
-/* On a narrow screen the column comes after the results, so a button leads there */
+/* On a narrow screen the column has no room beside the documents. The button "Narrow" puts it in the place of the tab
+   (js/search/narrower.js) and stays in sight above it. The tab keeps its width, so nothing in it is drawn anew */
 .view-search .narrower { display: none; }
 @container (max-width: 760px) {
-  .view-search .search { grid-template-columns: minmax(0, 1fr); } .view-search .main { padding: var(--s4); }
-  .view-search .narrower { display: inline-flex; }
-  .view-search .side { order: 1; border: 0; border-top: 1px solid var(--line); }
+  .view-search .search { position: relative; grid-template-columns: minmax(0, 1fr); align-content: start; padding: var(--s4) var(--s4) var(--s8); }
+  .view-search .main { display: contents; }
+  .view-search .counted { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s1) var(--s3); padding: var(--s1) 0; }
+  .view-search .narrower { display: inline-flex; min-width: 88px; min-height: 44px; justify-content: center; }
+  .view-search .side { display: none; order: 1; padding: var(--s4) 0 0; border: 0; background: none; outline-offset: -2px; }
+  .view-search .narrowing .side { display: block; }
+  .view-search .narrowing .tabs, .view-search .narrowing .tabs ~ .tab, .view-search .narrowing .starts { visibility: hidden; height: 0; margin: 0; overflow: hidden; border: 0; }
+  .view-search .narrowing .counted { position: sticky; top: 0; z-index: 2; margin: 0 calc(-1 * var(--s4)); padding: var(--s1) var(--s4); background: var(--field); border-bottom: 1px solid var(--line-strong); }
 }

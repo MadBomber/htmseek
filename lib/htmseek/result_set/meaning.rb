@@ -38,6 +38,12 @@ module Htmseek
         near.empty? ? [] : Hits.new(@set, @place, @asking, ids: (near - @asking.among(@set.asked, near)).first(MOST), matching:).to_a
       end
 
+      # The same search with these taken in, to say how many it finds before anybody wants it. No model is asked for
+      # that: #hits has asked for the vector of the words. HTM keeps what it finds, so the search itself has it then
+      #
+      # @return [ResultSet, nil] nil where nothing is offered, or a model would have to be asked
+      def taken_in = (@set.narrowed { it.by_meaning(true) } if wanted? && Memory::QuestionVectors.known?(@set.query.words))
+
       private
 
       def wanted? = @set.query.then { it.words? && !it.meaning } && @place.settings["search_by_meaning"]

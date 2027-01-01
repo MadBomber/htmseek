@@ -7,6 +7,8 @@ module Htmseek
   # and only here:
   #
   #   facet.room.hall         metadata: { "room" => "hall" }; two values of a facet with a single value: either
+  #   facet.lacks.room        metadata: { "room" => [ Memory::Lacking.of("room") ] }, one more value of a facet with a single value: with hall, either;
+  #                           of a list, and of "date", metadata: { "lacks" => "keywords" }: with shade, nothing
   #   facet.keywords.shade    metadata: { "keywords" => "shade" }; two of a list: both, [ [ "shade", "damp" ] ]
   #   facet.source.3          metadata: { "source_ids" => 3 }
   #   facet.authors.Ann Lee   metadata: { "authors" => [ "Ann Lee", "A Lee" ] } when the facet says what a value means: any of them;
@@ -43,6 +45,10 @@ module Htmseek
       # @return [Boolean] whether it finds the documents of a value itself
       def lists? = !facet.ids.nil?
 
+      # @return [Boolean] whether "none" is one more value to HTM: two values of a list have to be there both, and
+      #   documents that a facet found cannot be put together with others
+      def takes_none? = single? && (!lists? || !facet.means.nil?)
+
       # @param value [Object] as it is stored, or Stored
       # @param more [Array<Object>]
       # @return [Object] what HTM is asked for. To HTM a list is any of its values, and a list in it is a stored list
@@ -74,7 +80,7 @@ module Htmseek
       @query   = query
       @meaning = meaning
       @columns = facets.to_h { [ it.key, Column.new(it) ] }
-      @senses  = query.filters.to_h { [ it, [ found[it], itself(it), column_of(it)&.value(it.value) ].compact.first ] }
+      @senses  = query.filters.to_h { [ it, [ found[it], itself(it), none(it), column_of(it)&.value(it.value) ].compact.first ] }
     end
 
     # @return [Array(String, Hash)] the words, or nil, and the options of HTM#facets. HTM#recall takes them but for min_similarity:
@@ -137,7 +143,18 @@ module Htmseek
     # @return [Boolean] whether HTM compares the value of this filter of a facet: not where the facet found documents
     def compared?(filter) = column_of(filter).then { |column| !column.nil? && (!column.lists? || sense(filter).is_a?(Stored)) }
 
-    def column_of(filter) = (@columns[filter.key] if filter.kind == :facet)
+    # @return [Column, nil] that of a facet; for "none" the one it is a value of
+    def column_of(filter) = (lacked(filter) || @columns[filter.key] if filter.kind == :facet)
+
+    # @return [Column, nil] the one that "none" is a value of, when the filter is that
+    def lacked(filter)
+      return unless filter.kind == :facet && filter.key == Core::LACKS.key && @columns.key?(filter.key)
+
+      @columns[filter.value]&.then { it if it.takes_none? }
+    end
+
+    # @return [Stored, nil] what "none" stands for beside the other values of its facet
+    def none(filter) = lacked(filter)&.then { Stored.new(values: [ Memory::Lacking.of(it.name) ]) }
 
     # @return [Object, nil] of a filter that needs no facet and no looking up. What cannot be a tag is known to nobody
     def itself(filter)

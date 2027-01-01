@@ -1,6 +1,5 @@
 // Asking the server. Every call throws an Error with a readable message; when the server refused, status is its number.
 
-const kept = new Map();
 const meta = name => globalThis.document?.querySelector(`meta[name="${name}"]`)?.content;
 
 /** What the server says about the collection and what is installed (lib/htmseek/manifest.rb):
@@ -24,18 +23,14 @@ const send = (url, method, body, signal) => fetch(scoped(url), {
   method, signal, headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': meta('csrf-token') ?? '' }, body: JSON.stringify(body ?? {})
 }).catch(error => { throw error.name === 'AbortError' ? error : new Error('The HTMseek server does not answer. Is it still running?'); });
 
-/** GET JSON of the collection: get('/api/results'). With {keep: true} the answer is kept until refresh(). */
-export function get(url, { keep = false, signal } = {}) {
-  if (keep && kept.has(url)) return kept.get(url);
-  const asked = fetch(scoped(url), { signal })
+/** GET JSON of the collection: get('/api/results'). */
+export function get(url, { signal } = {}) {
+  return fetch(scoped(url), { signal })
     .catch(error => { throw error.name === 'AbortError' ? error : new Error('The HTMseek server does not answer. Is it still running?'); })
     .then(answer);
-  if (keep) { kept.set(url, asked); asked.catch(() => kept.delete(url)); }
-  return asked;
 }
 export const post = (url, body, { signal } = {}) => send(url, 'POST', body, signal).then(answer);
 export const remove = url => send(url, 'DELETE').then(answer);
-export const refresh = () => kept.clear();
 
 /** POST and read server-sent events: on(name, payload) for each. Resolves at the end.
  *  The server's "failure" event becomes a thrown Error. */
