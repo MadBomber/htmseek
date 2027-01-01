@@ -32,6 +32,33 @@ module Htmseek
         noted.import(%i[document_id collection_id path names], rows)
       end
 
+      # Gives memories these tags, of a tag and one below it the one below, as HTM's NodeTag.link_names does. That asks twice for each
+      # name of each memory; this is one statement for all, and writes nothing where they have them already
+      #
+      # @param node_ids [Array<Integer>] memories that are there
+      # @param names [Array<String>] of tags, which need not be there
+      # @return [void]
+      def link(node_ids, names)
+        return if node_ids.empty? || names.empty?
+
+        home = HTM::Namespace.home
+        HTM.db[<<~SQL, home, home, node_ids, tags(names)].insert
+          INSERT INTO node_tags (node_id, tag_id, created_at)
+          SELECT node.id, tag.id, now() FROM nodes node JOIN tags tag ON tag.namespace = ? WHERE node.namespace = ? AND node.id IN ? AND tag.id IN ?
+            AND NOT EXISTS (SELECT 1 FROM node_tags held WHERE held.node_id = node.id AND held.tag_id = tag.id AND held.deleted_at IS NULL)
+          ON CONFLICT (node_id, tag_id) DO UPDATE SET deleted_at = NULL WHERE node_tags.deleted_at IS NOT NULL
+        SQL
+      end
+
+      # @param names [Array<String>] of tags
+      # @return [Array<Integer>] the most specific of them, made or brought back where they are not there
+      def tags(names)
+        all   = HTM::Models::Tag
+        names = all.most_specific(names)
+        there = all.where(name: names).select_hash(:name, :id)
+        names.map { |name| there[name] || all.find_or_create_by_name(name).id }
+      end
+
       # @param terms [Array<Hash>] "vocabulary" and "code" of each
       # @return [Array<HTM::Models::VocabularyTerm>] those of lists that HTM has
       def headings(terms) = terms.map { it.values_at("code", "vocabulary") }.filter_map { |code, list| HTM::TagVocabulary.heading(code, list) unless FreeTags.vocabulary(list) }
