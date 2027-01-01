@@ -170,7 +170,7 @@ Each of the six has a file `.loki` and no `Rakefile`. It is read by `asgard`, th
 | Task | What it runs |
 |---|---|
 | `asgard test` | `bin/rails "htmseek:test:plugin[<the gem's folder>]"` |
-| `asgard quality` | every gate: the plugin's own tests; then the set of a source, or for a plugin without one the application's tests of it as it is installed; RuboCop in the application's style; the spelling; and the check that the package holds only what git tracks |
+| `asgard quality` | every gate: the plugin's own tests; then the set of a source, or for a plugin without one the application's tests of it as it is installed; RuboCop in the application's style; the spelling; and the check that the package holds only what git tracks, and all of it that is in `lib`, `app`, `config`, `public` and `test` |
 | `asgard build` | the same, then `gem build` into `pkg/` |
 | `asgard install` | puts the built package among the gems of the machine |
 | `asgard release` | see below |

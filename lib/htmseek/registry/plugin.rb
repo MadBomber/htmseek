@@ -22,6 +22,15 @@ module Htmseek
         "Tables"       => ->(plugin) { plugin.tables.map { "#{it.prefix}_*" } }
       }.freeze
 
+      # The files of every plugin are served from the root of the site, and of two at one address the first wins.
+      #
+      # @param folders [Array<Pathname>] that are served
+      # @param name [String] the short name of the plugin that they are of
+      # @return [Array<String>] the files in them that are not below plugins/<name>/, from their folder, sorted
+      def self.astray(folders, name)
+        folders.flat_map { |folder| folder.glob("**/*").select(&:file?).map { it.relative_path_from(folder).to_s } }.reject { it.start_with?("plugins/#{name}/") }.sort
+      end
+
       # @return [String] its short name, in addresses and in the ids of its views: "pubmed"
       def name = gem.delete_prefix("htmseek-")
 

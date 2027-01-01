@@ -311,6 +311,15 @@ class RegistryCheckTest < Minitest::Test
     end
   end
 
+  def test_a_plugin_that_serves_files_outside_its_own_name_is_refused
+    Dir.mktmpdir do |base|
+      %w[plugins/one/a.js js/ui.js plugins/two/b.js].each { |file| Pathname(base).join(file).tap { it.dirname.mkpath }.write("") }
+
+      assert_equal "It serves /js/ui.js, /plugins/two/b.js: a plugin's files belong below /plugins/one/ (htmseek-one)", refusal("htmseek-one": -> { it.assets base })
+      assert_equal %w[a b c d].map { "#{it}.js" }, Dir.mktmpdir { |many| %w[a b c d].each { |name| File.write(File.join(many, "#{name}.js"), "") } && Htmseek::Registry::Plugin.astray([ Pathname(many) ], "one") }
+    end
+  end
+
   def test_everything_wrong_is_said_at_once
     assert_equal 2, refusal(one: -> { it.domain(domain).facets(facet("kind")) }, two: -> { it.domain domain }).lines.size
   end
