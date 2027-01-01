@@ -156,5 +156,38 @@ Run one web server only. The work of the crew in Ask and the proposals of the ca
 
 ## Not offered now
 
-- **Docker.** The image builds, and starts beside a PostgreSQL with pgvector. Nothing more was tried with it.
+- **Docker.** The image builds and runs, and what was tried with it is [below](#what-was-tried-with-docker). That is too little to offer it.
 - **A server for others.** HTMseek was built to run on the computer of the person who uses it. Nothing in this manual was tried on a server that others reach.
+
+### What was tried with Docker
+
+These commands were run on a Mac with an M2 processor, in the folder `htmseek`. The image was built in about two minutes and has 480 MB.
+
+```bash
+docker build -t htmseek .
+docker network create htmseek
+
+password=$(openssl rand -hex 16)
+cat > .env.docker <<END
+POSTGRES_PASSWORD=$password
+HTMSEEK_DATABASE_URL=postgresql://postgres:$password@htmseek-db:5432/htmseek_production?sslmode=disable
+SECRET_KEY_BASE=$(openssl rand -hex 64)
+SOLID_QUEUE_IN_PUMA=1
+END
+
+docker run -d --name htmseek-db --network htmseek --env-file .env.docker \
+  -v htmseek_postgres:/var/lib/postgresql/data pgvector/pgvector:pg17
+until docker exec htmseek-db pg_isready -h 127.0.0.1 -U postgres; do sleep 1; done
+
+docker run -d --name htmseek --network htmseek --env-file .env.docker \
+  -v htmseek_storage:/rails/storage -p 127.0.0.1:3080:80 htmseek
+docker exec -it htmseek bin/rails htmseek:account EMAIL=you@example.org
+```
+
+HTMseek is then at <http://localhost:3080>. It makes its databases when it starts, and stops if PostgreSQL does not answer yet: that is what the line with `until` waits for.
+
+- **Keep `.env.docker`.** It holds the password of the database. Neither git nor the image takes it in.
+- **`sslmode=disable`** is there because this PostgreSQL has no SSL, and HTMseek asks for it in production.
+- **Your data is in the two volumes**, `htmseek_postgres` and `htmseek_storage`. A container that is replaced by a new one keeps it.
+- **Tried:** signing in, a collection, a source that was read, and a [plugin of one's own](../managing/plugins.md#in-a-docker-image).
+- **Not tried:** the models, so nothing that was read went further than *waiting*. LM Studio is not at `localhost` for a container; `HTM_PROVIDERS__LMS__URL` says where it is. Backup, updating from an older version, and `config/deploy.yml` were not tried either.

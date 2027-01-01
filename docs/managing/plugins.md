@@ -90,3 +90,21 @@ HTMseek tells you, and loses nothing.
 ## A plugin of your own
 
 The folder `plugins/` of HTMseek is empty. It is for plugins that are folders, not gems: your own, or a checkout of one. [Writing a plugin](../writing-plugins/index.md) says how to make one.
+
+### In a Docker image
+
+Docker is [not offered yet](../running/operations.md#not-offered-now). This much was tried: the image holds the plugins that the `Gemfile` names, and a plugin of your own is a folder there too. Put it in a folder `my-plugins`, such as `my-plugins/htmseek-garden`, and beside that a `Dockerfile` for an image that begins with HTMseek's:
+
+```dockerfile
+FROM htmseek
+COPY my-plugins /rails/my-plugins
+ENV HTMSEEK_PLUGINS=plugins:/rails/my-plugins
+```
+
+```bash
+docker build -t my-htmseek .
+```
+
+Start `my-htmseek` in place of `htmseek`. Without an image of your own, mount the folder: add `-v "$PWD/my-plugins:/rails/my-plugins:ro" -e HTMSEEK_PLUGINS=plugins:/rails/my-plugins` to the `docker run` of HTMseek.
+
+Such a plugin can use only the gems that HTMseek has.
