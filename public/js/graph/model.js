@@ -77,6 +77,9 @@ function degrees(ends, N) {
   return degree;
 }
 
+/** What a point is known by in any picture of the search, whatever its position in this one */
+export const keysOf = ({ ids, filters }) => filters.map((filter, i) => filter ?? `document ${ids[i]}`);
+
 /** How bright each point is: all of them, or one and what it is joined to */
 export function brightness({ N, near }, hovered = -1) {
   const levels = new Float32Array(N).fill(hovered < 0 ? 1 : DIM);

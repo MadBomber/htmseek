@@ -38,7 +38,7 @@ class GraphSizeTest < BrowserTest
     assert_selector ".graph details.drawn li", visible: :all, minimum: LEAST + 1
     drawn
     whole = listed
-    assert_equal made[:points], whole + all(".graph .shared button").size
+    assert_equal made[:points], whole + all(".graph .shared button.sug").size
     assert_equal GRAPH, address, "a link does not carry it"
     page.execute_script("window.fetch = address => { window.asked = address; return new Promise(() => {}); }") # no file is made here, see TakenGraphTest
     click_button "Download this graph"

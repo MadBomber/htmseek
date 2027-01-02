@@ -3,6 +3,7 @@
 // pointed at cannot narrow a search here, so a click shows what the file knows about it.
 import { capital, count, h, plural } from '../elements.js';
 import { legend, groups } from './legend.js';
+import { Hidden } from './hidden.js';
 import { buildModel } from './model.js';
 import { Picture } from './picture.js';
 import { drawSheet } from './sheet.js';
@@ -11,9 +12,9 @@ const read = id => JSON.parse(document.getElementById(id).textContent);
 const button = (text, act, label) => h('button', { type: 'button', onclick: act, 'aria-label': label ?? null }, text);
 
 /** What the file is of: "5 of 41 documents. Searched for: “leukemia”, 2006" */
-export function about({ documents, total, exact, wording }, searched = []) {
+export function about({ documents, total, exact, wording }, searched = [], hidden = []) {
   const drawn = documents.length, all = exact && total <= drawn;
-  return [`${all ? count(drawn) : `${count(drawn)} of ${exact ? '' : 'more than '}${count(total)}`} ${wording}.`, searched.length && `Searched for: ${searched.join(', ')}.`].filter(Boolean).join(' ');
+  return [`${all ? count(drawn) : `${count(drawn)} of ${exact ? '' : 'more than '}${count(total)}`} ${wording}.`, searched.length && `Searched for: ${searched.join(', ')}.`, hidden.length && `Hidden by who sent it: ${hidden.join(', ')}.`].filter(Boolean).join(' ');
 }
 
 /** How the picture stood, when it is one of this drawing */
@@ -42,7 +43,9 @@ export function sharedCard(one, data, open) {
 }
 
 class Page {
-  constructor(data, kept) {
+  constructor(all, kept) {
+    const hidden = Hidden.read(kept?.hidden), data = hidden.of(all);
+    this.gone = hidden.names(all);
     const model = buildModel(data), base = fitting(kept?.standing, model.N);
     Object.assign(this, { data, kept });
     this.picture = new Picture(model, { open: id => this.open(id), narrow: filter => this.thing(filter), says: i => i < model.documents ? 'Click to read it' : 'Click to see what has it' },
@@ -61,7 +64,7 @@ class Page {
   }
 
   show() {
-    const { data, kept, picture } = this, said = about(data, kept?.searched);
+    const { data, kept, picture } = this, said = about(data, kept?.searched, this.gone);
     document.title = data.title;
     const controls = h('div.controls', button('Home', () => picture.home(), 'Home: the view it was sent with'), button('Fit', () => picture.refit(), 'Fit: all of it'), button('↺', () => picture.turn(-1), 'Turn left'), button('↻', () => picture.turn(1), 'Turn right'),
       button('+', () => picture.zoom(1.3), 'Closer'), button('−', () => picture.zoom(1 / 1.3), 'Farther'), button('Print', () => print()));

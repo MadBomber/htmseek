@@ -1125,3 +1125,13 @@ The owner searched for an author and got nothing, while the panel of authors fou
 - **It is a request of its own, `api/called`**, which the results do not wait for, and which asks no model.
 - **Another name of a thing counts only when it is all of the words.** The models wrote those, and with single words of them *down* offered Alzheimer's disease.
 - **What a facet finds itself without storing it is not looked for**, such as institutions: only the plugin knows those.
+
+## Kinds and things can be hidden in the graph (2027-01-02)
+
+The owner found the graph of a search cluttered with lines, and wanted to take some out by hand.
+
+- **The page hides, and the server is not asked** (`public/js/graph/hidden.js`). The drawing stays as it came; the picture is made of the part that is shown. So nothing takes the place of what is hidden, which would fill the picture again.
+- **A new picture takes the place of the old one and goes on from where its points were**, with the camera where the reader had it. Alternative: taking points out of the picture that is there. A point is known by its position in the model, in the names, the brightness and the download, and each of those would have to know what is missing.
+- **What is hidden is kept for each search, as long as the page lasts**, and is not in the address: a link leads to a search, and not to how somebody looked at it.
+- **The line above the picture is one row whatever it says, and a hidden thing stays in the list**, so that nothing moves away from the pointer while several are hidden one after the other.
+- **The file to take away is told what is hidden, and leaves it out when it is opened.** It is still in the file's data, which the manual says.

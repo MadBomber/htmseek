@@ -56,6 +56,7 @@ test('the file is put by when it is whole; a server that refuses or is silent is
 test('the page says how much it shows of what, and what was searched for', () => {
   assert.equal(about(DATA), '2 notes.');
   assert.equal(about({ ...DATA, total: 41 }, ['“shade”', '2006']), '2 of 41 notes. Searched for: “shade”, 2006.');
+  assert.equal(about(DATA, [], ['Room', 'hall']), '2 notes. Hidden by who sent it: Room, hall.');
   assert.equal(about({ ...DATA, total: 1000, exact: false }), '2 of more than 1,000 notes.');
 });
 
