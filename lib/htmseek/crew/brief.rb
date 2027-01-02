@@ -61,6 +61,8 @@ module Htmseek
       # @param question [String, nil] complete in itself; counts only for a question that follows up on another
       # @param searches [Array<String>]
       # @param names [Array<String>]
+      # @param chart [Boolean] whether the planner wants one. A question for a number of documents gets one in any case:
+      #   the planner says no to some of them, and then nothing that the writer reads has the number (issue 163)
       # @return [Hash] question:, searches:, names:, chart:
       def plan(chart:, question: nil, searches: [], names: [])
         asked    = understood(question.to_s.strip)
@@ -69,7 +71,7 @@ module Htmseek
           asked    = "#{self.question.sub(/[?.!\s]*\z/, '')}? (After: #{asked_before})"
           searches = searches.map { |search| "#{search} #{names.first(2).join(' ')}".strip }
         end
-        { question: asked, searches: searches.empty? ? [ asked ] : searches, names: tidy(names, 3), chart: }
+        { question: asked, searches: searches.empty? ? [ asked ] : searches, names: tidy(names, 3), chart: chart || words.count_wanted?(asked) }
       end
 
       private

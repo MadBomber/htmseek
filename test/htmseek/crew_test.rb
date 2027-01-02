@@ -684,6 +684,17 @@ class CrewTest < Minitest::Test
     assert_equal [ 1 ], events.last.last[:answer][:article_ids]
   end
 
+  # The planner says no to some of these, and then nobody counts (issue 163)
+  def test_a_question_for_a_number_of_documents_gets_a_chart_whatever_the_planner_says
+    draws = ->(_) { { tools: { draw_chart: [ { shows: "articles_by_year", about: "leukemia" } ] } } }
+    model = CrewFakes::Model.new(**scripts(analyst: draws, writer: ->(_) { { text: "There is 1 article." } }))
+    page  = run_of("How many documents are about leukemia?", model:).go.page
+
+    assert page[:plan][:chart]
+    assert_equal [ "answered", 1 ], [ page[:state], page[:charts].size ]
+    assert_equal [ "There is 1 article [chart 1]." ], shown(page).map { it[:text] }
+  end
+
   def test_no_memory_is_said_and_is_no_answer
     page = run_of(model: CrewFakes::Model.new(**scripts(writer: ->(_) { { text: "The memory does not answer this. Cytarabine treats leukemia [11]." } }))).go.page
 

@@ -53,6 +53,18 @@ module Htmseek
       # The same in one word: "articles"
       def noun = @wording.noun
 
+      # Whether a question asks for a number of documents: "How many articles are about ...?", "the number of documents
+      # from 2020". Only a count answers that. Not "How many patients ...?", which the texts answer, nor "How many
+      # articles did the review include?", which asks for what one of them says.
+      #
+      # @param question [String]
+      # @return [Boolean]
+      def count_wanted?(question)
+        own  = [ *documents.split, "different" ].map { Regexp.escape(it) }.join("|")
+        many = [ noun, "documents" ].map { Regexp.escape(it) }.join("|")
+        question.match?(/\b(?:how many|number of)\s+(?:of\s+)?(?:(?:the|these|those|all|its|your|#{own})\s+)*(?:#{many})\b(?!\s+(?:did|does)\b)/i)
+      end
+
       # What the text of one is called: "abstract"
       def text = @origin.text
 
