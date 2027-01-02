@@ -110,7 +110,7 @@ export class Tab {
     return this.update({ answer: this.answer });
   }
 
-  /** Takes something out of the picture or puts it back: change(hidden). What stays goes on from where it is */
+  /** Takes something out of the picture or puts it back: change(hidden). What stays goes on from where it is, and all of it is shown */
   hide(drawing, change) {
     change(hiddenOf(this.state.now().query));
     const from = this.stood();
@@ -125,7 +125,7 @@ export class Tab {
     const standing = this.picture?.standing();
     if (!standing) return null;
     keysOf(this.picture.model).forEach((key, i) => this.places.set(key, standing.places[i]));
-    return { position: standing.position, target: standing.target, moved: this.picture.moved };
+    return { position: standing.position, target: standing.target };
   }
 
   draw(drawing, from = null) {
@@ -274,7 +274,7 @@ export function linked(documents, links, left_out, open) {
 }
 
 // How the picture is moved with a mouse or a finger. The buttons in it do the same for the keyboard
-const HINT = 'Drag to turn it. Drag with the right button, or with Shift held, to move it. Pinch, or scroll with Ctrl or ⌘ held, to zoom. A finger turns it sideways, and scrolls the page up and down.';
+const HINT = 'Drag to turn it. Drag with the right button, or with Shift held, to move it. Scroll or pinch over it to zoom; to scroll the page, point beside it. A finger turns it sideways, and scrolls the page up and down.';
 
 function controls(picture) {
   const button = (text, label, act) => tipped(h('button.btn', { type: 'button', 'aria-label': label, onclick: act }, text), label);

@@ -60,7 +60,7 @@ class Page {
     return [h('h2', `The ${plural(documents.length, 'document', wording)}`), h('ul', documents.map(one => h('li', button(one.title, () => this.open(one.id))))),
       shared.length > 0 && [h('h2', 'What they share'), groups(shared).map(group => [h('h3', group.label), h('ul', group.things.map(one => h('li', button(`${one.text} (${count(one.documents.length)})`, () => this.thing(one.filter)))))])],
       h('h2', 'What the signs mean'), legend(shared, wording, links.length > 0),
-      h('h2', 'How to move the graph'), h('p.quiet', 'Drag to turn it. Drag with the right button, or with Shift held, to move it. Scroll or pinch to zoom; on a narrow window, hold Ctrl or ⌘ while you scroll. Home brings back the view it was sent with.')].flat(3).filter(Boolean);
+      h('h2', 'How to move the graph'), h('p.quiet', 'Drag to turn it. Drag with the right button, or with Shift held, to move it. Scroll or pinch to zoom. Home brings back the view it was sent with.')].flat(3).filter(Boolean);
   }
 
   show() {

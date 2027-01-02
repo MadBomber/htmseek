@@ -17,6 +17,19 @@ class HiddenGraphTest < BrowserTest
   # A new picture took the place of the one before
   def until_points(number) = until_true { page.evaluate_script("Boolean(window.scene)") && made[:points] == number }
 
+  def far_away = Math.sqrt(view_from.sum { it**2 })
+
+  # The longest way from a point to the one nearest to it
+  def to_nearest
+    page.evaluate_script(<<~JS)
+      (() => {
+        const all = [];
+        window.scene.traverse(one => { if (one.__graphObjType === 'node') all.push(one.position); });
+        return Math.max(...all.map(one => Math.min(...all.filter(other => other !== one).map(other => one.distanceTo(other)))));
+      })()
+    JS
+  end
+
   in_each_theme "a kind and a single thing are taken out, the documents stay, and Show all brings everything back" do
     open GRAPH
     before = settled_picture
@@ -67,6 +80,29 @@ class HiddenGraphTest < BrowserTest
     assert_no_selector ".graph .without", text: "Hidden"
     assert_selector ".graph .switches [aria-pressed=true]"
     assert_no_selector ".graph .switches [aria-pressed=false]"
+  end
+
+  test "documents that nothing joins any more stay near each other" do
+    open GRAPH
+    settled_picture
+    all(".graph .switches button").size.times { |at| all(".graph .switches button")[at].click }
+    until_true { page.evaluate_script("Boolean(window.scene)") && made[:lines].zero? }
+    drawn
+    assert_operator made[:points], :>, 1
+    assert_operator to_nearest, :<, 150, "if they only pushed each other away it would be 260"
+  end
+
+  test "the wheel zooms over the picture, and the page stays where it is" do
+    open GRAPH
+    drawn
+    keep_camera
+    page.execute_script("document.querySelector('#{PICTURE}').scrollIntoView({ block: 'center' })")
+    page.driver.browser.action.move_to(find(PICTURE).native).perform
+    until_true { page.evaluate_script("Boolean(window.camera)") }
+    before, place = far_away, top_of(PICTURE)
+    page.driver.browser.action.scroll_from(Selenium::WebDriver::WheelActions::ScrollOrigin.element(find(PICTURE).native), 0, -240).perform
+    until_true { far_away < before * 0.97 }
+    assert_equal place, top_of(PICTURE)
   end
 
   test "on a phone the switches and the line fit the page" do

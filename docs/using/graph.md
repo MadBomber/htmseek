@@ -36,6 +36,8 @@ When too many lines cross, take some of them out:
 - **A whole kind.** Below the picture is a switch for each kind of thing that the documents share, with the number of them. Click one, such as **Authors**, and all its points and lines go. Click it again to bring them back. **Leads to**, where there is one, does the same for the arrows between documents.
 - **A single thing.** In the list **Shared by these documents**, click **Hide** beside it. What nearly all documents share tells you little and has the most lines, so begin with that. **Show** brings it back.
 
+What is left is arranged anew and moves together into the space that is free, and all of it is shown, from the side you had turned it to. If your computer is set to reduce motion, you see the new arrangement at once, without the way to it.
+
 The line above the picture says what is hidden, and **Show all** brings everything back.
 
 Hiding changes the picture only. The search finds the same documents, and all that were drawn stay, also one that nothing joins any more. What is hidden is not replaced by the next thing that the documents share.
@@ -52,7 +54,9 @@ Each search has its own: another one begins with everything shown. When you come
 | Drag | turns the picture |
 | Drag sideways with a finger | turns the picture. Up or down scrolls the page |
 | Drag with the right button, or with ++shift++ held | moves the picture |
-| Pinch, or scroll with ++ctrl++ or ++cmd++ held | zooms. Scrolling alone moves the page |
+| Scroll with the wheel, or pinch | zooms |
+
+To scroll the page, point beside the picture. When you are already scrolling the page and the picture comes under the pointer, the page goes on until you stop the wheel for a moment.
 
 Your hand need not be still when you click a point: up to 8 pixels of movement between pressing and letting go count as a click, and the picture does not turn. What moves farther is a drag, and opens nothing. When the drawer opens or closes, the picture is fitted to its new width, unless you have turned, moved or zoomed it. The lists below the picture do the same as a click.
 
