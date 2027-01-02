@@ -6,7 +6,7 @@ require_relative "test_helper"
 # a field comes from its plugin. Comments may give an example.
 class CoreWordsTest < Minitest::Test
   FILES = %w[app/**/*.{rb,erb,js} lib/**/*.{rb,rake} config/**/*.{rb,yml} public/js/**/*.js public/css/**/*.css
-             lib/htmseek/graph/template.html].freeze
+             lib/htmseek/export/page.html].freeze
   WORDS = /pubmed|mesh|journal|pmid|abstract|ncbi|medic|karyo|\bgenes?\b|chromosom|affiliation|disease|\bdrugs?\b|patient|clinical|syndrome|authors\.|\btrials?\b/i
   # What removes the comments of each kind of file. A # inside of a line may be more than a comment, so it needs a space on both sides.
   COMMENTS = { ".html" => %r{<!--.*?-->|/\*.*?\*/|(?<![:'"`\\])//[^\n]*}m, ".css" => %r{/\*.*?\*/}m, ".js" => %r{/\*.*?\*/|(?<![:'"`\\])//[^\n]*}m, ".erb" => /<%#.*?%>/m }.freeze
@@ -18,7 +18,8 @@ class CoreWordsTest < Minitest::Test
     "lib/htmseek/crew/citations.rb"    => /abstracts\?/,            # a word that a writer may use for its sources
     "lib/htmseek/crew/citing.rb"       => /POINTS = /,             # words that tie a claim to another, and what the writer is told of them
     "lib/htmseek/crew/members.rb"      => /Never write "that trial"/,
-    "public/js/graph/picture.js"       => /three\.Mesh/ # three.js's own names for what a point is made of
+    "public/js/graph/picture.js"       => /three\.Mesh/, # three.js's own names for what a point is made of
+    "public/js/graph/sheet.js"         => /three\.Mesh/
   }.freeze
 
   # @return [Array<String>] "file:line: what it says" of each line with such a word

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- This file has everything in it. It asks nobody for anything, and the browser is told to see to that -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Graph</title>
+<style>
+__COLOURS__
+:root { --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --radius: 6px; --ease: ease; }
+__GRAPH_STYLE__
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--field); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+#page { display: grid; grid-template-columns: minmax(0, 1fr) 400px; height: 100vh; }
+#page .frame { position: relative; min-height: 0; }
+#page .picture { height: 100%; border: 0; border-radius: 0; }
+#page .names { font-size: 14px; }
+#page .said { padding: var(--s5); }
+aside { overflow-y: auto; padding: var(--s5); background: var(--panel); border-left: 1px solid var(--line); }
+h1 { margin: 0; font-size: 22px; line-height: 1.3; }
+h2 { margin: var(--s5) 0 var(--s2); font-size: 18px; line-height: 1.35; overflow-wrap: anywhere; }
+h2:focus { outline: none; }
+h3 { margin: var(--s4) 0 var(--s1); font-size: 16px; color: var(--ink-2); }
+p { margin: var(--s2) 0; }
+.quiet, dt { color: var(--ink-2); }
+.text { white-space: pre-line; overflow-wrap: anywhere; }
+dl { margin: var(--s3) 0; } dd { margin: 0 0 var(--s2); overflow-wrap: anywhere; }
+a { color: var(--link); }
+ul { margin: 0; padding: 0; list-style: none; }
+button { min-height: 44px; padding: var(--s2) var(--s3); font: inherit; color: var(--ink); background: var(--raised); border: 1px solid var(--line-strong); border-radius: var(--radius); cursor: pointer; }
+button:hover { background: var(--hover); }
+li button { width: 100%; text-align: left; background: none; border-color: transparent; overflow-wrap: anywhere; }
+:focus-visible { outline: 3px solid var(--document); outline-offset: 1px; }
+.controls { position: absolute; left: var(--s4); bottom: var(--s4); display: flex; flex-wrap: wrap; gap: var(--s2); }
+.controls button { min-width: 48px; min-height: 48px; }
+.view-search .graph .legend { font-size: 16px; }
+.view-search .graph .swatch { width: 14px; height: 14px; }
+body > .float-tooltip-kap { z-index: 9; max-width: min(340px, calc(100vw - 20px)); padding: 10px 12px; overflow: hidden; background: var(--raised); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--radius); font: inherit; }
+.tt-title { display: block; } .tt-act { margin-top: 6px; color: var(--link); }
+@media (max-width: 800px) {
+  #page { display: block; height: auto; }
+  #page .picture { height: 65vh; }
+  aside { border: 0; }
+}
+/* What is printed: a sheet of its own in the light colours, see public/js/graph/sheet.js */
+#paper { display: none; }
+@page { size: landscape; margin: 12mm; }
+@media print {
+  html[data-theme] { color-scheme: light; background: none; } /* or the margins are dark */
+  body { background: none; font-size: 13px; }
+  body > * { display: none !important; }
+  body > #paper { display: block !important; color: var(--ink); }
+  #paper h1 { font-size: 18px; }
+  #paper canvas { display: block; width: 100%; height: auto; }
+  #paper .legend { font-size: 13px; }
+  #paper .swatch { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  #paper ol { margin: 0; padding-left: 2.2em; } #paper li { break-inside: avoid; overflow-wrap: anywhere; }
+}
+</style>
+</head>
+<body class="view-search">
+<main id="page" class="graph"></main>
+<section id="paper" class="graph" data-theme="light"></section>
+<noscript>This page needs JavaScript.</noscript>
+<script type="application/json" id="drawing">__DRAWING__</script>
+<script type="application/json" id="kept">null</script>
+<script type="text/plain" id="licences">__LICENCES__</script>
+<script type="importmap">__SCRIPTS__</script>
+<script type="module">import '__ENTRY__';</script>
+</body>
+</html>

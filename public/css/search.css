@@ -7,6 +7,12 @@
 /* what narrows */
 .view-search .side { padding: var(--s5) var(--s4) var(--s7); border-right: 1px solid var(--line); background: color-mix(in oklab, var(--panel) 55%, var(--field)); }
 .view-search .side section { margin-bottom: var(--s5); }
+/* its sections are closed at first (js/search/folds.js). The line that opens one is as tall as a finger or a large pointer needs it */
+.view-search .fold { border-bottom: 1px solid var(--line); } .view-search .fold[open] { padding-bottom: var(--s4); }
+.view-search .fold summary { display: flex; align-items: center; gap: var(--s3); min-height: 44px; padding: 6px 4px; border-radius: 4px; cursor: pointer; list-style: none; } .view-search .fold summary:hover { background: var(--hover); }
+.view-search .fold summary::-webkit-details-marker { display: none; }
+.view-search .fold summary::before { content: ""; flex: none; width: 8px; height: 8px; margin: 0 2px; border: solid var(--ink-2); border-width: 0 2px 2px 0; transform: rotate(-45deg); } .view-search .fold[open] summary::before { transform: rotate(45deg); }
+.view-search .fold h3 { flex: 1; min-width: 0; margin: 0; font-size: 16px; overflow-wrap: anywhere; } .view-search .fold .chosen { flex: none; padding: 1px 8px; border-radius: 99px; background: color-mix(in oklab, var(--document) 22%, var(--field)); font-size: 13px; }
 
 .view-search .words { display: flex; gap: var(--s2); max-width: 900px; } .view-search .words .field { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; font-size: 17px; background: var(--panel); }
 .view-search .words .btn { min-width: 96px; justify-content: center; }
@@ -55,3 +61,8 @@
   .view-search .narrowing .tabs, .view-search .narrowing .tabs ~ .tab, .view-search .narrowing .starts { visibility: hidden; height: 0; margin: 0; overflow: hidden; border: 0; }
   .view-search .narrowing .counted { position: sticky; top: 0; z-index: 2; margin: 0 calc(-1 * var(--s4)); padding: var(--s1) var(--s4); background: var(--field); border-bottom: 1px solid var(--line-strong); }
 }
+/* What has the words for its name, above the results: as tall as a large pointer or a finger needs it */
+.view-search .by-name, .view-search .by-name div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); } .view-search .by-name { margin: var(--s3) 0; font-size: 16px; } .view-search .by-name p { margin: 0; } .view-search .by-name div { min-width: 0; }
+.view-search .by-name .btn { gap: 8px; min-height: 44px; padding: 8px 14px; max-width: 100%; font-size: 16px; text-align: left; white-space: normal; } .view-search .by-name .of, .view-search .by-name .num { color: var(--ink-2); }
+/* On a phone in one row that is moved sideways: below one another they would push the results out of sight */
+@media (max-width: 720px) { .view-search .by-name { display: grid; } .view-search .by-name div { flex-wrap: nowrap; overflow-x: auto; } .view-search .by-name .btn { flex: none; max-width: none; white-space: nowrap; } }

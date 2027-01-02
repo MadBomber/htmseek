@@ -3,45 +3,54 @@
 require_relative "test_helper"
 require "open3"
 
-# The graph of the whole collection as a page to take away, and the scripts of the Graph tab
+# The graph of a search as a page to take away, and the scripts of the Graph tab
 class HtmseekExportTest < Minitest::Test
   include HtmseekRequests
 
-  def graph = @graph ||= HtmseekTestRows.dataset.graph
+  Export = Htmseek::Export
+  DRAWING = { query: "q=shade", total: 2, exact: true, documents: [ { id: 7, title: "</script>\\0 Ferns", date: nil } ], shared: [], left_out: 0, links: [], links_left_out: 0, suggestions: [ 1 ] }.freeze
+  POINTS  = [ { id: 7, kind: "proposition", label: "no document" }, { id: 7, kind: "article", label: "Ferns", text: "Shade.", url: nil, facts: [ [ "Room", "hall" ] ] } ].freeze
 
-  def test_the_page_brings_the_colours_of_a_theme
-    page = Htmseek::Export.page(graph, title: "Sleep", database: "somewhere")
+  def data = Export.data(DRAWING, POINTS, title: "Garden", wording: "notes")
+  def page = @page ||= Export.page(data)
 
+  def test_it_has_what_is_drawn_and_what_is_known_about_the_documents
+    assert_equal({ 7 => { text: "Shade.", facts: [ [ "Room", "hall" ] ] } }, data[:details])
+    assert_equal [ "Garden", "notes", 2, nil ], data.values_at(:title, :wording, :total, :suggestions)
+  end
+
+  def test_the_page_has_everything_in_it
     assert_includes page, Htmseek::Core::DARK.css
-    refute_includes page, Htmseek::Export::COLOURS
+    assert_includes page, Htmseek::Core::LIGHT.css, "for what is printed"
+    refute_match(/__[A-Z_]+__/, page.gsub(%r{<script type="importmap">.*?</script>}m, ""))
+    refute_match(/(?:src|href)="(?!data:)/, page, "nothing is fetched")
+    assert_includes page, "default-src 'none'"
+    assert_includes page, '<script type="application/json" id="kept">null</script>', "where public/js/graph/save.js writes"
   end
 
-  def test_the_page_has_the_data_and_the_name_of_the_database
-    page = Htmseek::Export.page(graph, title: "Sleep", database: "somewhere", template: "<script>#{Htmseek::Graph::PLACEHOLDER}</script>")
+  def test_data_cannot_end_the_script_element
+    inside = page[%r{<script type="application/json" id="drawing">(.*?)</script>}m, 1]
 
-    assert_equal "somewhere", JSON.parse(page[%r{<script>(.*)</script>}, 1])["database"]
-    refute graph.key?(:database), "the kept graph is not changed"
+    assert_equal "</script>\\0 Ferns", JSON.parse(inside)["documents"].first["title"]
   end
 
-  Between = Struct.new(:from, :to)
+  def test_every_script_that_is_imported_is_there_by_the_name_it_is_asked_for
+    scripts = Export::Scripts.new
+    asked   = scripts.texts.values.flat_map { |text| text.scan(%r{(?:\bfrom\s*|\bimport\s*\(?\s*)["'](htmseek/[^"']+)["']}).flatten }.uniq
 
-  def among(*links, left_out: 0) = Link::Among.new(links:, left_out:)
-
-  def test_links_between_documents_are_a_layer_of_lines_between_their_points
-    points = [ { id: 4, kind: "proposition" }, { id: 4, kind: "article" }, { id: 9, kind: "article" } ]
-    made   = Htmseek::Export.linked({ points:, layers: { tagged: [ 0, 1 ] } }, among(Between.new(4, 9), Between.new(4, 9), Between.new(9, 4), Between.new(4, 404), left_out: 5))
-
-    assert_equal({ tagged: [ 0, 1 ], linked: [ 1, 2, 2, 1 ] }, made[:layers])
-    assert_equal 5, made[:links_left_out]
-    assert_equal [], Htmseek::Export.linked(graph, among)[:layers][:linked]
-    refute graph[:layers].key?(:linked), "the kept graph is not changed"
+    assert_operator asked.size, :>, 10
+    assert_empty asked - scripts.texts.keys
+    assert_equal scripts.texts.keys.sort, [ scripts.entry, *asked ].uniq.sort
+    assert_empty scripts.texts.values.grep(%r{^(?:import|export)[^\n]*from\s*["']\.}), "a folder is known to none of them"
+    assert_empty scripts.texts.keys.grep(/api|state|bus/), "nothing that asks a server"
+    assert_equal scripts.texts.keys, JSON.parse(scripts.to_s)["imports"].keys
   end
 
-  def test_the_page_draws_a_graph_that_has_no_links_and_one_that_has
-    template = File.read(Htmseek::Graph::TEMPLATE)
+  def test_it_is_another_version_when_a_script_is_another
+    other = Struct.new(:to_s).new("{}")
 
-    assert_includes template, "linked:"
-    assert_includes template, "data.layers[name] || []"
+    assert_equal Export.version, Export.version
+    refute_equal Export.version, Export.version(other)
   end
 
   def teardown = forget_shelves
@@ -52,13 +61,12 @@ class HtmseekExportTest < Minitest::Test
 
     assert_predicate last_response, :ok?
     assert_match(/\Aattachment; filename="down-syndrome-research-graph.html"/, last_response["content-disposition"])
-    refute_includes last_response.body, Htmseek::Graph::PLACEHOLDER
   end
 
   def test_the_scripts
     skip "node is not installed" unless system("node", "--version", out: File::NULL, err: File::NULL)
 
-    output, status = Open3.capture2e("node", "--no-warnings", "--test", File.join(__dir__, "graph_test.mjs"))
+    output, status = Open3.capture2e("node", "--no-warnings", "--test", *%w[graph_test.mjs taken_graph_test.mjs].map { File.join(__dir__, it) })
 
     assert_predicate status, :success?, output
   end

@@ -28,12 +28,12 @@ globalThis.getComputedStyle = () => ({ getPropertyValue: name => THEME[name.slic
 
 const { arrows, buildModel, brightness, DIM, LAYERS } = await import('../../public/js/graph/model.js');
 const { nodesOf, linksOf, palette, lineColour, arrowColour, end } = await import('../../public/js/graph/scene.js');
-const { closer, turned, times, view, onScreen, middle, fitted, lens, sides, spread, away, level } = await import('../../public/js/graph/camera.js');
+const { closer, framed, turned, times, view, onScreen, middle, fitted, lens, sides, spread, away, level } = await import('../../public/js/graph/camera.js');
 const { fits, byRank, beside, written, inMiddle } = await import('../../public/js/graph/labels.js');
 const { Picture, shapes } = await import('../../public/js/graph/picture.js');
 const { ALL, KEY, asked: askedSize, chooser, keep, read, size } = await import('../../public/js/graph/size.js');
 const { searchFor } = await import('../../public/js/graph/old_address.js');
-const { styled, Tab, narrower, groups, lists, linked, exportOf } = await import('../../public/js/search/tabs/graph.js');
+const { styled, Tab, narrower, groups, lists, linked, exportOf, download } = await import('../../public/js/search/tabs/graph.js');
 const { THEME_CHANGE } = await import('../../public/js/tokens.js');
 
 /** Every element in the tree with this tag */
@@ -218,7 +218,7 @@ function library({ fails = false } = {}) {
       return this.self;
     }
     d3Force(name) { const force = this.forces[name] ??= { told: {} }; return new Proxy(force, { get: (_, key) => key === 'told' ? force.told : value => { force.told[key] = value; return this.d3Force(name); } }); }
-    graphData(data) { if (!data) return this.data; this.data = data; data.nodes.forEach(node => { node.__threeObj = this.told.nodeThreeObject(node); Object.assign(node, { x: node.id * 10, y: 0, z: 0 }); }); return this.self; }
+    graphData(data) { if (!data) return this.data; this.data = data; data.nodes.forEach(node => { node.__threeObj = this.told.nodeThreeObject(node); if (node.x === undefined) Object.assign(node, { x: node.id * 10, y: 0, z: 0 }); }); return this.self; }
     controls() { return { target: this.target, addEventListener: (type, heard) => { this.heard[type] = heard; } }; }
     scene() { return this.shown; }
     aspect = 800 / 600;
@@ -235,13 +235,14 @@ function library({ fails = false } = {}) {
 }
 
 /** A picture with such a library. still: whether the reader wants no motion */
-async function picture({ act = {}, still = false, fails = false, drawing = DRAWING } = {}) {
+async function picture({ act = {}, still = false, fails = false, drawing = DRAWING, make = {} } = {}) {
   const { graphs, made } = library({ fails }), timers = [], painted = [], tips = [], frames = [];
   const shown = new Picture(buildModel(drawing), act, {
     library: async () => made, still: () => still, later: (run, ms) => { timers.push({ run, ms }); return timers.length; },
     frame: act => frames.push(act),
     labels: () => ({ element: new Element(), draw: scene => painted.push(scene), measure() {} }),
-    tip: { show: what => tips.push(what), hide: () => tips.push(null) } // the tooltip that follows the pointer
+    tip: { show: what => tips.push(what), hide: () => tips.push(null) }, // the tooltip that follows the pointer
+    ...make
   });
   await shown.start();
   return { shown, graph: graphs[0], graphs, timers, painted, made, tips, frames };
@@ -817,4 +818,47 @@ test('the kind of a link is text, whatever its source wrote', () => {
 test('the page to take away is of the search that is drawn', () => {
   assert.equal(exportOf({ toString: () => 'q=shade&f=facet.room.hall' }), '/export/graph.html?q=shade&f=facet.room.hall');
   assert.equal(exportOf({ toString: () => '' }), '/export/graph.html');
+});
+
+test('the button to take the graph away says what one gets, and is pressed once until the file is made', async () => {
+  let end;
+  const times = [], made = download(said => { times.push(said); said('Making the file…'); return new Promise(done => { end = done; }); }), [button] = all(made, 'button');
+  assert.match(text(button), /Download this graph/);
+  assert.match(text(made), /interactive web page in one file, which opens with that view/);
+  button.dispatchEvent(new Event('click'));
+  button.dispatchEvent(new Event('click'));
+  assert.equal(times.length, 1);
+  assert.match(text(made), /Making the file/);
+  end();
+  await new Promise(done => setTimeout(done));
+  assert.equal(button.disabled, false);
+});
+
+// ── a picture that begins as another stood ──
+const STOOD = { width: 800, height: 600, position: { x: 100, y: 0, z: 0 }, target: { x: 0, y: 0, z: 0 }, places: Array.from({ length: 6 }, (_, i) => [i, 2 * i, 3 * i]) };
+
+test('a picture says how it stands, and another of the same drawing begins so without a layout', async () => {
+  const { graph, shown } = await picture({ make: { base: STOOD } });
+  assert.deepEqual([graph.told.warmupTicks, graph.told.cooldownTicks], [0, 0]);
+  assert.deepEqual(graph.data.nodes.map(({ x, y, z }) => [x, y, z]), STOOD.places);
+  graph.told.onEngineStop();
+  assert.deepEqual(graph.position, STOOD.position);
+  assert.deepEqual(shown.standing(), STOOD);
+});
+
+test('Home brings back how it began, after it was turned and after all of it was shown', async () => {
+  const { graph, shown } = await picture({ make: { base: STOOD } });
+  graph.told.onEngineStop();
+  for (const away of [() => shown.turn(1), () => shown.refit()]) {
+    away();
+    assert.notDeepEqual(graph.position, STOOD.position);
+    assert.ok(shown.moved);
+    shown.home();
+    assert.deepEqual(graph.position, STOOD.position);
+  }
+});
+
+test('a narrower picture is seen from farther away, and a wider one from as near', () => {
+  assert.deepEqual(framed(STOOD, 400, 600).position, { x: 200, y: 0, z: 0 });
+  assert.deepEqual(framed(STOOD, 1600, 600).position, STOOD.position);
 });

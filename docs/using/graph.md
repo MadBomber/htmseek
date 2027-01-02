@@ -57,4 +57,22 @@ The same is written out below the picture, and all of it works with the keyboard
 
 ## Taking it with you
 
-**Save this graph as a page of its own** downloads the documents that are drawn, with what was read in them, as one HTML file. When they are not all of the search, its title says so. It opens in any browser, without HTMseek. It contains your data, so share it only with people who may see that.
+**Download this graph**, below the lists, saves the graph as one interactive HTML file, which you can open, print, keep or email. Your browser puts it where it puts all downloads.
+
+1. Narrow the search to what you want to show.
+2. Turn, move and zoom the graph until it looks the way others should see it.
+3. Click **Download this graph**.
+
+Whoever opens the file needs only a browser: no HTMseek and no internet. It opens with your view and in the colours of your theme. In a narrower window the graph is shown from farther away, so that nothing is cut off.
+
+| They do | It does |
+|---|---|
+| Drag, or **↺** and **↻** | turns the graph |
+| Scroll or pinch, or **+** and **−** | zooms |
+| **Home** | brings back the view you sent. Loading the file again does the same |
+| **Fit** | shows all of the graph |
+| Click a document | shows its text, where it is from, and what it shares |
+| Click a shared thing | shows which documents have it |
+| **Print** | prints the graph as it is turned at the moment, in light colours on white, with a numbered list of the documents. The browser's own print command does the same |
+
+The file contains the text of the documents that are drawn, so share it only with people who may see that. When they are not all that the search found, the file says so.

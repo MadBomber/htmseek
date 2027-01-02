@@ -4,12 +4,12 @@
 //
 // It rests: the layout ends after TICKS steps, and from then nothing is drawn unless somebody is at it. When the
 // drawing goes, so does what WebGL held.
-import { h, shorten } from '../ui.js';
+import { h, shorten } from '../elements.js';
 import { THEME_CHANGE } from '../tokens.js';
 import { Labels } from './labels.js';
 import { brightness, DIM } from './model.js';
 import { arrowColour, lineColour, linksOf, nodesOf, palette } from './scene.js';
-import { closer, fitted, lens, turned, view } from './camera.js';
+import { closer, fitted, framed, lens, turned, view } from './camera.js';
 import { follow, unfollow } from '../tips/following.js';
 
 const WARM = 60;    // steps of the layout before it is first shown
@@ -32,11 +32,16 @@ export function shapes(three) {
 }
 
 export class Picture {
-  /** act: { open(documentId), narrow(filter) }.  make: { library, labels, still, later, tip, frame }, a test seam */
+  /** act: { open(documentId), narrow(filter), says(i) }; says, which may be missing: what a click on a point does, in words.
+   *  make: { base, scrolls } of a page that has the picture alone, and { library, labels, still, later, tip, frame }, a test seam.
+   *  base: how a picture of the same drawing stood (standing()): this one begins so and comes back to it. scrolls: whether the
+   *  page around it does; where it does not, the wheel and every finger are the picture's */
   constructor(model, act, make = {}) {
     this.model = model;
     this.act = act;
     this.make = {
+      base: null,
+      scrolls: true,
       library,
       labels: () => new Labels(model),
       still: () => matchMedia('(prefers-reduced-motion: reduce)').matches, // who wants no motion gets none
@@ -86,7 +91,9 @@ export class Picture {
     const { signal } = this.listening, still = this.make.still(), { width, height } = this.size = this.measured();
     this.three = three;
     this.geometries = shapes(three);
+    const { base, scrolls } = this.make, done = still || base; // where the points are is known, or worked out before the first frame
     this.nodes = nodesOf(this.model);
+    base?.places.forEach(([x, y, z], i) => Object.assign(this.nodes[i], { x, y, z }));
     const links = linksOf(this.model);
     const graph = this.graph = this.canvas(ForceGraph3D);
     graph.width(width).height(height).showNavInfo(false).backgroundColor(this.colours.field)
@@ -97,14 +104,14 @@ export class Picture {
       .optimizeLinkRendering(links.length > BUNDLED)
       .onNodeHover(node => this.hover(node ? node.id : -1))
       .onNodeClick(node => this.clicked(node.id))
-      .warmupTicks(still ? TICKS : WARM).cooldownTicks(still ? 0 : TICKS - WARM).cooldownTime(Infinity)
+      .warmupTicks(base ? 0 : still ? TICKS : WARM).cooldownTicks(done ? 0 : TICKS - WARM).cooldownTime(Infinity)
       .onEngineTick(() => this.ticked())
       .onEngineStop(() => this.rested());
     graph.d3Force('link').distance(link => link.distance).strength(link => link.strength);
     graph.d3Force('charge').strength(node => node.charge).distanceMax(REACH);
     graph.graphData({ nodes: this.nodes, links });
     // the library forbids it on the canvas itself: a finger that goes up or down scrolls the page, one that goes sideways turns
-    graph.renderer().domElement.style.touchAction = 'pan-y';
+    graph.renderer().domElement.style.touchAction = scrolls ? 'pan-y' : 'none';
     graph.scene().onAfterRender = () => this.paint();
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(this.element);
@@ -132,13 +139,35 @@ export class Picture {
   }
 
   // While the layout moves, all of it stays in the picture
-  ticked() { if (!this.moved) this.aim(0); }
+  ticked() { if (!this.moved) this.show(0); }
 
   // The layout has come to rest: all of it is shown, unless the reader looks at something
   rested() {
     this.settled = true;
     this.element.dataset.state = 'settled';
-    if (!this.moved) this.fit(0);
+    if (!this.moved) this.home(0);
+  }
+
+  /** As it began: as it stood when it was taken away, or else all of it. ms: how long the camera takes */
+  home(ms = this.flight()) {
+    if (!this.graph) return;
+    this.moved = false;
+    this.show(ms);
+    this.wake(ms + IDLE);
+  }
+
+  // What is seen as long as the reader does not move it
+  show(ms) {
+    const { base } = this.make, { width, height } = this.size;
+    if (!base) this.aim(ms);
+    else if (width && height) { const to = framed(base, width, height); this.graph.cameraPosition(to.position, to.target, ms); }
+  }
+
+  /** How it stands now: { width, height, position, target, places: [[x, y, z]] }; null before there is a picture */
+  standing() {
+    if (!this.graph) return null;
+    const place = ({ x, y, z }) => ({ x, y, z }), short = value => Math.round(value * 100) / 100;
+    return { ...this.size, position: place(this.graph.cameraPosition()), target: place(this.graph.controls().target), places: this.nodes.map(({ x, y, z }) => [x, y, z].map(short)) };
   }
 
   /** All of it, as large as it goes, from where the camera looks. ms: how long the camera takes */
@@ -210,14 +239,14 @@ export class Picture {
     if (!width || !height || (width === this.size.width && height === this.size.height)) return;
     this.size = { width, height };
     this.graph.width(width).height(height);
-    if (this.settled && !this.moved) this.aim(0);
+    if (this.settled && !this.moved) this.show(0);
     this.wake();
   }
 
   /** All of it, as large as it goes */
   refit() {
     if (!this.graph) return;
-    this.moved = false;
+    this.moved = Boolean(this.make.base); // all of it is then not what it comes back to
     this.fit();
   }
 
@@ -271,7 +300,7 @@ export class Picture {
   }
 
   /** What the tooltip of a point says: its name, and what a click on it does */
-  told(i) { return { title: shorten(this.model.labels[i], 160), act: this.says(i) }; }
+  told(i) { return { title: shorten(this.model.labels[i], 160), act: this.act.says?.(i) ?? this.says(i) }; }
 
   /** What a click on a point does, in words */
   says(i) { return this.model.filters[i] ? 'Click to narrow by it' : 'Click to read it'; }
@@ -334,6 +363,6 @@ export class Picture {
     on('pointercancel', () => this.taken(), { passive: true });
     // A finger that is lifted leaves at once, and the library says of its click with the next frame: it is told after that
     on('pointerleave', () => this.make.frame(() => this.left()), { capture: false });
-    on('wheel', event => { if (event.ctrlKey || event.metaKey) { this.moved = true; this.wake(); } else event.stopPropagation(); }, { passive: true });
+    on('wheel', event => { if (!this.make.scrolls || event.ctrlKey || event.metaKey) { this.moved = true; this.wake(); } else event.stopPropagation(); }, { passive: true });
   }
 }

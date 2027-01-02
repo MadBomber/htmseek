@@ -10,6 +10,8 @@
 import { manifest } from '../api.js';
 import { add, viewsOf } from '../components/extensions.js';
 import { keepingFocus } from '../focus.js';
+import { fold } from '../search/folds.js';
+import { byName } from '../search/by_name.js';
 import { narrower } from '../search/narrower.js';
 import { chips } from '../search/trail.js';
 import * as state from '../state.js';
@@ -31,10 +33,11 @@ export async function mount(root, ctx) {
   const form = h('form.words', { role: 'search', onsubmit: event => { event.preventDefault(); state.go({ query: state.now().query.search(input.value) }); } }, input, h('button.btn.primary', { type: 'submit' }, 'Search'));
   const column = h('aside.column', { 'aria-label': 'Narrow the search' }), others = h('div.others');
   const trail = h('div.trail'), total = h('p.total', { 'aria-live': 'polite' }), said = h('p.said', { role: 'status' }), tabs = h('nav.tabs', { 'aria-label': 'Ways to look at them' });
+  const named = byName(state, { signal });
   const start = h('div.starts'), stage = h('div.tab');
   const side = h('div.side', { role: 'group', 'aria-label': 'What narrows the search' }, column, others), page = h('div.search');
   const narrowing = narrower({ page, side, scrolled: () => root.parentElement });
-  page.append(side, h('section.main', form, trail, h('div.counted', total, narrowing.button), said, start, tabs, stage));
+  page.append(side, h('section.main', form, trail, h('div.counted', total, narrowing.button), said, named.element, start, tabs, stage));
   root.append(page);
 
   const parts = [[await import('../search/column.js'), column], [await import('../search/start.js'), start]];
@@ -58,6 +61,7 @@ export async function mount(root, ctx) {
     tabs.replaceChildren(...Object.entries(TABS).map(([name, text]) => h('a', { href: state.href({ tab: name }), 'aria-current': name === open && 'page' }, text)));
     for (const [part] of parts) part.update(given);
     extensions.update(given);
+    named.update(given);
     return tab.update(given);
   }
 
@@ -173,7 +177,7 @@ export function opener(stage, signal, load = name => import(`../search/tabs/${na
 function beside(element) {
   const shown = viewsOf('search_panel').map(view => {
     const own = h('div');
-    element.append(h('section', h('h3', capital(view.title)), own));
+    element.append(fold({ key: `view ${view.id}`, title: capital(view.title) }, own));
     return add(view, own, null, {});
   });
   return {

@@ -21,19 +21,21 @@ export function row({ text, count: number, filter, on }, { choose, most = 1, of 
 const highest = values => Math.max(1, ...values.map(value => value.count ?? 0));
 
 /** A facet, a vocabulary or a type of name with its first values, and a way to all of them.
- *  @param how { choose(filter), ask(path) } */
-export function group({ label, under, of, more, values }, how) {
+ *  @param how { choose(filter), ask(path) }
+ *  @param section({ key, title, chosen }, content)  makes the element around it */
+export function group({ label, under, of, more, values }, how, section = plain) {
   const title = under ? `${label} in ${called(`term..${under}`)}` : label;
   const list = h('ul', rows(values, of, how));
-  const made = h('section', { 'data-of': of }, h('h3', capital(title)), list);
-  if (more) made.append(h('button.btn.bare.more', { type: 'button', 'aria-label': `More of ${title}`, onclick: event => all(made, list, of, title, how, event.currentTarget) }, 'More'));
-  return made;
+  return section({ key: of, title: capital(title), chosen: values.filter(value => value.on).length }, [list,
+    more && h('button.btn.bare.more', { type: 'button', 'aria-label': `More of ${title}`, onclick: event => all(list, of, title, how, event.currentTarget) }, 'More')]);
 }
+
+const plain = ({ key, title }, content) => h('section', { 'data-of': key }, h('h3', title), content);
 
 const rows = (values, of, how, most = highest(values)) => values.map(value => h('li', row(value, { choose: how.choose, most, of })));
 
 /** Puts all values in the place of the first ones, with a field to look for one */
-async function all(made, list, of, title, how, button) {
+async function all(list, of, title, how, button) {
   const field = h('input.field.find', { type: 'search', placeholder: 'Find one', 'aria-label': `Find one of ${title}`, autocomplete: 'off' });
   let asked = 0;
   const show = async like => {
@@ -49,7 +51,7 @@ async function all(made, list, of, title, how, button) {
     button.disabled = true;
     await loading(list, show(''));
     button.replaceWith();
-    made.querySelector('h3').after(field);
+    list.before(field);
     field.focus({ preventScroll: true });
   } catch (error) { quietly(error); }
 }

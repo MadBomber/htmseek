@@ -93,8 +93,9 @@ class OneDocumentTest < ActionDispatch::IntegrationTest
       ask("articles/#{own.id}", here) && assert_response(:success)
       ask("articles/#{other.id}", here) && assert_response(:not_found)
       ask("articles/#{own.node_id}", here) && assert_response(:not_found)
-      points = JSON.parse(get(at("/export/graph.html", here)) && response.body[%r{<script[^>]*type="application/json"[^>]*>(.*?)</script>}m, 1])["points"]
-      assert_equal [ own.id ], points.select { it["kind"] == "article" }.map { it["id"] }
+      taken = JSON.parse(get(at("/export/graph.html", here)) && response.body[%r{<script[^>]*type="application/json"[^>]*>(.*?)</script>}m, 1])
+      assert_equal [ own.id ], taken["documents"].pluck("id")
+      assert_equal [ own.id.to_s ], taken["details"].keys
     end
   end
 

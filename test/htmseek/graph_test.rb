@@ -107,15 +107,4 @@ class HtmseekGraphTest < Minitest::Test
   def test_a_tag_says_which_vocabulary_it_is_of
     assert_equal [ "plants", nil ], [ "plants", nil ].map { |vocabulary| Htmseek::Graph.tag_point({ id: 1, name: "a", vocabulary: })[:vocabulary] }
   end
-
-  def test_data_cannot_end_the_script_element
-    page = Htmseek::Graph.page({ label: '</script>\\0' }, "<script>#{Htmseek::Graph::PLACEHOLDER}</script>")
-
-    assert_equal 1, page.scan("</script>").size
-    assert_equal({ "label" => '</script>\\0' }, JSON.parse(page[%r{<script>(.*)</script>}, 1]))
-  end
-
-  def test_the_template_has_the_placeholder_once
-    assert_equal 1, File.read(Htmseek::Graph::TEMPLATE).scan(Htmseek::Graph::PLACEHOLDER).size
-  end
 end

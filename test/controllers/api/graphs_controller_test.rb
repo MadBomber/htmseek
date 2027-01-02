@@ -63,9 +63,9 @@ class GraphsControllerTest < ActionDispatch::IntegrationTest
     take(@shelf, {}, "f=facet.room.cellar")
 
     assert_response :success
-    assert_equal %w[Beets Leeks], drawn.select { it["kind"] == "article" }.pluck("label").sort
+    assert_equal %w[Beets Leeks], drawn.pluck("title").sort
     take(@shelf)
-    assert_equal BOOKS.size, drawn.count { it["kind"] == "article" }
+    assert_equal BOOKS.size, drawn.size
   end
 
   test "another search is another page" do
@@ -78,9 +78,9 @@ class GraphsControllerTest < ActionDispatch::IntegrationTest
   test "what one of its documents leads to is a line, when the other is of the search too" do
     lead(:lilies, mosses: "embed", thyme: "link")
     take(@shelf, {}, "f=facet.room.hall")
-    labels = drawn.pluck("label")
+    titles = drawn.to_h { it.values_at("id", "title") }
 
-    assert_equal [ %w[Lilies Mosses] ], page_data["layers"]["linked"].each_slice(2).map { |ends| labels.values_at(*ends) }
+    assert_equal [ %w[Lilies Mosses] ], page_data["links"].map { titles.values_at(it["from"], it["to"]) }
   end
 
   test "a page with more links than are drawn says how many are not" do
@@ -89,7 +89,7 @@ class GraphsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 0, page_data["links_left_out"]
 
     stub_const(Htmseek::Drawing, :LINKS, 1) { take(@shelf, {}, "f=facet.room.hall") }
-    assert_equal [ 2, 1 ], [ page_data["layers"]["linked"].size, page_data["links_left_out"] ]
+    assert_equal [ 2, 1 ], [ page_data["links"].size * 2, page_data["links_left_out"] ]
   end
 
   test "the page has as many documents as the tab draws, and says when that is not all" do
@@ -98,10 +98,17 @@ class GraphsControllerTest < ActionDispatch::IntegrationTest
       take(@shelf, {}, asked)
 
       assert_response :success
-      assert_equal drawn_then, drawn.count { it["kind"] == "article" }, asked
-      said = "(the first #{drawn_then} of #{BOOKS.size} documents)"
-      drawn_then < BOOKS.size ? assert_includes(response.body, said) : assert_not_includes(response.body, "(the first ")
+      assert_equal drawn_then, drawn.size, asked
+      assert_equal [ BOOKS.size, true ], page_data.values_at("total", "exact"), "from which the page says how much of it is drawn"
     end
+  end
+
+  test "the page knows of a document what a click on it shows, and of none that it does not draw" do
+    take(@shelf, {}, "f=facet.room.cellar")
+
+    assert_equal drawn.map { it["id"].to_s }.sort, page_data["details"].keys.sort
+    assert_includes page_data["details"].values.pluck("text"), "Beets are kept in sand."
+    assert_equal "Garden shelf", page_data["title"]
   end
 
   test "of a private collection a visitor learns nothing" do
@@ -114,6 +121,6 @@ class GraphsControllerTest < ActionDispatch::IntegrationTest
     def take(collection, headers = {}, query = nil) = get("/c/#{collection.slug}/export/graph.html#{"?#{query}" if query}", headers:)
 
     # @return [Hash] what the page draws
-    def page_data = JSON.parse(response.body[%r{<script type="application/json" id="data">(.*?)</script>}m, 1])
-    def drawn = page_data["points"]
+    def page_data = JSON.parse(response.body[%r{<script type="application/json" id="drawing">(.*?)</script>}m, 1])
+    def drawn = page_data["documents"]
 end

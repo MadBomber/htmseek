@@ -2,7 +2,7 @@
 // as fit, a ring around the one under the pointer, and of each link from one document to another its kind.
 // They are text of the page: sharp at any distance, in its type and its theme, and never behind a point.
 // Nobody can point at them, so that the picture under them is turned and clicked; the lists below say the same.
-import { h, shorten } from '../ui.js';
+import { h, shorten } from '../elements.js';
 import { onScreen } from './camera.js';
 
 const LINE = 17, MARGIN = 6; // px: height of a name, and what is left free around it

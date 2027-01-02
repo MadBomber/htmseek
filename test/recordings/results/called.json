@@ -1,0 +1,14 @@
+{
+  "request": {"method":"GET","path":"/c/down-syndrome-research/api/called?q=leukemia"},
+  "status": 200,
+  "type": "application/json",
+  "body": {
+    "query": "q=leukemia",
+    "called": [
+      {"text":"leukemia","of":"Diseases","count":2,"filter":"name.disease.leukemia"},
+      {"text":"myeloid leukemia of Down syndrome","of":"Diseases","count":6,"filter":"name.disease.myeloid leukemia of Down syndrome"},
+      {"text":"childhood leukemia","of":"MeSH","count":2,"filter":"term..diseases:hematologic-diseases:pediatric-hematologic-disorders:childhood-leukemia"},
+      {"text":"acute lymphoblastic leukemia","of":"MeSH","count":1,"filter":"term..diseases:hematologic-system-diseases:acute-lymphoblastic-leukemia"}
+    ]
+  }
+}

@@ -20,7 +20,7 @@ module Htmseek
     # A model does not answer
     SILENT = [ HTM::EmbeddingError, HTM::CircuitBreakerOpenError ].freeze
 
-    %w[place asking likeness found counts suggestions hits meaning trouble answer].each { require_relative "result_set/#{it}" }
+    %w[place asking likeness found counts suggestions called hits meaning trouble answer].each { require_relative "result_set/#{it}" }
 
     attr_reader :query
 
@@ -108,6 +108,9 @@ module Htmseek
       troubled(e)
       @close = []
     end
+
+    # @return [Array<Suggestion>] what has the words for its name, see Called
+    def called = Called.new(self, @place).to_a
 
     # @return [ResultSet, nil] this one with what is close taken in, see Meaning#taken_in
     def taken_in = Meaning.new(self, @place, @asking).taken_in

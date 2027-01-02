@@ -25,12 +25,20 @@ export function update({ query, answer }) {
   element.replaceChildren(...[
     answer.suggestions.length > 0 && h('p.further', 'Narrow further: ', answer.suggestions.map(one => tipped(h('button.sug', { type: 'button', onclick: () => state.narrow(one.filter) }, one.text, h('span.num', count(one.count))), { kind: one.of, title: one.text, act: 'Click to narrow by it' }, { standing: true }))),
     answer.total > 1 && sorts(query, answer), missing,
-    answer.hits.length ? h('ol.hits', answer.hits.map(hit)) : h('div.empty', h('h2', answer.total ? 'There is no such page' : 'Nothing matches all of that'), h('p', 'Take something away above, or use other words.')),
+    answer.hits.length ? h('ol.hits', answer.hits.map(hit)) : nothing(query, answer),
     pages(query, answer), close
   ].filter(Boolean));
   if (offered) near(close, query, answer.total);
   const source = soleSource(query);
   if (source) unfound(missing, source);
+}
+
+/** Why there is no result. The words are looked for in the texts alone, which nobody can know who is not told */
+export function nothing({ words }, { total }) {
+  if (total) return h('div.empty', h('h2', 'There is no such page'), h('p', 'Take something away above, or use other words.'));
+  if (!words) return h('div.empty', h('h2', 'Nothing matches all of that'), h('p', 'Take something away above.'));
+  return h('div.empty', h('h2', `No text has “${words}” in it`),
+    h('p', 'Words are looked for in the titles and the texts, and not in what is only noted beside them, such as who wrote them. What has such a name is offered above, when there is any. Otherwise take something away above, or use other words.'));
 }
 
 function sorts(query, answer) {

@@ -1100,3 +1100,28 @@ The six gems are released as 0.4.0, and the group `plugins` of the `Gemfile` nam
 - **`~> 0.4.0` and not `~> 0.4`.** The second lets 0.5 in, which stops the start. A test holds the six lines to HTMseek's first two numbers.
 - **The lock names released versions.** What is said above of the locked revision is now of the locked version. A change that needs both sides has one step more: the gem is released before HTMseek can take it.
 - **`obsidian` and `pubmed` have no `Gemfile` any more.** It was there for the one line that said where to fetch the gem that each needs.
+
+## The rail, the column and the download of the graph (2027-01-01)
+
+What the owner met when using the 0.4.0.
+
+- **The graph is downloaded, not opened in a new tab.** The owner chose that: what was missing was that the link said so.
+- **Which sections of the column are open is kept as long as the page lasts**, and not in the browser: they are closed at first, as the owner asked, each time the page is loaded.
+- **The panels of plugins below the column are sections too.** The start page shows the same values in panels, and those stay open.
+- **The graph that is taken away is the picture of the Graph tab, drawn by the same scripts** (the owner's decision of 2027-01-02). The flat page with a renderer of its own (`lib/htmseek/graph/template.html`) was from before 3d-force-graph and is gone. What is shared is mostly a search narrowed to a handful of documents, and who gets it shall see what the sender saw.
+- **The server makes the page, and the sender's page writes into it how the picture stands** (`public/js/graph/save.js`): the places of the points, the camera, the theme and the search in words. Only the browser knows those, and the address stays a plain GET with its limits and its 304. Alternative: sending them to the server and back, which needs a second address and gains nothing.
+- **Its scripts are in an import map of `data:` addresses** (`Htmseek::Export::Scripts`), each import renamed to the name in the map, since a script in such an address is in no folder. Alternative: one bundle made by esbuild, which would have to be built again after each change of a script of ours, and node is needed only to build the libraries. A test holds that every import is there and that none of them asks a server.
+- **A content security policy in the file lets it ask nobody for anything.** It is opened from a mail by people who do not know HTMseek.
+- **In a narrower picture than the sender's the camera stands farther away on the same line**, so that nothing is cut off at the sides. Home goes there too, and so does loading the file again.
+- **What is printed is drawn once more** (`public/js/graph/sheet.js`), in the colours of the theme Light on white, when the browser says that it is about to print: no style sheet reaches the colours of a canvas. Nobody can point at paper, so the documents get their names first, and each has on its ball the number that it has in the list below.
+
+## Names are offered above the results (2027-01-02)
+
+The owner searched for an author and got nothing, while the panel of authors found the document.
+
+- **The words still find texts only, and names are offered beside that** (the owner's choice). Alternative: the names in the search itself. Then a name would count as text, *brown* would find a colour and two authors in one list, and the number could not be explained.
+- **A name takes the place of the words.** Both together would find nothing in just the case this is for.
+- **Each number is asked of HTM with the filter in place**, so it is what the click gives. That is up to six questions, for what is offered only.
+- **It is a request of its own, `api/called`**, which the results do not wait for, and which asks no model.
+- **Another name of a thing counts only when it is all of the words.** The models wrote those, and with single words of them *down* offered Alzheimer's disease.
+- **What a facet finds itself without storing it is not looked for**, such as institutions: only the plugin knows those.
