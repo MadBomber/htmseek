@@ -49,6 +49,23 @@ class TakenGraphTest < BrowserTest
     assert_near begun, view_from, 1, "and so does loading it again"
   end
 
+  test "what the sender took out of the graph is not in it, and the file says so" do
+    name = nil
+    take do
+      switch = first(".graph .switches button")
+      name   = switch.find(".label").text
+      switch.click
+      assert_selector ".graph .without", text: name
+      drawn
+      keep_camera
+    end
+    receive
+
+    assert_selector "aside", text: "Hidden by who sent it: #{name}."
+    assert_no_selector "aside h3", text: name
+    assert_equal standing["places"].size, made[:points]
+  end
+
   test "a narrower window shows all that the sender saw" do
     sent, = take { click_button "Turn right" }
     resize NARROW

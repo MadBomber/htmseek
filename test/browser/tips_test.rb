@@ -406,6 +406,7 @@ class TipsTest < BrowserTest
       keep size: 96, place: place
       open GRAPH
       drawn
+      page.execute_script("document.querySelector('#{PICTURE}').scrollIntoView()") # there is room below each point
       watch_pointer
       point_at ".name.shared"
       assert_selector FOLLOWS, text: "Click to narrow by it"
@@ -414,7 +415,7 @@ class TipsTest < BrowserTest
       assert_inside tip
       place == "above" ? assert_operator(tip[:bottom], :<=, at.last) : assert_operator(tip[:top], :>=, at.last + 96)
       assert_equal theme_now.tokens["raised"], hex(page.evaluate_script("getComputedStyle(document.querySelector('#{FOLLOWS}')).backgroundColor"))
-      assert_selector ".graph .shared button", minimum: 1 # the same is said below the picture, where the keyboard comes to it
+      assert_selector ".graph .shared button.sug", minimum: 1 # the same is said below the picture, where the keyboard comes to it
     end
 
     test "the tooltip of a mark of a chart is clear of a pointer 96 px tall, #{place} it, and the table says the same" do

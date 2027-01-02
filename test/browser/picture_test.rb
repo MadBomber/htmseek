@@ -21,7 +21,7 @@ class PictureTest < BrowserTest
     assert_colours_of theme_now
     assert_selector "#{PICTURE} canvas", count: 1
     assert_selector "#{PICTURE} .names .name:not(.off)", minimum: 2
-    shared = all(".graph .shared button")
+    shared = all(".graph .shared button.sug")
     assert_equal documents.size + shared.size, made[:points]
     assert_equal shared.sum { it.find(".num").text.to_i }, made[:lines], "one from each that is shared to each document that has it"
     rested
@@ -36,7 +36,7 @@ class PictureTest < BrowserTest
     assert_selector ".trail .chip", count: 2
     narrowed = address
     open GRAPH
-    all(".graph .shared button")[point - documents.size].click
+    all(".graph .shared button.sug")[point - documents.size].click
     until_true { address != GRAPH }
     assert_equal address, narrowed, "the one that was pointed at, as its button in the list does"
   end

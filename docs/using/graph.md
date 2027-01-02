@@ -6,7 +6,7 @@ The **Graph** tab of a search draws the documents that the search finds, togethe
 
 ## What is drawn
 
-The picture has three dimensions. A blue ball is a document. A diamond, a box or a ring is something that documents share, in the colour of its kind. The line below the picture says which sign stands for which kind.
+The picture has three dimensions. A blue ball is a document. A diamond, a box or a ring is something that documents share, in the colour of its kind. The switches below the picture say which sign stands for which kind.
 
 The picture moves until it has found its shape, and then stands still.
 
@@ -28,6 +28,19 @@ Your browser keeps the choice for every search, signed in or not. A link that yo
 Below the picture of a search that is not drawn whole, **To draw all of a search, narrow it** offers filters that lead to fewer documents.
 
 Where a document leads to another, such as a note that links to another note, the picture is built to draw an arrow between the two. Links come from the plugin `htmseek-obsidian`; see its [manual](https://github.com/MadBomber/htmseek-obsidian/blob/main/docs/manual.md).
+
+## Making it easier to read
+
+When too many lines cross, take some of them out:
+
+- **A whole kind.** Below the picture is a switch for each kind of thing that the documents share, with the number of them. Click one, such as **Authors**, and all its points and lines go. Click it again to bring them back. **Leads to**, where there is one, does the same for the arrows between documents.
+- **A single thing.** In the list **Shared by these documents**, click **Hide** beside it. What nearly all documents share tells you little and has the most lines, so begin with that. **Show** brings it back.
+
+The line above the picture says what is hidden, and **Show all** brings everything back.
+
+Hiding changes the picture only. The search finds the same documents, and all that were drawn stay, also one that nothing joins any more. What is hidden is not replaced by the next thing that the documents share.
+
+Each search has its own: another one begins with everything shown. When you come back to a search, what you hid in it is still hidden, until the page is loaded again.
 
 ## In the picture
 
@@ -60,7 +73,7 @@ The same is written out below the picture, and all of it works with the keyboard
 **Download this graph**, below the lists, saves the graph as one interactive HTML file, which you can open, print, keep or email. Your browser puts it where it puts all downloads.
 
 1. Narrow the search to what you want to show.
-2. Turn, move and zoom the graph until it looks the way others should see it.
+2. Hide what is not needed, then turn, move and zoom the graph until it looks the way others should see it.
 3. Click **Download this graph**.
 
 Whoever opens the file needs only a browser: no HTMseek and no internet. It opens with your view and in the colours of your theme. In a narrower window the graph is shown from farther away, so that nothing is cut off.
@@ -74,5 +87,7 @@ Whoever opens the file needs only a browser: no HTMseek and no internet. It open
 | Click a document | shows its text, where it is from, and what it shares |
 | Click a shared thing | shows which documents have it |
 | **Print** | prints the graph as it is turned at the moment, in light colours on white, with a numbered list of the documents. The browser's own print command does the same |
+
+What you hid is not in the graph of the file, and the file names it, so that nobody takes the graph for the whole. This is no way to keep something secret: it can still be found inside the file.
 
 The file contains the text of the documents that are drawn, so share it only with people who may see that. When they are not all that the search found, the file says so.

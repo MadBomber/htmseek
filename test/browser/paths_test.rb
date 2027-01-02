@@ -170,10 +170,10 @@ class PathsTest < BrowserTest
   in_each_theme "what the documents share is drawn, and narrows" do
     open "/search/graph?q=#{WORDS}"
     assert_selector ".graph canvas"
-    numbers = all(".graph .shared button .num").map { it.text.to_i }
+    numbers = all(".graph .shared button.sug .num").map { it.text.to_i }
     tried(numbers.each_with_index.to_a).each do |number, at|
       open "/search/graph?q=#{WORDS}"
-      assert_step(to: number) { all(".graph .shared button")[at].click }
+      assert_step(to: number) { all(".graph .shared button.sug")[at].click }
     end
   end
 

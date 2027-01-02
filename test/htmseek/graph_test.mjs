@@ -33,7 +33,9 @@ const { fits, byRank, beside, written, inMiddle } = await import('../../public/j
 const { Picture, shapes } = await import('../../public/js/graph/picture.js');
 const { ALL, KEY, asked: askedSize, chooser, keep, read, size } = await import('../../public/js/graph/size.js');
 const { searchFor } = await import('../../public/js/graph/old_address.js');
-const { styled, Tab, narrower, groups, lists, linked, exportOf, download } = await import('../../public/js/search/tabs/graph.js');
+const { Hidden, hiddenOf, kindOf, LINKS: ARROWS } = await import('../../public/js/graph/hidden.js');
+const { read: readQuery } = await import('../../public/js/query.js');
+const { styled, Tab, narrower, groups, lists, without, linked, exportOf, download } = await import('../../public/js/search/tabs/graph.js');
 const { THEME_CHANGE } = await import('../../public/js/tokens.js');
 
 /** Every element in the tree with this tag */
@@ -624,21 +626,24 @@ test('what is shared is listed by what it is, and every document can be opened',
   assert.deepEqual(groups(DRAWING.shared).map(one => [one.label, one.kind, one.things.length]), [['Pests', 'name', 1], ['Beds', 'term', 1], ['Source', 'facet', 1]]);
   const done = [], made = lists({ ...DRAWING, left_out: 2 }, { narrow: filter => done.push(filter), open: id => done.push(id) });
   const buttons = made.flatMap(each => all(each, 'button'));
-  [buttons[0], buttons.at(-1)].forEach(button => button.dispatchEvent(new Event('click')));
+  [buttons.find(one => text(one).startsWith('slug')), buttons.at(-1)].forEach(button => button.dispatchEvent(new Event('click')));
   assert.deepEqual(done, ['name.pest.slug', 9]);
   assert.match(made.map(text).join(' '), /2 more things that fewer of them share are not drawn/);
   assert.match(text(lists({ documents: DRAWING.documents, shared: [], left_out: 0 }, {})[1]), /share nothing/);
 });
 
+// Each point where its name says: known again in the next picture, where it has another position
+const STOOD_BEFORE = ({ labels }) => ({ position: { x: 1, y: 2, z: 3 }, target: { x: 0, y: 0, z: 0 }, places: labels.map(label => [label.length, 0, 0]) });
+
 function tab() {
   const asked = [], made = [], steps = [];
   let query = 'q=shade';
   const state = {
-    now: () => ({ query: { toString: () => query }, open: null }),
+    now: () => ({ query: readQuery(query), open: null }),
     ask: (path, given) => new Promise((done, failed) => asked.push({ path, query: given.toString(), done, failed })),
     narrow: filter => steps.push(filter), go: (change, how) => steps.push([change, how])
   };
-  const make = () => { const one = { element: new Element(), calls: [], turn() {}, start() { this.calls.push('start'); }, run() { this.calls.push('run'); }, halt() { this.calls.push('halt'); }, destroy() { this.calls.push('destroy'); } }; made.push(one); return one; };
+  const make = (model, act, given) => { const one = { model, act, given, standing: () => STOOD_BEFORE(model), moved: true, element: new Element(), calls: [], turn() {}, start() { this.calls.push('start'); }, run() { this.calls.push('run'); }, halt() { this.calls.push('halt'); }, destroy() { this.calls.push('destroy'); } }; made.push(one); return one; };
   const element = new Element();
   return { made, asked, steps, element, search: value => { query = value; }, shown: new Tab(element, state, undefined, make) };
 }
@@ -677,7 +682,7 @@ test('a click while the answer to the last one is on its way does nothing', asyn
   const { shown, asked, steps } = tab();
   let act;
   const make = shown.make;
-  shown.make = (model, given) => { act = given; return make(model, given); };
+  shown.make = (...given) => { act = given[1]; return make(...given); };
   const first = shown.update({ answer: { query: 'q=shade' } });
   asked[0].done(DRAWING);
   await first;
@@ -746,11 +751,11 @@ test('the picture has buttons to turn it, to come closer and to see all of it, a
   asked[0].done(DRAWING);
   await first;
   made[0].turn = steps => turns.push(steps);
-  const buttons = all(shown.body.children[0], 'button');
+  const buttons = all(shown.body.children[1], 'button');
   assert.deepEqual(buttons.map(one => one.attributes['aria-label']), ['Turn left', 'Turn right', 'Closer', 'Farther', 'All of it']);
   buttons.slice(0, 2).forEach(button => button.dispatchEvent(new Event('click')));
   assert.deepEqual(turns, [-1, 1]);
-  assert.match(text(shown.body.children[1]), /Drag to turn it.*to move it.*to zoom/);
+  assert.match(text(shown.body.children[2]), /Drag to turn it.*to move it.*to zoom/);
 });
 
 test('without a way to draw, the lists still say it', async () => {
@@ -861,4 +866,70 @@ test('Home brings back how it began, after it was turned and after all of it was
 test('a narrower picture is seen from farther away, and a wider one from as near', () => {
   assert.deepEqual(framed(STOOD, 400, 600).position, { x: 200, y: 0, z: 0 });
   assert.deepEqual(framed(STOOD, 1600, 600).position, STOOD.position);
+});
+
+test('a picture that takes the place of another goes on from where that stood', async () => {
+  const places = STOOD.places.map((place, i) => i === 2 ? undefined : place);
+  const { graph, shown } = await picture({ make: { from: { places, position: STOOD.position, target: STOOD.target, moved: true } } });
+  assert.deepEqual([graph.told.warmupTicks, graph.told.cooldownTicks], [0, 300], 'it is laid out anew, from there');
+  assert.deepEqual(graph.data.nodes.map(({ x }) => x), [0, 1, 20, 3, 4, 5], 'one that is new gets a place from the library');
+  graph.told.onEngineTick();
+  graph.told.onEngineStop();
+  assert.deepEqual(graph.position, STOOD.position, 'the view of the reader stays');
+  const other = await picture({ make: { from: { places, position: STOOD.position, target: STOOD.target, moved: false } } });
+  other.graph.told.onEngineStop();
+  assert.notDeepEqual(other.graph.position, STOOD.position, 'and is fitted when nobody moved it');
+  assert.equal(other.shown.moved, false);
+});
+
+// ── what the reader takes out: hidden.js ──
+const WITH_LINKS = { ...DRAWING, links: LINKS }, PESTS = kindOf(DRAWING.shared[0]);
+
+test('a kind, a single thing and the arrows can be hidden and come back; every document stays', () => {
+  const hidden = new Hidden();
+  hidden.kind(PESTS);
+  hidden.thing('term.beds.north');
+  hidden.kind(ARROWS);
+  const left = hidden.of(WITH_LINKS);
+  assert.deepEqual([left.shared.map(one => one.text), left.links, left.documents.length], [['main'], [], 3]);
+  assert.equal(WITH_LINKS.shared.length, 3, 'the drawing itself stays as it is');
+  assert.deepEqual(hidden.names(WITH_LINKS), ['Pests', 'Leads to', 'north']);
+  hidden.thing('name.pest.slug');
+  assert.deepEqual(hidden.names(WITH_LINKS), ['Pests', 'Leads to', 'north'], 'the kind says it already');
+  assert.deepEqual(Hidden.read(JSON.parse(JSON.stringify(hidden))), hidden);
+  hidden.clear();
+  assert.deepEqual(hidden.of(WITH_LINKS), WITH_LINKS);
+  assert.deepEqual([null, { kinds: 3, things: [7, {}] }].map(kept => Hidden.read(kept)), [new Hidden(), new Hidden()], 'a file may say anything');
+});
+
+test('what is hidden is of one search, whatever its order and page', () => {
+  hiddenOf(readQuery('q=moss')).kind(PESTS);
+  assert.ok(hiddenOf(readQuery('q=moss&s=oldest&p=2')).kinds.has(PESTS));
+  assert.equal(hiddenOf(readQuery('q=moss&f=facet.room.hall')).kinds.size, 0);
+});
+
+test('a switch takes its kind out of the picture, the rest goes on from its place, and Show all brings it back', async () => {
+  const { shown, asked, made, search } = tab();
+  search('q=hiding');
+  const first = shown.update({ answer: { query: 'q=hiding' } });
+  asked[0].done({ ...WITH_LINKS, query: 'q=hiding' });
+  await first;
+  const press = name => all(shown.body, 'button').find(one => text(one).startsWith(name) || one.attributes['aria-label'] === name).dispatchEvent(new Event('click'));
+  assert.match(text(shown.body.children[0]), /Too much in the graph/);
+  press('Pests');
+  assert.equal(made[0].calls.at(-1), 'destroy');
+  assert.deepEqual(made[1].model.labels, ['Ferns', 'Hostas', 'Mosses', 'north', 'main']);
+  assert.deepEqual(made[1].given.from, { position: { x: 1, y: 2, z: 3 }, target: { x: 0, y: 0, z: 0 }, moved: true, places: [5, 6, 6, 5, 4].map(x => [x, 0, 0]) });
+  assert.match(text(shown.body.children[0]), /Hidden \(1\): *Pests *Show all/);
+  press('Hide north in the graph');
+  assert.deepEqual(made[2].model.labels.slice(3), ['main']);
+  assert.ok(all(shown.body, 'button').some(one => one.attributes['aria-label'] === 'Show north in the graph'));
+  press('Show all');
+  assert.deepEqual(made[3].model.labels.slice(3), ['slug', 'north', 'main']);
+  assert.deepEqual(made[3].given.from.places[3], [4, 0, 0], 'what comes back does so at its old place');
+  assert.equal(asked.length, 1, 'nothing is asked of the server');
+});
+
+test('where nothing can be hidden nothing is said of it', () => {
+  assert.equal(without({ documents: DRAWING.documents, shared: [] }, new Hidden(), () => {}), null);
 });

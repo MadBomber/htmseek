@@ -34,13 +34,15 @@ export function shapes(three) {
 export class Picture {
   /** act: { open(documentId), narrow(filter), says(i) }; says, which may be missing: what a click on a point does, in words.
    *  make: { base, scrolls } of a page that has the picture alone, and { library, labels, still, later, tip, frame }, a test seam.
-   *  base: how a picture of the same drawing stood (standing()): this one begins so and comes back to it. scrolls: whether the
+   *  from: how the picture before this one stood, when this is the same with more or fewer points: { places: one for each point or
+   *  nothing, position, target, moved }; it goes on from there. base: how a picture of the same drawing stood (standing()): this one begins so and comes back to it. scrolls: whether the
    *  page around it does; where it does not, the wheel and every finger are the picture's */
   constructor(model, act, make = {}) {
     this.model = model;
     this.act = act;
     this.make = {
       base: null,
+      from: null,
       scrolls: true,
       library,
       labels: () => new Labels(model),
@@ -91,9 +93,10 @@ export class Picture {
     const { signal } = this.listening, still = this.make.still(), { width, height } = this.size = this.measured();
     this.three = three;
     this.geometries = shapes(three);
-    const { base, scrolls } = this.make, done = still || base; // where the points are is known, or worked out before the first frame
+    const { base, from, scrolls } = this.make, warm = from ? 0 : WARM, done = still || base; // where the points are is known, or worked out before the first frame
     this.nodes = nodesOf(this.model);
     base?.places.forEach(([x, y, z], i) => Object.assign(this.nodes[i], { x, y, z }));
+    from?.places.forEach((place, i) => { if (place) Object.assign(this.nodes[i], { x: place[0], y: place[1], z: place[2] }); });
     const links = linksOf(this.model);
     const graph = this.graph = this.canvas(ForceGraph3D);
     graph.width(width).height(height).showNavInfo(false).backgroundColor(this.colours.field)
@@ -104,12 +107,13 @@ export class Picture {
       .optimizeLinkRendering(links.length > BUNDLED)
       .onNodeHover(node => this.hover(node ? node.id : -1))
       .onNodeClick(node => this.clicked(node.id))
-      .warmupTicks(base ? 0 : still ? TICKS : WARM).cooldownTicks(done ? 0 : TICKS - WARM).cooldownTime(Infinity)
+      .warmupTicks(base ? 0 : still ? TICKS : warm).cooldownTicks(done ? 0 : TICKS - warm).cooldownTime(Infinity)
       .onEngineTick(() => this.ticked())
       .onEngineStop(() => this.rested());
     graph.d3Force('link').distance(link => link.distance).strength(link => link.strength);
     graph.d3Force('charge').strength(node => node.charge).distanceMax(REACH);
     graph.graphData({ nodes: this.nodes, links });
+    if (from) { this.moved = from.moved; graph.cameraPosition(from.position, from.target, 0); }
     // the library forbids it on the canvas itself: a finger that goes up or down scrolls the page, one that goes sideways turns
     graph.renderer().domElement.style.touchAction = scrolls ? 'pan-y' : 'none';
     graph.scene().onAfterRender = () => this.paint();
