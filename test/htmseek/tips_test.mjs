@@ -1,7 +1,6 @@
 // Tooltips that a large pointer does not cover: where they go, what the browser keeps of the pointer, what they say
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 
 class Element {
   constructor(tag) { this.localName = tag; this.className = ''; this.textContent = ''; this.children = []; this.attributes = {}; }
@@ -325,28 +324,6 @@ test('a control whose tooltip says what it will do is described by those words a
   kept.setAttribute('aria-describedby', 'help');
   tipped(Object.assign(kept, { tabIndex: 0 }), { kind: 'Room', title: 'Hall', act: 'Click to narrow by it' }, { standing: true });
   assert.equal(kept.attributes['aria-describedby'], `help ${said('Room. Click to narrow by it')}`);
-});
-
-test('the page that is exported knows no setting: its tip is above the hot spot or left of it, made to fit, and in the far corner only from the upper left one', () => {
-  const page = readFileSync(new URL('../../lib/htmseek/graph/template.html', import.meta.url), 'utf8');
-  const source = page.slice(page.indexOf('function clearOf('), page.indexOf('const topicAt'));
-  const clearOf = new Function(`${source}; return clearOf;`)();
-  assert.deepEqual(clearOf(500, 400, 240, 90, 1440, 1000), { left: 500, top: 300 });
-  assert.deepEqual(clearOf(500, 60, 240, 90, 1440, 1000), { left: 250, top: 60 });
-  assert.deepEqual(clearOf(30, 30, 240, 90, 1440, 1000), { left: 1190, top: 900 });
-  let made = 0;
-  for (const [across, down] of [[1440, 1000], [720, 450], [640, 400]]) for (const [width, height] of [[240, 90], [340, 60], [340, 200]]) {
-    for (let px = 0; px <= across; px += 20) for (let py = 0; py <= down; py += 20) {
-      const spot = clearOf(px, py, width, height, across, down), wide = Math.min(width, spot.most?.[0] ?? width), tall = Math.min(height, spot.most?.[1] ?? height);
-      const said = `${width}×${height} at ${px}, ${py} in ${across}×${down}`;
-      if (spot.most) made += 1;
-      assert.ok(spot.left >= 0 && spot.top >= 0 && spot.left + wide <= across && spot.top + tall <= down, `outside: ${said}`);
-      const clear = spot.top + tall <= py || spot.left + wide <= px; // above the hot spot or left of it: no arrow reaches there
-      assert.ok(clear || (px < 140 && py < 60), `where an arrow may reach: ${said}`);
-      if (!clear) assert.ok(spot.left > px + 100 || spot.top > py + 100, `near the pointer: ${said}`);
-    }
-  }
-  assert.ok(made > 0);
 });
 
 test('a text is one line, and a card has its kind, its name, its lines and what a click does', () => {

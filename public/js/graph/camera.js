@@ -111,3 +111,9 @@ export function fitted(balls, camera, lens) {
 export function lens(half, width, height, margin, side) {
   return { tall: half * Math.max(1 - 2 * margin / height, 0.2), wide: half * (width / height) * Math.max(1 - 2 * side / width, 0.2) };
 }
+
+/** Where the camera stands to show in width × height px at least what it showed in another picture: as there, and farther
+ *  away in a narrower one, which would cut off its sides. stood: { position, target, width, height } */
+export function framed({ position, target, width: was, height: high }, width, height) {
+  return { position: closer(position, target, Math.min(1, (width / height) / (was / high))), target };
+}

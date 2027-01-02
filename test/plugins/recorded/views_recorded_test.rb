@@ -15,8 +15,11 @@ class ViewsRecordedTest < RecordedTest
     get "/export/graph.html"
     assert_equal [ 200, "text/html" ], [ response.status, response.media_type ]
     inside = response.body[%r{<script[^>]*type="application/json"[^>]*>(.*?)</script>}m, 1]
-    graph  = JSON.parse(inside)
-    assert_equal JSON.parse(JSON.generate({ **Htmseek::Export.linked(data.graph, Link::Among.new(links: [], left_out: 0)), title: collection.name, database: HTM.config.actual_database_name })), graph
+    taken  = JSON.parse(inside)
+    get "/api/drawing"
+    drawing = JSON.parse(response.body)
+    assert_equal drawing.slice("total", "exact", "documents", "shared", "left_out", "links", "links_left_out"), taken.except("title", "wording", "details")
+    assert_equal [ collection.name, drawing["documents"].map { it["id"].to_s }.sort ], [ taken["title"], taken["details"].keys.sort ]
   end
 
   # The drawer

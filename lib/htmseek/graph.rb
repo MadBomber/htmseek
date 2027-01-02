@@ -6,11 +6,8 @@ require_relative "graph/rows"
 require_relative "described"
 
 module Htmseek
-  # Turns the rows of an HTM database into a graph, and the graph into a page
+  # Turns the rows of an HTM database into a graph
   module Graph
-    TEMPLATE    = File.join(__dir__, "graph/template.html")
-    PLACEHOLDER = "__GRAPH_DATA__"
-
     # Layer of a node_relationships row, by its origin
     RELATIONSHIP_LAYERS = { "embedding_similarity" => :similar, "entity_cooccurrence" => :shared }.freeze
 
@@ -156,15 +153,6 @@ module Htmseek
       end
       related.group_by { |pair, _weight| pair.minmax }.values.map { |same| [ same.first.first, same.map(&:last).max ] }
              .sort_by { |pair, weight| [ -weight, pair ] }
-    end
-
-    # @param graph [Hash] see .build
-    # @param template [String] a page with PLACEHOLDER in a JSON script element
-    # @return [String] the page. No "<" of the data is left as such, so that a
-    #   title cannot end the script element.
-    def page(graph, template)
-      json = JSON.generate(graph).gsub("<", '\u003c')
-      template.sub(PLACEHOLDER) { json }
     end
   end
 end

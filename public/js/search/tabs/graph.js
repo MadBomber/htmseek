@@ -7,8 +7,13 @@ import { buildModel } from '../../graph/model.js';
 import { keepingFocus } from '../../focus.js';
 import { Picture } from '../../graph/picture.js';
 import { asked, chooser, keep } from '../../graph/size.js';
-import { capital, count, h, plural, s } from '../../ui.js';
+import { groups, legend } from '../../graph/legend.js';
+import { save } from '../../graph/save.js';
+import { count, h, plural, s } from '../../ui.js';
+import { names, steps } from '../trail.js';
 import { tipped } from '../../tips.js';
+
+export { groups };
 
 const DOCUMENTS = manifest.wording?.documents || 'documents';
 
@@ -118,9 +123,21 @@ export class Tab {
     }
     this.picture = picture;
     this.body.replaceChildren(...this.about(drawing), h('div.frame', picture.element, controls(picture)), h('p.quiet.hint', HINT), ...lists(drawing, act),
-      download(this.state.now().query));
+      download(said => this.take(picture, said)));
     // the library comes from the server, and the browser may have no WebGL: the lists are there already
     Promise.resolve(picture.start()).catch(error => { if (picture === this.picture) this.undrawn(error, drawing, act); });
+  }
+
+  /** The page to take away, as the picture stands now. said: what is on its way, in words, and '' at the end */
+  async take(picture, said) {
+    const { query } = this.state.now();
+    said('Making the file…');
+    try {
+      await save(exportOf(query), { standing: picture.standing(), theme: document.documentElement.dataset.theme, searched: steps(query, names(this.answer)).map(one => one.text) }, { signal: this.signal });
+      said('The file is among your downloads.');
+    } catch (error) {
+      if (error.name !== 'AbortError') said(error.message);
+    }
   }
 
   /** What stands above the picture: how much of the search it is */
@@ -158,9 +175,16 @@ export class Tab {
   }
 }
 
-/** The way to take the graph along, which says what one gets: the browser saves the file and shows nothing else */
-export const download = query => h('div.download', h('a.btn', { href: exportOf(query), download: '' }, arrow(), 'Download this graph'),
-  h('p.quiet', 'You get an interactive web page in one file. Open it in any browser, print it, keep it, or email it to collaborators. They do not need HTMseek.'));
+/** The way to take the graph along, which says what one gets. take(said): makes the file */
+export function download(take) {
+  const said = h('p.quiet', { role: 'status' });
+  const button = h('button.btn', { type: 'button', onclick: async () => {
+    if (button.disabled) return;
+    button.disabled = true;
+    try { await take(words => { said.textContent = words; }); } finally { button.disabled = false; }
+  } }, arrow(), 'Download this graph');
+  return h('div.download', button, h('p.quiet', 'First turn and zoom the graph the way you want others to see it. You get an interactive web page in one file, which opens with that view. Open it in any browser, print it, keep it, or email it to collaborators. They do not need HTMseek.'), said);
+}
 
 // An arrow into a tray
 const arrow = () => s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, s('path', { d: 'M12 3v12' }), s('path', { d: 'M7 10.5l5 5 5-5' }), s('path', { d: 'M4 16v4h16v-4' }));
@@ -179,25 +203,11 @@ export function narrower({ limit, suggestions = [] }, narrow) {
   h('p.further', suggestions.map(one => h('button.sug', { type: 'button', onclick: () => narrow(one.filter) }, `${one.of}: ${one.text}`, h('span.num', count(one.count))))));
 }
 
-const swatch = (kind, token) => h(`i.swatch.${kind}`, { style: { '--of': `var(--${token})` }, 'aria-hidden': 'true' });
-
-/** The things that are shared, by what they are: [{ label, kind, token, things }] in the order of their first one */
-export function groups(shared) {
-  const made = new Map();
-  for (const thing of shared) {
-    const key = `${thing.kind} ${thing.group}`;
-    if (!made.has(key)) made.set(key, { label: thing.label, kind: thing.kind, token: thing.token, things: [] });
-    made.get(key).things.push(thing);
-  }
-  return [...made.values()];
-}
-
 /** The picture in words: what each sign stands for, what is shared and the documents. All can be reached by keyboard */
 export function lists({ documents, shared, left_out, links = [], links_left_out = 0, total = documents.length, limit, suggestions }, { narrow, open }) {
   const joined = links.length > 0, some = total > documents.length;
   return [
-    h('p.legend', h('span', swatch('document', 'document'), capital(DOCUMENTS)), groups(shared).map(one => h('span', swatch(one.kind, one.token), one.label)),
-      joined && h('span', h('i.swatch.link', { 'aria-hidden': 'true' }, '→'), 'Leads to')),
+    legend(shared, DOCUMENTS, joined),
     shared.length ? h('section.shared', h('h3', `Shared by these ${DOCUMENTS}`),
       some && h('p.quiet', `The numbers count the ${count(documents.length)} that are drawn. To narrow by one finds it in the others too.`), groups(shared).map(one => h('p.further', h('b', one.label),
       one.things.map(thing => tipped(h('button.sug', { type: 'button', onclick: () => narrow(thing.filter) }, thing.text, h('span.num', count(thing.documents.length))), 'Narrow by it', { standing: true })))),
