@@ -2,6 +2,8 @@
 // documents, and single things. It changes what is drawn and never what is found, and no document goes. It holds for a
 // search as long as the page lasts: another search begins with everything, and the way back to this one finds it as it was.
 
+import { few } from './asked.js';
+
 /** The arrows from one document to another, as a kind */
 export const LINKS = 'link';
 
@@ -12,6 +14,7 @@ export class Hidden {
   constructor({ kinds = [], things = [] } = {}) {
     this.kinds = new Set(kinds);
     this.things = new Set(things); // their filters
+    this.asked = null; // whether the search itself is shown, when the reader said so; null: as it is from the start
   }
 
   /** Of what a file has, which may be anything */
@@ -22,7 +25,13 @@ export class Hidden {
 
   kind(key) { toggle(this.kinds, key); }
   thing(filter) { toggle(this.things, filter); }
-  clear() { this.kinds.clear(); this.things.clear(); }
+  clear() { this.kinds.clear(); this.things.clear(); this.asked ||= null; }
+
+  /** Whether the search itself is a point of the picture, see asked.js */
+  asks(drawing) { return this.asked ?? few(drawing); }
+
+  /** Takes the search itself out of the picture, or puts it in */
+  ask(drawing) { const to = !this.asks(drawing); this.asked = to === few(drawing) ? null : to; }
 
   has(thing) { return this.kinds.has(kindOf(thing)) || this.things.has(thing.filter); }
 

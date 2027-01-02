@@ -2,6 +2,7 @@
 // (Htmseek::Export puts it together). It opens as whoever made it had turned the picture, and comes back to that. What is
 // pointed at cannot narrow a search here, so a click shows what the file knows about it.
 import { capital, count, h, plural } from '../elements.js';
+import { pointOf } from './asked.js';
 import { legend, groups } from './legend.js';
 import { Hidden } from './hidden.js';
 import { buildModel } from './model.js';
@@ -46,7 +47,8 @@ class Page {
   constructor(all, kept) {
     const hidden = Hidden.read(kept?.hidden), data = hidden.of(all);
     this.gone = hidden.names(all);
-    const model = buildModel(data), base = fitting(kept?.standing, model.N);
+    this.asked = kept?.asked === true ? pointOf(kept.searched ?? [], data, data.wording, false) : null;
+    const model = buildModel({ ...data, asked: this.asked }), base = fitting(kept?.standing, model.N);
     Object.assign(this, { data, kept });
     this.picture = new Picture(model, { open: id => this.open(id), narrow: filter => this.thing(filter), says: i => i < model.documents ? 'Click to read it' : 'Click to see what has it' },
       { base, scrolls: matchMedia('(max-width: 800px)').matches });
@@ -59,9 +61,12 @@ class Page {
     const { documents, shared, wording, links } = this.data;
     return [h('h2', `The ${plural(documents.length, 'document', wording)}`), h('ul', documents.map(one => h('li', button(one.title, () => this.open(one.id))))),
       shared.length > 0 && [h('h2', 'What they share'), groups(shared).map(group => [h('h3', group.label), h('ul', group.things.map(one => h('li', button(`${one.text} (${count(one.documents.length)})`, () => this.thing(one.filter)))))])],
-      h('h2', 'What the signs mean'), legend(shared, wording, links.length > 0),
-      h('h2', 'How to move the graph'), h('p.quiet', 'Drag to turn it. Drag with the right button, or with Shift held, to move it. Scroll or pinch to zoom; on a narrow window, hold Ctrl or ⌘ while you scroll. Home brings back the view it was sent with.')].flat(3).filter(Boolean);
+      h('h2', 'What the signs mean'), legend(shared, wording, links.length > 0, this.sign()),
+      h('h2', 'How to move the graph'), h('p.quiet', 'Drag to turn it. Drag with the right button, or with Shift held, to move it. Scroll or pinch to zoom. Home brings back the view it was sent with.')].flat(3).filter(Boolean);
   }
+
+  // What the ball with the question mark is called, when it is there
+  sign() { return this.asked && 'What was searched for'; }
 
   show() {
     const { data, kept, picture } = this, said = about(data, kept?.searched, this.gone);
@@ -69,7 +74,7 @@ class Page {
     const controls = h('div.controls', button('Home', () => picture.home(), 'Home: the view it was sent with'), button('Fit', () => picture.refit(), 'Fit: all of it'), button('↺', () => picture.turn(-1), 'Turn left'), button('↻', () => picture.turn(1), 'Turn right'),
       button('+', () => picture.zoom(1.3), 'Closer'), button('−', () => picture.zoom(1 / 1.3), 'Farther'), button('Print', () => print()));
     document.getElementById('page').append(h('div.frame', picture.element, controls), h('aside', h('h1', data.title), h('p.quiet', said), this.card, this.lists));
-    document.getElementById('paper').append(h('h1', data.title), h('p', said), this.paper, legend(data.shared, data.wording, data.links.length > 0),
+    document.getElementById('paper').append(h('h1', data.title), h('p', said), this.paper, legend(data.shared, data.wording, data.links.length > 0, this.sign()),
       h('ol', data.documents.map(one => h('li', one.title, one.date && ` (${one.date})`, data.details[one.id]?.url && h('small', ` ${data.details[one.id].url}`)))));
     addEventListener('beforeprint', () => this.print());
     picture.start().catch(error => { console.error(error); picture.element.replaceChildren(h('p.said', { role: 'alert' }, 'The picture cannot be drawn here: it needs WebGL. The lists say the same.')); });

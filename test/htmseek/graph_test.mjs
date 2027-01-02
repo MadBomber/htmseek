@@ -26,14 +26,15 @@ const page = new EventTarget(), THEME = { field: '#101010', ink: '#f0f0f0', docu
 globalThis.addEventListener = page.addEventListener.bind(page);
 globalThis.getComputedStyle = () => ({ getPropertyValue: name => THEME[name.slice(2)] ?? '' });
 
-const { arrows, buildModel, brightness, DIM, LAYERS } = await import('../../public/js/graph/model.js');
-const { nodesOf, linksOf, palette, lineColour, arrowColour, end } = await import('../../public/js/graph/scene.js');
-const { closer, framed, turned, times, view, onScreen, middle, fitted, lens, sides, spread, away, level } = await import('../../public/js/graph/camera.js');
-const { fits, byRank, beside, written, inMiddle } = await import('../../public/js/graph/labels.js');
+const { arrows, buildModel, brightness, DIM, keysOf, LAYERS } = await import('../../public/js/graph/model.js');
+const { nodesOf, linksOf, palette, lineColour, arrowColour, end, inward } = await import('../../public/js/graph/scene.js');
+const { closer, framed, held, turned, times, view, onScreen, middle, fitted, lens, sides, spread, away, level } = await import('../../public/js/graph/camera.js');
+const { fits, byRank, beside, written, inMiddle, open } = await import('../../public/js/graph/labels.js');
 const { Picture, shapes } = await import('../../public/js/graph/picture.js');
 const { ALL, KEY, asked: askedSize, chooser, keep, read, size } = await import('../../public/js/graph/size.js');
 const { searchFor } = await import('../../public/js/graph/old_address.js');
 const { Hidden, hiddenOf, kindOf, LINKS: ARROWS } = await import('../../public/js/graph/hidden.js');
+const { foundIn, pointOf } = await import('../../public/js/graph/asked.js');
 const { read: readQuery } = await import('../../public/js/query.js');
 const { styled, Tab, narrower, groups, lists, without, linked, exportOf, download } = await import('../../public/js/search/tabs/graph.js');
 const { THEME_CHANGE } = await import('../../public/js/tokens.js');
@@ -88,7 +89,7 @@ test('the library gets a link for each line, with the spring of its layer, and a
 test('every colour of the picture is one of the theme, read when it is asked for', () => {
   const made = buildModel(DRAWING), asked = [], colours = palette(made, name => { asked.push(name); return `<${name}>`; });
   assert.deepEqual(colours, { field: '<field>', ink: '<ink>', points: { document: '<document>', c2: '<c2>', tag: '<tag>', proposition: '<proposition>' },
-    lines: { name: '<entity>', term: '<tag>', facet: '<proposition>', link: '<ink>' } });
+    lines: { name: '<entity>', term: '<tag>', facet: '<proposition>', link: '<ink>', asked: '<ink>' } });
   assert.deepEqual(new Set(asked), new Set(['field', 'ink', 'document', 'c2', 'tag', 'proposition', 'entity']));
   assert.equal(palette(made).points.c2, '#ff0000', 'by default from the page');
 });
@@ -219,7 +220,7 @@ function library({ fails = false } = {}) {
       this.self = new Proxy(this, { get: (graph, name) => name in graph ? graph[name] : (...given) => given.length ? (graph.told[name] = given[0], graph.self) : graph.told[name] });
       return this.self;
     }
-    d3Force(name) { const force = this.forces[name] ??= { told: {} }; return new Proxy(force, { get: (_, key) => key === 'told' ? force.told : value => { force.told[key] = value; return this.d3Force(name); } }); }
+    d3Force(name, made) { if (made) { this.forces[name] = made; return this.self; } const force = this.forces[name] ??= { told: {} }; return new Proxy(force, { get: (_, key) => key === 'told' ? force.told : value => { force.told[key] = value; return this.d3Force(name); } }); }
     graphData(data) { if (!data) return this.data; this.data = data; data.nodes.forEach(node => { node.__threeObj = this.told.nodeThreeObject(node); if (node.x === undefined) Object.assign(node, { x: node.id * 10, y: 0, z: 0 }); }); return this.self; }
     controls() { return { target: this.target, addEventListener: (type, heard) => { this.heard[type] = heard; } }; }
     scene() { return this.shown; }
@@ -525,7 +526,7 @@ test('a press does not make the view the reader\'s; a drag, two fingers and a zo
   assert.equal(await press(['pointerdown', 100, 100], ['pointerdown', 200, 100, second], ['pointermove', 203, 100, second]), true);
   assert.equal(await press(['pointerdown', 100, 100], ['pointermove', 100, 120], ['pointercancel']), false);
   assert.equal(await press(['pointerdown', 1, 1], ['pointermove', 50, 1], ['pointerup', 50, 1], ['pointerdown', 1, 1], ['pointermove', 1, 50], ['pointercancel']), true, 'what was theirs stays theirs');
-  assert.deepEqual([await press(['wheel', 0, 0, { ctrlKey: true }]), await press(['wheel'])], [true, false]);
+  assert.deepEqual([await press(['wheel', 0, 0, { ctrlKey: true }]), await press(['wheel'])], [true, true]);
 });
 
 test('a picture of another size is fitted again after a click, and not after a drag', async () => {
@@ -541,15 +542,33 @@ test('a picture of another size is fitted again after a click, and not after a d
   assert.equal(flown(800), 0);
 });
 
-test('the wheel scrolls the page, and zooms only with Ctrl or ⌘ held', async () => {
+test('the wheel zooms, and a scroll of the page that comes over the picture stays one of the page until it rests', async () => {
   const { shown, graph, timers } = await picture();
   graph.told.onEngineStop();
   timers.at(-1).run();
-  const wheel = keys => { const event = Object.assign(new Event('wheel'), keys); let stopped = false; event.stopPropagation = () => { stopped = true; }; shown.element.dispatchEvent(event); return stopped; };
-  assert.ok(wheel({}), 'the library does not hear of it');
-  assert.ok(!graph.running, 'and nothing is drawn for it');
-  assert.ok(!wheel({ ctrlKey: true }) && graph.running);
-  assert.ok(!wheel({ metaKey: true }));
+  const wheel = (at, on, keys) => { const event = Object.assign(new Event('wheel'), keys); let stopped = false; Object.defineProperty(event, 'timeStamp', { value: at }); event.stopPropagation = () => { stopped = true; }; on.dispatchEvent(event); return stopped; };
+  wheel(1000, page);
+  assert.ok(wheel(1100, shown.element), 'the library does not hear of it');
+  assert.ok(wheel(1450, shown.element), 'as long as it goes on');
+  assert.ok(!graph.running && !shown.moved, 'and nothing is drawn for it');
+  assert.ok(!wheel(1500, shown.element, { ctrlKey: true }) && graph.running, 'a pinch zooms at once');
+  assert.ok(!wheel(1900, shown.element));
+  assert.ok(shown.moved);
+});
+
+test('a picture that is alone on its page has every turn of the wheel', async () => {
+  const { shown } = await picture({ make: { scrolls: false } });
+  let stopped = false;
+  page.dispatchEvent(new Event('wheel'));
+  shown.element.dispatchEvent(Object.assign(new Event('wheel'), { stopPropagation: () => { stopped = true; } }));
+  assert.ok(!stopped && shown.moved);
+});
+
+test('every point is drawn to the middle, the farther the more', () => {
+  const nodes = [{ x: 100, y: 0, z: -50, vx: 0, vy: 0, vz: 1 }], force = inward(0.1);
+  force.initialize(nodes);
+  force(0.5);
+  assert.deepEqual([nodes[0].vx, nodes[0].vy, nodes[0].vz], [-5, 0, 3.5]);
 });
 
 test('of a search that is not drawn whole the filters are offered, each a click', () => {
@@ -863,6 +882,13 @@ test('Home brings back how it began, after it was turned and after all of it was
   }
 });
 
+test('a camera is held away from what it looks at, and one that is farther stays', () => {
+  const at = { x: 1, y: 0, z: 0 };
+  assert.deepEqual(held({ x: 11, y: 0, z: 0 }, at, 40), { x: 41, y: 0, z: 0 });
+  assert.deepEqual(held({ x: 51, y: 0, z: 0 }, at, 40), { x: 51, y: 0, z: 0 });
+  assert.deepEqual(held(at, at, 40), at);
+});
+
 test('a narrower picture is seen from farther away, and a wider one from as near', () => {
   assert.deepEqual(framed(STOOD, 400, 600).position, { x: 200, y: 0, z: 0 });
   assert.deepEqual(framed(STOOD, 1600, 600).position, STOOD.position);
@@ -870,16 +896,14 @@ test('a narrower picture is seen from farther away, and a wider one from as near
 
 test('a picture that takes the place of another goes on from where that stood', async () => {
   const places = STOOD.places.map((place, i) => i === 2 ? undefined : place);
-  const { graph, shown } = await picture({ make: { from: { places, position: STOOD.position, target: STOOD.target, moved: true } } });
+  const { graph, shown } = await picture({ make: { from: { places, position: STOOD.position, target: STOOD.target } } });
   assert.deepEqual([graph.told.warmupTicks, graph.told.cooldownTicks], [0, 300], 'it is laid out anew, from there');
   assert.deepEqual(graph.data.nodes.map(({ x }) => x), [0, 1, 20, 3, 4, 5], 'one that is new gets a place from the library');
-  graph.told.onEngineTick();
+  assert.deepEqual(graph.position, STOOD.position);
   graph.told.onEngineStop();
-  assert.deepEqual(graph.position, STOOD.position, 'the view of the reader stays');
-  const other = await picture({ make: { from: { places, position: STOOD.position, target: STOOD.target, moved: false } } });
-  other.graph.told.onEngineStop();
-  assert.notDeepEqual(other.graph.position, STOOD.position, 'and is fitted when nobody moved it');
-  assert.equal(other.shown.moved, false);
+  assert.notDeepEqual(graph.position, STOOD.position, 'and all of it is shown');
+  assert.ok(graph.position.x > graph.target.x && Math.abs(graph.position.z - graph.target.z) < 1e-6, 'from the same side');
+  assert.equal(shown.moved, false);
 });
 
 // ── what the reader takes out: hidden.js ──
@@ -918,16 +942,79 @@ test('a switch takes its kind out of the picture, the rest goes on from its plac
   assert.match(text(shown.body.children[0]), /Too much in the graph/);
   press('Pests');
   assert.equal(made[0].calls.at(-1), 'destroy');
-  assert.deepEqual(made[1].model.labels, ['Ferns', 'Hostas', 'Mosses', 'north', 'main']);
-  assert.deepEqual(made[1].given.from, { position: { x: 1, y: 2, z: 3 }, target: { x: 0, y: 0, z: 0 }, moved: true, places: [5, 6, 6, 5, 4].map(x => [x, 0, 0]) });
+  assert.deepEqual(made[1].model.labels, ['Ferns', 'Hostas', 'Mosses', 'north', 'main', '“hiding”']);
+  assert.deepEqual(made[1].given.from, { position: { x: 1, y: 2, z: 3 }, target: { x: 0, y: 0, z: 0 }, places: [5, 6, 6, 5, 4, 8].map(x => [x, 0, 0]) });
   assert.match(text(shown.body.children[0]), /Hidden \(1\): *Pests *Show all/);
   press('Hide north in the graph');
-  assert.deepEqual(made[2].model.labels.slice(3), ['main']);
+  assert.deepEqual(made[2].model.labels.slice(3), ['main', '“hiding”']);
   assert.ok(all(shown.body, 'button').some(one => one.attributes['aria-label'] === 'Show north in the graph'));
   press('Show all');
-  assert.deepEqual(made[3].model.labels.slice(3), ['slug', 'north', 'main']);
+  assert.deepEqual(made[3].model.labels.slice(3), ['slug', 'north', 'main', '“hiding”']);
   assert.deepEqual(made[3].given.from.places[3], [4, 0, 0], 'what comes back does so at its old place');
   assert.equal(asked.length, 1, 'nothing is asked of the server');
+});
+
+// ── the search itself as a point: asked.js ──
+test('the search is the last point, joined to each document, and what it says is its words, its filters and how many were found', () => {
+  const asked = pointOf(['“shade”', 'Pests: slug'], DRAWING, 'notes'), made = buildModel({ ...DRAWING, asked });
+  assert.deepEqual([made.N, made.asked, made.labels[6], made.near[6]], [7, 6, '“shade”, Pests: slug', [0, 1, 2]]);
+  assert.deepEqual([...made.layers.asked.ends], [0, 6, 1, 6, 2, 6]);
+  assert.deepEqual(made.tip, { kind: 'Your search', title: '“shade”', lines: ['Pests: slug', '3 notes found'] });
+  assert.equal(pointOf(['“shade”'], DRAWING, 'notes', false).tip.kind, 'What was searched for');
+  assert.equal(pointOf([], DRAWING, 'notes'), null, 'a search for everything asks nothing');
+  assert.deepEqual([buildModel(DRAWING).asked, buildModel(DRAWING).N], [-1, 6]);
+  assert.equal(new Set(keysOf(made)).size, 7, 'each keeps its own place');
+});
+
+test('how many were found says when not all of them are drawn', () => {
+  assert.equal(foundIn({ ...DRAWING, total: 483 }, 'notes'), '483 notes found; the first 3 are drawn');
+  assert.equal(foundIn({ ...DRAWING, total: 1000, exact: false }, 'notes'), 'more than 1,000 notes found; the first 3 are drawn');
+  assert.equal(foundIn({ documents: [1], total: 2, exact: true }, 'notes'), '2 notes found; the first 1 is drawn');
+});
+
+test('the search is shown in a small picture and not in a large one, until the reader says otherwise', () => {
+  const small = { documents: Array(12) }, large = { documents: Array(13) }, hidden = new Hidden();
+  assert.deepEqual([hidden.asks(small), hidden.asks(large)], [true, false]);
+  hidden.ask(small);
+  assert.deepEqual([hidden.asks(small), hidden.asked], [false, false]);
+  hidden.clear();
+  assert.ok(hidden.asks(small), 'Show all brings it back');
+  hidden.ask(large);
+  assert.ok(hidden.asks(large));
+  hidden.clear();
+  assert.ok(hidden.asks(large), 'and takes nothing away');
+  hidden.ask(large);
+  assert.equal(hidden.asked, null, 'as it was from the start, which is not hidden by anybody');
+});
+
+test('the tooltip of the search is its own, and a click on it leads nowhere', async () => {
+  const went = [], asked = pointOf(['“shade”'], DRAWING, 'notes');
+  const { shown, graph, tips } = await picture({ drawing: { ...DRAWING, asked }, act: { open: id => went.push(id), narrow: filter => went.push(filter) } });
+  graph.told.onNodeHover(graph.data.nodes[6]);
+  assert.deepEqual(tips, [asked.tip]);
+  graph.told.onNodeClick(graph.data.nodes[6]);
+  assert.deepEqual(went, []);
+  shown.destroy();
+});
+
+test('the question mark is not written over a ball that is before it', () => {
+  const back = { x: 0, y: 0, reach: 9, scale: 1 };
+  assert.ok(open([back], 0) && open([back, { x: 20, y: 0, reach: 9, scale: 2 }, null], 0));
+  assert.ok(open([back, { x: 3, y: 0, reach: 9, scale: 0.5 }], 0), 'one behind it covers nothing');
+  assert.ok(!open([back, { x: 3, y: 0, reach: 9, scale: 2 }], 0));
+  assert.ok(!open([back], -1) && !open([null], 0));
+});
+
+test('a switch takes the search out of the picture', async () => {
+  const { shown, asked, made, search } = tab();
+  search('q=asking');
+  const first = shown.update({ answer: { query: 'q=asking' } });
+  asked[0].done({ ...DRAWING, query: 'q=asking' });
+  await first;
+  assert.equal(made[0].model.asked, 6);
+  all(shown.body, 'button').find(one => text(one).includes('Your search')).dispatchEvent(new Event('click'));
+  assert.equal(made[1].model.asked, -1);
+  assert.match(text(shown.body.children[0]), /Hidden \(1\): *Your search/);
 });
 
 test('where nothing can be hidden nothing is said of it', () => {

@@ -66,6 +66,18 @@ class TakenGraphTest < BrowserTest
     assert_equal standing["places"].size, made[:points]
   end
 
+  test "the search is in it as a point, as it was sent" do
+    take "/search/graph?q=leukemia"
+    receive
+
+    assert_selector "#{PICTURE} .mark:not(.off)", text: "?"
+    assert_selector "#{PICTURE} .name.asked", text: "“leukemia”", visible: :all
+    assert_selector "aside .legend", text: "What was searched for"
+    page.driver.browser.execute_cdp("Page.printToPDF", preferCSSPageSize: true)
+    assert_operator page.evaluate_script(PIXELS)["coloured"], :>, 0, "and it is printed"
+    assert_equal standing["places"].size, made[:points]
+  end
+
   test "a narrower window shows all that the sender saw" do
     sent, = take { click_button "Turn right" }
     resize NARROW
@@ -114,8 +126,8 @@ class TakenGraphTest < BrowserTest
     # Takes the graph of the tab away, after the block has turned it
     #
     # @return [Array] where the camera stood, and the colour of the field
-    def take
-      open "/search/graph"
+    def take(graph = "/search/graph")
+      open graph
       drawn
       keep_camera
       yield if block_given?

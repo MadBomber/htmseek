@@ -21,7 +21,7 @@ function keep(text, name) {
   setTimeout(() => URL.revokeObjectURL(address), 60000);
 }
 
-/** @param kept  { standing: of Picture#standing, theme, searched: [text] } */
+/** @param kept  { standing: of Picture#standing, theme, searched: [text], asked: whether the search itself is in the picture, hidden } */
 export async function save(address, kept, { signal, put = keep } = {}) {
   const response = await fetch(address, { signal }).catch(error => { throw error.name === 'AbortError' ? error : new Error('The HTMseek server does not answer. Is it still running?'); });
   if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || `The server answered ${response.status}.`);

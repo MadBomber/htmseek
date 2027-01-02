@@ -1,7 +1,7 @@
 // The picture on a sheet of paper: drawn once more, as it is seen now, in other colours and finer than a screen. A dark
 // field is a waste of ink, and no style sheet reaches the colours of a canvas.
 import { framed, onScreen, view } from './camera.js';
-import { byRank, inMiddle, written } from './labels.js';
+import { byRank, inMiddle, MARK, open, written } from './labels.js';
 import { LAYERS } from './model.js';
 import { palette } from './scene.js';
 import { shorten } from '../elements.js';
@@ -65,7 +65,7 @@ export const onPaper = model => byRank(model).sort((a, b) => (b < model.document
 
 // The names, and the kinds of the links, as labels.js puts them
 function write(on, { model, nodes, colours, seen, size }) {
-  const boxes = [], points = nodes.map((node, i) => { const at = onScreen(seen, node, size.width, size.height); return at && { x: at.x, y: at.y, reach: model.radius[i] * at.scale }; });
+  const boxes = [], points = nodes.map((node, i) => { const at = onScreen(seen, node, size.width, size.height); return at && { x: at.x, y: at.y, reach: model.radius[i] * at.scale, scale: at.scale }; });
   const put = (text, x, y) => { on.strokeText(text, x, y); on.fillText(text, x, y); };
   Object.assign(on, { textBaseline: 'middle', lineJoin: 'round', lineWidth: 3, strokeStyle: colours.field, fillStyle: colours.ink, font: '12px system-ui, sans-serif' });
   const names = model.labels.map(label => shorten(label, LETTERS.name));
@@ -76,4 +76,8 @@ function write(on, { model, nodes, colours, seen, size }) {
   // the number that a document has in the list below, on its ball: also where its name found no room
   Object.assign(on, { fillStyle: colours.field, font: 'bold 13px system-ui, sans-serif' });
   points.slice(0, model.documents).forEach((point, i) => { if (point && point.reach >= ROOM) on.fillText(String(i + 1), point.x, point.y); });
+  if (!open(points, model.asked)) return;
+  const { x, y, reach } = points[model.asked];
+  on.font = `bold ${Math.round(reach * MARK)}px system-ui, sans-serif`;
+  on.fillText('?', x, y);
 }

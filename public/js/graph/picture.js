@@ -8,8 +8,8 @@ import { h, shorten } from '../elements.js';
 import { THEME_CHANGE } from '../tokens.js';
 import { Labels } from './labels.js';
 import { brightness, DIM } from './model.js';
-import { arrowColour, lineColour, linksOf, nodesOf, palette } from './scene.js';
-import { closer, fitted, framed, lens, turned, view } from './camera.js';
+import { arrowColour, inward, lineColour, linksOf, nodesOf, palette } from './scene.js';
+import { closer, fitted, framed, held, lens, turned, view } from './camera.js';
 import { follow, unfollow } from '../tips/following.js';
 
 const WARM = 60;    // steps of the layout before it is first shown
@@ -17,10 +17,12 @@ const TICKS = 300;  // steps after which it has come to rest
 const IDLE = 1200;  // ms without anybody at it until it stops drawing
 const FLIGHT = 400; // ms the camera takes to a new place; none for who wants no motion
 const MARGIN = 28, SIDE = 90; // px around the points when all of them are shown; at the sides there is room for names
+const LARGEST = 3; // px that a length of 1 gets at most when all of them are shown: two documents side by side would else be at the two ends of the picture
 const STEP = Math.PI / 8; // one turn by a button
 const SLACK = 8; // px that a press may stray and still be a click: a hand that is not steady, or a large pointer, moves that much
 const BUNDLED = 2500; // lines from which the library draws them together: fewer calls, and a first frame that takes longer
-const REACH = 260; // how far a point pushes others away: one that nothing joins stays near
+const REACH = 260; // how far a point pushes others away
+const FLOW = 400; // ms without a turn of the wheel after which the next one is a new gesture
 
 /** The library, once for the page. Its name is in the page's import map (config/importmap.rb) */
 export const library = () => import('3d-force-graph');
@@ -35,7 +37,7 @@ export class Picture {
   /** act: { open(documentId), narrow(filter), says(i) }; says, which may be missing: what a click on a point does, in words.
    *  make: { base, scrolls } of a page that has the picture alone, and { library, labels, still, later, tip, frame }, a test seam.
    *  from: how the picture before this one stood, when this is the same with more or fewer points: { places: one for each point or
-   *  nothing, position, target, moved }; it goes on from there. base: how a picture of the same drawing stood (standing()): this one begins so and comes back to it. scrolls: whether the
+   *  nothing, position, target }; it goes on from there, seen from the same side, and all of it is shown. base: how a picture of the same drawing stood (standing()): this one begins so and comes back to it. scrolls: whether the
    *  page around it does; where it does not, the wheel and every finger are the picture's */
   constructor(model, act, make = {}) {
     this.model = model;
@@ -99,7 +101,7 @@ export class Picture {
     from?.places.forEach((place, i) => { if (place) Object.assign(this.nodes[i], { x: place[0], y: place[1], z: place[2] }); });
     const links = linksOf(this.model);
     const graph = this.graph = this.canvas(ForceGraph3D);
-    graph.width(width).height(height).showNavInfo(false).backgroundColor(this.colours.field)
+    graph.width(width).height(height).showNavInfo(false).showPointerCursor(one => one?.id !== this.model.asked || this.model.asked < 0).backgroundColor(this.colours.field)
       .nodeRelSize(1).nodeVal('val').nodeThreeObject(node => this.shape(node))
       .linkOpacity(1).linkWidth('width').linkResolution(5).linkColor(link => lineColour(this.colours, link, this.levels))
       .linkDirectionalArrowLength('arrow').linkDirectionalArrowRelPos(1).linkDirectionalArrowColor(link => arrowColour(this.colours, link, this.levels))
@@ -112,8 +114,9 @@ export class Picture {
       .onEngineStop(() => this.rested());
     graph.d3Force('link').distance(link => link.distance).strength(link => link.strength);
     graph.d3Force('charge').strength(node => node.charge).distanceMax(REACH);
+    graph.d3Force('inward', inward());
     graph.graphData({ nodes: this.nodes, links });
-    if (from) { this.moved = from.moved; graph.cameraPosition(from.position, from.target, 0); }
+    if (from) graph.cameraPosition(from.position, from.target, 0);
     // the library forbids it on the canvas itself: a finger that goes up or down scrolls the page, one that goes sideways turns
     graph.renderer().domElement.style.touchAction = scrolls ? 'pan-y' : 'none';
     graph.scene().onAfterRender = () => this.paint();
@@ -174,17 +177,17 @@ export class Picture {
     return { ...this.size, position: place(this.graph.cameraPosition()), target: place(this.graph.controls().target), places: this.nodes.map(({ x, y, z }) => [x, y, z].map(short)) };
   }
 
-  /** All of it, as large as it goes, from where the camera looks. ms: how long the camera takes */
+  /** All of it, as large as it goes up to LARGEST, from where the camera looks. ms: how long the camera takes */
   fit(ms = this.flight()) {
     this.aim(ms);
     this.wake(ms + IDLE);
   }
   
   aim(ms) {
-    const { graph } = this, { width, height } = this.size, { x, y, z } = graph.controls().target;
+    const { graph } = this, { width, height } = this.size, { x, y, z } = graph.controls().target, focal = graph.camera().projectionMatrix.elements[5];
     if (!width || !height) return;
-    const to = fitted(this.nodes, { position: graph.cameraPosition(), target: { x, y, z } }, lens(1 / graph.camera().projectionMatrix.elements[5], width, height, MARGIN, Math.min(SIDE, width / 6)));
-    if (to) graph.cameraPosition(to.position, to.target, ms);
+    const to = fitted(this.nodes, { position: graph.cameraPosition(), target: { x, y, z } }, lens(1 / focal, width, height, MARGIN, Math.min(SIDE, width / 6)));
+    if (to) graph.cameraPosition(held(to.position, to.target, focal * height / (2 * LARGEST)), to.target, ms);
   }
 
   flight() { return this.make.still() ? 0 : FLIGHT; }
@@ -247,7 +250,7 @@ export class Picture {
     this.wake();
   }
 
-  /** All of it, as large as it goes */
+  /** All of it, as large as it goes up to LARGEST */
   refit() {
     if (!this.graph) return;
     this.moved = Boolean(this.make.base); // all of it is then not what it comes back to
@@ -304,7 +307,7 @@ export class Picture {
   }
 
   /** What the tooltip of a point says: its name, and what a click on it does */
-  told(i) { return { title: shorten(this.model.labels[i], 160), act: this.act.says?.(i) ?? this.says(i) }; }
+  told(i) { return i === this.model.asked ? this.model.tip : { title: shorten(this.model.labels[i], 160), act: this.act.says?.(i) ?? this.says(i) }; }
 
   /** What a click on a point does, in words */
   says(i) { return this.model.filters[i] ? 'Click to narrow by it' : 'Click to read it'; }
@@ -342,7 +345,7 @@ export class Picture {
   tell(type, what) { this.scene.querySelector('canvas')?.parentElement.dispatchEvent(new PointerEvent(type, what)); }
 
   choose(i) {
-    if (i < 0) return;
+    if (i < 0 || i === this.model.asked) return; // a click on the search would lead to where one is
     if (this.model.filters[i]) this.act.narrow(this.model.filters[i]);
     else this.act.open(this.model.ids[i]);
   }
@@ -356,8 +359,8 @@ export class Picture {
     this.wake();
   }
 
-  // Whoever is at the picture wakes it. The wheel zooms with Ctrl or ⌘ held, as a pinch on a trackpad does, and
-  // scrolls the page otherwise: the library does not hear of it then
+  // Whoever is at the picture wakes it. The wheel zooms. Only when it was scrolling the page, and the picture came under the
+  // pointer on the way, does it go on with the page until it rests: the library does not hear of it then
   gestures(signal) {
     const on = (type, handler, options) => this.element.addEventListener(type, handler, { signal, capture: true, ...options });
     for (const type of ['pointermove', 'pointerdown', 'pointerup', 'touchstart', 'keydown']) on(type, () => this.wake(), { passive: true });
@@ -367,6 +370,11 @@ export class Picture {
     on('pointercancel', () => this.taken(), { passive: true });
     // A finger that is lifted leaves at once, and the library says of its click with the next frame: it is told after that
     on('pointerleave', () => this.make.frame(() => this.left()), { capture: false });
-    on('wheel', event => { if (!this.make.scrolls || event.ctrlKey || event.metaKey) { this.moved = true; this.wake(); } else event.stopPropagation(); }, { passive: true });
+    let paged = -Infinity; // when the wheel last scrolled the page
+    addEventListener('wheel', event => { if (!event.composedPath().includes(this.element)) paged = event.timeStamp; }, { signal, capture: true, passive: true });
+    on('wheel', event => {
+      const passing = this.make.scrolls && !event.ctrlKey && !event.metaKey && event.timeStamp - paged < FLOW;
+      if (passing) { paged = event.timeStamp; event.stopPropagation(); } else { this.moved = true; this.wake(); }
+    }, { passive: true });
   }
 }

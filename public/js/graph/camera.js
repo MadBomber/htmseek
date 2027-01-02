@@ -5,6 +5,12 @@ export function closer(position, target, factor) {
   return { x: target.x + (position.x - target.x) / factor, y: target.y + (position.y - target.y) / factor, z: target.z + (position.z - target.z) / factor };
 }
 
+/** The camera at least `far` from what it looks at, on the same line */
+export function held(position, target, far) {
+  const now = Math.hypot(position.x - target.x, position.y - target.y, position.z - target.z);
+  return now > 0 && now < far ? closer(position, target, now / far) : position;
+}
+
 /** The camera after a turn around the upright line through what it looks at. angle: radians, to the right when positive */
 export function turned(position, target, angle) {
   const dx = position.x - target.x, dz = position.z - target.z, cos = Math.cos(angle), sin = Math.sin(angle);

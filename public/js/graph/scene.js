@@ -24,6 +24,15 @@ export function linksOf(model) {
 const WIDTH = 1, ARROW = 7;
 const CHARGE = 0.25; // of what LOOKS says: that was for a layout on a plane, and in space there is more room to get away
 
+/** A force of the layout: every point is drawn a little to the middle. Points push each other away, and without this
+ *  those that no line joins would go as far apart as the push reaches */
+export function inward(pull = INWARD) {
+  let nodes = [];
+  const force = alpha => { for (const node of nodes) for (const [speed, place] of AXES) node[speed] -= node[place] * pull * alpha; };
+  return Object.assign(force, { initialize: given => { nodes = given; } });
+}
+const INWARD = 0.04, AXES = [['vx', 'x'], ['vy', 'y'], ['vz', 'z']];
+
 /** The end of a link as a position: the layout puts the node where the number was */
 export const end = of => of.id ?? of;
 
