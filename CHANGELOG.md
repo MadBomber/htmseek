@@ -48,6 +48,7 @@ gem's are HTMseek's. The third number is each one's own.
 
 ### Fixed
 
+- "How many articles are about …?" is answered from a count whenever there are such articles. It was often answered with "The memory does not answer this" (#163).
 - Ask: the browser's Back button returns from an answer to the form, with the question still in it, and Forward shows the answer again without asking the crew (#60).
 - Ask: the skeptic's remarks no longer stand where a corrected statement goes, and corrections such as "No change in strength was found" are no longer dropped (#64).
 - Ask: an answer from a count begins with the leader of the list. The skeptic used to strike that sentence out as not answering the question (#160).

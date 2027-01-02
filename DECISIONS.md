@@ -1029,6 +1029,9 @@ The owner had every open issue given to an agent, which checked it, asked whethe
 - **A planner without a plan is not passed over in silence** (#159). A plan written as text is read by a program; else the planner is asked once more; else the question itself is searched. All of these go through the plan tool, so the run log tells them.
 - **An opening that only repeats a count is not asked whether it answers the question** (#160). The model took "in articles about it" for another thing than "in people with it", and struck out the leader of the list. A program decides: charts only, and every number and every known name in them. Whether the sentence is true of the chart is checked as before.
 - **The tests read code as well as prompts:** HTM's source for who fills a template, the crew's for instructions that are no constant.
+- **A question for a number of documents gets a chart, whatever the planner says** (#163). The planner asked for one in 6 of 24 plans for "How many articles are about leukemia?", the same of sleep apnea, and of exercise in adults (43 articles, qwen4-35b-a3b-mlx), and without one nothing that the writer reads has the number. `Words#count_wanted?` knows such a question by its words: "how many" or "number of" before the domain's own word for its documents, or "documents". With it 6 of 6 whole runs gave the count.
+- **Only documents, and only these words.** "How many patients ...?" is answered by the texts, and a chart would take their place, as the writer then reads counts only. So is "How many articles did the review include?". Any other wording, or another language, is left to the planner as before.
+- **Not done: a chart as a last resort when the writer finds no answer.** The analyst always draws something, so a question that the memory cannot answer would get a number that nobody asked for.
 
 ### Tags and links (issue 81)
 

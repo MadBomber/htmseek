@@ -41,6 +41,14 @@ class CrewRunPartsTest < Minitest::Test
     assert_equal [ "Which of these help?" ], brief.plan(chart: false)[:searches]
   end
 
+  def test_a_question_for_a_number_of_documents_gets_a_chart_as_it_was_understood
+    parent = { id: "p", question: "What treats it?" }
+
+    assert brief(parent:).plan(question: "How many documents are about leukemia?", chart: false)[:chart]
+    refute brief(parent:).plan(question: "How many children had leukemia?", chart: false)[:chart]
+    assert brief(parent:).plan(question: "How many children had leukemia?", chart: true)[:chart]
+  end
+
   def test_a_follow_up_is_understood_with_the_question_before
     parent = { id: "p", question: "What treats it?" }
 
