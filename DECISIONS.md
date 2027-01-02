@@ -1114,3 +1114,14 @@ What the owner met when using the 0.4.0.
 - **A content security policy in the file lets it ask nobody for anything.** It is opened from a mail by people who do not know HTMseek.
 - **In a narrower picture than the sender's the camera stands farther away on the same line**, so that nothing is cut off at the sides. Home goes there too, and so does loading the file again.
 - **What is printed is drawn once more** (`public/js/graph/sheet.js`), in the colours of the theme Light on white, when the browser says that it is about to print: no style sheet reaches the colours of a canvas. Nobody can point at paper, so the documents get their names first, and each has on its ball the number that it has in the list below.
+
+## Names are offered above the results (2027-01-02)
+
+The owner searched for an author and got nothing, while the panel of authors found the document.
+
+- **The words still find texts only, and names are offered beside that** (the owner's choice). Alternative: the names in the search itself. Then a name would count as text, *brown* would find a colour and two authors in one list, and the number could not be explained.
+- **A name takes the place of the words.** Both together would find nothing in just the case this is for.
+- **Each number is asked of HTM with the filter in place**, so it is what the click gives. That is up to six questions, for what is offered only.
+- **It is a request of its own, `api/called`**, which the results do not wait for, and which asks no model.
+- **Another name of a thing counts only when it is all of the words.** The models wrote those, and with single words of them *down* offered Alzheimer's disease.
+- **What a facet finds itself without storing it is not looked for**, such as institutions: only the plugin knows those.

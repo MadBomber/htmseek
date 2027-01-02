@@ -10,6 +10,18 @@ Type words into the field above the results and press **Search**. A document is 
 
 The line below says how many documents match: *8 of 20 documents*.
 
+The words are looked for in the titles and the texts of the documents. They are **not** looked for in what is only noted beside a text, such as who wrote it or where it appeared.
+
+### Names
+
+What has your words for its name is offered above the results, under **Found by the name**: an author, a journal, a tag, or something that the models found in the texts. So a search for *kyle* offers *Authors: Kyle W Bartsch 1*, also when no text has the word.
+
+Click one to see its documents. The name then takes the place of your words, and whatever else narrows the search stays. The number says how many documents that gives.
+
+- Up to six names are offered, and at most two of one kind. For more, use the lists in the column.
+- Capitals and accents do not matter. The beginning of a word is enough from three letters on, when nothing has the whole word.
+- Of more than eight words no name is looked for.
+
 ## Narrowing it down
 
 The column on the left counts what the documents found have in common. It has a section for each kind of thing, and all sections are closed at first. Click the name of a section to open it, and again to close it. A section stays as you left it while you search, until the page is loaded again. A section in which you chose something says so, also when it is closed: *1 chosen*.

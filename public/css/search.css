@@ -61,3 +61,8 @@
   .view-search .narrowing .tabs, .view-search .narrowing .tabs ~ .tab, .view-search .narrowing .starts { visibility: hidden; height: 0; margin: 0; overflow: hidden; border: 0; }
   .view-search .narrowing .counted { position: sticky; top: 0; z-index: 2; margin: 0 calc(-1 * var(--s4)); padding: var(--s1) var(--s4); background: var(--field); border-bottom: 1px solid var(--line-strong); }
 }
+/* What has the words for its name, above the results: as tall as a large pointer or a finger needs it */
+.view-search .by-name, .view-search .by-name div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); } .view-search .by-name { margin: var(--s3) 0; font-size: 16px; } .view-search .by-name p { margin: 0; } .view-search .by-name div { min-width: 0; }
+.view-search .by-name .btn { gap: 8px; min-height: 44px; padding: 8px 14px; max-width: 100%; font-size: 16px; text-align: left; white-space: normal; } .view-search .by-name .of, .view-search .by-name .num { color: var(--ink-2); }
+/* On a phone in one row that is moved sideways: below one another they would push the results out of sight */
+@media (max-width: 720px) { .view-search .by-name { display: grid; } .view-search .by-name div { flex-wrap: nowrap; overflow-x: auto; } .view-search .by-name .btn { flex: none; max-width: none; white-space: nowrap; } }

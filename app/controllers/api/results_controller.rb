@@ -23,6 +23,9 @@ class Api::ResultsController < Api::BaseController
     no_store
   end
 
+  # What is called by the words: authors, tags and the like. In a request of its own, as the results do not wait for it
+  def called = unless_known { json(answer.called) }
+
   # All values of one facet, vocabulary or type of name
   def values
     of, like = %i[of like].map { params[it].to_s }
@@ -32,5 +35,5 @@ class Api::ResultsController < Api::BaseController
   private
     def answer = Htmseek::ResultSet::Answer.new(result_set)
 
-    def asks_a_model? = action_name == "close" || super
+    def asks_a_model? = action_name == "close" || (action_name != "called" && super)
 end

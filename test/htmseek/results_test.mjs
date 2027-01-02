@@ -27,7 +27,8 @@ const { label, narrower } = await import('../../public/js/search/narrower.js');
 const { fold, remember } = await import('../../public/js/search/folds.js');
 const { colourOf, row } = await import('../../public/js/search/values.js');
 const { groupsOf, newestOf } = await import('../../public/js/views/start.js');
-const { missingOf, nearSays, numbered, offersNear, silence, soleSource } = await import('../../public/js/search/tabs/results.js');
+const { missingOf, nearSays, nothing, numbered, offersNear, silence, soleSource } = await import('../../public/js/search/tabs/results.js');
+const { byName, line } = await import('../../public/js/search/by_name.js');
 const { finder, searches } = await import('../../public/js/components/palette.js');
 const { filterOf } = await import('../../public/js/drawer/facets.js');
 const { narrowTo } = await import('../../public/js/drawer/parts.js');
@@ -228,4 +229,47 @@ test('the column opens, and closing it leads back to where the reader was', () =
   stage.scrollTop = 900;
   press();
   assert.deepEqual([[...classes], button.button.textContent, stage.scrollTop, focused], [[], 'Narrow (1)', 120, ['side', 'button']]);
+});
+
+// ── what is called by the words: by_name.js ──
+const KYLE = { text: 'Kyle Reed', of: 'authors', count: 1, filter: 'facet.authors.Kyle Reed' };
+
+test('what has the words for its name is offered with its number, and nothing is said when nothing has', () => {
+  const chosen = [], made = line([KYLE], 'kyle', filter => chosen.push(filter));
+  assert.match(made.text, /Found by the name “kyle”:.*Authors:.*Kyle Reed.*1/);
+  made.children[1].children[0].dispatchEvent(new Event('click'));
+  assert.deepEqual(chosen, [KYLE.filter]);
+  assert.equal(line([], 'kyle', () => {}), false);
+});
+
+test('it is asked for once for a search, when the results are there, and takes the place of the words', async () => {
+  const asked = [], went = [], query = read('q=kyle&f=facet.room.hall&m=1');
+  const state = { ask: async path => { asked.push(path); return { called: [KYLE] }; }, now: () => ({ query }), go: change => went.push(change.query.toString()) };
+  const named = byName(state, {});
+  await named.update({ query, answer: null });
+  assert.deepEqual(asked, []);
+  await named.update({ query, answer: {} });
+  await named.update({ query: query.onPage(2), answer: {} });
+  assert.deepEqual(asked, ['/api/called']);
+  named.element.children[0].children[1].children[0].dispatchEvent(new Event('click'));
+  assert.deepEqual(went.map(each => read(each).filters), [['facet.room.hall', KYLE.filter]]);
+  assert.deepEqual([read(went[0]).words, read(went[0]).meaning], [null, false]);
+  await named.update({ query: read('f=facet.room.hall'), answer: {} });
+  assert.deepEqual([asked.length, named.element.children.length], [1, 0], 'without words there is no line');
+});
+
+test('an answer that comes after another search draws nothing', async () => {
+  let end;
+  const named = byName({ ask: () => new Promise(done => { end = done; }) }, {});
+  const late = named.update({ query: read('q=kyle'), answer: {} });
+  await named.update({ query: read(''), answer: {} });
+  end({ called: [KYLE] });
+  await late;
+  assert.equal(named.element.children.length, 0);
+});
+
+test('a search without results says where the words were looked for', () => {
+  assert.match(nothing(read('q=kyle'), { total: 0 }).text, /No text has “kyle” in it.*not in what is only noted beside them/);
+  assert.match(nothing(read('f=facet.room.hall'), { total: 0 }).text, /Nothing matches all of that/);
+  assert.match(nothing(read('q=kyle&p=9'), { total: 3 }).text, /There is no such page/);
 });

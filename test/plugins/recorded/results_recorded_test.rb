@@ -12,6 +12,7 @@ class ResultsRecordedTest < RecordedTest
     "results/unknown" => "results?q=leukemia&f=facet.colour.red",
     "results/malformed" => "results?y=soon",
     "results/values" => "values?q=leukemia&of=name.disease&like=leu",
+    "results/called" => "called?q=leukemia",
     "results/values-of-nothing" => "values?of=facet.colour" }.each do |name, path|
     recorded(name) { get "/api/#{path}" }
   end

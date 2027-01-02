@@ -35,6 +35,9 @@ module Htmseek
         { query: @set.query.to_s, hits:, trouble: @set.trouble }
       end
 
+      # @return [Hash] of what is called by the words, see ResultSet#called
+      def called = { query: @set.query.to_s, called: @set.called.map(&:to_h) }
+
       # @return [Hash] taken_in: how many there are with that taken in; nil when nobody can say without asking a model
       def close_total
         taken = @set.taken_in

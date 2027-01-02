@@ -8,11 +8,13 @@ gem's are HTMseek's. The third number is each one's own.
 ### Added
 
 - The downloaded graph prints in light colours on white, as it is turned at the moment, with what the signs mean and a numbered list of the documents. It has a button **Print**, and the browser's own menu prints the same.
+- Above the results stands what has the words for its name: authors, journals, tags and the names that the models found, each with its number of documents. A click shows those. So a search for an author's name leads to the documents, though no text has it.
 
 ### Changed
 
 - The sections of the column beside a search open and close. All are closed at first, stay as you left them while you search, and say how many of their values are chosen.
 - The rail has larger icons and larger text.
+- A search for words that finds nothing says where they were looked for: in the titles and the texts only.
 - **Download this graph**, a button with an icon, takes the place of *Save this graph as a page of its own*, which did not say that it was a download.
 - The downloaded graph is the one of the Graph tab, in three dimensions, and no longer a flat one of its own. It opens the way you had turned it, and its button **Home** brings that back. A click on a document shows its text, one on something shared shows which documents have it. The file is about 2.5 MB. Topics, propositions and lines of similar text are not in it any more.
 
