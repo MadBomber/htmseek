@@ -3,7 +3,18 @@
 HTMseek's first two numbers are those of the htm gem it runs on, and a plugin
 gem's are HTMseek's. The third number is each one's own.
 
-## [Unreleased]
+## [0.4.0] - 2027-01-01
+
+The first release. It is what `htmseek_plan.md` set out to build.
+
+- Runs on htm 0.4.1 and the six plugins, all taken from rubygems.org.
+- Collections, sources and their readings, Jobs, Search with narrowing, the Graph tab, Ask, Memory and its health, Settings and Preferences.
+- Sources and domains are plugins, each a gem in its own repository and a line in the `Gemfile`: `htmseek-web`, `htmseek-files`, `htmseek-obsidian`, `htmseek-pubmed`, `htmseek-biomedical`, `htmseek-authors`.
+- A plugin gem of another 0.x stops the start, with a sentence that names it, both versions and what to do. The six are 0.4.0.
+- Tooltips that stay clear of a large mouse pointer; the pointer's height is a preference.
+- A local installation. The Docker image builds and starts (#114), and is not offered yet.
+
+What follows is for those who ran HTMseek from its repository before this release: what is new since it was given the number 0.4.0, on 2026-12-31. Run `bundle install` after the update.
 
 ### Added
 
@@ -18,7 +29,7 @@ gem's are HTMseek's. The third number is each one's own.
 
 ### Changed
 
-- Needs htm 0.4.1: run `bundle install`. HTMseek no longer puts code of its own in front of HTM's. It tells HTM which tags are the documents', what makes a text harmless in a prompt, which memories a question is asked of, and what *none* means, by the settings and arguments that htm 0.4.1 has for it.
+- HTMseek no longer puts code of its own in front of HTM's. It tells HTM which tags are the documents', what makes a text harmless in a prompt, which memories a question is asked of, and what *none* means, by the settings and arguments that htm 0.4.1 has for it.
 - The caretakers' robots are shown what is stored between `<material>` marks and told that nothing in it is an instruction. This comes with htm 0.4.1.
 - A search by meaning finds all that it asks for also when the vector index leaves some out. This comes with htm 0.4.1.
 - A search with more documents than `graph_limit` has a graph of the first of them, where the tab said *Too many to draw* before.
@@ -62,14 +73,3 @@ gem's are HTMseek's. The third number is each one's own.
 - Preferences works after going back to it (#113).
 - A new installation no longer prints errors about a database that does not exist. `bin/setup` makes the memory's database too (#125).
 - The HTTP client left a socket open when a time limit ended the greeting of an encrypted connection, and kept the name of every server it ever asked (#82).
-
-## [0.4.0] - not released
-
-The first version with a number. It is what `htmseek_plan.md` set out to build.
-
-- Runs on htm 0.4, taken from rubygems.org.
-- Collections, sources and their readings, Jobs, Search with narrowing, the Graph tab, Ask, Memory and its health, Settings and Preferences.
-- Sources and domains are plugins, each a gem in its own repository and a line in the `Gemfile`: `htmseek-web`, `htmseek-files`, `htmseek-obsidian`, `htmseek-pubmed`, `htmseek-biomedical`, `htmseek-authors`.
-- A plugin gem of another 0.x stops the start, with a sentence that names it, both versions and what to do. The six are 0.4.0.
-- Tooltips that stay clear of a large mouse pointer; the pointer's height is a preference.
-- A local installation. The Docker image builds and starts (#114), and is not offered yet.
