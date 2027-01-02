@@ -9,7 +9,7 @@ class HiddenGraphTest < BrowserTest
   GRAPH  = "/search/graph?q=leukemia"
   FINGER = 44 # pixels
 
-  def switch   = first(".graph .switches button")
+  def switch   = first(".graph .switches button:has(.num)") # of a kind of what is shared
   def shared   = all(".graph .shared button.sug").size
   def top_of(what) = page.evaluate_script("document.querySelector(#{what.to_json}).getBoundingClientRect().top")
   def settled_picture = drawn.then { made }
@@ -79,7 +79,24 @@ class HiddenGraphTest < BrowserTest
     drawn
     assert_no_selector ".graph .without", text: "Hidden"
     assert_selector ".graph .switches [aria-pressed=true]"
-    assert_no_selector ".graph .switches [aria-pressed=false]"
+    assert_no_selector ".graph .switches [aria-pressed=false]:has(.num)"
+  end
+
+  test "the search is a point with a question mark, says what it asks, and a click on it stays here" do
+    open GRAPH
+    drawn
+    assert_selector "#{PICTURE} .mark:not(.off)", text: "?"
+    point_at ".name.asked"
+    assert_selector FOLLOWS, text: /Your search.*“leukemia”.*\d+ .* found/mi
+    page.driver.browser.action.click.perform
+    sleep 0.3 # the library says of a click in its next frame
+    assert_equal GRAPH, address
+    assert_no_selector "#drawer .drawer-body"
+
+    click_button "Your search"
+    assert_selector ".graph .without", text: "Hidden (1): Your search"
+    drawn
+    assert_no_selector "#{PICTURE} .name.asked"
   end
 
   test "documents that nothing joins any more stay near each other" do

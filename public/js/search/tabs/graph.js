@@ -4,6 +4,7 @@
 // and filters are offered that leave few enough to draw them all.
 import { manifest, scoped } from '../../api.js';
 import { buildModel, keysOf } from '../../graph/model.js';
+import { ASKED, pointOf } from '../../graph/asked.js';
 import { Hidden, hiddenOf, kindOf } from '../../graph/hidden.js';
 import { keepingFocus } from '../../focus.js';
 import { Picture } from '../../graph/picture.js';
@@ -129,7 +130,7 @@ export class Tab {
   }
 
   draw(drawing, from = null) {
-    const hidden = hiddenOf(this.state.now().query);
+    const hidden = hiddenOf(this.state.now().query), asked = pointOf(this.searched(), drawing, DOCUMENTS);
     const act = {
       hide: change => this.hide(drawing, change),
       narrow: filter => this.narrow(filter),
@@ -138,25 +139,28 @@ export class Tab {
     };
     let picture;
     try {
-      const model = buildModel(hidden.of(drawing));
+      const model = buildModel({ ...hidden.of(drawing), asked: hidden.asks(drawing) ? asked : null });
       picture = this.make(model, act, { from: from && { ...from, places: keysOf(model).map(key => this.places.get(key)) } });
     } catch (error) {
-      this.undrawn(error, drawing, act, hidden);
+      this.undrawn(error, drawing, act, hidden, asked);
       return;
     }
     this.picture = picture;
-    this.body.replaceChildren(...this.about(drawing), without(drawing, hidden, act.hide), h('div.frame', picture.element, controls(picture)), h('p.quiet.hint', HINT), ...lists(drawing, act, hidden),
+    this.body.replaceChildren(...this.about(drawing), without(drawing, hidden, act.hide, asked), h('div.frame', picture.element, controls(picture)), h('p.quiet.hint', HINT), ...lists(drawing, act, hidden, asked),
       download(said => this.take(picture, said)));
     // the library comes from the server, and the browser may have no WebGL: the lists are there already
-    Promise.resolve(picture.start()).catch(error => { if (picture === this.picture) this.undrawn(error, drawing, act, hidden); });
+    Promise.resolve(picture.start()).catch(error => { if (picture === this.picture) this.undrawn(error, drawing, act, hidden, asked); });
   }
+
+  /** What the search asks, in words: one text for its words and one for each filter */
+  searched() { return steps(this.state.now().query, names(this.answer)).map(one => one.text); }
 
   /** The page to take away, as the picture stands now. said: what is on its way, in words, and '' at the end */
   async take(picture, said) {
     const { query } = this.state.now();
     said('Making the file…');
     try {
-      await save(exportOf(query), { standing: picture.standing(), theme: document.documentElement.dataset.theme, searched: steps(query, names(this.answer)).map(one => one.text), hidden: hiddenOf(query) }, { signal: this.signal });
+      await save(exportOf(query), { standing: picture.standing(), theme: document.documentElement.dataset.theme, searched: this.searched(), asked: picture.model.asked >= 0, hidden: hiddenOf(query) }, { signal: this.signal });
       said('The file is among your downloads.');
     } catch (error) {
       if (error.name !== 'AbortError') said(error.message);
@@ -167,11 +171,11 @@ export class Tab {
   about(drawing) { return [chooser(drawing, DOCUMENTS, change => this.resize(change))].filter(Boolean); }
 
   /** Without a picture the lists say it alone */
-  undrawn(error, drawing, act, hidden) {
+  undrawn(error, drawing, act, hidden, asked) {
     console.error(error);
     this.picture?.destroy();
     this.picture = null;
-    this.body.replaceChildren(...this.about(drawing), h('p.said', { role: 'alert' }, error.message), ...lists(drawing, act, hidden));
+    this.body.replaceChildren(...this.about(drawing), h('p.said', { role: 'alert' }, error.message), ...lists(drawing, act, hidden, asked));
   }
 
   seen(visible) {
@@ -228,10 +232,10 @@ export function narrower({ limit, suggestions = [] }, narrow) {
 }
 
 /** The picture in words: what each sign stands for, what is shared and the documents. All can be reached by keyboard */
-export function lists({ documents, shared, left_out, links = [], links_left_out = 0, total = documents.length, limit, suggestions }, { narrow, open, hide }, hidden = new Hidden()) {
-  const joined = links.length > 0, some = total > documents.length;
+export function lists({ documents, shared, left_out, links = [], links_left_out = 0, total = documents.length, limit, suggestions }, { narrow, open, hide }, hidden = new Hidden(), asked = null) {
+  const drawing = { documents }, joined = links.length > 0, some = total > documents.length;
   return [
-    switches(shared, DOCUMENTS, joined, hidden, key => hide(each => each.kind(key))),
+    switches(shared, DOCUMENTS, joined, hidden, key => hide(each => key === ASKED ? each.ask(drawing) : each.kind(key)), asked && hidden.asks(drawing)),
     shared.length ? h('section.shared', h('h3', `Shared by these ${DOCUMENTS}`),
       some && h('p.quiet', `The numbers count the ${count(documents.length)} that are drawn. To narrow by one finds it in the others too.`), groups(shared).map(one => h('p.further', h('b', one.label),
       hidden.kinds.has(kindOf(one.things[0])) ? h('span.quiet', 'not in the graph') : one.things.map(thing => h('span.thing', tipped(h('button.sug', { type: 'button', onclick: () => narrow(thing.filter) }, thing.text, h('span.num', count(thing.documents.length))), 'Narrow by it', { standing: true }),
@@ -253,9 +257,9 @@ function hiding({ text, filter }, hidden, hide) {
 
 /** The line above the picture that says what is not in it, so that nobody takes it for the whole; null when nothing can be
  *  hidden. It is one row whatever it says: what is below must not move away from the pointer */
-export function without(drawing, hidden, hide) {
-  if (!drawing.shared.length && !drawing.links?.length) return null;
-  const gone = hidden.names(drawing);
+export function without(drawing, hidden, hide, asked = null) {
+  if (!drawing.shared.length && !drawing.links?.length && !asked) return null;
+  const gone = [...asked && hidden.asked === false ? ['Your search'] : [], ...hidden.names(drawing)];
   return h('div.without', gone.length > 0
     ? [h('p', { role: 'status' }, h('b', `Hidden (${count(gone.length)}): `), gone.join(', ')), h('button.btn', { type: 'button', onclick: () => hide(each => each.clear()) }, 'Show all')]
     : h('p.quiet', { role: 'status' }, 'Too much in the graph? Hide a kind, or a single thing, with the buttons below it.'));

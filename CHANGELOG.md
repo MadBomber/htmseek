@@ -10,6 +10,7 @@ gem's are HTMseek's. The third number is each one's own.
 - The downloaded graph prints in light colours on white, as it is turned at the moment, with what the signs mean and a numbered list of the documents. It has a button **Print**, and the browser's own menu prints the same.
 - Above the results stands what has the words for its name: authors, journals, tags and the names that the models found, each with its number of documents. A click shows those. So a search for an author's name leads to the documents, though no text has it.
 - Kinds of shared things, and single ones, can be hidden in the graph. The line that said what the signs mean is a row of switches now, and each shared thing has a button **Hide**. A line above the graph says what is hidden, with **Show all**. The documents stay, and the downloaded graph is the one without what was hidden.
+- The search itself is a point of the graph: a ball with a question mark, joined to every document. Its tooltip says what was asked and how many documents were found. It is there from the start when 12 documents or fewer are drawn, has a switch **Your search**, and goes along in the downloaded graph.
 
 ### Changed
 

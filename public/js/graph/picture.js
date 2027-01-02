@@ -101,7 +101,7 @@ export class Picture {
     from?.places.forEach((place, i) => { if (place) Object.assign(this.nodes[i], { x: place[0], y: place[1], z: place[2] }); });
     const links = linksOf(this.model);
     const graph = this.graph = this.canvas(ForceGraph3D);
-    graph.width(width).height(height).showNavInfo(false).backgroundColor(this.colours.field)
+    graph.width(width).height(height).showNavInfo(false).showPointerCursor(one => one?.id !== this.model.asked || this.model.asked < 0).backgroundColor(this.colours.field)
       .nodeRelSize(1).nodeVal('val').nodeThreeObject(node => this.shape(node))
       .linkOpacity(1).linkWidth('width').linkResolution(5).linkColor(link => lineColour(this.colours, link, this.levels))
       .linkDirectionalArrowLength('arrow').linkDirectionalArrowRelPos(1).linkDirectionalArrowColor(link => arrowColour(this.colours, link, this.levels))
@@ -307,7 +307,7 @@ export class Picture {
   }
 
   /** What the tooltip of a point says: its name, and what a click on it does */
-  told(i) { return { title: shorten(this.model.labels[i], 160), act: this.act.says?.(i) ?? this.says(i) }; }
+  told(i) { return i === this.model.asked ? this.model.tip : { title: shorten(this.model.labels[i], 160), act: this.act.says?.(i) ?? this.says(i) }; }
 
   /** What a click on a point does, in words */
   says(i) { return this.model.filters[i] ? 'Click to narrow by it' : 'Click to read it'; }
@@ -345,7 +345,7 @@ export class Picture {
   tell(type, what) { this.scene.querySelector('canvas')?.parentElement.dispatchEvent(new PointerEvent(type, what)); }
 
   choose(i) {
-    if (i < 0) return;
+    if (i < 0 || i === this.model.asked) return; // a click on the search would lead to where one is
     if (this.model.filters[i]) this.act.narrow(this.model.filters[i]);
     else this.act.open(this.model.ids[i]);
   }

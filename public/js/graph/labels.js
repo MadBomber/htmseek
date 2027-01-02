@@ -8,6 +8,7 @@ import { onScreen } from './camera.js';
 const LINE = 17, MARGIN = 6; // px: height of a name, and what is left free around it
 const SHORT = 32, LONG = 60; // letters of a name, and of the one under the pointer
 const GAP = 7;               // px between a point and its name
+export const MARK = 1.5;     // height of the question mark, of the radius of its ball
 
 /** Whether [left, middle, right] is free of the boxes. */
 export const fits = ([left, y, right], boxes) =>
@@ -55,16 +56,20 @@ export function inMiddle(arrows, points, widths, { width, height }, boxes, alway
   return made;
 }
 
+/** Whether the middle of a point is seen: none that is nearer covers it. points: [{ x, y, reach, scale }], what is nearer being larger in scale */
+export const open = (points, i) => Boolean(points[i]) && !points.some(one => one && one.scale > points[i].scale && Math.hypot(one.x - points[i].x, one.y - points[i].y) < one.reach);
+
 const move = (element, x, y) => { element.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; };
 
 export class Labels {
   constructor(model) {
     this.model = model;
     this.order = byRank(model);
-    this.names = model.labels.map((label, i) => h(`span.name.off${i < model.documents ? '' : '.shared'}`, { 'data-point': i }, shorten(label, SHORT)));
+    this.names = model.labels.map((label, i) => h(`span.name.off${i < model.documents ? '' : i === model.asked ? '.asked' : '.shared'}`, { 'data-point': i }, shorten(label, SHORT)));
     this.kinds = model.arrows.map(one => h('span.kind.off', shorten(one.kinds.join(', '), 24)));
     this.ring = h('span.ring.off');
-    this.element = h('div.names', { 'aria-hidden': 'true' }, this.ring, this.names, this.kinds);
+    this.mark = h('span.mark.off', '?'); // on the ball that is the search itself
+    this.element = h('div.names', { 'aria-hidden': 'true' }, this.mark, this.ring, this.names, this.kinds);
     this.long = -1; // the point whose name is written out
     this.widths = null;
   }
@@ -92,7 +97,7 @@ export class Labels {
     const { model } = this, size = { width, height }, boxes = [];
     const points = Array.from({ length: model.N }, (_, i) => {
       const at = onScreen(seen, places(i), width, height);
-      return at && { x: at.x, y: at.y, reach: model.radius[i] * at.scale };
+      return at && { x: at.x, y: at.y, reach: model.radius[i] * at.scale, scale: at.scale };
     });
     const names = written(hovered < 0 ? this.order : [hovered, ...model.near[hovered]], points, this.widths.names, size, boxes, hovered >= 0);
     const arrows = model.arrows.map(one => hovered < 0 || one.from === hovered || one.to === hovered ? one : { ...one, kinds: [] });
@@ -104,6 +109,7 @@ export class Labels {
     });
     this.show(this.kinds, kinds.map(one => [one.k, one.x, one.y]));
     this.circle(hovered < 0 ? null : points[hovered]);
+    this.question(open(points, model.asked) ? points[model.asked] : null);
   }
 
   // Those of the list are moved to their places, the others are taken away
@@ -116,6 +122,13 @@ export class Labels {
       each(elements[i], i);
     }
     elements.forEach((element, i) => { if (!on.has(i)) element.classList.add('off'); });
+  }
+
+  question(point) {
+    this.mark.classList.toggle('off', !point);
+    if (!point) return;
+    this.mark.style.fontSize = `${(point.reach * MARK).toFixed(1)}px`;
+    move(this.mark, point.x, point.y);
   }
 
   circle(point) {

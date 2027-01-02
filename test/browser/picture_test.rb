@@ -22,8 +22,8 @@ class PictureTest < BrowserTest
     assert_selector "#{PICTURE} canvas", count: 1
     assert_selector "#{PICTURE} .names .name:not(.off)", minimum: 2
     shared = all(".graph .shared button.sug")
-    assert_equal documents.size + shared.size, made[:points]
-    assert_equal shared.sum { it.find(".num").text.to_i }, made[:lines], "one from each that is shared to each document that has it"
+    assert_equal documents.size + shared.size + 1, made[:points], "and the search itself"
+    assert_equal shared.sum { it.find(".num").text.to_i } + documents.size, made[:lines], "one from each that is shared to each document that has it, and one from the search to each"
     rested
   end
 
@@ -44,7 +44,7 @@ class PictureTest < BrowserTest
   in_each_theme "a click on a document in the picture opens it beside, and Back closes it" do
     open GRAPH
     drawn
-    title = documents[point_at(".name:not(.shared)")]
+    title = documents[point_at(".name:not(.shared):not(.asked)")]
     assert_selector FOLLOWS, text: "Click to read it"
     press
     assert_selector "#drawer .drawer-body h2", exact_text: title
@@ -57,7 +57,7 @@ class PictureTest < BrowserTest
   test "a click during which the mouse moves a little is a click, and turns nothing" do
     open GRAPH
     drawn
-    title = documents[point_at(".name:not(.shared)")]
+    title = documents[point_at(".name:not(.shared):not(.asked)")]
     rested
     before = places
     page.driver.browser.action.click_and_hold.move_by(4, 5).perform
@@ -70,7 +70,7 @@ class PictureTest < BrowserTest
   test "a drag that begins on a point turns the picture and opens nothing, also when it comes back" do
     open GRAPH
     drawn
-    point_at ".name:not(.shared)"
+    point_at ".name:not(.shared):not(.asked)"
     before = places
     page.driver.browser.action.click_and_hold.move_by(60, 0).perform
     until_true { places != before }
@@ -85,7 +85,7 @@ class PictureTest < BrowserTest
     open GRAPH
     drawn
     keep_camera
-    point = point_at(".name:not(.shared)")
+    point = point_at(".name:not(.shared):not(.asked)")
     wide = find("#{PICTURE} canvas").native.size.width
     before = rims(point)
     press
@@ -104,7 +104,7 @@ class PictureTest < BrowserTest
     open GRAPH
     drawn
     keep_camera
-    point_at ".name:not(.shared)"
+    point_at ".name:not(.shared):not(.asked)"
     wide = find("#{PICTURE} canvas").native.size.width
     fitted = view_from
     page.driver.browser.action.click_and_hold.move_by(60, 0).release.perform
@@ -126,7 +126,7 @@ class PictureTest < BrowserTest
   test "a tap on a point opens it, however short it is, and whether the picture rests or is drawn" do
     open GRAPH
     drawn
-    title = documents[point = point_at(".name:not(.shared)")]
+    title = documents[point = point_at(".name:not(.shared):not(.asked)")]
     place = place_of(point) # where it is again when the drawer is closed: the picture is fitted to its room
     size = find("#{PICTURE} canvas").native.size
     pointer_away

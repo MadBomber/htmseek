@@ -1137,3 +1137,14 @@ The owner found the graph of a search cluttered with lines, and wanted to take s
 - **The file to take away is told what is hidden, and leaves it out when it is opened.** It is still in the file's data, which the manual says.
 - **Every point is drawn a little to the middle** (`inward` in `scene.js`). The owner hid all that two documents shared, and they stood far apart: points push each other away up to 260, and only lines held them together. And a picture that is fitted is not enlarged beyond 3 pixels for a length of 1 (`LARGEST` in `picture.js`): two documents filled it from end to end however near they were.
 - **The wheel zooms, without a key held.** The owner turned it over the picture and the page moved. A scroll of the page that the picture comes under on the way stays one of the page until the wheel rests for 0.4 seconds, so the lists below can still be reached.
+
+## The search is a point of the graph (2027-01-02)
+
+The owner's idea: an object for the query, with a question mark, as what relates all the documents. With everything else hidden two documents were loose balls, and nothing said why they were there.
+
+- **The page makes it** (`public/js/graph/asked.js`): it knows the words and the names of the filters, and the drawing of the server stays as it is. It is the last point of the model. A search for everything asks nothing and has none.
+- **From the start up to 12 documents, and by its switch above that.** A line to each of 41 documents tells nothing that is not true of all, and is the clutter that hiding is for. What the reader says holds for the search, as the rest of what is hidden. **Show all** brings it back where it was there from the start, and never takes it away.
+- **The pull to the middle stays** (`inward`): the search can be hidden, and large pictures begin without it.
+- **The question mark is text over the ball, and is left out while a nearer ball covers it.** A shape of three.js would be seen from the side after a turn. On paper it is written the same way.
+- **Its lines are faint, and its spring is slack and short**, so that what documents share goes on arranging them.
+- **A click on it does nothing**: it would lead to where the reader is. So the pointer is no hand over it.

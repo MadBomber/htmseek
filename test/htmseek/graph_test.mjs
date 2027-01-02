@@ -26,14 +26,15 @@ const page = new EventTarget(), THEME = { field: '#101010', ink: '#f0f0f0', docu
 globalThis.addEventListener = page.addEventListener.bind(page);
 globalThis.getComputedStyle = () => ({ getPropertyValue: name => THEME[name.slice(2)] ?? '' });
 
-const { arrows, buildModel, brightness, DIM, LAYERS } = await import('../../public/js/graph/model.js');
+const { arrows, buildModel, brightness, DIM, keysOf, LAYERS } = await import('../../public/js/graph/model.js');
 const { nodesOf, linksOf, palette, lineColour, arrowColour, end, inward } = await import('../../public/js/graph/scene.js');
 const { closer, framed, held, turned, times, view, onScreen, middle, fitted, lens, sides, spread, away, level } = await import('../../public/js/graph/camera.js');
-const { fits, byRank, beside, written, inMiddle } = await import('../../public/js/graph/labels.js');
+const { fits, byRank, beside, written, inMiddle, open } = await import('../../public/js/graph/labels.js');
 const { Picture, shapes } = await import('../../public/js/graph/picture.js');
 const { ALL, KEY, asked: askedSize, chooser, keep, read, size } = await import('../../public/js/graph/size.js');
 const { searchFor } = await import('../../public/js/graph/old_address.js');
 const { Hidden, hiddenOf, kindOf, LINKS: ARROWS } = await import('../../public/js/graph/hidden.js');
+const { foundIn, pointOf } = await import('../../public/js/graph/asked.js');
 const { read: readQuery } = await import('../../public/js/query.js');
 const { styled, Tab, narrower, groups, lists, without, linked, exportOf, download } = await import('../../public/js/search/tabs/graph.js');
 const { THEME_CHANGE } = await import('../../public/js/tokens.js');
@@ -88,7 +89,7 @@ test('the library gets a link for each line, with the spring of its layer, and a
 test('every colour of the picture is one of the theme, read when it is asked for', () => {
   const made = buildModel(DRAWING), asked = [], colours = palette(made, name => { asked.push(name); return `<${name}>`; });
   assert.deepEqual(colours, { field: '<field>', ink: '<ink>', points: { document: '<document>', c2: '<c2>', tag: '<tag>', proposition: '<proposition>' },
-    lines: { name: '<entity>', term: '<tag>', facet: '<proposition>', link: '<ink>' } });
+    lines: { name: '<entity>', term: '<tag>', facet: '<proposition>', link: '<ink>', asked: '<ink>' } });
   assert.deepEqual(new Set(asked), new Set(['field', 'ink', 'document', 'c2', 'tag', 'proposition', 'entity']));
   assert.equal(palette(made).points.c2, '#ff0000', 'by default from the page');
 });
@@ -941,16 +942,79 @@ test('a switch takes its kind out of the picture, the rest goes on from its plac
   assert.match(text(shown.body.children[0]), /Too much in the graph/);
   press('Pests');
   assert.equal(made[0].calls.at(-1), 'destroy');
-  assert.deepEqual(made[1].model.labels, ['Ferns', 'Hostas', 'Mosses', 'north', 'main']);
-  assert.deepEqual(made[1].given.from, { position: { x: 1, y: 2, z: 3 }, target: { x: 0, y: 0, z: 0 }, places: [5, 6, 6, 5, 4].map(x => [x, 0, 0]) });
+  assert.deepEqual(made[1].model.labels, ['Ferns', 'Hostas', 'Mosses', 'north', 'main', '“hiding”']);
+  assert.deepEqual(made[1].given.from, { position: { x: 1, y: 2, z: 3 }, target: { x: 0, y: 0, z: 0 }, places: [5, 6, 6, 5, 4, 8].map(x => [x, 0, 0]) });
   assert.match(text(shown.body.children[0]), /Hidden \(1\): *Pests *Show all/);
   press('Hide north in the graph');
-  assert.deepEqual(made[2].model.labels.slice(3), ['main']);
+  assert.deepEqual(made[2].model.labels.slice(3), ['main', '“hiding”']);
   assert.ok(all(shown.body, 'button').some(one => one.attributes['aria-label'] === 'Show north in the graph'));
   press('Show all');
-  assert.deepEqual(made[3].model.labels.slice(3), ['slug', 'north', 'main']);
+  assert.deepEqual(made[3].model.labels.slice(3), ['slug', 'north', 'main', '“hiding”']);
   assert.deepEqual(made[3].given.from.places[3], [4, 0, 0], 'what comes back does so at its old place');
   assert.equal(asked.length, 1, 'nothing is asked of the server');
+});
+
+// ── the search itself as a point: asked.js ──
+test('the search is the last point, joined to each document, and what it says is its words, its filters and how many were found', () => {
+  const asked = pointOf(['“shade”', 'Pests: slug'], DRAWING, 'notes'), made = buildModel({ ...DRAWING, asked });
+  assert.deepEqual([made.N, made.asked, made.labels[6], made.near[6]], [7, 6, '“shade”, Pests: slug', [0, 1, 2]]);
+  assert.deepEqual([...made.layers.asked.ends], [0, 6, 1, 6, 2, 6]);
+  assert.deepEqual(made.tip, { kind: 'Your search', title: '“shade”', lines: ['Pests: slug', '3 notes found'] });
+  assert.equal(pointOf(['“shade”'], DRAWING, 'notes', false).tip.kind, 'What was searched for');
+  assert.equal(pointOf([], DRAWING, 'notes'), null, 'a search for everything asks nothing');
+  assert.deepEqual([buildModel(DRAWING).asked, buildModel(DRAWING).N], [-1, 6]);
+  assert.equal(new Set(keysOf(made)).size, 7, 'each keeps its own place');
+});
+
+test('how many were found says when not all of them are drawn', () => {
+  assert.equal(foundIn({ ...DRAWING, total: 483 }, 'notes'), '483 notes found; the first 3 are drawn');
+  assert.equal(foundIn({ ...DRAWING, total: 1000, exact: false }, 'notes'), 'more than 1,000 notes found; the first 3 are drawn');
+  assert.equal(foundIn({ documents: [1], total: 2, exact: true }, 'notes'), '2 notes found; the first 1 is drawn');
+});
+
+test('the search is shown in a small picture and not in a large one, until the reader says otherwise', () => {
+  const small = { documents: Array(12) }, large = { documents: Array(13) }, hidden = new Hidden();
+  assert.deepEqual([hidden.asks(small), hidden.asks(large)], [true, false]);
+  hidden.ask(small);
+  assert.deepEqual([hidden.asks(small), hidden.asked], [false, false]);
+  hidden.clear();
+  assert.ok(hidden.asks(small), 'Show all brings it back');
+  hidden.ask(large);
+  assert.ok(hidden.asks(large));
+  hidden.clear();
+  assert.ok(hidden.asks(large), 'and takes nothing away');
+  hidden.ask(large);
+  assert.equal(hidden.asked, null, 'as it was from the start, which is not hidden by anybody');
+});
+
+test('the tooltip of the search is its own, and a click on it leads nowhere', async () => {
+  const went = [], asked = pointOf(['“shade”'], DRAWING, 'notes');
+  const { shown, graph, tips } = await picture({ drawing: { ...DRAWING, asked }, act: { open: id => went.push(id), narrow: filter => went.push(filter) } });
+  graph.told.onNodeHover(graph.data.nodes[6]);
+  assert.deepEqual(tips, [asked.tip]);
+  graph.told.onNodeClick(graph.data.nodes[6]);
+  assert.deepEqual(went, []);
+  shown.destroy();
+});
+
+test('the question mark is not written over a ball that is before it', () => {
+  const back = { x: 0, y: 0, reach: 9, scale: 1 };
+  assert.ok(open([back], 0) && open([back, { x: 20, y: 0, reach: 9, scale: 2 }, null], 0));
+  assert.ok(open([back, { x: 3, y: 0, reach: 9, scale: 0.5 }], 0), 'one behind it covers nothing');
+  assert.ok(!open([back, { x: 3, y: 0, reach: 9, scale: 2 }], 0));
+  assert.ok(!open([back], -1) && !open([null], 0));
+});
+
+test('a switch takes the search out of the picture', async () => {
+  const { shown, asked, made, search } = tab();
+  search('q=asking');
+  const first = shown.update({ answer: { query: 'q=asking' } });
+  asked[0].done({ ...DRAWING, query: 'q=asking' });
+  await first;
+  assert.equal(made[0].model.asked, 6);
+  all(shown.body, 'button').find(one => text(one).includes('Your search')).dispatchEvent(new Event('click'));
+  assert.equal(made[1].model.asked, -1);
+  assert.match(text(shown.body.children[0]), /Hidden \(1\): *Your search/);
 });
 
 test('where nothing can be hidden nothing is said of it', () => {
