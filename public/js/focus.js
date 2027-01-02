@@ -6,7 +6,9 @@ const CONTROLS = 'a[href], button, input, select, summary';
 export const unfocused = () => !document.activeElement || document.activeElement === document.body;
 
 const keyOf = control => control.dataset.filter ?? control.getAttribute('aria-label') ?? control.textContent.trim();
-const controlsOf = part => [...part.querySelectorAll(CONTROLS)].filter(control => !control.disabled);
+/** Whether it is in a section that is closed, where nothing can have the focus. The line that opens the section can */
+const folded = control => control.tagName !== 'SUMMARY' && Boolean(control.closest?.('details:not([open])'));
+const controlsOf = part => [...part.querySelectorAll(CONTROLS)].filter(control => !control.disabled && !folded(control));
 
 /** Runs draw(). When that took the control with the focus away, the same one of its part gets it again; if there is none
  *  any more, the one that is in its place, or else otherwise.

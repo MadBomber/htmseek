@@ -33,7 +33,7 @@ const { fits, byRank, beside, written, inMiddle } = await import('../../public/j
 const { Picture, shapes } = await import('../../public/js/graph/picture.js');
 const { ALL, KEY, asked: askedSize, chooser, keep, read, size } = await import('../../public/js/graph/size.js');
 const { searchFor } = await import('../../public/js/graph/old_address.js');
-const { styled, Tab, narrower, groups, lists, linked, exportOf } = await import('../../public/js/search/tabs/graph.js');
+const { styled, Tab, narrower, groups, lists, linked, exportOf, download } = await import('../../public/js/search/tabs/graph.js');
 const { THEME_CHANGE } = await import('../../public/js/tokens.js');
 
 /** Every element in the tree with this tag */
@@ -817,4 +817,11 @@ test('the kind of a link is text, whatever its source wrote', () => {
 test('the page to take away is of the search that is drawn', () => {
   assert.equal(exportOf({ toString: () => 'q=shade&f=facet.room.hall' }), '/export/graph.html?q=shade&f=facet.room.hall');
   assert.equal(exportOf({ toString: () => '' }), '/export/graph.html');
+});
+
+test('the link to take the graph away says that it is a download, and what one gets', () => {
+  const made = download('q=shade'), [link] = all(made, 'a');
+  assert.equal(link.href ?? link.attributes.href, '/export/graph.html?q=shade');
+  assert.match(text(link), /Download this graph/);
+  assert.match(text(made), /interactive web page in one file/);
 });

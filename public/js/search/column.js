@@ -1,5 +1,6 @@
 // The column: how the documents spread, and what one can narrow by
 import { h } from '../ui.js';
+import { fold } from './folds.js';
 import { called } from './trail.js';
 import { group, row } from './values.js';
 import { yearsChart } from './years.js';
@@ -23,5 +24,5 @@ export function update({ query, answer }) {
   }
   const { years, facets, terms, names } = answer.counts, how = { choose, ask: path => state.ask(path) };
   const chart = yearsChart(years, { years: query.years, choose: (from, to) => state.go({ query: state.now().query.inYears(from, to) }), undated: () => choose(NO_DATE) });
-  element.replaceChildren(...[chart && h('section', h('h3', 'Years'), chart), ...[...facets, ...terms, ...names].map(each => group(each, how))].filter(Boolean));
+  element.replaceChildren(...[chart && fold({ key: 'years', title: 'Years', chosen: query.years ? 1 : 0 }, chart), ...[...facets, ...terms, ...names].map(each => group(each, how, fold))].filter(Boolean));
 }

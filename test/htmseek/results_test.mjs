@@ -24,6 +24,7 @@ globalThis.addEventListener ??= () => {};
 const { read } = await import('../../public/js/query.js');
 const { between, bins, named, typed, within, yearsChart } = await import('../../public/js/search/years.js');
 const { label, narrower } = await import('../../public/js/search/narrower.js');
+const { fold, remember } = await import('../../public/js/search/folds.js');
 const { colourOf, row } = await import('../../public/js/search/values.js');
 const { groupsOf, newestOf } = await import('../../public/js/views/start.js');
 const { missingOf, nearSays, numbered, offersNear, silence, soleSource } = await import('../../public/js/search/tabs/results.js');
@@ -197,6 +198,17 @@ test('a link of the drawer adds to the search, once', () => {
 
 test('the button of a narrow screen says how many choices narrow the search, without the words', () => {
   assert.deepEqual(['q=shade', 'q=shade&f=facet.room.hall', 'f=facet.room.hall&f=name.plant.fern&y=2001-2005'].map(text => label(read(text))), ['Narrow', 'Narrow (1)', 'Narrow (3)']);
+});
+
+test('a section is closed until it is opened, and is open again when it is drawn anew', () => {
+  const kept = new Set(), made = () => fold({ key: 'facet.room', title: 'Room', chosen: 2 }, 'values', kept);
+  assert.ok(!made().open);
+  assert.match(made().text, /Room.*2 chosen/);
+  remember('facet.room', true, kept);
+  assert.equal(made().open, '');
+  remember('facet.room', false, kept);
+  assert.ok(!made().open);
+  assert.doesNotMatch(fold({ key: 'years', title: 'Years' }, 'chart', kept).text, /chosen/);
 });
 
 test('the column opens, and closing it leads back to where the reader was', () => {

@@ -38,7 +38,8 @@
 .view-search .graph .further b { font-weight: 600; font-size: 13px; margin-right: 4px; }
 .view-search .graph .drawn { margin-top: var(--s4); } .view-search .graph .drawn summary { cursor: pointer; }
 .view-search .graph .drawn .btn { min-height: 28px; padding: 2px 6px; text-align: left; white-space: normal; }
-.view-search .graph .save { margin-top: var(--s4); font-size: 13px; }
+.view-search .graph .download { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin-top: var(--s5); } .view-search .graph .download p { flex: 1 1 300px; max-width: 64ch; }
+.view-search .graph .download .btn { gap: 10px; min-height: 48px; padding: 0 16px; font-size: 16px; } .view-search .graph .download svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .view-search .graph .narrower-by { margin-top: var(--s4); }
 /* A list is as tall as a large pointer or a finger needs it */
 .view-search .graph .size { margin: 0 0 var(--s3); line-height: 1.5; }

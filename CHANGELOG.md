@@ -3,6 +3,14 @@
 HTMseek's first two numbers are those of the htm gem it runs on, and a plugin
 gem's are HTMseek's. The third number is each one's own.
 
+## [Unreleased]
+
+### Changed
+
+- The sections of the column beside a search open and close. All are closed at first, stay as you left them while you search, and say how many of their values are chosen.
+- The rail has larger icons and larger text.
+- The link below the graph is a button, **Download this graph**, with an icon and a sentence that says what you get. *Save this graph as a page of its own* did not say that it was a download.
+
 ## [0.4.0] - 2027-01-01
 
 The first release. It is what `htmseek_plan.md` set out to build.

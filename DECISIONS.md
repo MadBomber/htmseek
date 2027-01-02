@@ -1100,3 +1100,11 @@ The six gems are released as 0.4.0, and the group `plugins` of the `Gemfile` nam
 - **`~> 0.4.0` and not `~> 0.4`.** The second lets 0.5 in, which stops the start. A test holds the six lines to HTMseek's first two numbers.
 - **The lock names released versions.** What is said above of the locked revision is now of the locked version. A change that needs both sides has one step more: the gem is released before HTMseek can take it.
 - **`obsidian` and `pubmed` have no `Gemfile` any more.** It was there for the one line that said where to fetch the gem that each needs.
+
+## The rail, the column and the download of the graph (2027-01-01)
+
+What the owner met when using the 0.4.0.
+
+- **The graph is downloaded, not opened in a new tab.** The owner chose that: what was missing was that the link said so.
+- **Which sections of the column are open is kept as long as the page lasts**, and not in the browser: they are closed at first, as the owner asked, each time the page is loaded.
+- **The panels of plugins below the column are sections too.** The start page shows the same values in panels, and those stay open.

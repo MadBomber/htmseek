@@ -28,11 +28,11 @@ button { cursor: pointer; }
 #rail, .numbers .table, .figure .table, .listed ol { --ground: var(--panel); --light: color-mix(in oklab, var(--link) 60%, transparent); --to: bottom; --back: top; --size: 100% 20px; --light-size: 100% 10px; --first: top; --last: bottom;
         background: linear-gradient(to var(--to), var(--ground) 50%, transparent) var(--first) / var(--size) no-repeat local, linear-gradient(to var(--back), var(--ground) 50%, transparent) var(--last) / var(--size) no-repeat local,
                     linear-gradient(to var(--to), var(--light), transparent) var(--first) / var(--light-size) no-repeat scroll, linear-gradient(to var(--back), var(--light), transparent) var(--last) / var(--light-size) no-repeat scroll, var(--ground); }
-#rail .mark { display: grid; place-items: center; height: 44px; margin-bottom: var(--s2); }
-#rail .mark img { width: 28px; }
-#rail a.view { position: relative; display: grid; justify-items: center; gap: 4px; padding: 9px 2px 7px; color: var(--ink-2);
-               text-decoration: none; font-size: 11px; font-stretch: 88%; line-height: 1.1; text-align: center; }
-#rail a.view svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#rail .mark { display: grid; place-items: center; height: 52px; margin-bottom: var(--s2); }
+#rail .mark img { width: 40px; }
+#rail a.view { position: relative; display: grid; justify-items: center; gap: 5px; padding: 10px 2px 8px; color: var(--ink-2);
+               text-decoration: none; font-size: 15px; font-stretch: 94%; line-height: 1.15; text-align: center; }
+#rail a.view svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 #rail a.view:hover { color: var(--ink); background: var(--raised); }
 #rail a.view[aria-current] { color: var(--ink); background: var(--raised); }
 #rail a.view[aria-current]::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--document); }
@@ -41,7 +41,7 @@ button { cursor: pointer; }
 /* inside: the rail scrolls, and would cut the sides off a ring outside */
 #rail a.view:focus-visible { outline-offset: -2px; }
 .theme-switch { margin: 0 var(--s2) var(--s2); }
-.theme-switch select { width: 100%; padding: 3px 0; font-size: 11px; font-stretch: 80%; background: var(--panel); color: var(--ink-2); border: 1px solid var(--line-strong); border-radius: var(--radius); }
+.theme-switch select { width: 100%; min-height: 36px; padding: 3px 0; font-size: 15px; font-stretch: 88%; background: var(--panel); color: var(--ink-2); border: 1px solid var(--line-strong); border-radius: var(--radius); }
 /* ── bar ── */
 #bar { grid-area: bar; display: flex; align-items: center; gap: var(--s4); padding: 0 var(--s4); background: var(--field); border-bottom: 1px solid var(--line); }
 .switch { position: relative; flex: none; }
@@ -51,7 +51,7 @@ button { cursor: pointer; }
 .switch li a { display: block; padding: 6px 10px; border-radius: 4px; color: var(--ink); text-decoration: none; }
 .switch li a:hover, .switch li a[aria-current] { background: var(--hover); }
 .switch li:last-child { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
-.search-open { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); width: min(420px, 45vw); height: 34px; padding: 0 10px;
+.search-open { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); width: min(420px, 45vw); min-width: 0; height: 34px; padding: 0 10px;
                background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink-2); text-align: left; }
 .search-open:hover { border-color: var(--line-strong); }
 .search-open span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -130,7 +130,7 @@ dialog::backdrop { background: var(--veil); }
   body { grid-template: var(--bar) minmax(0, 1fr) auto / minmax(0, 1fr); grid-template-areas: "bar" "stage" "rail"; }
   #rail { flex-direction: row; padding: 0; border: 0; border-top: 1px solid var(--line); flex-wrap: wrap; overflow: visible; } #rail .mark, #rail .rail-gap { display: none; } .theme-switch { flex: none; align-self: center; width: 64px; margin: 0 var(--s1); } .theme-switch select { min-height: 44px; }
   /* as wide as its word, and never smaller than a finger. What has no room in the first line is in a second: none is off the screen */
-  #rail a.view { flex: 1 0 auto; min-width: 44px; min-height: 56px; padding-inline: 4px; } #rail a.view[aria-current]::before { left: 8px; right: 8px; top: 0; bottom: auto; width: auto; height: 3px; }
+  #rail a.view { flex: 1 0 auto; min-width: 44px; min-height: 56px; padding: 8px 2px 6px; font-size: 13px; font-stretch: 88%; } #rail a.view svg { width: 24px; height: 24px; } #rail a.view[aria-current]::before { left: 8px; right: 8px; top: 0; bottom: auto; width: auto; height: 3px; }
   .search-open { width: auto; flex: 1; } .search-open kbd { display: none; } .page { padding: var(--s4) var(--s4) var(--s7); }
   #drawer { position: absolute; grid-area: stage; inset: 0 0 0 auto; }
 }

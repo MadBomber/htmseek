@@ -10,6 +10,7 @@
 import { manifest } from '../api.js';
 import { add, viewsOf } from '../components/extensions.js';
 import { keepingFocus } from '../focus.js';
+import { fold } from '../search/folds.js';
 import { narrower } from '../search/narrower.js';
 import { chips } from '../search/trail.js';
 import * as state from '../state.js';
@@ -173,7 +174,7 @@ export function opener(stage, signal, load = name => import(`../search/tabs/${na
 function beside(element) {
   const shown = viewsOf('search_panel').map(view => {
     const own = h('div');
-    element.append(h('section', h('h3', capital(view.title)), own));
+    element.append(fold({ key: `view ${view.id}`, title: capital(view.title) }, own));
     return add(view, own, null, {});
   });
   return {

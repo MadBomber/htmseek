@@ -38,6 +38,7 @@ class PathsTest < BrowserTest
   in_each_theme "years narrow, and a chip takes away what it says" do
     open FOUND
     all = total
+    unfold
     assert_step { fill_in("From", with: 2010) && fill_in("To", with: 2020) && click_button("Set") }
     assert_operator total, :<, all
     assert_step(to: all) { find(".chip", text: "2010 to 2020").click_button }
@@ -78,6 +79,7 @@ class PathsTest < BrowserTest
 
   test "the keyboard stays at the value that it narrowed by" do
     open FOUND
+    unfold
     value = first(".column button[data-filter]")
     filter = value["data-filter"]
     assert_step { value.send_keys(:enter) }

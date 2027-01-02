@@ -12,7 +12,7 @@ The line below says how many documents match: *8 of 20 documents*.
 
 ## Narrowing it down
 
-The column on the left counts what the documents found have in common.
+The column on the left counts what the documents found have in common. It has a section for each kind of thing, and all sections are closed at first. Click the name of a section to open it, and again to close it. A section stays as you left it while you search, until the page is loaded again. A section in which you chose something says so, also when it is closed: *1 chosen*.
 
 **The number beside a line is how many documents are left when you click it.** Click the line to narrow the search by it. Click it again to take that back.
 

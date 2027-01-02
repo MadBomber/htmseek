@@ -24,7 +24,7 @@
   /* 4px steps */
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
   --radius: 6px;
-  --rail: 76px;
+  --rail: 108px;
   --bar: 56px;
   --drawer: 420px;
   --ease: cubic-bezier(.2, .7, .2, 1);

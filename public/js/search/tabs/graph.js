@@ -7,7 +7,7 @@ import { buildModel } from '../../graph/model.js';
 import { keepingFocus } from '../../focus.js';
 import { Picture } from '../../graph/picture.js';
 import { asked, chooser, keep } from '../../graph/size.js';
-import { capital, count, h, plural } from '../../ui.js';
+import { capital, count, h, plural, s } from '../../ui.js';
 import { tipped } from '../../tips.js';
 
 const DOCUMENTS = manifest.wording?.documents || 'documents';
@@ -118,7 +118,7 @@ export class Tab {
     }
     this.picture = picture;
     this.body.replaceChildren(...this.about(drawing), h('div.frame', picture.element, controls(picture)), h('p.quiet.hint', HINT), ...lists(drawing, act),
-      h('p.save', h('a', { href: exportOf(this.state.now().query), download: '' }, 'Save this graph as a page of its own')));
+      download(this.state.now().query));
     // the library comes from the server, and the browser may have no WebGL: the lists are there already
     Promise.resolve(picture.start()).catch(error => { if (picture === this.picture) this.undrawn(error, drawing, act); });
   }
@@ -157,6 +157,13 @@ export class Tab {
     this.clear();
   }
 }
+
+/** The way to take the graph along, which says what one gets: the browser saves the file and shows nothing else */
+export const download = query => h('div.download', h('a.btn', { href: exportOf(query), download: '' }, arrow(), 'Download this graph'),
+  h('p.quiet', 'You get an interactive web page in one file. Open it in any browser, print it, keep it, or email it to collaborators. They do not need HTMseek.'));
+
+// An arrow into a tray
+const arrow = () => s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, s('path', { d: 'M12 3v12' }), s('path', { d: 'M7 10.5l5 5 5-5' }), s('path', { d: 'M4 16v4h16v-4' }));
 
 /** Where the page to take away is: of this search, as the picture is */
 export const exportOf = query => { const search = query.toString(), path = sized('/export/graph.html'); return scoped(search ? `${path}${path.includes('?') ? '&' : '?'}${search}` : path); };

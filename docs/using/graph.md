@@ -57,4 +57,4 @@ The same is written out below the picture, and all of it works with the keyboard
 
 ## Taking it with you
 
-**Save this graph as a page of its own** downloads the documents that are drawn, with what was read in them, as one HTML file. When they are not all of the search, its title says so. It opens in any browser, without HTMseek. It contains your data, so share it only with people who may see that.
+**Download this graph**, below the lists, saves the documents that are drawn, with what was read in them, as one interactive HTML file. Your browser puts it where it puts all downloads. You can open it, print it, keep it or email it. When they are not all of the search, its title says so. It opens in any browser, without HTMseek. It contains your data, so share it only with people who may see that.

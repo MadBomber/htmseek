@@ -36,7 +36,7 @@ class NarrowerBrowserTest < BrowserTest
       assert_operator place.values_at(:width, :height).min, :>=, FINGER, tab
 
       narrower.click
-      assert_selector ".side .column button[data-filter]", minimum: 1
+      assert_selector ".side .column .fold summary", minimum: 1
       assert_no_selector ".tabs"
       assert_no_selector ".tab > *"
       assert_equal place, box(".narrower"), "the button of #{tab} went away from the finger"
@@ -69,6 +69,7 @@ class NarrowerBrowserTest < BrowserTest
     before = scrolled
     assert_equal 100, before
     narrower.click
+    unfold
     scroll(600)
     assert_operator scrolled, :>, before
     assert_in_delta box("#stage")[:top], box(".narrower")[:top], 10
@@ -81,6 +82,7 @@ class NarrowerBrowserTest < BrowserTest
     open "/search/graph?q=#{WORDS}"
     narrower.send_keys(:enter)
     assert_equal "side", focused
+    unfold
     find(".column button[data-filter]", match: :first).send_keys(:escape)
     assert_closed
     assert_includes focused, "narrower"

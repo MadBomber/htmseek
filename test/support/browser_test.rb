@@ -168,10 +168,15 @@ class BrowserTest < ActionDispatch::SystemTestCase
     # Opens the page anew, as from a link
     #
     # @param address [String] what stands behind the #, such as "/search/graph?q=leukemia"
-    def open(address = "")
+    # @param folded [Boolean] true: the sections of the column stay closed, as a reader has them at first
+    def open(address = "", folded: false)
       visit "about:blank"
       visit collection_path(place, anchor: address.presence)
       settled
+      return if folded
+
+      unfold
+      settled # a panel that was closed is not in sight, and may still wait for its answer
     end
 
     # @return [String] what stands behind the #
@@ -228,6 +233,7 @@ class BrowserTest < ActionDispatch::SystemTestCase
     # @param within [String] a selector
     # @return [Array<Choice>] the values there that would narrow the search, the most frequent first
     def choices(within)
+      unfold
       now = total
       all("#{within} button[data-filter][aria-pressed=false]", minimum: 1)
         .map { Choice.new(it["data-filter"], it.find(".num").text.delete(",").to_i) }
@@ -235,7 +241,16 @@ class BrowserTest < ActionDispatch::SystemTestCase
     end
 
     # @param choice [Choice]
-    def choose(choice, within: ".view-search") = find("#{within} button[data-filter=#{choice.filter.to_json}]", match: :first).click
+    def choose(choice, within: ".view-search")
+      unfold
+      find("#{within} button[data-filter=#{choice.filter.to_json}]", match: :first).click
+    end
+
+    # Opens every section of the column, also of one that is not in sight. They are closed in a page that is opened
+    # anew. No click: the page may still move under it. That a click opens them is for FoldsTest
+    def unfold
+      page.execute_script("document.querySelectorAll(arguments[0]).forEach(it => { it.open = true; })", ".side .fold")
+    end
 
     # @return [Integer] pixels that the page is wider than the window
     def overhang = page.evaluate_script("Math.max(...[document.documentElement, document.getElementById('stage')].map(it => it.scrollWidth - it.clientWidth))")

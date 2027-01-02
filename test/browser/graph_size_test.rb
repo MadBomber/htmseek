@@ -40,7 +40,7 @@ class GraphSizeTest < BrowserTest
     whole = listed
     assert_equal made[:points], whole + all(".graph .shared button").size
     assert_equal GRAPH, address, "a link does not carry it"
-    assert_match(/documents=all/, find(".graph .save a")[:href])
+    assert_match(/documents=all/, find(".graph .download a")[:href])
 
     open "/search/results"
     open GRAPH
